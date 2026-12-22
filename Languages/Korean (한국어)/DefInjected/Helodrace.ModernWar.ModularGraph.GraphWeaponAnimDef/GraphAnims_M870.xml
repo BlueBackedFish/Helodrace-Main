@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDGA_M870_Cycle.label>M870 펌프 조작</HDGA_M870_Cycle.label>
+  <HDGA_M870_ReloadTactical.label>M870 4발 장전</HDGA_M870_ReloadTactical.label>
+  <HDGA_M870_ReloadEmpty.label>M870 4발 장전 후 약실 장전</HDGA_M870_ReloadEmpty.label>
+  <HDGA_M870_ReloadTactical_7.label>M870 7발 장전</HDGA_M870_ReloadTactical_7.label>
+  <HDGA_M870_ReloadEmpty_7.label>M870 7발 장전 후 약실 장전</HDGA_M870_ReloadEmpty_7.label>
+  <HDGA_M870_ReadyShift.label>M870 저자세 전환</HDGA_M870_ReadyShift.label>
+</LanguageData>

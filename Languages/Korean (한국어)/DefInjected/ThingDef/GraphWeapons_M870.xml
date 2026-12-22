@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Gun_M870_Weapon.label>M870 산탄총</HD_Gun_M870_Weapon.label>
+  <HD_Gun_M870_Weapon.description>통짜 강철 총몸에 호두나무 개머리판을 달고 총열 아래에 관형 탄창을 둔 12게이지 펌프액션 산탄총입니다. 해병대와 헌병이 초소 경비와 승선 검색, 실내 소탕에 씁니다. 작동 막대가 두 개라 펌프가 매끄럽게 움직이고, 노리쇠는 총열에 바로 맞물려 잠깁니다.</HD_Gun_M870_Weapon.description>
+  <HD_Gun_M870_Weapon.tools.0.label>개머리판</HD_Gun_M870_Weapon.tools.0.label>
+  <HD_Gun_M870_Weapon.tools.1.label>총열</HD_Gun_M870_Weapon.tools.1.label>
+</LanguageData>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_M870_Receiver.label>M870 총몸</HDG_M870_Receiver.label>
+  <HDG_M870_Receiver.description>윗면과 왼쪽이 막힌 매끈한 강철 총몸입니다. 쏜 탄피는 오른쪽 구멍으로 나가고, 새 탄은 아래쪽 구멍으로 밀어 넣습니다. 방아쇠 뭉치는 핀 두 개로 고정합니다.</HDG_M870_Receiver.description>
+  <HDG_M870_Barrel_20.label>M870 20인치 총열</HDG_M870_Barrel_20.label>
+  <HDG_M870_Barrel_20.description>가늠쇠 구슬만 달린 20인치 민조임 총열입니다. 노리쇠가 총열 뒤쪽 강철 연장부에 바로 맞물립니다. 아래쪽 고리를 탄창관에 끼우는 방식이라 마개 하나만 풀면 빠집니다.</HDG_M870_Barrel_20.description>
+  <HDG_M870_Barrel_21.label>M870 21인치 소총 조준기 총열</HDG_M870_Barrel_21.label>
+  <HDG_M870_Barrel_21.description>해병대 Mark 1에 쓰인 21인치 총열입니다. 경사대 위에 가늠쇠를, 뒤쪽에 조절식 가늠자를 달아 슬러그탄도 제대로 겨누어 쏠 수 있습니다.</HDG_M870_Barrel_21.description>
+  <HDG_M870_Bolt.label>M870 노리쇠</HDG_M870_Bolt.label>
+  <HDG_M870_Bolt.description>위아래로 기울어 움직이는 폐쇄 블록을 품은 노리쇠입니다. 펌프 손잡이를 끝까지 밀면 블록이 올라와 총열 연장부의 홈에 걸리고, 당기면 다시 내려갑니다.</HDG_M870_Bolt.description>
+  <HDG_M870_TriggerGroup.label>M870 방아쇠 뭉치</HDG_M870_TriggerGroup.label>
+  <HDG_M870_TriggerGroup.description>숨은 공이치기와 가로 단추식 안전장치, 송탄판을 한데 묶은 방아쇠 뭉치입니다. 왼쪽 멈치가 격발 전까지 노리쇠를 잠가 두며, 방아쇠울 앞의 톱니진 단추를 누르면 손으로 풀 수 있습니다.</HDG_M870_TriggerGroup.description>
+  <HDG_M870_Forend_Walnut.label>M870 호두나무 펌프 손잡이</HDG_M870_Forend_Walnut.label>
+  <HDG_M870_Forend_Walnut.description>작동 막대 두 개가 달린 강철관에 끼운 호두나무 손잡이입니다. 막대가 노리쇠 양쪽을 함께 밀어 거칠게 당겨도 비틀리거나 걸리지 않습니다.</HDG_M870_Forend_Walnut.description>
+  <HDG_M870_Forend_Synthetic.label>M870 합성수지 펌프 손잡이</HDG_M870_Forend_Synthetic.label>
+  <HDG_M870_Forend_Synthetic.description>유리섬유를 섞은 검은 나일론 손잡이입니다. 비나 세척제에 상하지 않고 젖은 장갑으로도 미끄러지지 않습니다.</HDG_M870_Forend_Synthetic.description>
+  <HDG_M870_Magazine_4.label>M870 4발 탄창관</HDG_M870_Magazine_4.label>
+  <HDG_M870_Magazine_4.description>12게이지 산탄 4발이 들어가는 기본 탄창관입니다. 끝의 깔쭉한 마개가 총열도 함께 붙잡습니다.</HDG_M870_Magazine_4.description>
+  <HDG_M870_Magazine_7.label>M870 7발 연장 탄창관</HDG_M870_Magazine_7.label>
+  <HDG_M870_Magazine_7.description>총구 가까이까지 연장관을 돌려 끼워 12게이지 산탄 7발을 담는 탄창관입니다. 총열과 묶는 죔쇠에 앞쪽 멜빵 고리가 달려 있습니다.</HDG_M870_Magazine_7.description>
+  <HDG_M870_Stock_Walnut.label>M870 호두나무 개머리판</HDG_M870_Stock_Walnut.label>
+  <HDG_M870_Stock_Walnut.description>기름을 먹인 호두나무 개머리판입니다. 손목 부분이 완만하게 굽었고 뒤에는 검은 고무판을 댔습니다. 나무 속을 지나는 긴 볼트 하나로 총몸에 고정합니다.</HDG_M870_Stock_Walnut.description>
+  <HDG_M870_Stock_Synthetic.label>M870 합성수지 개머리판</HDG_M870_Stock_Synthetic.label>
+  <HDG_M870_Stock_Synthetic.description>권총손잡이와 두꺼운 고무 반동 패드를 갖춘 검은 합성수지 개머리판입니다. 습기에 붇거나 갈라지지 않습니다.</HDG_M870_Stock_Synthetic.description>
+  <HDG_M870_TopRail.label>M870 안장형 레일</HDG_M870_TopRail.label>
+  <HDG_M870_TopRail.description>총몸 위에 걸쳐 방아쇠 뭉치의 핀 두 개로 함께 고정하는 강철 받침입니다. 위쪽의 15칸 MIL-STD-1913 레일에 반사식 조준기 같은 광학 장비를 답니다.</HDG_M870_TopRail.description>
+  <HDG_M870_BreachingStandoff.label>M870 문 파괴용 총구</HDG_M870_BreachingStandoff.label>
+  <HDG_M870_BreachingStandoff.description>톱니진 끝으로 문을 물고 버티는 강철 총구 부속입니다. 총구와 자물쇠 사이를 일정하게 띄우고, 문 파괴용 슬러그탄을 쏠 때 가스를 옆 구멍으로 빼냅니다.</HDG_M870_BreachingStandoff.description>
+</LanguageData>
