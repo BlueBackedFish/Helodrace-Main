@@ -117,7 +117,7 @@ public sealed partial class Checks : GameComponent
         var parts = DefDatabase<GraphWeaponPartDef>.AllDefsListForReading;
         var frames = DefDatabase<GraphWeaponFrameDef>.AllDefsListForReading;
         Check(parts.Count >= 84 && frames.Count >= 9, $"Graph Defs load ({parts.Count} parts, {frames.Count} rifles)");
-        Check(parts.All(p => !p.ConfigErrors().Any()) && frames.All(f => !f.ConfigErrors().Any()), "Graph Defs have no config errors");
+        Check(parts.All(p => !p.ConfigErrors().Any()) && frames.All(f => !f.ConfigErrors().Any()), "Graph Defs have no config errors " + string.Join(", ", parts.Where(p => p.ConfigErrors().Any()).Select(p => p.defName).Concat(frames.Where(f => f.ConfigErrors().Any()).Select(f => f.defName))));
 
         int layers = 0;
         foreach (GraphWeaponPartDef part in parts)
@@ -166,7 +166,7 @@ public sealed partial class Checks : GameComponent
             if (stats.Blowback)
                 Check(stats.CanFire && !stats.HasGas && stats.SelfLoading && stats.RoundsPerMinute == frame.roundsPerMinute && stats.factors.Count == 0,
                     $"{frame.defName} cycles by blowback at {stats.RoundsPerMinute:0} rpm without a gas system");
-            else if (!frame.moddable && !stats.SelfLoading)
+            else if (!stats.SelfLoading)
                 Check(stats.CanFire && !stats.HasGas && stats.factors.Count == 0 && comp.Stats.BurstShots == 1,
                     $"{frame.defName} is worked by hand: no gas system, single shots");
             else
@@ -177,7 +177,7 @@ public sealed partial class Checks : GameComponent
         Check(Def<GraphWeaponFrameDef>("HDG_Frame_AR15_M16A2").defaultParts.First(p => p.slot == "trigger_group").burst == 3
               && Def<GraphWeaponFrameDef>("HDG_Frame_AR15_M16A3").defaultParts.First(p => p.slot == "trigger_group").burst == 0,
             "M16A2 bursts and M16A3 is automatic");
-        Check(parts.All(p => HasHangul(p.label) && HasHangul(p.description)), "All part labels and descriptions are translated");
+        Check(parts.All(p => HasHangul(p.label) && HasHangul(p.description)), "All part labels and descriptions are translated " + string.Join(", ", parts.Where(p => !HasHangul(p.label) || !HasHangul(p.description)).Select(p => p.defName)));
 
         // Swaps: a rifle barrel on the carbine moves the front sight and muzzle and drops the
         // carbine-length gas tube and handguard, which the rifle-length ones then replace.
@@ -240,9 +240,11 @@ public sealed partial class Checks : GameComponent
               && f.defaultAmmo == Def<ThingDef>("HD_ModularPart_Ammunition_762M80_Part")
               && f.ammunition.All(o => ContentFinder<Texture2D>.Get(o.roundTexPath, false) != null)),
             "Every M14 frame lists all eleven 7.62x51mm cartridges with round images and defaults to M80");
+        // Only guns with a choice of cartridges draw the rounds in their magazine.
+        bool ListsAmmo(GraphWeaponPartDef p) => frames.Any(f => f.family == p.family && !f.ammunition.NullOrEmpty());
         Check(DefDatabase<GraphWeaponPartDef>.AllDefs.Where(p => p.slot == "upper_receiver" || p.slot == "receiver").All(p => p.chamberRound != null)
-              && DefDatabase<GraphWeaponPartDef>.AllDefs.Where(p => p.slot == "magazine").All(p => p.magazineRound != null),
-            "Receivers know where a chambered round sits and magazines where their top round sits");
+              && DefDatabase<GraphWeaponPartDef>.AllDefs.Where(p => p.slot == "magazine" && ListsAmmo(p)).All(p => p.magazineRound != null),
+            "Receivers know where a chambered round sits and magazines where their top round sits " + string.Join(", ", DefDatabase<GraphWeaponPartDef>.AllDefs.Where(p => (p.slot == "upper_receiver" || p.slot == "receiver") && p.chamberRound == null || p.slot == "magazine" && ListsAmmo(p) && p.magazineRound == null).Select(p => p.defName)));
         var m4Verb = (Verb_LaunchProjectile)m4.TryGetComp<CompEquippable>().PrimaryVerb;
         Check(m4Comp.Ammo == m4Frame.defaultAmmo && m4Verb.Projectile == Def<ThingDef>("HD_Bullet_556M855_Proj"),
             "A new M4A1 fires M855");
@@ -1191,7 +1193,7 @@ public sealed partial class Checks : GameComponent
             // Single shots load after every shot and have nothing to work between shots.
             string[] singleShots = { "HDG_Frame_SprMOne", "HDG_Frame_SprMThreeHigh" };
             Check(legacyFrames.SequenceEqual(new[] { "HDG_Frame_M1918A2HAR", "HDG_Frame_M1919A6LMG", "HDG_Frame_M1A1Carbine", "HDG_Frame_M1A1SMG",
-                    "HDG_Frame_M2Carbine", "HDG_Frame_M3A1SMG", "HDG_Frame_M60E3", "HDG_Frame_M1903Pedersen" }.Concat(manualFrames).OrderBy(n => n)),
+                    "HDG_Frame_M2Carbine", "HDG_Frame_M3A1SMG", "HDG_Frame_M1903Pedersen", "HDG_Frame_M1Rifle", "HDG_Frame_M1D" }.Concat(manualFrames).OrderBy(n => n)),
                 "Animation-only legacy guns: " + string.Join(", ", legacyFrames));
             foreach (string legacy in legacyFrames)
             {
