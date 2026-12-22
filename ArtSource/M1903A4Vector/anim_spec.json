@@ -514,5 +514,26 @@
     "47": "never seen: Rectangle01",
     "49": "never seen: spring_screw"
   },
-  "front_layer": 3.8
+  "front_layer": 3.8,
+  "body_draw_kra": [
+    {
+      "rect": [
+        983,
+        133,
+        34,
+        6
+      ],
+      "fill": "#212428"
+    },
+    {
+      "rect": [
+        969,
+        138,
+        79,
+        4.5
+      ],
+      "fill": "#212428"
+    }
+  ],
+  "body_draw_kra_note": "the scope base brought down onto the receiver bridge: the model leaves a slit there, with the old rear sight's notch in it"
 }
