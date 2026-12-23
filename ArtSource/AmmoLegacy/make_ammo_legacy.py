@@ -147,8 +147,6 @@ def main():
     # .30-18 Auto: rimless case 19.5, base 8.5, mouth 8.4, gilding round nose 7.85, OAL 29.0 (rim as wide as the base).
     rimmed("HD_Bullet_3018Auto", gw, 8.5, 1.1, 8.5, 19.5, 8.4, 7.85, 29.0, GILDING, nose=6.5)
     minie("HD_Bullet_58Minie", ww)
-    # The 12 gauge buckshot shell from Ammo12ga, for the shotguns' loose rounds.
-    shutil.copy(os.path.join(REPO, "ArtSource", "Ammo12ga", "output", "HD_Bullet_12Buck.png"), os.path.join(ww, "HD_Bullet_12Buck.png"))
     print("done", OUT)
 
 

@@ -35,7 +35,7 @@ Drawn at x, y (its centre), rot 0 lies it tip forward (toward +x); rot -90 stand
 
 | projectile | texture | size on canvas, as the picture stands tip up (w x h px) |
 |---|---|---|
-| HD_Bullet_12Gauge00Buck_Proj | `Weapons/WildWest/Ammo/HD_Bullet_12Buck` | 53.7 x 167.8 |
+| HD_Bullet_12Gauge00Buck_Proj | `Weapons/Modular/Ammunition/HD_Bullet_12ga00Buck` | 53.7 x 167.8 |
 
 ## Clips now (placeholders)
 

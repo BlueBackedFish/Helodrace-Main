@@ -34,7 +34,7 @@
   "rounds": [
     {
       "projectile": "HD_Bullet_12Gauge00Buck_Proj",
-      "tex": "Weapons/WildWest/Ammo/HD_Bullet_12Buck"
+      "tex": "Weapons/Modular/Ammunition/HD_Bullet_12ga00Buck"
     }
   ],
   "wog": {

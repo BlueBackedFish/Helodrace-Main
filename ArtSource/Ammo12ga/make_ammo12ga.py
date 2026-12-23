@@ -9,6 +9,7 @@ Usage:
     python ArtSource/Ammo12ga/make_ammo12ga.py
 """
 import os
+import re
 import shutil
 import subprocess
 import numpy as np
@@ -54,7 +55,7 @@ def band_rect(x0, y0, w, h, base_hex, out_lines):
 
 # Pure solid hull colors (NO bands/stripes — civilian/tactical 12ga shell style!)
 SHELLS = {
-    "00Buck":          dict(hull="b82522", brass="d5a515", crimp="8d1c19", high_brass=38),
+    "00Buck":          dict(plain="HD_Bullet_12Buck.svg", casing=False),  # its fired case is AmmoLegacy's HD_Shell_12ga
     "000Buck":         dict(hull="7a1a22", brass="d5a515", crimp="581218", high_brass=44),
     "Slug":            dict(hull="2d6b3c", brass="d5a515", crimp="7e858f", high_brass=42, roll_slug=True),
     "BuckAndBall":     dict(hull="2a2e35", brass="d5a515", crimp="1d2025", high_brass=42),
@@ -66,6 +67,12 @@ SHELLS = {
 }
 
 def shell_group(c, dx=0.0, spent=False):
+    if c.get("plain"):
+        # The smooth paper-hull shell, drawn from real dimensions; ids are made unique for the 3-shell icon.
+        with open(os.path.join(OUT, c["plain"]), encoding="utf-8") as f:
+            inner = re.search(r"<svg[^>]*>(.*)</svg>", f.read(), re.S).group(1)
+        inner = inner.replace("12Buck_", f"buck{int(dx) + 100}_")
+        return [f'<g transform="translate({dx:.2f},0)">{inner}</g>']
     lines = []
     cx = CX + dx
     bh = c["high_brass"]
@@ -145,6 +152,8 @@ def main():
         actions.append(f"file-open:{asvg};export-area-page;export-width:256;export-type:png;export-filename:{apng};export-do;file-close")
         ammo_pairs.append((f"HD_Ammunition_12ga{name}.png", apng))
 
+        if not cfg.get("casing", True):
+            continue
         # Matching spent casing (HD_Shell_12ga_<name>.png)
         ssvg = os.path.join(OUT, f"HD_Shell_12ga_{name}.svg")
         spng = os.path.join(OUT, f"HD_Shell_12ga_{name}.png")
