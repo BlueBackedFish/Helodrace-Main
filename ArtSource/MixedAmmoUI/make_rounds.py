@@ -1,10 +1,9 @@
 """Editor copies of the round textures: cropped to the round, outlined, and centred the same way.
 
-The single-round textures differ in canvas scale, vertical centre (7.62 sits high) and outline (the .50 and
-20 mm art is outlined, 5.56, 7.62 and .30-06 are not). The editor needs every round to fill its slot exactly, so
+The single-round textures differ in canvas scale, vertical centre (7.62 sits high) and outline (the
+20 mm art is outlined, the others are not). The editor needs every round to fill its slot exactly, so
 each source is cropped to its alpha bounds, given the same dark outline as the outlined rounds when it has none,
 and placed upright and centred on a 256 x 256 canvas at 240 px tall (fill 0.9375, see MixedRoundOption).
-The .50 rounds use the current generator art (ArtSource/Ammo127/output), not the older outlined textures.
 
     python ArtSource/MixedAmmoUI/make_rounds.py
 """
@@ -18,8 +17,7 @@ LINE = (24, 25, 26, 255)
 CANVAS, HEIGHT = 256, 240
 
 SOURCES = (
-    glob.glob(os.path.join(ROOT, "ArtSource", "Ammo127", "output", "HD_12X99MM*_a.png"))
-    + [os.path.join(ROOT, "Textures", "Weapons", "ColdWar", "Ammo", "20x102mm", f"HD_20X102MM_{n}.png") for n in ("HEI", "HEIT", "API")]
+    [os.path.join(ROOT, "Textures", "Weapons", "ColdWar", "Ammo", "20x102mm", f"HD_20X102MM_{n}.png") for n in ("HEI", "HEIT", "API")]
     + glob.glob(os.path.join(ROOT, "Textures", "Weapons", "GreatWar", "Ammo", "3006", "*.png"))
     + glob.glob(os.path.join(ROOT, "Textures", "Weapons", "GreatWar", "Ammo", "11x59mmR", "*.png"))
     + glob.glob(os.path.join(ROOT, "Textures", "Weapons", "Modular", "Ammunition", "HD_Bullet_*.png"))

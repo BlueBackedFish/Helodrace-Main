@@ -20,7 +20,7 @@
 - 상태: 포탑 건물의 `CompMixedBelt`가 장착 화기별 순서(CROWS는 화기를 바꿔 단다)와 탄띠 위치를 저장한다. 위치는 버스트와 저장을 넘어 이어진다. 새 순서를 넣으면 1번 칸부터 시작한다.
 - 발사: `Verb_ShootMixedMagazine`(CROWS는 상속한 `Verb_Crows`)가 `CompMixedBelt.CurrentProjectile`을 쏜다. 컴포넌트가 없으면 기본 순서를 버스트마다 처음부터 쏜다.
 - 탄약 소모: 포탑 연료(철, M167은 20mm 혼합탄, M1914 11mm는 11x59mmR 탄약)를 1발당 1 소모한다. 탄종별 탄약 아이템은 없다.
-- 낱발 텍스처: .50은 기존 `HD_12X99MM*_a`, 5.56·7.62는 `HD_Bullet_*`. 20mm 3종과 .30-06 4종은 이번에 `ArtSource/Ammo20`, `ArtSource/Ammo3006` 생성기로 만들었다. `texFill`은 캔버스 높이 중 탄이 차지하는 비율(.50 0.61, 20mm 0.66, .30-06 0.72, 부품 탄 0.5)로, 칸 높이에 탄을 맞추는 데 쓴다.
+- 낱발 텍스처: .50은 `HD_Bullet_12799*`(`ArtSource/Ammo127` 생성기, M107과 같은 그림), 5.56·7.62는 `HD_Bullet_*`. 20mm 3종과 .30-06 4종은 이번에 `ArtSource/Ammo20`, `ArtSource/Ammo3006` 생성기로 만들었다. `texFill`은 캔버스 높이 중 탄이 차지하는 비율(.50 0.61, 20mm 0.66, .30-06 0.72, 부품 탄 0.5)로, 칸 높이에 탄을 맞추는 데 쓴다.
 - .30-06 M2 AP·M1 Tracer 투사체: `Defs/GreatWar/Items/Ammunition_3006_Variants.xml`.
 
 ## 2. 편집 창
@@ -42,7 +42,7 @@
 
 탄통은 모두 FDE(Flat Dark Earth)이고 위에서 본 열린 탄통(테두리, 비어 있는 어두운 안쪽)과 경첩 너머로 펼친 뚜껑(패널 끝에서 일부만)으로 그린다. 높이는 모두 같아 안쪽이 탄 길이의 1.06배이고, 너비만 다르다(경기관총 < .30 < .50 < CROWS < 20mm). 천 탄띠는 띠(단색, 탄통 안은 어둡게)와 탄마다 한 단계 밝은 주머니로 나눠 그린다.
 
-탄 그림은 편집 창 전용 사본을 쓴다(`ArtSource/MixedAmmoUI/make_rounds.py`, `Textures/UI/MixedAmmo/Rounds/`). 원본마다 캔버스 배율·세로 중심(7.62는 위로 치우침)·외곽선이 달라서, 알파 경계로 잘라 256x256 캔버스 가운데에 240px 높이로 세운다(`MixedRoundOption.EditorFill`). 외곽선이 없는 탄(.50 새 생성기 그림, .30-06, 7.62, 5.56, 권총탄)은 최종 크기에서 탄 폭의 약 1/8 두께의 검은 외곽선을 더한다. .50은 `Textures`의 예전 그림 대신 `ArtSource/Ammo127/output`의 현재 생성기 그림을 쓴다. 사본이 없는 탄은 원래 텍스처와 `texFill`로 그린다. 그 밖의 그림은 `ArtSource/MixedAmmoUI/make_ui.py`가 만든다(`Textures/UI/MixedAmmo/`).
+탄 그림은 편집 창 전용 사본을 쓴다(`ArtSource/MixedAmmoUI/make_rounds.py`, `Textures/UI/MixedAmmo/Rounds/`). 원본마다 캔버스 배율·세로 중심(7.62는 위로 치우침)·외곽선이 달라서, 알파 경계로 잘라 256x256 캔버스 가운데에 240px 높이로 세운다(`MixedRoundOption.EditorFill`). 외곽선이 없는 탄(.50 새 생성기 그림, .30-06, 7.62, 5.56, 권총탄)은 최종 크기에서 탄 폭의 약 1/8 두께의 검은 외곽선을 더한다. 사본이 없는 탄은 원래 텍스처와 `texFill`로 그린다. 그 밖의 그림은 `ArtSource/MixedAmmoUI/make_ui.py`가 만든다(`Textures/UI/MixedAmmo/`).
 
 배치 계산은 `Waylith.Math.Rect`/`System.Numerics.Vector2`이고, `Widgets`·`GUI`·`Text`·`UI.RotateAroundPivot`·`ContentFinder<Texture2D>`·`Command.icon` 호출에서만 게임 타입으로 바꾼다(기존 UI 경계와 같다).
 

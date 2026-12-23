@@ -171,16 +171,16 @@
       <li Class="Helodrace.MixedBeltExtension">
         <style>RemoteBox</style>
         <rounds>
-          <li><projectile>HD_Bullet_12799M2Ball_Proj</projectile><code>M2 Ball</code><texPath>Weapons/GreatWar/Ammo/HD_12X99MMM2/HD_12X99MMM2_a</texPath><texFill>0.61</texFill></li>
-          <li><projectile>HD_Bullet_12799M8_Proj</projectile><code>M8 API</code><texPath>Weapons/GreatWar/Ammo/HD_12X99MMM8/HD_12X99MMM8_a</texPath><texFill>0.61</texFill></li>
-          <li><projectile>HD_Bullet_12799M20_Proj</projectile><code>M20 API-T</code><texPath>Weapons/GreatWar/Ammo/HD_12X99MMM20/HD_12X99MMM20_a</texPath><texFill>0.61</texFill></li>
-          <li><projectile>HD_Bullet_12799M1_Proj</projectile><code>M1 INC</code><texPath>Weapons/GreatWar/Ammo/HD_12X99MMM1/HD_12X99MMM1_a</texPath><texFill>0.61</texFill></li>
-          <li><projectile>HD_Bullet_12799M17_Proj</projectile><code>M17 T</code><texPath>Weapons/GreatWar/Ammo/HD_12X99MMM17/HD_12X99MMM17_a</texPath><texFill>0.61</texFill></li>
-          <li><projectile>HD_Bullet_12799M903_Proj</projectile><code>M903 SLAP</code><texPath>Weapons/GreatWar/Ammo/HD_12X99MMM903/HD_12X99MMM903_a</texPath><texFill>0.61</texFill><research><li>HelodAdvancedAmmunition</li></research></li>
-          <li><projectile>HD_Bullet_12799M962_Proj</projectile><code>M962 SLAP-T</code><texPath>Weapons/GreatWar/Ammo/HD_12X99MMM962/HD_12X99MMM962_a</texPath><texFill>0.61</texFill><research><li>HelodAdvancedAmmunition</li></research></li>
-          <li><projectile>HD_Bullet_12799MK169_Proj</projectile><code>MK169 APEI</code><texPath>Weapons/GreatWar/Ammo/HD_12X99MMMK169/HD_12X99MMMK169_a</texPath><texFill>0.61</texFill><research><li>HelodAdvancedAmmunition</li></research></li>
-          <li><projectile>HD_Bullet_12799MK211_Proj</projectile><code>MK211 HEIAP</code><texPath>Weapons/GreatWar/Ammo/HD_12X99MMMK211/HD_12X99MMMK211_a</texPath><texFill>0.61</texFill><research><li>HelodAdvancedAmmunition</li></research></li>
-          <li><projectile>HD_Bullet_12799MK300_Proj</projectile><code>MK300 API-T</code><texPath>Weapons/GreatWar/Ammo/HD_12X99MMMK300/HD_12X99MMMK300_a</texPath><texFill>0.61</texFill><research><li>HelodAdvancedAmmunition</li></research></li>
+          <li><projectile>HD_Bullet_12799M2Ball_Proj</projectile><code>M2 Ball</code><texPath>Weapons/Modular/Ammunition/HD_Bullet_12799M2</texPath><texFill>0.61</texFill></li>
+          <li><projectile>HD_Bullet_12799M8_Proj</projectile><code>M8 API</code><texPath>Weapons/Modular/Ammunition/HD_Bullet_12799M8</texPath><texFill>0.61</texFill></li>
+          <li><projectile>HD_Bullet_12799M20_Proj</projectile><code>M20 API-T</code><texPath>Weapons/Modular/Ammunition/HD_Bullet_12799M20</texPath><texFill>0.61</texFill></li>
+          <li><projectile>HD_Bullet_12799M1_Proj</projectile><code>M1 INC</code><texPath>Weapons/Modular/Ammunition/HD_Bullet_12799M1</texPath><texFill>0.61</texFill></li>
+          <li><projectile>HD_Bullet_12799M17_Proj</projectile><code>M17 T</code><texPath>Weapons/Modular/Ammunition/HD_Bullet_12799M17</texPath><texFill>0.61</texFill></li>
+          <li><projectile>HD_Bullet_12799M903_Proj</projectile><code>M903 SLAP</code><texPath>Weapons/Modular/Ammunition/HD_Bullet_12799M903</texPath><texFill>0.61</texFill><research><li>HelodAdvancedAmmunition</li></research></li>
+          <li><projectile>HD_Bullet_12799M962_Proj</projectile><code>M962 SLAP-T</code><texPath>Weapons/Modular/Ammunition/HD_Bullet_12799M962</texPath><texFill>0.61</texFill><research><li>HelodAdvancedAmmunition</li></research></li>
+          <li><projectile>HD_Bullet_12799MK169_Proj</projectile><code>MK169 APEI</code><texPath>Weapons/Modular/Ammunition/HD_Bullet_12799MK169</texPath><texFill>0.61</texFill><research><li>HelodAdvancedAmmunition</li></research></li>
+          <li><projectile>HD_Bullet_12799MK211_Proj</projectile><code>MK211 HEIAP</code><texPath>Weapons/Modular/Ammunition/HD_Bullet_12799MK211</texPath><texFill>0.61</texFill><research><li>HelodAdvancedAmmunition</li></research></li>
+          <li><projectile>HD_Bullet_12799MK300_Proj</projectile><code>MK300 API-T</code><texPath>Weapons/Modular/Ammunition/HD_Bullet_12799MK300</texPath><texFill>0.61</texFill><research><li>HelodAdvancedAmmunition</li></research></li>
         </rounds>
         <defaultSequence><li>HD_Bullet_12799M8_Proj</li><li>HD_Bullet_12799M8_Proj</li><li>HD_Bullet_12799M8_Proj</li><li>HD_Bullet_12799M8_Proj</li><li>HD_Bullet_12799M20_Proj</li></defaultSequence>
       </li>

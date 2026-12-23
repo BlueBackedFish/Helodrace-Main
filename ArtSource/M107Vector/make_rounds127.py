@@ -1,8 +1,7 @@
 """12.7x99mm hand-held round pictures (HD_Bullet_12799*) and the fired case (HD_Shell_12799).
 
-ArtSource/Ammo127/make_ammo127.py draws the rounds from real dimensions; its pictures in
-Weapons/GreatWar/Ammo carry a black item outline, so the graph rifles need a set without one, drawn like
-HD_Bullet_76251*. The case comes from fired_case_svg of ArtSource/FiredCases/make_fired_cases.py with the
+ArtSource/Ammo127/make_ammo127.py draws the rounds from real dimensions, without an item outline like
+HD_Bullet_76251*; the belts of the M2HB and the CROWS use the same pictures. The case comes from fired_case_svg of ArtSource/FiredCases/make_fired_cases.py with the
 same outline. Both sit on a 512 px canvas at 2.22 px/mm with the same base line, so case and round match.
 
     python ArtSource/M107Vector/make_rounds127.py
@@ -17,8 +16,8 @@ ART = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ART, "FiredCases"))
 from make_fired_cases import fired_case_svg, load  # noqa: E402
 
-# The loads the M107 manual (TM 9-1005-239-10) allows that have a projectile in the mod, and M1/M17.
-ROUNDS = ("MK211", "M8", "M20", "M2", "M1", "M17")
+# Every 12.7 mm load that has a projectile in the mod.
+ROUNDS = ("MK211", "M8", "M20", "M2", "M1", "M17", "M903", "M962", "MK169", "MK300")
 TEX = os.path.join(ART, "..", "Textures", "Weapons", "Modular", "Ammunition")
 
 

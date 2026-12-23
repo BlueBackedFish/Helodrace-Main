@@ -1821,36 +1821,6 @@
       "height": 25
     },
     {
-      "variant": "Ammo919",
-      "label": "919AP",
-      "svgId": "919AP",
-      "texture": "HDG_AR15_Round_919AP",
-      "x": 1141,
-      "y": 192,
-      "width": 74,
-      "height": 25
-    },
-    {
-      "variant": "Ammo919",
-      "label": "919JHP",
-      "svgId": "919JHP",
-      "texture": "HDG_AR15_Round_919JHP",
-      "x": 1141,
-      "y": 192,
-      "width": 74,
-      "height": 25
-    },
-    {
-      "variant": "Ammo919",
-      "label": "919Tracer",
-      "svgId": "919Tracer",
-      "texture": "HDG_AR15_Round_919Tracer",
-      "x": 1141,
-      "y": 192,
-      "width": 74,
-      "height": 25
-    },
-    {
       "variant": "M4A1",
       "label": "surefire mag5-60 60rd",
       "svgId": "g_surefire_mag60",
