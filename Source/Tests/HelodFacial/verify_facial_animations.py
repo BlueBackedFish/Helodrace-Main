@@ -4,10 +4,10 @@
 - every referenced shape def exists in Facial Animation or in our shape-def patch, and every
   Helod texture variant folder of that layer has its texture (known fallbacks are listed);
 - the shapes SmokingFacialPatch.cs sets from code pass the same shape and texture checks;
-- HelodConditionDef faces pass the same checks, and their hediffs, stages and mental states exist;
+- HelodConditionDef faces pass the same checks, and their hediffs, stages, needs and mental states exist;
 - every targetJobs / targetThoughtDefs entry exists in RimWorld (all DLC) or Helodrace.
 
-Usage: python verify_facial_animations.py [--rimworld PATH] [--facial PATH]
+Usage: python verify_facial_animations.py [--rimworld PATH] [--facial PATH] [--blancas PATH]
 """
 import argparse
 import glob
@@ -77,6 +77,7 @@ def main():
     parser.add_argument("--rimworld", default=os.environ.get(
         "RimWorldPath", r"C:\Program Files (x86)\Steam\steamapps\common\RimWorld"))
     parser.add_argument("--facial", default=None)
+    parser.add_argument("--blancas", default=os.path.join(ROOT, "..", "Helodrace-blancasdrugs"))
     args = parser.parse_args()
     facial = args.facial or os.path.join(args.rimworld, "..", "..", "workshop", "content",
                                          "294100", "1635901197", "1.7")
@@ -171,7 +172,10 @@ def main():
 
     # Condition faces (HelodConditionDef) name shapes in the main mod's Defs, applied by ConditionFacialPatch.cs.
     hediff_stages = {}
-    for path in game_defs:
+    blancas_defs = xml_files(os.path.join(args.blancas, "Defs"))
+    if not blancas_defs:
+        errors.append("Blanca's Drugs Defs not found; pass --blancas")
+    for path in game_defs + blancas_defs:
         try:
             root = ET.parse(path).getroot()
         except ET.ParseError:
@@ -180,7 +184,10 @@ def main():
             if el.findtext("defName"):
                 hediff_stages[el.findtext("defName")] = max(1, len(el.findall("stages/li")))
     mental_states = defs_in(game_defs, "MentalStateDef")
-    face_fields = {"head": "headShapeDef", "brow": "browShapeDef", "lid": "lidShapeDef", "mouth": "mouthShapeDef"}
+    needs = defs_in(game_defs, "NeedDef")
+    face_flags = {"dullEyes", "fewBlinks"}
+    face_fields = {"head": "headShapeDef", "brow": "browShapeDef", "lid": "lidShapeDef", "mouth": "mouthShapeDef",
+                   "eyeball": "eyeballShapeDef"}
     conditions = {}
     for path in xml_files(os.path.join(ROOT, "Defs"), os.path.join(ROOT, "Compat")):
         try:
@@ -193,10 +200,15 @@ def main():
             if name in conditions:
                 errors.append(f"duplicate condition {name}")
             conditions[name] = el
+            blancas = os.path.join("Compat", "BlancasDrugs") in path
+            if el.findtext("need") and el.findtext("need") not in needs:
+                errors.append(f"{name}: NeedDef {el.findtext('need')} does not exist")
             for hediff in el.findall("hediffs/li"):
                 stages = hediff_stages.get(hediff.text)
                 if stages is None:
                     errors.append(f"{name}: HediffDef {hediff.text} does not exist")
+                elif hediff.text.startswith("BD_") and not blancas:
+                    errors.append(f"{name}: {hediff.text} belongs in Compat/BlancasDrugs")
                 elif int(el.findtext("criteria/minStage") or 0) >= stages:
                     errors.append(f"{name}: {hediff.text} has only {stages} stages")
             for state in el.findall("mentalStates/li"):
@@ -204,6 +216,10 @@ def main():
                     errors.append(f"{name}: MentalStateDef {state.text} does not exist")
             for face in el.findall("face") + el.findall("faceEvents/li/face"):
                 for child in face:
+                    if child.tag in face_flags:
+                        if child.text not in ("true", "false"):
+                            errors.append(f"{name}: {child.tag} must be true or false")
+                        continue
                     field = face_fields.get(child.tag)
                     if field is None:
                         errors.append(f"{name}: unknown face field {child.tag}")

@@ -69,7 +69,20 @@ namespace Helodrace
     /// </summary>
     public sealed class HelodConditionFace
     {
-        public string head, brow, lid, mouth;
+        public string head, brow, lid, mouth, eyeball;
+        /// <summary>No light in the eyes. Read from the condition's own face, not from passing ones.</summary>
+        public bool dullEyes;
+        /// <summary>Holds back most blinks. Read from the condition's own face, not from passing ones.</summary>
+        public bool fewBlinks;
+
+        private const int BlinkWindowTicks = 600;
+
+        /// <summary>One ten-second window in three lets the pawn blink as usual.</summary>
+        public static bool HoldsBlink(int tick, int seed)
+        {
+            int window = tick / BlinkWindowTicks + (int)(AppendageMotion.Unit(seed, 211) * 3f);
+            return window % 3 != 0;
+        }
     }
 
     /// <summary>A passing expression over the condition's face: a growl, a yawn, a long blink.</summary>

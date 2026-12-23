@@ -18,6 +18,9 @@ namespace Helodrace
         public HelodConditionCriteria criteria = new HelodConditionCriteria();
         /// <summary>When set, the pawn must also be in one of these mental states.</summary>
         public List<MentalStateDef> mentalStates;
+        /// <summary>When set, this need must also be below maxNeedLevel (0..1).</summary>
+        public NeedDef need;
+        public float maxNeedLevel = 1f;
         /// <summary>Also decides whether the disease or the drug sets the face.</summary>
         public int priority;
         public AppendageModifier appendages;
@@ -33,6 +36,7 @@ namespace Helodrace
             if (hediffs.NullOrEmpty()) yield return "no hediffs";
             string problem = criteria == null ? "criteria is null" : criteria.Error();
             if (problem != null) yield return problem;
+            if (need == null && maxNeedLevel != 1f) yield return "maxNeedLevel without a need";
             problem = appendages?.Error();
             if (problem != null) yield return problem;
             if (faceEvents == null) yield break;
@@ -112,6 +116,7 @@ namespace Helodrace
                     HelodConditionDef candidate = candidates[c];
                     if (!candidate.criteria.Matches(hediff.CurStageIndex, hediff.Severity, hediff.ageTicks)) continue;
                     if (candidate.mentalStates != null && (mental == null || !candidate.mentalStates.Contains(mental))) continue;
+                    if (candidate.need != null && !(pawn.needs?.TryGetNeed(candidate.need)?.CurLevelPercentage < candidate.maxNeedLevel)) continue;
                     if (candidate.slot == HelodConditionSlot.Disease) state.Disease = Higher(state.Disease, candidate);
                     else state.Drug = Higher(state.Drug, candidate);
                 }

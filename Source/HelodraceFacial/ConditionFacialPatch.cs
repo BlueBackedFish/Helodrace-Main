@@ -53,6 +53,15 @@ namespace HelodraceFacial
             if (!ShowsExpression(pawn)) return;
             BrowShapeDef brow = Shapes<BrowShapeDef>.Get(passing?.brow ?? face?.brow);
             if (brow != null) pawn.GetComp<BrowControllerComp>()?.SetShape(brow);
+            EyeballControllerComp eyeballs = pawn.GetComp<EyeballControllerComp>();
+            EyeballShapeDef eyeball = Shapes<EyeballShapeDef>.Get(passing?.eyeball ?? face?.eyeball);
+            if (eyeball != null) eyeballs?.SetShape(eyeball);
+            bool dull = face?.dullEyes == true;
+            if (dull) HideHighlights(eyeballs);
+            // A passing expression may close the eyes on purpose.
+            if (passing?.lid == null && face?.fewBlinks == true
+                && HelodConditionFace.HoldsBlink(Find.TickManager?.TicksGame ?? 0, pawn.thingIDNumber))
+                HoldEyesOpen(pawn, eyeballs, !dull, !dull && __instance.AnimationParam.enableHighlight);
             SetLid(pawn, Shapes<LidShapeDef>.Get(passing?.lid ?? face?.lid));
             // Chewing keeps the mouth.
             if (pawn.CurJobDef == JobDefOf.Ingest) return;
@@ -79,6 +88,29 @@ namespace HelodraceFacial
             return job != JobDefOf.Vomit && job != JobDefOf.FleeAndCower
                 && job != HelodConfrontationDefOf.HD_HelodConfront
                 && job != HelodConfrontationDefOf.HD_HelodMediate;
+        }
+
+        // Eyes without a left/right mask, like the Helod's, carry the highlight on the Cover layer.
+        private static void HideHighlights(EyeballControllerComp eyeballs)
+        {
+            eyeballs?.SetVisible(NLFacialAnimationLayerType.Cover, false);
+            eyeballs?.SetVisible(NLFacialAnimationLayerType.L_Option, false);
+            eyeballs?.SetVisible(NLFacialAnimationLayerType.R_Option, false);
+        }
+
+        // Undoes the closed lid of a blink, with the eyeballs the frame hid behind it.
+        private static void HoldEyesOpen(Pawn pawn, EyeballControllerComp eyeballs, bool cover, bool option)
+        {
+            LidControllerComp lid = pawn.GetComp<LidControllerComp>();
+            LidShapeDef open = Shapes<LidShapeDef>.Get("normal");
+            if (lid == null || open == null || eyeballs == null || LidShapeOf(lid)?.disableEyeball != true) return;
+            lid.SetShape(open);
+            eyeballs.SetVisible(NLFacialAnimationLayerType.Basic, true);
+            eyeballs.SetVisible(NLFacialAnimationLayerType.Cover, cover);
+            eyeballs.SetVisible(NLFacialAnimationLayerType.L_Basic, true);
+            eyeballs.SetVisible(NLFacialAnimationLayerType.R_Basic, true);
+            eyeballs.SetVisible(NLFacialAnimationLayerType.L_Option, option);
+            eyeballs.SetVisible(NLFacialAnimationLayerType.R_Option, option);
         }
 
         private static void SetLid(Pawn pawn, LidShapeDef shape)

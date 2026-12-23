@@ -8,6 +8,12 @@ TITLES = {
     "Scaria": "스카리아 (평상시)", "ScariaRage": "스카리아 (광폭화)",
     "SleepingSicknessMild": "수면병 경증 (0.3)", "SleepingSicknessSevere": "수면병 중증 (0.7)",
     "SleepingSicknessExtreme": "수면병 위독 (0.9)",
+    "BTXRelief": "BTX 복용 직후", "BTXCraving": "BTX 갈망 (욕구 0.35)", "BTXDeficiencyMinor": "BTX 결핍 경미",
+    "BTXDeficiencySevere": "BTX 결핍", "BTXDeficiencyCritical": "BTX 결핍 위독",
+    "StimulantOnset": "각성제 상승 (데속신)", "DesoxynPeak": "데속신 절정", "StimulantPeak": "벤제드린 절정",
+    "ModafinilPeak": "모다피닐 절정", "StimulantComedown": "각성제 하강 (데속신)",
+    "StimulantCrashHard": "데속신 크래시", "StimulantCrashLight": "모다피닐 크래시",
+    "Opiate": "모르핀", "Fentanyl": "펜타닐", "Ketamine": "케타민",
 }
 COLUMNS = ["건강함 (비교용)", "정면", "동쪽", "뒷면", "서쪽"]
 

@@ -13,9 +13,9 @@ using Verse.AI;
 namespace Helodrace.Tests.ConditionCapture;
 
 /// <summary>
-/// Stages every disease condition on real pawns in the real game and saves one PNG per two ticks.
+/// Stages every disease or drug condition on real pawns in the real game and saves one PNG per two ticks.
 /// Column 1 is a healthy Helod; columns 2-5 carry the condition and face south, east, north and west.
-/// Runs only with -hdConditionCapture=&lt;outDir&gt;.
+/// Runs only with -hdConditionCapture=&lt;outDir&gt;; -hdConditionCaptureSet=drug films the drugs.
 /// </summary>
 [StaticConstructorOnStartup]
 public static class Boot
@@ -51,9 +51,11 @@ public static class Boot
 
 public sealed class Recorder : GameComponent
 {
-    private sealed record Scene(string Name, string Hediff, float Severity, bool Berserk, string Expected);
+    /// <summary>Hours is the age the effect is held at; Need is the BTX level.</summary>
+    private sealed record Scene(string Name, string Hediff, float Severity, bool Berserk, string Expected, float Hours = 1f, float Need = 0.9f);
 
-    private static readonly Scene[] Scenes =
+    private const string Addiction = "HD_BTXAddiction";
+    private static readonly Scene[] Diseases =
     {
         new Scene("FeverMild", "Flu", 0.3f, false, "HD_Condition_FeverMild"),
         new Scene("FeverSevere", "Flu", 0.7f, false, "HD_Condition_FeverSevere"),
@@ -64,9 +66,30 @@ public sealed class Recorder : GameComponent
         new Scene("SleepingSicknessSevere", "SleepingSickness", 0.7f, false, "HD_Condition_SleepingSicknessSevere"),
         new Scene("SleepingSicknessExtreme", "SleepingSickness", 0.9f, false, "HD_Condition_SleepingSicknessExtreme"),
     };
+    private static readonly Scene[] Drugs =
+    {
+        new Scene("BTXRelief", "HD_BTXHigh", 1f, false, "HD_Condition_BTXRelief", 0.1f),
+        new Scene("BTXCraving", Addiction, 0f, false, "HD_Condition_BTXCraving", 1f, 0.35f),
+        new Scene("BTXDeficiencyMinor", "HD_BTXDeficiency", 0.1f, false, "HD_Condition_BTXDeficiencyMinor", 1f, 0.2f),
+        new Scene("BTXDeficiencySevere", "HD_BTXDeficiency", 0.4f, false, "HD_Condition_BTXDeficiencySevere", 1f, 0.2f),
+        new Scene("BTXDeficiencyCritical", "HD_BTXDeficiency", 0.7f, false, "HD_Condition_BTXDeficiencyCritical", 1f, 0.2f),
+        new Scene("StimulantOnset", "BD_DesoxynHigh", 0.9f, false, "HD_Condition_StimulantOnset", 0.1f),
+        new Scene("DesoxynPeak", "BD_DesoxynHigh", 0.85f, false, "HD_Condition_DesoxynPeak"),
+        new Scene("StimulantPeak", "BD_BenzedrineHigh", 0.85f, false, "HD_Condition_StimulantPeak"),
+        new Scene("ModafinilPeak", "BD_ModafinilHigh", 0.85f, false, "HD_Condition_ModafinilPeak"),
+        new Scene("StimulantComedown", "BD_DesoxynHigh", 0.45f, false, "HD_Condition_StimulantComedown"),
+        new Scene("StimulantCrashHard", "BD_DesoxynCrash", 0.3f, false, "HD_Condition_StimulantCrashHard"),
+        new Scene("StimulantCrashLight", "BD_ModafinilCrash", 0.3f, false, "HD_Condition_StimulantCrashLight"),
+        new Scene("Opiate", "BD_MorphineHigh", 0.9f, false, "HD_Condition_Opiate"),
+        new Scene("Fentanyl", "BD_FentanylHigh", 0.9f, false, "HD_Condition_Fentanyl"),
+        new Scene("Ketamine", "BD_KetamineHigh", 0.9f, false, "HD_Condition_Ketamine"),
+    };
+    private static readonly Scene[] Scenes =
+        GenCommandLine.TryGetCommandLineArg("hdConditionCaptureSet", out string set) && set == "drug" ? Drugs : Diseases;
     private static readonly Rot4[] Facings = { Rot4.South, Rot4.South, Rot4.East, Rot4.North, Rot4.West };
 
-    private const int SettleTicks = 90, SceneTicks = 480, FrameTicks = 2, Width = 1920, Height = 1080;
+    private const int SettleTicks = 90, FrameTicks = 2, Width = 1920, Height = 1080;
+    private static readonly int SceneTicks = Scenes == Drugs ? 360 : 480;
     private const float ViewHalfHeight = 1.55f;
 
     public static bool Hold { get; private set; }
@@ -142,7 +165,7 @@ public sealed class Recorder : GameComponent
         map.weatherManager.curWeather = map.weatherManager.lastWeather = WeatherDefOf.Clear;
 
         foreach (Pawn other in map.mapPawns.AllPawnsSpawned.ToList())
-            if (other.RaceProps.Animal) other.Destroy();
+            other.Destroy();
         IntVec3 center = map.Center + new IntVec3(0, 0, 45);
         CellRect room = CellRect.CenteredOn(center, 10);
         foreach (IntVec3 cell in room)
@@ -189,7 +212,13 @@ public sealed class Recorder : GameComponent
         foreach (Need need in pawn.needs.AllNeeds) need.CurLevelPercentage = need is Need_Mood ? 0.5f : 0.9f;
         if (i == 0 || scene < 0) return;
         Hediff hediff = pawn.health.hediffSet.GetFirstHediffOfDef(DefDatabase<HediffDef>.GetNamed(Scenes[scene].Hediff));
-        if (hediff != null) hediff.Severity = Scenes[scene].Severity;
+        if (hediff != null && Scenes[scene].Hediff != Addiction)
+        {
+            hediff.Severity = Scenes[scene].Severity;
+            hediff.ageTicks = (int)(Scenes[scene].Hours * GenDate.TicksPerHour);
+        }
+        Need btx = pawn.needs.AllNeeds.FirstOrDefault(n => n.def.defName == "Chemical_BTX");
+        if (btx != null) btx.CurLevelPercentage = Scenes[scene].Need;
     }
 
     private void StartScene(int next)
@@ -199,13 +228,14 @@ public sealed class Recorder : GameComponent
         {
             Pawn pawn = pawns[i];
             pawn.mindState.mentalStateHandler.CurState?.RecoverFromState();
-            if (scene >= 0)
-            {
-                Hediff old = pawn.health.hediffSet.GetFirstHediffOfDef(DefDatabase<HediffDef>.GetNamed(Scenes[scene].Hediff));
-                if (old != null) pawn.health.RemoveHediff(old);
-            }
-            Hediff added = pawn.health.AddHediff(DefDatabase<HediffDef>.GetNamed(Scenes[next].Hediff));
-            added.Severity = Scenes[next].Severity;
+            // Ending a drug can leave a recovery effect behind, so clear everything the last scene brought.
+            for (int pass = 0; pass < 3; pass++)
+                foreach (Hediff old in pawn.health.hediffSet.hediffs.ToList())
+                    if (old.def.defName.StartsWith("BD_") || old.def.defName == "HD_BTXHigh" || old.def.defName == "HD_BTXDeficiency"
+                        || (scene >= 0 && old.def.defName == Scenes[scene].Hediff && old.def.defName != Addiction))
+                        pawn.health.RemoveHediff(old);
+            if (Scenes[next].Hediff != Addiction)
+                pawn.health.AddHediff(DefDatabase<HediffDef>.GetNamed(Scenes[next].Hediff)).Severity = Scenes[next].Severity;
             if (Scenes[next].Berserk) pawn.mindState.mentalStateHandler.TryStartMentalState(MentalStateDefOf.Berserk, null, true);
         }
         scene = next;
@@ -219,12 +249,13 @@ public sealed class Recorder : GameComponent
         for (int i = 0; i < pawns.Count; i++)
         {
             Pawn pawn = pawns[i];
-            HelodConditions.Get(pawn, out HelodConditionDef disease, out _);
-            string expected = i == 0 ? "none" : Scenes[scene].Expected, actual = disease?.defName ?? "none";
+            HelodConditions.Get(pawn, out HelodConditionDef disease, out HelodConditionDef drug);
+            string expected = i == 0 ? "none" : Scenes[scene].Expected, actual = (Scenes == Drugs ? drug : disease)?.defName ?? "none";
             bool ok = expected == actual && !pawn.Downed && !pawn.Dead;
             if (!ok) failures++;
             report.AppendLine((ok ? "PASS " : "FAIL ") + Scenes[scene].Name + " pawn " + i + ": " + actual + ", job " + pawn.CurJobDef?.defName
                 + ", mental " + (pawn.MentalStateDef?.defName ?? "none") + ", pain " + pawn.health.hediffSet.PainTotal.ToString("0.00")
+                + ", stage " + (pawn.health.hediffSet.GetFirstHediffOfDef(DefDatabase<HediffDef>.GetNamed(Scenes[scene].Hediff))?.CurStageIndex ?? -1)
                 + ", downed " + pawn.Downed + ", awake " + pawn.Awake());
         }
     }

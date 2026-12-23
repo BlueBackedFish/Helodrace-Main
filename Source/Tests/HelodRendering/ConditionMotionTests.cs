@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Xml.Linq;
@@ -16,8 +17,10 @@ internal static class ConditionMotionTests
         TwitchesKeepTheirTiming();
         TacticalJobs();
         FaceEvents();
+        BlinkHolding();
         DiseaseStages();
-        Console.WriteLine("PASS: condition motion (criteria, neutral, stacking, limits, mood weight, tremor, spasms, tactical jobs, face events, disease stages).");
+        DrugPhases();
+        Console.WriteLine("PASS: condition motion (criteria, neutral, stacking, limits, mood weight, tremor, spasms, tactical jobs, face events, blinks, disease stages, drug phases).");
     }
 
     private static void Criteria()
@@ -158,13 +161,100 @@ internal static class ConditionMotionTests
         Require(together < active / 3, "Neighbouring pawns must not yawn together.");
     }
 
-    // Reads the shipped defs, so a gap or overlap between stages fails here.
-    private static void DiseaseStages()
+    private static void BlinkHolding()
+    {
+        for (int seed = 0; seed < 50; seed++)
+        {
+            int held = 0;
+            for (int window = 0; window < 300; window++) if (HelodConditionFace.HoldsBlink(window * 600 + 5, seed)) held++;
+            Require(held == 200, "Two blinks in three are held back, got " + held);
+        }
+    }
+
+    private static List<XElement> LoadConditions(string file)
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
         while (directory != null && !Directory.Exists(Path.Combine(directory.FullName, "Defs"))) directory = directory.Parent;
-        var defs = XDocument.Load(Path.Combine(directory.FullName, "Defs/Helod/Health/Conditions_Disease.xml"))
-            .Root.Elements("Helodrace.HelodConditionDef").ToList();
+        return XDocument.Load(Path.Combine(directory.FullName, file)).Root.Elements("Helodrace.HelodConditionDef").ToList();
+    }
+
+    private static HelodConditionCriteria CriteriaOf(XElement def)
+    {
+        var c = new HelodConditionCriteria();
+        foreach (XElement e in def.Element("criteria")?.Elements() ?? Enumerable.Empty<XElement>())
+            switch (e.Name.LocalName)
+            {
+                case "minStage": c.minStage = (int)e; break;
+                case "maxStage": c.maxStage = (int)e; break;
+                case "minSeverity": c.minSeverity = (float)e; break;
+                case "maxSeverity": c.maxSeverity = (float)e; break;
+                case "minHours": c.minHours = (float)e; break;
+                case "maxHours": c.maxHours = (float)e; break;
+                default: throw new Exception("Unhandled criteria field " + e.Name);
+            }
+        return c;
+    }
+
+    // Walks each drug through the severities and ages it really passes.
+    private static void DrugPhases()
+    {
+        var defs = LoadConditions("Defs/Helod/Health/Conditions_BTX.xml");
+        defs.AddRange(LoadConditions("Compat/BlancasDrugs/Defs/Conditions_BlancasDrugs.xml"));
+
+        Expect("HD_BTXHigh", 0, 1f, 0f, "BTXRelief");
+        Expect("HD_BTXHigh", 0, 0.98f, 0.49f, "BTXRelief");
+        Expect("HD_BTXHigh", 0, 0.97f, 0.5f, null);
+        Expect("HD_BTXDeficiency", 0, 0.1f, 20f, "BTXDeficiencyMinor");
+        Expect("HD_BTXDeficiency", 1, 0.3f, 80f, "BTXDeficiencySevere");
+        Expect("HD_BTXDeficiency", 2, 0.7f, 200f, "BTXDeficiencyCritical");
+        Expect("HD_BTXAddiction", 0, 1f, 1000f, "BTXCraving");
+        XElement craving = defs.Single(d => d.Element("defName").Value == "HD_Condition_BTXCraving");
+        Require(craving.Element("need")?.Value == "Chemical_BTX" && (float)craving.Element("maxNeedLevel") is > 0.3f and < 1f,
+            "The permanent addiction shows only when the need runs low, before the deficiency at 0.3.");
+
+        Stimulant("Desoxyn", "DesoxynPeak", "StimulantComedown", 0.4f, "StimulantCrashHard");
+        Stimulant("Benzedrine", "StimulantPeak", "StimulantComedown", 0.4f, "StimulantCrashHard");
+        Stimulant("Dexedrine", "StimulantPeak", "StimulantComedown", 0.4f, "StimulantCrashLight");
+        Stimulant("CocaineCola", "StimulantPeak", "CocaineColaComedown", 0.6f, "StimulantCrashLight");
+        Stimulant("Modafinil", "ModafinilPeak", "StimulantComedown", 0.4f, "StimulantCrashLight");
+        foreach (float severity in new[] { 1f, 0.5f, 0.05f })
+        {
+            Expect("BD_MorphineHigh", 0, severity, 0.1f, "Opiate");
+            Expect("BD_LaudanumHigh", 0, severity, 3f, "Opiate");
+            Expect("BD_FentanylHigh", 0, severity, 1f, "Fentanyl");
+            Expect("BD_KetamineHigh", 0, severity, 1f, "Ketamine");
+        }
+
+        void Stimulant(string drug, string peak, string comedown, float crash, string crashed)
+        {
+            string high = "BD_" + drug + "High";
+            Expect(high, 0, 0.9f, 0f, "StimulantOnset");
+            Expect(high, 0, 0.88f, 0.5f, peak);
+            Expect(high, 0, crash + 0.15f, 10f, peak);
+            Expect(high, 0, crash + 0.05f, 15f, comedown);
+            Expect(high, 0, crash, 20f, comedown);
+            // Stage 1 is the Helod variant of the crash.
+            Expect("BD_" + drug + "Crash", 1, crash - 0.01f, 20f, crashed);
+            Expect("BD_" + drug + "Crash", 1, 0.01f, 40f, crashed);
+        }
+
+        void Expect(string hediff, int stage, float severity, float hours, string expected)
+        {
+            var matches = defs.Where(d => d.Element("hediffs").Elements("li").Any(l => l.Value == hediff)
+                    && CriteriaOf(d).Matches(stage, severity, (int)MathF.Round(hours * 2500f)))
+                .OrderByDescending(d => (int)d.Element("priority")).ToList();
+            string at = hediff + " at " + severity + " after " + hours + " h";
+            Require(matches.Count < 2 || (int)matches[0].Element("priority") > (int)matches[1].Element("priority"), at + " is ambiguous.");
+            Require(matches.All(d => d.Element("slot").Value == "Drug"), at + " must use the drug slot.");
+            string found = matches.FirstOrDefault()?.Element("defName").Value;
+            Require(found == (expected == null ? null : "HD_Condition_" + expected), at + " shows " + (found ?? "nothing") + ", expected " + (expected ?? "nothing"));
+        }
+    }
+
+    // Reads the shipped defs, so a gap or overlap between stages fails here.
+    private static void DiseaseStages()
+    {
+        var defs = LoadConditions("Defs/Helod/Health/Conditions_Disease.xml");
 
         Expect("Flu", null, "FeverMild", "FeverSevere", "FeverExtreme");
         Expect("Malaria", null, "FeverMild", "FeverSevere", "FeverExtreme");
@@ -184,26 +274,13 @@ internal static class ConditionMotionTests
             {
                 var matches = defs.Where(d => d.Element("hediffs").Elements("li").Any(l => l.Value == hediff)
                     && (d.Element("mentalStates") == null || d.Element("mentalStates").Elements("li").Any(l => l.Value == mental))
-                    && Criteria(d).Matches(stage, 0.5f, 0)).OrderByDescending(d => (int)d.Element("priority")).ToList();
+                    && CriteriaOf(d).Matches(stage, 0.5f, 0)).OrderByDescending(d => (int)d.Element("priority")).ToList();
                 Require(matches.Count < 2 || (int)matches[0].Element("priority") > (int)matches[1].Element("priority"),
                     hediff + " stage " + stage + " is ambiguous.");
                 string found = matches.FirstOrDefault()?.Element("defName").Value;
                 string expected = byStage[stage] == null ? null : "HD_Condition_" + byStage[stage];
                 Require(found == expected, hediff + " stage " + stage + " shows " + (found ?? "nothing") + ", expected " + (expected ?? "nothing"));
             }
-        }
-
-        static HelodConditionCriteria Criteria(XElement def)
-        {
-            var c = new HelodConditionCriteria();
-            foreach (XElement e in def.Element("criteria")?.Elements() ?? Enumerable.Empty<XElement>())
-                switch (e.Name.LocalName)
-                {
-                    case "minStage": c.minStage = (int)e; break;
-                    case "maxStage": c.maxStage = (int)e; break;
-                    default: throw new Exception("Unhandled criteria field " + e.Name);
-                }
-            return c;
         }
     }
 
