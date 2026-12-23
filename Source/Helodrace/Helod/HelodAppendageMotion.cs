@@ -52,12 +52,17 @@ namespace Helodrace
         public float TailBias, TailAmp, TailHz;
         public float EarBias, EarAmp, EarHz;
         public bool Twitch;
+        // Added by health conditions (ConditionMotion); a plain mood has none.
+        public float TwitchScale;
+        public float Tremor;
+        public float SpasmSeconds, SpasmDegrees;
 
         public AppendageProfile(float tailBias, float tailAmp, float tailHz,
             float earBias, float earAmp, float earHz, bool twitch)
         {
             TailBias = tailBias; TailAmp = tailAmp; TailHz = tailHz;
             EarBias = earBias; EarAmp = earAmp; EarHz = earHz; Twitch = twitch;
+            TwitchScale = 1f; Tremor = 0f; SpasmSeconds = 0f; SpasmDegrees = 0f;
         }
     }
 
@@ -170,6 +175,11 @@ namespace Helodrace
             }
         }
 
+        /// <summary>Slide, takedown and subdue, plus every job of the tactical AI.</summary>
+        public static bool IsTacticalJob(string defName)
+            => defName.StartsWith("HD_Tactical", StringComparison.Ordinal)
+                || defName.StartsWith("HD_NewTactical", StringComparison.Ordinal);
+
         /// <summary>Deterministic 0..1 value for a seed and salt.</summary>
         public static float Unit(int seed, int salt)
         {
@@ -186,6 +196,8 @@ namespace Helodrace
     internal sealed class AppendageAnimState
     {
         private const float TwoPi = MathF.PI * 2f;
+        private const float TremorHz = 9f;
+        private const float TailSpasmScale = 0.6f;
 
         public int LastTick = int.MinValue;
         public int NextSignalTick = int.MinValue;
@@ -195,11 +207,18 @@ namespace Helodrace
         public float TailBias, TailAmp, TailHz;
         public float EarBias, EarAmp, EarHz;
         public float TailPhase, EarPhase;
+        public float Tremor, TremorPhase;
 
         private readonly int seed;
         private uint rng;
         private readonly EarTwitch[] twitches = new EarTwitch[2];
         private int tick;
+
+        // Spasms draw from their own sequence so they never shift the ear twitches.
+        private uint spasmRng;
+        private bool spasmScheduled;
+        private int spasmStart, spasmEnd, spasmNext;
+        private float spasmDegrees;
 
         private struct EarTwitch
         {
@@ -211,6 +230,7 @@ namespace Helodrace
         {
             this.seed = seed;
             rng = unchecked((uint)seed * 747796405u + 2891336453u) | 1u;
+            spasmRng = unchecked((uint)seed * 2891336453u + 747796405u) | 1u;
             TailPhase = AppendageMotion.Unit(seed, 1) * TwoPi;
             EarPhase = AppendageMotion.Unit(seed, 2) * TwoPi;
         }
@@ -228,6 +248,7 @@ namespace Helodrace
                 tick = now;
                 ScheduleTwitch(0, now, true);
                 ScheduleTwitch(1, now, true);
+                AdvanceSpasm(now, target);
                 return;
             }
             int elapsed = now - LastTick;
@@ -248,11 +269,14 @@ namespace Helodrace
             EarBias += (target.EarBias - EarBias) * k;
             EarAmp += (target.EarAmp - EarAmp) * k;
             EarHz += (target.EarHz - EarHz) * k;
+            Tremor += (target.Tremor - Tremor) * k;
 
             // Integrating the phase keeps the wave continuous while its frequency blends.
             float seconds = elapsed / AppendageMotion.TicksPerSecond;
             TailPhase = Wrap(TailPhase + TwoPi * TailHz * seconds);
             EarPhase = Wrap(EarPhase + TwoPi * EarHz * seconds);
+            TremorPhase = Wrap(TremorPhase + TwoPi * TremorHz * seconds);
+            AdvanceSpasm(now, target);
 
             for (int ear = 0; ear < 2; ear++)
             {
@@ -266,12 +290,15 @@ namespace Helodrace
             }
         }
 
-        public float TailValue() => TailAmp * MathF.Sin(TailPhase);
+        public float TailValue() => TailAmp * MathF.Sin(TailPhase)
+            + Tremor * MathF.Sin(TremorPhase) + SpasmValue() * TailSpasmScale;
 
         public float EarValue(bool right)
         {
             float phase = right ? EarPhase + AppendageMotion.RightEarPhaseLag : EarPhase;
-            return EarBias + EarAmp * MathF.Sin(phase) + TwitchValue(right ? 1 : 0);
+            return EarBias + EarAmp * MathF.Sin(phase) + TwitchValue(right ? 1 : 0)
+                // The ears shake against each other; a spasm jerks both.
+                + Tremor * MathF.Sin(TremorPhase + (right ? 2.4f : 0.7f)) + SpasmValue();
         }
 
         public float TwitchValue(int ear)
@@ -282,6 +309,14 @@ namespace Helodrace
             return t.Amp * MathF.Sin(MathF.PI * u);
         }
 
+        /// <summary>A short jerk in either direction; 0 between spasms.</summary>
+        public float SpasmValue()
+        {
+            if (tick < spasmStart || tick >= spasmEnd) return 0f;
+            float u = (tick - spasmStart) / (float)(spasmEnd - spasmStart);
+            return spasmDegrees * MathF.Sin(MathF.PI * u);
+        }
+
         public bool Twitching(int ear) => tick >= twitches[ear].Start && tick < twitches[ear].End;
 
         public int NextTwitchTick(int ear) => twitches[ear].Next;
@@ -290,6 +325,7 @@ namespace Helodrace
         {
             TailBias = target.TailBias; TailAmp = target.TailAmp; TailHz = target.TailHz;
             EarBias = target.EarBias; EarAmp = target.EarAmp; EarHz = target.EarHz;
+            Tremor = target.Tremor;
         }
 
         private void StartTwitch(int ear, int now)
@@ -297,7 +333,7 @@ namespace Helodrace
             // 0.25-0.35 s pulse of 10-14 degrees.
             twitches[ear].Start = now;
             twitches[ear].End = now + 15 + (int)(Next01() * 6.99f);
-            twitches[ear].Amp = 10f + 4f * Next01();
+            twitches[ear].Amp = (10f + 4f * Next01()) * Target.TwitchScale;
             ScheduleTwitch(ear, now, false);
         }
 
@@ -309,10 +345,34 @@ namespace Helodrace
             twitches[ear].Next = now + wait;
         }
 
-        private float Next01()
+        private void AdvanceSpasm(int now, in AppendageProfile target)
         {
-            rng ^= rng << 13; rng ^= rng >> 17; rng ^= rng << 5;
-            return (rng & 0xFFFFFF) / 16777216f;
+            if (target.SpasmSeconds <= 0f)
+            {
+                // A jerk already under way finishes.
+                spasmScheduled = false;
+                return;
+            }
+            if (spasmScheduled && now >= spasmNext)
+            {
+                spasmStart = now;
+                spasmEnd = now + 9 + (int)(Next01(ref spasmRng) * 6.99f);
+                spasmDegrees = target.SpasmDegrees * (0.6f + 0.4f * Next01(ref spasmRng));
+                if (Next01(ref spasmRng) < 0.5f) spasmDegrees = -spasmDegrees;
+                spasmScheduled = false;
+            }
+            if (spasmScheduled) return;
+            float wait = target.SpasmSeconds * (0.5f + Next01(ref spasmRng)) * AppendageMotion.TicksPerSecond;
+            spasmNext = Math.Max(now + (int)wait, spasmEnd + 1);
+            spasmScheduled = true;
+        }
+
+        private float Next01() => Next01(ref rng);
+
+        private static float Next01(ref uint state)
+        {
+            state ^= state << 13; state ^= state >> 17; state ^= state << 5;
+            return (state & 0xFFFFFF) / 16777216f;
         }
 
         private static float Wrap(float phase)

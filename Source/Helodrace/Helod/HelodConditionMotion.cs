@@ -1,0 +1,128 @@
+using System;
+
+namespace Helodrace
+{
+    // Pure part of the health-condition model: no game types, so tests compile it directly.
+
+    /// <summary>One disease and one drug phase can show at the same time.</summary>
+    public enum HelodConditionSlot { Disease, Drug }
+
+    /// <summary>When a hediff shows a condition. Every bound is inclusive at the start and exclusive at the end, except maxStage.</summary>
+    public sealed class HelodConditionCriteria
+    {
+        public const float TicksPerHour = 2500f;
+
+        public int minStage;
+        public int maxStage = int.MaxValue;
+        public float minSeverity;
+        public float maxSeverity = float.MaxValue;
+        /// <summary>Hours since the hediff appeared.</summary>
+        public float minHours;
+        public float maxHours = float.MaxValue;
+
+        public bool Matches(int stage, float severity, int ageTicks)
+        {
+            if (stage < minStage || stage > maxStage) return false;
+            if (severity < minSeverity || severity >= maxSeverity) return false;
+            float hours = ageTicks / TicksPerHour;
+            return hours >= minHours && hours < maxHours;
+        }
+
+        public string Error()
+        {
+            if (minStage > maxStage) return "minStage is above maxStage";
+            if (minSeverity >= maxSeverity) return "minSeverity must be below maxSeverity";
+            if (minHours >= maxHours) return "minHours must be below maxHours";
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// How a condition changes whatever the ears and tail are already doing.
+    /// The defaults change nothing.
+    /// </summary>
+    public sealed class AppendageModifier
+    {
+        /// <summary>Degrees added to the rest pose: + raised/perked, - drooping.</summary>
+        public float tailBias, earBias;
+        /// <summary>Size of the wag, ear sway and ear twitches.</summary>
+        public float amplitude = 1f;
+        public float speed = 1f;
+        /// <summary>Fine continuous shaking, in degrees.</summary>
+        public float tremor;
+        /// <summary>Average seconds between sudden jerks; 0 for none.</summary>
+        public float spasmSeconds;
+        public float spasmDegrees;
+
+        public string Error()
+        {
+            if (amplitude < 0f || speed < 0f) return "amplitude and speed cannot be negative";
+            if (tremor < 0f || spasmSeconds < 0f) return "tremor and spasmSeconds cannot be negative";
+            if (spasmSeconds > 0f != spasmDegrees > 0f) return "spasmSeconds and spasmDegrees must be set together";
+            return null;
+        }
+    }
+
+    internal static class ConditionMotion
+    {
+        // Limits for a disease and a drug stacked on an already strong pose.
+        public const float MaxBias = 24f;
+        public const float MaxScale = 2f;
+        public const float MaxTremor = 4f;
+        public const float MaxSpasm = 20f;
+
+        /// <summary>How much of a condition shows through each mood.</summary>
+        public static float WeightFor(AppendageMood mood)
+        {
+            switch (mood)
+            {
+                case AppendageMood.PainOrFear:
+                case AppendageMood.Sleeping:
+                    return 0f;
+                case AppendageMood.Confronting:
+                case AppendageMood.Mediating:
+                    return 0.5f;
+                default:
+                    return 1f;
+            }
+        }
+
+        /// <summary>Either modifier may be null. With nothing to apply the profile is returned unchanged.</summary>
+        public static AppendageProfile Apply(AppendageProfile profile, AppendageModifier disease,
+            AppendageModifier drug, float weight)
+        {
+            if (weight <= 0f || (disease == null && drug == null)) return profile;
+            float amplitude = 1f, speed = 1f;
+            Add(ref profile, disease, weight, ref amplitude, ref speed);
+            Add(ref profile, drug, weight, ref amplitude, ref speed);
+            amplitude = MathF.Min(amplitude, MaxScale);
+            speed = MathF.Min(speed, MaxScale);
+            profile.TailBias = Math.Clamp(profile.TailBias, -MaxBias, MaxBias);
+            profile.EarBias = Math.Clamp(profile.EarBias, -MaxBias, MaxBias);
+            profile.TailAmp *= amplitude;
+            profile.EarAmp *= amplitude;
+            profile.TwitchScale *= amplitude;
+            profile.TailHz *= speed;
+            profile.EarHz *= speed;
+            profile.Tremor = MathF.Min(profile.Tremor, MaxTremor);
+            profile.SpasmDegrees = MathF.Min(profile.SpasmDegrees, MaxSpasm);
+            return profile;
+        }
+
+        private static void Add(ref AppendageProfile profile, AppendageModifier modifier, float weight,
+            ref float amplitude, ref float speed)
+        {
+            if (modifier == null) return;
+            profile.TailBias += modifier.tailBias * weight;
+            profile.EarBias += modifier.earBias * weight;
+            amplitude *= 1f + (modifier.amplitude - 1f) * weight;
+            speed *= 1f + (modifier.speed - 1f) * weight;
+            profile.Tremor += modifier.tremor * weight;
+            if (modifier.spasmSeconds <= 0f) return;
+            // Two sources of spasms: keep the more frequent rhythm and the stronger jerk.
+            profile.SpasmSeconds = profile.SpasmSeconds > 0f
+                ? MathF.Min(profile.SpasmSeconds, modifier.spasmSeconds) : modifier.spasmSeconds;
+            profile.SpasmDegrees = MathF.Max(profile.SpasmDegrees, modifier.spasmDegrees * weight);
+        }
+    }
+}

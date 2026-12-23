@@ -1,0 +1,141 @@
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using System.Text;
+using LudeonTK;
+using RimWorld;
+using Verse;
+
+namespace Helodrace
+{
+    /// <summary>
+    /// A visible phase of a disease or drug. Purely cosmetic: it never changes stats.
+    /// Within a slot the highest priority match wins.
+    /// </summary>
+    public sealed class HelodConditionDef : Def
+    {
+        public HelodConditionSlot slot;
+        public List<HediffDef> hediffs;
+        public HelodConditionCriteria criteria = new HelodConditionCriteria();
+        public int priority;
+        public AppendageModifier appendages;
+
+        public override IEnumerable<string> ConfigErrors()
+        {
+            foreach (string error in base.ConfigErrors()) yield return error;
+            if (hediffs.NullOrEmpty()) yield return "no hediffs";
+            string problem = criteria == null ? "criteria is null" : criteria.Error();
+            if (problem != null) yield return problem;
+            problem = appendages?.Error();
+            if (problem != null) yield return problem;
+        }
+    }
+
+    /// <summary>
+    /// The one place that decides which conditions a Helod shows, so ears, face and body agree.
+    /// May be called from parallel pre-draw.
+    /// </summary>
+    public static class HelodConditions
+    {
+        private const int IntervalTicks = 15;
+
+        private sealed class State
+        {
+            public int Tick = int.MinValue;
+            public HelodConditionDef Disease, Drug;
+        }
+
+        private static readonly ConditionalWeakTable<Pawn, State> States = new ConditionalWeakTable<Pawn, State>();
+        private static readonly ConditionalWeakTable<Pawn, State>.CreateValueCallback NewState = _ => new State();
+        private static readonly object TableLock = new object();
+        // Indexed by HediffDef.index; null where no condition uses the hediff.
+        private static HelodConditionDef[][] table;
+
+        public static void Get(Pawn pawn, out HelodConditionDef disease, out HelodConditionDef drug)
+        {
+            disease = drug = null;
+            if (pawn == null || pawn.Dead || !HelodRace.IsHelod(pawn)) return;
+            int now = Find.TickManager?.TicksGame ?? 0;
+            State state = States.GetValue(pawn, NewState);
+            lock (state)
+            {
+                // The second test covers an earlier save loaded in the same session.
+                if (state.Tick == int.MinValue || now < state.Tick || now - state.Tick >= IntervalTicks)
+                {
+                    Evaluate(pawn, state);
+                    state.Tick = now;
+                }
+                disease = state.Disease;
+                drug = state.Drug;
+            }
+        }
+
+        private static void Evaluate(Pawn pawn, State state)
+        {
+            state.Disease = state.Drug = null;
+            List<Hediff> hediffs = pawn.health?.hediffSet?.hediffs;
+            if (hediffs == null) return;
+            HelodConditionDef[][] byHediff = table ?? BuildTable();
+            for (int i = 0; i < hediffs.Count; i++)
+            {
+                Hediff hediff = hediffs[i];
+                // Undiscovered illnesses must not give themselves away.
+                if (hediff.def.index >= byHediff.Length || !hediff.Visible) continue;
+                HelodConditionDef[] candidates = byHediff[hediff.def.index];
+                if (candidates == null) continue;
+                for (int c = 0; c < candidates.Length; c++)
+                {
+                    HelodConditionDef candidate = candidates[c];
+                    if (!candidate.criteria.Matches(hediff.CurStageIndex, hediff.Severity, hediff.ageTicks)) continue;
+                    if (candidate.slot == HelodConditionSlot.Disease) state.Disease = Higher(state.Disease, candidate);
+                    else state.Drug = Higher(state.Drug, candidate);
+                }
+            }
+        }
+
+        // Def order breaks ties, so the result does not depend on the order of the hediffs.
+        private static HelodConditionDef Higher(HelodConditionDef a, HelodConditionDef b)
+        {
+            if (a == null) return b;
+            if (a.priority != b.priority) return a.priority > b.priority ? a : b;
+            return a.index <= b.index ? a : b;
+        }
+
+        private static HelodConditionDef[][] BuildTable()
+        {
+            lock (TableLock)
+            {
+                if (table != null) return table;
+                List<HediffDef> hediffs = DefDatabase<HediffDef>.AllDefsListForReading;
+                int size = 0;
+                for (int i = 0; i < hediffs.Count; i++)
+                    if (hediffs[i].index >= size) size = hediffs[i].index + 1;
+                var lists = new List<HelodConditionDef>[size];
+                foreach (HelodConditionDef condition in DefDatabase<HelodConditionDef>.AllDefsListForReading)
+                {
+                    if (condition.hediffs == null || condition.criteria == null) continue;
+                    foreach (HediffDef hediff in condition.hediffs)
+                        if (hediff != null) (lists[hediff.index] ??= new List<HelodConditionDef>()).Add(condition);
+                }
+                var built = new HelodConditionDef[size][];
+                for (int i = 0; i < size; i++) built[i] = lists[i]?.ToArray();
+                table = built;
+                return built;
+            }
+        }
+
+        [DebugAction("Helodrace", "Log visible condition of selected Helods", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void LogSelected()
+        {
+            var text = new StringBuilder();
+            foreach (object selected in Find.Selector.SelectedObjects)
+            {
+                if (!(selected is Pawn pawn) || !HelodRace.IsHelod(pawn)) continue;
+                Get(pawn, out HelodConditionDef disease, out HelodConditionDef drug);
+                text.AppendLine(pawn.LabelShort + ": mood " + HelodAppendageAnimation.CurrentMood(pawn)
+                    + ", job " + (pawn.CurJobDef?.defName ?? "none")
+                    + ", disease " + (disease?.defName ?? "none") + ", drug " + (drug?.defName ?? "none"));
+            }
+            Log.Message(text.Length == 0 ? "No Helod selected." : text.ToString().TrimEnd());
+        }
+    }
+}

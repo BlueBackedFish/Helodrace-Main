@@ -40,7 +40,10 @@ namespace Helodrace
                     {
                         AppendageSignals signals = Gather(pawn);
                         state.Mood = AppendageMotion.Classify(signals);
-                        state.Target = AppendageMotion.ProfileFor(state.Mood, signals.SmokingHabit, state.Seed);
+                        HelodConditions.Get(pawn, out HelodConditionDef disease, out HelodConditionDef drug);
+                        state.Target = ConditionMotion.Apply(
+                            AppendageMotion.ProfileFor(state.Mood, signals.SmokingHabit, state.Seed),
+                            disease?.appendages, drug?.appendages, ConditionMotion.WeightFor(state.Mood));
                         state.NextSignalTick = now + SignalIntervalTicks;
                     }
                     state.Advance(now, state.Target);
@@ -49,6 +52,9 @@ namespace Helodrace
                     PartFor(renderKind), (AppendageFacing)facing.AsInt);
             }
         }
+
+        /// <summary>For debug output.</summary>
+        public static AppendageMood CurrentMood(Pawn pawn) => AppendageMotion.Classify(Gather(pawn));
 
         public static System.Numerics.Quaternion RotationAboutUp(float angleDegrees)
             => System.Numerics.Quaternion.AngleAxis(angleDegrees, System.Numerics.Vector3.UnitY);
@@ -137,7 +143,7 @@ namespace Helodrace
                 case "HD_TCCC_Treat":
                     return JobKind.Focused;
             }
-            if (defName.StartsWith("HD_Tactical", System.StringComparison.Ordinal)) return JobKind.Combat;
+            if (AppendageMotion.IsTacticalJob(defName)) return JobKind.Combat;
             if (defName.StartsWith("Play_", System.StringComparison.Ordinal)) return JobKind.Social;
             return JobKind.None;
         }
