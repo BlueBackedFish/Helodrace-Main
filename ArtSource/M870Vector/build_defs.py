@@ -29,10 +29,11 @@ with open(os.path.join(TEX_DIR, "manifest.json"), encoding="utf-8") as _f:
 
 # Draw order, bottom first. The far wall lies at the bottom and the near wall, with the ejection port cut through it,
 # over the bolt; the slide handle is wider than the receiver and runs back over its front. A fired case is drawn
-# at 2.5 and a shell pushed into the loading port at 9.5 (GraphWeapons_M870.xml).
+# at 2.5 and a shell pushed into the loading port at 9.5 (GraphWeapons_M870.xml). The shells in the tube are drawn 0.15 under
+# the magazine's topmost layer (GraphMagazineStackUtility), so its layers lie close together: the shells stay behind the tube.
 LAYER = {
-    "receiver_inner": 1, "breacher": 1.5, "mag_tube": 2, "barrel": 3, "bead": 3.2, "sight_rear": 3.3, "sight_front": 3.4,
-    "action_bars": 4, "bolt": 5, "mag_extension": 6, "mag_nut": 6.5, "mag_cap_plug": 6.6, "hammer": 7, "trigger": 8,
+    "receiver_inner": 1, "breacher": 1.5, "mag_tube": 2.95, "barrel": 3, "bead": 3.2, "sight_rear": 3.3, "sight_front": 3.4,
+    "action_bars": 4, "bolt": 5, "mag_extension": 3.04, "mag_nut": 3.06, "mag_cap_plug": 3.08, "hammer": 7, "trigger": 8,
     "trigger_group": 9, "lifter": 9.2, "stock_wood": 10, "stock_synthetic": 10, "receiver": 12, "forend_wood": 13, "forend_polymer": 13, "rail": 14,
 }
 

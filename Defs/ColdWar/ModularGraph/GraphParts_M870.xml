@@ -299,19 +299,19 @@
         <texPath>Weapons/ModularGraph/M870/HDG_M870_MagTube</texPath>
         <offset>1457,203</offset>
         <size>821,66</size>
-        <layer>2</layer>
+        <layer>2.95</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M870/HDG_M870_MagNut</texPath>
         <offset>2253,191</offset>
         <size>46,90</size>
-        <layer>6.5</layer>
+        <layer>3.06</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M870/HDG_M870_MagCapPlug</texPath>
         <offset>2295,206</offset>
         <size>13,60</size>
-        <layer>6.6</layer>
+        <layer>3.08</layer>
       </li>
     </layers>
     <parents>
@@ -341,19 +341,19 @@
         <texPath>Weapons/ModularGraph/M870/HDG_M870_MagTube</texPath>
         <offset>1457,203</offset>
         <size>821,66</size>
-        <layer>2</layer>
+        <layer>2.95</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M870/HDG_M870_MagExtension</texPath>
         <offset>2276,119</offset>
         <size>372,183</size>
-        <layer>6</layer>
+        <layer>3.04</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M870/HDG_M870_MagNut</texPath>
         <offset>2253,191</offset>
         <size>46,90</size>
-        <layer>6.5</layer>
+        <layer>3.06</layer>
       </li>
     </layers>
     <parents>
