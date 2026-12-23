@@ -2,13 +2,13 @@
 <LanguageData>
   <!-- Defs/GreatWar/Buildings/Defense_M1914Hotchkiss.xml -->
   <HD_Building_M1914Hotchkiss.label>M1914 11mm 중기관총</HD_Building_M1914Hotchkiss.label>
-  <HD_Building_M1914Hotchkiss.description>옛 대구경 흑색화약 소총탄에 맞게 약실을 고친 공랭식 가스 작동 중기관총으로, 삼각대에 올려 쏩니다. 탄두가 무거워 소이제를 채울 자리가 있으며, 수소를 채운 관측 기구에 불을 붙이려고 만들어졌습니다. 운용 인원이 왼쪽에서 단단한 금속 클립을 밀어 넣어 급탄합니다.</HD_Building_M1914Hotchkiss.description>
+  <HD_Building_M1914Hotchkiss.description>옛 대구경 흑색화약 소총탄에 맞게 약실을 고친 공랭식 가스 작동 중기관총으로, 삼각대에 올려 쏩니다. 탄두가 무거워 소이제를 채울 자리가 있으며, 수소를 채운 관측 기구에 불을 붙이려고 만들어졌습니다. 운용 인원이 왼쪽에서 금속 보탄판을 밀어 넣어 급탄합니다.</HD_Building_M1914Hotchkiss.description>
   <HD_Building_M1914Hotchkiss.comps.1.fuelLabel>M1914 11mm 탄약</HD_Building_M1914Hotchkiss.comps.1.fuelLabel>
   <HD_Building_M1914Hotchkiss.comps.1.fuelGizmoLabel>탄약</HD_Building_M1914Hotchkiss.comps.1.fuelGizmoLabel>
   <HD_Building_M1914Hotchkiss.comps.1.outOfFuelMessage>탄약 필요</HD_Building_M1914Hotchkiss.comps.1.outOfFuelMessage>
   <!-- Defs/GreatWar/Items/Weapons_M1914Hotchkiss.xml -->
   <HD_Gun_M1914Hotchkiss_TurretGun.label>M1914 11mm 중기관총</HD_Gun_M1914Hotchkiss_TurretGun.label>
-  <HD_Gun_M1914Hotchkiss_TurretGun.description>단단한 금속 클립으로 급탄되는 11x59mmR 공랭식 중기관총입니다. 휴대 무기로 쓰기에는 너무 무거우며, 고정 방어 거치대에 올려 사용합니다.</HD_Gun_M1914Hotchkiss_TurretGun.description>
+  <HD_Gun_M1914Hotchkiss_TurretGun.description>금속 보탄판으로 급탄하는 11x59mmR 공랭식 중기관총입니다. 휴대 무기로 쓰기에는 너무 무거우며, 고정 방어 거치대에 올려 사용합니다.</HD_Gun_M1914Hotchkiss_TurretGun.description>
   <HD_Bullet_11x59RBall_Proj.label>11x59mmR 보통탄</HD_Bullet_11x59RBall_Proj.label>
   <HD_Bullet_11x59RIncendiary_Proj.label>11x59mmR 소이탄</HD_Bullet_11x59RIncendiary_Proj.label>
 </LanguageData>

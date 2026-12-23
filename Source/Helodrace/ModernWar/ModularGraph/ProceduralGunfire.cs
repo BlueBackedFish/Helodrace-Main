@@ -168,6 +168,7 @@ namespace Helodrace.ModernWar.ModularGraph
             if (gunfire.casingMoteDef != null)
                 map.GetComponent<MapComponent_GraphWeaponEffects>()?.ThrowCase(gunfire.casingMoteDef, origin + direction * 0.2f, aimAngle + 90f,
                     gunfire.ejection == GunCaseEjection.Operation ? Math.Max(1, gunfire.operationDelayTicks) : 0);
+            (caster as ThingWithComps)?.GetComp<CompFeedStripTurret>()?.NotifyShotFired();
             Shots++;
         }
 

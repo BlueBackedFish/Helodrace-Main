@@ -279,7 +279,7 @@ def gun():
     box("cocking arm", -w - .009, -w + .001, PIVOT_BACK - hy - .013, PIVOT_BACK - hy + .013, L(0, 430)[1], L(0, 285)[1], "receiver_plate", group="action", bevel=.001)
     rod("cocking handle", (-w - .004, PIVOT_BACK - hy, L(0, 300)[1]), (-w - .044, PIVOT_BACK - hy, L(0, 300)[1]), .0085, "bright", group="action", r2=.011)
     barrel()
-    feed(w)
+    return feed(w)
 
 
 def barrel():
@@ -337,6 +337,7 @@ def feed(w):
         lathe(f"bullet {i+1:02d}", [(base + .058, .0055), (base + .066, .0055), (base + .0715, .0044), (base + .0757, .0020)], zc, "bullet", group="rounds", x=x, seg=18)
         for dy in (-half * .52, half * .30):
             box("clip", x - .0078, x + .0078, mid + dy - .003, mid + dy + .003, zs - .0015, zc + .0074, "strip_edge", group="strip")
+    return dict(center_m=[(x_end + .012) / 2, mid], width_m=.60, pitch_m=pitch, rounds=rounds)
 
 
 # ---------- Mle 1916 tripod ----------
@@ -431,7 +432,7 @@ def setup():
     return cam
 
 
-def shoot(cam, path, layers, eye, up, center, scale, size):
+def shoot(cam, path, layers, eye, up, center, scale, size, pick=lambda o: True):
     d = (Vector(center) - Vector(eye)).normalized()
     x = d.cross(Vector(up)).normalized()
     m = Matrix((x, x.cross(d), -d)).transposed().to_4x4(); m.translation = Vector(eye)
@@ -439,14 +440,14 @@ def shoot(cam, path, layers, eye, up, center, scale, size):
     scene.render.resolution_x, scene.render.resolution_y = size
     for o in scene.objects:
         if o.type == "MESH":
-            o.hide_render = o["layer"] not in layers
+            o.hide_render = o["layer"] not in layers or not pick(o)
     scene.render.filepath = str(path)
     bpy.ops.render.render(write_still=True)
 
 
 def main():
     cam = setup()
-    gun(); tripod()
+    strip = gun(); tripod()
     meshes = [o for o in scene.objects if o.type == "MESH"]
     bpy.context.view_layer.update()
     pts = lambda ls: [v.co for o in meshes if o["layer"] in ls for v in o.data.vertices]
@@ -460,6 +461,17 @@ def main():
     top = ((0, 0, 10), (0, 1, 0), (0, 0, 0))
     shoot(cam, raw / "gun.png", ["gun", "yoke"], *top, gun_scale, (2048, 2048))
     shoot(cam, raw / "mount.png", ["mount"], *top, mount_scale, (2048, 2048))
+    # Animated top: tray and yoke below, the moving strip between, the receiver above.
+    tray = lambda o: o["layer"] == "yoke" or o["group"] == "feed" and not o.name.startswith("feed pawl")
+    ammo = lambda o: o["group"] in ("strip", "rounds")
+    shoot(cam, raw / "gun_lower.png", ["gun", "yoke"], *top, gun_scale, (2048, 2048), tray)
+    shoot(cam, raw / "gun_upper.png", ["gun"], *top, gun_scale, (2048, 2048), lambda o: not tray(o) and not ammo(o))
+    # One picture for each number of rounds already taken off the strip, always framed on the strip itself.
+    (raw / "strip").mkdir(exist_ok=True)
+    cx, cy = strip["center_m"]
+    for fired in range(strip["rounds"] + 1):
+        left = lambda o: o["group"] == "strip" or o["group"] == "rounds" and int(o.name.split()[1].split(".")[0]) > fired
+        shoot(cam, raw / "strip" / f"{fired:02d}.png", ["gun"], (cx, cy, 10), (0, 1, 0), (cx, cy, 0), strip["width_m"], (1024, 256), left)
     # Photo registration: the camera frame equals the 1500x292 photograph.
     pc = Vector((0, (750 - TRUNNION[0]) * S + PIVOT_BACK, (TRUNNION[1] - 146) * S))
     shoot(cam, raw / "side_gun.png", ["gun"], pc + Vector((10, 0, 0)), (0, 0, 1), pc, 1500 * S, (3000, 584))
@@ -486,7 +498,7 @@ def main():
         if n:
             open_edges[o.name] = n
         bm.free()
-    meta = dict(weapon_length_m=round(length, 4), gun_ortho_m=gun_scale, mount_ortho_m=mount_scale,
+    meta = dict(weapon_length_m=round(length, 4), gun_ortho_m=gun_scale, mount_ortho_m=mount_scale, strip=strip,
                 objects=len(meshes), triangles=sum(len(p.vertices) - 2 for o in meshes for p in o.data.polygons),
                 non_manifold_edges=open_edges, bore_z_m=BORE_Z, gas_z_m=GAS_Z,
                 muzzle=[0, span(weapon, 1)[1], BORE_Z], bounds={k: [span(pts([k]), i) for i in range(3)] for k in every},

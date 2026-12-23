@@ -1,7 +1,7 @@
 """Outlined 1024 px sprites and review sheets from output/raw (Python with Pillow, numpy and scipy).
 
-Same conventions as ../HeavyMachineGuns/package.py: one world outline width, gun top art facing +X
-for the vanilla turret top, tripod art facing north, UI icon outlined in icon pixels.
+Same conventions as ../HeavyMachineGuns/package.py: one world outline width, gun layers and tripod art
+facing north (Helodrace.CompFeedStripTurret draws lower, strip, upper), UI icon outlined in icon pixels.
 Writes to output/Runtime only; nothing under Textures/ or Defs/ is touched.
 """
 from pathlib import Path
@@ -40,12 +40,13 @@ def placed(image, draw, size):
     return canvas
 
 
-raw = {k: Image.open(OUT / "raw" / (k + ".png")).convert("RGBA") for k in ("gun", "mount")}
+raw = {k: Image.open(OUT / "raw" / (k + ".png")).convert("RGBA") for k in ("gun", "mount", "gun_lower", "gun_upper")}
 gun = outline(raw["gun"], world / gun_draw * 2048)
 mount = outline(raw["mount"], world / mount_draw * 2048)
 RUN = OUT / "Runtime"
 RUN.mkdir(exist_ok=True)
-sprites = {"HD_M1914Hotchkiss_Top": resize_linear(gun, 1024).transpose(Image.Transpose.ROTATE_270),
+lower, upper = (outline(raw[k], world / gun_draw * 2048) for k in ("gun_lower", "gun_upper"))
+sprites = {"HD_M1914Hotchkiss_Lower": resize_linear(lower, 1024), "HD_M1914Hotchkiss_Upper": resize_linear(upper, 1024),
            "HD_M1914Hotchkiss_Tripod": resize_linear(mount, 1024)}
 
 size = max(gun_draw, mount_draw)
@@ -63,6 +64,44 @@ for name, im in sprites.items():
     x0, y0, x1, y1 = bounds[name] = im.getchannel("A").getbbox()
     assert min(x0, y0, 1024 - x1, 1024 - y1) >= 8, (name, bounds[name])
     im.save(RUN / (name + ".png"))
+
+# Feed strip pictures 00..24: rounds already fired from the strip.
+strip = meta["strip"]
+strip_draw = strip["width_m"] * TILES
+(RUN / "Strip").mkdir(exist_ok=True)
+frames = []
+for n in range(strip["rounds"] + 1):
+    im = outline(Image.open(OUT / "raw/strip" / f"{n:02d}.png").convert("RGBA"), world / strip_draw * 1024)
+    x0, y0, x1, y1 = im.getchannel("A").getbbox()
+    assert min(x0, y0, 1024 - x1, 256 - y1) >= 4, (n, x0, y0, x1, y1)
+    im = resize_linear(im, 384) if im.width == im.height else im.convert("RGBa").resize((384, 96), Image.LANCZOS).convert("RGBA")
+    im.save(RUN / "Strip" / f"HD_M1914Hotchkiss_Strip{n:02d}.png")
+    frames.append(im)
+
+# Ammunition item: one, two and three full strips.
+rows = Image.open(OUT / "raw/strip/00.png").convert("RGBA").resize((940, 235), Image.LANCZOS)
+rows = outline(rows, 14)
+for suffix, count in (("a", 1), ("b", 2), ("c", 3)):
+    im = Image.new("RGBA", (1024, 1024))
+    for i in range(count):
+        im.alpha_composite(rows, (42 + (i % 2) * 30 - 15 * (count > 1), 512 - 118 + round((i - (count - 1) / 2) * 180)))
+    x0, y0, x1, y1 = im.getchannel("A").getbbox()
+    assert min(x0, y0, 1024 - x1, 1024 - y1) >= 8, (suffix, x0, y0, x1, y1)
+    resize_linear(im, 256).save(RUN / f"HD_11x59R_Strip_{suffix}.png")
+
+# Review of the moving strip: the turning layers with 0, 8, 16 and 24 rounds fired.
+px = 1024 / gun_draw
+feed = Image.new("RGB", (4 * 560, 560), (65, 70, 73))
+for i, n in enumerate((0, 8, 16, 24)):
+    im = sprites["HD_M1914Hotchkiss_Lower"].copy()
+    s = frames[n].resize((round(strip_draw * px), round(strip_draw * px / 4)), Image.LANCZOS)
+    x = 512 + (strip["center_m"][0] + n * strip["pitch_m"]) * TILES * px - s.width / 2
+    y = 512 - strip["center_m"][1] * TILES * px - s.height / 2
+    im.alpha_composite(s, (round(x), round(y)))
+    im.alpha_composite(sprites["HD_M1914Hotchkiss_Upper"])
+    im = im.crop((232, 232, 792, 792))
+    feed.paste(im, (560 * i, 0), im)
+feed.save(OUT / "feed_preview.png")
 
 # Same-scale review beside the two deployed heavy machine guns.
 entries = [("Hotchkiss M1914 11 mm", gun, mount, gun_draw, mount_draw)]
@@ -88,6 +127,8 @@ for i, (label, g, m, gd, md) in enumerate(entries):
 sheet.save(OUT / "preview.png")
 manifest = dict(gun_draw_tiles=gun_draw, mount_draw_tiles=mount_draw, visible_gun_length_tiles=meta["weapon_length_m"] * TILES,
                 muzzle_forward_tiles=meta["muzzle"][1] * TILES, outline_world_tiles=world, bounds=bounds,
-                axes="Top faces +X (vanilla turret top); tripod and UI face north; image centre = traverse axis")
+                strip_draw_tiles=[strip_draw, strip_draw / 4], strip_center_tiles=[v * TILES for v in strip["center_m"]],
+                strip_pitch_tiles=strip["pitch_m"] * TILES, strip_rounds=strip["rounds"],
+                axes="every picture faces north; image centre = traverse axis, except the strip (strip_center_tiles, right and forward)")
 (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 print("SPRITES_OK", {k: round(v, 4) for k, v in manifest.items() if isinstance(v, float)})

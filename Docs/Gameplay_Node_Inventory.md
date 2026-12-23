@@ -158,7 +158,7 @@
 
 ## 고정식 화기·탄약
 
-- 고정식: M1917·M1914 11mm·M2HB 중기관총, M1916 37mm, 3인치 Hawkins·M1 81mm 박격포, M2A2 105mm·M114 155mm 곡사포, M220 TOW, M167 VADS, Switchblade 600 발사기.
+- 고정식: M1917·M1914 11mm·M2HB 중기관총, M1916 37mm, 3인치 Hawkins·M1 81mm 박격포, M2A2 105mm·M114 155mm 곡사포, M220 TOW, M167 VADS, Switchblade 600 발사기. M1914 11mm와 그 탄약은 제작할 수 없고 화물 사건으로만 얻는다.
 - 전술적으로 다른 탄종: 37mm 고폭·철갑, 81/105/155mm 고폭, 백린·화학 포탄, W48 핵 포탄, 대전차 로켓·TOW·Dragon 미사일, 40mm 고폭·이중목적·산탄·CS·스펀지탄, Switchblade 탄약.
 - 투척물: MK II·M67 파편탄, MK III·M111 공격탄, M8 연막, M15 백린, M14 소이, M7A2 CS, M84 섬광탄.
 

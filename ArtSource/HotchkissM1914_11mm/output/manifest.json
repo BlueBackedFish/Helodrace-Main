@@ -5,11 +5,17 @@
   "muzzle_forward_tiles": 1.0921348273718083,
   "outline_world_tiles": 0.026,
   "bounds": {
-    "HD_M1914Hotchkiss_Top": [
-      161,
-      269,
-      991,
-      566
+    "HD_M1914Hotchkiss_Lower": [
+      445,
+      464,
+      561,
+      686
+    ],
+    "HD_M1914Hotchkiss_Upper": [
+      456,
+      33,
+      566,
+      863
     ],
     "HD_M1914Hotchkiss_Tripod": [
       295,
@@ -24,5 +30,15 @@
       988
     ]
   },
-  "axes": "Top faces +X (vanilla turret top); tripod and UI face north; image centre = traverse axis"
+  "strip_draw_tiles": [
+    0.7770934099153567,
+    0.19427335247883917
+  ],
+  "strip_center_tiles": [
+    -0.26137860631423826,
+    -0.09454766002871828
+  ],
+  "strip_pitch_tiles": 0.022665224455864573,
+  "strip_rounds": 24,
+  "axes": "every picture faces north; image centre = traverse axis, except the strip (strip_center_tiles, right and forward)"
 }

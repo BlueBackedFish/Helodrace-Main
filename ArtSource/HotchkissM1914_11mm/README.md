@@ -36,9 +36,9 @@ python3 -P ArtSource/HotchkissM1914_11mm/package.py
 ```
 
 - `build.py`: 형상, `output/model.blend`, `output/model.glb`, `output/raw/` 렌더. 레이어는 `gun`(총), `yoke`(총과 함께 도는 포크·고저 장치), `mount`(고정 다리)다.
-- `package.py`: `output/Runtime/`의 게임용 1024px 그림 3장과 M2HB·M1917 동일 축척 비교(`output/preview.png`).
+- `package.py`: `output/Runtime/`의 게임용 그림(총 아래층·위층, 삼각대, 아이콘, 남은 탄 수별 보탄판 25장, 탄약 아이템 3장), 보탄판 이동 검수 그림(`output/feed_preview.png`),  M2HB·M1917 동일 축척 비교(`output/preview.png`).
 - 색은 `paint.json`. 금속·황동·FDE 삼각대 색은 `../HeavyMachineGuns`를 따른다.
-- 게임 정의가 쓰는 크기(`gun_draw_tiles`, `mount_draw_tiles`)와 총구 위치는 `output/manifest.json`에 있다. 총 그림은 M1917처럼 +X를 향한다.
+- 게임 정의가 쓰는 크기(`gun_draw_tiles`, `mount_draw_tiles`)와 총구 위치는 `output/manifest.json`에 있다. 그림은 모두 북쪽(+Y)을 향한다.
 
 ## 검사 (2026-12-23)
 
@@ -48,10 +48,12 @@ python3 -P ArtSource/HotchkissM1914_11mm/package.py
 
 ## 게임 연결 (2026-12-23)
 
-- 건물 `Defs/GreatWar/Buildings/Defense_M1914Hotchkiss.xml`, 총·탄 `Defs/GreatWar/Items/Weapons_M1914Hotchkiss.xml`. 연구는 M1917과 같은 `HelodBasicMachineGun`.
-- `output/Runtime/`의 세 장을 `Textures/Buildings/Security/HeavyMachineGunsFDE/`에 그대로 복사해 쓴다. 다시 만들면 복사하고 `turretTopDrawSize`, `drawSize`, `muzzleDistance`를 `manifest.json`에 맞춘다.
-- 탄·탄피 그림은 `../Ammo11mm`, 편집 창의 급탄 클립 그림은 `../MixedAmmoUI`에서 만든다.
+- 건물 `Defs/GreatWar/Buildings/Defense_M1914Hotchkiss.xml`, 총·탄 `Defs/GreatWar/Items/Weapons_M1914Hotchkiss.xml`. 탄약 아이템 `Defs/GreatWar/Items/Ammunition_11x59R.xml`.
+- 총과 탄약은 만들거나 살 수 없고 사건 `HD_M1914HotchkissShipment`(`Defs/GreatWar/Incidents_M1914Hotchkiss.xml`)로만 들어온다. 20일째부터, 최소 20일 간격이다. 첫 화물은 총 1정과 탄약 480~720발, 총을 가진 동안에는 탄약만 온다.
+- 보탄판은 `CompFeedStripTurret`이 총 아래층과 위층 사이에 그린다. 한 발마다 한 칸 움직이고, 24발을 쏘면 빈 판이 오른쪽으로 빠지고 새 판이 왼쪽에서 들어온다.
+- `output/Runtime/`의 총·삼각대·아이콘은 `Textures/Buildings/Security/HeavyMachineGunsFDE/`에, `Strip/`은 그 아래 `M1914HotchkissStrip/`에, `HD_11x59R_Strip_*`는 `Textures/Weapons/GreatWar/Ammo/11x59mmR/Strips/`에 그대로 복사해 쓴다. 다시 만들면 복사하고 `drawSize`, `strip*` 값, `muzzleDistance`를 `manifest.json`에 맞춘다.
+- 탄·탄피 그림은 `../Ammo11mm`, 편집 창의 보탄판 그림은 `../MixedAmmoUI`에서 만든다.
 - 수치 근거: 소이탄 17.5g·610m/s와 보통탄 25g·440m/s는 자료값이다. 무게 48.4kg과 총열 31인치는 8mm형 수치다. 피해·관통·사거리·점화 확률은 게임용으로 정한 값이다.
-- 실제 1.7 게임 검사 `Start-Checks.ps1 -MixedAmmo -Visible`: 기본 순서와 소이탄만 넣은 순서로 8발씩 쏘고, 편집 창과 M1917·M2HB 옆에 놓은 모습을 찍어 확인했다.
+- 실제 1.7 게임 검사 `Start-Checks.ps1 -MixedAmmo -Visible`(79 PASS): 화물 사건 2회, 탄약 아이템 장전, 탄 순서, 보탄판 이동과 교체를 확인하고 편집 창과 보탄판 다섯 장면을 찍어 눈으로 확인했다.
 - `-FixedRelocation`: 포장·운반·재설치와 무게 확인 통과(전체 268 PASS). 총성·화염 설정도 게임에서 생성을 확인했다.
 - CE 호환 정의는 Helodrace-CombatExtended에 있다. CE를 켠 게임에서는 실행하지 않았다.

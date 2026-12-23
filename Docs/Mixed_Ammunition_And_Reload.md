@@ -10,7 +10,7 @@
 |---|---|---|---|
 | M2HB | `HD_Gun_M2HB_TurretGun` | `AmmoCan` .50 탄통 + M9 링크 탄띠 | M2 Ball, M8 API, M20 API-T |
 | M1917 | `HD_Gun_M1917HMG_TurretGun` | `ClothBelt` .30 탄통 + 천 탄띠 | M1 Ball, M2 Ball, M2 AP, M1 Tracer |
-| M1914 11mm | `HD_Gun_M1914Hotchkiss_TurretGun` | `FeedStrip` 금속 급탄 클립 | 11x59mmR 보통탄, 소이탄 |
+| M1914 11mm | `HD_Gun_M1914Hotchkiss_TurretGun` | `FeedStrip` 금속 보탄판 | 11x59mmR 보통탄, 소이탄 |
 | M167 VADS | `HD_Gun_M167VADS_TurretGun` | `CannonBelt` M14A2 링크 20mm 탄띠 + 탄통 | M56 HEI, M242 HEI-T, M53 API |
 | CROWS II (M2HB) | `HD_Gun_CrowsII` | `RemoteBox` 탄약 상자 + 사격 통제 화면 | .50 3종 |
 | CROWS II (M240B) | `HD_Gun_CrowsII_M240B` | `RemoteBox` | 7.62x51 탄약 부품 7종 |
@@ -19,7 +19,7 @@
 - 데이터: 화기 Def의 `Helodrace.MixedBeltExtension`(`rounds`, `ammunitionParts`, `defaultSequence`, `maxSlots`, `style`). `ammunitionParts`는 트리 모딩 탄약 부품(`HD_Ammunition_*`)의 투사체·표기·낱발 텍스처·연구를 그대로 쓴다. 기본 순서에 든 탄은 연구 없이 쓸 수 있다.
 - 상태: 포탑 건물의 `CompMixedBelt`가 장착 화기별 순서(CROWS는 화기를 바꿔 단다)와 탄띠 위치를 저장한다. 위치는 버스트와 저장을 넘어 이어진다. 새 순서를 넣으면 1번 칸부터 시작한다.
 - 발사: `Verb_ShootMixedMagazine`(CROWS는 상속한 `Verb_Crows`)가 `CompMixedBelt.CurrentProjectile`을 쏜다. 컴포넌트가 없으면 기본 순서를 버스트마다 처음부터 쏜다.
-- 탄약 소모: 기존대로 포탑 연료(철/20mm 혼합탄)를 1발당 1 소모한다. 탄종별 탄약 아이템은 없다.
+- 탄약 소모: 포탑 연료(철, M167은 20mm 혼합탄, M1914 11mm는 11x59mmR 탄약)를 1발당 1 소모한다. 탄종별 탄약 아이템은 없다.
 - 낱발 텍스처: .50은 기존 `HD_12X99MM*_a`, 5.56·7.62는 `HD_Bullet_*`. 20mm 3종과 .30-06 4종은 이번에 `ArtSource/Ammo20`, `ArtSource/Ammo3006` 생성기로 만들었다. `texFill`은 캔버스 높이 중 탄이 차지하는 비율(.50 0.61, 20mm 0.66, .30-06 0.72, 부품 탄 0.5)로, 칸 높이에 탄을 맞추는 데 쓴다.
 - .30-06 M2 AP·M1 Tracer 투사체: `Defs/GreatWar/Items/Ammunition_3006_Variants.xml`.
 
@@ -33,7 +33,7 @@
 |---|---|
 | `AmmoCan` | M9 링크(이중·단일 고리 띠, 아래 연결판), .50 탄통 |
 | `ClothBelt` | 단색 천 탄띠, 탄을 감싼 주머니만 한 단계 밝게, 황동 시작 탭, .30 탄통 |
-| `FeedStrip` | 평평한 금속 클립과 탄피를 잡는 갈고리 네 개, 탄통 없음. 탄 간격 0.25, 최소 12발을 그리고 흐린 탄으로 반복을 보인다 |
+| `FeedStrip` | 평평한 금속 보탄판과 탄피를 잡는 갈고리 네 개, 탄통 없음. 탄 간격 0.25, 최소 12발을 그리고 흐린 탄으로 반복을 보인다 |
 | `CannonBelt` | M14A2 링크(목 고리, 창이 난 몸통 슬리브, H형 구멍 스프링 클립), 20mm 탄통 |
 | `RemoteBox` | 녹색 사격 통제 화면, M13/M27 링크, 스테이션 탄통 |
 | `BoxMagazine` | 복열 탄창, 탄이 엇갈려 누워 있고 1번이 급탄구 |

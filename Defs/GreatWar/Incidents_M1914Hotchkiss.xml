@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The only source of the M1914 11 mm heavy machine gun and its ammunition. It repeats, because the rounds cannot be
+       made: while the colony has the gun a shipment holds ammunition only, and a lost gun can come again. -->
+  <IncidentDef>
+    <defName>HD_M1914HotchkissShipment</defName>
+    <label>M1914 heavy machine gun shipment</label>
+    <category>Misc</category>
+    <targetTags>
+      <li>Map_PlayerHome</li>
+    </targetTags>
+    <workerClass>Helodrace.IncidentWorker_WeaponShipment</workerClass>
+    <baseChance>0.8</baseChance>
+    <earliestDay>20</earliestDay>
+    <minRefireDays>20</minRefireDays>
+    <letterDef>PositiveEvent</letterDef>
+    <letterLabel>Weapon shipment</letterLabel>
+    <letterText>Cargo pods have come down nearby. One holds a crated M1914 11mm heavy machine gun with its tripod, and the others hold 11x59mmR ammunition for it on feed strips.
+
+Neither the gun nor its cartridges can be made here, so more ammunition will have to come the same way.</letterText>
+    <modExtensions>
+      <li Class="Helodrace.WeaponShipmentExtension">
+        <weapon>HD_Building_M1914Hotchkiss</weapon>
+        <ammunition>
+          <HD_11x59mmRMixedRound>480~720</HD_11x59mmRMixedRound>
+        </ammunition>
+        <ammunitionLetterLabel>Ammunition shipment</ammunitionLetterLabel>
+        <ammunitionLetterText>Cargo pods have come down nearby. They hold 11x59mmR ammunition for the M1914 heavy machine gun, still on its feed strips.</ammunitionLetterText>
+      </li>
+    </modExtensions>
+  </IncidentDef>
+
+</Defs>

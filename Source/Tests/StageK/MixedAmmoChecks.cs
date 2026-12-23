@@ -97,7 +97,30 @@ public sealed partial class Checks
         MixedBurst(m1917,Repeat(ap,0,10),"M1917 tracer and AP belt");
 
         // ---- M1914 11 mm: rigid feed strip with ball and incendiary ----
-        var m1914=(Building_TurretGun)ItemBuilding("HD_Building_M1914Hotchkiss",15,15);m1914.GetComp<CompRefuelable>().Refuel(240);
+        var hotchkiss=Def<ThingDef>("HD_Building_M1914Hotchkiss");var gras=Def<ThingDef>("HD_11x59mmRMixedRound");
+        Check(!hotchkiss.BuildableByPlayer&&hotchkiss.blueprintDef==null&&hotchkiss.Minifiable,"M1914 11 mm cannot be built but can be installed");
+        Check(!DefDatabase<RecipeDef>.AllDefs.Any(r=>r.products!=null&&r.products.Any(p=>p.thingDef==gras||p.thingDef==hotchkiss))&&!gras.tradeability.TraderCanSell()&&!hotchkiss.tradeability.TraderCanSell(),"No recipe or trader provides the M1914 11 mm or its rounds");
+        var shipment=Def<IncidentDef>("HD_M1914HotchkissShipment");
+        Func<int> guns=()=>playMap.listerThings.ThingsInGroup(ThingRequestGroup.MinifiedThing).Count(t=>t.GetInnerIfMinified().def==hotchkiss);
+        Func<int> grasCount=()=>playMap.listerThings.ThingsOfDef(gras).Sum(t=>t.stackCount);
+        Check(shipment.Worker.TryExecute(new IncidentParms{target=playMap,forced=true}),"First M1914 shipment arrives");
+        yield return 800;
+        int firstRounds=grasCount();
+        Check(guns()==1&&firstRounds>=480&&firstRounds<=720,"First shipment lands one packed gun and its rounds; guns="+guns()+", rounds="+firstRounds);
+        Check(shipment.Worker.TryExecute(new IncidentParms{target=playMap,forced=true}),"Second M1914 shipment arrives");
+        yield return 800;
+        int secondRounds=grasCount()-firstRounds;
+        Check(guns()==1&&secondRounds>=480&&secondRounds<=720,"Later shipment lands rounds only; guns="+guns()+", rounds="+secondRounds);
+        var m1914=(Building_TurretGun)ItemBuilding("HD_Building_M1914Hotchkiss",15,15);
+        var m1914Fuel=m1914.GetComp<CompRefuelable>();var feed=m1914.GetComp<CompFeedStripTurret>();
+        Check(m1914Fuel.Fuel==0&&m1914Fuel.Props.fuelFilter.AllowedThingDefs.SequenceEqual(new[]{gras}),"M1914 11 mm loads only 11x59mmR rounds and arrives empty");
+        yield return 2;
+        Check(feed.RoundsOnStrip==0,"No strip in an empty M1914 11 mm");
+        var grasStack=ThingMaker.MakeThing(gras);grasStack.stackCount=300;GenSpawn.Spawn(grasStack,m1914.Position+new IntVec3(2,0,0),playMap);
+        m1914Fuel.Refuel(new List<Thing>{grasStack});
+        Check(m1914Fuel.Fuel==240&&grasStack.stackCount==60,"Loading uses one round item per shot; fuel="+m1914Fuel.Fuel+", left="+grasStack.stackCount);
+        yield return 2;
+        Check(feed.RoundsOnStrip==24,"A full strip goes in after loading");
         var strip=m1914.GetComp<CompMixedBelt>();
         Check(strip.Style==MixedAmmoStyle.FeedStrip&&strip.Options.Count==2&&strip.Options.All(o=>o.Texture!=null),"M1914 11 mm feed strip lists two 11x59mmR rounds with textures");
         var stripOrder=new[]{"HD_Bullet_11x59RBall_Proj","HD_Bullet_11x59RBall_Proj","HD_Bullet_11x59RBall_Proj","HD_Bullet_11x59RIncendiary_Proj"};
@@ -105,9 +128,24 @@ public sealed partial class Checks
         var allFire=new[]{"HD_Bullet_11x59RIncendiary_Proj"};
         strip.ApplySequence(Defs(allFire));
         MixedBurst(m1914,Repeat(allFire,0,8),"M1914 11 mm incendiary strip");
+        float pitch=((CompProperties_FeedStripTurret)feed.props).stripPitch;
+        Check(m1914Fuel.Fuel==224&&feed.RoundsOnStrip==8&&Math.Abs(feed.StripTravel-15*pitch)<1e-4f,"Strip starts the step of its last shot; travel="+feed.StripTravel/pitch);
+        yield return 6;
+        Check(Math.Abs(feed.StripTravel-16*pitch)<1e-4f,"Strip has moved one place per shot; travel="+feed.StripTravel/pitch);
+        MixedBurst(m1914,Repeat(allFire,0,8),"M1914 11 mm last rounds of the strip");
+        Check(feed.RoundsOnStrip==0,"The strip runs out after 24 rounds");
+        yield return 10;
+        Check(feed.ChangingStrip&&feed.RoundsOnStrip==24,"The spent strip leaves and the next one follows");
+        yield return 60;
+        Check(!feed.ChangingStrip&&feed.StripTravel==0f,"The new strip is seated");
+        m1914Fuel.ConsumeFuel(m1914Fuel.Fuel-10);yield return 2;
+        Check(feed.RoundsOnStrip==10,"The strip never shows more rounds than are loaded");
+        var gunProps=(CompProperties_FeedStripTurret)feed.props;
+        Check(new[]{gunProps.lowerTexPath,gunProps.upperTexPath}.Concat(Enumerable.Range(0,25).Select(gunProps.StripTexture)).All(t=>ContentFinder<UnityEngine.Texture2D>.Get(t,false)!=null),"All layers and strip pictures load");
+        Check(Def<ThingDef>("HD_Bullet_11x59RBall_Proj").projectile.GetDamageAmount(null)==22&&Def<ThingDef>("HD_Bullet_11x59RIncendiary_Proj").projectile.GetDamageAmount(null)==21,"11x59mmR ball 22 and incendiary 21 damage");
         var stripFire=m1914.GunCompEq.parent.def.GetModExtension<Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension>();
         Check(stripFire!=null&&stripFire.casingMoteDef==Def<ThingDef>("HD_Mote_Shell11x59R_Mote")&&!stripFire.ConfigErrors().Any(),"M1914 11 mm has its own procedural gunfire and case");
-        Check(new[]{m1914.def.graphicData.texPath,m1914.def.uiIconPath,m1914.def.building.turretGunDef.graphicData.texPath}.All(t=>ContentFinder<UnityEngine.Texture2D>.Get(t,false)!=null),"M1914 11 mm tripod, gun and icon textures load");
+        Check(new[]{m1914.def.graphicData.texPath,m1914.def.uiIconPath}.All(t=>ContentFinder<UnityEngine.Texture2D>.Get(t,false)!=null),"M1914 11 mm tripod and icon textures load");
 
         // ---- CROWS: belt kept per mounted gun ----
         foreach(string n in new[]{"HD_Gun_CrowsII","HD_Gun_CrowsII_M240B","HD_Gun_CrowsII_M249Weapon"})
@@ -179,6 +217,20 @@ public sealed partial class Checks
             Find.CameraDriver.SetRootPosAndSize((playMap.Center+new IntVec3(0,0,-8)).ToVector3Shifted(),8f);
             for(int i=0;i<30;i++)yield return 1;
             UnityEngine.ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(output,"map-heavy-machine-guns.png"));
+            for(int i=0;i<20;i++)yield return 1;
+            // Feed strip: full, half fired, spent strip leaving, next strip arriving; and the ammunition item.
+            var feeding=(Building_TurretGun)playMap.thingGrid.ThingsListAt(playMap.Center+new IntVec3(0,0,-8)).First(t=>t.def==hotchkiss);
+            feeding.GetComp<CompRefuelable>().Refuel(240);
+            foreach(int stack in new[]{24,200,500}){var item=ThingMaker.MakeThing(gras);item.stackCount=stack;GenSpawn.Spawn(item,playMap.Center+new IntVec3(stack==24?-1:stack==200?0:1,0,-10),playMap);}
+            Find.CameraDriver.SetRootPosAndSize((playMap.Center+new IntVec3(0,0,-8)).ToVector3Shifted(),4f);
+            for(int i=0;i<60;i++)yield return 1;
+            foreach(var shot in new[]{("full",0,2),("half",12,8),("leaving",12,11),("arriving",0,14),("seated",0,40)})
+            {
+                for(int i=0;i<shot.Item2;i++){feeding.GetComp<CompRefuelable>().ConsumeFuel(1);feeding.GetComp<CompFeedStripTurret>().NotifyShotFired();}
+                for(int i=0;i<shot.Item3;i++)yield return 1;
+                UnityEngine.ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(output,"strip-"+shot.Item1+".png"));
+                yield return 1;
+            }
             for(int i=0;i<20;i++)yield return 1;
         }
         settings.personalReload=wasReload;

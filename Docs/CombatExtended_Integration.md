@@ -1962,6 +1962,8 @@ CE의 기존 동작: 폰에게는 `ApplyDamageToPart` 후처리에서 주 피해
 
 ## 38. M1914 11mm 중기관총 (2026-12-23)
 
-- `Patches/CombatExtended_HelodM1914Hotchkiss.xml`: M1917과 같은 구성(`Building_AnimatedTurretGunCE`, 연료 comp 제거, CE 탄약·사격 방식·verb)이다. 탄창은 급탄 클립 한 개인 24발, 재장전 2.5초다. 본체의 선회 범위 comp는 그대로 둔다.
-- `Defs/Ammo/Ammo_Helod11x59RCE.xml`: CE에 없는 11x59mmR 탄약 세트(보통탄, 소이탄)와 제작법. CE `.45-70 Government`를 기준으로 둔탁 관통은 총구 에너지, 탄속은 실제 탄속에 비례시켰다. 소이탄은 철갑탄이 아니므로 날카로운 관통을 보통탄 수준(7)으로 두었다.
+- `Patches/CombatExtended_HelodM1914Hotchkiss.xml`: M1917과 같은 구성(`Building_AnimatedTurretGunCE`, 연료 comp 제거, CE 탄약·사격 방식·verb)이다. 탄창은 보탄판 한 개인 24발, 재장전 2.5초다. 본체의 선회 범위 comp는 그대로 둔다.
+- `Defs/Ammo/Ammo_Helod11x59RCE.xml`: CE에 없는 11x59mmR 탄약 세트(보통탄, 소이탄). 제작법과 상인 재고는 없다. CE `.45-70 Government`를 기준으로 둔탁 관통은 총구 에너지, 탄속은 실제 탄속에 비례시켰다. 소이탄은 철갑탄이 아니므로 날카로운 관통을 보통탄 수준(7)으로 두었다. 개량탄 설정에 따라 피해는 본체와 같은 폭으로 올려 보통탄 22, 소이탄 19다.
+- 총과 탄약은 본체 사건 `HD_M1914HotchkissShipment`로만 들어온다. 패치가 화물의 탄약을 CE 보통탄 360~540발과 소이탄 120~180발로 바꾼다.
+- 보탄판 그림은 본체 `ProceduralGunfire.NotifyShot`에서 발사 알림을 받는다. CE에는 연료 comp가 없으므로 24발을 쏜 횟수로만 판을 바꾼다. 탄창을 도중에 재장전하면 그림과 실제 잔탄이 어긋날 수 있다.
 - CE를 켠 게임에서는 실행하지 않았다. 확인한 것은 XML 문법과 부모·탄약·xpath 대상의 존재뿐이다.

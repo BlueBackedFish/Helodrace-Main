@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_M1914HotchkissShipment.label>M1914 중기관총 화물</HD_M1914HotchkissShipment.label>
+  <HD_M1914HotchkissShipment.letterLabel>무기 화물</HD_M1914HotchkissShipment.letterLabel>
+  <HD_M1914HotchkissShipment.letterText>근처에 화물 포드가 떨어졌습니다. 하나에는 상자에 담긴 M1914 11mm 중기관총과 삼각대가, 나머지에는 보탄판에 끼운 11x59mmR 탄약이 들어 있습니다.\n\n총도 탄약도 이곳에서는 만들 수 없으니, 탄약을 더 구하려면 이런 화물을 다시 기다려야 합니다.</HD_M1914HotchkissShipment.letterText>
+  <HD_M1914HotchkissShipment.modExtensions.0.ammunitionLetterLabel>탄약 화물</HD_M1914HotchkissShipment.modExtensions.0.ammunitionLetterLabel>
+  <HD_M1914HotchkissShipment.modExtensions.0.ammunitionLetterText>근처에 화물 포드가 떨어졌습니다. 안에는 M1914 중기관총에 쓰는 11x59mmR 탄약이 보탄판에 끼워진 채로 들어 있습니다.</HD_M1914HotchkissShipment.modExtensions.0.ammunitionLetterText>
+</LanguageData>

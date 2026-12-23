@@ -2,6 +2,15 @@
   "weapon_length_m": 1.4537,
   "gun_ortho_m": 1.8551411628723147,
   "mount_ortho_m": 2.0608288764953615,
+  "strip": {
+    "center_m": [
+      -0.2018125,
+      -0.07300100000000001
+    ],
+    "width_m": 0.6,
+    "pitch_m": 0.0175,
+    "rounds": 24
+  },
   "objects": 209,
   "triangles": 40544,
   "non_manifold_edges": {},
