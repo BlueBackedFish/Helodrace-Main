@@ -208,6 +208,8 @@ namespace Helodrace
         public float EarBias, EarAmp, EarHz;
         public float TailPhase, EarPhase;
         public float Tremor, TremorPhase;
+        /// <summary>Added to both ears for this tick by a passing moment such as a cough.</summary>
+        public float EarBeat;
 
         private readonly int seed;
         private uint rng;
@@ -218,7 +220,7 @@ namespace Helodrace
         private uint spasmRng;
         private bool spasmScheduled;
         private int spasmStart, spasmEnd, spasmNext;
-        private float spasmDegrees;
+        private float spasmDegrees, spasmStrength;
 
         private struct EarTwitch
         {
@@ -296,7 +298,7 @@ namespace Helodrace
         public float EarValue(bool right)
         {
             float phase = right ? EarPhase + AppendageMotion.RightEarPhaseLag : EarPhase;
-            return EarBias + EarAmp * MathF.Sin(phase) + TwitchValue(right ? 1 : 0)
+            return EarBias + EarBeat + EarAmp * MathF.Sin(phase) + TwitchValue(right ? 1 : 0)
                 // The ears shake against each other; a spasm jerks both.
                 + Tremor * MathF.Sin(TremorPhase + (right ? 2.4f : 0.7f)) + SpasmValue();
         }
@@ -310,11 +312,15 @@ namespace Helodrace
         }
 
         /// <summary>A short jerk in either direction; 0 between spasms.</summary>
-        public float SpasmValue()
+        public float SpasmValue() => spasmDegrees * SpasmPulse();
+
+        /// <summary>The same jerk as -1..1, for the body to follow.</summary>
+        public float SpasmStrength() => spasmStrength * SpasmPulse();
+
+        private float SpasmPulse()
         {
             if (tick < spasmStart || tick >= spasmEnd) return 0f;
-            float u = (tick - spasmStart) / (float)(spasmEnd - spasmStart);
-            return spasmDegrees * MathF.Sin(MathF.PI * u);
+            return MathF.Sin(MathF.PI * (tick - spasmStart) / (spasmEnd - spasmStart));
         }
 
         public bool Twitching(int ear) => tick >= twitches[ear].Start && tick < twitches[ear].End;
@@ -357,8 +363,9 @@ namespace Helodrace
             {
                 spasmStart = now;
                 spasmEnd = now + 9 + (int)(Next01(ref spasmRng) * 6.99f);
-                spasmDegrees = target.SpasmDegrees * (0.6f + 0.4f * Next01(ref spasmRng));
-                if (Next01(ref spasmRng) < 0.5f) spasmDegrees = -spasmDegrees;
+                spasmStrength = 0.6f + 0.4f * Next01(ref spasmRng);
+                if (Next01(ref spasmRng) < 0.5f) spasmStrength = -spasmStrength;
+                spasmDegrees = target.SpasmDegrees * spasmStrength;
                 spasmScheduled = false;
             }
             if (spasmScheduled) return;

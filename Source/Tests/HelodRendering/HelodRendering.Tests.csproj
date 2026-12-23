@@ -9,5 +9,6 @@
     <Compile Include="../../Helodrace/Helod/HelodStumpRendering.cs" Link="HelodStumpRendering.cs" />
     <Compile Include="../../Helodrace/Helod/HelodAppendageMotion.cs" Link="HelodAppendageMotion.cs" />
     <Compile Include="../../Helodrace/Helod/HelodConditionMotion.cs" Link="HelodConditionMotion.cs" />
+    <Compile Include="../../Helodrace/Helod/HelodBodyMotion.cs" Link="HelodBodyMotion.cs" />
   </ItemGroup>
 </Project>

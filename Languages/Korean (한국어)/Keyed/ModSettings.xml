@@ -14,6 +14,8 @@
   <HD_Settings_BodyVariants_Desc>성인 헤로드에게 6종의 체형을 적용합니다. 전용 의류, 바지와 체형의 영향을 받지 않는 방탄복·모자·장비만 착용할 수 있습니다. 설정을 변경하면 현재 게임과 기존 세이브를 불러올 때 성인 헤로드의 의류를 후드티와 바지로 교체하며, 벗긴 옷은 바닥이나 소지품에 보관합니다. 기능을 꺼도 각자의 체형은 저장됩니다. 재시작은 필요하지 않습니다.</HD_Settings_BodyVariants_Desc>
   <HD_Settings_AppendageAnimation>헤로드 귀·꼬리 움직임</HD_Settings_AppendageAnimation>
   <HD_Settings_AppendageAnimation_Desc>헤로드의 기분, 행동, 경계 상태에 따라 귀와 꼬리가 움직입니다. 끄면 귀와 꼬리가 고정됩니다. 재시작은 필요하지 않습니다.</HD_Settings_AppendageAnimation_Desc>
+  <HD_Settings_BodyAnimation>헤로드 몸 움직임</HD_Settings_BodyAnimation>
+  <HD_Settings_BodyAnimation_Desc>서 있는 헤로드가 질병이나 약물 때문에 떨고, 기침하고, 꾸벅거리고, 비틀거립니다. 끄면 몸이 고정됩니다. 재시작은 필요하지 않습니다.</HD_Settings_BodyAnimation_Desc>
   <HD_Settings_UnifiedBallistics>통합 방어력·탄도 시스템</HD_Settings_UnifiedBallistics>
   <HD_Settings_UnifiedBallistics_Desc>탄도 자료가 있는 탄을 방탄판·연질 패널·헬멧 쉘·방패의 물리 방호층으로 판정합니다. 착탄각, 판 피복 범위, 잔여 탄속, 둔상을 반영합니다. 끄면 모든 피해에 바닐라 방어 판정을 사용합니다. 다음 피격부터 적용됩니다. Lobos Arsenal이 활성화되어 있으면 항상 켜집니다.</HD_Settings_UnifiedBallistics_Desc>
   <HD_Settings_UnifiedBallistics_Locked>통합 방어력·탄도 시스템: Lobos Arsenal이 활성화되어 있어 항상 켜집니다.</HD_Settings_UnifiedBallistics_Locked>

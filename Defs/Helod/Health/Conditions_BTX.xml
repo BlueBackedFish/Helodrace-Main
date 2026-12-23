@@ -91,6 +91,9 @@
       <spasmSeconds>5</spasmSeconds>
       <spasmDegrees>7</spasmDegrees>
     </appendages>
+    <body>
+      <shiver>0.004</shiver>
+    </body>
     <face>
       <brow>s-shaped</brow>
     </face>
@@ -123,6 +126,13 @@
       <speed>0.7</speed>
       <tremor>1.5</tremor>
     </appendages>
+    <body>
+      <bend>0.8</bend>
+      <sway>0.7</sway>
+      <swaySeconds>4</swaySeconds>
+      <stagger>2.2</stagger>
+      <shiver>0.007</shiver>
+    </body>
     <face>
       <head>cold</head>
       <brow>s-shaped</brow>
@@ -157,6 +167,13 @@
       <speed>0.35</speed>
       <tremor>0.5</tremor>
     </appendages>
+    <body>
+      <bend>1.8</bend>
+      <sway>0.8</sway>
+      <swaySeconds>7</swaySeconds>
+      <stagger>2.8</stagger>
+      <shiver>0.003</shiver>
+    </body>
     <face>
       <head>cold</head>
       <brow>down</brow>

@@ -44,7 +44,7 @@ namespace HelodraceFacial
             if (condition == null) return;
 
             HelodConditionFace face = condition.face;
-            HelodConditionFace passing = ActiveEvent(condition, pawn);
+            HelodConditionFace passing = condition.ActiveEvent(Find.TickManager?.TicksGame ?? 0, pawn.thingIDNumber, out _)?.face;
 
             // Skin colour stays visible on a sleeping, collapsed or suffering patient.
             HeadShapeDef head = Shapes<HeadShapeDef>.Get(passing?.head ?? face?.head);
@@ -67,16 +67,6 @@ namespace HelodraceFacial
             if (pawn.CurJobDef == JobDefOf.Ingest) return;
             MouthShapeDef mouth = Shapes<MouthShapeDef>.Get(passing?.mouth ?? face?.mouth);
             if (mouth != null) pawn.GetComp<MouthControllerComp>()?.SetShape(mouth);
-        }
-
-        private static HelodConditionFace ActiveEvent(HelodConditionDef condition, Pawn pawn)
-        {
-            List<HelodConditionFaceEvent> events = condition.faceEvents;
-            if (events == null) return null;
-            int now = Find.TickManager?.TicksGame ?? 0;
-            for (int i = 0; i < events.Count; i++)
-                if (events[i].ActiveAt(now, pawn.thingIDNumber, i)) return events[i].face;
-            return null;
         }
 
         // Situations whose own expression matters more than the illness.

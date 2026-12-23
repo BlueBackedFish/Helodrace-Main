@@ -185,6 +185,8 @@ def main():
                 hediff_stages[el.findtext("defName")] = max(1, len(el.findall("stages/li")))
     mental_states = defs_in(game_defs, "MentalStateDef")
     needs = defs_in(game_defs, "NeedDef")
+    body_fields = {"bend", "sway", "swaySeconds", "stagger", "shiver", "jerk"}
+    event_fields = {"seconds", "ticks", "bend", "ears", "beats", "face"}
     face_flags = {"dullEyes", "fewBlinks"}
     face_fields = {"head": "headShapeDef", "brow": "browShapeDef", "lid": "lidShapeDef", "mouth": "mouthShapeDef",
                    "eyeball": "eyeballShapeDef"}
@@ -214,6 +216,10 @@ def main():
             for state in el.findall("mentalStates/li"):
                 if state.text not in mental_states:
                     errors.append(f"{name}: MentalStateDef {state.text} does not exist")
+            for block, known in ((el.find("body"), body_fields), *((e, event_fields) for e in el.findall("faceEvents/li"))):
+                for child in block if block is not None else ():
+                    if child.tag not in known:
+                        errors.append(f"{name}: unknown {block.tag} field {child.tag}")
             for face in el.findall("face") + el.findall("faceEvents/li/face"):
                 for child in face:
                     if child.tag in face_flags:

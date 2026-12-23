@@ -1,7 +1,7 @@
-# Films every disease or drug condition in an isolated RimWorld 1.7 with Facial Animation, using the built mod assemblies as they are.
+# Films every disease or drug condition, or the body motion with a rifle, in an isolated RimWorld 1.7 with Facial Animation, using the built mod assemblies as they are.
 # Output: frames/, scenes.txt and checks.txt in the runtime's Evidence folder.
 param([Parameter(Mandatory)][string]$RuntimeRoot,
-    [ValidateSet('disease','drug')][string]$Set='disease',
+    [ValidateSet('disease','drug','body')][string]$Set='disease',
     [string]$FacialRoot='C:\Program Files (x86)\Steam\steamapps\workshop\content\294100\1635901197')
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot '../Game17Runtime.ps1')

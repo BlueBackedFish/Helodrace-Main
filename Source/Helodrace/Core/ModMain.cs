@@ -81,6 +81,8 @@ namespace Helodrace
                 "HD_Settings_BodyVariants_Desc".Translate());
             listing.CheckboxLabeled("HD_Settings_AppendageAnimation".Translate(), ref RaidOptions.appendageAnimation,
                 "HD_Settings_AppendageAnimation_Desc".Translate());
+            listing.CheckboxLabeled("HD_Settings_BodyAnimation".Translate(), ref RaidOptions.bodyAnimation,
+                "HD_Settings_BodyAnimation_Desc".Translate());
             if (RaidSettings.UnifiedBallisticsLocked)
             {
                 listing.Label("HD_Settings_UnifiedBallistics_Locked".Translate());

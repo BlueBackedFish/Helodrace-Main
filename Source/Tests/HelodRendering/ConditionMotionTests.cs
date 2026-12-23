@@ -263,6 +263,8 @@ internal static class ConditionMotionTests
         Expect("InfantIllness", null, "FeverMild", "FeverSevere", "FeverExtreme", "FeverExtreme");
         Expect("SleepingSickness", null, "SleepingSicknessMild", "SleepingSicknessMild", "SleepingSicknessSevere",
             "SleepingSicknessExtreme", "SleepingSicknessExtreme");
+        Expect("Asthma", null, "CoughMild", "CoughSevere", "CoughSevere");
+        Expect("LungRot", null, "CoughMild", "CoughSevere", "CoughSevere");
         Expect("Scaria", null, "Scaria");
         Expect("Scaria", "Berserk", "ScariaRage");
         Expect("Scaria", "BerserkPermanent", "ScariaRage");

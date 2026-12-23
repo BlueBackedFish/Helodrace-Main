@@ -39,6 +39,7 @@ internal static class Program
         Console.WriteLine("PASS: head loss/restoration and standalone stump render-tree binding.");
         AppendageMotionTests.Run();
         ConditionMotionTests.Run();
+        BodyMotionTests.Run();
     }
 }
 

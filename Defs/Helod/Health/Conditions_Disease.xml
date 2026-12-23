@@ -19,6 +19,10 @@
       <spasmSeconds>4</spasmSeconds>
       <spasmDegrees>13</spasmDegrees>
     </appendages>
+    <body>
+      <shiver>0.003</shiver>
+      <jerk>1.6</jerk>
+    </body>
     <face>
       <brow>angled</brow>
       <mouth>tight</mouth>
@@ -54,6 +58,11 @@
       <spasmSeconds>1.8</spasmSeconds>
       <spasmDegrees>16</spasmDegrees>
     </appendages>
+    <body>
+      <bend>0.8</bend>
+      <shiver>0.005</shiver>
+      <jerk>2.4</jerk>
+    </body>
     <face>
       <head>hot</head>
       <brow>angled</brow>
@@ -118,6 +127,10 @@
       <speed>0.65</speed>
       <tremor>0.4</tremor>
     </appendages>
+    <body>
+      <stagger>1.2</stagger>
+      <shiver>0.004</shiver>
+    </body>
     <face>
       <head>hot</head>
       <brow>s-shaped</brow>
@@ -155,6 +168,13 @@
       <speed>0.45</speed>
       <tremor>1.2</tremor>
     </appendages>
+    <body>
+      <bend>1</bend>
+      <sway>0.6</sway>
+      <swaySeconds>5</swaySeconds>
+      <stagger>2.2</stagger>
+      <shiver>0.008</shiver>
+    </body>
     <face>
       <head>hot</head>
       <brow>down</brow>
@@ -228,6 +248,11 @@
       <spasmSeconds>9</spasmSeconds>
       <spasmDegrees>9</spasmDegrees>
     </appendages>
+    <body>
+      <sway>0.6</sway>
+      <swaySeconds>6</swaySeconds>
+      <stagger>1.2</stagger>
+    </body>
     <face>
       <brow>flat</brow>
       <lid>half</lid>
@@ -245,6 +270,8 @@
       <li>
         <seconds>5</seconds>
         <ticks>55</ticks>
+        <bend>2</bend>
+        <ears>-6</ears>
         <face>
           <lid>close</lid>
         </face>
@@ -270,6 +297,12 @@
       <spasmSeconds>7</spasmSeconds>
       <spasmDegrees>7</spasmDegrees>
     </appendages>
+    <body>
+      <bend>0.6</bend>
+      <sway>0.9</sway>
+      <swaySeconds>7</swaySeconds>
+      <stagger>2</stagger>
+    </body>
     <face>
       <brow>flat</brow>
       <lid>half</lid>
@@ -279,8 +312,82 @@
       <li>
         <seconds>4</seconds>
         <ticks>100</ticks>
+        <bend>2.4</bend>
+        <ears>-6</ears>
         <face>
           <lid>close</lid>
+        </face>
+      </li>
+    </faceEvents>
+  </Helodrace.HelodConditionDef>
+
+  <!-- Coughing fits: each beat folds the ears and bends the body. -->
+  <Helodrace.HelodConditionDef>
+    <defName>HD_Condition_CoughMild</defName>
+    <slot>Disease</slot>
+    <hediffs>
+      <li>LungRot</li>
+      <li>Asthma</li>
+    </hediffs>
+    <criteria>
+      <maxStage>0</maxStage>
+    </criteria>
+    <priority>10</priority>
+    <appendages>
+      <earBias>-2</earBias>
+      <tailBias>-2</tailBias>
+      <amplitude>0.9</amplitude>
+    </appendages>
+    <faceEvents>
+      <li>
+        <seconds>14</seconds>
+        <ticks>66</ticks>
+        <bend>3</bend>
+        <ears>-12</ears>
+        <beats>3</beats>
+        <face>
+          <brow>s-shaped</brow>
+          <lid>close</lid>
+          <mouth>open</mouth>
+        </face>
+      </li>
+    </faceEvents>
+  </Helodrace.HelodConditionDef>
+
+  <Helodrace.HelodConditionDef>
+    <defName>HD_Condition_CoughSevere</defName>
+    <slot>Disease</slot>
+    <hediffs>
+      <li>LungRot</li>
+      <li>Asthma</li>
+    </hediffs>
+    <criteria>
+      <minStage>1</minStage>
+    </criteria>
+    <priority>30</priority>
+    <appendages>
+      <earBias>-7</earBias>
+      <tailBias>-6</tailBias>
+      <amplitude>0.65</amplitude>
+    </appendages>
+    <body>
+      <bend>0.6</bend>
+    </body>
+    <face>
+      <brow>s-shaped</brow>
+      <lid>half</lid>
+    </face>
+    <faceEvents>
+      <li>
+        <seconds>6</seconds>
+        <ticks>88</ticks>
+        <bend>3</bend>
+        <ears>-12</ears>
+        <beats>4</beats>
+        <face>
+          <brow>s-shaped</brow>
+          <lid>close</lid>
+          <mouth>open</mouth>
         </face>
       </li>
     </faceEvents>

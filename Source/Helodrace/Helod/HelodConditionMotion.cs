@@ -85,30 +85,56 @@ namespace Helodrace
         }
     }
 
-    /// <summary>A passing expression over the condition's face: a growl, a yawn, a long blink.</summary>
+    /// <summary>
+    /// A passing moment over the condition's steady look: a growl, a yawn, a cough. Its face, ears and body
+    /// share one timing.
+    /// </summary>
     public sealed class HelodConditionFaceEvent
     {
         /// <summary>One event falls at a varying moment inside every period of this length.</summary>
         public float seconds;
         public int ticks;
         public HelodConditionFace face;
+        /// <summary>Degrees the body bends forward at the height of a beat.</summary>
+        public float bend;
+        /// <summary>Degrees the ears move at the height of a beat; - folds them back.</summary>
+        public float ears;
+        /// <summary>One beat sinks slowly and catches itself, like nodding off. More are even strikes, like coughing.</summary>
+        public int beats = 1;
 
-        /// <summary>Depends only on the tick and the pawn, so nothing is stored and a pause freezes it.</summary>
-        public bool ActiveAt(int tick, int seed, int salt)
+        /// <summary>Strength of the movement, 0..1, at a progress of 0..1 through the event.</summary>
+        public float BeatAt(float progress)
+        {
+            if (progress <= 0f || progress >= 1f) return 0f;
+            if (beats > 1) return MathF.Abs(MathF.Sin(MathF.PI * beats * progress));
+            const float Sink = 0.8f;
+            float u = progress < Sink ? progress / Sink : (1f - progress) / (1f - Sink);
+            return u * u * (3f - 2f * u);
+        }
+
+        public bool ActiveAt(int tick, int seed, int salt) => ProgressAt(tick, seed, salt) >= 0f;
+
+        /// <summary>
+        /// 0..1 through the event, or -1 outside it. Depends only on the tick and the pawn, so nothing is stored
+        /// and a pause freezes it.
+        /// </summary>
+        public float ProgressAt(int tick, int seed, int salt)
         {
             int period = PeriodTicks;
-            if (period <= ticks || tick < 0) return false;
+            if (period <= ticks || tick < 0) return -1f;
             // The seed shifts whole periods too, so pawns do not change period together.
             long shifted = (long)tick + (int)(AppendageMotion.Unit(seed, salt) * period);
             int slot = (int)(shifted / period);
             int start = (int)(AppendageMotion.Unit(unchecked(seed * 31 + slot), salt + 101) * (period - ticks));
             int within = (int)(shifted % period);
-            return within >= start && within < start + ticks;
+            return within >= start && within < start + ticks ? (within - start) / (float)ticks : -1f;
         }
 
         public string Error()
         {
-            if (face == null) return "a face event has no face";
+            if (face == null && bend == 0f && ears == 0f) return "a face event shows nothing";
+            if (beats < 1) return "beats must be at least 1";
+            if (MathF.Abs(bend) > BodyMotion.MaxDegrees) return "bend is above the limit";
             if (ticks <= 0 || PeriodTicks <= ticks) return "a face event must be shorter than its period";
             return null;
         }

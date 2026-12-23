@@ -13,6 +13,9 @@ TITLES = {
     "StimulantOnset": "각성제 상승 (데속신)", "DesoxynPeak": "데속신 절정", "StimulantPeak": "벤제드린 절정",
     "ModafinilPeak": "모다피닐 절정", "StimulantComedown": "각성제 하강 (데속신)",
     "StimulantCrashHard": "데속신 크래시", "StimulantCrashLight": "모다피닐 크래시",
+    "Cough": "폐병 기침", "Chill": "고열 오한", "NodOff": "수면병 꾸벅거림", "Deficiency": "BTX 결핍 위독",
+    "FentanylNod": "펜타닐", "KetamineSway": "케타민", "KetamineHands": "케타민 (총을 든 상태)",
+    "CoughHands": "기침 (총을 든 상태)", "CoughAimed": "기침 (조준 중에는 멈춤)", "Stagger": "BTX 결핍 걷기 (위 건강함, 아래 결핍)",
     "Opiate": "모르핀", "Fentanyl": "펜타닐", "Ketamine": "케타민",
 }
 COLUMNS = ["건강함 (비교용)", "정면", "동쪽", "뒷면", "서쪽"]
@@ -20,13 +23,16 @@ COLUMNS = ["건강함 (비교용)", "정면", "동쪽", "뒷면", "서쪽"]
 evidence, output = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]).resolve()
 FONT = "fontfile='C\\:/Windows/Fonts/malgunbd.ttf':fontcolor=white:box=1:boxcolor=black@0.55:boxborderw=12"
 filters = []
+standing = 0
 for line in (evidence / "scenes.txt").read_text(encoding="utf-8").split():
     name, start, count = line.split("|")
     last = int(start) + int(count) - 1
+    if name != "Stagger":
+        standing = last
     filters.append(f"drawtext={FONT}:text='{TITLES[name]}':fontsize=52:x=(w-tw)/2:y=50:enable='between(n,{start},{last})'")
 for i, label in enumerate(COLUMNS):
     # One map cell is 1080 / 3.1 pixels wide.
-    filters.append(f"drawtext={FONT}:text='{label}':fontsize=30:x={960 + (i - 2) * 1080 / 3.1:.0f}-tw/2:y=960")
+    filters.append(f"drawtext={FONT}:text='{label}':fontsize=30:x={960 + (i - 2) * 1080 / 3.1:.0f}-tw/2:y=960:enable='lte(n,{standing})'")
 # One frame per two ticks is 30 fps at normal game speed.
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "30", "-i", str(evidence / "frames" / "f_%05d.png"),
                 "-vf", ",".join(filters), "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-pix_fmt", "yuv420p",

@@ -24,11 +24,25 @@ namespace Helodrace
         /// <summary>Also decides whether the disease or the drug sets the face.</summary>
         public int priority;
         public AppendageModifier appendages;
+        public BodyModifier body;
         public HelodConditionFace face;
         /// <summary>The first active event is drawn over the face.</summary>
         public List<HelodConditionFaceEvent> faceEvents;
 
         public bool HasFace => face != null || !faceEvents.NullOrEmpty();
+
+        /// <summary>The passing moment this pawn is in, or null, and how far through it is (0..1).</summary>
+        public HelodConditionFaceEvent ActiveEvent(int tick, int seed, out float progress)
+        {
+            if (faceEvents != null)
+                for (int i = 0; i < faceEvents.Count; i++)
+                {
+                    progress = faceEvents[i].ProgressAt(tick, seed, i);
+                    if (progress >= 0f) return faceEvents[i];
+                }
+            progress = -1f;
+            return null;
+        }
 
         public override IEnumerable<string> ConfigErrors()
         {
@@ -38,6 +52,8 @@ namespace Helodrace
             if (problem != null) yield return problem;
             if (need == null && maxNeedLevel != 1f) yield return "maxNeedLevel without a need";
             problem = appendages?.Error();
+            if (problem != null) yield return problem;
+            problem = body?.Error();
             if (problem != null) yield return problem;
             if (faceEvents == null) yield break;
             foreach (HelodConditionFaceEvent faceEvent in faceEvents)
@@ -91,6 +107,12 @@ namespace Helodrace
         public static HelodConditionDef FaceFor(Pawn pawn)
         {
             Get(pawn, out HelodConditionDef disease, out HelodConditionDef drug);
+            return Leading(disease, drug);
+        }
+
+        /// <summary>Which of the two sets the face, and with it the passing moments of face, ears and body.</summary>
+        internal static HelodConditionDef Leading(HelodConditionDef disease, HelodConditionDef drug)
+        {
             if (disease != null && !disease.HasFace) disease = null;
             if (drug != null && !drug.HasFace) drug = null;
             if (disease == null || drug == null) return disease ?? drug;

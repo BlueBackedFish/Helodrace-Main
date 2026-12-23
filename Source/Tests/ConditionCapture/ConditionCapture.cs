@@ -15,7 +15,8 @@ namespace Helodrace.Tests.ConditionCapture;
 /// <summary>
 /// Stages every disease or drug condition on real pawns in the real game and saves one PNG per two ticks.
 /// Column 1 is a healthy Helod; columns 2-5 carry the condition and face south, east, north and west.
-/// Runs only with -hdConditionCapture=&lt;outDir&gt;; -hdConditionCaptureSet=drug films the drugs.
+/// Runs only with -hdConditionCapture=&lt;outDir&gt;; -hdConditionCaptureSet=drug films the drugs, and =body the whole
+/// body with a rifle on the back, in the hands, aimed, and walking.
 /// </summary>
 [StaticConstructorOnStartup]
 public static class Boot
@@ -26,6 +27,8 @@ public static class Boot
         {
             var harmony = new Harmony("helodrace.tests.conditioncapture");
             harmony.CreateClassProcessor(typeof(HoldTick)).Patch();
+            // A drafted pawn would turn south by itself.
+            harmony.Patch(AccessTools.Method(typeof(Pawn_RotationTracker), "UpdateRotation"), prefix: new HarmonyMethod(typeof(Boot), nameof(MayTurn)));
             // No speech bubbles in front of the faces.
             foreach (var method in AccessTools.GetDeclaredMethods(typeof(Pawn_InteractionsTracker)).Where(m => m.Name.StartsWith("InteractionsTrackerTick")))
                 harmony.Patch(method, prefix: new HarmonyMethod(typeof(Boot), nameof(Skip)));
@@ -37,6 +40,8 @@ public static class Boot
     }
 
     public static bool Skip() => false;
+
+    public static bool MayTurn() => Recorder.PawnsMayTurn;
 
     /// <summary>Scaria drives a pawn berserk at once; its calm phase has to be held to be filmed.</summary>
     public static bool AllowMentalState(ref bool __result) => __result = Recorder.MentalStatesAllowed;
@@ -52,7 +57,9 @@ public static class Boot
 public sealed class Recorder : GameComponent
 {
     /// <summary>Hours is the age the effect is held at; Need is the BTX level.</summary>
-    private sealed record Scene(string Name, string Hediff, float Severity, bool Berserk, string Expected, float Hours = 1f, float Need = 0.9f);
+    private sealed record Scene(string Name, string Hediff, float Severity, bool Berserk, string Expected, float Hours = 1f, float Need = 0.9f, Carry Carry = Carry.Slung);
+
+    private enum Carry { Slung, Hands, Aimed, Walking }
 
     private const string Addiction = "HD_BTXAddiction";
     private static readonly Scene[] Diseases =
@@ -84,16 +91,31 @@ public sealed class Recorder : GameComponent
         new Scene("Fentanyl", "BD_FentanylHigh", 0.9f, false, "HD_Condition_Fentanyl"),
         new Scene("Ketamine", "BD_KetamineHigh", 0.9f, false, "HD_Condition_Ketamine"),
     };
+    // Walking comes last: it moves the pawns from their places.
+    private static readonly Scene[] Bodies =
+    {
+        new Scene("Cough", "LungRot", 0.7f, false, "HD_Condition_CoughSevere"),
+        new Scene("Chill", "Flu", 0.9f, false, "HD_Condition_FeverExtreme"),
+        new Scene("NodOff", "SleepingSickness", 0.9f, false, "HD_Condition_SleepingSicknessExtreme"),
+        new Scene("Deficiency", "HD_BTXDeficiency", 0.7f, false, "HD_Condition_BTXDeficiencyCritical", 1f, 0.2f),
+        new Scene("FentanylNod", "BD_FentanylHigh", 0.9f, false, "HD_Condition_Fentanyl"),
+        new Scene("KetamineSway", "BD_KetamineHigh", 0.9f, false, "HD_Condition_Ketamine"),
+        new Scene("KetamineHands", "BD_KetamineHigh", 0.9f, false, "HD_Condition_Ketamine", Carry: Carry.Hands),
+        new Scene("CoughHands", "LungRot", 0.7f, false, "HD_Condition_CoughSevere", Carry: Carry.Hands),
+        new Scene("CoughAimed", "LungRot", 0.7f, false, "HD_Condition_CoughSevere", Carry: Carry.Aimed),
+        new Scene("Stagger", "HD_BTXDeficiency", 0.4f, false, "HD_Condition_BTXDeficiencySevere", 1f, 0.2f, Carry.Walking),
+    };
     private static readonly Scene[] Scenes =
-        GenCommandLine.TryGetCommandLineArg("hdConditionCaptureSet", out string set) && set == "drug" ? Drugs : Diseases;
+        !GenCommandLine.TryGetCommandLineArg("hdConditionCaptureSet", out string set) ? Diseases : set == "drug" ? Drugs : set == "body" ? Bodies : Diseases;
     private static readonly Rot4[] Facings = { Rot4.South, Rot4.South, Rot4.East, Rot4.North, Rot4.West };
 
     private const int SettleTicks = 90, FrameTicks = 2, Width = 1920, Height = 1080;
-    private static readonly int SceneTicks = Scenes == Drugs ? 360 : 480;
+    private static readonly int SceneTicks = Scenes == Diseases ? 480 : 360;
     private const float ViewHalfHeight = 1.55f;
 
     public static bool Hold { get; private set; }
     public static bool MentalStatesAllowed { get; private set; } = true;
+    public static bool PawnsMayTurn { get; private set; } = true;
 
     private readonly List<Pawn> pawns = new List<Pawn>();
     private readonly List<IntVec3> cells = new List<IntVec3>();
@@ -136,7 +158,11 @@ public sealed class Recorder : GameComponent
             StartScene(0);
             return;
         }
+        // Whatever hatches, burrows or wanders in would attack the pawns or cover them.
+        foreach (Pawn other in map.mapPawns.AllPawnsSpawned.ToList())
+            if (!pawns.Contains(other)) other.Destroy();
         for (int i = 0; i < pawns.Count; i++) HoldPose(i);
+        if (Scenes == Bodies) MeasureBodies(now - sceneStart >= SettleTicks);
         int elapsed = now - sceneStart;
         // Facial Animation leaves a face static when its render tree was built before the pawn's first tick,
         // as happens for pawns spawned here. Any later rebuild starts it; ordinary play causes one soon.
@@ -146,6 +172,7 @@ public sealed class Recorder : GameComponent
         if (elapsed == SettleTicks) CheckScene();
         if (elapsed >= SettleTicks + SceneTicks)
         {
+            if (Scenes == Bodies) CheckBodies();
             index.AppendLine(Scenes[scene].Name + "|" + sceneFrame + "|" + (frame - sceneFrame));
             if (scene + 1 < Scenes.Length) StartScene(scene + 1);
             else Stop(failures == 0 ? "COMPLETE" : "FAIL: " + failures + " wrong conditions");
@@ -182,6 +209,7 @@ public sealed class Recorder : GameComponent
             Pawn pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, Faction.OfPlayer,
                 forceGenerateNewPawn: true, fixedBiologicalAge: 25f, fixedChronologicalAge: 25f));
             pawn.equipment?.DestroyAllEquipment();
+            if (Scenes == Bodies) pawn.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed("HD_Gun_M1Garand_Weapon")));
             foreach (Apparel worn in pawn.apparel.WornApparel.ToList())
                 if (worn.def.apparel.bodyPartGroups.Any(g => g == BodyPartGroupDefOf.FullHead || g == BodyPartGroupDefOf.UpperHead
                     || g == BodyPartGroupDefOf.Eyes)) pawn.apparel.Remove(worn);
@@ -200,7 +228,40 @@ public sealed class Recorder : GameComponent
     private void HoldPose(int i)
     {
         Pawn pawn = pawns[i];
-        if (pawn.CurJobDef != JobDefOf.Wait && !pawn.Downed && !pawn.Dead)
+        Carry hold = scene < 0 ? Carry.Slung : Scenes[scene].Carry;
+        if (hold == Carry.Walking) Walk(i);
+        else HoldStill(i, hold);
+        HoldHealth(i);
+    }
+
+    /// <summary>The healthy pawn walks the upper lane and one ill pawn the lower; the others wait out of sight.</summary>
+    private void Walk(int i)
+    {
+        Pawn pawn = pawns[i];
+        if (pawn.Drafted) pawn.drafter.Drafted = false;
+        if (pawn.CurJobDef == JobDefOf.Goto && pawn.pather.Moving) return;
+        IntVec3 lane = cells[2] + new IntVec3(0, 0, i == 0 ? 1 : i == 1 ? -1 : 6 + i);
+        if (pawn.Position.z != lane.z)
+        {
+            pawn.jobs.StopAll();
+            pawn.Position = lane + new IntVec3(-2, 0, 0);
+            pawn.Notify_Teleported();
+        }
+        if (i > 1) return;
+        Job job = JobMaker.MakeJob(JobDefOf.Goto, lane + new IntVec3(pawn.Position.x < lane.x ? 2 : -2, 0, 0));
+        job.locomotionUrgency = LocomotionUrgency.Walk;
+        pawn.jobs.StartJob(job, JobCondition.InterruptForced);
+    }
+
+    private void HoldStill(int i, Carry hold)
+    {
+        Pawn pawn = pawns[i];
+        bool drafted = hold != Carry.Slung;
+        if (pawn.Drafted != drafted) pawn.drafter.Drafted = drafted;
+        if (hold == Carry.Aimed && !(pawn.stances.curStance is Stance_Warmup))
+            pawn.stances.SetStance(new Stance_Warmup(100000, cells[i] + Facings[i].FacingCell * 6, pawn.equipment.PrimaryEq.PrimaryVerb));
+        if (hold != Carry.Aimed && pawn.stances.curStance is Stance_Warmup) pawn.stances.CancelBusyStanceHard();
+        if (pawn.CurJobDef != JobDefOf.Wait && pawn.CurJobDef != JobDefOf.Wait_Combat && !pawn.Downed && !pawn.Dead)
         {
             Job job = JobMaker.MakeJob(JobDefOf.Wait);
             job.expiryInterval = 1000000;
@@ -208,6 +269,11 @@ public sealed class Recorder : GameComponent
         }
         if (pawn.Position != cells[i]) pawn.Position = cells[i];
         pawn.Rotation = Facings[i];
+    }
+
+    private void HoldHealth(int i)
+    {
+        Pawn pawn = pawns[i];
         if (pawn.needs == null) return;
         foreach (Need need in pawn.needs.AllNeeds) need.CurLevelPercentage = need is Need_Mood ? 0.5f : 0.9f;
         if (i == 0 || scene < 0) return;
@@ -224,6 +290,7 @@ public sealed class Recorder : GameComponent
     private void StartScene(int next)
     {
         MentalStatesAllowed = Scenes[next].Berserk;
+        PawnsMayTurn = Scenes[next].Carry == Carry.Walking;
         for (int i = 1; i < pawns.Count; i++)
         {
             Pawn pawn = pawns[i];
@@ -250,7 +317,7 @@ public sealed class Recorder : GameComponent
         {
             Pawn pawn = pawns[i];
             HelodConditions.Get(pawn, out HelodConditionDef disease, out HelodConditionDef drug);
-            string expected = i == 0 ? "none" : Scenes[scene].Expected, actual = (Scenes == Drugs ? drug : disease)?.defName ?? "none";
+            string expected = i == 0 ? "none" : Scenes[scene].Expected, actual = (disease ?? drug)?.defName ?? "none";
             bool ok = expected == actual && !pawn.Downed && !pawn.Dead;
             if (!ok) failures++;
             report.AppendLine((ok ? "PASS " : "FAIL ") + Scenes[scene].Name + " pawn " + i + ": " + actual + ", job " + pawn.CurJobDef?.defName
@@ -260,13 +327,52 @@ public sealed class Recorder : GameComponent
         }
     }
 
+    private static readonly System.Reflection.MethodInfo DrawParms = AccessTools.Method(typeof(PawnRenderer), "GetDrawParms");
+    private readonly float[] widestTurn = new float[5], widestMove = new float[5];
+    private bool stillPicturesMoved;
+
+    /// <summary>Reads the transform the game would draw each pawn with, next to the one it draws pictures with.</summary>
+    private void MeasureBodies(bool settled)
+    {
+        for (int i = 0; settled && i < pawns.Count; i++)
+        {
+            Vector3 at = pawns[i].DrawPos;
+            Matrix4x4 drawn = Transform(PawnRenderFlags.Clothes | PawnRenderFlags.Headgear);
+            foreach (PawnRenderFlags picture in new[] { PawnRenderFlags.Portrait, PawnRenderFlags.Cache, PawnRenderFlags.Statue })
+                stillPicturesMoved |= Transform(picture) != Matrix4x4.TRS(at, Quaternion.identity, Vector3.one);
+            widestTurn[i] = Math.Max(widestTurn[i], Math.Abs((float)(Math.Atan2(drawn.m02, drawn.m22) * 180 / Math.PI)));
+            // The rifle takes the position but not the turn. This is how far the shoulder it hangs from moves away from it.
+            Vector3 shoulder = new Vector3(0.1f, 0f, 0.2f), worn = drawn.MultiplyPoint3x4(shoulder), carried = drawn.MultiplyPoint3x4(Vector3.zero) + shoulder;
+            widestMove[i] = Math.Max(widestMove[i], (worn - carried).magnitude);
+
+            Matrix4x4 Transform(PawnRenderFlags flags)
+                => ((PawnDrawParms)DrawParms.Invoke(pawns[i].Drawer.renderer, new object[] { at, 0f, pawns[i].Rotation, RotDrawMode.Fresh, flags })).matrix;
+        }
+    }
+
+    private void CheckBodies()
+    {
+        for (int i = 0; i < pawns.Count; i++)
+        {
+            Carry hold = Scenes[scene].Carry;
+            bool still = i == 0 || hold == Carry.Aimed, watched = hold != Carry.Walking || i < 2;
+            bool ok = !watched || (still ? widestTurn[i] == 0f && widestMove[i] == 0f : widestTurn[i] <= 3.01f && widestMove[i] > 0f && widestMove[i] < 0.02f);
+            if (!ok) failures++;
+            report.AppendLine((ok ? "PASS " : "FAIL ") + Scenes[scene].Name + " body " + i + ": turned up to " + widestTurn[i].ToString("0.00")
+                + " degrees, rifle off the shoulder by up to " + widestMove[i].ToString("0.0000") + " cells");
+            widestTurn[i] = widestMove[i] = 0f;
+        }
+        if (stillPicturesMoved) failures++;
+        report.AppendLine((stillPicturesMoved ? "FAIL " : "PASS ") + Scenes[scene].Name + " portraits and cached pictures stand still");
+    }
+
     private void Capture()
     {
         Camera camera = Find.Camera;
         RenderTexture oldTarget = camera.targetTexture, oldActive = RenderTexture.active;
         float oldSize = camera.orthographicSize;
         // The camera driver cannot zoom in this far.
-        camera.orthographicSize = ViewHalfHeight;
+        camera.orthographicSize = Scenes[scene].Carry == Carry.Walking ? 2.1f : ViewHalfHeight;
         camera.targetTexture = target;
         camera.Render();
         RenderTexture.active = target;
