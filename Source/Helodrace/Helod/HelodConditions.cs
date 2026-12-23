@@ -16,8 +16,16 @@ namespace Helodrace
         public HelodConditionSlot slot;
         public List<HediffDef> hediffs;
         public HelodConditionCriteria criteria = new HelodConditionCriteria();
+        /// <summary>When set, the pawn must also be in one of these mental states.</summary>
+        public List<MentalStateDef> mentalStates;
+        /// <summary>Also decides whether the disease or the drug sets the face.</summary>
         public int priority;
         public AppendageModifier appendages;
+        public HelodConditionFace face;
+        /// <summary>The first active event is drawn over the face.</summary>
+        public List<HelodConditionFaceEvent> faceEvents;
+
+        public bool HasFace => face != null || !faceEvents.NullOrEmpty();
 
         public override IEnumerable<string> ConfigErrors()
         {
@@ -27,6 +35,12 @@ namespace Helodrace
             if (problem != null) yield return problem;
             problem = appendages?.Error();
             if (problem != null) yield return problem;
+            if (faceEvents == null) yield break;
+            foreach (HelodConditionFaceEvent faceEvent in faceEvents)
+            {
+                problem = faceEvent.Error();
+                if (problem != null) yield return problem;
+            }
         }
     }
 
@@ -69,12 +83,23 @@ namespace Helodrace
             }
         }
 
+        /// <summary>The condition whose expression the face shows, or null.</summary>
+        public static HelodConditionDef FaceFor(Pawn pawn)
+        {
+            Get(pawn, out HelodConditionDef disease, out HelodConditionDef drug);
+            if (disease != null && !disease.HasFace) disease = null;
+            if (drug != null && !drug.HasFace) drug = null;
+            if (disease == null || drug == null) return disease ?? drug;
+            return disease.priority >= drug.priority ? disease : drug;
+        }
+
         private static void Evaluate(Pawn pawn, State state)
         {
             state.Disease = state.Drug = null;
             List<Hediff> hediffs = pawn.health?.hediffSet?.hediffs;
             if (hediffs == null) return;
             HelodConditionDef[][] byHediff = table ?? BuildTable();
+            MentalStateDef mental = pawn.MentalStateDef;
             for (int i = 0; i < hediffs.Count; i++)
             {
                 Hediff hediff = hediffs[i];
@@ -86,6 +111,7 @@ namespace Helodrace
                 {
                     HelodConditionDef candidate = candidates[c];
                     if (!candidate.criteria.Matches(hediff.CurStageIndex, hediff.Severity, hediff.ageTicks)) continue;
+                    if (candidate.mentalStates != null && (mental == null || !candidate.mentalStates.Contains(mental))) continue;
                     if (candidate.slot == HelodConditionSlot.Disease) state.Disease = Higher(state.Disease, candidate);
                     else state.Drug = Higher(state.Drug, candidate);
                 }

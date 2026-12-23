@@ -67,7 +67,9 @@ namespace HelodraceFacial
             _ => new PhaseTrack();
 
         // Runs after UpdateAnimation has mapped the current frame onto the controllers,
-        // so these shapes replace HD_FA_HelodIngest for this draw.
+        // so these shapes replace HD_FA_HelodIngest for this draw. ConditionFacialPatch runs
+        // before this and SleepLidPatch after it.
+        [HarmonyPriority(Priority.Normal)]
         private static void Postfix(FacialAnimationControllerComp __instance)
         {
             if (!(__instance.parent is Pawn pawn)

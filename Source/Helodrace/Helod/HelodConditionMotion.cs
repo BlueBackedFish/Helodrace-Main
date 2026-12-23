@@ -63,6 +63,46 @@ namespace Helodrace
         }
     }
 
+    /// <summary>
+    /// Facial Animation shape names. Null leaves that part to the current expression.
+    /// Only the optional facial module reads them.
+    /// </summary>
+    public sealed class HelodConditionFace
+    {
+        public string head, brow, lid, mouth;
+    }
+
+    /// <summary>A passing expression over the condition's face: a growl, a yawn, a long blink.</summary>
+    public sealed class HelodConditionFaceEvent
+    {
+        /// <summary>One event falls at a varying moment inside every period of this length.</summary>
+        public float seconds;
+        public int ticks;
+        public HelodConditionFace face;
+
+        /// <summary>Depends only on the tick and the pawn, so nothing is stored and a pause freezes it.</summary>
+        public bool ActiveAt(int tick, int seed, int salt)
+        {
+            int period = PeriodTicks;
+            if (period <= ticks || tick < 0) return false;
+            // The seed shifts whole periods too, so pawns do not change period together.
+            long shifted = (long)tick + (int)(AppendageMotion.Unit(seed, salt) * period);
+            int slot = (int)(shifted / period);
+            int start = (int)(AppendageMotion.Unit(unchecked(seed * 31 + slot), salt + 101) * (period - ticks));
+            int within = (int)(shifted % period);
+            return within >= start && within < start + ticks;
+        }
+
+        public string Error()
+        {
+            if (face == null) return "a face event has no face";
+            if (ticks <= 0 || PeriodTicks <= ticks) return "a face event must be shorter than its period";
+            return null;
+        }
+
+        private int PeriodTicks => (int)(seconds * AppendageMotion.TicksPerSecond);
+    }
+
     internal static class ConditionMotion
     {
         // Limits for a disease and a drug stacked on an already strong pose.

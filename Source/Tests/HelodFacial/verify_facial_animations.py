@@ -4,6 +4,7 @@
 - every referenced shape def exists in Facial Animation or in our shape-def patch, and every
   Helod texture variant folder of that layer has its texture (known fallbacks are listed);
 - the shapes SmokingFacialPatch.cs sets from code pass the same shape and texture checks;
+- HelodConditionDef faces pass the same checks, and their hediffs, stages and mental states exist;
 - every targetJobs / targetThoughtDefs entry exists in RimWorld (all DLC) or Helodrace.
 
 Usage: python verify_facial_animations.py [--rimworld PATH] [--facial PATH]
@@ -168,6 +169,51 @@ def main():
         if value not in shapes[field]:
             errors.append(f"SmokingFacialPatch.cs: {field} '{value}' is not a defined shape")
 
+    # Condition faces (HelodConditionDef) name shapes in the main mod's Defs, applied by ConditionFacialPatch.cs.
+    hediff_stages = {}
+    for path in game_defs:
+        try:
+            root = ET.parse(path).getroot()
+        except ET.ParseError:
+            continue
+        for el in root.iter("HediffDef"):
+            if el.findtext("defName"):
+                hediff_stages[el.findtext("defName")] = max(1, len(el.findall("stages/li")))
+    mental_states = defs_in(game_defs, "MentalStateDef")
+    face_fields = {"head": "headShapeDef", "brow": "browShapeDef", "lid": "lidShapeDef", "mouth": "mouthShapeDef"}
+    conditions = {}
+    for path in xml_files(os.path.join(ROOT, "Defs"), os.path.join(ROOT, "Compat")):
+        try:
+            root = ET.parse(path).getroot()
+        except ET.ParseError as e:
+            errors.append(f"{path}: {e}")
+            continue
+        for el in root.findall("Helodrace.HelodConditionDef"):
+            name = el.findtext("defName")
+            if name in conditions:
+                errors.append(f"duplicate condition {name}")
+            conditions[name] = el
+            for hediff in el.findall("hediffs/li"):
+                stages = hediff_stages.get(hediff.text)
+                if stages is None:
+                    errors.append(f"{name}: HediffDef {hediff.text} does not exist")
+                elif int(el.findtext("criteria/minStage") or 0) >= stages:
+                    errors.append(f"{name}: {hediff.text} has only {stages} stages")
+            for state in el.findall("mentalStates/li"):
+                if state.text not in mental_states:
+                    errors.append(f"{name}: MentalStateDef {state.text} does not exist")
+            for face in el.findall("face") + el.findall("faceEvents/li/face"):
+                for child in face:
+                    field = face_fields.get(child.tag)
+                    if field is None:
+                        errors.append(f"{name}: unknown face field {child.tag}")
+                        continue
+                    used_shapes.add((field, child.text))
+                    if child.text not in shapes[field]:
+                        errors.append(f"{name}: {field} '{child.text}' is not a defined shape")
+    if not conditions:
+        errors.append("no HelodConditionDef found")
+
     # Every Helod variant folder of a layer must carry each used shape's texture.
     for field, value in sorted(used_shapes):
         if (field, value) in TEXTURELESS:
@@ -185,6 +231,7 @@ def main():
             if not any(has_texture(variant_dir, value, suffix) for suffix in suffixes):
                 errors.append(f"texture {folder}/{variant}/{value}{'|'.join(suffixes)} missing for {field}")
 
+    print(f"{len(conditions)} conditions checked")
     print(f"{len(animations)} expressions in {len(anim_files)} files, {len(used_shapes)} shapes, "
           f"{len({j.text for _, e in animations for j in e.findall('targetJobs/li')})} jobs checked")
     if errors:

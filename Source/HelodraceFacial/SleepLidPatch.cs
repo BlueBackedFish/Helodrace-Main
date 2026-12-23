@@ -25,6 +25,8 @@ namespace HelodraceFacial
         // UpdateAnimation runs from the master node's PreDraw and ends by mapping the
         // current frame onto every controller. Overriding after it keeps the blink's
         // closed lid until the pawn wakes; the next awake frame restores the normal mapping.
+        // Runs last: a sleeping pawn's lids stay closed whatever the other patches set.
+        [HarmonyPriority(Priority.Low)]
         private static void Postfix(FacialAnimationControllerComp __instance)
         {
             if (!(__instance.parent is Pawn pawn)
@@ -58,7 +60,7 @@ namespace HelodraceFacial
             }
         }
 
-        private static void HideEyeballs(EyeballControllerComp eyeballs)
+        internal static void HideEyeballs(EyeballControllerComp eyeballs)
         {
             if (eyeballs == null)
             {

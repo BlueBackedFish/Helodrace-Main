@@ -1,4 +1,7 @@
 using System;
+using System.IO;
+using System.Linq;
+using System.Xml.Linq;
 using Helodrace;
 
 internal static class ConditionMotionTests
@@ -12,7 +15,9 @@ internal static class ConditionMotionTests
         TremorAndSpasms();
         TwitchesKeepTheirTiming();
         TacticalJobs();
-        Console.WriteLine("PASS: condition motion (criteria, neutral, stacking, limits, mood weight, tremor, spasms, tactical jobs).");
+        FaceEvents();
+        DiseaseStages();
+        Console.WriteLine("PASS: condition motion (criteria, neutral, stacking, limits, mood weight, tremor, spasms, tactical jobs, face events, disease stages).");
     }
 
     private static void Criteria()
@@ -131,6 +136,75 @@ internal static class ConditionMotionTests
             Require(AppendageMotion.IsTacticalJob(job), job + " is combat.");
         foreach (string job in new[] { "HD_DevelopOilField", "AttackStatic", "Tactical" })
             Require(!AppendageMotion.IsTacticalJob(job), job + " is not a tactical job.");
+    }
+
+    private static void FaceEvents()
+    {
+        var yawn = new HelodConditionFaceEvent { seconds = 10f, ticks = 90, face = new HelodConditionFace() };
+        Require(yawn.Error() == null && new HelodConditionFaceEvent { seconds = 1f, ticks = 60, face = yawn.face }.Error() != null,
+            "An event must fit inside its period.");
+        const int periods = 300;
+        int active = 0, starts = 0, together = 0; bool was = false;
+        for (int t = 0; t < periods * 600; t++)
+        {
+            bool on = yawn.ActiveAt(t, 501, 0);
+            if (on) active++;
+            if (on && !was) starts++;
+            if (on && yawn.ActiveAt(t, 502, 0)) together++;
+            was = on;
+        }
+        Require(Math.Abs(starts - periods) <= 2, "One event per period, got " + starts);
+        Require(Math.Abs(active - periods * 90) <= 180, "Events keep their length, got " + active);
+        Require(together < active / 3, "Neighbouring pawns must not yawn together.");
+    }
+
+    // Reads the shipped defs, so a gap or overlap between stages fails here.
+    private static void DiseaseStages()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory != null && !Directory.Exists(Path.Combine(directory.FullName, "Defs"))) directory = directory.Parent;
+        var defs = XDocument.Load(Path.Combine(directory.FullName, "Defs/Helod/Health/Conditions_Disease.xml"))
+            .Root.Elements("Helodrace.HelodConditionDef").ToList();
+
+        Expect("Flu", null, "FeverMild", "FeverSevere", "FeverExtreme");
+        Expect("Malaria", null, "FeverMild", "FeverSevere", "FeverExtreme");
+        Expect("Plague", null, "FeverMild", "FeverSevere", "FeverExtreme", "FeverExtreme");
+        Expect("WoundInfection", null, null, "FeverSevere", "FeverExtreme", "FeverExtreme");
+        Expect("InfantIllness", null, "FeverMild", "FeverSevere", "FeverExtreme", "FeverExtreme");
+        Expect("SleepingSickness", null, "SleepingSicknessMild", "SleepingSicknessMild", "SleepingSicknessSevere",
+            "SleepingSicknessExtreme", "SleepingSicknessExtreme");
+        Expect("Scaria", null, "Scaria");
+        Expect("Scaria", "Berserk", "ScariaRage");
+        Expect("Scaria", "BerserkPermanent", "ScariaRage");
+        Expect("Scaria", "Wander_Sad", "Scaria");
+
+        void Expect(string hediff, string mental, params string[] byStage)
+        {
+            for (int stage = 0; stage < byStage.Length; stage++)
+            {
+                var matches = defs.Where(d => d.Element("hediffs").Elements("li").Any(l => l.Value == hediff)
+                    && (d.Element("mentalStates") == null || d.Element("mentalStates").Elements("li").Any(l => l.Value == mental))
+                    && Criteria(d).Matches(stage, 0.5f, 0)).OrderByDescending(d => (int)d.Element("priority")).ToList();
+                Require(matches.Count < 2 || (int)matches[0].Element("priority") > (int)matches[1].Element("priority"),
+                    hediff + " stage " + stage + " is ambiguous.");
+                string found = matches.FirstOrDefault()?.Element("defName").Value;
+                string expected = byStage[stage] == null ? null : "HD_Condition_" + byStage[stage];
+                Require(found == expected, hediff + " stage " + stage + " shows " + (found ?? "nothing") + ", expected " + (expected ?? "nothing"));
+            }
+        }
+
+        static HelodConditionCriteria Criteria(XElement def)
+        {
+            var c = new HelodConditionCriteria();
+            foreach (XElement e in def.Element("criteria")?.Elements() ?? Enumerable.Empty<XElement>())
+                switch (e.Name.LocalName)
+                {
+                    case "minStage": c.minStage = (int)e; break;
+                    case "maxStage": c.maxStage = (int)e; break;
+                    default: throw new Exception("Unhandled criteria field " + e.Name);
+                }
+            return c;
+        }
     }
 
     private static bool Near(float a, float b) => MathF.Abs(a - b) <= 1e-3f;
