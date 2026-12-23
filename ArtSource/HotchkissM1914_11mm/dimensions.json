@@ -1,0 +1,12 @@
+{
+  "gun_mm_per_photo_px": 0.985,
+  "tripod_mm_per_photo_px": 1.6,
+  "barrel_photo_slope": 0.0232,
+  "traverse_axis_behind_trunnion_mm": 32,
+  "receiver_half_width_mm": 33,
+  "cover_half_width_mm": 29,
+  "trunnion_half_span_mm": 73,
+  "cocking_handle_behind_trunnion_mm": 248,
+  "front_foot_half_spread_mm": 360,
+  "feed": {"rounds": 24, "pitch_mm": 17.5, "strip_width_mm": 62, "tray_reach_mm": 64}
+}

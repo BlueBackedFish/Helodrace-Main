@@ -1,0 +1,28 @@
+{
+  "gun_draw_tiles": 2.402696620217979,
+  "mount_draw_tiles": 2.66909423147969,
+  "visible_gun_length_tiles": 1.8827678166565902,
+  "muzzle_forward_tiles": 1.0921348273718083,
+  "outline_world_tiles": 0.026,
+  "bounds": {
+    "HD_M1914Hotchkiss_Top": [
+      161,
+      269,
+      991,
+      566
+    ],
+    "HD_M1914Hotchkiss_Tripod": [
+      295,
+      276,
+      729,
+      990
+    ],
+    "HD_M1914Hotchkiss_UI": [
+      285,
+      37,
+      740,
+      988
+    ]
+  },
+  "axes": "Top faces +X (vanilla turret top); tripod and UI face north; image centre = traverse axis"
+}
