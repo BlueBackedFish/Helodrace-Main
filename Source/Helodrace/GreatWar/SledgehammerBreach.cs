@@ -149,13 +149,29 @@ namespace Helodrace
         }
     }
 
-    public sealed class JobDriver_SledgehammerBreach : JobDriver
+    public sealed class JobDriver_SledgehammerBreach : JobDriver, IVisibleStrikes
     {
         private Building Target => job.GetTarget(TargetIndex.A).Thing as Building;
         private IntVec3 WorkCell => job.GetTarget(TargetIndex.B).Cell;
         private CompSledgehammerBreach Tool =>
             (job.GetTarget(TargetIndex.C).Thing as ThingWithComps)
                 ?.TryGetComp<CompSledgehammerBreach>();
+
+        /// <summary>Follows the ticks on which MakeNewToils lands the hits.</summary>
+        public bool TryGetTicksFromStrike(out int ticks)
+        {
+            ticks = 0;
+            if (pawn.Position != WorkCell) return false;
+            if (Target is Building_Door)
+            {
+                ticks = -ticksLeftThisToil;
+                return ticksLeftThisToil > 0;
+            }
+            int interval = Mathf.Max(1, Tool?.Props.hitIntervalTicks ?? 75);
+            ticks = Find.TickManager.TicksGame % interval;
+            if (ticks > interval / 2) ticks -= interval;
+            return true;
+        }
 
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {

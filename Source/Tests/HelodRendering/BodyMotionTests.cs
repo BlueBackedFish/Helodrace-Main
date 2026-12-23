@@ -15,8 +15,9 @@ internal static class BodyMotionTests
         AimingSettles();
         Beats();
         Rhythm();
+        Strikes();
         ShippedValues();
-        Console.WriteLine("PASS: body motion (still, combining, facings, limits, aiming, beats, rhythm, shipped values).");
+        Console.WriteLine("PASS: body motion (still, combining, facings, limits, aiming, beats, rhythm, strikes, shipped values).");
     }
 
     private static BodyAnimState Run(BodyProfile target, int ticks, float spasm = 0f, float bend = 0f, int seed = 5)
@@ -50,6 +51,7 @@ internal static class BodyMotionTests
         Require(walking.Sway == 2f && walking.SwayHz == BodyMotion.StaggerHz, "Walking staggers.");
         Require(BodyMotion.Combine(ill, drug, true, 0f).Equals(new BodyProfile()), "Zero weight shows nothing.");
         Require(BodyMotion.Combine(ill, null, false, 0.5f).Bend == 0.5f, "Weight scales.");
+        Require(BodyMotion.Combine(ill, null, false, 1f, new BodyModifier { bend = 1f, shiver = 0.006f }) is { Bend: 2f, Shiver: 0.006f }, "Work adds to the illness.");
     }
 
     private static void FacesTheRightWay()
@@ -71,7 +73,7 @@ internal static class BodyMotionTests
             {
                 BodyPose pose = state.Pose(facing);
                 Require(MathF.Abs(pose.Angle) <= BodyMotion.MaxDegrees && MathF.Abs(pose.Shift) <= BodyMotion.MaxShiver
-                    && pose.Height >= 1f - BodyMotion.MaxDegrees * BodyMotion.HeightPerDegree && pose.Height <= 1f, "Limits at tick " + t);
+                    && pose.Height >= 1f - BodyMotion.MaxDegrees * BodyMotion.HeightPerDegree && pose.Height <= 1f + BodyMotion.MaxDegrees * BodyMotion.HeightPerDegree, "Limits at tick " + t);
             }
         }
     }
@@ -126,13 +128,36 @@ internal static class BodyMotionTests
         Require(paused.Angle == state.Pose(AppendageFacing.South).Angle, "A paused tick freezes the body.");
     }
 
+    private static void Strikes()
+    {
+        var blow = new HelodStrike { back = 2f, bend = 3f, ears = -14f, face = new HelodConditionFace() };
+        Require(blow.Error() == null && new HelodStrike { bend = 9f }.Error() != null, "Strike errors.");
+        Require(blow.BendAt(0) == 3f && Near(blow.BendAt(-8), -2f) && blow.BendAt(-31) == 0f && blow.BendAt(18) == 0f, "Lean back, hit, recover.");
+        Require(blow.EarsAt(-1) == 0f && blow.EarsAt(0) == -14f && blow.FaceAt(-1) == null && blow.FaceAt(0) != null && blow.FaceAt(12) == null, "Ears and eyes answer the hit.");
+        // One blow every 75 ticks, as the hammer lands them; the drawn body peaks on the hit itself.
+        var state = new BodyAnimState(5) { Weight = 1f };
+        float previous = 0f;
+        for (int t = 0; t < 750; t++)
+        {
+            int since = t % 75 > 37 ? t % 75 - 75 : t % 75;
+            state.Advance(t, 0f, blow.BendAt(since));
+            float angle = state.Pose(AppendageFacing.East).Angle;
+            if (t > 150) Require(MathF.Abs(angle - previous) <= BodyMotion.MaxBeatStep + 0.001f, "Snap at tick " + t);
+            if (t > 150 && since == 0) Require(angle > 2.9f, "The hit is the deepest point, got " + angle);
+            previous = angle;
+        }
+        // A blow cut short by the end of the job eases out.
+        state.Advance(750, 0f, 0f);
+        Require(MathF.Abs(state.Pose(AppendageFacing.East).Angle - previous) <= BodyMotion.MaxBeatStep + 0.001f, "No snap when the job ends.");
+    }
+
     private static void ShippedValues()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
         while (directory != null && !Directory.Exists(Path.Combine(directory.FullName, "Defs"))) directory = directory.Parent;
         int bodies = 0, moments = 0;
-        foreach (string file in new[] { "Defs/Helod/Health/Conditions_Disease.xml", "Defs/Helod/Health/Conditions_BTX.xml", "Compat/BlancasDrugs/Defs/Conditions_BlancasDrugs.xml" })
-            foreach (XElement def in XDocument.Load(Path.Combine(directory.FullName, file)).Root.Elements("Helodrace.HelodConditionDef"))
+        foreach (string file in new[] { "Defs/Helod/Health/Conditions_Disease.xml", "Defs/Helod/Health/Conditions_BTX.xml", "Compat/BlancasDrugs/Defs/Conditions_BlancasDrugs.xml", "Defs/Helod/Appearance/WorkMotions_Helod.xml" })
+            foreach (XElement def in XDocument.Load(Path.Combine(directory.FullName, file)).Root.Elements())
             {
                 string name = def.Element("defName").Value;
                 if (def.Element("body") is XElement b)

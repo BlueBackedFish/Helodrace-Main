@@ -12,6 +12,7 @@ internal static class ConditionMotionTests
         Criteria();
         NothingToApplyChangesNothing();
         Stacking();
+        TailAlone();
         HiddenBehindStrongerMoods();
         TremorAndSpasms();
         TwitchesKeepTheirTiming();
@@ -63,6 +64,14 @@ internal static class ConditionMotionTests
         Require(e.EarBias == -ConditionMotion.MaxBias && e.TailBias == ConditionMotion.MaxBias
             && Near(e.TailAmp, idle.TailAmp * ConditionMotion.MaxScale) && Near(e.TailHz, idle.TailHz * ConditionMotion.MaxScale)
             && e.Tremor == ConditionMotion.MaxTremor && e.SpasmDegrees == ConditionMotion.MaxSpasm, "Limits.");
+    }
+
+    // Handling explosives: the tail stops while the ears keep twitching.
+    private static void TailAlone()
+    {
+        var idle = AppendageMotion.ProfileFor(AppendageMood.HappyOrSocial, 0, 1);
+        var still = ConditionMotion.Apply(idle, new AppendageModifier { tailAmplitude = 0.05f, twitches = true }, null, 1f);
+        Require(Near(still.TailAmp, idle.TailAmp * 0.05f) && still.EarAmp == idle.EarAmp && !idle.Twitch && still.Twitch, "Only the tail stops.");
     }
 
     private static void HiddenBehindStrongerMoods()

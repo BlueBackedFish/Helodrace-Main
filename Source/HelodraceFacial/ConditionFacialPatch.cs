@@ -7,8 +7,9 @@ using Verse;
 
 namespace HelodraceFacial
 {
-    // Facial Animation cannot select expressions by hediff. This lays the face of the
-    // Helod's visible disease or drug phase (HelodConditionDef) over the mapped frame.
+    // Facial Animation cannot select expressions by hediff, nor time them to a job's blows. This lays the face of the
+    // Helod's visible disease or drug phase (HelodConditionDef) over the mapped frame, and the face of its special
+    // work (HelodWorkMotionDef) wherever the condition leaves a part free.
     [HarmonyPatch(typeof(FacialAnimationControllerComp), "UpdateAnimation")]
     internal static class ConditionFacialPatch
     {
@@ -41,31 +42,34 @@ namespace HelodraceFacial
         {
             if (!(__instance.parent is Pawn pawn) || pawn.Dead) return;
             HelodConditionDef condition = HelodConditions.FaceFor(pawn);
-            if (condition == null) return;
+            HelodWorkMotionDef work = HelodWorkMotions.For(pawn);
+            if (condition == null && work == null) return;
 
-            HelodConditionFace face = condition.face;
-            HelodConditionFace passing = condition.ActiveEvent(Find.TickManager?.TicksGame ?? 0, pawn.thingIDNumber, out _)?.face;
+            int now = Find.TickManager?.TicksGame ?? 0;
+            HelodConditionFace face = condition?.face, workFace = work?.face;
+            HelodConditionFace passing = condition?.ActiveEvent(now, pawn.thingIDNumber, out _)?.face;
+            HelodWorkMotions.Moment(pawn, work, now, out _, out _, out HelodConditionFace workPassing);
 
             // Skin colour stays visible on a sleeping, collapsed or suffering patient.
-            HeadShapeDef head = Shapes<HeadShapeDef>.Get(passing?.head ?? face?.head);
+            HeadShapeDef head = Shapes<HeadShapeDef>.Get(passing?.head ?? face?.head ?? workPassing?.head ?? workFace?.head);
             if (head != null) pawn.GetComp<HeadControllerComp>()?.SetShape(head);
 
             if (!ShowsExpression(pawn)) return;
-            BrowShapeDef brow = Shapes<BrowShapeDef>.Get(passing?.brow ?? face?.brow);
+            BrowShapeDef brow = Shapes<BrowShapeDef>.Get(passing?.brow ?? face?.brow ?? workPassing?.brow ?? workFace?.brow);
             if (brow != null) pawn.GetComp<BrowControllerComp>()?.SetShape(brow);
             EyeballControllerComp eyeballs = pawn.GetComp<EyeballControllerComp>();
-            EyeballShapeDef eyeball = Shapes<EyeballShapeDef>.Get(passing?.eyeball ?? face?.eyeball);
+            EyeballShapeDef eyeball = Shapes<EyeballShapeDef>.Get(passing?.eyeball ?? face?.eyeball ?? workPassing?.eyeball ?? workFace?.eyeball);
             if (eyeball != null) eyeballs?.SetShape(eyeball);
-            bool dull = face?.dullEyes == true;
+            bool dull = (face ?? workFace)?.dullEyes == true;
             if (dull) HideHighlights(eyeballs);
             // A passing expression may close the eyes on purpose.
-            if (passing?.lid == null && face?.fewBlinks == true
-                && HelodConditionFace.HoldsBlink(Find.TickManager?.TicksGame ?? 0, pawn.thingIDNumber))
+            if (passing?.lid == null && workPassing?.lid == null && (face?.fewBlinks == true || workFace?.fewBlinks == true)
+                && HelodConditionFace.HoldsBlink(now, pawn.thingIDNumber))
                 HoldEyesOpen(pawn, eyeballs, !dull, !dull && __instance.AnimationParam.enableHighlight);
-            SetLid(pawn, Shapes<LidShapeDef>.Get(passing?.lid ?? face?.lid));
+            SetLid(pawn, Shapes<LidShapeDef>.Get(passing?.lid ?? face?.lid ?? workPassing?.lid ?? workFace?.lid));
             // Chewing keeps the mouth.
             if (pawn.CurJobDef == JobDefOf.Ingest) return;
-            MouthShapeDef mouth = Shapes<MouthShapeDef>.Get(passing?.mouth ?? face?.mouth);
+            MouthShapeDef mouth = Shapes<MouthShapeDef>.Get(passing?.mouth ?? face?.mouth ?? workPassing?.mouth ?? workFace?.mouth);
             if (mouth != null) pawn.GetComp<MouthControllerComp>()?.SetShape(mouth);
         }
 

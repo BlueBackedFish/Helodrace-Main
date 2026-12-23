@@ -25,6 +25,8 @@ namespace Helodrace
             public readonly BodyAnimState Body;
             /// <summary>Sets the passing moments; null when none may show.</summary>
             public HelodConditionDef Leading;
+            public HelodWorkMotionDef Work;
+            public float WorkWeight;
 
             public Motion(int seed)
             {
@@ -71,30 +73,33 @@ namespace Helodrace
             if (state.LastTick == now) return;
             if (now >= state.NextSignalTick || state.LastTick == int.MinValue)
             {
-                AppendageSignals signals = Gather(pawn);
+                AppendageSignals signals = Gather(pawn, out motion.Work);
                 state.Mood = AppendageMotion.Classify(signals);
                 HelodConditions.Get(pawn, out HelodConditionDef disease, out HelodConditionDef drug);
                 float weight = ConditionMotion.WeightFor(state.Mood);
-                state.Target = ConditionMotion.Apply(
-                    AppendageMotion.ProfileFor(state.Mood, signals.SmokingHabit, state.Seed),
-                    disease?.appendages, drug?.appendages, weight);
+                AppendageProfile working = ConditionMotion.Apply(
+                    AppendageMotion.ProfileFor(state.Mood, signals.SmokingHabit, state.Seed), motion.Work?.appendages, null, weight);
+                state.Target = ConditionMotion.Apply(working, disease?.appendages, drug?.appendages, weight);
                 motion.Leading = weight > 0f ? HelodConditions.Leading(disease, drug) : null;
                 // The gun is aimed at a target, not carried by the body.
                 bool aiming = HelodAimHeight.Aiming(pawn) || Tactical.TacticalAimUtility.IsAiming(pawn);
-                motion.Body.Target = BodyMotion.Combine(disease?.body, drug?.body, signals.Moving, aiming ? 0f : weight);
+                motion.Body.Target = BodyMotion.Combine(disease?.body, drug?.body, signals.Moving, aiming ? 0f : weight, motion.Work?.body);
                 motion.Body.Weight = aiming ? 0f : weight;
+                motion.WorkWeight = weight;
                 state.NextSignalTick = now + SignalIntervalTicks;
             }
             state.Advance(now, state.Target);
             float progress = 0f;
             HelodConditionFaceEvent moment = motion.Leading?.ActiveEvent(now, state.Seed, out progress);
             float beat = moment == null ? 0f : moment.BeatAt(progress);
-            state.EarBeat = beat == 0f ? 0f : beat * moment.ears;
-            motion.Body.Advance(now, state.SpasmStrength(), beat == 0f ? 0f : beat * moment.bend);
+            // A blow lands whatever the illness, so the two add up. Severe pain hides both.
+            HelodWorkMotions.Moment(pawn, motion.Work, now, out float workBend, out float workEars, out _);
+            state.EarBeat = workEars * motion.WorkWeight + (beat == 0f ? 0f : beat * moment.ears);
+            motion.Body.Advance(now, state.SpasmStrength(), workBend + (beat == 0f ? 0f : beat * moment.bend));
         }
 
         /// <summary>For debug output.</summary>
-        public static AppendageMood CurrentMood(Pawn pawn) => AppendageMotion.Classify(Gather(pawn));
+        public static AppendageMood CurrentMood(Pawn pawn) => AppendageMotion.Classify(Gather(pawn, out _));
 
         public static System.Numerics.Quaternion RotationAboutUp(float angleDegrees)
             => System.Numerics.Quaternion.AngleAxis(angleDegrees, System.Numerics.Vector3.UnitY);
@@ -105,7 +110,7 @@ namespace Helodrace
                 : kind == HelodAppendage.LeftEar ? AppendagePart.LeftEar : AppendagePart.RightEar;
         }
 
-        private static AppendageSignals Gather(Pawn pawn)
+        private static AppendageSignals Gather(Pawn pawn, out HelodWorkMotionDef work)
         {
             var signals = new AppendageSignals { Mood = 0.5f };
             JobDef job = pawn.CurJobDef;
@@ -129,7 +134,8 @@ namespace Helodrace
             Need_Mood mood = pawn.needs?.mood;
             if (mood != null) signals.Mood = mood.CurLevelPercentage;
             signals.Social = kind == JobKind.Social;
-            signals.Focused = kind == JobKind.Focused;
+            work = HelodWorkMotions.For(pawn);
+            signals.Focused = kind == JobKind.Focused || work != null;
             signals.Moving = pawn.pather != null && pawn.pather.MovingNow;
             return signals;
         }
@@ -181,6 +187,9 @@ namespace Helodrace
                 case "DoBill":
                 case "TendPatient":
                 case "HD_TCCC_Treat":
+                case "HD_MedibagHemostasis":
+                case "HD_MedibagPlasmaTransfusion":
+                case "HD_AdministerRequiredDrug":
                     return JobKind.Focused;
             }
             if (AppendageMotion.IsTacticalJob(defName)) return JobKind.Combat;

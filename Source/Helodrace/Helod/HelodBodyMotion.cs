@@ -61,14 +61,18 @@ namespace Helodrace
         public const float MaxShiver = 0.012f;
         public const float HeightPerDegree = 0.012f;
         public const float StaggerHz = 0.65f;
+        /// <summary>Fastest a passing moment may move the body, in degrees a tick, so one cut short does not snap.</summary>
+        public const float MaxBeatStep = 1.5f;
 
         /// <summary>Stoops add up; of any other motion the stronger one shows.</summary>
-        public static BodyProfile Combine(BodyModifier disease, BodyModifier drug, bool moving, float weight)
+        public static BodyProfile Combine(BodyModifier disease, BodyModifier drug, bool moving, float weight,
+            BodyModifier work = null)
         {
             var profile = new BodyProfile();
             if (weight <= 0f) return profile;
             Add(ref profile, disease, moving);
             Add(ref profile, drug, moving);
+            Add(ref profile, work, moving);
             profile.Bend = MathF.Min(profile.Bend, MaxDegrees) * weight;
             profile.Sway *= weight;
             profile.Shiver *= weight;
@@ -90,6 +94,38 @@ namespace Helodrace
             profile.Shiver = MathF.Max(profile.Shiver, modifier.shiver);
             profile.Jerk = MathF.Max(profile.Jerk, modifier.jerk);
         }
+    }
+
+    /// <summary>A blow the job itself times: the body leans back, swings into the hit and recovers.</summary>
+    public sealed class HelodStrike
+    {
+        private const int Raise = 30, Swing = 8, Recover = 18, Wince = 12;
+
+        /// <summary>Degrees leaned back before the swing, and forward at the hit.</summary>
+        public float back = 1.5f, bend = 3f;
+        /// <summary>Degrees the ears move at the hit; - folds them back.</summary>
+        public float ears = -12f;
+        /// <summary>Shown for a moment from the hit on.</summary>
+        public HelodConditionFace face;
+
+        /// <param name="ticks">Since the hit; negative before it.</param>
+        public float BendAt(int ticks)
+        {
+            if (ticks < -Raise || ticks >= Recover) return 0f;
+            if (ticks < -Swing) return -back * Smooth((ticks + Raise) / (float)(Raise - Swing));
+            if (ticks >= 0) return bend * (1f - Smooth(ticks / (float)Recover));
+            float u = (ticks + Swing) / (float)Swing;
+            return -back + (bend + back) * u * u;
+        }
+
+        public float EarsAt(int ticks) => ticks < 0 || ticks >= Recover ? 0f : ears * (1f - Smooth(ticks / (float)Recover));
+
+        public HelodConditionFace FaceAt(int ticks) => ticks >= 0 && ticks < Wince ? face : null;
+
+        private static float Smooth(float u) => u * u * (3f - 2f * u);
+
+        public string Error()
+            => back < 0f || back > BodyMotion.MaxDegrees || bend < 0f || bend > BodyMotion.MaxDegrees ? "a strike angle is outside the limit" : null;
     }
 
     /// <summary>Per-pawn blended body state. Not saved.</summary>
@@ -135,14 +171,14 @@ namespace Helodrace
             shiverPhase = (shiverPhase + TwoPi * ShiverHz * seconds) % TwoPi;
             wavePhase = (wavePhase + TwoPi * WaveHz * seconds) % TwoPi;
             jerk = spasm;
-            beat = bend;
+            beat = snap ? bend : beat + Math.Clamp(bend - beat, -BodyMotion.MaxBeatStep * elapsed, BodyMotion.MaxBeatStep * elapsed);
         }
 
         public BodyPose Pose(AppendageFacing facing)
         {
             // Two rhythms, so the rocking does not look like a pendulum.
             float angle = now.Sway * (0.7f * MathF.Sin(swayPhase) + 0.3f * MathF.Sin(swayPhase * 0.43f)) + now.Jerk * jerk;
-            float bend = Math.Clamp(now.Bend + beat * weight, 0f, BodyMotion.MaxDegrees);
+            float bend = Math.Clamp(now.Bend + beat * weight, -BodyMotion.MaxDegrees, BodyMotion.MaxDegrees);
             float height = 1f;
             if (facing == AppendageFacing.East) angle += bend;
             else if (facing == AppendageFacing.West) angle -= bend;
@@ -151,7 +187,7 @@ namespace Helodrace
             float wave = 0.5f + 0.5f * MathF.Sin(wavePhase);
             float shift = now.Shiver * (0.35f + 0.65f * wave) * MathF.Sin(shiverPhase);
             // Blending only approaches zero; below a hundredth of a pixel the body is still.
-            if (MathF.Abs(angle) < 0.005f && height > 0.9999f && MathF.Abs(shift) < 0.0001f) return BodyPose.Still;
+            if (MathF.Abs(angle) < 0.005f && MathF.Abs(height - 1f) < 0.0001f && MathF.Abs(shift) < 0.0001f) return BodyPose.Still;
             return new BodyPose(angle, height, shift);
         }
     }

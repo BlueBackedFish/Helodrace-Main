@@ -7,22 +7,9 @@ using Verse;
 
 namespace Helodrace
 {
-    /// <summary>
-    /// A visible phase of a disease or drug. Purely cosmetic: it never changes stats.
-    /// Within a slot the highest priority match wins.
-    /// </summary>
-    public sealed class HelodConditionDef : Def
+    /// <summary>Something that shows on a Helod's ears, tail, face and body. Purely cosmetic: it never changes stats.</summary>
+    public abstract class HelodMotionDef : Def
     {
-        public HelodConditionSlot slot;
-        public List<HediffDef> hediffs;
-        public HelodConditionCriteria criteria = new HelodConditionCriteria();
-        /// <summary>When set, the pawn must also be in one of these mental states.</summary>
-        public List<MentalStateDef> mentalStates;
-        /// <summary>When set, this need must also be below maxNeedLevel (0..1).</summary>
-        public NeedDef need;
-        public float maxNeedLevel = 1f;
-        /// <summary>Also decides whether the disease or the drug sets the face.</summary>
-        public int priority;
         public AppendageModifier appendages;
         public BodyModifier body;
         public HelodConditionFace face;
@@ -47,11 +34,7 @@ namespace Helodrace
         public override IEnumerable<string> ConfigErrors()
         {
             foreach (string error in base.ConfigErrors()) yield return error;
-            if (hediffs.NullOrEmpty()) yield return "no hediffs";
-            string problem = criteria == null ? "criteria is null" : criteria.Error();
-            if (problem != null) yield return problem;
-            if (need == null && maxNeedLevel != 1f) yield return "maxNeedLevel without a need";
-            problem = appendages?.Error();
+            string problem = appendages?.Error();
             if (problem != null) yield return problem;
             problem = body?.Error();
             if (problem != null) yield return problem;
@@ -61,6 +44,30 @@ namespace Helodrace
                 problem = faceEvent.Error();
                 if (problem != null) yield return problem;
             }
+        }
+    }
+
+    /// <summary>A visible phase of a disease or drug. Within a slot the highest priority match wins.</summary>
+    public sealed class HelodConditionDef : HelodMotionDef
+    {
+        public HelodConditionSlot slot;
+        public List<HediffDef> hediffs;
+        public HelodConditionCriteria criteria = new HelodConditionCriteria();
+        /// <summary>When set, the pawn must also be in one of these mental states.</summary>
+        public List<MentalStateDef> mentalStates;
+        /// <summary>When set, this need must also be below maxNeedLevel (0..1).</summary>
+        public NeedDef need;
+        public float maxNeedLevel = 1f;
+        /// <summary>Also decides whether the disease or the drug sets the face.</summary>
+        public int priority;
+
+        public override IEnumerable<string> ConfigErrors()
+        {
+            foreach (string error in base.ConfigErrors()) yield return error;
+            if (hediffs.NullOrEmpty()) yield return "no hediffs";
+            string problem = criteria == null ? "criteria is null" : criteria.Error();
+            if (problem != null) yield return problem;
+            if (need == null && maxNeedLevel != 1f) yield return "maxNeedLevel without a need";
         }
     }
 

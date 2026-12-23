@@ -54,15 +54,19 @@ namespace Helodrace
             // Pawn spends time servicing the rig
             Toil work = Toils_General.Wait(600); // 10 seconds (600 ticks)
             work.WithProgressBarToilDelay(TargetIndex.A);
+            work.handlingFacing = true;
             work.tickAction = delegate
             {
+                pawn.rotationTracker.FaceTarget(Rig);
                 pawn.skills.Learn(SkillDefOf.Construction, 0.5f);
             };
-            work.AddFinishAction(delegate
+            yield return work;
+
+            // A step of its own: finish actions also run when the job is cancelled.
+            yield return Toils_General.Do(delegate
             {
                 Rig.TryGetComp<CompOilFieldDevelopment>()?.Notify_WorkPerformed();
             });
-            yield return work;
         }
     }
 }

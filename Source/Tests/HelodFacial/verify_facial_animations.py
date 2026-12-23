@@ -186,19 +186,29 @@ def main():
     mental_states = defs_in(game_defs, "MentalStateDef")
     needs = defs_in(game_defs, "NeedDef")
     body_fields = {"bend", "sway", "swaySeconds", "stagger", "shiver", "jerk"}
+    strike_fields = {"back", "bend", "ears", "face"}
+    appendage_fields = {"tailBias", "earBias", "amplitude", "tailAmplitude", "twitches", "speed", "tremor", "spasmSeconds", "spasmDegrees"}
     event_fields = {"seconds", "ticks", "bend", "ears", "beats", "face"}
     face_flags = {"dullEyes", "fewBlinks"}
     face_fields = {"head": "headShapeDef", "brow": "browShapeDef", "lid": "lidShapeDef", "mouth": "mouthShapeDef",
                    "eyeball": "eyeballShapeDef"}
     conditions = {}
+    work_jobs = {}
     for path in xml_files(os.path.join(ROOT, "Defs"), os.path.join(ROOT, "Compat")):
         try:
             root = ET.parse(path).getroot()
         except ET.ParseError as e:
             errors.append(f"{path}: {e}")
             continue
-        for el in root.findall("Helodrace.HelodConditionDef"):
+        for el in root.findall("Helodrace.HelodConditionDef") + root.findall("Helodrace.HelodWorkMotionDef"):
             name = el.findtext("defName")
+            if el.tag.endswith("WorkMotionDef"):
+                for job in el.findall("jobs/li"):
+                    if job.text not in jobs:
+                        errors.append(f"{name}: JobDef {job.text} does not exist")
+                    if job.text in work_jobs:
+                        errors.append(f"{name}: {job.text} already belongs to {work_jobs[job.text]}")
+                    work_jobs[job.text] = name
             if name in conditions:
                 errors.append(f"duplicate condition {name}")
             conditions[name] = el
@@ -216,11 +226,12 @@ def main():
             for state in el.findall("mentalStates/li"):
                 if state.text not in mental_states:
                     errors.append(f"{name}: MentalStateDef {state.text} does not exist")
-            for block, known in ((el.find("body"), body_fields), *((e, event_fields) for e in el.findall("faceEvents/li"))):
+            for block, known in ((el.find("body"), body_fields), (el.find("strike"), strike_fields), (el.find("appendages"), appendage_fields),
+                                 *((e, event_fields) for e in el.findall("faceEvents/li"))):
                 for child in block if block is not None else ():
                     if child.tag not in known:
                         errors.append(f"{name}: unknown {block.tag} field {child.tag}")
-            for face in el.findall("face") + el.findall("faceEvents/li/face"):
+            for face in el.findall("face") + el.findall("faceEvents/li/face") + el.findall("strike/face"):
                 for child in face:
                     if child.tag in face_flags:
                         if child.text not in ("true", "false"):
@@ -235,6 +246,8 @@ def main():
                         errors.append(f"{name}: {field} '{child.text}' is not a defined shape")
     if not conditions:
         errors.append("no HelodConditionDef found")
+    if not work_jobs:
+        errors.append("no HelodWorkMotionDef found")
 
     # Every Helod variant folder of a layer must carry each used shape's texture.
     for field, value in sorted(used_shapes):
@@ -253,7 +266,7 @@ def main():
             if not any(has_texture(variant_dir, value, suffix) for suffix in suffixes):
                 errors.append(f"texture {folder}/{variant}/{value}{'|'.join(suffixes)} missing for {field}")
 
-    print(f"{len(conditions)} conditions checked")
+    print(f"{len(conditions)} conditions and works checked, {len(work_jobs)} work jobs")
     print(f"{len(animations)} expressions in {len(anim_files)} files, {len(used_shapes)} shapes, "
           f"{len({j.text for _, e in animations for j in e.findall('targetJobs/li')})} jobs checked")
     if errors:

@@ -28,8 +28,9 @@ namespace Verse
         public IEnumerable<IntVec3> OccupiedRect() { yield return Position; yield return new IntVec3(1,0,0); }
     }
     public class Building:ThingWithComps {}
+    public class Pawn_RotationTracker { public void FaceTarget(Thing t){} }
     public class Pawn:Thing
-    {
+    { public Pawn_RotationTracker rotationTracker=new();
         public SkillTracker skills=new(); public bool CanReserve(Thing t,int a,int b,object c,bool f)=>true;
         public bool Reserve(Thing t,AI.Job j,int a,int b,object c,bool f)=>true;
     }
@@ -94,9 +95,9 @@ namespace Verse.AI
         protected virtual IEnumerable<Toil> MakeNewToils()=>null;
         public void FailOnDespawnedNullOrForbidden(TargetIndex i) {}
     }
-    public class Toil { public Action tickAction; public void WithProgressBarToilDelay(TargetIndex i) {} public void AddFinishAction(Action a) {} }
+    public class Toil { public bool handlingFacing; public Action initAction; public Action tickAction; public void WithProgressBarToilDelay(TargetIndex i) {} public void AddFinishAction(Action a) {} }
     public static class Toils_Goto { public static Toil GotoThing(TargetIndex i,PathEndMode m)=>new(); }
-    public static class Toils_General { public static Toil Wait(int t)=>new(); }
+    public static class Toils_General { public static Toil Wait(int t)=>new(); public static Toil Do(Action a)=>new(){initAction=a}; }
 }
 namespace Helodrace
 {

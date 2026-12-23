@@ -48,6 +48,10 @@ namespace Helodrace
         /// <summary>Size of the wag, ear sway and ear twitches.</summary>
         public float amplitude = 1f;
         public float speed = 1f;
+        /// <summary>Size of the wag alone, on top of amplitude.</summary>
+        public float tailAmplitude = 1f;
+        /// <summary>Lets the ears twitch now and then even while the mood keeps them still.</summary>
+        public bool twitches;
         /// <summary>Fine continuous shaking, in degrees.</summary>
         public float tremor;
         /// <summary>Average seconds between sudden jerks; 0 for none.</summary>
@@ -56,7 +60,7 @@ namespace Helodrace
 
         public string Error()
         {
-            if (amplitude < 0f || speed < 0f) return "amplitude and speed cannot be negative";
+            if (amplitude < 0f || speed < 0f || tailAmplitude < 0f) return "amplitude and speed cannot be negative";
             if (tremor < 0f || spasmSeconds < 0f) return "tremor and spasmSeconds cannot be negative";
             if (spasmSeconds > 0f != spasmDegrees > 0f) return "spasmSeconds and spasmDegrees must be set together";
             return null;
@@ -195,6 +199,8 @@ namespace Helodrace
             profile.TailBias += modifier.tailBias * weight;
             profile.EarBias += modifier.earBias * weight;
             amplitude *= 1f + (modifier.amplitude - 1f) * weight;
+            profile.TailAmp *= 1f + (modifier.tailAmplitude - 1f) * weight;
+            profile.Twitch |= modifier.twitches;
             speed *= 1f + (modifier.speed - 1f) * weight;
             profile.Tremor += modifier.tremor * weight;
             if (modifier.spasmSeconds <= 0f) return;

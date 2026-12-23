@@ -16,7 +16,7 @@ namespace Helodrace.Tests.ConditionCapture;
 /// Stages every disease or drug condition on real pawns in the real game and saves one PNG per two ticks.
 /// Column 1 is a healthy Helod; columns 2-5 carry the condition and face south, east, north and west.
 /// Runs only with -hdConditionCapture=&lt;outDir&gt;; -hdConditionCaptureSet=drug films the drugs, and =body the whole
-/// body with a rifle on the back, in the hands, aimed, and walking.
+/// body with a rifle on the back, in the hands, aimed, and walking, and =work the special jobs (WorkScenes.cs).
 /// </summary>
 [StaticConstructorOnStartup]
 public static class Boot
@@ -54,12 +54,12 @@ public static class Boot
     }
 }
 
-public sealed class Recorder : GameComponent
+public sealed partial class Recorder : GameComponent
 {
     /// <summary>Hours is the age the effect is held at; Need is the BTX level.</summary>
     private sealed record Scene(string Name, string Hediff, float Severity, bool Berserk, string Expected, float Hours = 1f, float Need = 0.9f, Carry Carry = Carry.Slung);
 
-    private enum Carry { Slung, Hands, Aimed, Walking }
+    private enum Carry { Slung, Hands, Aimed, Walking, Working }
 
     private const string Addiction = "HD_BTXAddiction";
     private static readonly Scene[] Diseases =
@@ -106,7 +106,7 @@ public sealed class Recorder : GameComponent
         new Scene("Stagger", "HD_BTXDeficiency", 0.4f, false, "HD_Condition_BTXDeficiencySevere", 1f, 0.2f, Carry.Walking),
     };
     private static readonly Scene[] Scenes =
-        !GenCommandLine.TryGetCommandLineArg("hdConditionCaptureSet", out string set) ? Diseases : set == "drug" ? Drugs : set == "body" ? Bodies : Diseases;
+        !GenCommandLine.TryGetCommandLineArg("hdConditionCaptureSet", out string set) ? Diseases : set == "drug" ? Drugs : set == "body" ? Bodies : set == "work" ? Works : Diseases;
     private static readonly Rot4[] Facings = { Rot4.South, Rot4.South, Rot4.East, Rot4.North, Rot4.West };
 
     private const int SettleTicks = 90, FrameTicks = 2, Width = 1920, Height = 1080;
@@ -163,6 +163,7 @@ public sealed class Recorder : GameComponent
             if (!pawns.Contains(other)) other.Destroy();
         for (int i = 0; i < pawns.Count; i++) HoldPose(i);
         if (Scenes == Bodies) MeasureBodies(now - sceneStart >= SettleTicks);
+        if (Scenes == Works) MeasureWork(now - sceneStart);
         int elapsed = now - sceneStart;
         // Facial Animation leaves a face static when its render tree was built before the pawn's first tick,
         // as happens for pawns spawned here. Any later rebuild starts it; ordinary play causes one soon.
@@ -173,6 +174,7 @@ public sealed class Recorder : GameComponent
         if (elapsed >= SettleTicks + SceneTicks)
         {
             if (Scenes == Bodies) CheckBodies();
+            if (Scenes == Works) CheckWork();
             index.AppendLine(Scenes[scene].Name + "|" + sceneFrame + "|" + (frame - sceneFrame));
             if (scene + 1 < Scenes.Length) StartScene(scene + 1);
             else Stop(failures == 0 ? "COMPLETE" : "FAIL: " + failures + " wrong conditions");
@@ -230,6 +232,8 @@ public sealed class Recorder : GameComponent
         Pawn pawn = pawns[i];
         Carry hold = scene < 0 ? Carry.Slung : Scenes[scene].Carry;
         if (hold == Carry.Walking) Walk(i);
+        else if (hold == Carry.Working && i == WorkerIndex) WorkOn();
+        else if (hold == Carry.Working) IdleBeside(i);
         else HoldStill(i, hold);
         HoldHealth(i);
     }
@@ -251,6 +255,14 @@ public sealed class Recorder : GameComponent
         Job job = JobMaker.MakeJob(JobDefOf.Goto, lane + new IntVec3(pawn.Position.x < lane.x ? 2 : -2, 0, 0));
         job.locomotionUrgency = LocomotionUrgency.Walk;
         pawn.jobs.StartJob(job, JobCondition.InterruptForced);
+    }
+
+    private void IdleBeside(int i)
+    {
+        if (pawns[i].CurJobDef == JobDefOf.Wait) return;
+        Job job = JobMaker.MakeJob(JobDefOf.Wait);
+        job.expiryInterval = 1000000;
+        pawns[i].jobs.StartJob(job, JobCondition.InterruptForced);
     }
 
     private void HoldStill(int i, Carry hold)
@@ -276,7 +288,7 @@ public sealed class Recorder : GameComponent
         Pawn pawn = pawns[i];
         if (pawn.needs == null) return;
         foreach (Need need in pawn.needs.AllNeeds) need.CurLevelPercentage = need is Need_Mood ? 0.5f : 0.9f;
-        if (i == 0 || scene < 0) return;
+        if (i == 0 || scene < 0 || Scenes == Works) return;
         Hediff hediff = pawn.health.hediffSet.GetFirstHediffOfDef(DefDatabase<HediffDef>.GetNamed(Scenes[scene].Hediff));
         if (hediff != null && Scenes[scene].Hediff != Addiction)
         {
@@ -290,8 +302,8 @@ public sealed class Recorder : GameComponent
     private void StartScene(int next)
     {
         MentalStatesAllowed = Scenes[next].Berserk;
-        PawnsMayTurn = Scenes[next].Carry == Carry.Walking;
-        for (int i = 1; i < pawns.Count; i++)
+        PawnsMayTurn = Scenes[next].Carry is Carry.Walking or Carry.Working;
+        for (int i = 1; i < pawns.Count && Scenes != Works; i++)
         {
             Pawn pawn = pawns[i];
             pawn.mindState.mentalStateHandler.CurState?.RecoverFromState();
@@ -306,6 +318,12 @@ public sealed class Recorder : GameComponent
             if (Scenes[next].Berserk) pawn.mindState.mentalStateHandler.TryStartMentalState(MentalStateDefOf.Berserk, null, true);
         }
         scene = next;
+        if (Scenes == Works)
+        {
+            StageWork();
+            // A mild fever takes the skin colour and leaves the rest of the face to the work.
+            if (Scenes[next].Name == "SledgehammerIll") Worker.health.AddHediff(DefDatabase<HediffDef>.GetNamed("Flu")).Severity = 0.3f;
+        }
         sceneStart = GenTicks.TicksGame;
         sceneFrame = frame;
         for (int i = 0; i < pawns.Count; i++) HoldPose(i);
@@ -313,6 +331,7 @@ public sealed class Recorder : GameComponent
 
     private void CheckScene()
     {
+        if (Scenes == Works) return;
         for (int i = 0; i < pawns.Count; i++)
         {
             Pawn pawn = pawns[i];
@@ -372,7 +391,7 @@ public sealed class Recorder : GameComponent
         RenderTexture oldTarget = camera.targetTexture, oldActive = RenderTexture.active;
         float oldSize = camera.orthographicSize;
         // The camera driver cannot zoom in this far.
-        camera.orthographicSize = Scenes[scene].Carry == Carry.Walking ? 2.1f : ViewHalfHeight;
+        camera.orthographicSize = Scenes[scene].Carry is Carry.Walking or Carry.Working ? 2.1f : ViewHalfHeight;
         camera.targetTexture = target;
         camera.Render();
         RenderTexture.active = target;

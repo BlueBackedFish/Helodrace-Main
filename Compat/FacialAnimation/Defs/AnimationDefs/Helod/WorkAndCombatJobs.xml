@@ -16,6 +16,9 @@
       <li>TendPatient</li>
       <li>OperateDeepDrill</li>
       <li>HD_TCCC_Treat</li>
+      <li>HD_MedibagHemostasis</li>
+      <li>HD_MedibagPlasmaTransfusion</li>
+      <li>HD_AdministerRequiredDrug</li>
     </targetJobs>
     <priority>10240</priority>
   </FacialAnimation.FaceAnimationDef>

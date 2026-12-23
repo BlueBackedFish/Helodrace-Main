@@ -13,6 +13,8 @@ TITLES = {
     "StimulantOnset": "각성제 상승 (데속신)", "DesoxynPeak": "데속신 절정", "StimulantPeak": "벤제드린 절정",
     "ModafinilPeak": "모다피닐 절정", "StimulantComedown": "각성제 하강 (데속신)",
     "StimulantCrashHard": "데속신 크래시", "StimulantCrashLight": "모다피닐 크래시",
+    "Rig": "시추기 정비", "Repair": "수리", "Refuel": "연료 보급", "Sledgehammer": "큰 망치 돌파",
+    "PowerCutter": "동력 절단기", "Disarm": "불발탄 해체", "SledgehammerIll": "큰 망치 돌파 (독감 경증)",
     "Cough": "폐병 기침", "Chill": "고열 오한", "NodOff": "수면병 꾸벅거림", "Deficiency": "BTX 결핍 위독",
     "FentanylNod": "펜타닐", "KetamineSway": "케타민", "KetamineHands": "케타민 (총을 든 상태)",
     "CoughHands": "기침 (총을 든 상태)", "CoughAimed": "기침 (조준 중에는 멈춤)", "Stagger": "BTX 결핍 걷기 (위 건강함, 아래 결핍)",
@@ -23,11 +25,12 @@ COLUMNS = ["건강함 (비교용)", "정면", "동쪽", "뒷면", "서쪽"]
 evidence, output = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]).resolve()
 FONT = "fontfile='C\\:/Windows/Fonts/malgunbd.ttf':fontcolor=white:box=1:boxcolor=black@0.55:boxborderw=12"
 filters = []
-standing = 0
+standing = -1
+WITHOUT_COLUMNS = {"Stagger", "Rig", "Repair", "Refuel", "Sledgehammer", "PowerCutter", "Disarm", "SledgehammerIll"}
 for line in (evidence / "scenes.txt").read_text(encoding="utf-8").split():
     name, start, count = line.split("|")
     last = int(start) + int(count) - 1
-    if name != "Stagger":
+    if name not in WITHOUT_COLUMNS:
         standing = last
     filters.append(f"drawtext={FONT}:text='{TITLES[name]}':fontsize=52:x=(w-tw)/2:y=50:enable='between(n,{start},{last})'")
 for i, label in enumerate(COLUMNS):
