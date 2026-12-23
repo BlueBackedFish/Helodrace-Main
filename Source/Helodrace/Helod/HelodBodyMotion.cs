@@ -101,7 +101,7 @@ namespace Helodrace
     {
         private const int Raise = 30, Swing = 8, Recover = 18, Wince = 12;
 
-        /// <summary>Degrees leaned back before the swing, and forward at the hit.</summary>
+        /// <summary>Degrees leaned back before the swing, and forward at the hit; - kicks back.</summary>
         public float back = 1.5f, bend = 3f;
         /// <summary>Degrees the ears move at the hit; - folds them back.</summary>
         public float ears = -12f;
@@ -125,7 +125,7 @@ namespace Helodrace
         private static float Smooth(float u) => u * u * (3f - 2f * u);
 
         public string Error()
-            => back < 0f || back > BodyMotion.MaxDegrees || bend < 0f || bend > BodyMotion.MaxDegrees ? "a strike angle is outside the limit" : null;
+            => back < 0f || back > BodyMotion.MaxDegrees || MathF.Abs(bend) > BodyMotion.MaxDegrees ? "a strike angle is outside the limit" : null;
     }
 
     /// <summary>Per-pawn blended body state. Not saved.</summary>

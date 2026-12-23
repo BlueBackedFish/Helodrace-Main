@@ -169,9 +169,9 @@ namespace Helodrace
             {
                 case AppendageFacing.South: return left ? -ear : ear;
                 case AppendageFacing.North: return left ? ear : -ear;
-                // Side views: + folds back, - tips forward.
-                case AppendageFacing.East: return -ear * SideEarScale;
-                default: return ear * SideEarScale;
+                // A positive angle turns clockwise on screen. Side views: folded ears lie back, perked ones tip forward.
+                case AppendageFacing.East: return ear * SideEarScale;
+                default: return -ear * SideEarScale;
             }
         }
 
@@ -208,8 +208,8 @@ namespace Helodrace
         public float EarBias, EarAmp, EarHz;
         public float TailPhase, EarPhase;
         public float Tremor, TremorPhase;
-        /// <summary>Added to both ears for this tick by a passing moment such as a cough.</summary>
-        public float EarBeat;
+        /// <summary>Added to the ears for this tick by a passing moment such as a cough.</summary>
+        public float LeftEarBeat, RightEarBeat;
 
         private readonly int seed;
         private uint rng;
@@ -298,7 +298,7 @@ namespace Helodrace
         public float EarValue(bool right)
         {
             float phase = right ? EarPhase + AppendageMotion.RightEarPhaseLag : EarPhase;
-            return EarBias + EarBeat + EarAmp * MathF.Sin(phase) + TwitchValue(right ? 1 : 0)
+            return EarBias + (right ? RightEarBeat : LeftEarBeat) + EarAmp * MathF.Sin(phase) + TwitchValue(right ? 1 : 0)
                 // The ears shake against each other; a spasm jerks both.
                 + Tremor * MathF.Sin(TremorPhase + (right ? 2.4f : 0.7f)) + SpasmValue();
         }

@@ -48,7 +48,7 @@ namespace HelodraceFacial
             int now = Find.TickManager?.TicksGame ?? 0;
             HelodConditionFace face = condition?.face, workFace = work?.face;
             HelodConditionFace passing = condition?.ActiveEvent(now, pawn.thingIDNumber, out _)?.face;
-            HelodWorkMotions.Moment(pawn, work, now, out _, out _, out HelodConditionFace workPassing);
+            HelodWorkMotions.Moment(pawn, work, now, out _, out _, out _, out HelodConditionFace workPassing);
 
             // Skin colour stays visible on a sleeping, collapsed or suffering patient.
             HeadShapeDef head = Shapes<HeadShapeDef>.Get(passing?.head ?? face?.head ?? workPassing?.head ?? workFace?.head);

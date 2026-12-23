@@ -16,7 +16,8 @@ namespace Helodrace.Tests.ConditionCapture;
 /// Stages every disease or drug condition on real pawns in the real game and saves one PNG per two ticks.
 /// Column 1 is a healthy Helod; columns 2-5 carry the condition and face south, east, north and west.
 /// Runs only with -hdConditionCapture=&lt;outDir&gt;; -hdConditionCaptureSet=drug films the drugs, and =body the whole
-/// body with a rifle on the back, in the hands, aimed, and walking, and =work the special jobs (WorkScenes.cs).
+/// body with a rifle on the back, in the hands, aimed, and walking, =work the special jobs (WorkScenes.cs), and
+/// =illness and =effect the remaining illnesses, gas, drugs and overlaps. =perf measures instead (PerfScene.cs).
 /// </summary>
 [StaticConstructorOnStartup]
 public static class Boot
@@ -57,7 +58,7 @@ public static class Boot
 public sealed partial class Recorder : GameComponent
 {
     /// <summary>Hours is the age the effect is held at; Need is the BTX level.</summary>
-    private sealed record Scene(string Name, string Hediff, float Severity, bool Berserk, string Expected, float Hours = 1f, float Need = 0.9f, Carry Carry = Carry.Slung);
+    private sealed record Scene(string Name, string Hediff, float Severity, bool Berserk, string Expected, float Hours = 1f, float Need = 0.9f, Carry Carry = Carry.Slung, string Also = null, float AlsoSeverity = 0f);
 
     private enum Carry { Slung, Hands, Aimed, Walking, Working }
 
@@ -91,6 +92,41 @@ public sealed partial class Recorder : GameComponent
         new Scene("Fentanyl", "BD_FentanylHigh", 0.9f, false, "HD_Condition_Fentanyl"),
         new Scene("Ketamine", "BD_KetamineHigh", 0.9f, false, "HD_Condition_Ketamine"),
     };
+    // The other illnesses and gas, ending with several things at once.
+    private static readonly Scene[] Illnesses =
+    {
+        new Scene("StomachAche", "FoodPoisoning", 0.5f, false, "HD_Condition_StomachAche"),
+        new Scene("HypothermiaMild", "Hypothermia", 0.25f, false, "HD_Condition_HypothermiaMild"),
+        new Scene("HypothermiaSevere", "Hypothermia", 0.4f, false, "HD_Condition_HypothermiaSevere"),
+        new Scene("HeatstrokeMild", "Heatstroke", 0.25f, false, "HD_Condition_HeatstrokeMild"),
+        new Scene("HeatstrokeSevere", "Heatstroke", 0.4f, false, "HD_Condition_HeatstrokeSevere"),
+        new Scene("Weakness", "BloodLoss", 0.35f, false, "HD_Condition_Weakness"),
+        new Scene("WeaknessSevere", "BloodLoss", 0.5f, false, "HD_Condition_WeaknessSevere"),
+        new Scene("TearGasMild", "HD_CSGasExposure", 0.1f, false, "HD_Condition_TearGasMild"),
+        new Scene("TearGasSevere", "HD_CSGasExposure", 0.4f, false, "HD_Condition_TearGasSevere"),
+        new Scene("LungGas", "HD_PhotochlorogenExposure", 0.4f, false, "HD_Condition_LungGas"),
+        new Scene("AmberOilEarly", "HD_AmberOilPoisoning", 0.1f, false, "HD_Condition_AmberOilEarly"),
+        new Scene("AmberOilTwitching", "HD_AmberOilPoisoning", 0.3f, false, "HD_Condition_AmberOilTwitching"),
+        new Scene("SensoryMechanites", "SensoryMechanites", 0.3f, false, "HD_Condition_SensoryMechanites"),
+        new Scene("BothFeverStimulant", "Flu", 0.7f, false, "HD_Condition_FeverSevere", Also: "BD_DesoxynHigh", AlsoSeverity: 0.85f),
+        new Scene("BothCoughKetamine", "LungRot", 0.7f, false, "HD_Condition_CoughSevere", Also: "BD_KetamineHigh", AlsoSeverity: 0.9f),
+        new Scene("BothColdDeficiency", "Hypothermia", 0.25f, false, "HD_Condition_HypothermiaMild", 1f, 0.2f, Also: "HD_BTXDeficiency", AlsoSeverity: 0.4f),
+    };
+    private static readonly Scene[] Effects =
+    {
+        new Scene("DogChew", "HD_PlainDogChewHigh", 0.8f, false, "HD_Condition_DogChew"),
+        new Scene("Tipsy", "AlcoholHigh", 0.3f, false, "HD_Condition_Tipsy"),
+        new Scene("Drunk", "AlcoholHigh", 0.5f, false, "HD_Condition_Drunk"),
+        new Scene("Hangover", "Hangover", 0.3f, false, "HD_Condition_Hangover"),
+        new Scene("Smokeleaf", "SmokeleafHigh", 0.8f, false, "HD_Condition_Smokeleaf"),
+        new Scene("VanillaStimulant", "GoJuiceHigh", 0.8f, false, "HD_Condition_VanillaStimulant"),
+        new Scene("Withdrawal", "AlcoholAddiction", 0.5f, false, "HD_Condition_Withdrawal"),
+        new Scene("BlancasWithdrawal", "BD_CocaineAddiction", 0.5f, false, "HD_Condition_BlancasWithdrawal"),
+        new Scene("StimulantRecovery", "BD_AmphetaminesRecovery", 0.5f, false, "HD_Condition_StimulantRecovery"),
+        new Scene("StimulantOverdose", "BD_StimulantStronghold", 0.7f, false, "HD_Condition_StimulantOverdose"),
+        new Scene("Sedative", "BD_SonataHigh", 0.8f, false, "HD_Condition_Sedative"),
+        new Scene("SedativeStrong", "BD_RestorilHigh", 0.8f, false, "HD_Condition_SedativeStrong"),
+    };
     // Walking comes last: it moves the pawns from their places.
     private static readonly Scene[] Bodies =
     {
@@ -105,12 +141,15 @@ public sealed partial class Recorder : GameComponent
         new Scene("CoughAimed", "LungRot", 0.7f, false, "HD_Condition_CoughSevere", Carry: Carry.Aimed),
         new Scene("Stagger", "HD_BTXDeficiency", 0.4f, false, "HD_Condition_BTXDeficiencySevere", 1f, 0.2f, Carry.Walking),
     };
-    private static readonly Scene[] Scenes =
-        !GenCommandLine.TryGetCommandLineArg("hdConditionCaptureSet", out string set) ? Diseases : set == "drug" ? Drugs : set == "body" ? Bodies : set == "work" ? Works : Diseases;
+    private static readonly Scene[] Scenes = GenCommandLine.TryGetCommandLineArg("hdConditionCaptureOnly", out string only)
+        ? Whole.Where(s => only.Split(',').Contains(s.Name)).ToArray() : Whole;
+    private static Scene[] Whole =>
+        !GenCommandLine.TryGetCommandLineArg("hdConditionCaptureSet", out string set) ? Diseases : set == "drug" ? Drugs : set == "body" ? Bodies : set == "work" ? Works
+            : set == "illness" ? Illnesses : set == "effect" ? Effects : Diseases;
     private static readonly Rot4[] Facings = { Rot4.South, Rot4.South, Rot4.East, Rot4.North, Rot4.West };
 
     private const int SettleTicks = 90, FrameTicks = 2, Width = 1920, Height = 1080;
-    private static readonly int SceneTicks = Scenes == Diseases ? 480 : 360;
+    private static readonly int SceneTicks = Whole == Diseases ? 480 : Whole == Illnesses || Whole == Effects ? 240 : 360;
     private const float ViewHalfHeight = 1.55f;
 
     public static bool Hold { get; private set; }
@@ -135,6 +174,12 @@ public sealed partial class Recorder : GameComponent
     {
         if (done || !Requested(out outDir) || Find.CurrentMap == null || LongEventHandler.AnyEventNowOrWaiting) return;
         foreach (Window window in Find.WindowStack.Windows.Where(w => w.forcePause).ToList()) window.Close(false);
+        if (Perf)
+        {
+            try { PerfUpdate(); }
+            catch (Exception e) { Stop("FAIL: " + e); }
+            return;
+        }
         Find.TickManager.CurTimeSpeed = TimeSpeed.Ultrafast;
         if (!pending) return;
         pending = false;
@@ -145,7 +190,7 @@ public sealed partial class Recorder : GameComponent
 
     public override void GameComponentTick()
     {
-        if (done || !Requested(out outDir) || Find.CurrentMap == null) return;
+        if (done || Perf || !Requested(out outDir) || Find.CurrentMap == null) return;
         try { Step(GenTicks.TicksGame); }
         catch (Exception e) { Stop("FAIL: " + e); }
     }
@@ -162,8 +207,8 @@ public sealed partial class Recorder : GameComponent
         foreach (Pawn other in map.mapPawns.AllPawnsSpawned.ToList())
             if (!pawns.Contains(other)) other.Destroy();
         for (int i = 0; i < pawns.Count; i++) HoldPose(i);
-        if (Scenes == Bodies) MeasureBodies(now - sceneStart >= SettleTicks);
-        if (Scenes == Works) MeasureWork(now - sceneStart);
+        if (Whole == Bodies || Whole == Illnesses) MeasureBodies(now - sceneStart >= SettleTicks);
+        if (Whole == Works) MeasureWork(now - sceneStart);
         int elapsed = now - sceneStart;
         // Facial Animation leaves a face static when its render tree was built before the pawn's first tick,
         // as happens for pawns spawned here. Any later rebuild starts it; ordinary play causes one soon.
@@ -173,8 +218,9 @@ public sealed partial class Recorder : GameComponent
         if (elapsed == SettleTicks) CheckScene();
         if (elapsed >= SettleTicks + SceneTicks)
         {
-            if (Scenes == Bodies) CheckBodies();
-            if (Scenes == Works) CheckWork();
+            if (Whole == Bodies) CheckBodies();
+            if (Whole == Works) CheckWork();
+            if (Whole == Illnesses) CheckLimits();
             index.AppendLine(Scenes[scene].Name + "|" + sceneFrame + "|" + (frame - sceneFrame));
             if (scene + 1 < Scenes.Length) StartScene(scene + 1);
             else Stop(failures == 0 ? "COMPLETE" : "FAIL: " + failures + " wrong conditions");
@@ -211,7 +257,7 @@ public sealed partial class Recorder : GameComponent
             Pawn pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, Faction.OfPlayer,
                 forceGenerateNewPawn: true, fixedBiologicalAge: 25f, fixedChronologicalAge: 25f));
             pawn.equipment?.DestroyAllEquipment();
-            if (Scenes == Bodies) pawn.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed("HD_Gun_M1Garand_Weapon")));
+            if (Whole == Bodies) pawn.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed("HD_Gun_M1Garand_Weapon")));
             foreach (Apparel worn in pawn.apparel.WornApparel.ToList())
                 if (worn.def.apparel.bodyPartGroups.Any(g => g == BodyPartGroupDefOf.FullHead || g == BodyPartGroupDefOf.UpperHead
                     || g == BodyPartGroupDefOf.Eyes)) pawn.apparel.Remove(worn);
@@ -287,14 +333,28 @@ public sealed partial class Recorder : GameComponent
     {
         Pawn pawn = pawns[i];
         if (pawn.needs == null) return;
-        foreach (Need need in pawn.needs.AllNeeds) need.CurLevelPercentage = need is Need_Mood ? 0.5f : 0.9f;
-        if (i == 0 || scene < 0 || Scenes == Works) return;
+        // An addiction shows its withdrawal once its need is empty; the other needs are kept content.
+        NeedDef empty = i > 0 && scene >= 0 && Whole == Effects ? DefDatabase<HediffDef>.GetNamed(Scenes[scene].Hediff).chemicalNeed : null;
+        foreach (Need need in pawn.needs.AllNeeds)
+        {
+            float level = need.def == empty ? 0f : need is Need_Mood ? 0.5f : 0.9f;
+            // A chemical need outlives its addiction by a moment and cannot change then.
+            if (need is Need_Chemical && !pawn.health.hediffSet.hediffs.Any(h => h.def.chemicalNeed == need.def)) continue;
+            need.CurLevelPercentage = level;
+        }
+        if (i == 0 || scene < 0 || Whole == Works) return;
         Hediff hediff = pawn.health.hediffSet.GetFirstHediffOfDef(DefDatabase<HediffDef>.GetNamed(Scenes[scene].Hediff));
         if (hediff != null && Scenes[scene].Hediff != Addiction)
         {
             hediff.Severity = Scenes[scene].Severity;
             hediff.ageTicks = (int)(Scenes[scene].Hours * GenDate.TicksPerHour);
         }
+        if (Scenes[scene].Also != null && pawn.health.hediffSet.GetFirstHediffOfDef(DefDatabase<HediffDef>.GetNamed(Scenes[scene].Also)) is { } also)
+        {
+            also.Severity = Scenes[scene].AlsoSeverity;
+            also.ageTicks = GenDate.TicksPerHour;
+        }
+        if (pawn.Dead) throw new InvalidOperationException(Scenes[scene].Name + ": the pawn died of " + Scenes[scene].Hediff);
         Need btx = pawn.needs.AllNeeds.FirstOrDefault(n => n.def.defName == "Chemical_BTX");
         if (btx != null) btx.CurLevelPercentage = Scenes[scene].Need;
     }
@@ -303,7 +363,7 @@ public sealed partial class Recorder : GameComponent
     {
         MentalStatesAllowed = Scenes[next].Berserk;
         PawnsMayTurn = Scenes[next].Carry is Carry.Walking or Carry.Working;
-        for (int i = 1; i < pawns.Count && Scenes != Works; i++)
+        for (int i = 1; i < pawns.Count && Whole != Works; i++)
         {
             Pawn pawn = pawns[i];
             pawn.mindState.mentalStateHandler.CurState?.RecoverFromState();
@@ -315,10 +375,11 @@ public sealed partial class Recorder : GameComponent
                         pawn.health.RemoveHediff(old);
             if (Scenes[next].Hediff != Addiction)
                 pawn.health.AddHediff(DefDatabase<HediffDef>.GetNamed(Scenes[next].Hediff)).Severity = Scenes[next].Severity;
+            if (Scenes[next].Also != null) pawn.health.AddHediff(DefDatabase<HediffDef>.GetNamed(Scenes[next].Also)).Severity = Scenes[next].AlsoSeverity;
             if (Scenes[next].Berserk) pawn.mindState.mentalStateHandler.TryStartMentalState(MentalStateDefOf.Berserk, null, true);
         }
         scene = next;
-        if (Scenes == Works)
+        if (Whole == Works)
         {
             StageWork();
             // A mild fever takes the skin colour and leaves the rest of the face to the work.
@@ -331,7 +392,7 @@ public sealed partial class Recorder : GameComponent
 
     private void CheckScene()
     {
-        if (Scenes == Works) return;
+        if (Whole == Works) return;
         for (int i = 0; i < pawns.Count; i++)
         {
             Pawn pawn = pawns[i];
@@ -367,6 +428,14 @@ public sealed partial class Recorder : GameComponent
             Matrix4x4 Transform(PawnRenderFlags flags)
                 => ((PawnDrawParms)DrawParms.Invoke(pawns[i].Drawer.renderer, new object[] { at, 0f, pawns[i].Rotation, RotDrawMode.Fresh, flags })).matrix;
         }
+    }
+
+    private void CheckLimits()
+    {
+        float widest = widestTurn.Max();
+        Verdict(widestTurn[0] == 0f && widest <= 3.01f, "the healthy pawn is still, the others turn up to " + widest.ToString("0.00") + " degrees");
+        Array.Clear(widestTurn, 0, widestTurn.Length);
+        Array.Clear(widestMove, 0, widestMove.Length);
     }
 
     private void CheckBodies()

@@ -105,6 +105,8 @@ namespace Helodrace
         public float ears;
         /// <summary>One beat sinks slowly and catches itself, like nodding off. More are even strikes, like coughing.</summary>
         public int beats = 1;
+        /// <summary>Moves one ear at a time, turn about.</summary>
+        public bool oneEar;
 
         /// <summary>Strength of the movement, 0..1, at a progress of 0..1 through the event.</summary>
         public float BeatAt(float progress)
@@ -137,6 +139,7 @@ namespace Helodrace
         public string Error()
         {
             if (face == null && bend == 0f && ears == 0f) return "a face event shows nothing";
+            if (oneEar && ears == 0f) return "oneEar without ears";
             if (beats < 1) return "beats must be at least 1";
             if (MathF.Abs(bend) > BodyMotion.MaxDegrees) return "bend is above the limit";
             if (ticks <= 0 || PeriodTicks <= ticks) return "a face event must be shorter than its period";

@@ -134,6 +134,8 @@ internal static class BodyMotionTests
         Require(blow.Error() == null && new HelodStrike { bend = 9f }.Error() != null, "Strike errors.");
         Require(blow.BendAt(0) == 3f && Near(blow.BendAt(-8), -2f) && blow.BendAt(-31) == 0f && blow.BendAt(18) == 0f, "Lean back, hit, recover.");
         Require(blow.EarsAt(-1) == 0f && blow.EarsAt(0) == -14f && blow.FaceAt(-1) == null && blow.FaceAt(0) != null && blow.FaceAt(12) == null, "Ears and eyes answer the hit.");
+        var shot = new HelodStrike { back = 0f, bend = -1.6f };
+        Require(shot.Error() == null && shot.BendAt(-10) == 0f && shot.BendAt(0) == -1.6f && shot.BendAt(18) == 0f, "A shot kicks back.");
         // One blow every 75 ticks, as the hammer lands them; the drawn body peaks on the hit itself.
         var state = new BodyAnimState(5) { Weight = 1f };
         float previous = 0f;
@@ -156,7 +158,7 @@ internal static class BodyMotionTests
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
         while (directory != null && !Directory.Exists(Path.Combine(directory.FullName, "Defs"))) directory = directory.Parent;
         int bodies = 0, moments = 0;
-        foreach (string file in new[] { "Defs/Helod/Health/Conditions_Disease.xml", "Defs/Helod/Health/Conditions_BTX.xml", "Compat/BlancasDrugs/Defs/Conditions_BlancasDrugs.xml", "Defs/Helod/Appearance/WorkMotions_Helod.xml" })
+        foreach (string file in new[] { "Defs/Helod/Health/Conditions_Disease.xml", "Defs/Helod/Health/Conditions_BTX.xml", "Defs/Helod/Health/Conditions_Gas.xml", "Defs/Helod/Health/Conditions_Drugs.xml", "Compat/BlancasDrugs/Defs/Conditions_BlancasDrugs.xml", "Defs/Helod/Appearance/WorkMotions_Helod.xml" })
             foreach (XElement def in XDocument.Load(Path.Combine(directory.FullName, file)).Root.Elements())
             {
                 string name = def.Element("defName").Value;

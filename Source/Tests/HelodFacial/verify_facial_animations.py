@@ -188,7 +188,7 @@ def main():
     body_fields = {"bend", "sway", "swaySeconds", "stagger", "shiver", "jerk"}
     strike_fields = {"back", "bend", "ears", "face"}
     appendage_fields = {"tailBias", "earBias", "amplitude", "tailAmplitude", "twitches", "speed", "tremor", "spasmSeconds", "spasmDegrees"}
-    event_fields = {"seconds", "ticks", "bend", "ears", "beats", "face"}
+    event_fields = {"seconds", "ticks", "bend", "ears", "beats", "oneEar", "face"}
     face_flags = {"dullEyes", "fewBlinks"}
     face_fields = {"head": "headShapeDef", "brow": "browShapeDef", "lid": "lidShapeDef", "mouth": "mouthShapeDef",
                    "eyeball": "eyeballShapeDef"}

@@ -55,7 +55,7 @@ internal static class AppendageMotionTests
             Require(Math.Sign(sl) == -Math.Sign(ear), "South left ear sign.");
             float e = AppendageMotion.EarAngle(ear, AppendagePart.LeftEar, AppendageFacing.East);
             float w = AppendageMotion.EarAngle(ear, AppendagePart.LeftEar, AppendageFacing.West);
-            Require(Near(e, -ear * 0.7f), "East ears use 0.7x with + folding back.");
+            Require(Near(e, ear * 0.7f), "East ears use 0.7x; folded ears turn counterclockwise, to the back.");
             Require(w == -e, "West must reverse East for ears.");
         }
         float east = AppendageMotion.TailAngle(5f, -10f, AppendageFacing.East);

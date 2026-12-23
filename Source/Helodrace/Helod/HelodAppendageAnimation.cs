@@ -27,6 +27,7 @@ namespace Helodrace
             public HelodConditionDef Leading;
             public HelodWorkMotionDef Work;
             public float WorkWeight;
+            public bool ListeningRight, Listening;
 
             public Motion(int seed)
             {
@@ -93,8 +94,13 @@ namespace Helodrace
             HelodConditionFaceEvent moment = motion.Leading?.ActiveEvent(now, state.Seed, out progress);
             float beat = moment == null ? 0f : moment.BeatAt(progress);
             // A blow lands whatever the illness, so the two add up. Severe pain hides both.
-            HelodWorkMotions.Moment(pawn, motion.Work, now, out float workBend, out float workEars, out _);
-            state.EarBeat = workEars * motion.WorkWeight + (beat == 0f ? 0f : beat * moment.ears);
+            HelodWorkMotions.Moment(pawn, motion.Work, now, out float workBend, out float workEars, out bool oneEar, out _);
+            if (oneEar && !motion.Listening) motion.ListeningRight = !motion.ListeningRight;
+            motion.Listening = oneEar;
+            float ears = beat == 0f ? 0f : beat * moment.ears;
+            workEars *= motion.WorkWeight;
+            state.LeftEarBeat = oneEar && motion.ListeningRight ? ears : ears + workEars;
+            state.RightEarBeat = oneEar && !motion.ListeningRight ? ears : ears + workEars;
             motion.Body.Advance(now, state.SpasmStrength(), workBend + (beat == 0f ? 0f : beat * moment.bend));
         }
 

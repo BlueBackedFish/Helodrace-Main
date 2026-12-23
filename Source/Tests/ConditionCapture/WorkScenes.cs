@@ -22,6 +22,10 @@ public sealed partial class Recorder
         Work("PowerCutter", "HD_Work_PowerCutter"),
         Work("Disarm", "HD_Work_Explosives"),
         Work("SledgehammerIll", "HD_Work_Sledgehammer"),
+        Work("GunCrew", "HD_Work_GunCrew"),
+        Work("CrewAssembly", "HD_Work_CrewAssembly"),
+        Work("FineAssembly", "HD_Work_FineAssembly"),
+        Work("Watching", "HD_Work_Watching"),
     };
 
     private static Scene Work(string name, string expected) => new Scene(name, "", 0f, false, expected, Carry: Carry.Working);
@@ -107,6 +111,31 @@ public sealed partial class Recorder
                 if (pawn.equipment.Primary == null) pawn.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(Def("HD_PowerCutter")));
                 job = JobMaker.MakeJob(DefDatabase<JobDef>.GetNamed("HD_PowerCutterBreach"), workTarget, WorkCell);
                 break;
+            case "GunCrew":
+                if (missing)
+                {
+                    ThingDef gun = Def("HD_Building_M1917HMG");
+                    IntVec3 offset = ThingUtility.InteractionCellWhenAt(gun, WorkCell, Rot4.East, map) - WorkCell;
+                    Place(gun, WorkCell - offset, Rot4.East, Faction.OfPlayer);
+                }
+                job = JobMaker.MakeJob(JobDefOf.ManTurret, workTarget);
+                break;
+            case "CrewAssembly":
+                if (missing) Place(Def("HD_Building_M1_81mmMortar"), beside, Rot4.North, Faction.OfPlayer);
+                job = JobMaker.MakeJob(DefDatabase<JobDef>.GetNamed("HD_DisassembleM1Mortar"), workTarget);
+                break;
+            case "FineAssembly":
+                if (missing) workTarget = GenSpawn.Spawn(ThingMaker.MakeThing(Def("HD_ResearchDoc_Mechanical")), beside, map);
+                job = JobMaker.MakeJob(DefDatabase<JobDef>.GetNamed("HD_StudyResearchDocument"), workTarget);
+                job.count = 1;
+                break;
+            case "Watching":
+                // Every watching job needs a linked device, so a plain wait stands in for the driver here.
+                if (missing) Place(ThingDefOf.Wall, beside + new IntVec3(3, 0, 0), Rot4.North, null, ThingDefOf.Steel);
+                JobDef watch = DefDatabase<JobDef>.GetNamed("HD_LaserDesignate");
+                watch.driverClass = typeof(JobDriver_Wait);
+                job = JobMaker.MakeJob(watch, workTarget);
+                break;
             default:
                 if (missing)
                     Place(DefDatabase<ThingDef>.AllDefs.First(d => typeof(Building_UnexplodedOrdnance).IsAssignableFrom(d.thingClass)), beside, Rot4.North, null);
@@ -125,6 +154,8 @@ public sealed partial class Recorder
     /// <summary>Counts the ticks the work shows, and reads the body on the very tick the wall takes damage.</summary>
     private void MeasureWork(int elapsed)
     {
+        if (Scenes[scene].Name == "Watching") Worker.Rotation = Rot4.East;
+        if (Scenes[scene].Name == "GunCrew" && workTarget is Building_TurretGun gun) MeasureShots(gun);
         if (elapsed >= SettleTicks && HelodWorkMotions.For(Worker)?.defName == Scenes[scene].Expected) workTicks++;
         if (workTarget == null || workTarget.Destroyed) return;
         if (workTarget.HitPoints < lastHitPoints)
@@ -151,10 +182,30 @@ public sealed partial class Recorder
         else if (left == 2) Verdict(!comp.needsMaintenance, "a finished service releases the rig");
     }
 
+    /// <summary>Has the gun shoot at a point down range and reads the body right after each burst starts.</summary>
+    private void MeasureShots(Building_TurretGun gun)
+    {
+        int now = Find.TickManager.TicksGame, since = now - gun.AttackVerb.LastShotTick;
+        if (gun.TryGetComp<CompMannable>().MannedNow && !gun.CurrentTarget.IsValid) gun.OrderAttack(new LocalTargetInfo(gun.Position + new IntVec3(20, 0, 0)));
+        gunState = "manned " + gun.TryGetComp<CompMannable>().MannedNow + ", available " + gun.AttackVerb.Available() + ", target " + gun.CurrentTarget
+            + ", fuel " + gun.TryGetComp<CompRefuelable>().Fuel + ", facing " + gun.Rotation.ToStringHuman() + ", range " + gun.AttackVerb.EffectiveRange;
+        if (since < 0 || since > 3) return;
+        shots++;
+        Matrix4x4 drawn = ((PawnDrawParms)DrawParms.Invoke(Worker.Drawer.renderer,
+            new object[] { Worker.DrawPos, 0f, Worker.Rotation, RotDrawMode.Fresh, PawnRenderFlags.Clothes })).matrix;
+        kick = Math.Min(kick, (float)(Math.Atan2(drawn.m02, drawn.m22) * 180 / Math.PI));
+    }
+
+    private int shots;
+    private string gunState;
+    private float kick;
+
     private void CheckWork()
     {
+        if (Scenes[scene].Name == "GunCrew") Verdict(shots > 0 && kick < -1f, shots + " ticks right after a shot, body kicked back to " + kick.ToString("0.00") + " degrees; " + gunState);
         Verdict(workTicks > SceneTicks / 2, "worked " + workTicks + " of " + SceneTicks + " ticks in " + jobStarts + " jobs");
-        Verdict(Worker.Rotation == Rot4.East, "faces the target");
+        // A document is read standing on its own cell.
+        if (Scenes[scene].Name != "FineAssembly") Verdict(Worker.Rotation == Rot4.East, "faces the target");
         if (Scenes[scene].Name.StartsWith("Sledgehammer"))
             Verdict(hits >= 4 && turnAtHit > 2.5f, hits + " hits, body bent at least " + turnAtHit.ToString("0.00") + " degrees on the tick of each");
     }

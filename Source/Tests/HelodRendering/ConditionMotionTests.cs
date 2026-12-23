@@ -265,6 +265,12 @@ internal static class ConditionMotionTests
     {
         var defs = LoadConditions("Defs/Helod/Health/Conditions_Disease.xml");
 
+        Expect("FoodPoisoning", null, "StomachAche", "StomachAche", "StomachAche");
+        Expect("Hypothermia", null, null, "HypothermiaMild", "HypothermiaMild", "HypothermiaSevere", "HypothermiaSevere");
+        Expect("Heatstroke", null, null, "HeatstrokeMild", "HeatstrokeMild", "HeatstrokeSevere", "HeatstrokeSevere");
+        Expect("BloodLoss", null, null, null, "Weakness", "WeaknessSevere", "WeaknessSevere");
+        Expect("Malnutrition", null, null, null, "Weakness", "WeaknessSevere", "WeaknessSevere");
+        Expect("LungRotExposure", null, null, "LungIrritation", "LungIrritation", "LungIrritation");
         Expect("Flu", null, "FeverMild", "FeverSevere", "FeverExtreme");
         Expect("Malaria", null, "FeverMild", "FeverSevere", "FeverExtreme");
         Expect("Plague", null, "FeverMild", "FeverSevere", "FeverExtreme", "FeverExtreme");
@@ -278,6 +284,16 @@ internal static class ConditionMotionTests
         Expect("Scaria", "Berserk", "ScariaRage");
         Expect("Scaria", "BerserkPermanent", "ScariaRage");
         Expect("Scaria", "Wander_Sad", "Scaria");
+
+        defs = LoadConditions("Defs/Helod/Health/Conditions_Gas.xml");
+        Expect("HD_CSGasExposure", null, "TearGasMild", "TearGasSevere", "TearGasSevere");
+        Expect("HD_CNGasExposure", null, "TearGasMild", "TearGasSevere", "TearGasSevere");
+        Expect("HD_AmberOilPoisoning", null, null, "AmberOilEarly", "AmberOilTwitching", "AmberOilTwitching", "AmberOilTwitching");
+
+        defs = LoadConditions("Defs/Helod/Health/Conditions_Drugs.xml");
+        Expect("AlcoholHigh", null, null, "Tipsy", "Drunk", "Drunk", "Drunk");
+        Expect("Hangover", null, null, "Hangover", "Hangover");
+        Expect("AlcoholAddiction", null, null, "Withdrawal");
 
         void Expect(string hediff, string mental, params string[] byStage)
         {

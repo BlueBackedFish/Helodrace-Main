@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RimWorld;
 using Verse;
 
 namespace Helodrace
@@ -14,7 +15,7 @@ namespace Helodrace
     public sealed class HelodWorkMotionDef : HelodMotionDef
     {
         public List<JobDef> jobs;
-        /// <summary>For drivers with IVisibleStrikes.</summary>
+        /// <summary>For drivers with IVisibleStrikes, and for crews of a turret, whose shots strike.</summary>
         public HelodStrike strike;
 
         public override IEnumerable<string> ConfigErrors()
@@ -44,12 +45,14 @@ namespace Helodrace
         }
 
         /// <summary>The blow or passing moment of the work at this tick; zeroes and null between them.</summary>
-        public static void Moment(Pawn pawn, HelodWorkMotionDef work, int now, out float bend, out float ears, out HelodConditionFace face)
+        public static void Moment(Pawn pawn, HelodWorkMotionDef work, int now, out float bend, out float ears,
+            out bool oneEar, out HelodConditionFace face)
         {
             bend = ears = 0f;
+            oneEar = false;
             face = null;
             if (work == null) return;
-            if (work.strike != null && pawn.jobs?.curDriver is IVisibleStrikes striker && striker.TryGetTicksFromStrike(out int ticks))
+            if (work.strike != null && TryGetTicksFromStrike(pawn, now, out int ticks))
             {
                 bend = work.strike.BendAt(ticks);
                 ears = work.strike.EarsAt(ticks);
@@ -61,7 +64,16 @@ namespace Helodrace
             float beat = moment.BeatAt(progress);
             bend = beat * moment.bend;
             ears = beat * moment.ears;
+            oneEar = moment.oneEar;
             face = moment.face;
+        }
+
+        private static bool TryGetTicksFromStrike(Pawn pawn, int now, out int ticks)
+        {
+            if (pawn.jobs?.curDriver is IVisibleStrikes striker) return striker.TryGetTicksFromStrike(out ticks);
+            Verb gun = (pawn.CurJob?.targetA.Thing as Building_Turret)?.AttackVerb;
+            ticks = gun == null ? 0 : now - gun.LastShotTick;
+            return gun != null;
         }
 
         private static HelodWorkMotionDef[] BuildTable()
