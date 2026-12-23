@@ -72,7 +72,7 @@
     <modExtensions>
       <li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>2</HD_Turning><HD_Milling>1</HD_Milling></requirements></li>
       <!-- Two five-round clips, one after the other: slower than the M1's single eight-round clip. -->
-      <li Class="Helodrace.PersonalMagazineExtension"><capacity>10</capacity><reloadSeconds>3.2</reloadSeconds><cycleSeconds>0.3</cycleSeconds><altCycleSeconds>0.2</altCycleSeconds><warmupFactor>1.4</warmupFactor></li>
+      <li Class="Helodrace.PersonalMagazineExtension"><capacity>10</capacity><clipLoaded>true</clipLoaded><reloadSeconds>3.2</reloadSeconds><cycleSeconds>0.3</cycleSeconds><altCycleSeconds>0.2</altCycleSeconds><warmupFactor>1.4</warmupFactor></li>
     </modExtensions>
   </ThingDef>
 

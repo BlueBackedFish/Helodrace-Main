@@ -39,6 +39,8 @@ namespace Helodrace
         public float reloadSeconds = 3f;
         /// <summary>Rounds go in one by one (tube, loading gate, cylinder); <see cref="reloadSeconds"/> is the time from empty.</summary>
         public bool loadOneAtATime;
+        /// <summary>A fixed magazine topped up from stripper clips: a reload leaves the rounds in it. Other magazines come out first.</summary>
+        public bool clipLoaded;
         /// <summary>A revolver: its reload time follows <see cref="RevolverReloadTraitExtension"/> of the shooter's traits.</summary>
         public bool revolver;
         /// <summary>Optional explicit feed style for the reload gizmo; Auto infers from revolver/capacity/weapon type.</summary>
@@ -132,6 +134,8 @@ namespace Helodrace
         // Reloading is a clock on the weapon, not a job: the holder keeps moving.
         private int reloadLeft = -1;
         private bool reloadInterruptible;
+        /// <summary>The job the holder had when the reload started; only an attack ordered after it cuts the loading short.</summary>
+        private int reloadJobId = -1;
         private int reloadStartRounds;
         private int reloadStepIndex;
         private bool roundAddedInStep;
@@ -455,12 +459,45 @@ namespace Helodrace
             }
         }
 
-        /// <summary>The weapon cannot start a shot: it is mid-reload, unless a one-at-a-time load may be cut short.</summary>
-        public bool BlocksFiring => Reloading && (loadingSecondary || !(reloadInterruptible && LoadsOneAtATime && Rounds > 0));
+        /// <summary>The weapon cannot start a shot: it is mid-reload, unless a new attack order cuts a one-at-a-time load short.</summary>
+        public bool BlocksFiring => Reloading && (loadingSecondary || !(reloadInterruptible && LoadsOneAtATime && Rounds > 0 && AttackOrderedSinceReload));
+
+        private bool AttackOrderedSinceReload
+        {
+            get
+            {
+                Job job = Holder?.CurJob;
+                return job != null && job.playerForced && job.def == JobDefOf.AttackStatic && job.loadID != reloadJobId;
+            }
+        }
+
+        /// <summary>
+        /// The old magazine, belt or en-bloc clip comes out before the new one goes in, so its rounds are gone as soon
+        /// as the reload starts. Tubes, cylinders and clip-loaded fixed magazines keep theirs.
+        /// </summary>
+        public bool ReloadRemovesMagazine => !LoadsOneAtATime && !IsRevolver && Extension?.clipLoaded != true;
+
+        /// <summary>Rounds in the magazine being taken out by the current reload, or null when none is.</summary>
+        public int? RemovedMagazineRounds => Reloading && !loadingSecondary && ReloadRemovesMagazine
+            ? Math.Max(0, reloadStartRounds - (reloadTarget > Capacity ? 1 : 0)) : (int?)null;
+
+        /// <summary>Aiming or a burst with this weapon ends when its holder starts loading it.</summary>
+        private void InterruptFiring()
+        {
+            Pawn pawn = Holder;
+            if (pawn?.stances?.curStance is Stance_Warmup warmup && PersonalReload.MagazineOf(warmup.verb) == this)
+                pawn.stances.CancelBusyStanceSoft();
+            List<Verb> verbs = parent.GetComp<CompEquippable>()?.AllVerbs;
+            if (verbs == null) return;
+            for (int i = 0; i < verbs.Count; i++)
+                if (verbs[i].Bursting && PersonalReload.MagazineOf(verbs[i]) == this) verbs[i].Reset();
+        }
 
         public void StartReload(bool interruptible, bool restart)
         {
             if (!UsesReload || Reloading || (Full && !restart)) return;
+            InterruptFiring();
+            reloadJobId = Holder?.CurJob?.loadID ?? -1;
             EnsureChambers();
             // A round still in the chamber stays there while the magazine is filled or changed.
             reloadTarget = SeparateChamber && Rounds > 0 && !restart ? Capacity + 1 : Capacity;
@@ -473,6 +510,7 @@ namespace Helodrace
                 SyncGraphMagazine();
             }
             reloadStartRounds = Rounds;
+            if (ReloadRemovesMagazine) rounds = reloadTarget > Capacity ? 1 : 0;
             reloadFromEmptyRevolver = IsRevolver && LoadsOneAtATime && reloadStartRounds == 0 && Graph != null;
             reloadStepIndex = 0;
             roundAddedInStep = false;
@@ -654,6 +692,7 @@ namespace Helodrace
             Pawn pawn = Holder;
             if (Reloading || SecondaryProjectile == null || SecondaryChambered) return;
             if (pawn == null || !pawn.Spawned || pawn.Dead || pawn.Downed || pawn.equipment?.Primary != parent) return;
+            InterruptFiring();
             loadingSecondary = true;
             secondaryChamberCleared = false;
             reloadInterruptible = false;
@@ -851,6 +890,7 @@ namespace Helodrace
             Scribe_Collections.Look(ref mixed, "mixedMagazine", LookMode.Def);
             Scribe_Values.Look(ref reloadLeft, "reloadLeft", -1);
             Scribe_Values.Look(ref reloadInterruptible, "reloadInterruptible");
+            Scribe_Values.Look(ref reloadJobId, "reloadJobId", -1);
             Scribe_Values.Look(ref reloadStartRounds, "reloadStartRounds");
             Scribe_Values.Look(ref reloadTarget, "reloadTarget");
             Scribe_Defs.Look(ref chamberRound, "chamberRound");

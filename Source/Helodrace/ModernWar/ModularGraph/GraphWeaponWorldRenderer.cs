@@ -238,8 +238,11 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 if (partsOnly || node.def.StackFor(comp.IsBigBore) == null) continue;
                 stackLayers.Clear();
-                // A reload animation shows the fresh magazine full once it is in.
-                int shown = sample != null && sample.magazineFull ? node.def.CapacityFor(comp.IsBigBore) : comp.MagazineRoundsShown(node.def);
+                // A reload animation shows the old magazine with the rounds it leaves with, and the fresh one full once it is in.
+                int capacity = node.def.CapacityFor(comp.IsBigBore);
+                int shown = sample != null && sample.magazineFull ? capacity
+                    : sample != null && mixed?.RemovedMagazineRounds is int removed ? Math.Min(capacity, removed)
+                    : comp.MagazineRoundsShown(node.def);
                 if (mixedTexPath != null)
                     GraphMagazineStackUtility.AddLayers(node.def, mixedTexPath, shown, 1, stackLayers, comp.IsBigBore);
                 else

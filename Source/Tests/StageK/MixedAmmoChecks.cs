@@ -196,6 +196,40 @@ public sealed partial class Checks
         int keptStart=itemShots.Count;for(int i=0;i<3;i++)PawnShot(shooter,target);
         var kept=MixedShots(shooter,keptStart);
         Check(kept.SequenceEqual(new[]{mix[0],mix[0],mix[1]}),"The kept round fires first, then the new magazine from its first round; actual="+string.Join(",",kept));
+        // ---- Starting a reload ends the aim or burst and empties the magazine; a cancelled one leaves the chambered round ----
+        shooter.drafter.Drafted=true;
+        var m4Verb=shooter.equipment.PrimaryEq.PrimaryVerb;m4Verb.Reset();shooter.stances.CancelBusyStanceHard();
+        Check(m4Verb.TryStartCastOn(target)&&shooter.stances.curStance is Stance_Warmup,"The rifle starts aiming; stance="+shooter.stances.curStance);
+        int held=m4Mag.Rounds;PersonalReload.RequestReload(shooter,m4,interruptible:true);
+        Check(m4Mag.Reloading&&!(shooter.stances.curStance is Stance_Warmup),"A reload cuts the aim; stance="+shooter.stances.curStance);
+        Check(m4Mag.Rounds==1&&m4Mag.RoundsInMagazine==0&&m4Mag.ChamberLoaded&&graph.MagazineRounds==0&&m4Mag.RemovedMagazineRounds==held-1,"The magazine is empty at once, the chamber is not; removed="+m4Mag.RemovedMagazineRounds);
+        int cutStart=itemShots.Count;yield return 30;
+        Check(m4Mag.Reloading&&itemShots.Count==cutStart&&!m4Verb.TryStartCastOn(target),"No shot leaves the rifle during the reload");
+        m4Mag.CancelReload();
+        Check(m4Mag.Rounds==1&&m4Mag.RoundsInMagazine==0&&m4Mag.ChamberLoaded,"A cancelled reload leaves the chambered round only; rounds="+m4Mag.Rounds);
+        PersonalReload.RequestReload(shooter,m4,interruptible:true);yield return m4Mag.ReloadSeconds.SecondsToTicks()+10;
+        Check(m4Mag.Rounds==m4Mag.Capacity+1,"The next reload fills it; rounds="+m4Mag.Rounds);
+        m4Verb.Reset();shooter.stances.CancelBusyStanceHard();
+        Traverse.Create(m4Verb).Field("burstShotsLeft").SetValue(2);Traverse.Create(m4Verb).Field("state").SetValue(VerbState.Bursting);
+        PawnShot(shooter,target);PersonalReload.RequestReload(shooter,m4,interruptible:true);cutStart=itemShots.Count;
+        yield return 30;
+        Check(!m4Verb.Bursting&&m4Mag.Reloading&&m4Mag.Rounds==1&&itemShots.Count==cutStart,"A reload ends the burst");
+        m4Mag.CancelReload();
+        foreach(var kind in new[]{("HD_Gun_M1Garand_Weapon",0),("HD_Gun_M3A1_Weapon",0),("HD_Gun_SprMThree_Weapon",-1),("HD_Gun_M1941_Weapon",-1),("HD_Gun_M870_Weapon",-1),("HD_Gun_ColtSAA_Weapon",-1)})
+        {
+            shooter.equipment.DestroyAllEquipment();var other=(ThingWithComps)ThingMaker.MakeThing(Def<ThingDef>(kind.Item1));shooter.equipment.AddEquipment(other);
+            var otherMag=other.GetComp<CompPersonalMagazine>();PawnShot(shooter,target);int before=otherMag.Rounds;
+            PersonalReload.RequestReload(shooter,other,interruptible:true);otherMag.CancelReload();
+            Check(otherMag.Rounds==(kind.Item2<0?before:kind.Item2),"Cancelled reload: "+kind.Item1+" before="+before+" after="+otherMag.Rounds);
+        }
+        // Round-by-round loading: shooting at will does not stop it, a new attack order does.
+        shooter.equipment.DestroyAllEquipment();var pump=(ThingWithComps)ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M870_Weapon"));shooter.equipment.AddEquipment(pump);
+        var pumpMag=pump.GetComp<CompPersonalMagazine>();PawnShot(shooter,target);PawnShot(shooter,target);
+        PersonalReload.RequestReload(shooter,pump,interruptible:true);
+        Check(pumpMag.Reloading&&pumpMag.BlocksFiring,"Loading a tube goes on without a new order");
+        var attack=JobMaker.MakeJob(JobDefOf.AttackStatic,target);attack.playerForced=true;shooter.jobs.StartJob(attack,JobCondition.InterruptForced);
+        Check(!pumpMag.BlocksFiring,"A new attack order may cut the loading short; job="+shooter.CurJobDef);
+        pumpMag.CancelReload();shooter.jobs.StopAll();shooter.drafter.Drafted=false;
         Check(!garand.GetComp<CompPersonalMagazine>().SeparateChamber,"An en-bloc clip rifle has no extra chambered round");
         foreach(string n in new[]{"HD_Gun_ColtSAA_Weapon","HD_Gun_M3A1_Weapon","HD_Gun_M1918A2HAR_Weapon","HD_Gun_M700_Weapon","HD_Gun_WinM1887_Weapon","HD_Gun_M249_Weapon","HD_Gun_Nailgun_Weapon"})
         {var d=DefDatabase<ThingDef>.GetNamedSilentFail(n);if(d!=null)Check(!((ThingWithComps)ThingMaker.MakeThing(d)).GetComp<CompPersonalMagazine>().SeparateChamber,"No extra chambered round: "+n);else Check(false,"Missing gun "+n);}

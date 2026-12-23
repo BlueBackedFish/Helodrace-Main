@@ -23,7 +23,7 @@ namespace Helodrace
             this.style = style;
             defaultLabel = "HD_PersonalReload_Label".Translate();
             defaultDesc = "HD_PersonalReload_CommandDesc".Translate(magazine.HolderReloadSeconds.ToString("0.#"))
-                + "\n" + magazine.RoundsText;
+                + "\n" + "HD_PersonalReload_Inspect".Translate(magazine.RoundsInMagazine, magazine.Capacity);
             action = () => PersonalReload.RequestReload(pawn, magazine.parent, interruptible: true);
         }
 
@@ -35,13 +35,6 @@ namespace Helodrace
             Rect clip = new Rect(rect.x + 2f, rect.y + 2f, rect.width - 4f, rect.height - 20f);
             GUI.BeginGroup(clip);
             Rect local = new Rect(0f, 0f, clip.width, clip.height);
-            bool chamber = magazine.SeparateChamber;
-            if (chamber)
-            {
-                DrawChamber(new Rect(0f, 0f, clip.width, ChamberHeight), tint);
-                local.height -= ChamberHeight;
-                GUI.BeginGroup(new Rect(0f, ChamberHeight, local.width, local.height));
-            }
 
             switch (style)
             {
@@ -59,7 +52,6 @@ namespace Helodrace
                     break;
             }
 
-            if (chamber) GUI.EndGroup();
             GUI.EndGroup();
 
             if (magazine.Reloading)
@@ -71,23 +63,6 @@ namespace Helodrace
             }
 
             GUI.color = prev;
-        }
-
-        // ---- 0. Chamber above the magazine: the barrel's breech with the round in it, if any ----
-
-        private const float ChamberHeight = 14f;
-
-        private void DrawChamber(Rect area, Color tint)
-        {
-            CroppedRound sample = ResolveRoundArt(0, horizontal: true);
-            float roundH = 9f;
-            float roundW = Mathf.Clamp(roundH * (sample.tex != null ? sample.aspect : 3f), 20f, 46f);
-            Rect breech = new Rect((area.width - roundW) * 0.5f - 3f, 0f, area.width, area.height - 1f);
-            Fill(breech, new Color(0.07f, 0.08f, 0.10f, 1f) * tint);
-            Fill(new Rect(breech.x + 1f, 1f, breech.width, breech.height - 2f), new Color(0.30f, 0.32f, 0.37f, 1f) * tint);
-            Fill(new Rect(breech.x, 2f, roundW + 6f, breech.height - 4f), new Color(0.09f, 0.10f, 0.13f, 1f) * tint);
-            if (magazine.ChamberLoaded)
-                DrawHorizontalRound(new Rect(breech.x + 3f, (breech.height - roundH) * 0.5f, roundW, roundH), 0, tint);
         }
 
         /// <summary>Place in the firing order of the round <paramref name="index"/> places down the magazine.</summary>
@@ -213,7 +188,7 @@ namespace Helodrace
         {
             int cap = Math.Max(1, magazine.Capacity);
             int rounds = Mathf.Clamp(magazine.RoundsInMagazine, 0, cap);
-            CroppedRound sample = ResolveRoundArt(0, horizontal: true);
+            CroppedRound sample = ResolveRoundArt(InMagazine(0), horizontal: true);
             bool shotgun = DetermineShape() == CartridgeShape.Shotgun;
 
             float aspect = sample.tex != null ? sample.aspect : (shotgun ? 2.9f : 2.6f);
@@ -275,7 +250,7 @@ namespace Helodrace
         {
             int cap = Math.Max(1, magazine.Capacity);
             int rounds = Mathf.Clamp(magazine.RoundsInMagazine, 0, cap);
-            CroppedRound sample = ResolveRoundArt(0, horizontal: false);
+            CroppedRound sample = ResolveRoundArt(InMagazine(0), horizontal: false);
             float aspect = sample.tex != null ? sample.aspect : 4.5f;
 
             float roundH = Mathf.Min(area.height - 4f, 50f);

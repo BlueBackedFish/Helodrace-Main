@@ -2,7 +2,8 @@
 <!-- Magazines of fixed-configuration personal firearms for the experimental reload setting (Docs/Mixed_Ammunition_And_Reload.md).
      capacity: real rounds held. reloadSeconds: time to reload from empty [game value from the loading method].
      Tree- and graph-modding rifles use their installed magazine part.
-     loadOneAtATime: rounds go in one by one (gate, tube, cylinder); reloadSeconds is the time from empty. A load the player orders can be cut short by firing.
+     loadOneAtATime: rounds go in one by one (gate, tube, cylinder); reloadSeconds is the time from empty. A load the player orders can be cut short by a new attack order.
+     clipLoaded: a fixed magazine topped up from stripper clips; the rounds in it stay. Any other magazine is emptied when a reload starts.
      revolver: reload time follows the revolver-reloading trait (RevolverReloadTraitExtension).
      cycleSeconds / altCycleSeconds: cooldown after a shot or burst while reloading is tracked (action time: bolt, lever, pump,
      hammer; fanning and double taps leave almost none) [game value; the stock cooldown folded part of the reload in].
@@ -19,7 +20,7 @@
   <!-- 8-round en-bloc clip -->
   <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_M1D_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>8</capacity><reloadSeconds>2</reloadSeconds><cycleSeconds>0.4</cycleSeconds><altCycleSeconds>0.4</altCycleSeconds><warmupFactor>1.4</warmupFactor></li></value></Operation>
   <!-- 5-round stripper clip -->
-  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_SprMThree_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>5</capacity><reloadSeconds>3</reloadSeconds><cycleSeconds>0.9</cycleSeconds><altCycleSeconds>0.8</altCycleSeconds><warmupFactor>1.3</warmupFactor></li></value></Operation>
+  <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_SprMThree_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>5</capacity><clipLoaded>true</clipLoaded><reloadSeconds>3</reloadSeconds><cycleSeconds>0.9</cycleSeconds><altCycleSeconds>0.8</altCycleSeconds><warmupFactor>1.3</warmupFactor></li></value></Operation>
   <!-- 5 rounds; the scope blocks stripper clips, so rounds go in singly -->
   <Operation Class="PatchOperationAddModExtension"><xpath>Defs/ThingDef[defName="HD_Gun_M1903A4_Weapon"]</xpath><value><li Class="Helodrace.PersonalMagazineExtension"><capacity>5</capacity><reloadSeconds>5</reloadSeconds><loadOneAtATime>true</loadOneAtATime><cycleSeconds>1.1</cycleSeconds><altCycleSeconds>1.1</altCycleSeconds><warmupFactor>1.15</warmupFactor></li></value></Operation>
   <!-- 5 rounds; the scope base covers the receiver, so rounds go in singly -->

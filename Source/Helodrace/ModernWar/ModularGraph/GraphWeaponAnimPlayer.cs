@@ -225,7 +225,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 if (state.def != null && state.driver == Driver.PersonalReload && state.def.kind != kind) state.def = null;
                 if (state.def == null || state.driver != Driver.PersonalReload)
                 {
-                    GraphWeaponAnimDef def = Choose(comp, kind, ReloadVariant(comp, magazine.Rounds), GraphStoppage.None);
+                    GraphWeaponAnimDef def = Choose(comp, kind, ReloadVariant(comp, magazine.RemovedMagazineRounds.HasValue ? magazine.ReloadStartRounds : magazine.Rounds), GraphStoppage.None);
                     if (def != null && !preview) Start(comp, def, Driver.PersonalReload, def.length, false);
                 }
                 return;
