@@ -96,6 +96,19 @@ public sealed partial class Checks
         cloth.ApplySequence(Defs(ap));
         MixedBurst(m1917,Repeat(ap,0,10),"M1917 tracer and AP belt");
 
+        // ---- M1914 11 mm: rigid feed strip with ball and incendiary ----
+        var m1914=(Building_TurretGun)ItemBuilding("HD_Building_M1914Hotchkiss",15,15);m1914.GetComp<CompRefuelable>().Refuel(240);
+        var strip=m1914.GetComp<CompMixedBelt>();
+        Check(strip.Style==MixedAmmoStyle.FeedStrip&&strip.Options.Count==2&&strip.Options.All(o=>o.Texture!=null),"M1914 11 mm feed strip lists two 11x59mmR rounds with textures");
+        var stripOrder=new[]{"HD_Bullet_11x59RBall_Proj","HD_Bullet_11x59RBall_Proj","HD_Bullet_11x59RBall_Proj","HD_Bullet_11x59RIncendiary_Proj"};
+        MixedBurst(m1914,Repeat(stripOrder,0,8),"M1914 11 mm factory strip");
+        var allFire=new[]{"HD_Bullet_11x59RIncendiary_Proj"};
+        strip.ApplySequence(Defs(allFire));
+        MixedBurst(m1914,Repeat(allFire,0,8),"M1914 11 mm incendiary strip");
+        var stripFire=m1914.GunCompEq.parent.def.GetModExtension<Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension>();
+        Check(stripFire!=null&&stripFire.casingMoteDef==Def<ThingDef>("HD_Mote_Shell11x59R_Mote")&&!stripFire.ConfigErrors().Any(),"M1914 11 mm has its own procedural gunfire and case");
+        Check(new[]{m1914.def.graphicData.texPath,m1914.def.uiIconPath,m1914.def.building.turretGunDef.graphicData.texPath}.All(t=>ContentFinder<UnityEngine.Texture2D>.Get(t,false)!=null),"M1914 11 mm tripod, gun and icon textures load");
+
         // ---- CROWS: belt kept per mounted gun ----
         foreach(string n in new[]{"HD_Gun_CrowsII","HD_Gun_CrowsII_M240B","HD_Gun_CrowsII_M249Weapon"})
         {var e=Def<ThingDef>(n).GetModExtension<MixedBeltExtension>();Check(e.style==MixedAmmoStyle.RemoteBox&&e.Options.Count>=3&&e.Options.All(o=>o.Texture!=null),"CROWS gun has a remote-box belt with textures: "+n);}
@@ -144,6 +157,8 @@ public sealed partial class Checks
             foreach(var step in MixedScreenshot(m2Belt,"editor-m2hb"))yield return step;
             foreach(var step in MixedScreenshot(drum,"editor-m167"))yield return step;
             foreach(var step in MixedScreenshot(cloth,"editor-m1917"))yield return step;
+            strip.ApplySequence(strip.DefaultSequence.ToList());
+            foreach(var step in MixedScreenshot(strip,"editor-m1914"))yield return step;
             foreach(var step in MixedScreenshot(new PreviewHolder("HD_Gun_CrowsII_M240B",MixedAmmoStyle.RemoteBox,10),"editor-crows"))yield return step;
             foreach(var step in MixedScreenshot(m4Mag,"editor-m4a1"))yield return step;
             foreach(var step in MixedScreenshot(new PreviewHolder("HD_Gun_CrowsII_M249Weapon",MixedAmmoStyle.BeltBox,10),"editor-beltbox"))yield return step;
@@ -156,6 +171,14 @@ public sealed partial class Checks
             Find.Selector.ClearSelection();Find.Selector.Select(m2);
             for(int i=0;i<20;i++)yield return 1;
             UnityEngine.ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(output,"gizmos-m2hb.png"));
+            for(int i=0;i<20;i++)yield return 1;
+            // Heavy machine guns side by side on the map.
+            Find.Selector.ClearSelection();
+            var row=new[]{"HD_Building_M1917HMG","HD_Building_M1914Hotchkiss","HD_Building_M2HB"};
+            for(int i=0;i<row.Length;i++)ItemBuilding(row[i],-4+i*4,-8);
+            Find.CameraDriver.SetRootPosAndSize((playMap.Center+new IntVec3(0,0,-8)).ToVector3Shifted(),8f);
+            for(int i=0;i<30;i++)yield return 1;
+            UnityEngine.ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(output,"map-heavy-machine-guns.png"));
             for(int i=0;i<20;i++)yield return 1;
         }
         settings.personalReload=wasReload;

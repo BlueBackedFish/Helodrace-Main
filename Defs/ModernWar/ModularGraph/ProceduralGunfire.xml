@@ -218,6 +218,16 @@
     <blackPowder>true</blackPowder>
   </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
 
+  <!-- 11x59mmR incendiary for the 11 mm Hotchkiss: 17.5 g at 610 m/s, taken as the machine gun's 31-inch barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_11x59R</defName>
+    <boreMm>11</boreMm>
+    <muzzleEnergyJoules>3256</muzzleEnergyJoules>
+    <velocityMs>610</velocityMs>
+    <referenceBarrelInches>31</referenceBarrelInches>
+    <bulletLengthMm>25</bulletLengthMm>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
   <!-- ============================================================ muzzle devices -->
 
   <!-- Slotted machine gun flash suppressor (M60, M240, M249): prongs vent gas up and down

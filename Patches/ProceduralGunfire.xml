@@ -64,6 +64,20 @@
       </li>
     </value>
   </Operation>
+  <!-- M1914 11 mm: 31-inch barrel (length of the 8 mm gun), bare muzzle, 450 rpm -->
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[defName="HD_Gun_M1914Hotchkiss_TurretGun"]</xpath>
+    <value>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralGunfireExtension">
+        <cartridge>HDG_Cartridge_11x59R</cartridge>
+        <casingMoteDef>HD_Mote_Shell11x59R_Mote</casingMoteDef>
+        <barrelInches>31</barrelInches>
+        <roundsPerMinute>450</roundsPerMinute>
+        <!-- The top graphic has a margin past the muzzle (manifest.json muzzle_forward_tiles). -->
+        <muzzleDistance>1.09</muzzleDistance>
+      </li>
+    </value>
+  </Operation>
   <!-- M2HB: 45-inch barrel, bare muzzle, 500 rpm -->
   <Operation Class="PatchOperationAddModExtension">
     <xpath>/Defs/ThingDef[defName="HD_Gun_M2HB_TurretGun"]</xpath>

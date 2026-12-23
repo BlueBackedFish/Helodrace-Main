@@ -10,6 +10,7 @@
 |---|---|---|---|
 | M2HB | `HD_Gun_M2HB_TurretGun` | `AmmoCan` .50 탄통 + M9 링크 탄띠 | M2 Ball, M8 API, M20 API-T |
 | M1917 | `HD_Gun_M1917HMG_TurretGun` | `ClothBelt` .30 탄통 + 천 탄띠 | M1 Ball, M2 Ball, M2 AP, M1 Tracer |
+| M1914 11mm | `HD_Gun_M1914Hotchkiss_TurretGun` | `FeedStrip` 금속 급탄 클립 | 11x59mmR 보통탄, 소이탄 |
 | M167 VADS | `HD_Gun_M167VADS_TurretGun` | `CannonBelt` M14A2 링크 20mm 탄띠 + 탄통 | M56 HEI, M242 HEI-T, M53 API |
 | CROWS II (M2HB) | `HD_Gun_CrowsII` | `RemoteBox` 탄약 상자 + 사격 통제 화면 | .50 3종 |
 | CROWS II (M240B) | `HD_Gun_CrowsII_M240B` | `RemoteBox` | 7.62x51 탄약 부품 7종 |
@@ -32,6 +33,7 @@
 |---|---|
 | `AmmoCan` | M9 링크(이중·단일 고리 띠, 아래 연결판), .50 탄통 |
 | `ClothBelt` | 단색 천 탄띠, 탄을 감싼 주머니만 한 단계 밝게, 황동 시작 탭, .30 탄통 |
+| `FeedStrip` | 평평한 금속 클립과 탄피를 잡는 갈고리 네 개, 탄통 없음. 탄 간격 0.25, 최소 12발을 그리고 흐린 탄으로 반복을 보인다 |
 | `CannonBelt` | M14A2 링크(목 고리, 창이 난 몸통 슬리브, H형 구멍 스프링 클립), 20mm 탄통 |
 | `RemoteBox` | 녹색 사격 통제 화면, M13/M27 링크, 스테이션 탄통 |
 | `BoxMagazine` | 복열 탄창, 탄이 엇갈려 누워 있고 1번이 급탄구 |

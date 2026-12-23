@@ -4,6 +4,7 @@
   <HD_MixedAmmo_TitleWeapon>{0}: 탄창</HD_MixedAmmo_TitleWeapon>
   <HD_MixedAmmo_Hint_AmmoCan>위에서 내려다본 금속 링크 탄띠입니다. 오른쪽의 열린 탄약통에서 나옵니다. 1번 탄이 다음에 총으로 들어갑니다.</HD_MixedAmmo_Hint_AmmoCan>
   <HD_MixedAmmo_Hint_ClothBelt>위에서 내려다본 천 탄띠입니다. 오른쪽의 열린 탄약통에서 나옵니다. 1번 탄이 다음에 총으로 들어갑니다.</HD_MixedAmmo_Hint_ClothBelt>
+  <HD_MixedAmmo_Hint_FeedStrip>위에서 내려다본 금속 급탄 클립입니다. 왼쪽의 총으로 밀어 넣습니다. 1번 탄이 다음에 총으로 들어갑니다.</HD_MixedAmmo_Hint_FeedStrip>
   <HD_MixedAmmo_Hint_CannonBelt>위에서 내려다본 M14A2 링크 20mm 탄띠입니다. 오른쪽의 열린 탄약통에서 나옵니다. 1번 탄이 다음에 포로 들어갑니다.</HD_MixedAmmo_Hint_CannonBelt>
   <HD_MixedAmmo_Hint_RemoteBox>위에서 내려다본 원격 무장 스테이션의 탄띠입니다. 거치된 탄약통에서 나오며, 사격 통제 화면에 장전 순서가 표시됩니다.</HD_MixedAmmo_Hint_RemoteBox>
   <HD_MixedAmmo_Hint_BoxMagazine>복열 상자형 탄창입니다. 1번 탄이 급탄구에 있습니다.</HD_MixedAmmo_Hint_BoxMagazine>

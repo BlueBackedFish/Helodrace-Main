@@ -17,7 +17,7 @@ public sealed partial class Checks
     static readonly string[] CoveredGuns =
     {
         "HD_Gun_Glock19Gen5_Weapon", "HD_Gun_ColtSAA_Weapon", "HD_Gun_ColtArmyModel1860_Weapon",
-        "HD_Gun_SWModelThree_Weapon", "HD_Gun_M1917HMG_TurretGun",
+        "HD_Gun_SWModelThree_Weapon", "HD_Gun_M1917HMG_TurretGun", "HD_Gun_M1914Hotchkiss_TurretGun",
         "HD_Gun_M2HB_TurretGun", "HD_Gun_CrowsII", "HD_Gun_CrowsII_M240B", "HD_Gun_CrowsII_M249Weapon", "HD_Gun_M167VADS_TurretGun",
     };
 
@@ -34,7 +34,7 @@ public sealed partial class Checks
               && DefDatabase<GunCartridgeDef>.AllDefs.All(c => !c.ConfigErrors().Any()) && DefDatabase<GunMuzzleDeviceDef>.AllDefs.Any(),
             $"Gunfire settings have no config errors ({DefDatabase<GunCartridgeDef>.DefCount} cartridges, {DefDatabase<GunMuzzleDeviceDef>.DefCount} muzzle devices)");
         int verbs = CoveredGuns.Sum(g => Def<ThingDef>(g).Verbs.Count);
-        Check(CoveredGuns.Where(g => Gunfire(g).casingMoteDef != null).Count() == 2 && Gunfire("HD_Gun_Glock19Gen5_Weapon").ejection == GunCaseEjection.Shot,
+        Check(CoveredGuns.Where(g => Gunfire(g).casingMoteDef != null).Count() == 3 && Gunfire("HD_Gun_Glock19Gen5_Weapon").ejection == GunCaseEjection.Shot,
             "Guns with a matching case picture throw it at the shot (manual legacy guns are graph guns and throw it from their Cycle clip)");
         Check(CoveredGuns.All(g => Def<ThingDef>(g).Verbs.All(v => v.soundCast == null && v.soundCastTail == null && v.muzzleFlashScale == 0f))
               && ProceduralGunfire.DisabledVerbs == verbs,

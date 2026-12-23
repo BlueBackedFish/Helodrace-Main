@@ -14,6 +14,8 @@ namespace Helodrace
         AmmoCan,
         /// <summary>Woven cloth belt fed from a can (M1917).</summary>
         ClothBelt,
+        /// <summary>Rigid metal feed strip pushed into the gun from the side (11 mm Hotchkiss).</summary>
+        FeedStrip,
         /// <summary>20 mm belt in M14A2 links fed from an ammunition can (M167 VADS).</summary>
         CannonBelt,
         /// <summary>Remote weapon station can with a fire-control readout (CROWS).</summary>

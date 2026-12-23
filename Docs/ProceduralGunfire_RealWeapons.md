@@ -43,6 +43,7 @@
 | `HDG_Cartridge_44Henry_BlackPowder` | .44 Henry 림파이어 (흑색화약 28gr) | 11.18 | 13 g | 343 (24") | 765 (0.42) | 17 | 흑색화약, 아음속 |
 | `HDG_Cartridge_58Minie_BlackPowder` | .58 미니에 탄 (흑색화약 60gr) | 14.7 | 32.4 g | 290 (40") | 1360 (0.75) | 25 | 흑색화약, 아음속 |
 | `HDG_Cartridge_4570Gov_BlackPowder` | .45-70 Government (흑색화약 70gr) | 11.6 | 26.2 g | 411 (32.6") | 2215 (1.23) | 28 | 흑색화약 |
+| `HDG_Cartridge_11x59R` | 11x59mmR 소이탄 | 11 | 17.5 g | 610 (31") | 3256 (1.80) | 25 | 탄속을 잰 총열을 몰라 기관총 총열 길이로 둠 |
 
 음속 판정은 기존대로 343 m/s의 1.03배(353 m/s)를 넘을 때다.
 
@@ -96,6 +97,7 @@
 | `HD_Gun_SprMThreeHigh_Weapon` | 그레이록 M1873 (스프링필드 1873 트랩도어) | .45-70 | 32.6" | 맨 총구 | 단발 |
 | `HD_Gun_M1874_Weapon` | M1874 버팔로 소총 (샤프스 1874) | .45-70 | 30" | 맨 총구 | 단발 |
 | `HD_Gun_M1917HMG_TurretGun` | M1917(A1) 수랭식 중기관총 | .30-06 M1 | 24" | 원뿔형 | 반동 500 |
+| `HD_Gun_M1914Hotchkiss_TurretGun` | 호치키스 M1914 11mm | 11x59mmR | 31"(8mm형 길이) | 맨 총구 | 가스 450 |
 | `HD_Gun_M2HB_TurretGun` | M2HB | .50 BMG M8 | 45" | 맨 총구 | 반동 500 |
 | `HD_Gun_CrowsII` | CROWS II M2HB QCB | .50 BMG M8 | 45" | 맨 총구 | 반동 500 |
 | `HD_Gun_CrowsII_M240B` | CROWS II M240B | 7.62 M80A1 | 24.7" | 슬롯형 | 가스 750 |

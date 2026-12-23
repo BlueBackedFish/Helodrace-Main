@@ -1,6 +1,6 @@
 # 호치키스 M1914 11mm 기구 사격형
 
-11×59mmR(11mm Gras/Vickers)을 쓰는 대기구용 호치키스를 1916년식 삼각대에 올린 모델이다. 2026-12-23 제작. 아직 `Textures/`·`Defs/`에는 연결하지 않았다.
+11×59mmR(11mm Gras/Vickers)을 쓰는 대기구용 호치키스를 1916년식 삼각대에 올린 모델이다. 2026-12-23 제작. 게임에는 `HD_Building_M1914Hotchkiss`(거치 기관총)로 들어가 있다.
 
 ## 8mm형과 다른 점
 
@@ -38,10 +38,20 @@ python3 -P ArtSource/HotchkissM1914_11mm/package.py
 - `build.py`: 형상, `output/model.blend`, `output/model.glb`, `output/raw/` 렌더. 레이어는 `gun`(총), `yoke`(총과 함께 도는 포크·고저 장치), `mount`(고정 다리)다.
 - `package.py`: `output/Runtime/`의 게임용 1024px 그림 3장과 M2HB·M1917 동일 축척 비교(`output/preview.png`).
 - 색은 `paint.json`. 금속·황동·FDE 삼각대 색은 `../HeavyMachineGuns`를 따른다.
-- 게임에 연결할 때 쓸 크기(`gun_draw_tiles`, `mount_draw_tiles`)와 총구 위치는 `output/manifest.json`에 있다. 총 그림은 M1917처럼 +X를 향한다.
+- 게임 정의가 쓰는 크기(`gun_draw_tiles`, `mount_draw_tiles`)와 총구 위치는 `output/manifest.json`에 있다. 총 그림은 M1917처럼 +X를 향한다.
 
 ## 검사 (2026-12-23)
 
 - 사진과 측면 외곽선 IoU 0.944(전시 받침판 구간 일부 제외). 방아쇠울 안쪽을 채워 비교해 실제 차이보다 낮게 나온다.
 - 209개 부품, 40,544 삼각형, 열린 모서리 0.
-- 게임 안에서는 확인하지 않았다.
+- 게임 안 확인은 아래 "게임 연결"에 적었다.
+
+## 게임 연결 (2026-12-23)
+
+- 건물 `Defs/GreatWar/Buildings/Defense_M1914Hotchkiss.xml`, 총·탄 `Defs/GreatWar/Items/Weapons_M1914Hotchkiss.xml`. 연구는 M1917과 같은 `HelodBasicMachineGun`.
+- `output/Runtime/`의 세 장을 `Textures/Buildings/Security/HeavyMachineGunsFDE/`에 그대로 복사해 쓴다. 다시 만들면 복사하고 `turretTopDrawSize`, `drawSize`, `muzzleDistance`를 `manifest.json`에 맞춘다.
+- 탄·탄피 그림은 `../Ammo11mm`, 편집 창의 급탄 클립 그림은 `../MixedAmmoUI`에서 만든다.
+- 수치 근거: 소이탄 17.5g·610m/s와 보통탄 25g·440m/s는 자료값이다. 무게 48.4kg과 총열 31인치는 8mm형 수치다. 피해·관통·사거리·점화 확률은 게임용으로 정한 값이다.
+- 실제 1.7 게임 검사 `Start-Checks.ps1 -MixedAmmo -Visible`: 기본 순서와 소이탄만 넣은 순서로 8발씩 쏘고, 편집 창과 M1917·M2HB 옆에 놓은 모습을 찍어 확인했다.
+- `-FixedRelocation`: 포장·운반·재설치와 무게 확인 통과(전체 268 PASS). 총성·화염 설정도 게임에서 생성을 확인했다.
+- CE 호환 정의는 Helodrace-CombatExtended에 있다. CE를 켠 게임에서는 실행하지 않았다.

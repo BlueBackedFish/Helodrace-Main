@@ -152,6 +152,7 @@ namespace Helodrace
             switch (holder.Style)
             {
                 case MixedAmmoStyle.ClothBelt: DrawBelt(area, BeltKind.Cloth, "HD_MixedAmmo_Can30", 0f); break;
+                case MixedAmmoStyle.FeedStrip: DrawFeedStrip(area); break;
                 case MixedAmmoStyle.CannonBelt: DrawBelt(area, BeltKind.M14A2, "HD_MixedAmmo_Can20", 0f); break;
                 case MixedAmmoStyle.RemoteBox: DrawRemoteBox(area); break;
                 case MixedAmmoStyle.BoxMagazine: DrawMagazine(area, true); break;
@@ -252,6 +253,41 @@ namespace Helodrace
                 if (row > 0) Solid(new Rect(centerX, slot.yMax + 6f, 1f, row * 30f - 4f), PanelBorder);
                 DrawSlot(slot, i, 0f, false, new Rect(slot.x - 8f, labelTop, pitch + 16f, 16f),
                     new Rect(centerX - 60f, labelTop + 14f, 120f, 18f), UnityEngine.TextAnchor.UpperCenter, front);
+            }
+        }
+
+        /// <summary>
+        /// Rigid feed strip: the rounds lie on one flat metal strip with no can behind it. The order runs right from
+        /// the gun and the faded rounds after the last slot show the repeat up to the end of the strip.
+        /// </summary>
+        private void DrawFeedStrip(Rect area)
+        {
+            const float Spacing = 0.25f;
+            int total = Math.Max(12, sequence.Count + 2);
+            float slotHeight = Math.Min(260f, (area.width - 24f) / (Spacing * total));
+            float pitch = slotHeight * Spacing;
+            int labelRows = pitch >= 56f ? 2 : 3;
+            float labelSpace = 18f + labelRows * 30f;
+            slotHeight = Math.Min(slotHeight, area.height - labelSpace - 8f);
+            pitch = slotHeight * Spacing;
+            float left = area.x + (area.width - pitch * total) * 0.5f;
+            float top = area.y + (area.height - labelSpace - slotHeight) * 0.5f;
+            Rect SlotAt(int i) => new Rect(left + i * pitch, top, pitch, slotHeight);
+            for (int i = 0; i < total; i++) DrawPart("HD_MixedAmmo_StripBack", SlotAt(i), 1f);
+            for (int i = 0; i < total; i++)
+            {
+                Rect slot = SlotAt(i);
+                if (i >= sequence.Count)
+                {
+                    DrawGhost(slot, i, false, 0.45f);
+                    DrawPart("HD_MixedAmmo_StripClaws", Natural(slot), 1f);
+                    continue;
+                }
+                int row = i % labelRows;
+                float labelTop = slot.yMax + 4f + row * 30f, centerX = slot.x + pitch * 0.5f;
+                if (row > 0) Solid(new Rect(centerX, slot.yMax + 6f, 1f, row * 30f - 4f), PanelBorder);
+                DrawSlot(slot, i, 0f, false, new Rect(slot.x - 8f, labelTop, pitch + 16f, 16f),
+                    new Rect(centerX - 60f, labelTop + 14f, 120f, 18f), UnityEngine.TextAnchor.UpperCenter, "HD_MixedAmmo_StripClaws");
             }
         }
 

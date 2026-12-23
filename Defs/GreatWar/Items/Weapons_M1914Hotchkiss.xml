@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- 11x59mmR (Gras) rounds of the M1914 11 mm heavy machine gun. Real values: masses and velocities (25 g lead ball at about
+       440 m/s; 17.5 g incendiary at about 610 m/s, the reported 270 gr at 2,000 fps). Game values: damage, penetration,
+       stoppingPower, speed, velocityHalfDistance, ignitionChance. The ball is a .45-70 class lead bullet (20 / 15%); the
+       incendiary trades damage for speed and lights fires with the 12.7 mm M1 incendiary's chance. -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_11x59RBall_Proj</defName>
+    <label>11x59mmR ball bullet</label>
+    <graphicData>
+      <texPath>Things/Projectile/Bullet_Big</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>25.0</projectileMassGrams><referenceVelocityMetersPerSecond>440</referenceVelocityMetersPerSecond><referenceBarrelInches>31</referenceBarrelInches><velocityHalfDistance>60</velocityHalfDistance><diameterMillimeters>11.0</diameterMillimeters><penetratorClass>Soft</penetratorClass></li></modExtensions>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>20</damageAmountBase>
+      <armorPenetrationBase>0.16</armorPenetrationBase>
+      <stoppingPower>1.8</stoppingPower>
+      <speed>60</speed>
+    </projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_11x59RIncendiary_Proj</defName>
+    <thingClass>Helodrace.Projectile_ArmorPiercingIncendiary</thingClass>
+    <label>11x59mmR incendiary bullet</label>
+    <graphicData>
+      <texPath>Things/Projectile/Bullet_Big</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <modExtensions><li Class="Helodrace.IncendiaryProjectileExtension"><ignitionChance>0.25</ignitionChance><fireSize>0.15</fireSize></li><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>17.5</projectileMassGrams><referenceVelocityMetersPerSecond>610</referenceVelocityMetersPerSecond><referenceBarrelInches>31</referenceBarrelInches><velocityHalfDistance>65</velocityHalfDistance><diameterMillimeters>11.0</diameterMillimeters><penetratorClass>Soft</penetratorClass></li></modExtensions>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>18</damageAmountBase>
+      <armorPenetrationBase>0.20</armorPenetrationBase>
+      <stoppingPower>1.5</stoppingPower>
+      <speed>70</speed>
+    </projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="BaseWeaponTurret">
+    <defName>HD_Gun_M1914Hotchkiss_TurretGun</defName>
+    <label>M1914 11mm heavy machine gun</label>
+    <description>An air-cooled heavy machine gun in 11x59mmR, fed by rigid metal strips. It is too heavy to use as a carried weapon and is intended for fixed defensive mounts.</description>
+    <graphicData>
+      <texPath>Buildings/Security/HeavyMachineGunsFDE/HD_M1914Hotchkiss_Top</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawOffset>(-0.05,0,0.05)</drawOffset>
+      <drawSize>(0.8,0.8)</drawSize>
+    </graphicData>
+    <statBases>
+      <AccuracyTouch>0.45</AccuracyTouch>
+      <AccuracyShort>0.65</AccuracyShort>
+      <AccuracyMedium>0.70</AccuracyMedium>
+      <AccuracyLong>0.54</AccuracyLong>
+      <RangedWeapon_Cooldown>0.1</RangedWeapon_Cooldown>
+    </statBases>
+    <verbs>
+      <li>
+        <verbClass>Helodrace.Verb_ShootMixedMagazine</verbClass>
+        <defaultProjectile>HD_Bullet_11x59RBall_Proj</defaultProjectile>
+        <warmupTime>0</warmupTime>
+        <range>34.9</range>
+        <burstShotCount>8</burstShotCount>
+        <ticksBetweenBurstShots>7</ticksBetweenBurstShots>
+        <targetParams>
+          <canTargetLocations>true</canTargetLocations>
+        </targetParams>
+        <soundCast>HD_M1917Fire</soundCast>
+        <soundCastTail>GunTail_Heavy</soundCastTail>
+        <muzzleFlashScale>12</muzzleFlashScale>
+        <consumeFuelPerShot>1</consumeFuelPerShot>
+      </li>
+    </verbs>
+    <modExtensions>
+      <!-- Strip order the player can change (CompMixedBelt on the turret); the factory order repeats. -->
+      <li Class="Helodrace.MixedBeltExtension">
+        <style>FeedStrip</style>
+        <rounds>
+          <li><projectile>HD_Bullet_11x59RBall_Proj</projectile><code>Ball</code><texPath>Weapons/GreatWar/Ammo/11x59mmR/HD_11x59R_Ball</texPath><texFill>0.64</texFill></li>
+          <li><projectile>HD_Bullet_11x59RIncendiary_Proj</projectile><code>Incendiary</code><texPath>Weapons/GreatWar/Ammo/11x59mmR/HD_11x59R_Incendiary</texPath><texFill>0.64</texFill></li>
+        </rounds>
+        <defaultSequence>
+          <li>HD_Bullet_11x59RBall_Proj</li>
+          <li>HD_Bullet_11x59RBall_Proj</li>
+          <li>HD_Bullet_11x59RBall_Proj</li>
+          <li>HD_Bullet_11x59RIncendiary_Proj</li>
+        </defaultSequence>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+</Defs>

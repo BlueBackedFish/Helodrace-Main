@@ -18,6 +18,11 @@
     "mass": 42.7
   },
   {
+    "defName": "HD_Building_M1914Hotchkiss",
+    "file": "Defs/GreatWar/Buildings/Defense_M1914Hotchkiss.xml",
+    "mass": 48.4
+  },
+  {
     "defName": "HD_Building_M2HB",
     "file": "Defs/GreatWar/Buildings/Defense_GreatWar.xml",
     "beforeMass": 58.0,

@@ -90,7 +90,7 @@ public sealed partial class Checks
         using var rows=JsonDocument.Parse(File.ReadAllText(path));
         var names=rows.RootElement.EnumerateArray().Select(r=>r.GetProperty("defName").GetString()).ToHashSet();
         Check(names.SetEquals(DefDatabase<ThingDef>.AllDefsListForReading.Where(d=>d.defName.StartsWith("HD_")&&d.building?.turretGunDef!=null).Select(d=>d.defName)),
-            "All eleven authored fixed weapon buildings are covered");
+            "All authored fixed weapon buildings are covered");
         var computer=(Building_CrowsComputer)ItemBuilding("HD_CrowsComputer",-18,-16);
         foreach(var row in rows.RootElement.EnumerateArray())
         {

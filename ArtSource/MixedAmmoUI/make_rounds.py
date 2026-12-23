@@ -21,6 +21,7 @@ SOURCES = (
     glob.glob(os.path.join(ROOT, "ArtSource", "Ammo127", "output", "HD_12X99MM*_a.png"))
     + [os.path.join(ROOT, "Textures", "Weapons", "ColdWar", "Ammo", "20x102mm", f"HD_20X102MM_{n}.png") for n in ("HEI", "HEIT", "API")]
     + glob.glob(os.path.join(ROOT, "Textures", "Weapons", "GreatWar", "Ammo", "3006", "*.png"))
+    + glob.glob(os.path.join(ROOT, "Textures", "Weapons", "GreatWar", "Ammo", "11x59mmR", "*.png"))
     + glob.glob(os.path.join(ROOT, "Textures", "Weapons", "Modular", "Ammunition", "HD_Bullet_*.png"))
 )
 

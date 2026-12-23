@@ -1960,3 +1960,8 @@ CE의 기존 동작: 폰에게는 `ApplyDamageToPart` 후처리에서 주 피해
   - M203을 고른 동안에는 모드 효과가 없는지.
 - CE 단발 모드에서는 CE가 연사 수를 1로 두므로 더블탭·제압 점사의 연사 수가 적용되지 않는다. 명중·간격 등 나머지 값은 적용된다.
 
+## 38. M1914 11mm 중기관총 (2026-12-23)
+
+- `Patches/CombatExtended_HelodM1914Hotchkiss.xml`: M1917과 같은 구성(`Building_AnimatedTurretGunCE`, 연료 comp 제거, CE 탄약·사격 방식·verb)이다. 탄창은 급탄 클립 한 개인 24발, 재장전 2.5초다. 본체의 선회 범위 comp는 그대로 둔다.
+- `Defs/Ammo/Ammo_Helod11x59RCE.xml`: CE에 없는 11x59mmR 탄약 세트(보통탄, 소이탄)와 제작법. CE `.45-70 Government`를 기준으로 둔탁 관통은 총구 에너지, 탄속은 실제 탄속에 비례시켰다. 소이탄은 철갑탄이 아니므로 날카로운 관통을 보통탄 수준(7)으로 두었다.
+- CE를 켠 게임에서는 실행하지 않았다. 확인한 것은 XML 문법과 부모·탄약·xpath 대상의 존재뿐이다.

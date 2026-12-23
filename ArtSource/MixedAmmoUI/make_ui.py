@@ -118,6 +118,26 @@ def cloth_tab():
     return svg(64, 256, "".join(b))
 
 
+# ---------------- Rigid feed strip (11 mm Hotchkiss) ----------------
+# A flat metal strip under the rounds with a lightening slot between them; spring claws bent up from the strip hold
+# each case body at two places. The back is stretched to the round spacing, the claws keep their natural width.
+
+def strip_back():
+    b = [rect(0, 62, 128, 188, tone(STEEL, 0.72)), rect(0, 70, 128, 172, tone(STEEL, 0.9)),
+         rect(0, 62, 128, 2, LINE), rect(0, 248, 128, 2, LINE)]
+    for x in (-16, 112):
+        b.append(rect(x, 156, 32, 40, tone(STEEL, 0.45), 8))
+    return svg(128, 256, "".join(b))
+
+
+def strip_claws():
+    b = []
+    for y in (128, 206):
+        for x in (36, 78):
+            b.append(rect(x, y, 14, 22, tone(STEEL, 1.12), 3, LINE, 2))
+    return svg(128, 256, "".join(b))
+
+
 # ---------------- M14A2 link (20 mm) ----------------
 # A neck ring round the case mouth, a sleeve round the case body with a long window, and a flat spring clip with
 # an H-shaped cut-out joining each link to the next between the rounds.
@@ -178,6 +198,7 @@ def can_top(w, lid, h=280):
 PARTS = {
     "HD_MixedAmmo_LinkBack": link_back, "HD_MixedAmmo_LinkFront": link_front,
     "HD_MixedAmmo_ClothStrip": cloth_strip, "HD_MixedAmmo_ClothPocket": cloth_pocket, "HD_MixedAmmo_ClothTab": cloth_tab,
+    "HD_MixedAmmo_StripBack": strip_back, "HD_MixedAmmo_StripClaws": strip_claws,
     "HD_MixedAmmo_M14A2Back": m14a2_back, "HD_MixedAmmo_M14A2Front": m14a2_front,
     "HD_MixedAmmo_CanLmg": lambda: can_top(190, 95),
     "HD_MixedAmmo_Can30": lambda: can_top(230, 115),

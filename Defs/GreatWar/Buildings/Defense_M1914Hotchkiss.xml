@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Hotchkiss M1914 in 11x59mmR on the Model 1916 tripod. Art and sources: ArtSource/HotchkissM1914_11mm.
+       Mass: 24.4 kg gun and 24 kg tripod of the 8 mm gun; no figure for the 11 mm gun was found.
+       240 rounds are ten 24-round strips. Cost, work and durability sit between the M1917 and the M2HB. -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>HD_Building_M1914Hotchkiss</defName>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories><li>BuildingsSecurity</li></thingCategories>
+    <modExtensions>
+      <li Class="Helodrace.HeavyMachineGunAccuracyExtension"><gunnerBaseAccuracy>0.5</gunnerBaseAccuracy></li>
+      <li Class="Helodrace.TurretTraverseLimit">
+        <!-- Model 1916 tripod: no sourced fixed-mechanism figure; uses the M3 traversing bar value like the M1917 -->
+        <leftDegrees>22.5</leftDegrees>
+        <rightDegrees>22.5</rightDegrees>
+      </li>
+    </modExtensions>
+    <label>M1914 11mm heavy machine gun</label>
+    <description>An air-cooled, gas-operated heavy machine gun on a tripod, rechambered for an old large-bore black-powder rifle cartridge. The heavier bullet leaves room for an incendiary filling, and the gun was built to set hydrogen-filled observation balloons alight. Its crew feeds it with rigid metal strips from the left side.</description>
+    <thingClass>Building_TurretGun</thingClass>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <drawHighlight>true</drawHighlight>
+    <drawHighlightOnlyForHostile>true</drawHighlightOnlyForHostile>
+    <graphicData>
+      <texPath>Buildings/Security/HeavyMachineGunsFDE/HD_M1914Hotchkiss_Tripod</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.66909423,2.66909423)</drawSize>
+      <shadowData>
+        <volume>(0.8,0.25,0.8)</volume>
+      </shadowData>
+    </graphicData>
+    <uiIconPath>Buildings/Security/HeavyMachineGunsFDE/HD_M1914Hotchkiss_UI</uiIconPath>
+    <altitudeLayer>Building</altitudeLayer>
+    <tickerType>Normal</tickerType>
+    <passability>PassThroughOnly</passability>
+    <fillPercent>0.25</fillPercent>
+    <size>(1,1)</size>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <rotatable>true</rotatable>
+    <designationCategory>HD_HelodTechnology_Build</designationCategory>
+    <uiOrder>2552</uiOrder>
+    <constructionSkillPrerequisite>6</constructionSkillPrerequisite>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <researchPrerequisites>
+      <li>HelodBasicMachineGun</li>
+    </researchPrerequisites>
+    <statBases>
+      <MaxHitPoints>195</MaxHitPoints>
+      <WorkToBuild>1950</WorkToBuild>
+      <Flammability>0.4</Flammability>
+      <Mass>48.4</Mass>
+      <ShootingAccuracyTurret>0.90</ShootingAccuracyTurret>
+    </statBases>
+    <costList>
+      <HD_GeneralMachinePart>12</HD_GeneralMachinePart>
+      <HD_CarbonSteel>135</HD_CarbonSteel>
+      <HD_PressComponent>6</HD_PressComponent>
+      <HD_UniformRolledSteelPlate>1</HD_UniformRolledSteelPlate>
+    </costList>
+    <building>
+      <turretGunDef>HD_Gun_M1914Hotchkiss_TurretGun</turretGunDef>
+      <turretBurstWarmupTime>1.2</turretBurstWarmupTime>
+      <turretBurstCooldownTime>0.2</turretBurstCooldownTime>
+      <turretTopDrawSize>2.40269662</turretTopDrawSize>
+    </building>
+    <placeWorkers>
+      <li>PlaceWorker_TurretTop</li>
+      <li>Helodrace.PlaceWorker_ShowExtendedTurretRadius</li>
+    </placeWorkers>
+    <comps>
+      <li Class="Helodrace.CompProperties_MixedBelt"/>
+      <li Class="CompProperties_Refuelable">
+        <fuelLabel>M1914 11mm ammunition</fuelLabel>
+        <fuelGizmoLabel>Ammunition</fuelGizmoLabel>
+        <outOfFuelMessage>Needs ammunition</outOfFuelMessage>
+        <fuelFilter>
+          <thingDefs>
+            <li>Steel</li>
+          </thingDefs>
+        </fuelFilter>
+        <fuelCapacity>240</fuelCapacity>
+        <initialFuelPercent>1</initialFuelPercent>
+        <autoRefuelPercent>0.25</autoRefuelPercent>
+        <showFuelGizmo>true</showFuelGizmo>
+        <minimumFueledThreshold>1</minimumFueledThreshold>
+        <consumeFuelOnlyWhenUsed>true</consumeFuelOnlyWhenUsed>
+      </li>
+      <li Class="CompProperties_Mannable">
+        <manWorkType>Violent</manWorkType>
+      </li>
+      <li Class="CompProperties_Forbiddable"/>
+      <li Class="Helodrace.CompProperties_TurretMount">
+        <minRelayTicks>120</minRelayTicks>
+        <relayTicksPerDegree>3.1</relayTicksPerDegree>
+        <maxRelayWorkers>2</maxRelayWorkers>
+        <freeTraverse>true</freeTraverse>
+        <freeTraverseAccuracyFactor>0.9</freeTraverseAccuracyFactor>
+        <modeSwitchTicks>90</modeSwitchTicks>
+      </li>
+    </comps>
+  </ThingDef>
+
+</Defs>
