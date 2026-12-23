@@ -1966,4 +1966,11 @@ CE의 기존 동작: 폰에게는 `ApplyDamageToPart` 후처리에서 주 피해
 - `Defs/Ammo/Ammo_Helod11x59RCE.xml`: CE에 없는 11x59mmR 탄약 세트(보통탄, 소이탄). 제작법과 상인 재고는 없다. CE `.45-70 Government`를 기준으로 둔탁 관통은 총구 에너지, 탄속은 실제 탄속에 비례시켰다. 소이탄은 철갑탄이 아니므로 날카로운 관통을 보통탄 수준(7)으로 두었다. 개량탄 설정에 따라 피해는 본체와 같은 폭으로 올려 보통탄 22, 소이탄 19다.
 - 총과 탄약은 본체 사건 `HD_M1914HotchkissShipment`로만 들어온다. 패치가 화물의 탄약을 CE 보통탄 360~540발과 소이탄 120~180발로 바꾼다.
 - 보탄판 그림은 본체 `ProceduralGunfire.NotifyShot`에서 발사 알림을 받는다. CE에는 연료 comp가 없으므로 24발을 쏜 횟수로만 판을 바꾼다. 탄창을 도중에 재장전하면 그림과 실제 잔탄이 어긋날 수 있다.
-- CE를 켠 게임에서는 실행하지 않았다. 확인한 것은 XML 문법과 부모·탄약·xpath 대상의 존재뿐이다.
+- CE를 켠 1.7 게임에서 확인: 화물이 CE 탄약을 가져오고, 포탑이 24발 탄창에서 8발을 쏘면 보탄판도 8칸 움직인다.
+
+## 39. 백린탄·핵포탄 맞춤과 빌드 복구 (2026-12-23)
+
+- 본체가 백린탄을 불타는 파편으로, W48을 90칸으로 퍼지는 화재·EMP 파동으로 바꾼 뒤 `CEMortarSupport.cs`가 빌드되지 않았다. CE 백린 포탄은 이제 `WhitePhosphorusUtility.Burst`/`AirBurst`로 같은 파편을 뿌린다. CE W48은 본체 `ApplyAftermath`의 파동을 쓰고, 겹치던 15칸 EMP 폭발은 뺐다. CE W48의 폭발 반경은 25칸 그대로다(본체 60칸).
+- `CombatExtended_HelodOrdnance.xml`이 본체에서 사라진 `WhitePhosphorusRocketExtension`을 지우려다 실패해, 뒤의 패치 66개(M9A1, 박격포 탄 등)가 적용되지 않고 있었다. 그 항목을 지웠다.
+- CE를 켠 1.7 게임에서 확인: 81mm 파편 18개, 155mm 파편 30개, W48 파동 1개(EMP 35, 90칸). 155mm와 W48은 착탄 처리를 직접 불러 확인했고 곡사포로 쏘지는 않았다.
+- 남은 문제: `CEMortarSupportBootstrap`의 81mm 지원 포격이 30칸 거리를 노리면 약 150칸 날아간다. `CombatExtended_HelodModularM14.xml`은 M14에 `comps`가 없어 실패하고, `CombatExtended_HelodRevolverReload.xml`은 CE `ReloadSpeed`에 `parts`가 없어 실패한다.
