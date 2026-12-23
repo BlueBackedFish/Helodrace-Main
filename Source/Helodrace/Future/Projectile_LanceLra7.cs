@@ -357,7 +357,8 @@ namespace Helodrace.Future
             {
                 ThingDef gun = equipment?.def;
                 float reach = 0.4f + (gun?.equippedDistanceOffset ?? 0f) + 0.45f * (gun?.graphicData?.drawSize.x ?? 0.8f);
-                muzzle = origin + Vector3.Normalize(path) * System.MathF.Min(reach, path.Length());
+                muzzle = origin + Vector3.Normalize(path) * System.MathF.Min(reach, path.Length())
+                    + HelodAimHeight.Offset(launcher as Pawn, equipment, System.MathF.Atan2(path.X, path.Z) * (180f / System.MathF.PI));
             }
             float cells = (impact - muzzle).Length();
             map.GetComponent<MapComponent_LanceLra7Effects>()?.Shot(model, muzzle, impact, true);

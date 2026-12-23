@@ -58,6 +58,8 @@ namespace Helodrace
         public bool pistolRangeBonus;
         // The mode exists only for a holder whose trait grants a pistol-mode range bonus.
         public bool traitOnlyMode;
+        // The mode fires without the sights: the weapon is drawn at the hip instead of the shoulder.
+        public bool altModeFromHip;
         public List<string> aiModeTags;
         public bool DefensiveAI { get; private set; }
         public override void ResolveReferences(ThingDef parentDef)

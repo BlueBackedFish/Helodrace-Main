@@ -163,6 +163,7 @@
     <defName>HDG_FireMode_PointShooting</defName>
     <label>point shooting</label>
     <description>Both eyes open on the target, the rifle snapped onto it and fired the moment it lines up. Quick, and good enough at room distance.</description>
+    <fromHip>true</fromHip>
     <warmupFactor>0.45</warmupFactor>
     <rangeFactor>0.7</rangeFactor>
     <accuracyFactor>0.95</accuracyFactor>

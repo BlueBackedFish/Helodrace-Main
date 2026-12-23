@@ -33,6 +33,7 @@
       <li Class="Helodrace.CompProperties_SharpshooterWeapon">
         <altVerbIndex>1</altVerbIndex>
         <altCooldownMultiplier>3</altCooldownMultiplier>
+        <altModeFromHip>true</altModeFromHip>
         <altModeLabelKey>HD_SharpshooterMode_Fanning</altModeLabelKey>
         <modeDescriptionKey>HD_SharpshooterMode_Fanning_Desc</modeDescriptionKey>
       </li>

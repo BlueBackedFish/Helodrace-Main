@@ -177,6 +177,7 @@
         <altVerbIndex>1</altVerbIndex>
         <altCooldownMultiplier>6</altCooldownMultiplier>
         <altAccuracyMultiplier>1.0</altAccuracyMultiplier>
+        <altModeFromHip>true</altModeFromHip>
         <altModeLabelKey>HD_SharpshooterMode_Fanning</altModeLabelKey>
         <modeDescriptionKey>HD_SharpshooterMode_Fanning_Desc</modeDescriptionKey>
       </li>

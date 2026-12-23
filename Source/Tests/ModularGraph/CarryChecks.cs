@@ -82,11 +82,14 @@ public sealed partial class Checks
         yield return 10;
         Find.CameraDriver.SetRootPosAndSize(spot.ToVector3Shifted(), 3.5f);
         foreach (Pawn pawn in spawned.Cast<Pawn>()) pawn.drafter.Drafted = true;
+        for (int i = 0; i < 3; i++) Find.TickManager.DoSingleTick();
         yield return 30;
         Shot("carry-drafted.png");
         yield return 10;
         foreach (Thing thing in spawned) thing.Destroy();
         spawned.Clear();
+
+        foreach (int wait in AimChecks(map, spot)) yield return wait;
 
         // Asleep in beds with the head toward each side; the upper row leaves the gun beside them, the lower row holds it.
         for (int i = 0; i < 8; i++)
@@ -183,9 +186,51 @@ public sealed partial class Checks
         yield return 2;
     }
 
+    /// <summary>Taking aim: shouldered in the upper two rows, from the hip in the lowest, a column per direction.</summary>
+    IEnumerable<int> AimChecks(Map map, IntVec3 spot)
+    {
+        var rows = new (string gun, bool special)[] { ("HD_Gun_M4A1_Weapon", false), ("HD_Gun_ColtSAA_Weapon", false), ("HD_Gun_ColtSAA_Weapon", true) };
+        var directions = new[] { new IntVec3(6, 0, 0), new IntVec3(6, 0, -6), new IntVec3(0, 0, -6), new IntVec3(-6, 0, 0), new IntVec3(-6, 0, 6), new IntVec3(0, 0, 6) };
+        var pawns = new List<Pawn>();
+        for (int row = 0; row < rows.Length; row++)
+            for (int i = 0; i < directions.Length; i++)
+            {
+                Pawn pawn = Carrier(Def<ThingDef>(rows[row].gun));
+                GenSpawn.Spawn(pawn, spot + new IntVec3(i * 2 - 5, 0, 2 - row * 2), map);
+                pawn.drafter.Drafted = true;
+                var mode = pawn.equipment.Primary.TryGetComp<CompSharpshooterWeapon>();
+                if (rows[row].special) Check(mode.TrySetMode(true), rows[row].gun + " goes into its special mode");
+                pawns.Add(pawn);
+            }
+        Find.CameraDriver.SetRootPosAndSize(spot.ToVector3Shifted(), 3.8f);
+        for (int i = 0; i < 3; i++) Find.TickManager.DoSingleTick();
+        yield return 60;
+        for (int i = 0; i < pawns.Count; i++)
+        {
+            Pawn pawn = pawns[i];
+            IntVec3 to = pawn.Position + directions[i % directions.Length];
+            pawn.stances.SetStance(new Stance_Warmup(9999, to, pawn.equipment.PrimaryEq.PrimaryVerb));
+            pawn.Rotation = Rot4.FromAngleFlat((to - pawn.Position).AngleFlat);
+        }
+        yield return 5;
+        for (int i = 0; i < pawns.Count; i++)
+        {
+            // The modular guns record where they were drawn; the game's own place is 0.4 cells ahead, and ours 0.05 up.
+            float angle = directions[i % directions.Length].AngleFlat;
+            var drawn = ((GraphAimPose)HarmonyLib.AccessTools.Field(typeof(CompGraphModularWeapon), "lastAim").GetValue(pawns[i].equipment.Primary.TryGetComp<CompGraphModularWeapon>())).origin;
+            float raised = drawn.Z - (pawns[i].DrawPos.z + 0.4f * (float)Math.Cos(angle * Math.PI / 180) + 0.05f);
+            bool hip = rows[i / directions.Length].special;
+            Check(HelodAimHeight.FromHip(pawns[i], pawns[i].equipment.Primary) == hip && (hip ? raised < 0.05f : raised > 0.15f),
+                $"{rows[i / directions.Length].gun} aimed at {angle:0} from the {(hip ? "hip" : "shoulder")} is drawn {raised:0.00} above the game's height");
+        }
+        Shot("carry-aim.png");
+        yield return 10;
+        foreach (Pawn pawn in pawns) pawn.Destroy();
+    }
+
     static Pawn Carrier(ThingDef gun)
     {
-        Pawn pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, canGeneratePawnRelations: false,
+        Pawn pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(Def<PawnKindDef>("HD_GW_HelodColonist"), Faction.OfPlayer, canGeneratePawnRelations: false,
             mustBeCapableOfViolence: true, fixedBiologicalAge: 25, fixedChronologicalAge: 25));
         pawn.equipment.DestroyAllEquipment();
         pawn.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(gun, gun.MadeFromStuff ? GenStuff.DefaultStuffFor(gun) : null));

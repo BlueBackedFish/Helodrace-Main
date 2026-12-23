@@ -160,7 +160,8 @@ namespace Helodrace.ModernWar.ModularGraph
             float aimAngle = AngleFlat(target - origin, caster.Rotation.AsAngle);
 
             Vector3 direction = new Vector3(MathF.Sin(aimAngle * MathF.PI / 180f), 0f, MathF.Cos(aimAngle * MathF.PI / 180f));
-            Vector3 muzzle = origin + direction * MuzzleDistance(gunfire, verb.EquipmentSource?.def, building, turret);
+            Vector3 muzzle = origin + direction * MuzzleDistance(gunfire, verb.EquipmentSource?.def, building, turret)
+                + HelodAimHeight.Offset(caster as Pawn, verb.EquipmentSource, aimAngle);
             map.GetComponent<MapComponent_GraphWeaponEffects>()?.Muzzle(gunfire.MuzzleSet, muzzle, Pose(muzzle, aimAngle));
             GraphGunshotAudio.PlayShot(gunfire.Gunshot, gunfire.GunshotKey, SoundInfo.InMap(new TargetInfo(caster.Position, map)));
             if (aimed) GraphBulletCrack.PlayAlong(gunfire.Gunshot, muzzle, target, map);

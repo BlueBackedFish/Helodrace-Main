@@ -179,6 +179,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public int bipodPreparationTicks;
         /// <summary>With a bipod: hit chance multiplier in place of <see cref="accuracyFactor"/> (0 keeps it).</summary>
         public float bipodAccuracyFactor;
+        /// <summary>Fired without the sights: the rifle is drawn at the hip instead of the shoulder.</summary>
+        public bool fromHip;
         /// <summary>"Defensive": the squad AI turns the mode on at a held post.</summary>
         public List<string> aiModeTags = new List<string>();
 

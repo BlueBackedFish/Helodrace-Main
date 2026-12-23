@@ -114,7 +114,8 @@ namespace Helodrace.ModernWar
                     0f,
                     0f,
                     0.4f + (equipment?.def.equippedDistanceOffset ?? 0f)),
-                    aimAngle) * distanceFactor;
+                    aimAngle) * distanceFactor
+                + HelodAimHeight.Offset(wielder, equipment, aimAngle);
 
             bodyAngle = aimAngle - 90f;
             flipped = aimAngle > 200f && aimAngle < 340f;

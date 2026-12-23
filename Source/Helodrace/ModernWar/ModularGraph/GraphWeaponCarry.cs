@@ -83,13 +83,11 @@ namespace Helodrace.ModernWar.ModularGraph
         public Func<GraphPartLayer, float> loopAngle;
 
         private const float StrapWidth = 0.05f;
-        /// <summary>Lowest the middle of a rifle hangs below the pawn's centre.</summary>
-        private const float LowestCentre = -0.1f;
 
         private sealed class Poses
         {
-            public readonly Dictionary<(int facing, bool mirrored, float size, BodyTypeDef body), GraphSlungPose> known =
-                new Dictionary<(int, bool, float, BodyTypeDef), GraphSlungPose>();
+            public readonly Dictionary<(int facing, bool mirrored, float size, Fit fit), GraphSlungPose> known =
+                new Dictionary<(int, bool, float, Fit), GraphSlungPose>();
 
             // The meshes are the engine's; they go with the assembly they were made for.
             ~Poses()
@@ -107,18 +105,18 @@ namespace Helodrace.ModernWar.ModularGraph
         private static readonly List<Mesh> discarded = new List<Mesh>();
 
         /// <param name="mirrored">Tilts it the other way, to cross a launcher already on the back.</param>
-        /// <param name="size">The pawn's size as the game scales the distance it holds a weapon at.</param>
-        /// <param name="body">The strap goes round the edge of this body.</param>
-        public static GraphSlungPose For(CompGraphModularWeapon comp, Rot4 facing, bool mirrored, float size, BodyTypeDef body)
+        public static GraphSlungPose For(CompGraphModularWeapon comp, Pawn pawn, Rot4 facing, bool mirrored)
         {
             GraphSlingLayout layout = GraphSlingLayout.For(comp.Assembly);
             if (layout.Points == 0) return null;
             Poses poses = cache.GetOrCreateValue(comp.Assembly);
-            var key = (facing.AsInt, mirrored, size, body);
+            Fit fit = Fit.For(pawn);
+            float size = fit == Fit.Helod ? HelodAimHeight.Frame(pawn) : pawn.ageTracker?.CurLifeStage?.equipmentDrawDistanceFactor ?? 1f;
+            var key = (facing.AsInt, mirrored, size, fit);
             if (!poses.known.TryGetValue(key, out GraphSlungPose pose))
             {
                 DestroyDiscarded();
-                pose = Build(comp, layout, facing, mirrored, size, Waist(body, facing.IsHorizontal));
+                pose = Build(comp, layout, facing, mirrored, size, fit);
                 poses.known[key] = pose;
             }
             return pose;
@@ -133,17 +131,72 @@ namespace Helodrace.ModernWar.ModularGraph
             }
         }
 
-        /// <summary>From the middle of the body to its edge at the height of the hip, inside the outline.</summary>
-        private static float Waist(BodyTypeDef body, bool side)
+        /// <summary>
+        /// Where the strap runs on a body, seen from behind or facing east (in cells of an adult): over the shoulder, across the
+        /// chest and round the waist, and where the rifle lies.
+        /// </summary>
+        private sealed class Fit
         {
-            if (body == BodyTypeDefOf.Fat) return side ? 0.4f : 0.42f;
-            if (body == BodyTypeDefOf.Hulk) return side ? 0.24f : 0.3f;
-            if (body == BodyTypeDefOf.Male) return side ? 0.19f : 0.22f;
-            if (body == BodyTypeDefOf.Thin) return side ? 0.14f : 0.11f;
-            return 0.17f;
+            public Vector2 shoulder, hip, sideShoulder, sideHip;
+            /// <summary>The strap across the body between shoulder and hip: from the front, and from the side with its own start.</summary>
+            public Vector2[] chest, sideChest;
+            /// <summary>Middle of the rifle, and the shoulder blade a single loop hangs at.</summary>
+            public Vector2 centre, sideCentre, blade, sideBlade;
+            /// <summary>Tilt of the rifle seen from the side, along the back.</summary>
+            public float sideTilt;
+            /// <summary>Lowest the middle of a rifle on a single loop hangs.</summary>
+            public float lowest;
+
+            /// <summary>A Helod: a narrow chest with the hips behind it, leaning forward, and most of the height above the shoulders.</summary>
+            public static readonly Fit Helod = new Fit
+            {
+                shoulder = new Vector2(0.12f, 0.2f), hip = new Vector2(-0.18f, -0.13f),
+                chest = new[] { new Vector2(0.12f, 0.2f), new Vector2(-0.01f, 0.06f), new Vector2(-0.18f, -0.13f) },
+                sideShoulder = new Vector2(-0.06f, 0.2f), sideHip = new Vector2(-0.2f, -0.12f),
+                sideChest = new[] { new Vector2(0.08f, 0.21f), new Vector2(0.07f, 0.08f), new Vector2(-0.02f, -0.05f), new Vector2(-0.2f, -0.12f) },
+                centre = new Vector2(0f, 0.03f), sideCentre = new Vector2(-0.16f, 0.09f),
+                blade = new Vector2(0.03f, 0.16f), sideBlade = new Vector2(-0.13f, 0.16f), sideTilt = 70f, lowest = 0.03f,
+            };
+
+            private static readonly Dictionary<BodyTypeDef, Fit> others = new Dictionary<BodyTypeDef, Fit>();
+            private static readonly Fit unknown = Human(null);
+
+            public static Fit For(Pawn pawn)
+            {
+                if (HelodRace.IsHelod(pawn)) return Helod;
+                BodyTypeDef body = pawn.story?.bodyType;
+                if (body == null) return unknown;
+                if (!others.TryGetValue(body, out Fit fit)) others[body] = fit = Human(body);
+                return fit;
+            }
+
+            private static Fit Human(BodyTypeDef body)
+            {
+                Vector2 shoulder = new Vector2(0.17f, 0.15f), hip = new Vector2(-Waist(body, false), -0.25f);
+                Vector2 sideShoulder = new Vector2(-0.05f, 0.15f), sideHip = new Vector2(-Waist(body, true), -0.25f);
+                return new Fit
+                {
+                    shoulder = shoulder, hip = hip, chest = new[] { shoulder, new Vector2(0.03f, -0.03f), hip },
+                    sideShoulder = sideShoulder, sideHip = sideHip,
+                    sideChest = new[] { sideShoulder, new Vector2(0.06f, 0.07f), new Vector2(0.09f, -0.08f), new Vector2(0.03f, -0.2f), sideHip },
+                    centre = new Vector2(0f, -0.02f), sideCentre = new Vector2(-0.2f, -0.02f),
+                    blade = new Vector2(0.04f, 0.12f), sideBlade = new Vector2(-0.17f, 0.12f), sideTilt = 80f, lowest = -0.1f,
+                };
+            }
+
+            /// <summary>From the middle of the body to its edge at the height of the hip, inside the outline.</summary>
+            private static float Waist(BodyTypeDef body, bool side)
+            {
+                if (body == null) return 0.17f;
+                if (body == BodyTypeDefOf.Fat) return side ? 0.4f : 0.42f;
+                if (body == BodyTypeDefOf.Hulk) return side ? 0.24f : 0.3f;
+                if (body == BodyTypeDefOf.Male) return side ? 0.19f : 0.22f;
+                if (body == BodyTypeDefOf.Thin) return side ? 0.14f : 0.11f;
+                return 0.17f;
+            }
         }
 
-        private static GraphSlungPose Build(CompGraphModularWeapon comp, GraphSlingLayout layout, Rot4 facing, bool mirrored, float size, float waist)
+        private static GraphSlungPose Build(CompGraphModularWeapon comp, GraphSlingLayout layout, Rot4 facing, bool mirrored, float size, Fit fit)
         {
             // Worked out for a pawn seen from behind or facing east; the other two facings are their mirror images.
             bool side = facing.IsHorizontal;
@@ -157,17 +210,17 @@ namespace Helodrace.ModernWar.ModularGraph
             // The muzzle points up, except on a rifle hung by a single loop behind its middle, which tips muzzle down.
             bool muzzleDown = layout.Points == 1 && Canvas(comp, front.pivot).X < 0f;
             float tilt = layout.Points == 1 ? 80f : layout.Points == 3 ? 62f : 54f;
-            if (side) tilt = 80f;
+            if (side) tilt = fit.sideTilt;
             var pose = new GraphSlungPose { angle = muzzleDown ? tilt : -tilt, overBody = facing == Rot4.North };
 
-            Vector2 shoulder = new Vector2(side ? -0.05f : 0.17f, 0.15f) * size, hip = new Vector2(-waist, -0.25f) * size;
-            Vector2 centre = new Vector2(side ? -0.2f : 0f, -0.02f) * size;
+            Vector2 shoulder = (side ? fit.sideShoulder : fit.shoulder) * size, hip = (side ? fit.sideHip : fit.hip) * size;
+            Vector2 centre = (side ? fit.sideCentre : fit.centre) * size;
             if (layout.Points == 1)
             {
                 // The loop hangs at the shoulder blade and the weight below it.
-                Vector2 wanted = new Vector2(side ? -0.17f : 0.04f, 0.12f) * size;
+                Vector2 wanted = (side ? fit.sideBlade : fit.blade) * size;
                 centre = wanted - ModularTransform2D.RotateForWorldYaw(Canvas(comp, front.pivot), pose.angle);
-                centre.Y = Math.Clamp(centre.Y, LowestCentre * size, 0.1f * size);
+                centre.Y = Math.Clamp(centre.Y, fit.lowest * size, 0.1f * size);
             }
             pose.offset = centre;
 
@@ -186,11 +239,7 @@ namespace Helodrace.ModernWar.ModularGraph
             }
             pose.back = backStrap.ToMesh(flip);
 
-            if (!pose.overBody)
-            {
-                if (side) bodyStrap.Add(shoulder, new Vector2(0.06f, 0.07f) * size, new Vector2(0.09f, -0.08f) * size, new Vector2(0.03f, -0.2f) * size, hip);
-                else bodyStrap.Add(shoulder, new Vector2(0.03f, -0.03f) * size, hip);
-            }
+            if (!pose.overBody) bodyStrap.Add(Array.ConvertAll(side ? fit.sideChest : fit.chest, point => point * size));
             pose.body = bodyStrap.ToMesh(flip);
             pose.loopAngle = layer => turns.TryGetValue(layer, out float turn) ? turn : 0f;
             if (flip)
@@ -334,8 +383,7 @@ namespace Helodrace.ModernWar.ModularGraph
 
         private static void DrawSlung(Pawn pawn, CompGraphModularWeapon comp, Vector3 drawPos, Rot4 facing)
         {
-            float size = pawn.ageTracker?.CurLifeStage?.equipmentDrawDistanceFactor ?? 1f;
-            GraphSlungPose pose = GraphSlungPose.For(comp, facing, BackSlung.SlungOn(pawn) != null, size, pawn.story?.bodyType);
+            GraphSlungPose pose = GraphSlungPose.For(comp, pawn, facing, BackSlung.SlungOn(pawn) != null);
             if (pose == null) return;
             Vector3 origin = drawPos + new Vector3(pose.offset.X, pose.overBody ? PawnRenderUtility.AltitudeForLayer(92f) : UnderBody, pose.offset.Y);
             // It rocks a little against the strap with each step.
