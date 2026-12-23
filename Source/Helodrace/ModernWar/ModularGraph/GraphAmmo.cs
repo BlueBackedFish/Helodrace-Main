@@ -10,6 +10,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public ThingDef ammo;
         /// <summary>Side view of the round, cut at canvas scale; drawn at the chamber and magazine points.</summary>
         public string roundTexPath;
+        /// <summary>Optional spent casing texture ejected when this specific cartridge is fired.</summary>
+        public string casingTexPath;
         /// <summary>Bore diameter in mm (5.56 for standard AR-15, 9.02 for 9x19mm, 11.63 for .458 SOCOM).</summary>
         public float boreMm = 5.56f;
         /// <summary>Clockwise degrees to rotate the round texture so it lies horizontally (90 for vertical bullet art).</summary>

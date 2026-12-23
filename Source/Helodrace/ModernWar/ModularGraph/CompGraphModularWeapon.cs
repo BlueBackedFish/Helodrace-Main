@@ -27,6 +27,7 @@ namespace Helodrace.ModernWar.ModularGraph
         private Dictionary<string, int> partSteps = new Dictionary<string, int>();
         private float gasSetting = 1f;
         private ThingDef ammo;
+        private ThingDef secondaryAmmo;
         private GraphWeaponAssembly assembly;
         private GraphWeaponPerformance performance;
         private GraphGripResult setupGrip;
@@ -109,9 +110,37 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>True when the installed barrel chambers a big-bore cartridge such as .458 SOCOM.</summary>
         public bool IsBigBore => GraphAmmo.IsBigBore(Frame, Assembly);
 
-        /// <summary>Casing texture for the installed calibre (big-bore conversion when active, else the frame default).</summary>
-        public string CasingTexPath => Frame == null ? null
-            : IsBigBore && !Frame.bigBoreCasingTexPath.NullOrEmpty() ? Frame.bigBoreCasingTexPath : Frame.casingTexPath;
+        /// <summary>True when the cartridge last fired (or else the loaded one) has low gas pressure (e.g. X12 XREP) requiring manual bolt cycling.</summary>
+        public bool ManualCycleActive
+        {
+            get
+            {
+                ThingDef activeProj = parent?.TryGetComp<CompPersonalMagazine>()?.FiredProjectile ?? ProjectileOverride;
+                return activeProj?.GetModExtension<ShotgunProjectileExtension>()?.manualCycle == true;
+            }
+        }
+
+        /// <summary>Casing texture for the cartridge last fired (or else the loaded one), falling back to big-bore or frame default.</summary>
+        public string CasingTexPath
+        {
+            get
+            {
+                if (Frame == null) return null;
+                ThingDef activeProj = parent?.TryGetComp<CompPersonalMagazine>()?.FiredProjectile ?? ProjectileOverride;
+                if (activeProj != null && Frame.ammunition != null)
+                {
+                    for (int i = 0; i < Frame.ammunition.Count; i++)
+                    {
+                        GraphAmmoOption opt = Frame.ammunition[i];
+                        if (opt != null && !opt.casingTexPath.NullOrEmpty() && GraphAmmo.ProjectileOf(opt.ammo) == activeProj)
+                            return opt.casingTexPath;
+                    }
+                }
+                GraphAmmoOption chosen = Frame.AmmoOption(Ammo);
+                if (chosen != null && !chosen.casingTexPath.NullOrEmpty()) return chosen.casingTexPath;
+                return IsBigBore && !Frame.bigBoreCasingTexPath.NullOrEmpty() ? Frame.bigBoreCasingTexPath : Frame.casingTexPath;
+            }
+        }
 
         /// <summary>Loaded ammunition: the chosen cartridge if the frame lists it and it fits the barrel caliber, else the caliber's default.</summary>
         public ThingDef Ammo
@@ -132,6 +161,31 @@ namespace Helodrace.ModernWar.ModularGraph
             ammo = next;
             gunshot = null;
             InvalidateStats();
+            NotifyChanged();
+        }
+
+        /// <summary>
+        /// Shell a shotgun's holder puts straight into the chamber by hand, picked in the modding window; null when none
+        /// is picked, it is what the magazine holds anyway, or it no longer fits the barrel.
+        /// </summary>
+        public ThingDef SecondaryAmmo
+        {
+            get
+            {
+                GraphAmmoOption chosen = secondaryAmmo == null ? null : Frame?.AmmoOption(secondaryAmmo);
+                return chosen != null && secondaryAmmo != Ammo && GraphAmmo.MatchesCaliber(Frame, Assembly, chosen) ? secondaryAmmo : null;
+            }
+        }
+
+        /// <summary>Picks the secondary shell among the frame's cartridges, or none (null).</summary>
+        public void SetSecondaryAmmo(ThingDef next)
+        {
+            if (next != null)
+            {
+                GraphAmmoOption option = Frame?.AmmoOption(next);
+                if (option == null || !GraphAmmo.MatchesCaliber(Frame, Assembly, option)) return;
+            }
+            secondaryAmmo = next;
             NotifyChanged();
         }
 
@@ -399,6 +453,9 @@ namespace Helodrace.ModernWar.ModularGraph
         /// </summary>
         public int? MagazineRounds { get; set; }
 
+        /// <summary>Personal reloading counts a round in the chamber besides <see cref="MagazineRounds"/>.</summary>
+        public bool ChamberLoaded { get; set; }
+
         /// <summary>
         /// Set by an integration that owns weapon ammunition: reads the magazine of a graph rifle it manages, or returns null to
         /// leave the rifle to <see cref="MagazineRounds"/>. Asked whenever the magazine is drawn, so it always shows the current count.
@@ -412,8 +469,8 @@ namespace Helodrace.ModernWar.ModularGraph
 
         private GraphMagazineReading? ExternalReading => ExternalMagazine?.Invoke(this);
 
-        /// <summary>Rounds in the inserted magazine when an integration or personal reloading keeps count, else null.</summary>
-        public int? LoadedRounds => ExternalReading?.rounds ?? MagazineRounds;
+        /// <summary>Rounds in the rifle, the chambered one included, when an integration or personal reloading keeps count, else null.</summary>
+        public int? LoadedRounds => ExternalReading?.rounds ?? (ChamberLoaded ? MagazineRounds + 1 : MagazineRounds);
 
         private readonly GraphWeaponBoltHold boltHold = new GraphWeaponBoltHold();
 
@@ -688,6 +745,17 @@ namespace Helodrace.ModernWar.ModularGraph
                 GraphBulletCrack.PlayAlong(GunshotSettings, muzzle, verb.CurrentTarget.CenterVector3.ToNative(), map);
         }
 
+        /// <summary>A manual action threw out the fired case (or an unfired live round when <paramref name="liveRound"/> is true).</summary>
+        public void NotifyEject(Pawn pawn, bool liveRound = false)
+        {
+            Map map = pawn?.MapHeld;
+            if (map == null) return;
+            GraphAimPose pose = lastAim;
+            if (Waylith.Time.FrameCount - pose.frame > 30)
+                pose = GraphWeaponWorldRenderer.AimPose(parent, pawn.DrawPos.ToNative(), pawn.Rotation.AsAngle);
+            map.GetComponent<MapComponent_GraphWeaponEffects>()?.EjectCase(this, pose, liveRound);
+        }
+
         /// <summary>The last round of an en-bloc clip rifle was fired: eject the empty clip upward and play the metallic ping.</summary>
         public void NotifyClipEject()
         {
@@ -701,15 +769,15 @@ namespace Helodrace.ModernWar.ModularGraph
             GraphGarandPingAudio.Play(SoundInfo.InMap(new TargetInfo(pawn.Position, map)));
         }
 
-        /// <summary>A manual action threw out the fired case (the <c>Eject</c> event of a <see cref="GraphAnimKind.Cycle"/> clip).</summary>
-        public void NotifyEject(Pawn pawn)
+        /// <summary>An empty stripper clip was knocked clear after loading (e.g. M1903 bolt closed over the bridge).</summary>
+        public void NotifyStripperClipEject(Pawn pawn)
         {
             Map map = pawn?.MapHeld;
             if (map == null) return;
             GraphAimPose pose = lastAim;
             if (Waylith.Time.FrameCount - pose.frame > 30)
                 pose = GraphWeaponWorldRenderer.AimPose(parent, pawn.DrawPos.ToNative(), pawn.Rotation.AsAngle);
-            map.GetComponent<MapComponent_GraphWeaponEffects>()?.EjectCase(this, pose);
+            map.GetComponent<MapComponent_GraphWeaponEffects>()?.EjectClip(this, pose);
         }
 
         /// <summary>One grenade shot of the underbarrel launcher: its own flash and smoke at the launcher muzzle; the rifle does not cycle or report.</summary>
@@ -750,17 +818,22 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Moving-part pose for the equipped rifle, following the last shot.</summary>
         public GraphWeaponPose CurrentPose()
         {
+            float gripped = parent?.ParentHolder is Pawn_EquipmentTracker ? 1f : 0f;
             GraphWeaponPerformance stats = Performance;
-            if (stats == null || !stats.SelfLoading || stats.RoundsPerMinute <= 0f) return GraphWeaponPose.Rest;
+            if (stats == null || !stats.SelfLoading || stats.RoundsPerMinute <= 0f)
+                return new GraphWeaponPose { gripSafety = gripped };
             float cycleTicks = 3600f / stats.RoundsPerMinute;
             float t = (Find.TickManager.TicksGame - lastShotTick) / cycleTicks;
             if (stats.OpenBolt)
             {
                 Pawn pawn = (parent.ParentHolder as Pawn_EquipmentTracker)?.pawn;
                 bool cocked = pawn != null && pawn.Drafted && (LoadedRounds == null || LoadedRounds > 0) && !BoltHold.HeldOpen;
-                return GraphWeaponPose.OpenBoltCycle(t, cocked);
+                GraphWeaponPose openPose = GraphWeaponPose.OpenBoltCycle(t, cocked);
+                openPose.gripSafety = gripped;
+                return openPose;
             }
             GraphWeaponPose pose = GraphWeaponPose.Cycle(t);
+            pose.gripSafety = gripped;
             if (BoltHold.HeldOpen)
             {
                 // The last shot: the carrier comes forward only as far as the bolt catch and the hammer stays cocked.
@@ -790,6 +863,7 @@ namespace Helodrace.ModernWar.ModularGraph
             Scribe_Collections.Look(ref partSteps, "graphPartSteps", LookMode.Value, LookMode.Value);
             Scribe_Values.Look(ref gasSetting, "graphGasSetting", 1f);
             Scribe_Defs.Look(ref ammo, "graphAmmo");
+            Scribe_Defs.Look(ref secondaryAmmo, "graphSecondaryAmmo");
             Scribe_Defs.Look(ref roleChoice, "graphRoleChoice");
             Scribe_Deep.Look(ref launcherThing, "graphLauncher");
             boltHold.Expose(this);

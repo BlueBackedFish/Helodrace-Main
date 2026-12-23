@@ -113,18 +113,32 @@ namespace Helodrace.ModernWar.ModularGraph
             return ForLayers(items);
         }
 
+        /// <summary>True for moving action layers whose outline is drawn dynamically at their live pose rather than baked into the static silhouette.</summary>
+        public static bool IsDynamicMotion(GraphPartMotion motion)
+            => motion == GraphPartMotion.SlingSwivel
+               || motion == GraphPartMotion.BoltCarrier
+               || motion == GraphPartMotion.BoltHandle
+               || motion == GraphPartMotion.ChargingHandle
+               || motion == GraphPartMotion.Lever
+               || motion == GraphPartMotion.Hammer
+               || motion == GraphPartMotion.GripSafety
+               || motion == GraphPartMotion.TiltingBarrel;
+
         /// <summary>
-        /// Outline of one swinging <see cref="GraphPartMotion.SlingSwivel"/> layer at rest, unshifted:
-        /// <see cref="Silhouette.center"/> is the layer's centre, so it is drawn at the swivel's placed centre and angle.
+        /// Outline of one dynamic moving layer (bolt, lifted bolt, op-rod, lever, hammer, charging handle, sling swivel)
+        /// at rest, unshifted: <see cref="Silhouette.center"/> is the layer's centre, so it is drawn at the layer's live centre and angle.
         /// </summary>
-        public static Silhouette ForSwivel(GraphPartLayer layer)
+        public static Silhouette ForDynamicLayer(GraphPartLayer layer)
         {
             if (swivelCache.TryGetValue(layer, out Silhouette known)) return known;
             var own = new List<(GraphPartLayer, Vector2)> { (layer, Vector2.Zero) };
-            Silhouette built = Build(own, includeSwivels: true);
+            Silhouette built = Build(own, includeDynamic: true);
             swivelCache[layer] = built;
             return built;
         }
+
+        /// <summary>Alias for <see cref="ForDynamicLayer"/>.</summary>
+        public static Silhouette ForSwivel(GraphPartLayer layer) => ForDynamicLayer(layer);
 
         /// <summary>Outline of the given layers placed at their part shifts (cached by layers and placement).</summary>
         public static Silhouette ForLayers(List<(GraphPartLayer layer, Vector2 shift)> layers)
@@ -160,16 +174,12 @@ namespace Helodrace.ModernWar.ModularGraph
             if (byDef.TryGetValue(def, out ClipOutline result)) return result;
             var movedSlots = new HashSet<string>();
             var spareSlots = new HashSet<string>();
-            bool handle = false;
             bool launcher = false;
-            bool lever = false;
             foreach (GraphAnimTrack track in def.tracks)
             {
                 if (track.target.StartsWith("slot:")) movedSlots.Add(track.target.Substring(5));
                 else if (track.target.StartsWith("spare:")) spareSlots.Add(track.target.Substring(6));
-                else if (track.target == "pose" && track.channel == "handle") handle = true;
                 else if (track.target == "pose" && track.channel == "launcher") launcher = true;
-                else if (track.target == "pose" && track.channel == "lever") lever = true;
             }
             result = new ClipOutline();
             var still = new List<(GraphPartLayer, Vector2)>();
@@ -177,24 +187,15 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 bool moved = MovesWith(node, movedSlots);
                 var own = new List<(GraphPartLayer, Vector2)>();
-                var handleLayers = new List<(GraphPartLayer, Vector2)>();
                 var launcherLayers = new List<(GraphPartLayer, Vector2)>();
                 foreach (GraphPartLayer layer in node.def.layers)
                 {
-                    if (handle && layer.motion == GraphPartMotion.ChargingHandle) handleLayers.Add((layer, node.shift));
-                    else if (launcher && layer.motion == GraphPartMotion.LauncherBarrel) launcherLayers.Add((layer, node.shift));
-                    else if (lever && layer.motion == GraphPartMotion.Lever)
-                    {
-                        // Each lever swings out of the gun on its own pivot.
-                        Silhouette swung = ForLayers(new List<(GraphPartLayer, Vector2)> { (layer, node.shift) });
-                        if (swung != null)
-                            result.parts.Add(new ClipPart { silhouette = swung, node = node, kind = ClipPartKind.Lever, pivot = layer.pivot?.Value, swing = layer.swing });
-                    }
+                    if (IsDynamicMotion(layer.motion)) continue; // Outlined live at its animated pose by ForDynamicLayer.
+                    if (launcher && layer.motion == GraphPartMotion.LauncherBarrel) launcherLayers.Add((layer, node.shift));
                     else if (moved) own.Add((layer, node.shift));
                     else still.Add((layer, node.shift));
                 }
                 if (own.Count > 0) AddPart(result, own, node, ClipPartKind.Slot);
-                if (handleLayers.Count > 0) AddPart(result, handleLayers, node, ClipPartKind.Handle);
                 if (launcherLayers.Count > 0) AddPart(result, launcherLayers, node, ClipPartKind.LauncherBarrel);
                 if (spareSlots.Contains(node.def.slot))
                 {
@@ -228,11 +229,12 @@ namespace Helodrace.ModernWar.ModularGraph
             return false;
         }
 
-        private static Silhouette Build(List<(GraphPartLayer layer, Vector2 shift)> layers, bool includeSwivels = false)
+        private static Silhouette Build(List<(GraphPartLayer layer, Vector2 shift)> layers, bool includeDynamic = false)
         {
             Vector2 min = new Vector2(float.MaxValue), max = new Vector2(float.MinValue);
             foreach ((GraphPartLayer layer, Vector2 shift) in layers)
             {
+                if (IsDynamicMotion(layer.motion) && !includeDynamic) continue;
                 if (MathF.Abs(layer.rotation) >= 0.01f)
                 {
                     Vector2 c = layer.offset.Value + shift + layer.size.Value * 0.5f;
@@ -272,7 +274,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 for (int n = 0; n < placed.Count; n++)
                     {
                         (GraphPartLayer layer, Vector2 shift) = placed[n];
-                        if (layer.motion == GraphPartMotion.SlingSwivel && !includeSwivels) continue;
+                        if (IsDynamicMotion(layer.motion) && !includeDynamic) continue;
                         int w = Math.Max(1, (int)MathF.Round(layer.size.x * Scale));
                         int h = Math.Max(1, (int)MathF.Round(layer.size.y * Scale));
                         byte[] alpha = alphas[n];

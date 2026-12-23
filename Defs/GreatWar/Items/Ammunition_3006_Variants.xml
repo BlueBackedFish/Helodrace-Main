@@ -41,7 +41,7 @@
       <stoppingPower>1.15</stoppingPower>
       <speed>80</speed>
     </projectile>
-    <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>9.9</projectileMassGrams><referenceVelocityMetersPerSecond>830</referenceVelocityMetersPerSecond><referenceBarrelInches>24</referenceBarrelInches><velocityHalfDistance>85</velocityHalfDistance><diameterMillimeters>7.8</diameterMillimeters><penetratorClass>Soft</penetratorClass></li></modExtensions>
+    <modExtensions><li Class="Helodrace.TracerProjectileExtension" /><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>9.9</projectileMassGrams><referenceVelocityMetersPerSecond>830</referenceVelocityMetersPerSecond><referenceBarrelInches>24</referenceBarrelInches><velocityHalfDistance>85</velocityHalfDistance><diameterMillimeters>7.8</diameterMillimeters><penetratorClass>Soft</penetratorClass></li></modExtensions>
   </ThingDef>
 
 </Defs>

@@ -10,6 +10,21 @@ namespace Helodrace
         public float spreadMultiplier = 1f;
         public float energyHalfDistance = 40f;
         public float internalPenetrationChance = 0.35f;
+        /// <summary>When positive, overrides the weapon's default pellet count (e.g. 1 for slug/X12, 8 for 000 buck, 18 for TSS birdshot).</summary>
+        public int pelletCountOverride = 0;
+        /// <summary>Optional secondary pellet def launched alongside the primary projectile (e.g. Buck &amp; Ball: 1 ball + 3 buckshot).</summary>
+        public ThingDef extraPelletDef;
+        public int extraPelletCount = 0;
+        /// <summary>Optional non-lethal stun duration in ticks applied on pawn impact (e.g. TASER X12 XREP).</summary>
+        public int stunTicks = 0;
+        /// <summary>Optional EMP stun duration in ticks applied to mechanoids/electronics on impact.</summary>
+        public int empStunTicks = 0;
+        /// <summary>When true, applies the existing Zaper X26 electric shock Hediff and contact shock sound on pawn impact.</summary>
+        public bool applyZaperShock = false;
+        /// <summary>When true, low gas pressure fails to cycle a semi-auto shotgun, forcing manual bolt cycling after firing.</summary>
+        public bool manualCycle = false;
+        /// <summary>When true, draws a subtle cyan-white flight trail behind the projectile in mid-air (e.g. TASER X12 XREP).</summary>
+        public bool drawElectricTrail = false;
     }
 
     internal static class ShotgunBallistics

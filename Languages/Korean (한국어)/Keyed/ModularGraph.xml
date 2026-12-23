@@ -12,6 +12,7 @@
   <HDG_SlotGroup_lower>하부</HDG_SlotGroup_lower>
   <HDG_SlotGroup_upper>상부</HDG_SlotGroup_upper>
   <HDG_SlotGroup_action>총몸·작동부</HDG_SlotGroup_action>
+  <HDG_SlotGroup_receiver>총몸</HDG_SlotGroup_receiver>
   <HDG_SlotGroup_barrel>총열·총구</HDG_SlotGroup_barrel>
   <HDG_SlotGroup_furniture>개머리판·섀시</HDG_SlotGroup_furniture>
   <HDG_SlotGroup_rail>레일</HDG_SlotGroup_rail>
@@ -70,10 +71,16 @@
   <HDG_Slot_top_cover>상부 급탄 덮개</HDG_Slot_top_cover>
   <HDG_Slot_barrel_latch>총열 걸쇠</HDG_Slot_barrel_latch>
   <HDG_Slot_ammunition>탄종</HDG_Slot_ammunition>
+  <HDG_Slot_secondary_ammunition>보조탄</HDG_Slot_secondary_ammunition>
   <HDG_Ammo_Loaded>장전됨</HDG_Ammo_Loaded>
   <HDG_Ammo_Available>장전 가능</HDG_Ammo_Available>
   <HDG_Ammo_Research>연구 필요: {0}</HDG_Ammo_Research>
   <HDG_Ammo_WrongCaliber>일치하는 총열 구경</HDG_Ammo_WrongCaliber>
+  <HDG_SecondaryAmmo_None>없음</HDG_SecondaryAmmo_None>
+  <HDG_SecondaryAmmo_NoneDesc>보조탄을 쓰지 않습니다.</HDG_SecondaryAmmo_NoneDesc>
+  <HDG_SecondaryAmmo_Pick>선택 가능</HDG_SecondaryAmmo_Pick>
+  <HDG_SecondaryAmmo_Picked>선택됨</HDG_SecondaryAmmo_Picked>
+  <HDG_SecondaryAmmo_Desc>"보조탄 장전" 명령으로 약실에 직접 넣는 탄입니다.</HDG_SecondaryAmmo_Desc>
 
   <HDG_Socket_ar15_upper_pins>하부 총몸 회전·분해 핀</HDG_Socket_ar15_upper_pins>
   <HDG_Socket_ar15_buffer_thread>버퍼 튜브 나사산</HDG_Socket_ar15_buffer_thread>

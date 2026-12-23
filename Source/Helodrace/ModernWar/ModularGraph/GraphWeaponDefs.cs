@@ -78,6 +78,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public GraphRect sourceRect;
         /// <summary>Clockwise degrees from the upright art to the round as the clip's rot 0 draws it.</summary>
         public float rotation = 90f;
+        /// <summary>Optional round count (e.g. 1..5 for partial/full stripper clips); 0 matches any count.</summary>
+        public int count;
     }
 
     public enum GraphPartMotion
@@ -107,6 +109,10 @@ namespace Helodrace.ModernWar.ModularGraph
         BoltHandle,
         /// <summary>A lever action's lever: swings around <see cref="GraphPartLayer.pivot"/> by the clip's <c>lever</c> (0..1 of <see cref="GraphPartLayer.swing"/>).</summary>
         Lever,
+        /// <summary>A pistol grip safety: turns around <see cref="GraphPartLayer.pivot"/> by <see cref="GraphPartLayer.swing"/> while gripped or firing.</summary>
+        GripSafety,
+        /// <summary>A Browning short-recoil tilting pistol barrel: unlocks rearward by <see cref="GraphPartLayer.travel"/> and tilts around <see cref="GraphPartLayer.pivot"/> by <see cref="GraphPartLayer.swing"/> as the slide retracts.</summary>
+        TiltingBarrel,
     }
 
     /// <summary>One image of a part, cut from the vector source at its assembled position.</summary>
@@ -120,8 +126,17 @@ namespace Helodrace.ModernWar.ModularGraph
         public float layer;
         public GraphPartMotion motion;
         public GraphPoint pivot;
-        /// <summary>Degrees a <see cref="GraphPartMotion.BoltHandle"/> or <see cref="GraphPartMotion.Lever"/> layer turns when fully lifted or thrown, clockwise on screen.</summary>
+        /// <summary>
+        /// Degrees turned clockwise on screen: full lift/throw for <see cref="GraphPartMotion.BoltHandle"/> or
+        /// <see cref="GraphPartMotion.Lever"/>, depressed turn for <see cref="GraphPartMotion.GripSafety"/>, or
+        /// fallen-to-cocked arc for <see cref="GraphPartMotion.Hammer"/> (0 defaults to 90 degrees).
+        /// </summary>
         public float swing;
+        /// <summary>
+        /// Linear rearward travel in canvas pixels for a straight-pull <see cref="GraphPartMotion.Trigger"/>
+        /// (such as a 1911); 0 rotates around <see cref="pivot"/> instead.
+        /// </summary>
+        public float travel;
         /// <summary>Fixed turn of the image around its centre, degrees clockwise on screen (rounds in a curved magazine).</summary>
         public float rotation;
         /// <summary>Brightness the image is drawn at (1 as painted; the far column of a magazine's rounds is darker).</summary>
@@ -139,6 +154,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public int capacity = 1;
         /// <summary>Canvas pixels moved per discrete step (Picatinny rail notch or stock-tube detent). Zero = fixed.</summary>
         public float stepPixels;
+        /// <summary>Slide axis angle in degrees on canvas (0 = horizontal +X; e.g. -16 for M1014's angled buffer tube).</summary>
+        public float stepAngle;
         /// <summary>Minimum step offset relative to <see cref="point"/> (negative = rearward/left).</summary>
         public int minStep;
         /// <summary>Maximum step offset relative to <see cref="point"/> (positive = forward/right).</summary>
@@ -157,6 +174,14 @@ namespace Helodrace.ModernWar.ModularGraph
         public bool IsRail => !railTrack.NullOrEmpty() && stepPixels > 0f;
         public int TrackMin => trackOriginStep + minStep;
         public int TrackMax => trackOriginStep + maxStep;
+
+        public Vector2 StepOffset(float step)
+        {
+            float d = step * stepPixels;
+            if (stepAngle == 0f) return new Vector2(d, 0f);
+            double rad = stepAngle * (System.Math.PI / 180.0);
+            return new Vector2(d * (float)System.Math.Cos(rad), d * (float)System.Math.Sin(rad));
+        }
     }
 
     /// <summary>
@@ -431,6 +456,12 @@ namespace Helodrace.ModernWar.ModularGraph
         public bool openBolt;
         /// <summary>Gas blocks: the gas passed to the tube can be set; without one the rifle runs at the factory setting.</summary>
         public bool adjustableGas;
+        /// <summary>Revolver speedloader kit: enables simultaneous full-cylinder reload and switches the reload clip via requiredParts.</summary>
+        public bool speedloader;
+        /// <summary>Multiplier on personal-magazine reload time when this part is installed (1 = unchanged).</summary>
+        public float reloadTimeFactor = 1f;
+        /// <summary>Accessory carried in the shooter's rig rather than bolted onto the gun (drawn in the modding catalog, skipped on the assembled weapon).</summary>
+        public bool hideOnWeapon;
         /// <summary>Trigger groups: rounds per trigger pull (0 = automatic).</summary>
         public int burst = 1;
         /// <summary>Magazines: rounds held.</summary>
@@ -566,10 +597,12 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 if (layer.texPath.NullOrEmpty() || layer.offset == null || layer.size == null)
                     yield return "layer needs texPath, offset and size";
-                if ((layer.motion == GraphPartMotion.Trigger || layer.motion == GraphPartMotion.Hammer || layer.motion == GraphPartMotion.SlingSwivel
-                     || layer.motion == GraphPartMotion.BoltHandle || layer.motion == GraphPartMotion.Lever) && layer.pivot == null)
+                if (((layer.motion == GraphPartMotion.Trigger && layer.travel == 0f) || layer.motion == GraphPartMotion.Hammer || layer.motion == GraphPartMotion.SlingSwivel
+                     || layer.motion == GraphPartMotion.BoltHandle || layer.motion == GraphPartMotion.Lever || layer.motion == GraphPartMotion.GripSafety
+                     || layer.motion == GraphPartMotion.TiltingBarrel) && layer.pivot == null)
                     yield return layer.texPath + ": " + layer.motion + " layer needs a pivot";
-                if ((layer.motion == GraphPartMotion.BoltHandle || layer.motion == GraphPartMotion.Lever) && layer.swing == 0f)
+                if ((layer.motion == GraphPartMotion.BoltHandle || layer.motion == GraphPartMotion.Lever || layer.motion == GraphPartMotion.GripSafety
+                     || layer.motion == GraphPartMotion.TiltingBarrel) && layer.swing == 0f)
                     yield return layer.texPath + ": " + layer.motion + " layer needs a swing";
                 if (layer.motion == GraphPartMotion.LauncherBarrel && launcherTravel <= 0f)
                     yield return layer.texPath + ": a launcher barrel layer needs launcherTravel";
@@ -679,6 +712,29 @@ namespace Helodrace.ModernWar.ModularGraph
         public List<string> slots = new List<string>();
     }
 
+    /// <summary>
+    /// Stripper-clip configuration (e.g. M1903): the steel clip stays fixed in the receiver bridge while individual
+    /// rounds (drawn from <see cref="GraphWeaponFrameDef.loadRounds"/>, PMAG-style) slide downward into the magazine
+    /// driven by <c>pose clipPush</c> and <c>pose topRoundTilt</c>.
+    /// </summary>
+    public sealed class GraphStripperClip
+    {
+        public string clipTexPath;
+        public GraphPoint clipSize;
+        public GraphRect clipSourceRect;
+        /// <summary>Clockwise degrees to orient the steel clip vertically at rest (90 for horizontal clip art).</summary>
+        public float clipRotation = 90f;
+        public int capacity = 5;
+        /// <summary>Vertical spacing between stacked rounds on the clip, in canvas pixels.</summary>
+        public float pitch = 29.1f;
+        /// <summary>X offset of the steel clip bar from the rounds' centre (negative = rear rim side).</summary>
+        public float clipRearOffset = -92f;
+        /// <summary>Draw order of the rounds (behind near receiver wall so they disappear inside the magazine).</summary>
+        public float roundLayer = 3.2f;
+        /// <summary>Draw order of the steel clip bar.</summary>
+        public float clipLayer = 3.6f;
+    }
+
     /// <summary>Direction and arc of ejected spent casings for a weapon frame.</summary>
     public enum GraphEjectionStyle
     {
@@ -737,6 +793,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public float chamberLayer = 10.5f;
         /// <summary>Ejection direction/arc style for spent casings.</summary>
         public GraphEjectionStyle ejectionStyle = GraphEjectionStyle.SideRight;
+        /// <summary>When true (revolvers), fired cases stay in the cylinder and are ejected only by reload <c>Eject</c> events.</summary>
+        public bool ejectOnReloadOnly;
         /// <summary>The factory cartridge; a conversion part can replace it.</summary>
         public GraphCartridge cartridge = new GraphCartridge();
         /// <summary>How the modding window shows each slot's part when it is selected.</summary>
@@ -748,10 +806,21 @@ namespace Helodrace.ModernWar.ModularGraph
         public List<GraphLoadRound> loadRounds = new List<GraphLoadRound>();
         /// <summary>Draw order of the loose round among the gun's layers.</summary>
         public float loadRoundLayer = 100f;
+        /// <summary>Optional stripper-clip setup: fixed steel clip + individually stacked rounds sliding down via <c>pose clipPush</c>.</summary>
+        public GraphStripperClip stripperClip;
 
-        /// <summary>The loose round picture for <paramref name="projectile"/>, else the first one, else null.</summary>
-        public GraphLoadRound LoadRound(ThingDef projectile)
+        /// <summary>The loose round or clip picture for <paramref name="projectile"/> (and optional count: 1..5 remaining, -1 empty clip), else the first one, else null.</summary>
+        public GraphLoadRound LoadRound(ThingDef projectile, int count = 0)
         {
+            if (count != 0)
+            {
+                foreach (GraphLoadRound round in loadRounds)
+                    if (round.projectile == projectile && round.count == count) return round;
+                foreach (GraphLoadRound round in loadRounds)
+                    if (round.count == count) return round;
+            }
+            foreach (GraphLoadRound round in loadRounds)
+                if (round.projectile == projectile && round.count == 0) return round;
             foreach (GraphLoadRound round in loadRounds)
                 if (round.projectile == projectile) return round;
             return loadRounds.Count > 0 ? loadRounds[0] : null;

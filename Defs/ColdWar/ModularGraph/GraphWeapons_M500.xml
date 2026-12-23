@@ -82,6 +82,7 @@
         <capacity>7</capacity>
         <reloadSeconds>7.5</reloadSeconds>
         <loadOneAtATime>true</loadOneAtATime>
+        <magazineStyle>Tube</magazineStyle>
         <cycleSeconds>0.65</cycleSeconds>
         <altCycleSeconds>0.5</altCycleSeconds>
         <warmupFactor>1.1</warmupFactor>

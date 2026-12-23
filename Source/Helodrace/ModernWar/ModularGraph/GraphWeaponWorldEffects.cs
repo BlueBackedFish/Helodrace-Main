@@ -141,16 +141,26 @@ namespace Helodrace.ModernWar.ModularGraph
             Vector2? muzzle = assembly.MuzzlePoint;
             if (muzzle != null)
                 Muzzle(GraphMuzzleFx.For(GraphMuzzleSettings.From(comp)), GraphWeaponWorldRenderer.CanvasToWorld(comp, muzzle.Value, pose), pose);
-            if (comp.Performance?.HasGas == true) EjectCase(comp, pose);
+            if (comp.ManualCycleActive)
+            {
+                // Low-pressure round (e.g. X12 XREP) fails to auto-cycle a semi-auto shotgun: play manual bolt-rack Cycle clip (which fires Eject).
+                if (!GraphWeaponAnimPlayer.Play(comp, GraphAnimKind.Cycle, GraphStoppage.None, 0.9f) && !comp.Frame.ejectOnReloadOnly)
+                    EjectCase(comp, pose);
+            }
+            else if (comp.Performance?.SelfLoading == true && !comp.Frame.ejectOnReloadOnly)
+            {
+                EjectCase(comp, pose);
+            }
         }
 
-        /// <summary>Throws the fired case out of the ejection port (on the shot for a gas gun; a manual action's clip calls it).</summary>
-        public void EjectCase(CompGraphModularWeapon comp, GraphAimPose pose)
+        /// <summary>Throws a fired case (or an unfired live cartridge when <paramref name="liveRound"/> is true) out of the ejection port.</summary>
+        public void EjectCase(CompGraphModularWeapon comp, GraphAimPose pose, bool liveRound = false)
         {
-            string casingPath = comp.CasingTexPath;
+            GraphLoadRound live = liveRound ? comp.Frame?.LoadRound(comp.ProjectileOverride) : null;
+            string casingPath = live != null && !live.texPath.NullOrEmpty() ? live.texPath : comp.CasingTexPath;
             Material casing = casingPath.NullOrEmpty() ? null : MaterialPool.MatFrom(casingPath, ShaderDatabase.Cutout);
             if (casing == null) return;
-            Casing thrown = Eject(comp, casing, casingPath, pose);
+            Casing thrown = Eject(comp, casing, casingPath, pose, live);
             if (thrown != null) effects.Add(thrown);
         }
 
@@ -200,15 +210,22 @@ namespace Helodrace.ModernWar.ModularGraph
         /// The fired case of a shot. Its image is the case part of the chambered round's image (head at the left,
         /// same pixel size), so it starts exactly where the round was drawn at the upper's chamber point.
         /// </summary>
-        private Casing Eject(CompGraphModularWeapon comp, Material material, string casingPath, GraphAimPose pose)
+        private Casing Eject(CompGraphModularWeapon comp, Material material, string casingPath, GraphAimPose pose, GraphLoadRound liveOverride = null)
         {
             GraphWeaponAssembly assembly = comp.Assembly;
             Vector2? chamber = assembly.ChamberRound, port = assembly.EjectionPort;
             if (chamber == null && port == null) return null;
             UnityEngine.Texture texture = material.mainTexture;
-            Vector2 pixels = comp.Frame.casingSize?.Value ?? (texture == null ? new Vector2(111f, 24f) : new Vector2(texture.width, texture.height));
-            // Case centre on the canvas: in the chamber, or (without a chamber point) in the port.
-            Vector2 center = chamber != null ? chamber.Value + pixels * 0.5f : port.Value;
+            Vector2 pixels = liveOverride?.size?.Value ?? comp.Frame.casingSize?.Value ?? (texture == null ? new Vector2(111f, 24f) : new Vector2(texture.width, texture.height));
+            GraphRect rect = liveOverride != null ? liveOverride.sourceRect : comp.Frame.casingSourceRect;
+            float baseRot = liveOverride != null ? liveOverride.rotation : comp.Frame.casingRotation;
+            // Manual actions fire Eject after the hand has already drawn the bolt back, and left-port/enclosed-bolt
+            // guns (Pedersen) throw directly from their ejection port instead of running a delayed gas-bolt stroke.
+            bool immediatePort = chamber == null || liveOverride != null || comp.Performance?.SelfLoading != true
+                || comp.ManualCycleActive
+                || comp.Frame.ejectOnReloadOnly
+                || comp.Frame.ejectionStyle == GraphEjectionStyle.SideLeft;
+            Vector2 center = !immediatePort ? chamber.Value + pixels * 0.5f : (port ?? chamber.Value);
             Vector3 at = GraphWeaponWorldRenderer.CanvasToWorld(comp, center, pose);
             Vector3 ahead = GraphWeaponWorldRenderer.CanvasToWorld(comp, center + new Vector2(100f, 0f), pose);
             Vector2 bore = Vector2.Normalize(new Vector2(ahead.X - at.X, ahead.Z - at.Z));
@@ -225,31 +242,72 @@ namespace Helodrace.ModernWar.ModularGraph
                 caseLength = MathF.Max(pixels.X, pixels.Y) * GraphWeaponWorldRenderer.CellsPerPixel,
                 carrierTravel = comp.Frame.carrierTravel * GraphWeaponWorldRenderer.CellsPerPixel,
                 cycleSeconds = 60f / Math.Max(200f, comp.Performance.RoundsPerMinute),
-                deflector = chamber != null && deflector != null
+                deflector = !immediatePort && deflector != null
                     ? (deflector.Value.X - chamber.Value.X) * GraphWeaponWorldRenderer.CellsPerPixel : (float?)null,
-                fromPort = chamber == null,
+                fromPort = immediatePort,
                 ejectionStyle = comp.Frame.ejectionStyle,
             };
+            float chamberLayer = comp.Frame.chamberLayer;
             return new Casing
             {
                 material = material,
-                outline = GraphCasingOutline.For(casingPath, pixels, comp.Frame.casingSourceRect),
+                outline = GraphCasingOutline.For(casingPath, pixels, rect),
                 flight = new GraphCasingFlight(setup, random),
                 size = pixels * GraphWeaponWorldRenderer.CellsPerPixel,
                 flipped = pose.flipped,
-                baseRotation = comp.Frame.casingRotation,
-                sourceRect = comp.Frame.casingSourceRect,
-                receiverAltitude = pose.origin.Y + comp.Frame.chamberLayer * GunLayerStep,
+                baseRotation = baseRot,
+                sourceRect = rect,
+                receiverAltitude = pose.origin.Y + chamberLayer * GunLayerStep,
                 aboveGunAltitude = pose.origin.Y + (maxLayer + 1f) * GunLayerStep,
                 start = clock,
             };
         }
 
-        /// <summary>Throws an empty case of an ordinary gun now, or after <paramref name="delayTicks"/> (the shooter working the action).</summary>
+        /// <summary>Throws an empty case of an ordinary gun using AR-15-style GraphCasingFlight physics, now or after <paramref name="delayTicks"/>.</summary>
         public void ThrowCase(ThingDef mote, Vector3 at, float angle, int delayTicks)
         {
-            if (delayTicks <= 0) GunCasings.Throw(map, mote, at, angle);
+            if (delayTicks <= 0) SpawnFlightCase(mote, at, angle);
             else pendingCases.Add(new PendingCase { dueTick = Find.TickManager.TicksGame + delayTicks, mote = mote, at = at, angle = angle });
+        }
+
+        private void SpawnFlightCase(ThingDef mote, Vector3 at, float ejectAngle)
+        {
+            string texPath = mote?.graphicData?.texPath;
+            Material material = texPath.NullOrEmpty() ? null : MaterialPool.MatFrom(texPath, ShaderDatabase.Cutout);
+            if (material == null)
+            {
+                GunCasings.Throw(map, mote, at, ejectAngle);
+                return;
+            }
+            // ejectAngle is aimAngle + 90 (to the shooter's right); recover aimAngle so bore points toward the target.
+            float aimDeg = ejectAngle - 90f;
+            float rad = aimDeg * (MathF.PI / 180f);
+            Vector2 bore = new Vector2(MathF.Sin(rad), MathF.Cos(rad));
+            float bodyAngle = aimDeg - 90f;
+            Vector2 drawSize = mote.graphicData.drawSize.x > 0f
+                ? new Vector2(mote.graphicData.drawSize.x, mote.graphicData.drawSize.y)
+                : new Vector2(0.14f, 0.14f);
+            var setup = new GraphCasingFlight.Setup
+            {
+                chamberCenter = new Vector2(at.X, at.Z),
+                bore = bore,
+                bodyAngle = bodyAngle,
+                caseLength = MathF.Max(drawSize.X, drawSize.Y) * 0.5f,
+                fromPort = true,
+            };
+            effects.Add(new Casing
+            {
+                material = material,
+                outline = null,
+                flight = new GraphCasingFlight(setup, random),
+                size = drawSize,
+                flipped = false,
+                baseRotation = 90f,
+                receiverAltitude = at.Y,
+                aboveGunAltitude = AltitudeLayer.MoteOverhead.AltitudeFor() - 0.02f,
+                start = clock,
+            });
+            GunCasings.CountThrown();
         }
 
         /// <summary>
@@ -305,7 +363,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 PendingCase pending = pendingCases[i];
                 if (Find.TickManager.TicksGame < pending.dueTick) continue;
                 pendingCases.RemoveAt(i);
-                GunCasings.Throw(map, pending.mote, pending.at, pending.angle);
+                SpawnFlightCase(pending.mote, pending.at, pending.angle);
             }
             if (Find.TickManager.TicksGame % 250 != 17) return;
             List<Thing> weapons = map.listerThings.ThingsInGroup(ThingRequestGroup.Weapon);

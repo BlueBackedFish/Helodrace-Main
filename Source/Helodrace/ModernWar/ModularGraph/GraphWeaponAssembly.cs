@@ -319,7 +319,7 @@ namespace Helodrace.ModernWar.ModularGraph
             node.shift = Vector2.Zero;
             if (posState != null)
                 node.shift = posState.SocketPoint - posState.link.anchor.Value
-                    + new Vector2(chosenStep * posState.socket.stepPixels, 0f);
+                    + posState.socket.StepOffset(chosenStep);
             node.supported = true;
             return true;
         }

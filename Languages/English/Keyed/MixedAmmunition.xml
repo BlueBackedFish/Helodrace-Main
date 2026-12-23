@@ -10,9 +10,6 @@
   <HD_MixedAmmo_Hint_BoxMagazine>Double-stack box magazine. Round 1 sits at the feed lips.</HD_MixedAmmo_Hint_BoxMagazine>
   <HD_MixedAmmo_Hint_PistolMagazine>Single-stack magazine. Round 1 sits at the feed lips.</HD_MixedAmmo_Hint_PistolMagazine>
   <HD_MixedAmmo_Hint_BeltBox>Linked belt seen from above, feeding from the belt box on the right. Round 1 is next into the gun.</HD_MixedAmmo_Hint_BeltBox>
-  <HD_MixedAmmo_Hint_TubeMagazine>Tubular magazine cutaway: shells lie nose-to-base from the chamber on the left to the follower spring on the right. Slot 1 fires next.</HD_MixedAmmo_Hint_TubeMagazine>
-  <HD_MixedAmmo_TubeChamber>◀ Chamber</HD_MixedAmmo_TubeChamber>
-  <HD_MixedAmmo_TubeOrderLegend>Firing order: 1 (first out) → {0} (deepest against spring). Partial shell-by-shell top-offs load LIFO into the next-to-fire slot.</HD_MixedAmmo_TubeOrderLegend>
   <HD_MixedAmmo_Instructions>Pick a round on the left, then click slots to load it. After the last slot the order starts again from slot 1.</HD_MixedAmmo_Instructions>
   <HD_MixedAmmo_Rounds>Rounds</HD_MixedAmmo_Rounds>
   <HD_MixedAmmo_Locked>Requires research: {0}</HD_MixedAmmo_Locked>
@@ -36,5 +33,14 @@
   <HD_PersonalReload_Full>The weapon is fully loaded.</HD_PersonalReload_Full>
   <HD_PersonalReload_InProgress>Already reloading.</HD_PersonalReload_InProgress>
   <HD_PersonalReload_Inspect>Rounds: {0}/{1}</HD_PersonalReload_Inspect>
+  <HD_PersonalReload_InspectChamber>Magazine: {0}/{1}, chamber: {2}</HD_PersonalReload_InspectChamber>
+  <HD_PersonalReload_ChamberLoaded>loaded</HD_PersonalReload_ChamberLoaded>
+  <HD_PersonalReload_ChamberEmpty>empty</HD_PersonalReload_ChamberEmpty>
+  <HD_SecondaryRound_Command>Load secondary</HD_SecondaryRound_Command>
+  <HD_SecondaryRound_CommandDesc>Open the action, clear the chamber and put one secondary shell straight into it. The next shot fires that shell, then the magazine feeds as before. Takes {0} seconds, on the move. The secondary shell is picked at the weapon bench.</HD_SecondaryRound_CommandDesc>
+  <HD_SecondaryRound_Selected>Secondary round: {0}</HD_SecondaryRound_Selected>
+  <HD_SecondaryRound_None>No secondary round is picked. Pick one at the weapon bench.</HD_SecondaryRound_None>
+  <HD_SecondaryRound_Chambered>The secondary round is already in the chamber.</HD_SecondaryRound_Chambered>
+  <HD_SecondaryRound_Inspect>Chamber: {0}</HD_SecondaryRound_Inspect>
   <HD_PersonalReload_RevolverStatus>Cylinder: {0} live, {1} spent, {2} empty</HD_PersonalReload_RevolverStatus>
 </LanguageData>

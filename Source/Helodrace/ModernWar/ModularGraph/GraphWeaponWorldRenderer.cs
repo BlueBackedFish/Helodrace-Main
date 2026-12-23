@@ -107,6 +107,7 @@ namespace Helodrace.ModernWar.ModularGraph
 
             foreach (GraphPartNode node in comp.Assembly.Supported)
             {
+                if (node.def.hideOnWeapon) continue;
                 // An empty en-bloc clip rifle (M1 Garand) has already popped its clip out while locked open.
                 if (node.def.slot == "magazine" && comp.Frame.ejectsClipOnEmpty && comp.BoltHold.HeldOpen && sample == null) continue;
                 // A bolt turned open past LiftedFrom: its traced open image stands in for the closed bolt and handle.
@@ -138,11 +139,25 @@ namespace Helodrace.ModernWar.ModularGraph
                             angle = pose.leverThrow * layer.swing;
                             break;
                         case GraphPartMotion.Trigger:
-                            angle = pose.triggerAngle;
+                            if (layer.travel != 0f) center.X -= GraphWeaponAnimator.TriggerPullRatio(pose.triggerAngle) * layer.travel;
+                            else angle = pose.triggerAngle;
                             break;
                         case GraphPartMotion.Hammer:
-                            angle = GraphWeaponAnimator.HammerDrawAngle(pose.hammerAngle);
+                            angle = GraphWeaponAnimator.HammerDrawAngle(pose.hammerAngle, layer.swing);
                             break;
+                        case GraphPartMotion.GripSafety:
+                            angle = pose.gripSafety * layer.swing;
+                            break;
+                        case GraphPartMotion.TiltingBarrel:
+                        {
+                            float tiltT = Mathf.Clamp01(pose.carrierTravel / 0.25f);
+                            tiltT = tiltT * tiltT * (3f - 2f * tiltT);
+                            float dx = tiltT * layer.travel;
+                            center.X -= dx;
+                            pivotShift.X -= dx;
+                            angle = tiltT * layer.swing;
+                            break;
+                        }
                         case GraphPartMotion.Spring:
                             float squeeze = Mathf.Min(size.X - 1f, pose.carrierTravel * comp.Frame.carrierTravel);
                             size.X -= squeeze;
@@ -218,7 +233,7 @@ namespace Helodrace.ModernWar.ModularGraph
             // A mixed magazine shows each round of its order, the next one at the feed lips.
             CompPersonalMagazine mixed = comp.parent.TryGetComp<CompPersonalMagazine>();
             Func<int, string> mixedTexPath = mixed?.MixedProjectile == null ? null
-                : position => RoundTexPathOf(comp, mixed.ProjectileAt(position - 1)) ?? roundTexPath;
+                : position => RoundTexPathOf(comp, mixed.MagazineProjectileAt(position - 1)) ?? roundTexPath;
             foreach (GraphPartNode node in comp.Assembly.Supported)
             {
                 if (partsOnly || node.def.StackFor(comp.IsBigBore) == null) continue;
@@ -268,32 +283,104 @@ namespace Helodrace.ModernWar.ModularGraph
                     });
                 }
             }
-            // A loose round in the hand while the gun is loaded a round at a time: the kind that goes in next.
+            // A loose round (or PMAG-style dynamic stripper-clip stack) in the hand while loading.
             // While an action is worked it is the round fed from the magazine: none after the last shot.
             bool nothingToFeed = sample?.def?.kind == GraphAnimKind.Cycle && comp.LoadedRounds == 0;
             if (sample != null && sample.round.visible && !partsOnly && !nothingToFeed)
             {
-                ThingDef next = mixed?.MixedProjectile ?? comp.ProjectileOverride
-                    ?? (comp.parent.def.Verbs.Count > 0 ? comp.parent.def.Verbs[0].defaultProjectile : null);
-                GraphLoadRound round = comp.Frame.LoadRound(next);
-                if (round != null && round.size != null)
+                GraphStripperClip clip = comp.Frame.stripperClip;
+                if (clip != null && !clip.clipTexPath.NullOrEmpty() && clip.clipSize != null)
                 {
-                    Vector2 center = sample.round.position;
-                    float angle = sample.round.rot + round.rotation;
-                    GraphWeaponAnimPose.ApplyWeapon(sample, comp, ref center, ref angle);
+                    // 1. Stationary steel stripper clip bar (stays fixed in bridge while cartridges slide down).
+                    Vector2 clipLocal = RotateScreenClockwise(new Vector2(clip.clipRearOffset, 0f), Vector2.Zero, sample.round.rot);
+                    Vector2 clipCenter = sample.round.position + clipLocal;
+                    float clipAngle = sample.round.rot + clip.clipRotation;
+                    GraphWeaponAnimPose.ApplyWeapon(sample, comp, ref clipCenter, ref clipAngle);
                     placed.Add(new Placed
                     {
                         layer = new GraphPartLayer
                         {
-                            texPath = round.texPath,
-                            size = round.size,
-                            sourceRect = round.sourceRect,
-                            layer = comp.Frame.loadRoundLayer,
+                            texPath = clip.clipTexPath,
+                            size = clip.clipSize,
+                            sourceRect = clip.clipSourceRect,
+                            layer = clip.clipLayer,
                         },
-                        center = center,
-                        size = round.size.Value,
-                        angle = angle,
+                        center = clipCenter,
+                        size = clip.clipSize.Value,
+                        angle = clipAngle,
                     });
+
+                    // 2. Individual stacked cartridges sliding downward out of the clip; remaining rounds stay at the BOTTOM of the clip.
+                    int maxPush = mixed != null && mixed.Reloading ? mixed.ReloadMissingAtStart : clip.capacity;
+                    float pushRounds = (sample.clipPush ?? 0f) * maxPush;
+                    float topTilt = sample.topRoundTilt ?? 0f;
+                    ThingDef fallbackProj = mixed?.MixedProjectile ?? comp.ProjectileOverride
+                        ?? (comp.parent.def.Verbs.Count > 0 ? comp.parent.def.Verbs[0].defaultProjectile : null);
+                    for (int i = 0; i < clip.capacity; i++)
+                    {
+                        float slotIndex = i + pushRounds;
+                        if (slotIndex >= clip.capacity - 0.15f) continue; // Already pushed down into the magazine.
+                        ThingDef proj = mixed?.ProjectileAt(i) ?? fallbackProj;
+                        GraphLoadRound round = comp.Frame.LoadRound(proj, 0);
+                        if (round == null || round.size == null) continue;
+                        float dy = (slotIndex - (clip.capacity - 1) * 0.5f) * clip.pitch;
+                        Vector2 localPos = new Vector2(0f, dy);
+                        float localRot = 0f;
+                        // Topmost round (i == 0) tilts its nose slightly upward around its rear rim before pushing.
+                        if (i == 0 && MathF.Abs(topTilt) > 0.01f)
+                        {
+                            Vector2 rimPivot = new Vector2(clip.clipRearOffset, dy);
+                            localPos = RotateScreenClockwise(localPos, rimPivot, topTilt);
+                            localRot = topTilt;
+                        }
+                        Vector2 rCenter = sample.round.position + RotateScreenClockwise(localPos, Vector2.Zero, sample.round.rot);
+                        float rAngle = sample.round.rot + localRot + round.rotation;
+                        GraphWeaponAnimPose.ApplyWeapon(sample, comp, ref rCenter, ref rAngle);
+                        placed.Add(new Placed
+                        {
+                            layer = new GraphPartLayer
+                            {
+                                texPath = round.texPath,
+                                size = round.size,
+                                sourceRect = round.sourceRect,
+                                layer = clip.roundLayer,
+                            },
+                            center = rCenter,
+                            size = round.size.Value,
+                            angle = rAngle,
+                        });
+                    }
+                }
+                else
+                {
+                    ThingDef next = mixed?.HandProjectile ?? comp.ProjectileOverride
+                        ?? (comp.parent.def.Verbs.Count > 0 ? comp.parent.def.Verbs[0].defaultProjectile : null);
+                    int clipCount = 0;
+                    if (sample.roundEmpty) clipCount = -1;
+                    else if (mixed != null && mixed.Reloading && sample.roundRemaining)
+                        clipCount = mixed.ReloadStartRounds;
+                    else if (mixed != null && mixed.HasSpeedloader)
+                        clipCount = 6;
+                    GraphLoadRound round = comp.Frame.LoadRound(next, clipCount);
+                    if (round != null && round.size != null)
+                    {
+                        Vector2 center = sample.round.position;
+                        float angle = sample.round.rot + round.rotation;
+                        GraphWeaponAnimPose.ApplyWeapon(sample, comp, ref center, ref angle);
+                        placed.Add(new Placed
+                        {
+                            layer = new GraphPartLayer
+                            {
+                                texPath = round.texPath,
+                                size = round.size,
+                                sourceRect = round.sourceRect,
+                                layer = sample.def?.roundLayer ?? comp.Frame.loadRoundLayer,
+                            },
+                            center = center,
+                            size = round.size.Value,
+                            angle = angle,
+                        });
+                    }
                 }
             }
             if (sample != null) GraphWeaponAnimPose.AddHands(sample, comp, AddHand);
@@ -516,11 +603,11 @@ namespace Helodrace.ModernWar.ModularGraph
                     ? (GraphSlingPhysics.SubMesh(item.layer, bodyMat.mainTexture, flipped) ?? mesh)
                     : mesh;
                 DrawPlane(drawMesh, bodyMat, origin, local, item.layer.layer * LayerAltitudeStep, item.size * CellsPerPixel, yaw, bodyAngle);
-                // A swinging sling swivel is not in the rifle's outline; its own follows its angle.
-                if (item.layer.motion == GraphPartMotion.SlingSwivel)
+                // Moving action layers (bolt, lifted bolt, op-rod, lever, hammer, charging handle, sling swivel) carry their own outline live.
+                if (GraphWeaponOutline.IsDynamicMotion(item.layer.motion))
                 {
-                    GraphWeaponOutline.Silhouette swivel = GraphWeaponOutline.ForSwivel(item.layer);
-                    if (swivel != null) DrawOutline(mesh, swivel, origin, item.center, item.angle, reference, flipped, bodyAngle);
+                    GraphWeaponOutline.Silhouette dyn = GraphWeaponOutline.ForDynamicLayer(item.layer);
+                    if (dyn != null) DrawOutline(mesh, dyn, origin, item.center, item.angle, reference, flipped, bodyAngle);
                 }
                 if (thermal == null) continue;
                 Material wet = WetOf(thermal, item.slot, item.layer);
@@ -678,6 +765,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public float boltLift;
         /// <summary>Lever thrown, 0..1 of its swing (only animation clips move it).</summary>
         public float leverThrow;
+        /// <summary>Grip safety depressed, 0..1 of its swing (1 while held by a pawn or firing).</summary>
+        public float gripSafety;
 
         public static readonly GraphWeaponPose Rest = default;
 

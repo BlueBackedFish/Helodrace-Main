@@ -198,7 +198,8 @@ def layout(spec, shapes):
     bbox = {n: b for n, b in shape_boxes(spec).items() if n not in drop}
     top = min(b[1] for b in bbox.values())
     bottom = max(b[3] for b in bbox.values())
-    bore_y = round(MARGIN + (by - top) * k)
+    # ``bore_y``: the line held where it was, for a gun whose clips and points are already made on that canvas
+    bore_y = spec.get("bore_y") or round(MARGIN + (by - top) * k)
     right = max(b[2] for b in bbox.values()) - spec["span_kra"][0]   # a muzzle brake may stand past the published length
     w = round(BUTT_X + max(spec["length_cm"] * PX_PER_CM + 100, right * k + MARGIN))
     h = round(bore_y + (bottom - by) * k + MARGIN)
@@ -320,10 +321,13 @@ def art(family):
     # The carrier's run takes every part that rides on it (a pump's slide, a bolt's handle).
     riders = spec.motion_parts("BoltCarrier") + spec.motion_parts("ChargingHandle") + spec.motion_parts("BoltHandle")
     lifted = spec.lifted_parts()
-    at_rest = [n for n in order if n not in lifted]
+    # ``optional``: drawn and exported, but fitted only in place of another part (a rail for a scope base)
+    optional = [n for n, p in spec["parts"].items() if p.get("optional")]
+    at_rest = [n for n in order if n not in lifted and n not in optional]
     # a bolt traced turned open (``lifted`` parts) stands in for the closed bolt and handle once lifted: the
     # open bolt is checked where it turns and where it is drawn back
-    open_view = [n for n in order if n not in riders or spec["parts"][n].get("motion") == "ChargingHandle"]
+    open_view = [n for n in order if n not in optional
+                 and (n not in riders or spec["parts"][n].get("motion") == "ChargingHandle")]
     if lifted:
         poses.append({"name": "bolt_lifted", "assembly": [spec.key(n) for n in open_view]})
     if riders:

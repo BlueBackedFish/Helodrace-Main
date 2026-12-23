@@ -71,7 +71,7 @@
     <modExtensions>
       <li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>2</HD_Turning><HD_Milling>2</HD_Milling></requirements></li>
       <!-- The four-shell tube, counted like the M1897's: without the shell in the chamber. Shells go in singly. -->
-      <li Class="Helodrace.PersonalMagazineExtension"><capacity>4</capacity><reloadSeconds>5</reloadSeconds><loadOneAtATime>true</loadOneAtATime><cycleSeconds>0.35</cycleSeconds><altCycleSeconds>0.25</altCycleSeconds><warmupFactor>1.25</warmupFactor></li>
+      <li Class="Helodrace.PersonalMagazineExtension"><capacity>4</capacity><reloadSeconds>5</reloadSeconds><loadOneAtATime>true</loadOneAtATime><magazineStyle>Tube</magazineStyle><cycleSeconds>0.35</cycleSeconds><altCycleSeconds>0.25</altCycleSeconds><warmupFactor>1.25</warmupFactor></li>
     </modExtensions>
   </ThingDef>
 

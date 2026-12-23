@@ -88,7 +88,24 @@
     <casingRotation>90</casingRotation>
     <casingSize>29,152</casingSize>
     <casingSourceRect>115,82,26,138</casingSourceRect>
-    <!-- Loose rounds drawn in the hand while loading (anim_spec.json rounds; art at 2.15 px/mm). -->
+    <chamberLayer>3.7</chamberLayer>
+    <loadRoundLayer>3.2</loadRoundLayer>
+    <ejectionStyle>ManualRight</ejectionStyle>
+    <emptyClipTexPath>Weapons/GreatWar/Ammo/HD_Clip_3006_Empty</emptyClipTexPath>
+    <emptyClipSize>152,28</emptyClipSize>
+    <!-- PMAG-style dynamic stripper clip: steel clip bar stays fixed in bridge while 5 individual .30-06 rounds slide downward into the magazine (remaining rounds stay at the bottom of the clip). -->
+    <stripperClip>
+      <clipTexPath>Weapons/GreatWar/Ammo/HD_Clip_3006_Empty</clipTexPath>
+      <clipSize>152.1,25.7</clipSize>
+      <clipSourceRect>60,115,136,23</clipSourceRect>
+      <clipRotation>90</clipRotation>
+      <capacity>5</capacity>
+      <pitch>29.1</pitch>
+      <clipRearOffset>-94</clipRearOffset>
+      <roundLayer>3.2</roundLayer>
+      <clipLayer>3.6</clipLayer>
+    </stripperClip>
+    <!-- Individual .30-06 rounds stacked dynamically on the stripper clip (supports mixed ammo). -->
     <loadRounds>
       <li><projectile>HD_Bullet_3006M2Ball_Proj</projectile><texPath>Weapons/GreatWar/Ammo/3006/HD_3006_M2Ball</texPath><size>29.1,204.7</size><sourceRect>115,37,26,183</sourceRect></li>
       <li><projectile>HD_Bullet_3006M2AP_Proj</projectile><texPath>Weapons/GreatWar/Ammo/3006/HD_3006_M2AP</texPath><size>29.1,205.8</size><sourceRect>115,36,26,184</sourceRect></li>

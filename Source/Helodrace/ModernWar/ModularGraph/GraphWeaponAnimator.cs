@@ -58,7 +58,7 @@ namespace Helodrace.ModernWar.ModularGraph
                || (cycleStarts.Count > 0 && now < cycleStarts[cycleStarts.Count - 1] + cycleSeconds);
 
         /// <summary>Pulls the trigger for one burst (automatic triggers fire <paramref name="autoRounds"/>).</summary>
-        public void Fire(double now, GraphWeaponPerformance stats, Vector2 ejectionPort, int autoRounds = 6)
+        public void Fire(double now, GraphWeaponPerformance stats, Vector2 ejectionPort, int autoRounds = 6, bool ejectOnReloadOnly = false)
         {
             if (Busy(now)) return;
             triggerPressAt = now;
@@ -101,6 +101,7 @@ namespace Helodrace.ModernWar.ModularGraph
             this.ejectionPort = ejectionPort;
             hasGas = stats.SelfLoading;
             openBolt = stats.OpenBolt;
+            this.ejectOnReloadOnly = ejectOnReloadOnly;
             triggerReleaseAt = cycleStarts[cycleStarts.Count - 1] + cycleSeconds * 0.55;
             Stoppage = GraphStoppage.None;
         }
@@ -109,7 +110,15 @@ namespace Helodrace.ModernWar.ModularGraph
         private Vector2 ejectionPort;
         private bool hasGas = true;
         private bool openBolt;
+        private bool ejectOnReloadOnly;
         private readonly HashSet<double> ejected = new HashSet<double>();
+
+        /// <summary>Throws <paramref name="count"/> spent casings out of <paramref name="origin"/> during a revolver reload.</summary>
+        public void EjectSpentCases(double now, Vector2 origin, int count, double intervalSeconds = 0.05)
+        {
+            for (int i = 0; i < count; i++)
+                casings.Add(new Casing { start = now + i * intervalSeconds * SlowMotion / 4f, origin = origin, spin = RandomSpin() });
+        }
 
         /// <summary>Pulls the charging handle: clears a stoppage and cocks the hammer.</summary>
         public void Charge(double now, Vector2 ejectionPort)
@@ -163,7 +172,7 @@ namespace Helodrace.ModernWar.ModularGraph
                     flashAt = start;
                 }
                 double ejectAt = start + cycleSeconds * EjectFraction;
-                if (hasGas && !stuck && now >= ejectAt && !ejected.Contains(-ejectAt))
+                if (hasGas && !ejectOnReloadOnly && !stuck && now >= ejectAt && !ejected.Contains(-ejectAt))
                 {
                     ejected.Add(-ejectAt);
                     casings.Add(new Casing { start = ejectAt, origin = ejectionPort, spin = RandomSpin() });
@@ -195,6 +204,17 @@ namespace Helodrace.ModernWar.ModularGraph
             float press = Ramp(now, triggerPressAt, 0.05 * SlowMotion / 4f);
             float release = Ramp(now, triggerReleaseAt, 0.06 * SlowMotion / 4f);
             return 14f * press * (1f - release);
+        }
+
+        /// <summary>Normalized trigger pull (0..1) from a trigger angle in degrees, used by straight-pull triggers.</summary>
+        public static float TriggerPullRatio(float triggerAngle) => Mathf.Clamp01(triggerAngle / 14f);
+
+        /// <summary>Grip safety depression (0 out at rest, 1 depressed into the frame while gripping to fire).</summary>
+        public float GripSafetyAmount(double now)
+        {
+            float press = Ramp(now, triggerPressAt, 0.03 * SlowMotion / 4f);
+            float release = Ramp(now, triggerReleaseAt + 0.08 * SlowMotion / 4f, 0.08 * SlowMotion / 4f);
+            return press * (1f - release);
         }
 
         /// <summary>
@@ -323,7 +343,8 @@ namespace Helodrace.ModernWar.ModularGraph
             return HammerFallen * fall * (1f - pushed);
         }
 
-        public static float HammerDrawAngle(float fall) => (fall / 38f - 1f) * 90f;
+        public static float HammerDrawAngle(float fall, float swing = 0f)
+            => (fall / HammerFallen - 1f) * (swing != 0f ? swing : 90f);
 
         /// <summary>Hammer fall in degrees: 0 cocked, 38 fallen on the firing pin (see <see cref="HammerDrawAngle"/> for the drawn rotation).</summary>
         public float HammerAngle(double now)

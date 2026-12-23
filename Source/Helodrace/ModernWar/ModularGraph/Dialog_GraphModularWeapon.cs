@@ -30,6 +30,13 @@ namespace Helodrace.ModernWar.ModularGraph
         private const float InstallSeconds = 0.38f;
         /// <summary>Selection key of the ammunition row, listed in the frame's slot groups like a part slot.</summary>
         public const string AmmoSlot = "ammunition";
+        /// <summary>Selection key of a shotgun's secondary shell, listed right after its ammunition.</summary>
+        public const string SecondaryAmmoSlot = "secondary_ammunition";
+
+        private static bool IsAmmoSlot(string slot) => slot == AmmoSlot || slot == SecondaryAmmoSlot;
+
+        /// <summary>The cartridge standing in an ammunition row or box.</summary>
+        private ThingDef AmmoIn(string slot) => slot == SecondaryAmmoSlot ? comp.SecondaryAmmo : comp.Ammo;
         /// <summary>Time to move into or out of an inspection pose at normal speed.</summary>
         private const float PoseSeconds = 0.35f;
         /// <summary>Time to reassemble from a pose before the rifle fires or is charged.</summary>
@@ -126,7 +133,7 @@ namespace Helodrace.ModernWar.ModularGraph
             public List<GraphWeaponPartDef> parts;
             public Dictionary<string, int> steps;
             public float gas;
-            public ThingDef ammo;
+            public ThingDef ammo, secondaryAmmo;
         }
 
         private const int UndoLimit = 50;
@@ -276,6 +283,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 steps = new Dictionary<string, int>(comp.PartSteps),
                 gas = comp.GasSetting,
                 ammo = comp.Ammo,
+                secondaryAmmo = comp.SecondaryAmmo,
             });
             if (undo.Count > UndoLimit) undo.RemoveAt(0);
         }
@@ -317,6 +325,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 void Load() => SwapAmmo(ammo);
                 if (Working || !WaitForReassembly(Load)) Load();
             }
+            if (last.secondaryAmmo != comp.SecondaryAmmo) comp.SetSecondaryAmmo(last.secondaryAmmo);
             return true;
         }
 
@@ -429,7 +438,7 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             if (AmmoActive || WaitForReassembly(Fire)) return;
             GraphWeaponPerformance stats = comp.Performance;
-            animator.Fire(Now, stats, EjectionPort());
+            animator.Fire(Now, stats, EjectionPort(), ejectOnReloadOnly: comp.Frame.ejectOnReloadOnly);
             if (!stats.CanFire) ShowMessage("HDG_Message_CannotFire".Translate(MissingSlotsText(stats)));
         }
 
@@ -448,6 +457,9 @@ namespace Helodrace.ModernWar.ModularGraph
             if (AmmoActive || WaitForReassembly(Reload)) return;
             GraphWeaponPerformance stats = comp.Performance;
             if (stats == null || stats.Capacity <= 0) return;
+            int spent = animator.RoundsLoaded >= 0 ? Math.Max(0, stats.Capacity - animator.RoundsLoaded) : stats.Capacity;
+            if (comp.Frame.ejectOnReloadOnly && spent > 0)
+                animator.EjectSpentCases(Now, EjectionPort(), spent);
             animator.RoundsLoaded = stats.Capacity;
             animator.ReleaseBolt(Now);
         }
@@ -514,6 +526,16 @@ namespace Helodrace.ModernWar.ModularGraph
             if (ammo == null || ammo == comp.Ammo || comp.Frame.AmmoOption(ammo) == null || pendingAction != null || animator.Busy(Now)) return false;
             PushUndo();
             SwapAmmo(ammo);
+            return true;
+        }
+
+        /// <summary>Picks the shell a shotgun's holder chambers by hand (null for none); false when nothing changes.</summary>
+        public bool ChangeSecondaryAmmo(ThingDef ammo)
+        {
+            if (ammo == comp.SecondaryAmmo || ammo != null && (ammo == comp.Ammo || comp.Frame.AmmoOption(ammo) == null)) return false;
+            PushUndo();
+            comp.SetSecondaryAmmo(ammo);
+            (ammo == null ? SoundDefOf.Tick_Low : SoundDefOf.Tick_High).PlayOneShotOnCamera();
             return true;
         }
 
@@ -1164,6 +1186,7 @@ namespace Helodrace.ModernWar.ModularGraph
             UpdateCandidate();
             foreach (GraphPartNode node in comp.Assembly.Supported)
             {
+                if (node.def.hideOnWeapon) continue;
                 float alpha = 1f;
                 Vector2 slide = Vector2.Zero;
                 double start;
@@ -1272,6 +1295,14 @@ namespace Helodrace.ModernWar.ModularGraph
             if (layer.motion == GraphPartMotion.ChargingHandle)
                 return new Vector2(-Mathf.Max(animator.HandleTravel(now), AmmoHandleTravel(now)) * comp.Frame.carrierTravel, 0f);
             if (layer.motion == GraphPartMotion.LauncherBarrel) return new Vector2(launcherBarrelPx, 0f);
+            if (layer.motion == GraphPartMotion.Trigger && layer.travel != 0f)
+                return new Vector2(-GraphWeaponAnimator.TriggerPullRatio(Mathf.Max(animator.TriggerAngle(now), DemoTriggerAngle(now))) * layer.travel, 0f);
+            if (layer.motion == GraphPartMotion.TiltingBarrel)
+            {
+                float tiltT = Mathf.Clamp01(CarrierTravel(now) / 0.25f);
+                tiltT = tiltT * tiltT * (3f - 2f * tiltT);
+                return new Vector2(-tiltT * layer.travel, 0f);
+            }
             if (layer.motion != GraphPartMotion.BoltCarrier && layer.motion != GraphPartMotion.Spring) return Vector2.Zero;
             return new Vector2(-CarrierTravel(now) * comp.Frame.carrierTravel, 0f);
         }
@@ -1280,8 +1311,15 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             switch (layer.motion)
             {
-                case GraphPartMotion.Trigger: return Mathf.Max(animator.TriggerAngle(now), DemoTriggerAngle(now));
-                case GraphPartMotion.Hammer: return GraphWeaponAnimator.HammerDrawAngle(Mathf.Max(animator.HammerAngle(now), DemoHammerAngle(now)));
+                case GraphPartMotion.Trigger: return layer.travel != 0f ? 0f : Mathf.Max(animator.TriggerAngle(now), DemoTriggerAngle(now));
+                case GraphPartMotion.Hammer: return GraphWeaponAnimator.HammerDrawAngle(Mathf.Max(animator.HammerAngle(now), DemoHammerAngle(now)), layer.swing);
+                case GraphPartMotion.GripSafety: return Mathf.Max(animator.GripSafetyAmount(now), DemoTriggerAngle(now) > 0f ? 1f : 0f) * layer.swing;
+                case GraphPartMotion.TiltingBarrel:
+                {
+                    float tiltT = Mathf.Clamp01(CarrierTravel(now) / 0.25f);
+                    tiltT = tiltT * tiltT * (3f - 2f * tiltT);
+                    return tiltT * layer.swing;
+                }
                 case GraphPartMotion.SlingSwivel: return GraphSlingPhysics.SamplePreview(this, layer, userPan, 0f, animator.ShotsFired, animator.CarrierTravel(now), now);
                 default: return 0f;
             }

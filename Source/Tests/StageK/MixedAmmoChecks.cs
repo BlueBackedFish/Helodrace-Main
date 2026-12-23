@@ -187,8 +187,83 @@ public sealed partial class Checks
         for(int i=0;i<4;i++)Check(PawnShot(shooter,target),"Native M4A1 shot "+(i+1));
         var m4Shots=MixedShots(shooter,m4Start);
         Check(m4Shots.SequenceEqual(Repeat(mix,0,4)),"M4A1 fires the mixed order; actual="+string.Join(",",m4Shots));
-        Check(graph.MagazineRounds==m4Mag.Capacity-4&&m4Mag.Rounds==m4Mag.Capacity-4,"See-through magazine count follows the shots");
+        Check(graph.MagazineRounds==m4Mag.Capacity-5&&graph.ChamberLoaded&&m4Mag.Rounds==m4Mag.Capacity-4,"See-through magazine count follows the shots, one round in the chamber");
         Check(m4Mag.ProjectileAt(0).defName==mix[0],"Next round shown at the feed lips is the next to fire");
+
+        // ---- Chambered round: a reload with one in the chamber ends one over the magazine ----
+        PersonalReload.RequestReload(shooter,m4);yield return m4Mag.ReloadSeconds.SecondsToTicks()+10;
+        Check(m4Mag.Rounds==m4Mag.Capacity+1&&graph.MagazineRounds==m4Mag.Capacity&&m4Mag.Full,"A tactical reload keeps the chambered round; rounds="+m4Mag.Rounds);
+        int keptStart=itemShots.Count;for(int i=0;i<3;i++)PawnShot(shooter,target);
+        var kept=MixedShots(shooter,keptStart);
+        Check(kept.SequenceEqual(new[]{mix[0],mix[0],mix[1]}),"The kept round fires first, then the new magazine from its first round; actual="+string.Join(",",kept));
+        Check(!garand.GetComp<CompPersonalMagazine>().SeparateChamber,"An en-bloc clip rifle has no extra chambered round");
+        foreach(string n in new[]{"HD_Gun_ColtSAA_Weapon","HD_Gun_M3A1_Weapon","HD_Gun_M1918A2HAR_Weapon","HD_Gun_M700_Weapon","HD_Gun_WinM1887_Weapon","HD_Gun_M249_Weapon","HD_Gun_Nailgun_Weapon"})
+        {var d=DefDatabase<ThingDef>.GetNamedSilentFail(n);if(d!=null)Check(!((ThingWithComps)ThingMaker.MakeThing(d)).GetComp<CompPersonalMagazine>().SeparateChamber,"No extra chambered round: "+n);else Check(false,"Missing gun "+n);}
+
+        // ---- Shotguns: no mixed tube, a secondary shell put into the chamber by hand ----
+        var post=shooter.Position;shooter.drafter.Drafted=true;
+        var buck="HD_Bullet_12Gauge00Buck_Proj";var slug="HD_Bullet_12gaSlug_Proj";var slugAmmo=Def<ThingDef>("HD_Ammunition_12gaSlug_Ammo");
+        foreach(string n in new[]{"HD_Gun_M870_Weapon","HD_Gun_M500_Weapon","HD_Gun_M1014_Weapon"})
+        {
+            settings.personalReload=true;shooter.equipment.DestroyAllEquipment();shooter.Position=post;shooter.Notify_Teleported();shooter.drafter.Drafted=true;
+            var gun=(ThingWithComps)ThingMaker.MakeThing(Def<ThingDef>(n));shooter.equipment.AddEquipment(gun);
+            var mag=gun.GetComp<CompPersonalMagazine>();var g=gun.GetComp<Helodrace.ModernWar.ModularGraph.CompGraphModularWeapon>();int cap=mag.Capacity;
+            Check(mag.IsShotgun&&!mag.MixedAvailable&&mag.SecondaryAvailable&&mag.SeparateChamber&&mag.MagazineStyle==PersonalMagazineStyle.Tube,"Shotgun offers a secondary shell and no mixed order: "+n);
+            mag.StartSecondaryLoad();Check(!mag.Reloading,"Nothing is loaded until a secondary shell is picked: "+n);
+            g.SetSecondaryAmmo(g.Ammo);Check(g.SecondaryAmmo==null,"The loaded shell is not its own secondary: "+n);
+            g.SetSecondaryAmmo(slugAmmo);Check(g.SecondaryAmmo==slugAmmo,"Slug picked: "+n);
+            Check(Helodrace.ModernWar.ModularGraph.GraphWeaponAnimPlayer.Choose(g,Helodrace.ModernWar.ModularGraph.GraphAnimKind.ChamberLoad,Helodrace.ModernWar.ModularGraph.GraphAnimVariant.Any,Helodrace.ModernWar.ModularGraph.GraphStoppage.None)!=null,"A chamber loading clip exists: "+n);
+            int ticks=mag.SecondaryLoadSeconds.SecondsToTicks()+5;
+            mag.StartSecondaryLoad();Check(mag.LoadingSecondary&&mag.BlocksFiring,"Loading the shell keeps the gun from firing: "+n);
+            yield return ticks/2;
+            Check(!mag.ChamberLoaded&&mag.Rounds==cap-1,"The chamber is cleared part way: "+n+" rounds="+mag.Rounds);
+            yield return ticks;
+            Check(mag.SecondaryChambered&&mag.Rounds==cap&&mag.RoundsInMagazine==cap-1,"The slug is chambered and the tube is untouched: "+n+" "+mag.RoundsText);
+            PersonalReload.RequestReload(shooter,gun);yield return mag.HolderReloadSeconds.SecondsToTicks()+20;
+            Check(mag.Rounds==cap+1&&mag.SecondaryChambered,"Topping up the tube leaves the slug chambered: "+n+" "+mag.RoundsText);
+            string save=System.IO.Path.Combine(output,"secondary-"+n+".xml");Thing copy=gun;
+            Scribe.saver.InitSaving(save,"check");Scribe_Deep.Look(ref copy,"gun");Scribe.saver.FinalizeSaving();
+            copy=null;Scribe.loader.InitLoading(save);Scribe_Deep.Look(ref copy,"gun");Scribe.loader.FinalizeLoading();
+            var copyMag=((ThingWithComps)copy).GetComp<CompPersonalMagazine>();
+            Check(copyMag.Rounds==cap+1&&copyMag.SecondaryChambered&&copy.TryGetComp<Helodrace.ModernWar.ModularGraph.CompGraphModularWeapon>().SecondaryAmmo==slugAmmo,"The picked shell and the chambered slug survive saving: "+n+" "+copyMag.RoundsText);
+            int s=itemShots.Count;PawnShot(shooter,target);var first=MixedShots(shooter,s);
+            Check(first.Length==1&&first[0]==slug&&mag.FiredProjectile.defName==slug,"The slug fires first: "+n+" actual="+string.Join(",",first));
+            s=itemShots.Count;PawnShot(shooter,target);var second=MixedShots(shooter,s);
+            Check(second.Length>1&&second.All(p=>p==buck),"Buckshot follows from the tube: "+n+" actual="+string.Join(",",second));
+            while(!mag.Empty)PawnShot(shooter,target);
+            mag.StartSecondaryLoad();yield return ticks+2;
+            Check(mag.Rounds==1&&mag.RoundsInMagazine==0&&mag.SecondaryChambered,"An empty gun takes a single slug: "+n+" "+mag.RoundsText);
+            PawnShot(shooter,target);Check(mag.Empty,"Empty after it: "+n);
+            PersonalReload.RequestReload(shooter,gun);yield return mag.HolderReloadSeconds.SecondsToTicks()+20;
+            Check(mag.Rounds==cap,"A reload from empty fills the tube only: "+n+" "+mag.RoundsText);
+            settings.personalReload=false;
+            mag.StartSecondaryLoad();yield return ticks+2;s=itemShots.Count;PawnShot(shooter,target);PawnShot(shooter,target);
+            var free=MixedShots(shooter,s);
+            Check(free[0]==slug&&free.Length>1&&free.Skip(1).All(p=>p==buck),"Works for one shot with reloading turned off: "+n);
+            settings.personalReload=true;
+            if(GenCommandLine.TryGetCommandLineArg("hdKMixedAmmoShots",out _))
+            {
+                Find.Selector.ClearSelection();Find.Selector.Select(shooter);Find.CameraDriver.config.sizeRange.min=2f;Find.CameraDriver.SetRootPosAndSize(shooter.Position.ToVector3Shifted(),2.5f);
+                yield return 60;mag.StartSecondaryLoad();
+                for(int k=0;k<8;k++)
+                {
+                    for(int i=0;i<ticks/9;i++){shooter.Rotation=Rot4.East;yield return 1;}shooter.Rotation=Rot4.East;
+                    UnityEngine.ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(output,"secondary-"+n+"-"+k+".png"));yield return 1;
+                }
+                yield return ticks;
+                UnityEngine.ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(output,"secondary-"+n+"-loaded.png"));yield return 2;
+                var bench=new Helodrace.ModernWar.ModularGraph.Dialog_GraphModularWeapon(g);
+                bench.SelectSlot(Helodrace.ModernWar.ModularGraph.Dialog_GraphModularWeapon.SecondaryAmmoSlot);Find.WindowStack.Add(bench);
+                for(int i=0;i<20;i++)yield return 1;
+                Check(bench.VisibleSlots.Contains(Helodrace.ModernWar.ModularGraph.Dialog_GraphModularWeapon.SecondaryAmmoSlot)&&bench.CatalogTiles.Count>=9,"The modding window lists secondary shells: "+n);
+                UnityEngine.ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(output,"bench-"+n+".png"));
+                for(int i=0;i<10;i++)yield return 1;
+                Check(bench.ClickTile(bench.CatalogTiles[0])&&g.SecondaryAmmo==null&&bench.Undo()&&g.SecondaryAmmo==slugAmmo,"None clears the secondary shell and undo brings it back: "+n);
+                bench.Close();yield return 1;
+            }
+        }
+        shooter.drafter.Drafted=false;
+        shooter.equipment.DestroyAllEquipment();shooter.equipment.AddEquipment(m4=(ThingWithComps)ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_M4A1_Weapon")));m4Mag=m4.GetComp<CompPersonalMagazine>();
         if(GenCommandLine.TryGetCommandLineArg("hdKMixedAmmoShots",out _))
         {
             Find.CameraDriver.JumpToCurrentMapLoc(playMap.Center);

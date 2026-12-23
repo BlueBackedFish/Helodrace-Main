@@ -33,8 +33,8 @@ Box is the texture's place on the canvas: left, top, width, height.
 
 | defName | kind | length | tracks |
 |---|---|---|---|
-| HDGA_M1A1Carbine_ReloadTactical | Reload | 2.6 | hand:left visible, hand:left x, hand:left y, hand:right x, hand:right y, slot:magazine visible, slot:magazine y, weapon rot, weapon y |
-| HDGA_M1A1Carbine_ReloadEmpty | Reload | 3.1 | hand:left visible, hand:left x, hand:left y, hand:right x, hand:right y, pose carrier, slot:magazine visible, slot:magazine y, weapon rot, weapon y |
+| HDGA_M1A1Carbine_ReloadTactical | Reload | 2.8 | hand:left visible, hand:left x, hand:left y, hand:right x, hand:right y, slot:magazine rot, slot:magazine visible, slot:magazine x, slot:magazine y, spare:magazine rot, spare:magazine visible, spare:magazine x, spare:magazine y, weapon rot, weapon y |
+| HDGA_M1A1Carbine_ReloadEmpty | Reload | 3.0 | hand:left visible, hand:left x, hand:left y, hand:right x, hand:right y, pose carrier, slot:magazine rot, slot:magazine visible, slot:magazine x, slot:magazine y, weapon rot, weapon x, weapon y |
 
 ## Clips needed
 

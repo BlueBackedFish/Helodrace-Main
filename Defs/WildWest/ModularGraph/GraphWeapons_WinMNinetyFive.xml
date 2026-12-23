@@ -82,6 +82,13 @@
     <!-- The bolt's run (anim_spec.json travel_cm, 8.00 cm). -->
     <carrierTravel>192.4</carrierTravel>
     <automaticBurstShots>1</automaticBurstShots>
+    <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_30Army</casingTexPath>
+    <casingRotation>90</casingRotation>
+    <casingSize>34,143</casingSize>
+    <casingSourceRect>113,64,30,128</casingSourceRect>
+    <chamberLayer>1.5</chamberLayer>
+    <loadRoundLayer>6.5</loadRoundLayer>
+    <ejectionStyle>TopUp</ejectionStyle>
     <!-- Loose rounds drawn in the hand while loading (anim_spec.json rounds; art at 2.15 px/mm). -->
     <loadRounds>
       <li><projectile>HD_Bullet_30Army_Proj</projectile><texPath>Weapons/WildWest/Ammo/HD_Bullet_30Army</texPath><size>33.6,187.9</size><sourceRect>113,44,30,168</sourceRect></li>

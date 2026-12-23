@@ -26,33 +26,64 @@
     </events>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
 
+  <!-- Per-round top-loading lever shotgun reload synced to per-round gauge via RoundIn. -->
   <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
     <defName>HDGA_WinM1887_Reload</defName>
     <label>Frontier Arms M1887 loading</label>
     <family>WinM1887</family>
     <kind>Reload</kind>
     <length>1</length>
+    <perRound>true</perRound>
+    <loopStart>0.2</loopStart>
+    <loopEnd>0.8</loopEnd>
     <tracks>
-      <li><target>hand:right</target><channel>x</channel>
-        <keys><li>0 996.7 EaseInOut</li><li>0.12 1315.6</li><li>0.127 1315.6 EaseIn</li><li>0.187 1315.6 EaseOut</li><li>0.231 1315.6</li><li>0.275 1315.6 EaseIn</li><li>0.335 1315.6 EaseOut</li><li>0.379 1315.6</li><li>0.423 1315.6 EaseIn</li><li>0.483 1315.6 EaseOut</li><li>0.527 1315.6</li><li>0.571 1315.6 EaseIn</li><li>0.631 1315.6 EaseOut</li><li>0.675 1315.6</li><li>0.719 1315.6 EaseIn</li><li>0.779 1315.6 EaseOut</li><li>0.823 1315.6</li><li>1 996.7</li></keys></li>
-      <li><target>hand:right</target><channel>y</channel>
-        <keys><li>0 544.5 EaseInOut</li><li>0.12 224.1</li><li>0.127 224.1 EaseIn</li><li>0.187 188.1 EaseOut</li><li>0.231 224.1</li><li>0.275 224.1 EaseIn</li><li>0.335 188.1 EaseOut</li><li>0.379 224.1</li><li>0.423 224.1 EaseIn</li><li>0.483 188.1 EaseOut</li><li>0.527 224.1</li><li>0.571 224.1 EaseIn</li><li>0.631 188.1 EaseOut</li><li>0.675 224.1</li><li>0.719 224.1 EaseIn</li><li>0.779 188.1 EaseOut</li><li>0.823 224.1</li><li>1 544.5</li></keys></li>
-      <li><target>hand:left</target><channel>x</channel>
-        <keys><li>0 1886.8</li></keys></li>
-      <li><target>hand:left</target><channel>y</channel>
-        <keys><li>0 234.4</li></keys></li>
-      <li><target>hand:round</target><channel>x</channel>
-        <keys><li>0 1315.6</li><li>0.127 1315.6 EaseIn</li><li>0.187 1315.6</li><li>0.275 1315.6 EaseIn</li><li>0.335 1315.6</li><li>0.423 1315.6 EaseIn</li><li>0.483 1315.6</li><li>0.571 1315.6 EaseIn</li><li>0.631 1315.6</li><li>0.719 1315.6 EaseIn</li><li>0.779 1315.6</li></keys></li>
-      <li><target>hand:round</target><channel>y</channel>
-        <keys><li>0 218.1</li><li>0.127 218.1 EaseIn</li><li>0.187 182.1</li><li>0.275 218.1 EaseIn</li><li>0.335 182.1</li><li>0.423 218.1 EaseIn</li><li>0.483 182.1</li><li>0.571 218.1 EaseIn</li><li>0.631 182.1</li><li>0.719 218.1 EaseIn</li><li>0.779 182.1</li></keys></li>
-      <li><target>hand:round</target><channel>visible</channel>
-        <keys><li>0 0 Step</li><li>0.127 1 Step</li><li>0.187 0 Step</li><li>0.275 1 Step</li><li>0.335 0 Step</li><li>0.423 1 Step</li><li>0.483 0 Step</li><li>0.571 1 Step</li><li>0.631 0 Step</li><li>0.719 1 Step</li><li>0.779 0 Step</li></keys></li>
-      <li><target>weapon</target><channel>rot</channel>
-        <keys><li>0 0 EaseOut</li><li>0.06 -8</li><li>0.94 -8 EaseInOut</li><li>1 0</li></keys></li>
-      <li><target>weapon</target><channel>y</channel>
-        <keys><li>0 0 EaseOut</li><li>0.06 -10</li><li>0.94 -10 EaseInOut</li><li>1 0</li></keys></li>
-      <li><target>pose</target><channel>lever</channel>
-        <keys><li>0 0</li><li>0.04 0 EaseInOut</li><li>0.11 1</li><li>0.88 1 EaseInOut</li><li>0.96 0</li></keys></li>
+      <li>
+        <target>weapon</target><channel>rot</channel>
+        <keys><li>0 0 EaseOut</li><li>0.1 -8 EaseInOut</li><li>0.7 -6.2 EaseOut</li><li>0.8 -8 EaseInOut</li><li>1 0</li></keys>
+      </li>
+      <li>
+        <target>weapon</target><channel>y</channel>
+        <keys><li>0 0 EaseOut</li><li>0.1 -10 EaseInOut</li><li>0.7 -6 EaseOut</li><li>0.8 -10 EaseInOut</li><li>1 0</li></keys>
+      </li>
+      <li>
+        <target>hand:right</target><channel>x</channel>
+        <keys><li>0 996.7 EaseInOut</li><li>0.2 1325 EaseOut</li><li>0.48 1315.6 EaseIn</li><li>0.7 1315.6 EaseOut</li><li>0.8 1325 EaseInOut</li><li>1 996.7</li></keys>
+      </li>
+      <li>
+        <target>hand:right</target><channel>y</channel>
+        <keys><li>0 544.5 EaseInOut</li><li>0.2 125 EaseOut</li><li>0.48 175 EaseIn</li><li>0.7 215 EaseOut</li><li>0.8 125 EaseInOut</li><li>1 544.5</li></keys>
+      </li>
+      <li>
+        <target>hand:left</target><channel>x</channel>
+        <keys><li>0 1886.8</li></keys>
+      </li>
+      <li>
+        <target>hand:left</target><channel>y</channel>
+        <keys><li>0 234.4</li></keys>
+      </li>
+      <li>
+        <target>hand:round</target><channel>x</channel>
+        <keys><li>0 1325</li><li>0.24 1325 EaseOut</li><li>0.48 1315.6 EaseIn</li><li>0.7 1315.6</li></keys>
+      </li>
+      <li>
+        <target>hand:round</target><channel>y</channel>
+        <keys><li>0 132</li><li>0.24 132 EaseOut</li><li>0.48 182 EaseIn</li><li>0.7 220</li></keys>
+      </li>
+      <li>
+        <target>hand:round</target><channel>rot</channel>
+        <keys><li>0 -8</li><li>0.24 -8 EaseOut</li><li>0.7 4</li></keys>
+      </li>
+      <li>
+        <target>hand:round</target><channel>visible</channel>
+        <keys><li>0 0 Step</li><li>0.24 1 Step</li><li>0.7 0 Step</li></keys>
+      </li>
+      <li>
+        <target>pose</target><channel>lever</channel>
+        <keys><li>0 0</li><li>0.04 0 EaseOut</li><li>0.18 1</li><li>0.82 1 EaseInOut</li><li>0.96 0</li><li>1 0</li></keys>
+      </li>
     </tracks>
+    <events>
+      <li><t>0.7</t><name>RoundIn</name></li>
+    </events>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
 </Defs>

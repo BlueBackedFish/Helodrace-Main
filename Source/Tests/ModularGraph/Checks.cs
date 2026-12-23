@@ -1197,7 +1197,7 @@ public sealed partial class Checks : GameComponent
             // action is worked by a Cycle clip after each shot.
             var legacyFrames = DefDatabase<GraphWeaponFrameDef>.AllDefs.Where(f => !f.moddable).Select(f => f.defName).OrderBy(n => n).ToList();
             string[] manualFrames = { "HDG_Frame_Henry", "HDG_Frame_KragJorgensen", "HDG_Frame_M1897", "HDG_Frame_WinM1887",
-                "HDG_Frame_SprMThree", "HDG_Frame_M1903A4", "HDG_Frame_M40", "HDG_Frame_WinMNinetyFive", "HDG_Frame_SprMOne", "HDG_Frame_SprMThreeHigh",
+                "HDG_Frame_SprMThree", "HDG_Frame_M1903A4", "HDG_Frame_WinMNinetyFive", "HDG_Frame_SprMOne", "HDG_Frame_SprMThreeHigh",
                 "HDG_Frame_WinM1873", "HDG_Frame_M1874" };
             // Single shots load after every shot and have nothing to work between shots.
             string[] singleShots = { "HDG_Frame_SprMOne", "HDG_Frame_SprMThreeHigh", "HDG_Frame_M1874" };
@@ -1236,7 +1236,7 @@ public sealed partial class Checks : GameComponent
                         $"{legacy} has tactical and empty reload animations");
             }
             // A turnbolt traced open: its lifted image stands in for the closed bolt once a Cycle clip lifts past half.
-            foreach (string turnbolt in new[] { "HDG_Frame_SprMThree", "HDG_Frame_M1903A4", "HDG_Frame_M40" })
+            foreach (string turnbolt in new[] { "HDG_Frame_SprMThree", "HDG_Frame_M1903A4", "HDG_Frame_M700" })
             {
                 GraphWeaponFrameDef boltFrame = Def<GraphWeaponFrameDef>(turnbolt);
                 GraphWeaponPartDef boltBody = boltFrame.defaultParts.First(p => p.slot == "receiver");

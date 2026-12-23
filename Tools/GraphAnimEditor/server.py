@@ -23,7 +23,8 @@ from urllib.parse import unquote, urlparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
-GRAPH_DEFS = os.path.join(REPO, "Defs", "ModernWar", "ModularGraph")
+DEFS_DIR = os.path.join(REPO, "Defs")
+GRAPH_DEFS = os.path.join(DEFS_DIR, "ModernWar", "ModularGraph")
 ANIM_REL = os.path.join("Defs", "ModernWar", "ModularGraph", "Animations")
 ANIM_DIR = os.path.join(REPO, ANIM_REL)
 TEXTURES = os.path.join(REPO, "Textures")
@@ -34,6 +35,18 @@ REQUEST_PATH = os.path.join(os.path.expanduser("~"), "AppData", "LocalLow", "Lud
                             "RimWorld by Ludeon Studios", "Helodrace", "GraphAnimLive.txt")
 
 MIRROR = None  # set in main()
+
+
+def graph_def_dirs():
+    """Return every Defs/<era>/ModularGraph directory that exists, sorted by era."""
+    if not os.path.isdir(DEFS_DIR):
+        return []
+    dirs = []
+    for era in sorted(os.listdir(DEFS_DIR)):
+        d = os.path.join(DEFS_DIR, era, "ModularGraph")
+        if os.path.isdir(d):
+            dirs.append(d)
+    return dirs
 
 
 # ------------------------------------------------------------------ Def reading
@@ -66,21 +79,22 @@ def li_texts(el, tag):
 
 
 def read_graph_defs():
-    """Part and frame Defs of every XML in the ModularGraph folder (Animations excluded)."""
+    """Part and frame Defs of every XML in all ModularGraph folders (Animations excluded)."""
     parts, frames, named = {}, [], {}
-    for name in sorted(os.listdir(GRAPH_DEFS)):
-        path = os.path.join(GRAPH_DEFS, name)
-        if not name.endswith(".xml") or not os.path.isfile(path):
-            continue
-        root = ET.parse(path).getroot()
-        for el in root:
-            if el.get("Name"):
-                named[el.get("Name")] = el
-            if el.tag == NS + "GraphWeaponPartDef":
-                part = read_part(el)
-                parts[part["defName"]] = part
-            elif el.tag == NS + "GraphWeaponFrameDef" and el.get("Abstract") != "True":
-                frames.append(el)
+    for gdir in graph_def_dirs():
+        for name in sorted(os.listdir(gdir)):
+            path = os.path.join(gdir, name)
+            if not name.endswith(".xml") or not os.path.isfile(path):
+                continue
+            root = ET.parse(path).getroot()
+            for el in root:
+                if el.get("Name"):
+                    named[el.get("Name")] = el
+                if el.tag == NS + "GraphWeaponPartDef":
+                    part = read_part(el)
+                    parts[part["defName"]] = part
+                elif el.tag == NS + "GraphWeaponFrameDef" and el.get("Abstract") != "True":
+                    frames.append(el)
     return parts, [read_frame(el, named) for el in frames]
 
 
@@ -189,19 +203,21 @@ def frames_json():
 # ------------------------------------------------------------------ animation XML <-> JSON
 
 ANIM_TAG = NS + "GraphWeaponAnimDef"
-FIELDS = ["family", "kind", "variant", "stoppage", "length", "loop", "weight", "handTexPath", "handSize", "handLayer"]
+FIELDS = ["family", "kind", "variant", "stoppage", "length", "loop", "weight", "handTexPath", "handSize", "handLayer", "roundLayer"]
 
 
 def read_anims():
     clips = []
-    if not os.path.isdir(ANIM_DIR):
-        return clips
-    for name in sorted(os.listdir(ANIM_DIR)):
-        if not name.endswith(".xml"):
+    for gdir in graph_def_dirs():
+        adir = os.path.join(gdir, "Animations")
+        if not os.path.isdir(adir):
             continue
-        root = ET.parse(os.path.join(ANIM_DIR, name)).getroot()
-        for el in root.findall(ANIM_TAG):
-            clips.append(read_clip(el, name))
+        for name in sorted(os.listdir(adir)):
+            if not name.endswith(".xml"):
+                continue
+            root = ET.parse(os.path.join(adir, name)).getroot()
+            for el in root.findall(ANIM_TAG):
+                clips.append(read_clip(el, name))
     return clips
 
 
@@ -317,10 +333,17 @@ def save(payload):
         names.add(clip["defName"])
     data = file_xml(clips)
     ET.fromstring(data.split("\n", 1)[1])  # well-formed check
-    written = [os.path.join(ANIM_DIR, file_name)]
-    write_atomic(written[0], data)
+    repo_path = os.path.join(ANIM_DIR, file_name)
+    for gdir in graph_def_dirs():
+        candidate = os.path.join(gdir, "Animations", file_name)
+        if os.path.isfile(candidate):
+            repo_path = candidate
+            break
+    written = [repo_path]
+    write_atomic(repo_path, data)
     if MIRROR:
-        target = os.path.join(MIRROR, ANIM_REL, file_name)
+        rel_path = os.path.relpath(repo_path, REPO)
+        target = os.path.join(MIRROR, rel_path)
         try:
             write_atomic(target, data)
             written.append(target)

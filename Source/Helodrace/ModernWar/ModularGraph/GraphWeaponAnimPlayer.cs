@@ -39,6 +39,9 @@ namespace Helodrace.ModernWar.ModularGraph
             public float duration;
             public bool loop;
             public float lastTime = -1f;
+            public int lastStepIndex = -1;
+            public bool clipRemaining;
+            public bool clipEmpty;
             public Job job;
             public int jobTicks;
             public double nextIdle = -1;
@@ -93,6 +96,9 @@ namespace Helodrace.ModernWar.ModularGraph
             state.duration = Math.Max(0.01f, duration);
             state.loop = loop;
             state.lastTime = -1f;
+            state.lastStepIndex = -1;
+            state.clipRemaining = false;
+            state.clipEmpty = false;
             state.job = null;
             return state;
         }
@@ -161,8 +167,25 @@ namespace Helodrace.ModernWar.ModularGraph
             switch (state.driver)
             {
                 case Driver.PersonalReload:
-                    time = (equipment.TryGetComp<CompPersonalMagazine>()?.ReloadProgress ?? 1f) * state.def.length;
+                {
+                    CompPersonalMagazine mag = equipment.TryGetComp<CompPersonalMagazine>();
+                    if (mag != null && state.def.perRound && mag.LoadsOneAtATime)
+                    {
+                        if (state.lastStepIndex != mag.ReloadStepIndex)
+                        {
+                            state.lastStepIndex = mag.ReloadStepIndex;
+                            state.lastTime = -1f;
+                        }
+                        float step = mag.StepReloadProgress;
+                        float a = mag.IsFirstReloadStep ? 0f : state.def.loopStart;
+                        float end = state.def.loopEnd > state.def.loopStart ? state.def.loopEnd : state.def.length;
+                        float b = mag.IsLastReloadStep ? state.def.length : end;
+                        time = a + step * (b - a);
+                    }
+                    else
+                        time = (mag?.ReloadProgress ?? 1f) * state.def.length;
                     break;
+                }
                 case Driver.LauncherReload:
                     time = (comp.Launcher?.ReloadProgress ?? 1f) * state.def.length;
                     break;
@@ -186,6 +209,8 @@ namespace Helodrace.ModernWar.ModularGraph
             }
             FireEvents(comp, pawn, state, time);
             Evaluate(state.def, time, state.sample);
+            state.sample.roundRemaining = state.clipRemaining;
+            state.sample.roundEmpty = state.clipEmpty;
             return state.sample;
         }
 
@@ -196,9 +221,11 @@ namespace Helodrace.ModernWar.ModularGraph
             CompPersonalMagazine magazine = equipment.TryGetComp<CompPersonalMagazine>();
             if (magazine != null && magazine.Reloading)
             {
+                GraphAnimKind kind = magazine.LoadingSecondary ? GraphAnimKind.ChamberLoad : GraphAnimKind.Reload;
+                if (state.def != null && state.driver == Driver.PersonalReload && state.def.kind != kind) state.def = null;
                 if (state.def == null || state.driver != Driver.PersonalReload)
                 {
-                    GraphWeaponAnimDef def = Choose(comp, GraphAnimKind.Reload, ReloadVariant(comp, magazine.Rounds), GraphStoppage.None);
+                    GraphWeaponAnimDef def = Choose(comp, kind, ReloadVariant(comp, magazine.Rounds), GraphStoppage.None);
                     if (def != null && !preview) Start(comp, def, Driver.PersonalReload, def.length, false);
                 }
                 return;
@@ -290,8 +317,31 @@ namespace Helodrace.ModernWar.ModularGraph
                     DefDatabase<SoundDef>.GetNamedSilentFail(e.value)?.PlayOneShot(new TargetInfo(pawn.Position, pawn.Map));
                 // The bolt catch was pressed (or the carrier charged off it); a dev preview leaves the rifle's state alone.
                 if (e.name == "BoltRelease" && state.driver != Driver.Realtime) comp.BoltHold.Release();
-                // A manual action threw out the fired case.
-                if (e.name == "Eject" && state.driver != Driver.Realtime) comp.NotifyEject(pawn);
+                // A manual action or revolver reload threw out a fired case (or an unfired live round on top-break revolvers).
+                if (e.name == "Eject" && state.driver != Driver.Realtime)
+                {
+                    CompPersonalMagazine mag = comp.parent.TryGetComp<CompPersonalMagazine>();
+                    if (mag == null || !mag.IsRevolver)
+                        comp.NotifyEject(pawn);
+                    else
+                    {
+                        RevolverChamberState ejected = mag.NotifyChamberEjected();
+                        if (ejected == RevolverChamberState.Spent) comp.NotifyEject(pawn);
+                        else if (ejected == RevolverChamberState.Live) comp.NotifyEject(pawn, liveRound: true);
+                    }
+                }
+                // A single round entered the magazine/breech during a round-by-round reload.
+                if (e.name == "RoundIn" && state.driver == Driver.PersonalReload)
+                    comp.parent.TryGetComp<CompPersonalMagazine>()?.NotifyRoundInserted();
+                // A speedloader seated all chambers simultaneously.
+                if (e.name == "Refill" && state.driver == Driver.PersonalReload)
+                    comp.parent.TryGetComp<CompPersonalMagazine>()?.NotifySpeedloaderRefill();
+                // An empty stripper clip was knocked/pulled clear after clip loading (M1903).
+                if (e.name == "EjectClip" && state.driver != Driver.Realtime) comp.NotifyStripperClipEject(pawn);
+                // Partial stripper-clip top-off finished pushing missing rounds: swap hand:round to the remaining live rounds left on the clip.
+                if (e.name == "ClipRemaining") state.clipRemaining = true;
+                // Full stripper-clip push finished: swap hand:round to the empty steel clip being pulled out.
+                if (e.name == "ClipEmpty") state.clipEmpty = true;
                 EventFired?.Invoke(comp, state.def, e);
             }
         }
@@ -317,6 +367,8 @@ namespace Helodrace.ModernWar.ModularGraph
                         case "launcher": sample.launcher = v; break;
                         case "lift": sample.lift = v; break;
                         case "lever": sample.lever = v; break;
+                        case "clipPush": sample.clipPush = v; break;
+                        case "topRoundTilt": sample.topRoundTilt = v; break;
                     }
                     continue;
                 }

@@ -10,9 +10,6 @@
   <HD_MixedAmmo_Hint_BoxMagazine>복열 상자형 탄창입니다. 1번 탄이 급탄구에 있습니다.</HD_MixedAmmo_Hint_BoxMagazine>
   <HD_MixedAmmo_Hint_PistolMagazine>단열 탄창입니다. 1번 탄이 급탄구에 있습니다.</HD_MixedAmmo_Hint_PistolMagazine>
   <HD_MixedAmmo_Hint_BeltBox>위에서 내려다본 링크 탄띠입니다. 오른쪽의 탄띠 상자에서 나옵니다. 1번 탄이 다음에 총으로 들어갑니다.</HD_MixedAmmo_Hint_BeltBox>
-  <HD_MixedAmmo_Hint_TubeMagazine>관형탄창 단면도입니다. 왼쪽 약실 방향부터 오른쪽 스프링 팔로워까지 산탄이 일렬로 들어갑니다. 1번 탄이 가장 먼저 발사됩니다.</HD_MixedAmmo_Hint_TubeMagazine>
-  <HD_MixedAmmo_TubeChamber>◀ 약실/발사</HD_MixedAmmo_TubeChamber>
-  <HD_MixedAmmo_TubeOrderLegend>발사 순서: 1번(가장 먼저 발사) → {0}번(스프링 쪽 최심부). 관형탄창 특성상 부분 삽탄 시 가장 마지막에 밀어 넣은 탄이 다음 발사 탄이 됩니다(LIFO).</HD_MixedAmmo_TubeOrderLegend>
   <HD_MixedAmmo_Instructions>왼쪽에서 탄을 고른 뒤 칸을 눌러 넣습니다. 마지막 칸 다음에는 1번 칸부터 다시 반복합니다.</HD_MixedAmmo_Instructions>
   <HD_MixedAmmo_Rounds>탄종</HD_MixedAmmo_Rounds>
   <HD_MixedAmmo_Locked>연구 필요: {0}</HD_MixedAmmo_Locked>
@@ -36,5 +33,14 @@
   <HD_PersonalReload_Full>탄이 가득 장전되어 있습니다.</HD_PersonalReload_Full>
   <HD_PersonalReload_InProgress>이미 재장전 중입니다.</HD_PersonalReload_InProgress>
   <HD_PersonalReload_Inspect>잔탄: {0}/{1}</HD_PersonalReload_Inspect>
+  <HD_PersonalReload_InspectChamber>탄창: {0}/{1}, 약실: {2}</HD_PersonalReload_InspectChamber>
+  <HD_PersonalReload_ChamberLoaded>장전됨</HD_PersonalReload_ChamberLoaded>
+  <HD_PersonalReload_ChamberEmpty>비어 있음</HD_PersonalReload_ChamberEmpty>
+  <HD_SecondaryRound_Command>보조탄 장전</HD_SecondaryRound_Command>
+  <HD_SecondaryRound_CommandDesc>약실을 비우고 보조탄 한 발을 약실에 직접 넣습니다. 다음 사격에 보조탄이 나가고, 그 뒤에는 탄창의 탄을 이어서 씁니다. 이동하면서 장전할 수 있으며 {0}초가 걸립니다. 보조탄은 무기 작업대의 개조 창에서 고릅니다.</HD_SecondaryRound_CommandDesc>
+  <HD_SecondaryRound_Selected>보조탄: {0}</HD_SecondaryRound_Selected>
+  <HD_SecondaryRound_None>보조탄을 고르지 않았습니다. 무기 작업대의 개조 창에서 고르십시오.</HD_SecondaryRound_None>
+  <HD_SecondaryRound_Chambered>보조탄이 이미 약실에 들어 있습니다.</HD_SecondaryRound_Chambered>
+  <HD_SecondaryRound_Inspect>약실: {0}</HD_SecondaryRound_Inspect>
   <HD_PersonalReload_RevolverStatus>실린더: 실탄 {0} / 격발탄 {1} / 빈 약실 {2}</HD_PersonalReload_RevolverStatus>
 </LanguageData>

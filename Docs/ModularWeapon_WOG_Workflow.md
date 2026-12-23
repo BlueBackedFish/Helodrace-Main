@@ -234,7 +234,7 @@ PYTHONUTF8=1 python3 -P ArtSource/LegacyGraph/merge_fixed.py <Family> --defs
 | `map` | 그래프 그룹 → 모델 물체 목록 | |
 | `pieces` | 한 물체의 면을 좌표 조건으로 잘라 새 이름의 물체로 만든다 | M1903: 보는 쪽으로 1.1 cm 넘게 나온 볼트 면 → `bolt_handle` |
 | `moves` | `{물체: [앞, 위, 보는 쪽] cm}`. 분해 위치의 물체를 제자리로 옮긴다. 없는 이름이면 멈춘다 | M1903A4 받침 −5.95 cm |
-| `stretches` | `[{objects, axis, above_cm 또는 below_cm, by_cm}]`. 축(`forward`·`up`·`toward_viewer`)의 한 값을 넘는 끝부분만 `by_cm`만큼 옮겨 길이를 바꾼다 | M40 총열 22.8→24인치 |
+| `stretches` | `[{objects, axis, above_cm 또는 below_cm, by_cm}]`. 축(`forward`·`up`·`toward_viewer`)의 한 값을 넘는 끝부분만 `by_cm`만큼 옮겨 길이를 바꾼다 | M700 총열 22.8→24인치 |
 | `bends` | `[{objects, knee_up, cut_up, extend, angle_deg, pivot_forward}]`. 모델에 없는 변형을 만든다: 무릎(`knee_up`) 아래를 `extend`만큼 늘이고(`cut_up` 아래 바닥판은 그대로 내림), 무릎 아래를 앞으로 꺾는다 | M2 카빈 30발 굽은 탄창 |
 | `turns` | `[{objects, about: [위, z], deg}]`. 물체를 총열 축 둘레로 돌린다. 양수면 가까운 쪽이 올라온다. `pieces`로 자른 이름이 아니라 원래 물체 이름을 쓴다 | 들린 볼트 |
 | `states` | 이름 붙은 다른 상태(§5) | `bolt_lifted` |
@@ -295,7 +295,7 @@ PYTHONUTF8=1 python3 -P ArtSource/LegacyGraph/merge_fixed.py <Family> --defs
 
 같은 모델을 바꿔 다시 투영해 다른 자세의 그림을 만든다. 첫 사례는 볼트액션의 들어 올린 볼트다(M1903, M1903A4, 2026-12-18).
 
-상태에는 `pieces`(돌린 뒤에 자를 조각)와 `map`(그 조각이 들어갈 그룹)도 적을 수 있다. `drop_pieces`로 비게 된 그룹과 그 그룹의 `hand_order`는 상태 그림에서 저절로 빠진다(M40).
+상태에는 `pieces`(돌린 뒤에 자를 조각)와 `map`(그 조각이 들어갈 그룹)도 적을 수 있다. `drop_pieces`로 비게 된 그룹과 그 그룹의 `hand_order`는 상태 그림에서 저절로 빠진다(M700).
 
 ### 5-1. 순서
 

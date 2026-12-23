@@ -69,8 +69,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1A1Carbine/HDG_M1A1Carbine_Magazine</texPath>
-        <offset>1033,99</offset>
-        <size>239,264</size>
+        <offset>1033,113</offset>
+        <size>119,250</size>
         <layer>2</layer>
       </li>
     </layers>

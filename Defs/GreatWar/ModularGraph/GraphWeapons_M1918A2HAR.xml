@@ -96,6 +96,8 @@
     <casingRotation>90</casingRotation>
     <casingSize>29,152</casingSize>
     <casingSourceRect>115,82,26,138</casingSourceRect>
+    <chamberLayer>6.5</chamberLayer>
+    <ejectionStyle>SideRight</ejectionStyle>
     <!-- HDG_Cartridge_3006_M2Ball (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml). -->
     <cartridge>
       <boreMm>7.82</boreMm>

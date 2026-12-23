@@ -37,6 +37,8 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>The remove tile: the installed part it takes off.</summary>
         public GraphWeaponPartDef removes;
         public ThingDef ammo;
+        /// <summary>The tile picks (or, without a cartridge, clears) a shotgun's secondary shell.</summary>
+        public bool secondary;
         public GraphTileStatus status;
         /// <summary>Parts that come off: with a part tile, besides the replaced one; with the remove tile, all of them.</summary>
         public int dropCount;
@@ -94,7 +96,7 @@ namespace Helodrace.ModernWar.ModularGraph
         private string tilesSlot;
         private object tilesParts;
         private object tilesSteps;
-        private ThingDef tilesAmmo;
+        private ThingDef tilesAmmo, tilesSecondaryAmmo;
 
         // ---------------------------------------------------------------- slot groups
 
@@ -108,6 +110,8 @@ namespace Helodrace.ModernWar.ModularGraph
             foreach (GraphSlotGroup group in comp.Frame.slotGroups)
             {
                 List<string> slots = group.slots.Where(slot => available.Contains(slot) && placed.Add(slot)).ToList();
+                int ammoRow = slots.IndexOf(AmmoSlot);
+                if (ammoRow >= 0 && ShowsSecondaryAmmo) slots.Insert(ammoRow + 1, SecondaryAmmoSlot);
                 if (slots.Count > 0) result.Add(new SlotGroup { key = group.key, slots = slots });
             }
             List<string> rest = available.Where(slot => !placed.Contains(slot)).OrderBy(slot => slot).ToList();
@@ -135,6 +139,7 @@ namespace Helodrace.ModernWar.ModularGraph
         private bool SlotAvailableInTree(string slot, GraphWeaponAssembly assembly, GraphWeaponPerformance stats)
         {
             if (slot == AmmoSlot) return ShowsAmmo;
+            if (slot == SecondaryAmmoSlot) return ShowsSecondaryAmmo;
             if (assembly.InSlot(slot) != null || assembly.OnRail(slot).Count > 0) return true;
             if (stats != null && stats.missingSlots.Contains(slot)) return true;
             foreach (GraphWeaponPartDef option in comp.Frame.AvailableParts)
@@ -181,11 +186,14 @@ namespace Helodrace.ModernWar.ModularGraph
             if (search.NullOrEmpty()) return true;
             bool Has(string text) => text != null && text.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
             if (Has(SlotLabel(slot))) return true;
-            if (slot == AmmoSlot) return Has(comp.Ammo?.label);
+            if (IsAmmoSlot(slot)) return Has(AmmoIn(slot)?.label);
             return Has(comp.Assembly.InSlot(slot)?.def.label);
         }
 
         private bool ShowsAmmo => comp.Frame.ammunition.Count > 0 && !GraphAmmo.CombatExtendedActive;
+
+        /// <summary>A shotgun that can load more than one kind of shell also picks the one chambered by hand.</summary>
+        private bool ShowsSecondaryAmmo => ShowsAmmo && comp.parent.TryGetComp<CompPersonalMagazine>()?.SecondaryAvailable == true;
 
         // ---------------------------------------------------------------- frame
 
@@ -291,7 +299,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 {
                     float indent = RailPartNamed(slot) != null ? 24f : 10f;
                     Rect row = new Rect(indent, y, view.width - indent, SlotRowHeight);
-                    if (slot == AmmoSlot) DrawAmmoRow(row);
+                    if (IsAmmoSlot(slot)) DrawAmmoRow(row, slot);
                     else DrawSlotRow(row, slot, assembly, stats);
                     y += SlotRowHeight + 2f;
                 }
@@ -378,19 +386,29 @@ namespace Helodrace.ModernWar.ModularGraph
             return key.CanTranslate() ? key.Translate().ToString() : SlotLabel(slot);
         }
 
-        private void DrawAmmoRow(Rect row)
+        private void DrawAmmoRow(Rect row, string slot)
         {
-            bool selected = selectedSlot == AmmoSlot;
+            bool selected = selectedSlot == slot;
+            ThingDef round = AmmoIn(slot);
             Widgets.DrawBoxSolid(row.ToGame(), (selected ? new Color(0.22f, 0.24f, 0.2f) : new Color(0.12f, 0.13f, 0.14f)).ToGame());
             if (Mouse.IsOver(row.ToGame())) Widgets.DrawHighlight(row.ToGame());
             Text.Font = GameFont.Tiny;
             GUI.color = MutedText.ToGame();
-            Widgets.Label(new Rect(row.x + 6f, row.y + 2f, row.width - 12f, 16f).ToGame(), SlotLabel(AmmoSlot));
+            Widgets.Label(new Rect(row.x + 6f, row.y + 2f, row.width - 12f, 16f).ToGame(), SlotLabel(slot));
             Text.Font = GameFont.Small;
+            GUI.color = (round == null ? new Color(0.6f, 0.5f, 0.45f) : Color.white).ToGame();
+            Widgets.Label(new Rect(row.x + 6f, row.y + 17f, row.width - 12f, 24f).ToGame(), round?.LabelCap.ToString() ?? "HDG_SecondaryAmmo_None".Translate().ToString());
             GUI.color = Color.white.ToGame();
-            Widgets.Label(new Rect(row.x + 6f, row.y + 17f, row.width - 12f, 24f).ToGame(), comp.Ammo?.LabelCap.ToString() ?? "");
-            if (comp.Ammo != null) TooltipHandler.TipRegion(row.ToGame(), comp.Ammo.description ?? "");
-            if (Widgets.ButtonInvisible(row.ToGame())) selectedSlot = AmmoSlot;
+            TooltipHandler.TipRegion(row.ToGame(), AmmoSlotTip(slot));
+            if (Widgets.ButtonInvisible(row.ToGame())) selectedSlot = slot;
+        }
+
+        private string AmmoSlotTip(string slot)
+        {
+            string description = AmmoIn(slot)?.description ?? "";
+            if (slot != SecondaryAmmoSlot) return description;
+            string use = "HDG_SecondaryAmmo_Desc".Translate();
+            return description.Length == 0 ? use : description + "\n\n" + use;
         }
 
         // ---------------------------------------------------------------- catalog
@@ -403,12 +421,14 @@ namespace Helodrace.ModernWar.ModularGraph
             get
             {
                 if (tiles != null && tilesSlot == selectedSlot && ReferenceEquals(tilesParts, comp.Parts)
-                    && ReferenceEquals(tilesSteps, comp.PartSteps) && tilesAmmo == comp.Ammo)
+                    && ReferenceEquals(tilesSteps, comp.PartSteps) && tilesAmmo == comp.Ammo
+                    && tilesSecondaryAmmo == comp.SecondaryAmmo)
                     return tiles;
                 tilesSlot = selectedSlot;
                 tilesParts = comp.Parts;
                 tilesSteps = comp.PartSteps;
                 tilesAmmo = comp.Ammo;
+                tilesSecondaryAmmo = comp.SecondaryAmmo;
                 tiles = BuildTiles();
                 return tiles;
             }
@@ -418,10 +438,20 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             var result = new List<GraphCatalogTile>();
             if (selectedSlot == null) return result;
-            if (selectedSlot == AmmoSlot)
+            if (IsAmmoSlot(selectedSlot))
             {
+                bool secondary = selectedSlot == SecondaryAmmoSlot;
+                ThingDef chosen = AmmoIn(selectedSlot);
+                if (secondary)
+                    result.Add(new GraphCatalogTile
+                    {
+                        secondary = true,
+                        status = chosen == null ? GraphTileStatus.AmmoLoaded : GraphTileStatus.AmmoAvailable,
+                    });
                 foreach (GraphAmmoOption option in comp.Frame.ammunition)
                 {
+                    // The magazine already holds this one.
+                    if (secondary && option.ammo == comp.Ammo) continue;
                     if (!GraphAmmo.MatchesCaliber(comp.Frame, comp.Assembly, option))
                     {
                         result.Add(new GraphCatalogTile
@@ -435,8 +465,8 @@ namespace Helodrace.ModernWar.ModularGraph
                     ResearchProjectDef missing = GraphAmmo.MissingResearch(option.ammo);
                     result.Add(new GraphCatalogTile
                     {
-                        ammo = option.ammo, research = missing,
-                        status = option.ammo == comp.Ammo ? GraphTileStatus.AmmoLoaded
+                        ammo = option.ammo, research = missing, secondary = secondary,
+                        status = option.ammo == chosen ? GraphTileStatus.AmmoLoaded
                             : missing != null ? GraphTileStatus.AmmoResearch : GraphTileStatus.AmmoAvailable,
                     });
                 }
@@ -503,6 +533,7 @@ namespace Helodrace.ModernWar.ModularGraph
         public bool ClickTile(GraphCatalogTile tile)
         {
             if (tile == null || !tile.Usable) return false;
+            if (tile.secondary) return ChangeSecondaryAmmo(tile.ammo);
             if (tile.ammo != null) return ChangeAmmo(tile.ammo);
             if (tile.status == GraphTileStatus.Remove) RemovePart(tile.removes);
             else InstallPart(tile.part, tile.next, tile.dropped, tile.loose, tile.nextSteps);
@@ -572,7 +603,7 @@ namespace Helodrace.ModernWar.ModularGraph
                     Widgets.DrawLine(a.ToGame(), b.ToGame(), BadText.ToGame(), 3f);
                     Widgets.DrawLine(new Vector2(a.X, b.Y).ToGame(), new Vector2(b.X, a.Y).ToGame(), BadText.ToGame(), 3f);
                 }
-                name = "HDG_Remove".Translate();
+                name = entry.secondary ? "HDG_SecondaryAmmo_None".Translate() : "HDG_Remove".Translate();
             }
             Text.Anchor = TextAnchor.UpperCenter;
             Widgets.Label(new Rect(tile.x + 4f, tile.yMax - 34f, tile.width - 8f, 32f).ToGame(), name);
@@ -587,6 +618,8 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>A catalog tile or slot list entry under the mouse: shown on the rifle and in the stats next frame.</summary>
         private void NoteHover(GraphCatalogTile entry)
         {
+            // The secondary shell is not what the magazine fires: the stats stay the loaded ammunition's.
+            if (entry.secondary) return;
             if (entry.part != null && entry.next != null) nextCandidate = entry.part;
             else if (entry.status == GraphTileStatus.Remove) nextRemove = entry.removes;
             else if (entry.ammo != null && entry.status != GraphTileStatus.AmmoLoaded) nextAmmo = entry.ammo;
@@ -620,8 +653,8 @@ namespace Helodrace.ModernWar.ModularGraph
                 case GraphTileStatus.Conflict: return "HDG_Candidate_Conflict".Translate();
                 case GraphTileStatus.NoMount: return "HDG_Candidate_NoMount".Translate();
                 case GraphTileStatus.NothingToRemove: return "HDG_Remove_Nothing".Translate();
-                case GraphTileStatus.AmmoLoaded: return "HDG_Ammo_Loaded".Translate();
-                case GraphTileStatus.AmmoAvailable: return "HDG_Ammo_Available".Translate();
+                case GraphTileStatus.AmmoLoaded: return entry.secondary ? "HDG_SecondaryAmmo_Picked".Translate() : "HDG_Ammo_Loaded".Translate();
+                case GraphTileStatus.AmmoAvailable: return entry.secondary ? "HDG_SecondaryAmmo_Pick".Translate() : "HDG_Ammo_Available".Translate();
                 default: return "HDG_Ammo_Research".Translate(entry.research.LabelCap);
             }
         }
@@ -635,6 +668,7 @@ namespace Helodrace.ModernWar.ModularGraph
                     ammoTip += "\n\n" + "HDG_Candidate_NoMountDesc".Translate(entry.missing);
                 return ammoTip;
             }
+            if (entry.secondary) return "HDG_SecondaryAmmo_NoneDesc".Translate();
             if (entry.part == null)
                 return entry.removes == null ? "HDG_Remove_Nothing".Translate().ToString()
                     : "HDG_Remove_Desc".Translate(entry.removes.LabelCap) + DroppedText(entry.dropped, entry.removes) + entry.setupChange;

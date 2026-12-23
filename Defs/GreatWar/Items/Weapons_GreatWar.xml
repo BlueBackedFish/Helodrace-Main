@@ -135,7 +135,7 @@
       <graphicClass>Graphic_Single</graphicClass>
       <shaderType>TransparentPostLight</shaderType>
     </graphicData>
-    <modExtensions><li Class="Helodrace.IncendiaryProjectileExtension"><ignitionChance>0.15</ignitionChance><fireSize>0.15</fireSize></li><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>40.4</projectileMassGrams><referenceVelocityMetersPerSecond>887</referenceVelocityMetersPerSecond><referenceBarrelInches>45</referenceBarrelInches><velocityHalfDistance>120</velocityHalfDistance><diameterMillimeters>12.9</diameterMillimeters><penetratorClass>HardSteel</penetratorClass></li></modExtensions>
+    <modExtensions><li Class="Helodrace.TracerProjectileExtension" /><li Class="Helodrace.IncendiaryProjectileExtension"><ignitionChance>0.15</ignitionChance><fireSize>0.15</fireSize></li><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>40.4</projectileMassGrams><referenceVelocityMetersPerSecond>887</referenceVelocityMetersPerSecond><referenceBarrelInches>45</referenceBarrelInches><velocityHalfDistance>120</velocityHalfDistance><diameterMillimeters>12.9</diameterMillimeters><penetratorClass>HardSteel</penetratorClass></li></modExtensions>
     <projectile>
       <damageDef>Bullet</damageDef>
       <damageAmountBase>28</damageAmountBase>

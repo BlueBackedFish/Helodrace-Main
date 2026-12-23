@@ -178,9 +178,9 @@
   <HD_Make_Gun_M9A1_Weapon.label>M9A1 무반동포 제작</HD_Make_Gun_M9A1_Weapon.label>
   <HD_Make_Gun_M9A1_Weapon.description>M9A1 무반동포를 제작합니다.</HD_Make_Gun_M9A1_Weapon.description>
   <HD_Make_Gun_M9A1_Weapon.jobString>M9A1 무반동포 제작 중.</HD_Make_Gun_M9A1_Weapon.jobString>
-  <HD_Make_Gun_M40_Weapon.label>M40 제작</HD_Make_Gun_M40_Weapon.label>
-  <HD_Make_Gun_M40_Weapon.description>M40을 제작합니다.</HD_Make_Gun_M40_Weapon.description>
-  <HD_Make_Gun_M40_Weapon.jobString>M40 제작 중.</HD_Make_Gun_M40_Weapon.jobString>
+  <HD_Make_Gun_M700_Weapon.label>M700 제작</HD_Make_Gun_M700_Weapon.label>
+  <HD_Make_Gun_M700_Weapon.description>M700을 제작합니다.</HD_Make_Gun_M700_Weapon.description>
+  <HD_Make_Gun_M700_Weapon.jobString>M700 제작 중.</HD_Make_Gun_M700_Weapon.jobString>
   <HD_Make_Gun_MK22_Weapon.label>MK22 MRAD 제작</HD_Make_Gun_MK22_Weapon.label>
   <HD_Make_Gun_MK22_Weapon.description>MK22 MRAD를 제작합니다.</HD_Make_Gun_MK22_Weapon.description>
   <HD_Make_Gun_MK22_Weapon.jobString>MK22 MRAD 제작 중.</HD_Make_Gun_MK22_Weapon.jobString>

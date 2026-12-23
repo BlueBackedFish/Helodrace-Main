@@ -455,8 +455,36 @@ namespace Helodrace.ModernWar
             effect.Initialize(sourceComp, launcher, target, durationTicks);
         }
 
+        private bool wireless;
+
+        public static void StartWirelessShock(Pawn target, Map map, int durationTicks = 300)
+        {
+            if (target == null || target.Dead || !target.Spawned || map == null) return;
+            ThingDef effectDef = DefDatabase<ThingDef>.GetNamedSilentFail("HD_ZaperX26_TetherEffect");
+            if (effectDef == null) return;
+            List<Thing> existingEffects = map.listerThings.ThingsOfDef(effectDef);
+            for (int i = 0; i < existingEffects.Count; i++)
+            {
+                if (existingEffects[i] is ZaperX26TetherEffect existing && existing.target == target)
+                {
+                    existing.wireless = true;
+                    existing.ticksLeft = Mathf.Max(existing.ticksLeft, durationTicks);
+                    existing.EnsureShockHediff();
+                    return;
+                }
+            }
+            ZaperX26TetherEffect effect = ThingMaker.MakeThing(effectDef) as ZaperX26TetherEffect;
+            if (effect == null) return;
+            GenSpawn.Spawn(effect, target.Position, map);
+            effect.wireless = true;
+            effect.target = target;
+            effect.ticksLeft = durationTicks;
+            effect.EnsureShockHediff();
+        }
+
         public void Initialize(CompZaperX26 sourceComp, Pawn newLauncher, Pawn newTarget, int durationTicks)
         {
+            wireless = false;
             sourceWeapon?.TryGetComp<CompZaperX26>()?.ClearActiveTether(this);
             sourceWeapon = sourceComp?.parent;
             launcher = newLauncher;
@@ -473,6 +501,7 @@ namespace Helodrace.ModernWar
             Scribe_References.Look(ref target, "zaperTarget");
             Scribe_References.Look(ref sourceWeapon, "zaperSourceWeapon");
             Scribe_Values.Look(ref ticksLeft, "zaperTicksLeft");
+            Scribe_Values.Look(ref wireless, "zaperWireless", false);
         }
 
         protected override void Tick()
@@ -496,7 +525,7 @@ namespace Helodrace.ModernWar
 
         protected override void DrawAt(Vector3 drawLoc, bool flip = false)
         {
-            if (!ConnectionIsValid())
+            if (wireless || !ConnectionIsValid())
             {
                 return;
             }
@@ -517,6 +546,15 @@ namespace Helodrace.ModernWar
 
         private bool ConnectionIsValid()
         {
+            if (wireless)
+            {
+                return ticksLeft > 0
+                    && target != null
+                    && !target.Destroyed
+                    && !target.Dead
+                    && target.Spawned
+                    && target.Map == Map;
+            }
             return ticksLeft > 0
                 && launcher != null
                 && target != null

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_M700_Body.label>M700 총열·기관부와 총대</HDG_M700_Body.label>
+  <HDG_M700_Body.description>기름을 먹인 호두나무 총대에 닿지 않게 24인치 중총열을 띄웠고, 가늠자와 가늠쇠는 없습니다. 총몸은 단순한 원통형 강관이며 윗면에 조준경 받침을 다는 나사 구멍이 나 있습니다. 습하면 호두나무가 불어나므로 총몸이 맞물리는 자리를 자주 손봐야 합니다.</HDG_M700_Body.description>
+
+  <HDG_M700_Magazine.label>M700 고정 탄창</HDG_M700_Magazine.label>
+  <HDG_M700_Magazine.description>총대 안에 든 5발 탄창으로, 아래쪽은 경첩식 알루미늄 바닥판이 막습니다. 조준경 받침이 기관부 위를 덮어 열린 노리쇠 사이로 한 발씩 밀어 넣습니다.</HDG_M700_Magazine.description>
+
+  <HDG_M700_ScopeBase.label>M700 민무늬 조준경 받침</HDG_M700_ScopeBase.label>
+  <HDG_M700_ScopeBase.description>총몸 윗면을 따라 나사로 고정하는 한 덩어리 강철 받침으로, 배출구 위쪽은 얇게 깎았습니다. 앞쪽 조준경 링은 비둘기꼬리 홈에 돌려 끼우고, 뒤쪽 링은 마주 보는 나사 두 개로 좌우로 밀어 탄착점의 좌우를 맞춥니다.</HDG_M700_ScopeBase.description>
+
+  <HDG_M700_TopRail.label>M700 피카티니 레일</HDG_M700_TopRail.label>
+  <HDG_M700_TopRail.description>민무늬 조준경 받침을 떼어낸 자리에 나사로 고정하는 강철 레일입니다. MIL-STD-1913 홈 15칸이 배출구 위로 끊김 없이 이어져 같은 규격의 광학 장비를 모두 받습니다. 옛 받침에 쓰던 조준경 링은 맞지 않습니다.</HDG_M700_TopRail.description>
+
+  <HDG_M700_Optic_3x9.label>3-9×40 수렵용 망원 조준경</HDG_M700_Optic_3x9.label>
+  <HDG_M700_Optic_3x9.description>1인치 알루미늄 경통을 쓴 3~9배율 가변 조준경입니다. 녹색 양극산화 피막이 닳아 청동빛이 돕니다. 배율 고리를 돌리면 시야 안의 거리 눈금도 함께 움직입니다. 낮은 강철 링 두 개로 총열 가까이에 고정합니다.</HDG_M700_Optic_3x9.description>
+</LanguageData>

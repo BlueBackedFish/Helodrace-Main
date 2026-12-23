@@ -50,8 +50,9 @@ Drawn at x, y (its centre), rot 0 lies it tip forward (toward +x); rot -90 stand
 
 | defName | kind | length | tracks |
 |---|---|---|---|
-| HDGA_SprMThree_Cycle | Cycle | 1 | hand:left x, hand:left y, hand:right x, hand:right y, pose carrier, pose lift, weapon rot |
-| HDGA_SprMThree_Reload | Reload | 1 | hand:left x, hand:left y, hand:right x, hand:right y, hand:round visible, hand:round x, hand:round y, pose carrier, pose lift, weapon rot, weapon y |
+| HDGA_SprMThree_Cycle | Cycle | 1 | hand:left x, hand:left y, hand:right x, hand:right y, pose carrier, pose lift, weapon rot, weapon x, weapon y |
+| HDGA_SprMThree_Reload | Reload | 1 | hand:left x, hand:left y, hand:right x, hand:right y, hand:round rot, hand:round visible, hand:round x, hand:round y, pose carrier, pose clipPush, pose lift, pose topRoundTilt, weapon rot, weapon x, weapon y |
+| HDGA_SprMThree_ReloadPartial | Reload | 1 | hand:left x, hand:left y, hand:right x, hand:right y, hand:round rot, hand:round visible, hand:round x, hand:round y, pose carrier, pose clipPush, pose lift, pose topRoundTilt, weapon rot, weapon x, weapon y |
 
 ## Clips needed
 

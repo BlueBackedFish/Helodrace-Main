@@ -88,7 +88,7 @@ namespace Helodrace.ModernWar.ModularGraph
         private void PrepareSlotBoxes(Vector2 size)
         {
             if (!showSlotBoxes) return;
-            var key = (comp.Parts, comp.PartSteps, comp.Ammo, size, selectedSlot, PositionBarVisible);
+            var key = (comp.Parts, comp.PartSteps, comp.Ammo, comp.SecondaryAmmo, size, selectedSlot, PositionBarVisible);
             if (Equals(slotBoxesKey, key)) return;
             slotBoxesKey = key;
             slotBoxes.Clear();
@@ -159,7 +159,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 foreach (string slot in group.slots)
                 {
                     if (placed.Contains(slot)) continue;
-                    if (slot == AmmoSlot)
+                    if (IsAmmoSlot(slot))
                     {
                         if (focus.def.magazineRound != null)
                             slotBoxes.Add(new GraphSlotBox { slot = slot, kind = GraphSlotBoxKind.Child, anchor = focus.Center });
@@ -186,7 +186,7 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>The part the boxes centre on: the selected part, the magazine for the ammunition, or the part an empty slot would hang from.</summary>
         private GraphPartNode FocusNode(GraphWeaponAssembly assembly)
         {
-            if (selectedSlot == AmmoSlot) return assembly.Supported.FirstOrDefault(node => node.def.magazineRound != null);
+            if (IsAmmoSlot(selectedSlot)) return assembly.Supported.FirstOrDefault(node => node.def.magazineRound != null);
             GraphPartNode selected = selectedSlot == null ? null : assembly.InSlot(selectedSlot);
             if (selected != null && selected.supported) return selected;
             if (selectedSlot != null)
@@ -267,7 +267,8 @@ namespace Helodrace.ModernWar.ModularGraph
             bool selected = box.slot == selectedSlot;
             bool hovered = !overMenu && Mouse.IsOver(rect.ToGame());
             bool marked = hovered || box.part != null && box.part == hoveredPart;
-            bool ammo = box.slot == AmmoSlot;
+            bool ammo = IsAmmoSlot(box.slot);
+            ThingDef round = ammo ? AmmoIn(box.slot) : null;
             bool missing = box.part == null && !ammo && stats.missingSlots.Contains(box.slot);
             Color fill = selected ? new Color(0.13f, 0.17f, 0.15f, 0.94f) : new Color(0.07f, 0.08f, 0.085f, 0.9f);
             Color border = selected ? HighlightSelected : marked ? HighlightHover : missing ? BadText
@@ -282,10 +283,10 @@ namespace Helodrace.ModernWar.ModularGraph
             Widgets.Label(new Rect(rect.x + 3f, rect.y + 1f, rect.width - 6f, 16f).ToGame(), title.Truncate(rect.width - 6f));
             Rect image = new Rect(rect.x + 4f, rect.y + 17f, rect.width - 8f, rect.height - 34f);
             string name;
-            if (ammo)
+            if (round != null)
             {
-                if (comp.Ammo != null) DrawRoundFitted(image, comp.Ammo, 1f);
-                name = comp.Ammo?.LabelCap ?? "";
+                DrawRoundFitted(image, round, 1f);
+                name = round.LabelCap;
             }
             else if (box.part != null)
             {
@@ -302,7 +303,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 Text.Font = GameFont.Tiny;
                 name = "HDG_Slot_Empty".Translate();
             }
-            GUI.color = (box.part == null && !ammo ? MutedText : Color.white).ToGame();
+            GUI.color = (box.part == null && round == null ? MutedText : Color.white).ToGame();
             Text.Anchor = TextAnchor.LowerCenter;
             Widgets.Label(new Rect(rect.x + 2f, rect.yMax - 17f, rect.width - 4f, 16f).ToGame(), name.Truncate(rect.width - 4f));
             Text.Anchor = TextAnchor.UpperLeft;
@@ -322,7 +323,7 @@ namespace Helodrace.ModernWar.ModularGraph
             if (hovered)
             {
                 if (box.part != null) hoveredPart = box.part;
-                string tip = node != null ? PartTooltip(node) : ammo ? comp.Ammo?.description ?? "" : SlotLabel(box.slot);
+                string tip = node != null ? PartTooltip(node) : ammo ? AmmoSlotTip(box.slot) : SlotLabel(box.slot);
                 TooltipHandler.TipRegion(rect.ToGame(), tip + "\n\n" + "HDG_SlotBox_Hint".Translate());
             }
             if (!overMenu && Widgets.ButtonInvisible(rect.ToGame())) ClickSlotBox(box.slot);
@@ -382,7 +383,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 Widgets.Label(image.ToGame(), "×");
                 Text.Anchor = TextAnchor.UpperLeft;
                 GUI.color = Color.white.ToGame();
-                name = "HDG_Remove".Translate();
+                name = entry.secondary ? "HDG_SecondaryAmmo_None".Translate() : "HDG_Remove".Translate();
             }
             bool wrap = Text.WordWrap;
             Text.WordWrap = false;

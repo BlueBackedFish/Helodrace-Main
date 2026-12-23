@@ -92,8 +92,16 @@ namespace Helodrace
                 if (!sourceResolved && parent != null)
                 {
                     sourceResolved = true;
-                    foreach (ThingComp comp in parent.AllComps)
-                        if (comp is ISharpshooterModeSource found) { source = found; break; }
+                    // Weapons that explicitly define a dedicated alternate verb in XML (e.g. revolver Fanning)
+                    // keep their own mode instead of being overwritten by the graph role system.
+                    CompEquippable eq = parent.GetComp<CompEquippable>();
+                    bool hasExplicitAltVerb = !Props.ExternallyOwned && Props.altVerbIndex >= 0
+                        && eq != null && eq.AllVerbs.Count > Props.altVerbIndex;
+                    if (!hasExplicitAltVerb)
+                    {
+                        foreach (ThingComp comp in parent.AllComps)
+                            if (comp is ISharpshooterModeSource found) { source = found; break; }
+                    }
                 }
                 return source;
             }

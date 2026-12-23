@@ -12,12 +12,13 @@ python Tools/GraphAnimEditor/server.py --port 8765
 
 ## 형식 (`GraphWeaponAnimDef`)
 
-- `kind`: Reload / ClearStoppage / Idle. `variant`(Any/Tactical/Empty), `stoppage`(GraphStoppage), `length`(초), `loop`, `weight`(유휴 클립, 또는 같은 변형 장전 클립 사이의 가중치), `family` 또는 `frames`.
+- `kind`: Reload / ClearStoppage / Idle / ChamberLoad(보조탄을 약실에 직접 넣는 동작). `variant`(Any/Tactical/Empty), `stoppage`(GraphStoppage), `length`(초), `loop`, `weight`(유휴 클립, 또는 같은 변형 장전 클립 사이의 가중치), `family` 또는 `frames`.
 - `tracks/li`: `target` + `channel` + `keys`(`시간 값 [보간]`, 보간은 그 키에서 다음 키까지: Linear/EaseIn/EaseOut/EaseInOut/Step) + 선택 `pivot`(x,y).
   - `weapon`, `slot:<슬롯>`: x, y(캔버스 px, 아래가 +), rot(화면 시계 방향 +), visible(0/1). 슬롯을 움직이면 그 슬롯이 위치를 정하는 부품도 같이 움직인다.
   - `pose`: carrier, handle(0~1, 노리쇠 이동량 비율), trigger(도), hammer(0 젖힘~38 떨어짐).
   - `spare:<슬롯>`: 설치 파츠의 두 번째 사본(예: 전술 재장전의 새 탄창). x, y, rot, visible. 조립 위치 기준이고 총 전체만 따른다. visible이 켜진 동안만 그린다(탄창은 가득 찬 모습). 편집기 대상 목록에 탄창 슬롯마다 "(예비)"로 나온다.
   - `hand:left`, `hand:right`: x, y(캔버스 절대 좌표), rot, visible. 게임에는 `handTexPath`가 있을 때만 그린다.
+- `roundLayer`: 손에 든 탄(`round`)을 그리는 층. 비우면 기본 층이다.
 - `events`: Sound(value=SoundDef), MagIn(이후 탄창을 가득 찬 모습으로 그림), BoltRelease(후퇴 고정 풀림), MagOut, MagDrop(탄창을 떨어뜨림), Refill, StoppageClear, EjectCasing, RoundChambered. 모두 `GraphWeaponAnimPlayer.EventFired`로도 알린다(탄피·떨어진 탄창 같은 월드 효과는 여기 구독하면 된다).
 
 ## 게임 쪽 연결

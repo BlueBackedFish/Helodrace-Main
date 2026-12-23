@@ -45,6 +45,7 @@ namespace Helodrace.ModernWar.ModularGraph
             var found = new List<Loop>();
             foreach (GraphPartNode node in assembly.Supported)
             {
+                if (node.def.hideOnWeapon) continue;
                 foreach (GraphPartLayer layer in node.def.layers)
                 {
                     if (layer.motion != GraphPartMotion.SlingSwivel) continue;

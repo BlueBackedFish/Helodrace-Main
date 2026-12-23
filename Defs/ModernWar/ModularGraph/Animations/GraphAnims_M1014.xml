@@ -100,4 +100,31 @@
       <li><t>0.66</t><name>RoundChambered</name></li>
     </events>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+
+  <!-- One shell put into the chamber by hand; the game throws the chambered round out at 0.3 of the clip. -->
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
+    <defName>HDGA_M1014_ChamberLoad</defName>
+    <label>M1014 shell into the chamber</label>
+    <family>M1014</family>
+    <kind>ChamberLoad</kind>
+    <length>2</length>
+    <roundLayer>29</roundLayer>
+    <tracks>
+      <li><target>weapon</target><channel>rot</channel><keys><li>0 0 EaseInOut</li><li>0.2 -5 EaseInOut</li><li>1.5 -5 EaseInOut</li><li>1.75 1 EaseOut</li><li>2 0</li></keys></li>
+      <li><target>weapon</target><channel>y</channel><keys><li>0 0 EaseInOut</li><li>0.2 -8 EaseInOut</li><li>1.5 -8 EaseInOut</li><li>1.75 2 EaseOut</li><li>2 0</li></keys></li>
+      <li><target>hand:left</target><channel>x</channel><keys><li>0 1700</li></keys></li>
+      <li><target>hand:left</target><channel>y</channel><keys><li>0 455</li></keys></li>
+      <li><target>hand:right</target><channel>x</channel><keys><li>0 910 EaseInOut</li><li>0.25 1355 EaseInOut</li><li>0.55 1150 EaseInOut</li><li>0.75 1166 EaseInOut</li><li>1.1 1301 EaseInOut</li><li>1.4 1341 EaseInOut</li><li>1.55 1360 EaseInOut</li><li>1.95 910</li></keys></li>
+      <li><target>hand:right</target><channel>y</channel><keys><li>0 580 EaseInOut</li><li>0.25 395</li><li>0.55 395 EaseInOut</li><li>0.75 706 EaseInOut</li><li>1.1 430 EaseInOut</li><li>1.4 416 EaseInOut</li><li>1.55 470 EaseInOut</li><li>1.95 580</li></keys></li>
+      <li><target>hand:round</target><channel>x</channel><keys><li>0.75 1200 EaseInOut</li><li>1.1 1335 EaseInOut</li><li>1.4 1375</li></keys></li>
+      <li><target>hand:round</target><channel>y</channel><keys><li>0.75 680 EaseInOut</li><li>1.1 404 EaseInOut</li><li>1.4 390</li></keys></li>
+      <li><target>hand:round</target><channel>rot</channel><keys><li>0.75 -30 EaseInOut</li><li>1.1 -8 EaseInOut</li><li>1.4 0</li></keys></li>
+      <li><target>hand:round</target><channel>visible</channel><keys><li>0 0 Step</li><li>0.75 1 Step</li><li>1.4 0 Step</li></keys></li>
+      <li><target>pose</target><channel>carrier</channel><keys><li>0 0</li><li>0.25 0 EaseInOut</li><li>0.55 1</li><li>1.6 1 EaseIn</li><li>1.7 0</li></keys></li>
+    </tracks>
+    <events>
+      <li><t>1.6</t><name>BoltRelease</name></li>
+      <li><t>1.7</t><name>RoundChambered</name></li>
+    </events>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
 </Defs>

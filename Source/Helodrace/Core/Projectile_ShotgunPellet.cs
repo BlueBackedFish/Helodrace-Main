@@ -83,6 +83,15 @@ namespace Helodrace
                 pellet.extraDamages = template.extraDamages == null ? new List<ExtraDamage>() : new List<ExtraDamage>(template.extraDamages);
                 pellet.Launch(launcher, shell.origin.ToGame(), usedTarget, intendedTarget, hitFlags, preventFriendlyFire, equipment, cover);
             }
+            ShotgunProjectileExtension ext = template.def.GetModExtension<ShotgunProjectileExtension>();
+            if (ext != null && ext.extraPelletDef != null && ext.extraPelletCount > 0)
+            {
+                for (int i = 0; i < ext.extraPelletCount; i++)
+                {
+                    var extra = (Projectile)GenSpawn.Spawn(ext.extraPelletDef, template.Position, template.Map);
+                    extra.Launch(launcher, shell.origin.ToGame(), usedTarget, intendedTarget, hitFlags, preventFriendlyFire, equipment, cover);
+                }
+            }
         }
     }
 
@@ -266,8 +275,42 @@ namespace Helodrace
                     relativeSpread = (slope * Shell.DistanceTo(pose.position)).Length() / Math.Min(pose.radii.X, pose.radii.Y)
                 };
             }
-            try { base.Impact(hitThing, blockedByShield); }
+            try
+            {
+                base.Impact(hitThing, blockedByShield);
+                if (!blockedByShield && hitThing is Pawn hitPawn && !hitPawn.Dead)
+                {
+                    ShotgunProjectileExtension ext = Settings;
+                    if (ext.applyZaperShock)
+                        ModernWar.ZaperX26TetherEffect.StartWirelessShock(hitPawn, hitPawn.Map, ext.stunTicks > 0 ? ext.stunTicks : 300);
+                    else if (ext.stunTicks > 0 && hitPawn.stances?.stunner != null)
+                        hitPawn.stances.stunner.StunFor(ext.stunTicks, launcher, addBattleLog: false);
+                    if (ext.empStunTicks > 0 && hitPawn.RaceProps.IsMechanoid)
+                        hitPawn.TakeDamage(new DamageInfo(DamageDefOf.EMP, ext.empStunTicks / 30f, 1f, -1f, launcher, null, equipmentDef));
+                }
+            }
             finally { ShotgunSpreadContext.Impact = previous; }
+        }
+
+        private static UnityEngine.Material x12TrailMat;
+
+        protected override void DrawAt(UnityEngine.Vector3 drawLoc, bool flip = false)
+        {
+            base.DrawAt(drawLoc, flip);
+            if (!Settings.drawElectricTrail) return;
+            UnityEngine.Vector3 toOrigin = origin - ExactPosition;
+            toOrigin.y = 0f;
+            float dist = toOrigin.magnitude;
+            if (dist < 0.08f) return;
+            float trailLen = Math.Min(dist, 2.2f);
+            UnityEngine.Vector3 dir = toOrigin / dist;
+            UnityEngine.Vector3 mid = drawLoc + dir * (trailLen * 0.5f);
+            mid.y = drawLoc.y - 0.01f;
+            if (x12TrailMat == null)
+                x12TrailMat = SolidColorMaterials.SimpleSolidColorMaterial(new UnityEngine.Color(0.55f, 0.85f, 1f, 0.55f));
+            float angle = (-dir).AngleFlat();
+            UnityEngine.Matrix4x4 mat = UnityEngine.Matrix4x4.TRS(mid, UnityEngine.Quaternion.AngleAxis(angle, UnityEngine.Vector3.up), new UnityEngine.Vector3(0.055f, 1f, trailLen));
+            UnityEngine.Graphics.DrawMesh(MeshPool.plane10, mat, x12TrailMat, 0);
         }
 
         public override void ExposeData()

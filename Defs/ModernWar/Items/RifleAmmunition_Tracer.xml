@@ -17,6 +17,9 @@
     </graphicData>
     <thingClass>Helodrace.Projectile_BallisticBullet</thingClass>
     <projectile><damageDef>Bullet</damageDef></projectile>
+    <modExtensions>
+      <li Class="Helodrace.TracerProjectileExtension" />
+    </modExtensions>
   </ThingDef>
 
   <!-- 5.56x45mm -->

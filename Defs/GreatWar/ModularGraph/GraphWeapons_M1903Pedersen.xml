@@ -85,6 +85,12 @@
     <!-- The breech's run (anim_spec.json travel_cm, 2.50 cm). -->
     <carrierTravel>60.1</carrierTravel>
     <automaticBurstShots>1</automaticBurstShots>
+    <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_3018Auto</casingTexPath>
+    <casingRotation>90</casingRotation>
+    <casingSize>22,47</casingSize>
+    <casingSourceRect>118,107,20,42</casingSourceRect>
+    <chamberLayer>1.5</chamberLayer>
+    <ejectionStyle>SideLeft</ejectionStyle>
     <!-- HDG_Cartridge_3018Auto (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml). -->
     <cartridge>
       <boreMm>7.85</boreMm>

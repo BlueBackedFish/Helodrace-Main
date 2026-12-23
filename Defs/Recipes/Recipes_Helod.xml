@@ -2573,10 +2573,10 @@
   </RecipeDef>
 
   <RecipeDef>
-    <defName>HD_Make_Gun_M40_Weapon</defName>
-    <label>make M40</label>
-    <description>Craft an M40 using firearm components at a workbench.</description>
-    <jobString>Making M40.</jobString>
+    <defName>HD_Make_Gun_M700_Weapon</defName>
+    <label>make M700</label>
+    <description>Craft an M700 using firearm components at a workbench.</description>
+    <jobString>Making M700.</jobString>
     <workAmount>52000</workAmount>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
     <workSkill>Crafting</workSkill>
@@ -2621,7 +2621,7 @@
         <li>WoodLog</li>
       </thingDefs>
     </fixedIngredientFilter>
-    <products><HD_Gun_M40_Weapon>1</HD_Gun_M40_Weapon></products>
+    <products><HD_Gun_M700_Weapon>1</HD_Gun_M700_Weapon></products>
     <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li><li>HD_GunSmithTable</li></recipeUsers>
     <skillRequirements><Crafting>10</Crafting></skillRequirements>
     <defaultIngredientFilter>

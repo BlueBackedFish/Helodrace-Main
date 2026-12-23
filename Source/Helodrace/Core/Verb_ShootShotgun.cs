@@ -12,6 +12,10 @@ namespace Helodrace
         public int pelletCount = 1;
         // Angular standard deviation, in degrees. Ammunition can scale it.
         public float spreadAngle = 0.9f;
+
+        /// <summary>A gun whose main verb fires shells, as opposed to a rifle with a launcher under its barrel.</summary>
+        public static bool IsShotgun(ThingDef weapon)
+            => weapon?.Verbs != null && weapon.Verbs.Count > 0 && weapon.Verbs[0].verbClass == typeof(Verb_ShootShotgun);
     }
 
     /// <summary>
@@ -24,6 +28,9 @@ namespace Helodrace
         {
             get
             {
+                ShotgunProjectileExtension projExt = Projectile?.GetModExtension<ShotgunProjectileExtension>();
+                if (projExt != null && projExt.pelletCountOverride > 0)
+                    return projExt.pelletCountOverride;
                 VerbProperties_Shotgun shotgunProps = verbProps as VerbProperties_Shotgun;
                 return shotgunProps != null ? Waylith.Math.Mathf.Max(1, shotgunProps.pelletCount) : 1;
             }
@@ -32,8 +39,10 @@ namespace Helodrace
         protected override bool TryCastShot()
         {
             ShotgunLaunch previous = ShotgunSpreadContext.Launching;
+            ShotgunProjectileExtension projExt = Projectile?.GetModExtension<ShotgunProjectileExtension>();
             int pelletCount = PelletCount;
-            ShotgunSpreadContext.Launching = pelletCount > 1
+            bool hasExtra = projExt != null && projExt.extraPelletDef != null && projExt.extraPelletCount > 0;
+            ShotgunSpreadContext.Launching = (pelletCount > 1 || hasExtra || projExt != null)
                 ? new ShotgunLaunch(this, pelletCount, (verbProps as VerbProperties_Shotgun)?.spreadAngle ?? 0.9f)
                 : null;
             try

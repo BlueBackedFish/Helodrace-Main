@@ -1,0 +1,145 @@
+{
+  "weapon": "M700",
+  "source": "ArtSource/M700Vector/m700.svg",
+  "canvas_px": [
+    2876,
+    714
+  ],
+  "scale_px_per_cm": 24.04592,
+  "picatinny_pitch_px": 24.0,
+  "reference": {
+    "overall_length": {
+      "cm": 111.27
+    },
+    "source": "WOG model, butt to muzzle"
+  },
+  "legacyScale": null,
+  "parts": {
+    "g_m700_body": {
+      "file": "HDG_M700_Body.png",
+      "x": 98,
+      "y": 208,
+      "w": 1834,
+      "h": 422,
+      "method": "K",
+      "notes": "legacy shapes [38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48]"
+    },
+    "g_m700_bolt": {
+      "file": "HDG_M700_Bolt.png",
+      "x": 879,
+      "y": 215,
+      "w": 442,
+      "h": 67,
+      "method": "K",
+      "notes": "legacy shapes [18, 19, 20, 21]"
+    },
+    "g_m700_bolt_handle": {
+      "file": "HDG_M700_BoltHandle.png",
+      "x": 901,
+      "y": 228,
+      "w": 72,
+      "h": 122,
+      "method": "K",
+      "notes": "legacy shapes [49]"
+    },
+    "g_m700_bolt_lifted": {
+      "file": "HDG_M700_BoltLifted.png",
+      "x": 873,
+      "y": 121,
+      "w": 448,
+      "h": 156,
+      "method": "K",
+      "notes": "legacy shapes [22, 23, 24, 25, 26]"
+    },
+    "g_m700_fixed_1": {
+      "file": "HDG_M700_Fixed1.png",
+      "x": 111,
+      "y": 210,
+      "w": 2666,
+      "h": 420,
+      "method": "K",
+      "notes": "legacy shapes [6, 7, 8, 9, 10]"
+    },
+    "g_m700_fixed_2": {
+      "file": "HDG_M700_Fixed2.png",
+      "x": 822,
+      "y": 208,
+      "w": 548,
+      "h": 110,
+      "method": "K",
+      "notes": "legacy shapes [13, 14, 15, 16, 17]"
+    },
+    "g_m700_fixed_3": {
+      "file": "HDG_M700_Fixed3.png",
+      "x": 830,
+      "y": 244,
+      "w": 487,
+      "h": 205,
+      "method": "K",
+      "notes": "legacy shapes [27, 28, 31, 32, 33, 34, 35, 36]"
+    },
+    "g_m700_magazine": {
+      "file": "HDG_M700_Magazine.png",
+      "x": 1035,
+      "y": 263,
+      "w": 223,
+      "h": 68,
+      "method": "K",
+      "notes": "legacy shapes [0]"
+    },
+    "g_m700_scope": {
+      "file": "HDG_M700_Scope.png",
+      "x": 784,
+      "y": 96,
+      "w": 791,
+      "h": 112,
+      "method": "K",
+      "notes": "legacy shapes [1, 2, 3, 4, 5]"
+    },
+    "g_m700_scope_base": {
+      "file": "HDG_M700_ScopeBase.png",
+      "x": 971,
+      "y": 192,
+      "w": 385,
+      "h": 23,
+      "method": "K",
+      "notes": "legacy shapes [29, 30]"
+    },
+    "g_m700_sling_loop_front": {
+      "file": "HDG_M700_SlingLoopFront.png",
+      "x": 1774,
+      "y": 332,
+      "w": 20,
+      "h": 71,
+      "method": "K",
+      "notes": "legacy shapes [11]"
+    },
+    "g_m700_sling_loop_rear": {
+      "file": "HDG_M700_SlingLoopRear.png",
+      "x": 241,
+      "y": 595,
+      "w": 20,
+      "h": 71,
+      "method": "K",
+      "notes": "legacy shapes [12]"
+    },
+    "g_m700_top_rail": {
+      "file": "HDG_M700_TopRail.png",
+      "x": 971,
+      "y": 192,
+      "w": 385,
+      "h": 25,
+      "method": "K",
+      "notes": "legacy shapes ['added']"
+    },
+    "g_m700_trigger": {
+      "file": "HDG_M700_Trigger.png",
+      "x": 900,
+      "y": 294,
+      "w": 53,
+      "h": 138,
+      "method": "K",
+      "notes": "legacy shapes [37]"
+    }
+  }
+}

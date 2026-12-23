@@ -12,6 +12,7 @@
   <HDG_SlotGroup_lower>Lower</HDG_SlotGroup_lower>
   <HDG_SlotGroup_upper>Upper</HDG_SlotGroup_upper>
   <HDG_SlotGroup_action>Receiver and action</HDG_SlotGroup_action>
+  <HDG_SlotGroup_receiver>Receiver</HDG_SlotGroup_receiver>
   <HDG_SlotGroup_barrel>Barrel and muzzle</HDG_SlotGroup_barrel>
   <HDG_SlotGroup_furniture>Stock and chassis</HDG_SlotGroup_furniture>
   <HDG_SlotGroup_rail>Rails</HDG_SlotGroup_rail>
@@ -70,10 +71,16 @@
   <HDG_Slot_top_cover>Feed cover</HDG_Slot_top_cover>
   <HDG_Slot_barrel_latch>Barrel latch</HDG_Slot_barrel_latch>
   <HDG_Slot_ammunition>Ammunition</HDG_Slot_ammunition>
+  <HDG_Slot_secondary_ammunition>Secondary round</HDG_Slot_secondary_ammunition>
   <HDG_Ammo_Loaded>Loaded</HDG_Ammo_Loaded>
   <HDG_Ammo_Available>Can be loaded</HDG_Ammo_Available>
   <HDG_Ammo_Research>Needs research: {0}</HDG_Ammo_Research>
   <HDG_Ammo_WrongCaliber>matching barrel caliber</HDG_Ammo_WrongCaliber>
+  <HDG_SecondaryAmmo_None>None</HDG_SecondaryAmmo_None>
+  <HDG_SecondaryAmmo_NoneDesc>Carry no secondary shell.</HDG_SecondaryAmmo_NoneDesc>
+  <HDG_SecondaryAmmo_Pick>Can be picked</HDG_SecondaryAmmo_Pick>
+  <HDG_SecondaryAmmo_Picked>Picked</HDG_SecondaryAmmo_Picked>
+  <HDG_SecondaryAmmo_Desc>The shell put straight into the chamber by the "Load secondary" command.</HDG_SecondaryAmmo_Desc>
 
   <HDG_Socket_ar15_upper_pins>lower receiver pivot and takedown pins</HDG_Socket_ar15_upper_pins>
   <HDG_Socket_ar15_buffer_thread>buffer tube thread</HDG_Socket_ar15_buffer_thread>

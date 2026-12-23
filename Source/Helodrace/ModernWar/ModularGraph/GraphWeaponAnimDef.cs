@@ -24,6 +24,11 @@ namespace Helodrace.ModernWar.ModularGraph
         /// stretched to the time between its shots. Its <c>Eject</c> event throws out the fired case.
         /// </summary>
         Cycle,
+        /// <summary>
+        /// Clears a shotgun's chamber and puts one shell into it by hand; stretched to the load's length. The action is
+        /// back and the chambered round out by 0.3 of the clip (<see cref="CompPersonalMagazine.StartSecondaryLoad"/>).
+        /// </summary>
+        ChamberLoad,
     }
 
     /// <summary>Which reload a reload clip is for.</summary>
@@ -147,6 +152,12 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Seconds at normal speed.</summary>
         public float length = 1f;
         public bool loop;
+        /// <summary>When true, each round of a one-at-a-time personal reload plays the clip's loop segment once, synced to the per-round gauge.</summary>
+        public bool perRound;
+        /// <summary>Start time (in clip units) of the per-round insertion loop (after bolt/lever opening).</summary>
+        public float loopStart;
+        /// <summary>End time (in clip units) of the per-round insertion loop (before bolt/lever closing; 0 means length).</summary>
+        public float loopEnd;
         /// <summary>Chance weight among the clips that fit: idles, or reloads of the same variant.</summary>
         public float weight = 1f;
         /// <summary>Picture drawn for each visible hand; hands are not drawn without one.</summary>
@@ -154,6 +165,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public GraphPoint handSize;
         /// <summary>Draw order of the hands.</summary>
         public float handLayer = 30f;
+        /// <summary>Draw order of the loose round, when not the frame's (a shell put in through the port on the near side).</summary>
+        public float? roundLayer;
         public List<GraphAnimTrack> tracks = new List<GraphAnimTrack>();
         public List<GraphAnimEvent> events = new List<GraphAnimEvent>();
 
@@ -179,10 +192,12 @@ namespace Helodrace.ModernWar.ModularGraph
             if (assembly == null) return false;
             foreach (string required in requiredParts)
             {
+                bool bySlot = required.StartsWith("slot:");
+                string slotName = bySlot ? required.Substring(5) : null;
                 bool found = false;
                 foreach (GraphPartNode node in assembly.Supported)
                 {
-                    if (node.def.defName == required)
+                    if (bySlot ? node.def.slot == slotName : node.def.defName == required)
                     {
                         found = true;
                         break;
@@ -252,13 +267,17 @@ namespace Helodrace.ModernWar.ModularGraph
         public Move weapon;
         public Move launcherRound;
         public bool hasLauncherRound;
-        public float? carrier, handle, trigger, hammer, launcher, lift, lever;
+        public float? carrier, handle, trigger, hammer, launcher, lift, lever, clipPush, topRoundTilt;
         public Hand left, right;
         /// <summary>The loose round of a <c>hand:round</c> track (canvas centre, before the weapon's move).</summary>
         public Hand round;
         public GraphWeaponAnimDef def;
         /// <summary>The fresh magazine is in: draw it full.</summary>
         public bool magazineFull;
+        /// <summary>After partial stripper-clip top-off (ClipRemaining event): draw the remaining live rounds left on the clip being recovered.</summary>
+        public bool roundRemaining;
+        /// <summary>After full 5-round stripper-clip insertion (ClipEmpty event): draw the empty steel clip being pulled out of the bridge.</summary>
+        public bool roundEmpty;
 
         public void Clear()
         {
@@ -267,10 +286,12 @@ namespace Helodrace.ModernWar.ModularGraph
             weapon = default;
             launcherRound = default;
             hasLauncherRound = false;
-            carrier = handle = trigger = hammer = launcher = lift = lever = null;
+            carrier = handle = trigger = hammer = launcher = lift = lever = clipPush = topRoundTilt = null;
             left = right = round = default;
             def = null;
             magazineFull = false;
+            roundRemaining = false;
+            roundEmpty = false;
         }
 
         /// <summary>True when some part leaves its assembled place (the generated outline no longer fits).</summary>

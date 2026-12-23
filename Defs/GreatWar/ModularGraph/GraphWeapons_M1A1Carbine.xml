@@ -84,6 +84,12 @@
     <!-- The operating slide's run (anim_spec.json travel_cm, 5.60 cm). -->
     <carrierTravel>134.7</carrierTravel>
     <automaticBurstShots>1</automaticBurstShots>
+    <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_30Carbine</casingTexPath>
+    <casingRotation>90</casingRotation>
+    <casingSize>22,81</casingSize>
+    <casingSourceRect>118,92,20,72</casingSourceRect>
+    <chamberLayer>6.5</chamberLayer>
+    <ejectionStyle>TopForwardRight</ejectionStyle>
     <!-- HDG_Cartridge_30Carbine_M1 (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml). -->
     <cartridge>
       <boreMm>7.62</boreMm>

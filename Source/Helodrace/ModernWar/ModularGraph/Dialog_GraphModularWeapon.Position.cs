@@ -61,7 +61,7 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             get
             {
-                if (selectedSlot == null || selectedSlot == AmmoSlot) return null;
+                if (selectedSlot == null || IsAmmoSlot(selectedSlot)) return null;
                 GraphPartNode node = comp.Assembly.InSlot(selectedSlot);
                 return node != null && node.IsAdjustable ? node : null;
             }
@@ -87,7 +87,7 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 if (exploded || RailMap.Empty) return false;
                 if (pinRailMap) return true;
-                if (selectedSlot == null || selectedSlot == AmmoSlot) return false;
+                if (selectedSlot == null || IsAmmoSlot(selectedSlot)) return false;
                 GraphPartNode node = comp.Assembly.InSlot(selectedSlot);
                 return node != null ? node.def.RailMounted : IsRailSlot(RailSlotOf(selectedSlot));
             }
@@ -128,8 +128,8 @@ namespace Helodrace.ModernWar.ModularGraph
 
             GraphSocket socket = pos.socket;
             Vector2 parentOrigin = pos.provider.shift + InspectShiftOf(pos.provider) + socket.point.Value;
-            Vector2 startCanvas = parentOrigin + new Vector2(socket.minStep * socket.stepPixels, 0f);
-            Vector2 endCanvas = parentOrigin + new Vector2(socket.maxStep * socket.stepPixels, 0f);
+            Vector2 startCanvas = parentOrigin + socket.StepOffset(socket.minStep);
+            Vector2 endCanvas = parentOrigin + socket.StepOffset(socket.maxStep);
             Vector2 startScreen = ToScreen(startCanvas);
             Vector2 endScreen = ToScreen(endCanvas);
 
@@ -140,7 +140,7 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 for (int s = socket.minStep; s <= socket.maxStep; s++)
                 {
-                    Vector2 p = ToScreen(parentOrigin + new Vector2(s * socket.stepPixels, 0f));
+                    Vector2 p = ToScreen(parentOrigin + socket.StepOffset(s));
                     bool current = s == node.step;
                     float r = current ? 5f : 3.5f;
                     Color fill = current ? HighlightSelected : new Color(0.2f, 0.25f, 0.28f, 0.9f);
@@ -166,7 +166,7 @@ namespace Helodrace.ModernWar.ModularGraph
             for (int s = socket.minStep; s <= socket.maxStep; s++)
             {
                 int trackIdx = socket.trackOriginStep + s;
-                Vector2 p = ToScreen(parentOrigin + new Vector2(s * socket.stepPixels, 0f));
+                Vector2 p = ToScreen(parentOrigin + socket.StepOffset(s));
                 bool mine = hasTrack && trackIdx >= myStart && trackIdx <= myEnd;
                 bool other = !mine && blockedSlots.Contains(trackIdx);
                 Color tick = mine ? HighlightSelected : other ? BadText : new Color(0.75f, 0.85f, 0.9f, 0.65f);
@@ -177,7 +177,7 @@ namespace Helodrace.ModernWar.ModularGraph
             // The rail slots the part's screws sit in.
             foreach (int screw in pos.link.ScrewSlots(socket.stepPixels))
             {
-                Vector2 p = ToScreen(parentOrigin + new Vector2((node.step + screw) * socket.stepPixels, 0f));
+                Vector2 p = ToScreen(parentOrigin + socket.StepOffset(node.step + screw));
                 Widgets.DrawBoxSolidWithOutline(new Rect(p.X - 3.5f, p.Y - 3.5f, 7f, 7f).ToGame(),
                     HighlightSelected.ToGame(), Color.white.ToGame(), 1);
             }

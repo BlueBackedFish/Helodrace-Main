@@ -112,7 +112,7 @@ namespace Helodrace
                 {
                     center = pawns[i].DrawPos + new UnityEngine.Vector3(0f, 0.1f, 0.6f),
                     size = new UnityEngine.Vector2(0.8f, 0.14f),
-                    fillPercent = magazine.ReloadProgress,
+                    fillPercent = magazine.LoadsOneAtATime ? magazine.StepReloadProgress : magazine.ReloadProgress,
                     filledMat = ReloadBar.Filled,
                     unfilledMat = ReloadBar.Unfilled,
                     margin = 0.1f,
@@ -131,7 +131,7 @@ namespace Helodrace
 
     // ---- Firing hooks ----
 
-    /// <summary>Mixed magazines choose the bullet of the round in the chamber.</summary>
+    /// <summary>The round in the chamber chooses the bullet: a shotgun's secondary shell, or the next of a mixed magazine.</summary>
     [HarmonyPatch(typeof(Verb_LaunchProjectile), "get_Projectile")]
     public static class Patch_Verb_Projectile_PersonalMixedMagazine
     {
@@ -139,15 +139,17 @@ namespace Helodrace
         [HarmonyPriority(Priority.Low)]
         public static void Postfix(Verb_LaunchProjectile __instance, ref ThingDef __result)
         {
-            ThingDef mixed = PersonalReload.MagazineOf(__instance)?.MixedProjectile;
-            if (mixed != null) __result = mixed;
+            ThingDef chambered = PersonalReload.MagazineOf(__instance)?.NextProjectile;
+            if (chambered != null) __result = chambered;
         }
     }
 
     [HarmonyPatch(typeof(Verb_LaunchProjectile), "TryCastShot")]
     public static class Patch_Verb_TryCastShot_PersonalMagazine
     {
+        // Before the shot's effects, which ask what kind of round was fired.
         [HarmonyPostfix]
+        [HarmonyPriority(Priority.First)]
         public static void Postfix(Verb_LaunchProjectile __instance, bool __result)
         {
             if (__result) PersonalReload.MagazineOf(__instance)?.NotifyShotFired();
