@@ -1973,4 +1973,11 @@ CE의 기존 동작: 폰에게는 `ApplyDamageToPart` 후처리에서 주 피해
 - 본체가 백린탄을 불타는 파편으로, W48을 90칸으로 퍼지는 화재·EMP 파동으로 바꾼 뒤 `CEMortarSupport.cs`가 빌드되지 않았다. CE 백린 포탄은 이제 `WhitePhosphorusUtility.Burst`/`AirBurst`로 같은 파편을 뿌린다. CE W48은 본체 `ApplyAftermath`의 파동을 쓰고, 겹치던 15칸 EMP 폭발은 뺐다. CE W48의 폭발 반경은 25칸 그대로다(본체 60칸).
 - `CombatExtended_HelodOrdnance.xml`이 본체에서 사라진 `WhitePhosphorusRocketExtension`을 지우려다 실패해, 뒤의 패치 66개(M9A1, 박격포 탄 등)가 적용되지 않고 있었다. 그 항목을 지웠다.
 - CE를 켠 1.7 게임에서 확인: 81mm 파편 18개, 155mm 파편 30개, W48 파동 1개(EMP 35, 90칸). 155mm와 W48은 착탄 처리를 직접 불러 확인했고 곡사포로 쏘지는 않았다.
-- 남은 문제: `CEMortarSupportBootstrap`의 81mm 지원 포격이 30칸 거리를 노리면 약 150칸 날아간다. `CombatExtended_HelodModularM14.xml`은 M14에 `comps`가 없어 실패하고, `CombatExtended_HelodRevolverReload.xml`은 CE `ReloadSpeed`에 `parts`가 없어 실패한다.
+
+## 40. 81mm 지원 포격·M14·리볼버 재장전 수정 (2026-12-23)
+
+- 81mm 지원 포격: CE는 비행 중력을 칸 너비(5 m)로 나눈 `GravityPerWidth`로 계산하는데 `CEMortarSupportBootstrap`은 나누지 않은 값을 써서 5배 멀리 날아갔다. 이제 `GravityPerWidth`와 발사 높이로 초속을 구한다.
+- M14: 본체가 comps·스탯·도구를 공용 부모 `HDG_M14GraphBase`로 옮겨 CE 패치가 실패했다. 패치 대상을 그 부모로 바꿨고, 같은 부모를 쓰는 MK14 EBR에도 CE 사격 설정을 넣었다. 두 총의 발사음·화염은 AR-15 계열처럼 본체의 절차적 효과만 쓴다.
+- 리볼버 재장전: CE `ReloadSpeed`에 `parts`가 없으면 목록째로 추가한다. 총잡이 특성의 재장전 배율과 CE용 설명이 적용된다.
+- CE를 켠 1.7 게임에서 확인: 81mm HE·WP가 9~114칸 다섯 방향에서 목표 0.3칸 안에 떨어진다. M14(20발)와 MK14 EBR(30발)은 CE 7.62mm FMJ를 쏘고 탄약을 써서 재장전한다. 총잡이가 리볼버를 들면 재장전 속도가 3.33배이고 M14를 들면 그대로다.
+- 남은 문제: M27 IAR, M1014, M107, MK22, P320은 CE 사격 설정이 없다. M27 IAR은 AR-15 부모에서 탄약 설정만 물려받는다.
