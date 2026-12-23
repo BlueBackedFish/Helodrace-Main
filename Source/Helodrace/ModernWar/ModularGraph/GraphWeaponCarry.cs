@@ -66,6 +66,19 @@ namespace Helodrace.ModernWar.ModularGraph
         }
     }
 
+    /// <summary>How a pawn takes its rifle about when it is not drafted.</summary>
+    public enum GraphCarryStyle
+    {
+        /// <summary>The strap across the chest, the rifle slanted over the back.</summary>
+        Back,
+        /// <summary>American carry: the strap on the right shoulder, the rifle upright behind it, muzzle up.</summary>
+        American,
+        /// <summary>African carry: the strap on the left shoulder, the rifle upright behind it, muzzle down.</summary>
+        African,
+        /// <summary>In the right hand, by its middle, the strap hanging loose.</summary>
+        Hand
+    }
+
     /// <summary>
     /// How a rifle hangs on the back for one facing, with its strap. Everything is in the pawn's own plane (x east, z north, in
     /// cells from its centre) and does not change while the rifle, the facing and the pawn's size stay the same.
@@ -86,8 +99,8 @@ namespace Helodrace.ModernWar.ModularGraph
 
         private sealed class Poses
         {
-            public readonly Dictionary<(int facing, bool mirrored, float size, Fit fit), GraphSlungPose> known =
-                new Dictionary<(int, bool, float, Fit), GraphSlungPose>();
+            public readonly Dictionary<(int facing, GraphCarryStyle style, bool mirrored, float size, Fit fit), GraphSlungPose> known =
+                new Dictionary<(int, GraphCarryStyle, bool, float, Fit), GraphSlungPose>();
 
             // The meshes are the engine's; they go with the assembly they were made for.
             ~Poses()
@@ -105,18 +118,22 @@ namespace Helodrace.ModernWar.ModularGraph
         private static readonly List<Mesh> discarded = new List<Mesh>();
 
         /// <param name="mirrored">Tilts it the other way, to cross a launcher already on the back.</param>
-        public static GraphSlungPose For(CompGraphModularWeapon comp, Pawn pawn, Rot4 facing, bool mirrored)
+        public static GraphSlungPose For(CompGraphModularWeapon comp, Pawn pawn, Rot4 facing, GraphCarryStyle style, bool mirrored)
         {
             GraphSlingLayout layout = GraphSlingLayout.For(comp.Assembly);
             if (layout.Points == 0) return null;
+            // On a single loop a rifle can only hang down the back.
+            if (layout.Points == 1 && style != GraphCarryStyle.Hand) style = GraphCarryStyle.Back;
             Poses poses = cache.GetOrCreateValue(comp.Assembly);
             Fit fit = Fit.For(pawn);
             float size = fit == Fit.Helod ? HelodAimHeight.Frame(pawn) : pawn.ageTracker?.CurLifeStage?.equipmentDrawDistanceFactor ?? 1f;
-            var key = (facing.AsInt, mirrored, size, fit);
+            var key = (facing.AsInt, style, mirrored, size, fit);
             if (!poses.known.TryGetValue(key, out GraphSlungPose pose))
             {
                 DestroyDiscarded();
-                pose = Build(comp, layout, facing, mirrored, size, fit);
+                var builder = new Builder(comp, layout, facing, size, fit);
+                pose = style == GraphCarryStyle.Back ? builder.Back(mirrored)
+                    : style == GraphCarryStyle.Hand ? builder.InHand() : builder.OnShoulder(style == GraphCarryStyle.African);
                 poses.known[key] = pose;
             }
             return pose;
@@ -140,6 +157,10 @@ namespace Helodrace.ModernWar.ModularGraph
             public Vector2 shoulder, hip, sideShoulder, sideHip;
             /// <summary>The strap across the body between shoulder and hip: from the front, and from the side with its own start.</summary>
             public Vector2[] chest, sideChest;
+            /// <summary>A strap on one shoulder: over it, and the armpit it comes out of, from behind; then the same from the side.</summary>
+            public Vector2 top, armpit, sideTop, sideArmpit;
+            /// <summary>Where the hand holds a rifle carried in it, from the front or behind and from the side.</summary>
+            public Vector2 hand, sideHand;
             /// <summary>Middle of the rifle, and the shoulder blade a single loop hangs at.</summary>
             public Vector2 centre, sideCentre, blade, sideBlade;
             /// <summary>Tilt of the rifle seen from the side, along the back.</summary>
@@ -154,6 +175,9 @@ namespace Helodrace.ModernWar.ModularGraph
                 chest = new[] { new Vector2(0.12f, 0.2f), new Vector2(-0.01f, 0.06f), new Vector2(-0.18f, -0.13f) },
                 sideShoulder = new Vector2(-0.06f, 0.2f), sideHip = new Vector2(-0.2f, -0.12f),
                 sideChest = new[] { new Vector2(0.08f, 0.21f), new Vector2(0.07f, 0.08f), new Vector2(-0.02f, -0.05f), new Vector2(-0.2f, -0.12f) },
+                top = new Vector2(-0.12f, 0.2f), armpit = new Vector2(-0.14f, 0f),
+                sideTop = new Vector2(-0.02f, 0.21f), sideArmpit = new Vector2(0.02f, -0.02f),
+                hand = new Vector2(0.2f, -0.16f), sideHand = new Vector2(-0.02f, -0.17f),
                 centre = new Vector2(0f, 0.03f), sideCentre = new Vector2(-0.16f, 0.09f),
                 blade = new Vector2(0.03f, 0.16f), sideBlade = new Vector2(-0.13f, 0.16f), sideTilt = 70f, lowest = 0.03f,
             };
@@ -179,6 +203,9 @@ namespace Helodrace.ModernWar.ModularGraph
                     shoulder = shoulder, hip = hip, chest = new[] { shoulder, new Vector2(0.03f, -0.03f), hip },
                     sideShoulder = sideShoulder, sideHip = sideHip,
                     sideChest = new[] { sideShoulder, new Vector2(0.06f, 0.07f), new Vector2(0.09f, -0.08f), new Vector2(0.03f, -0.2f), sideHip },
+                    top = new Vector2(-0.17f, 0.17f), armpit = new Vector2(-Waist(body, false), -0.05f),
+                    sideTop = new Vector2(-0.02f, 0.17f), sideArmpit = new Vector2(0.02f, -0.06f),
+                    hand = new Vector2(Waist(body, false) + 0.04f, -0.2f), sideHand = new Vector2(0f, -0.2f),
                     centre = new Vector2(0f, -0.02f), sideCentre = new Vector2(-0.2f, -0.02f),
                     blade = new Vector2(0.04f, 0.12f), sideBlade = new Vector2(-0.17f, 0.12f), sideTilt = 80f, lowest = -0.1f,
                 };
@@ -196,69 +223,160 @@ namespace Helodrace.ModernWar.ModularGraph
             }
         }
 
-        private static GraphSlungPose Build(CompGraphModularWeapon comp, GraphSlingLayout layout, Rot4 facing, bool mirrored, float size, Fit fit)
+        /// <summary>
+        /// Works a pose out for a pawn seen from behind or facing east, the rifle on the left when seen from behind; the other
+        /// facings and sides are mirror images. Every strap ends in the sling loops themselves.
+        /// </summary>
+        private sealed class Builder
         {
-            // Worked out for a pawn seen from behind or facing east; the other two facings are their mirror images.
-            bool side = facing.IsHorizontal;
-            bool flip = facing == Rot4.South || facing == Rot4.West;
-            if (mirrored && !side) flip = !flip;
-            List<GraphSlingLayout.Loop> loops = layout.loops;
-            GraphSlingLayout.Loop rear = loops[0], front = loops[loops.Count - 1];
-            // With three points the body strap runs from the middle loop and another strap joins the ends along the rifle.
-            GraphSlingLayout.Loop upper = layout.Points == 3 ? loops[loops.Count / 2] : front;
+            private readonly CompGraphModularWeapon comp;
+            private readonly GraphSlingLayout layout;
+            private readonly Rot4 facing;
+            private readonly float size;
+            private readonly Fit fit;
+            private readonly bool side;
+            private readonly GraphSlungPose pose = new GraphSlungPose();
+            private readonly StrapMesh body = new StrapMesh(), back = new StrapMesh();
+            private readonly Dictionary<GraphPartLayer, float> turns = new Dictionary<GraphPartLayer, float>();
+            /// <summary>The rifle shows its other side: its underside is on the right of a muzzle that points down.</summary>
+            private bool turned;
 
-            // The muzzle points up, except on a rifle hung by a single loop behind its middle, which tips muzzle down.
-            bool muzzleDown = layout.Points == 1 && Canvas(comp, front.pivot).X < 0f;
-            float tilt = layout.Points == 1 ? 80f : layout.Points == 3 ? 62f : 54f;
-            if (side) tilt = fit.sideTilt;
-            var pose = new GraphSlungPose { angle = muzzleDown ? tilt : -tilt, overBody = facing == Rot4.North };
-
-            Vector2 shoulder = (side ? fit.sideShoulder : fit.shoulder) * size, hip = (side ? fit.sideHip : fit.hip) * size;
-            Vector2 centre = (side ? fit.sideCentre : fit.centre) * size;
-            if (layout.Points == 1)
+            public Builder(CompGraphModularWeapon comp, GraphSlingLayout layout, Rot4 facing, float size, Fit fit)
             {
-                // The loop hangs at the shoulder blade and the weight below it.
-                Vector2 wanted = (side ? fit.sideBlade : fit.blade) * size;
-                centre = wanted - ModularTransform2D.RotateForWorldYaw(Canvas(comp, front.pivot), pose.angle);
-                centre.Y = Math.Clamp(centre.Y, fit.lowest * size, 0.1f * size);
+                this.comp = comp;
+                this.layout = layout;
+                this.facing = facing;
+                this.size = size;
+                this.fit = fit;
+                side = facing.IsHorizontal;
+                pose.overBody = facing == Rot4.North;
             }
-            pose.offset = centre;
 
-            var turns = new Dictionary<GraphPartLayer, float>();
-            Vector2 upperEnd = Pull(upper, shoulder), lowerEnd = layout.Points == 1 ? upperEnd : Pull(rear, hip);
-            StrapMesh backStrap = new StrapMesh(), bodyStrap = new StrapMesh();
-            // Seen from behind, the strap goes from the loops over the shoulder and round the waist on the body itself.
-            StrapMesh ends = pose.overBody ? bodyStrap : backStrap;
-            ends.Add(upperEnd, shoulder);
-            ends.Add(lowerEnd, hip);
-            if (layout.Points == 3)
+            private GraphSlingLayout.Loop Rear => layout.loops[0];
+            private GraphSlingLayout.Loop Front => layout.loops[layout.loops.Count - 1];
+            /// <summary>With three points the body strap runs from the middle loop and another strap joins the ends along the rifle.</summary>
+            private GraphSlingLayout.Loop Upper => layout.Points == 3 ? layout.loops[layout.loops.Count / 2] : Front;
+
+            public GraphSlungPose Back(bool mirrored)
             {
-                Vector2 end = Pull(front, World(upper.pivot));
-                backStrap.Add(end, upperEnd);
-                backStrap.Add(upperEnd, Vector2.Lerp(upperEnd, lowerEnd, 0.5f) + Down(0.03f), lowerEnd);
+                bool flip = facing == Rot4.South || facing == Rot4.West;
+                if (mirrored && !side) flip = !flip;
+                // The muzzle points up, except on a rifle hung by a single loop behind its middle, which tips muzzle down.
+                bool muzzleDown = layout.Points == 1 && Canvas(comp, Front.pivot).X < 0f;
+                float tilt = side ? fit.sideTilt : layout.Points == 1 ? 80f : layout.Points == 3 ? 62f : 54f;
+                pose.angle = muzzleDown ? tilt : -tilt;
+                Vector2 shoulder = (side ? fit.sideShoulder : fit.shoulder) * size, hip = (side ? fit.sideHip : fit.hip) * size;
+                pose.offset = (side ? fit.sideCentre : fit.centre) * size;
+                if (layout.Points == 1)
+                {
+                    // The loop hangs at the shoulder blade and the weight below it.
+                    Vector2 wanted = (side ? fit.sideBlade : fit.blade) * size;
+                    pose.offset = wanted - ModularTransform2D.RotateForWorldYaw(Canvas(comp, Front.pivot), pose.angle);
+                    pose.offset.Y = Math.Clamp(pose.offset.Y, fit.lowest * size, 0.1f * size);
+                }
+                Vector2 upperEnd = Pull(Upper, shoulder);
+                Vector2[] chest = Array.ConvertAll(side ? fit.sideChest : fit.chest, point => point * size);
+                Vector2 lowerEnd = upperEnd;
+                if (layout.Points > 1)
+                {
+                    // The strap leaves the body where it heads straight for the rear loop.
+                    Vector2 from = chest[chest.Length - 2], loop = World(Rear.pivot);
+                    if (loop.X < hip.X) hip.Y = Math.Clamp(from.Y + (loop.Y - from.Y) * (hip.X - from.X) / (loop.X - from.X), loop.Y, hip.Y);
+                    else hip.Y = Math.Max(loop.Y, hip.Y - 0.12f * size);
+                    chest[chest.Length - 1] = hip;
+                    lowerEnd = Pull(Rear, hip);
+                }
+                // Seen from behind, the strap goes from the loops over the shoulder and round the waist on the body itself.
+                StrapMesh ends = pose.overBody ? body : back;
+                ends.Add(upperEnd, shoulder);
+                ends.Add(lowerEnd, hip);
+                AlongRifle(upperEnd, lowerEnd);
+                if (!pose.overBody) body.Add(chest);
+                return Finish(flip);
             }
-            pose.back = backStrap.ToMesh(flip);
 
-            if (!pose.overBody) bodyStrap.Add(Array.ConvertAll(side ? fit.sideChest : fit.chest, point => point * size));
-            pose.body = bodyStrap.ToMesh(flip);
-            pose.loopAngle = layer => turns.TryGetValue(layer, out float turn) ? turn : 0f;
-            if (flip)
+            public GraphSlungPose OnShoulder(bool african)
             {
-                pose.flipped = true;
-                pose.angle = -pose.angle;
-                pose.offset.X = -pose.offset.X;
+                turned = african;
+                bool leftOfPicture = facing == Rot4.South;
+                bool flip = side ? facing == Rot4.West : african == leftOfPicture;
+                // Seen from behind the picture is laid out with the rifle on the left; the right shoulder is on the right.
+                bool near = facing == (african ? Rot4.West : Rot4.East);
+                pose.angle = side ? -(fit.sideTilt + 8f) : -85f;
+                GraphSlingLayout.Loop top = african ? Rear : Upper, bottom = african ? Upper : Rear;
+                Vector2 shoulder = (side ? fit.sideTop : fit.top) * size, armpit = (side ? fit.sideArmpit : fit.armpit) * size;
+                pose.offset = Vector2.Zero;
+                Vector2 loop = World(top.pivot);
+                pose.offset = new Vector2((side ? fit.sideCentre.X : fit.top.X - 0.02f) * size,
+                    Math.Clamp(shoulder.Y - loop.Y, -0.06f * size, 0.08f * size));
+                Vector2 topEnd = Pull(top, shoulder), bottomEnd = Pull(bottom, armpit);
+                StrapMesh ends = pose.overBody ? body : back;
+                ends.Add(topEnd, shoulder);
+                ends.Add(bottomEnd, armpit);
+                AlongRifle(african ? bottomEnd : topEnd, african ? topEnd : bottomEnd);
+                // Down the front of the shoulder and back under the arm; on the far shoulder the body hides it.
+                if (side && near) body.Add(shoulder, new Vector2(shoulder.X + 0.08f * size, (shoulder.Y + armpit.Y) * 0.5f + 0.02f * size), armpit);
+                else if (facing == Rot4.South) body.Add(shoulder, new Vector2(shoulder.X + 0.045f * size, (shoulder.Y + armpit.Y) * 0.5f), armpit);
+                return Finish(flip);
             }
-            return pose;
 
-            Vector2 World(Vector2 canvas) => pose.offset + ModularTransform2D.RotateForWorldYaw(Canvas(comp, canvas), pose.angle);
+            public GraphSlungPose InHand()
+            {
+                // Toward the way the pawn goes, the muzzle a little low; seen from behind that is up the picture.
+                bool south = facing == Rot4.South;
+                pose.overBody = true;
+                turned = south;
+                pose.angle = side ? 12f : south ? -74f : -66f;
+                Vector2 hand = (side ? fit.sideHand : fit.hand) * size;
+                // Coming toward the viewer it is held a little out and lower, clear of the face.
+                if (south) hand = new Vector2(-hand.X - 0.04f * size, hand.Y - 0.05f * size);
+                pose.offset = hand;
+                GraphSlingLayout.Loop first = Rear, last = Upper;
+                if (first != last)
+                {
+                    Vector2 a = World(first.pivot), b = World(last.pivot);
+                    Vector2 low = (a + b) * 0.5f - new Vector2(0f, 0.09f * size);
+                    back.Add(Pull(first, low), low, Pull(last, low));
+                }
+                return Finish(facing == Rot4.West);
+            }
 
-            // Toward the underside of the rifle.
-            Vector2 Down(float cells) => ModularTransform2D.RotateForWorldYaw(new Vector2(0f, -cells), pose.angle);
+            /// <summary>The second strap of a three-point sling: from the front loop to the middle one and slack on to the rear.</summary>
+            private void AlongRifle(Vector2 middle, Vector2 rear)
+            {
+                if (layout.Points != 3) return;
+                back.Add(Pull(Front, World(Upper.pivot)), middle);
+                back.Add(middle, Vector2.Lerp(middle, rear, 0.5f) + ToWorld(new Vector2(0f, -0.03f)), rear);
+            }
 
-            // Turns a loop toward where its strap goes and returns the strap's end in it.
-            Vector2 Pull(GraphSlingLayout.Loop loop, Vector2 toward)
+            private GraphSlungPose Finish(bool flip)
+            {
+                pose.back = back.ToMesh(flip);
+                pose.body = body.ToMesh(flip);
+                pose.loopAngle = layer => turns.TryGetValue(layer, out float turn) ? turn : 0f;
+                pose.flipped = turned != flip;
+                if (flip)
+                {
+                    pose.angle = -pose.angle;
+                    pose.offset.X = -pose.offset.X;
+                }
+                return pose;
+            }
+
+            /// <summary>From the rifle's own plane, muzzle along x and sights up, to the picture.</summary>
+            private Vector2 ToWorld(Vector2 local)
+            {
+                if (turned) local.X = -local.X;
+                return ModularTransform2D.RotateForWorldYaw(local, pose.angle);
+            }
+
+            private Vector2 World(Vector2 canvas) => pose.offset + ToWorld(Canvas(comp, canvas));
+
+            /// <summary>Turns a loop toward where its strap goes and returns the strap's end in it.</summary>
+            private Vector2 Pull(GraphSlingLayout.Loop loop, Vector2 toward)
             {
                 Vector2 pull = ModularTransform2D.RotateForWorldYaw(toward - World(loop.pivot), -pose.angle);
+                if (turned) pull.X = -pull.X;
                 float turn = pull.LengthSquared() < 0.000001f ? 0f : MathF.Atan2(-pull.X, -pull.Y);
                 turn = Math.Clamp(turn, -1.75f, 1.75f);
                 foreach (GraphPartLayer layer in loop.layers) turns[layer] = turn * (180f / MathF.PI);
@@ -326,21 +444,36 @@ namespace Helodrace.ModernWar.ModularGraph
     }
 
     /// <summary>
-    /// Where a gun is while it is not in the hands. A graph rifle with sling loops hangs on the back of a pawn that is not
-    /// drafted. A sleeper's gun lies beside the body; a few pawns, always the same ones, sleep holding theirs, and so does
-    /// everyone in a cryptosleep casket or another pod.
+    /// Where a gun is while it is not in the hands. A pawn that is not drafted carries a graph rifle with sling loops on its back,
+    /// on a shoulder or in one hand, each pawn in its own way, and leans it on something nearby to sit or work. A sleeper's long
+    /// gun stands against something near the bed, or else lies beside the body; a few pawns, always the same ones, sleep holding
+    /// theirs, and so does everyone in a cryptosleep casket or another pod.
     /// </summary>
     public static class GraphWeaponCarry
     {
         /// <summary>Of every hundred pawns, how many sleep with the gun in their arms.</summary>
         public const int HuggersPerHundred = 12;
 
+        /// <summary>Of every hundred pawns, how many carry the rifle in the hand, on the right and on the left shoulder; the rest on the back.</summary>
+        public const int HandPerHundred = 10, AmericanPerHundred = 28, AfricanPerHundred = 24;
+
         /// <summary>Whether this pawn is one of those who hold the gun asleep: fixed by its ID.</summary>
-        public static bool HugsByNature(int pawnId)
+        public static bool HugsByNature(int pawnId) => Percentile(pawnId, 2654435761u) < HuggersPerHundred;
+
+        /// <summary>How this pawn carries a rifle: fixed by its ID.</summary>
+        public static GraphCarryStyle StyleOf(int pawnId)
         {
-            uint hash = (uint)pawnId * 2654435761u;
+            int place = Percentile(pawnId, 3266489917u);
+            if ((place -= HandPerHundred) < 0) return GraphCarryStyle.Hand;
+            if ((place -= AmericanPerHundred) < 0) return GraphCarryStyle.American;
+            return place < AfricanPerHundred ? GraphCarryStyle.African : GraphCarryStyle.Back;
+        }
+
+        private static int Percentile(int pawnId, uint salt)
+        {
+            uint hash = (uint)pawnId * salt;
             hash = (hash ^ (hash >> 15)) * 2246822519u;
-            return (hash >> 8) % 100 < HuggersPerHundred;
+            return (int)((hash >> 8) % 100);
         }
 
         public static bool Hugs(Pawn pawn) => InPod(pawn) || HugsByNature(pawn.thingIDNumber);
@@ -371,19 +504,57 @@ namespace Helodrace.ModernWar.ModularGraph
             if (comp?.DrawnInHands == true || pawn.Swimming || pawn.Crawling) return;
             if (pawn.GetPosture() == PawnPosture.Standing)
             {
-                if (comp != null && !pawn.Drafted && pawn.Spawned) DrawSlung(pawn, comp, drawPos, facing);
+                if (comp == null || pawn.Drafted || !pawn.Spawned || GraphSlingLayout.For(comp.Assembly).Points == 0) return;
+                GraphLeanSpot spot = GraphWeaponLean.For(pawn, false);
+                if (spot != null) DrawLeaning(weapon, comp, spot);
+                else DrawSlung(pawn, comp, drawPos, facing);
             }
-            else if (IsGun(weapon) && Resting(pawn)) DrawLaid(pawn, weapon, comp, drawPos, flags);
+            else if (IsGun(weapon) && Resting(pawn))
+            {
+                GraphLeanSpot spot = !Hugs(pawn) && IsLong(weapon, comp) ? GraphWeaponLean.For(pawn, true) : null;
+                if (spot != null) DrawLeaning(weapon, comp, spot);
+                else DrawLaid(pawn, weapon, comp, drawPos, flags);
+            }
         }
 
-        // ---------------------------------------------------------------- slung on the back
+        /// <summary>Long enough to stand on its butt: a shoulder arm, not a pistol.</summary>
+        private static bool IsLong(ThingWithComps weapon, CompGraphModularWeapon comp)
+            => comp != null ? GraphWeaponOutline.For(comp.Assembly)?.sizeCells.X > 0.6f : weapon.def.BaseMass >= 2f;
+
+        private static void DrawLeaning(ThingWithComps weapon, CompGraphModularWeapon comp, GraphLeanSpot spot)
+        {
+            float butt = weapon.def.graphicData.drawSize.x * 0.45f;
+            if (comp != null && GraphWeaponOutline.For(comp.Assembly) is GraphWeaponOutline.Silhouette outline)
+                butt = outline.sizeCells.X * 0.5f - GraphWeaponWorldRenderer.CanvasToLocal(comp, outline.center).X;
+            Vector3 origin = GraphWeaponLean.Centre(spot, butt, out float angle, out bool flipped);
+            DrawPutBy(weapon, comp, origin, angle, flipped);
+        }
+
+        /// <summary>A gun nobody holds: a graph gun from its parts, any other as its picture.</summary>
+        private static void DrawPutBy(ThingWithComps weapon, CompGraphModularWeapon comp, Vector3 origin, float angle, bool flipped)
+        {
+            if (comp != null)
+            {
+                GraphWeaponWorldRenderer.DrawAtRest(comp, origin, angle, flipped);
+                return;
+            }
+            Graphic graphic = weapon.Graphic;
+            Material material = graphic is Graphic_StackCount stack ? stack.SubGraphicForStackCount(1, weapon.def).MatSingleFor(weapon) : graphic?.MatSingleFor(weapon);
+            if (material == null) return;
+            angle += flipped ? -weapon.def.equippedAngleOffset : weapon.def.equippedAngleOffset;
+            Graphics.DrawMesh(flipped ? MeshPool.plane10Flip : MeshPool.plane10,
+                SpatialMath.CreateTransform(origin, Quaternion.CreateFromAxisAngle(Vector3.UnitY, angle * (MathF.PI / 180f)),
+                    new Vector3(graphic.drawSize.x, 1f, graphic.drawSize.y)).ToGame(), material, 0);
+        }
+
+        // ---------------------------------------------------------------- slung or in the hand
 
         /// <summary>The rifle's part layers are stacked upward this far from its draw position; under the body it starts below that.</summary>
         private const float UnderBody = -0.024f, StrapDrop = 0.003f;
 
         private static void DrawSlung(Pawn pawn, CompGraphModularWeapon comp, Vector3 drawPos, Rot4 facing)
         {
-            GraphSlungPose pose = GraphSlungPose.For(comp, pawn, facing, BackSlung.SlungOn(pawn) != null);
+            GraphSlungPose pose = GraphSlungPose.For(comp, pawn, facing, StyleOf(pawn.thingIDNumber), BackSlung.SlungOn(pawn) != null);
             if (pose == null) return;
             Vector3 origin = drawPos + new Vector3(pose.offset.X, pose.overBody ? PawnRenderUtility.AltitudeForLayer(92f) : UnderBody, pose.offset.Y);
             // It rocks a little against the strap with each step.
@@ -436,18 +607,7 @@ namespace Helodrace.ModernWar.ModularGraph
             float angle = body + lean + (right ? -90f : 90f);
             Vector2 world = ModularTransform2D.RotateForWorldYaw(local, body);
             Vector3 origin = drawPos + new Vector3(world.X, hugs ? PawnRenderUtility.AltitudeForLayer(92f) : UnderBody, world.Y);
-            if (comp != null)
-            {
-                GraphWeaponWorldRenderer.DrawAtRest(comp, origin, angle, !right);
-                return;
-            }
-            Graphic graphic = weapon.Graphic;
-            Material material = graphic is Graphic_StackCount stack ? stack.SubGraphicForStackCount(1, weapon.def).MatSingleFor(weapon) : graphic?.MatSingleFor(weapon);
-            if (material == null) return;
-            angle += right ? weapon.def.equippedAngleOffset : -weapon.def.equippedAngleOffset;
-            Graphics.DrawMesh(right ? MeshPool.plane10 : MeshPool.plane10Flip,
-                SpatialMath.CreateTransform(origin, Quaternion.CreateFromAxisAngle(Vector3.UnitY, angle * (MathF.PI / 180f)),
-                    new Vector3(graphic.drawSize.x, 1f, graphic.drawSize.y)).ToGame(), material, 0);
+            DrawPutBy(weapon, comp, origin, angle, !right);
         }
 
         /// <summary>Whether the gun goes on the sleeper's right (as seen on screen with the head up): away from a bedmate and from walls.</summary>

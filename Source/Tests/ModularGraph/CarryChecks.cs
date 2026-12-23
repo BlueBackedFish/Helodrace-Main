@@ -58,13 +58,16 @@ public sealed partial class Checks
         Find.TickManager.DebugSetTicksGame(Find.TickManager.TicksGame + 15000);
         Find.WindowStack.TryRemove(typeof(LudeonTK.EditWindow_Log), false);
 
+        foreach (int wait in StyleChecks(map, spot)) yield return wait;
+        foreach (int wait in LeanChecks(map, spot)) yield return wait;
+
         // On the back: a row per kind of sling, a column per facing.
         var spawned = new List<Thing>();
         var shown = new[] { 1, 2, 3 }.Select(n => rifles.First(r => r.points == n).def).ToList();
         for (int row = 0; row < shown.Count; row++)
             for (int facing = 0; facing < 4; facing++)
             {
-                Pawn pawn = Carrier(shown[row]);
+                Pawn pawn = Carrier(shown[row], GraphCarryStyle.Back);
                 GenSpawn.Spawn(pawn, spot + new IntVec3(facing * 2 - 3, 0, 2 - row * 2), map, new Rot4(facing));
                 spawned.Add(pawn);
             }
@@ -184,6 +187,126 @@ public sealed partial class Checks
         map.roofGrid.SetRoof(roofed, null);
         Find.CameraDriver.config.sizeRange.min = closest;
         yield return 2;
+    }
+
+    /// <summary>A pawn whose ID makes it carry a rifle that way and put the gun down asleep.</summary>
+    static Pawn Carrier(ThingDef gun, GraphCarryStyle style)
+    {
+        bool Fits(int id) => GraphWeaponCarry.StyleOf(id) == style && !GraphWeaponCarry.HugsByNature(id);
+        for (int tries = 0; tries < 20; tries++)
+        {
+            // The pawn takes the next free ID; skip those that do not fit.
+            while (!Fits(Find.UniqueIDsManager.GetNextThingID() + 1)) { }
+            Pawn pawn = Carrier(gun);
+            if (Fits(pawn.thingIDNumber)) return pawn;
+            pawn.Destroy();
+        }
+        throw new InvalidOperationException("No pawn carries " + gun + " the " + style + " way");
+    }
+
+    /// <summary>Every way of carrying a rifle, a row each, in all four facings.</summary>
+    IEnumerable<int> StyleChecks(Map map, IntVec3 spot)
+    {
+        var styles = (GraphCarryStyle[])Enum.GetValues(typeof(GraphCarryStyle));
+        foreach (GraphCarryStyle style in styles)
+        {
+            float share = Enumerable.Range(1, 20000).Count(id => GraphWeaponCarry.StyleOf(id) == style) / 200f;
+            Check(share > 5f && (style != GraphCarryStyle.Hand || share < 15f), $"{share:0.0}% of pawn IDs carry the rifle the {style} way");
+        }
+        foreach (string gun in new[] { "HD_Gun_M700_Weapon", "HD_Gun_M1Garand_Weapon", "HD_Gun_M1A1Harrington_Weapon" })
+        {
+            var pawns = new List<Pawn>();
+            for (int row = 0; row < styles.Length; row++)
+                for (int facing = 0; facing < 4; facing++)
+                {
+                    Pawn pawn = Carrier(Def<ThingDef>(gun), styles[row]);
+                    GenSpawn.Spawn(pawn, spot + new IntVec3(facing * 2 - 3, 0, 3 - row * 2), map, new Rot4(facing));
+                    pawns.Add(pawn);
+                }
+            Find.CameraDriver.SetRootPosAndSize(spot.ToVector3Shifted(), 4.2f);
+            yield return 40;
+            for (int i = 0; i < pawns.Count; i++) pawns[i].Rotation = new Rot4(i % 4);
+            yield return 5;
+            Shot("carry-styles-" + gun + ".png");
+            yield return 10;
+            foreach (Pawn pawn in pawns) pawn.Destroy();
+        }
+    }
+
+    /// <summary>Guns leaned on walls, benches and chairs by pawns that sit, work and sleep.</summary>
+    IEnumerable<int> LeanChecks(Map map, IntVec3 spot)
+    {
+        var things = new List<Thing>();
+        Thing Put(ThingDef def, IntVec3 at, Rot4 rot, ThingDef stuff = null)
+        {
+            Thing thing = GenSpawn.Spawn(ThingMaker.MakeThing(def, stuff), at, map, rot);
+            thing.SetFaction(Faction.OfPlayer);
+            things.Add(thing);
+            return thing;
+        }
+        Pawn Person(string gun, IntVec3 at, Rot4 rot)
+        {
+            Pawn pawn = Carrier(Def<ThingDef>(gun), GraphCarryStyle.Back);
+            GenSpawn.Spawn(pawn, at, map, rot);
+            things.Add(pawn);
+            return pawn;
+        }
+        void Busy(Pawn pawn, bool work)
+        {
+            Job job = JobMaker.MakeJob(JobDefOf.Wait, 9999);
+            if (work) job.workGiverDef = DefDatabase<WorkGiverDef>.AllDefsListForReading.First();
+            pawn.jobs.StartJob(job, JobCondition.InterruptForced);
+        }
+        // A wall along the north, a bench on it, a table with chairs, a side wall, and beds: near the wall and in the open.
+        for (int x = -7; x <= 7; x++) Put(ThingDefOf.Wall, spot + new IntVec3(x, 0, 4), Rot4.North, ThingDefOf.WoodLog);
+        for (int z = 0; z < 4; z++) Put(ThingDefOf.Wall, spot + new IntVec3(7, 0, z), Rot4.North, ThingDefOf.WoodLog);
+        Put(Def<ThingDef>("HandTailoringBench"), spot + new IntVec3(-4, 0, 3), Rot4.South, ThingDefOf.WoodLog);
+        Put(Def<ThingDef>("Table2x2c"), spot + new IntVec3(0, 0, 0), Rot4.North, ThingDefOf.WoodLog);
+        ThingDef chair = Def<ThingDef>("DiningChair");
+        Put(chair, spot + new IntVec3(0, 0, -1), Rot4.North, ThingDefOf.WoodLog);
+        Put(chair, spot + new IntVec3(2, 0, 1), Rot4.West, ThingDefOf.WoodLog);
+        Put(chair, spot + new IntVec3(-5, 0, -3), Rot4.South, ThingDefOf.WoodLog);
+        Pawn bench = Person("HD_Gun_M700_Weapon", spot + new IntVec3(-4, 0, 2), Rot4.North);
+        Pawn north = Person("HD_Gun_M1Garand_Weapon", spot + new IntVec3(0, 0, -1), Rot4.North);
+        Pawn west = Person("HD_Gun_M14_Weapon", spot + new IntVec3(2, 0, 1), Rot4.West);
+        Pawn alone = Person("HD_Gun_M1941_Weapon", spot + new IntVec3(-5, 0, -3), Rot4.South);
+        Pawn field = Person("HD_Gun_M1941_Weapon", spot + new IntVec3(-2, 0, -4), Rot4.South);
+        Pawn wall = Person("HD_Gun_M1903A4_Weapon", spot + new IntVec3(6, 0, 1), Rot4.East);
+        Busy(bench, true); Busy(north, false); Busy(west, false); Busy(alone, false); Busy(field, true); Busy(wall, true);
+        var sleepers = new List<Pawn>();
+        foreach (var (gun, x, z) in new[] { ("HD_Gun_M700_Weapon", 4, 2), ("Gun_BoltActionRifle", -1, 3), ("HD_Gun_M14_Weapon", 5, -4), ("HD_Gun_M1911_Weapon", 1, 3) })
+        {
+            var bed = (Building_Bed)Put(ThingDefOf.Bed, spot + new IntVec3(x, 0, z), Rot4.South, ThingDefOf.WoodLog);
+            Pawn pawn = Person(gun, bed.GetSleepingSlotPos(0), Rot4.South);
+            pawn.ownership.ClaimBedIfNonMedical(bed);
+            Job sleep = JobMaker.MakeJob(JobDefOf.LayDown, bed);
+            sleep.forceSleep = true;
+            pawn.jobs.StartJob(sleep, JobCondition.InterruptForced);
+            sleepers.Add(pawn);
+        }
+        Find.CameraDriver.SetRootPosAndSize(spot.ToVector3Shifted(), 5.5f);
+        yield return 40;
+        for (int i = 0; i < 100; i++) { Find.TickManager.DoSingleTick(); if (i % 20 == 0) yield return 1; }
+        bench.Rotation = Rot4.North; north.Rotation = Rot4.North; west.Rotation = Rot4.West; alone.Rotation = Rot4.South; wall.Rotation = Rot4.East;
+        yield return 10;
+        foreach (var (pawn, asleep, leans, what) in new[]
+        {
+            (bench, false, true, "at a bench"), (north, false, true, "in a chair south of a table"), (west, false, true, "in a chair east of a table"),
+            (alone, false, true, "in a chair in the open"), (field, false, false, "working in the open"), (wall, false, true, "working by a wall"),
+            (sleepers[0], true, true, "asleep near a wall"), (sleepers[2], true, false, "asleep in the open"),
+        })
+        {
+            GraphLeanSpot found = GraphWeaponLean.For(pawn, asleep);
+            Check(found != null == leans, $"The gun of a pawn {what} {(leans ? "is leaned on something" : "stays with it")}"
+                + (found == null ? "" : $" ({found.cell - pawn.Position} on {found.against - found.cell}, foot {found.foot})"));
+        }
+        Shot("carry-lean.png");
+        yield return 10;
+        north.pather.StartPath(spot + new IntVec3(3, 0, -5), PathEndMode.OnCell);
+        for (int i = 0; i < 5; i++) Find.TickManager.DoSingleTick();
+        Check(GraphWeaponLean.For(north, false) == null, "A pawn that walks off takes its gun along");
+        for (int i = things.Count - 1; i >= 0; i--) if (!things[i].Destroyed) things[i].Destroy();
+        yield return 5;
     }
 
     /// <summary>Taking aim: shouldered in the upper two rows, from the hip in the lowest, a column per direction.</summary>
