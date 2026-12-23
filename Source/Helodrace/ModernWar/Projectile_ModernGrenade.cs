@@ -70,6 +70,23 @@ namespace Helodrace.ModernWar
         [Unsaved]
         private Material material;
 
+        private static readonly System.Collections.Generic.Dictionary<ThingDef, ThingDef> itemByProjectile =
+            new System.Collections.Generic.Dictionary<ThingDef, ThingDef>();
+
+        /// <summary>The weapon this grenade's damage is attributed to.</summary>
+        internal ThingDef WeaponDef => equipmentDef;
+
+        private static ThingDef ItemFor(ThingDef projectile)
+        {
+            if (!itemByProjectile.TryGetValue(projectile, out ThingDef item))
+            {
+                item = DefDatabase<ThingDef>.AllDefsListForReading.Find(d => d.projectileWhenLoaded == projectile);
+                itemByProjectile[projectile] = item;
+            }
+
+            return item;
+        }
+
         private Vector3 NativeExactPosition => trajectoryInitialized ? exactPosition : base.ExactPosition.ToNative();
 
         public override UnityEngine.Vector3 ExactPosition => NativeExactPosition.ToGame();
@@ -94,6 +111,8 @@ namespace Helodrace.ModernWar
                 preventFriendlyFire,
                 equipment,
                 targetCoverDef);
+            // A hand grenade leaves no gun behind: its damage names the grenade item itself.
+            equipmentDef ??= ItemFor(def);
 
             startingRotation = Rand.Range(0f, 360f);
 

@@ -58,6 +58,7 @@ namespace Helodrace.ModernWar
             }
 
             instigator ??= shotCaster;
+            ThingDef weaponDef = (shotCaster as Projectile_ModernGrenade)?.WeaponDef;
             FragmentBurstSpec spec = Spec(extension);
             float reach = Mathf.Max(spec.Radius, spec.LongRangeRadius);
             Vector3 origin = center.ToVector3Shifted().ToNative();
@@ -116,7 +117,7 @@ namespace Helodrace.ModernWar
                 Thing wall = GrenadeExplosionEffectUtility.BlockingEdificeOnLine(center, pawn.Position, map);
                 if (wall != null)
                 {
-                    field.Schedule(new VirtualFragmentHit(arrival, wall, pawn, instigator, fragmentDef, wall.def, hits, heading, burstId));
+                    field.Schedule(new VirtualFragmentHit(arrival, wall, pawn, instigator, fragmentDef, wall.def, hits, heading, burstId) { weaponDef = weaponDef });
                     continue;
                 }
 
@@ -134,12 +135,12 @@ namespace Helodrace.ModernWar
 
                 if (coverHits > 0)
                 {
-                    field.Schedule(new VirtualFragmentHit(arrival, cover, pawn, instigator, fragmentDef, cover.def, coverHits, heading, burstId));
+                    field.Schedule(new VirtualFragmentHit(arrival, cover, pawn, instigator, fragmentDef, cover.def, coverHits, heading, burstId) { weaponDef = weaponDef });
                 }
 
                 if (hits - coverHits > 0)
                 {
-                    field.Schedule(new VirtualFragmentHit(arrival, pawn, pawn, instigator, fragmentDef, cover?.def, hits - coverHits, heading, burstId));
+                    field.Schedule(new VirtualFragmentHit(arrival, pawn, pawn, instigator, fragmentDef, cover?.def, hits - coverHits, heading, burstId) { weaponDef = weaponDef });
                 }
             }
 
@@ -179,6 +180,8 @@ namespace Helodrace.ModernWar
         public Thing instigator;
         public ThingDef fragmentDef;
         public ThingDef coverDef;
+        /// <summary>The grenade item the fragments came from, named as the weapon of their damage.</summary>
+        public ThingDef weaponDef;
         public int count;
         public float heading;
         public Vector3 groundPoint;
@@ -214,6 +217,7 @@ namespace Helodrace.ModernWar
             Scribe_References.Look(ref instigator, "instigator");
             Scribe_Defs.Look(ref fragmentDef, "fragmentDef");
             Scribe_Defs.Look(ref coverDef, "coverDef");
+            Scribe_Defs.Look(ref weaponDef, "weaponDef");
             Scribe_Values.Look(ref count, "count");
             Scribe_Values.Look(ref heading, "heading");
             NativeVectorScribe.Look(ref groundPoint, "groundPoint");
@@ -278,7 +282,7 @@ namespace Helodrace.ModernWar
                         ? new FragmentWoundContext { pawn = pawn, burstId = burstId, fragmentId = ++fragmentSerial & int.MaxValue }
                         : null;
                     var dinfo = new DamageInfo(projectile.damageDef, projectile.GetDamageAmount(null), projectile.GetArmorPenetration(null),
-                        heading, instigator, null, null, DamageInfo.SourceCategory.ThingOrUnknown, intended);
+                        heading, instigator, null, weaponDef, DamageInfo.SourceCategory.ThingOrUnknown, intended);
                     DamageWorker.DamageResult result = target.TakeDamage(dinfo);
                     if (log != null)
                     {
