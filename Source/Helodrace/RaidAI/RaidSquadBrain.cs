@@ -629,7 +629,8 @@ namespace Helodrace.RaidAI
             if (unit.force.Plan.withdrawing) return;
             TrackArrivals(members, tick);
             HoldSoloBreachers(unit, tick);
-            bool contact =unit.SelfAndDescendants.Any(u => u.InContact(tick));
+            EndWonContact(unit, members, map, tick);
+            bool contact = unit.SelfAndDescendants.Any(u => u.InContact(tick));
             // Step 16: at the colony's walls with nobody shooting, the squad stacks up on a room instead
             // of taking the standing orders below.
             bool assault = !contact && AssaultBuilding(unit, members, map, tick);
@@ -686,6 +687,47 @@ namespace Helodrace.RaidAI
             // Held members go again once a path to where they were heading avoids every
             // funnel (the funnel is painted high, so a detour is taken when one exists).
             ReleaseHeld(unit, outside, map, cells, tick);
+        }
+
+        public const int WonQuietTicks = 90, WonObservers = 4;
+        private static readonly HashSet<int> knownEnemies = new HashSet<int>();
+
+        /// <summary>
+        /// Step 26: every enemy the squad knew of is dead or down, it looks at the place the threat was and sees nobody
+        /// left, and nobody has shot at it for <see cref="WonQuietTicks"/>: the contact is over now, not when its memory
+        /// runs out, so the squad goes on instead of maneuvering against a body. At most <see cref="WonObservers"/>
+        /// members look, and only in a contact that has gone quiet.
+        /// </summary>
+        public static bool EndWonContact(RaidUnit unit, List<RaidMember> members, Map map, int tick)
+        {
+            if (unit.def.echelon == Echelon.Platoon) return false;
+            IntVec3 threat = ThreatOf(unit, tick);
+            if (!threat.IsValid || !threat.InBounds(map)) return false;
+            knownEnemies.Clear();
+            for (int u = -1; u < unit.children.Count; u++)
+            {
+                RaidUnit part = u < 0 ? unit : unit.children[u];
+                if (part.InContact(tick) && tick - part.lastContactTick < WonQuietTicks) return false;
+                List<ContactTrack> contacts = part.Situation.contacts;
+                for (int i = 0; i < contacts.Count; i++) knownEnemies.Add(contacts[i].targetId);
+            }
+            List<IAttackTarget> targets = map.attackTargetsCache.GetPotentialTargetsFor(members[0].pawn);
+            bool Live(Thing thing) => thing != null && thing.Spawned && thing.Map == map && !(thing is Pawn p && (p.Dead || p.Downed));
+            for (int i = 0; i < targets.Count; i++)
+                if (Live(targets[i].Thing) && knownEnemies.Contains(targets[i].Thing.thingIDNumber)) return false;
+            int observers = 0;
+            for (int m = 0; m < members.Count && observers < WonObservers; m++)
+            {
+                IntVec3 at = members[m].pawn.Position;
+                if (!at.InHorDistOf(threat, EngageRange) || !GenSight.LineOfSight(at, threat, map, true)) continue;
+                observers++;
+                for (int i = 0; i < targets.Count; i++)
+                    if (Live(targets[i].Thing) && targets[i].Thing.Position.InHorDistOf(at, EngageRange) && GenSight.LineOfSight(at, targets[i].Thing.Position, map, true)) return false;
+            }
+            if (observers == 0) return false;
+            unit.EndContact();
+            unit.RecordDecision("Contact: won", tick);
+            return true;
         }
 
         public const int FunnelPathChecksPerReview = 4;
@@ -1695,6 +1737,9 @@ namespace Helodrace.RaidAI
                 if (!flank.IsValid) flank = terrain.FindFlankPosition(leader.Position, threat, support, faction, side, FlankMaxFromOrigin, FlankMaxFromBase);
                 if (!flank.IsValid) flank = terrain.FindFlankPosition(leader.Position, threat, support, faction, -side, FlankMaxFromOrigin, FlankMaxFromBase);
             }
+            // Step 26: a position behind a shut door or wall is no order: the member would stand where he is.
+            if (support.IsValid && !leader.CanReach(support, PathEndMode.OnCell, Danger.Deadly)) support = IntVec3.Invalid;
+            if (flank.IsValid && !leader.CanReach(flank, PathEndMode.OnCell, Danger.Deadly)) flank = IntVec3.Invalid;
             if (!support.IsValid && !flank.IsValid) return;
             bool anySupportRole = false;
             for (int i = 0; i < members.Count; i++) anySupportRole |= SupportRole(members[i]);
@@ -2229,7 +2274,7 @@ namespace Helodrace.RaidAI
             if (unit.HasActiveStackUp)
             {
                 if (unit.StackUp.targetRoomId == room.ID) return true;
-                unit.StackUp.Clear();
+                RaidStackUp.Disband(unit, tick);
                 unit.RecordDecision("StackUp:Abort(new room)", tick);
             }
             for (int i = 0; i < members.Count; i++)

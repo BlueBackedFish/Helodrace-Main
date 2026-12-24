@@ -218,6 +218,14 @@ namespace Helodrace.RaidAI
         public bool InContact(int tick) =>
             contactState != UnitContactState.None && tick - lastContactTick <= ContactMemoryTicks;
 
+        /// <summary>Step 26: the enemy the contact was with is dealt with: the unit and its teams go on.</summary>
+        public void EndContact()
+        {
+            contactState = UnitContactState.None;
+            contactTick = decisionDueTick = -1;
+            for (int i = 0; i < children.Count; i++) children[i].EndContact();
+        }
+
         // A contact the unit has not been reminded of for this long is over.
         public const int ContactMemoryTicks = 900;
 

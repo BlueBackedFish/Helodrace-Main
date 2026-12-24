@@ -80,7 +80,7 @@ namespace Helodrace.RaidAI
     public static class RaidStackUp
     {
         public const int StackTickInterval = 30;
-        public const int FormingTimeoutTicks = 300, FormingLateTicks = 240, PrepTimeoutTicks = 120, PrepReadyTicks = 45, ExecuteTimeoutTicks = 480;
+        public const int FormingReachTicks = 60, FormingTimeoutTicks = 300, FormingLateTicks = 240, PrepTimeoutTicks = 120, PrepReadyTicks = 45, ExecuteTimeoutTicks = 480;
         // After a timeout the squad enters directly for this long.
         public const int DirectEntryTicks = 900;
         // Step 21: with a slot for every team member each holds his own wall-shoulder tile; only a team
@@ -290,9 +290,28 @@ namespace Helodrace.RaidAI
             return false;
         }
 
+        /// <summary>
+        /// Step 26: ends the stack-up and takes back the slot orders nobody will follow up: a member still on its
+        /// way to a slot, or holding on one, would stand on that order (the maneuver leaves an assaulting member
+        /// alone). Without an order the next review tells it what the others do.
+        /// </summary>
+        public static void Disband(RaidUnit squad, int tick)
+        {
+            StackUpState state = squad.StackUp;
+            List<RaidMember> left = null;
+            for (int i = 0; i < state.entryTeam.Count; i++)
+            {
+                RaidMember m = state.entryTeam[i];
+                if (Present(m) && !m.funnelHold && !m.breacherHold && (m.order == RaidOrder.Advance || m.order == RaidOrder.Hold)
+                    && state.slots.Contains(m.orderFocus)) (left ??= new List<RaidMember>()).Add(m);
+            }
+            state.Clear();
+            for (int i = 0; left != null && i < left.Count; i++) RaidDuties.Order(left[i], RaidOrder.None, IntVec3.Invalid, 0f, tick);
+        }
+
         private static void Abort(RaidUnit squad, string reason, int tick, bool directEntry)
         {
-            squad.StackUp.Clear();
+            Disband(squad, tick);
             if (directEntry) squad.StackUp.directEntryUntilTick = tick + DirectEntryTicks;
             squad.RecordDecision(reason, tick);
         }
@@ -374,24 +393,35 @@ namespace Helodrace.RaidAI
 
         private static void TickForming(RaidUnit squad, StackUpState state, int present, int tick)
         {
-            int arrived = 0;
+            int arrived = 0, cutOff = 0;
+            int elapsed = tick - state.stageStartTick;
             float arrival = ArrivalRadius(state), hold = HoldRadius(state.slots.Count, state.entryTeam.Count);
             for (int i = 0; i < state.entryTeam.Count; i++)
             {
                 RaidMember m = state.entryTeam[i];
                 if (!Present(m) || m.order == RaidOrder.Withdraw) continue;
                 IntVec3 slot = state.slots[i % state.slots.Count];
-                if (!m.pawn.Position.InHorDistOf(slot, arrival)) continue;
+                if (!m.pawn.Position.InHorDistOf(slot, arrival))
+                {
+                    if (elapsed >= FormingReachTicks && !m.pawn.CanReach(slot, PathEndMode.OnCell, Danger.Deadly)) cutOff++;
+                    continue;
+                }
                 arrived++;
                 // On the wall: hold there until the team goes in.
                 if (!m.funnelHold) RaidDuties.Order(m, RaidOrder.Hold, slot, hold, tick);
             }
-            int elapsed = tick - state.stageStartTick;
             if (arrived >= System.Math.Max(1, (present * 2 + 2) / 3) || arrived >= 1 && elapsed >= FormingLateTicks)
             {
                 state.stage = StackUpStage.Prep;
                 state.stageStartTick = tick;
                 squad.RecordDecision("StackUp:Prep", tick);
+            }
+            // Step 26: a door that stood open when the wall was picked has shut between the team and its slots. The
+            // approach is picked again from where the squad is, instead of waiting out the timeout.
+            else if (cutOff > 0 && arrived + cutOff >= present)
+            {
+                squad.ClearApproach();
+                Abort(squad, "StackUp:Abort(cut off)", tick, false);
             }
             else if (elapsed >= FormingTimeoutTicks) Abort(squad, "StackUp:Timeout", tick, true);
         }

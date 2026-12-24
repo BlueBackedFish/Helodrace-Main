@@ -4593,8 +4593,59 @@ public sealed class Checks : GameComponent
                 && (m.order == RaidOrder.None || m.orderFocus == s25Hole)).ToList();
             Check(!reach && open && next.IsValid && S25Inner.EdgeCells.Contains(next) && squad.approachTarget != s25Hole && idle.Count == 0,
                 $"Step 25: once all are through the hole {s25Hole} the squad takes on the inner wall {next} at once, nobody is left at the hole ({idle.Count} idle, objective in reach {reach}, hole open {open}, target {squad.approachTarget}; {StackText(squad)}; {OrdersText(squad.members)})");
+            Step26_CutOffTeamIsFreed(squad, t + 1);
+            Step26_WonContactEnds(squad, t + 200);
         }
         finally { Discard(s20Pawns); Clear(S20Area); }
+    }
+
+    // Step 26: the slots lie behind walls nobody can pass (a door shut again): the stack-up is given up long before its
+    // timeout, and nobody of the team is left standing on a slot order.
+    private void Step26_CutOffTeamIsFreed(RaidUnit squad, int t)
+    {
+        StackUpState stack = squad.StackUp;
+        stack.Clear();
+        IntVec3 slot = S25Inner.ContractedBy(1).Cells.First(c => c.Standable(map));
+        List<RaidMember> team = squad.members.Where(m => m.pawn.Spawned && !m.pawn.Dead && !m.pawn.Downed && !m.funnelHold && !m.breacherHold).Take(4).ToList();
+        stack.stage = StackUpStage.Forming;
+        stack.stageStartTick = t;
+        stack.assault = true;
+        stack.barrier = S25Inner.EdgeCells.Select(c => RaidStackUp.Barrier(c, map)).First(b => b != null);
+        stack.breachCell = stack.barrier.Position;
+        stack.slots.Add(slot);
+        stack.entryTeam.AddRange(team);
+        foreach (RaidMember m in team) RaidDuties.Order(m, RaidOrder.Advance, slot, 1f, t);
+        bool reach = team.Any(m => m.pawn.CanReach(slot, PathEndMode.OnCell, Verse.Danger.Deadly));
+        RaidStackUp.TickUnit(squad, map, t + RaidStackUp.StackTickInterval);
+        bool waited = squad.HasActiveStackUp;
+        RaidStackUp.TickUnit(squad, map, t + RaidStackUp.FormingReachTicks);
+        Check(!reach && waited && !squad.HasActiveStackUp && squad.lastDecision == "StackUp:Abort(cut off)" && team.Count == 4 && team.All(m => m.order == RaidOrder.None),
+            $"Step 26: with the slots out of reach the stack-up is given up after {RaidStackUp.FormingReachTicks} ticks and its men are free for the next order ({StackText(squad)}; {OrdersText(team)})");
+    }
+
+    // Step 26: the contact lasts while the enemy it was with lives, and ends once he is down and nobody else is in sight.
+    private void Step26_WonContactEnds(RaidUnit squad, int t)
+    {
+        List<RaidMember> able = squad.members.Where(m => m.pawn.Spawned && !m.pawn.Dead && !m.pawn.Downed).ToList();
+        IntVec3 at = GenRadial.RadialCellsAround(able[0].pawn.Position, 6f, false)
+            .First(c => c.InBounds(map) && c.Standable(map) && c.GetFirstPawn(map) == null && GenSight.LineOfSight(able[0].pawn.Position, c, map, true));
+        Pawn enemy = Shooter(at);
+        try
+        {
+            foreach (RaidUnit u in squad.SelfAndDescendants) { u.EndContact(); u.Situation.contacts.Clear(); }
+            squad.ReportContact(t);
+            squad.threatCell = at;
+            squad.Situation.Observe(enemy.thingIDNumber, at, ContactKind.Automatic, ContactSource.DirectSight, 30, t);
+            int quiet = t + RaidSquadBrain.WonQuietTicks;
+            bool alive = RaidSquadBrain.EndWonContact(squad, able, map, quiet);
+            Invulnerable.Remove(enemy);
+            Down(enemy);
+            bool early = RaidSquadBrain.EndWonContact(squad, able, map, quiet - 1);
+            bool won = RaidSquadBrain.EndWonContact(squad, able, map, quiet);
+            Check(!alive && !early && won && !squad.InContact(quiet),
+                $"Step 26: the contact ends once its last known enemy is down and {RaidSquadBrain.WonQuietTicks} quiet ticks have passed (alive {alive}, early {early}, down {won})");
+        }
+        finally { Invulnerable.Remove(enemy); if (!enemy.Destroyed) enemy.Destroy(DestroyMode.Vanish); }
     }
 
     // With nothing broken yet, a closed building behind a perimeter open only on the far side is no reason to walk
