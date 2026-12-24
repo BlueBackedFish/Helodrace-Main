@@ -192,8 +192,8 @@ internal static partial class Program
 
     private static void TransactionsAndPersistence()
     {
-        Check(TelegraphNetworkRules.InstallationCost == 250 && FinancialGoodwillRules.ServiceReward(250) == 12.5f,
-            "Installation costs 250 STL and awards exactly 12.5 financial goodwill");
+        Check(TelegraphNetworkRules.InstallationCost == 150 && FinancialGoodwillRules.ServiceReward(150) == 7.5f,
+            "Installation costs 150 STL and awards exactly 7.5 financial goodwill");
         DefDatabase<ThingDef>.Value = new ThingDef { defName = "HD_Money" };
         Find.TickManager.TicksGame = 1000;
         var s = Settlement();
@@ -202,15 +202,15 @@ internal static partial class Program
         Check(s.network.InstallationRejection(s.trader) != null,
             "A wireless radio alone does not invite redundant wired installation");
         terminal.IsWireless = false;
-        Notes(s.map, 200);
+        Notes(s.map, 100);
         Check(!s.network.TryRequestInstallation(s.trader, s.actor, out _), "Insufficient funds reject installation");
-        Check(!s.network.InstallationRequested && Balance(s.map) == 200, "Failed payment leaves state and balance unchanged");
+        Check(!s.network.InstallationRequested && Balance(s.map) == 100, "Failed payment leaves state and balance unchanged");
         Notes(s.map, 400);
         var forbidden = Notes(s.map, 1000); forbidden.Forbidden = true;
         var unreachable = Notes(s.map, 1000); unreachable.Accessible = false;
         var fogged = Notes(s.map, 1000); fogged.Position.IsFogged = true;
         Check(s.network.TryRequestInstallation(s.trader, s.actor, out _), "Accessible notes from multiple stacks fund installation");
-        Check(Balance(s.map) == 3350, "Payment removes exactly 250 notes");
+        Check(Balance(s.map) == 3350, "Payment removes exactly 150 notes");
         Check(forbidden.stackCount == 1000 && unreachable.stackCount == 1000 && fogged.stackCount == 1000,
             "Forbidden, unreachable, and fogged money stays untouched");
         Check(s.network.Provider == s.trader.Faction, "The actual LOW trader faction owns the connection");
@@ -243,21 +243,21 @@ internal static partial class Program
         Check(reloaded.Status() == TelegraphConnectionStatus.Online, "An installed line stays available for financially authorized hostile trade requests");
         s.trader.Faction.Hostile = false;
 
-        var other = Settlement(); Notes(other.map, 250);
+        var other = Settlement(); Notes(other.map, 150);
         Check(!other.network.InstallationRequested, "Another settlement does not inherit an installed line");
         other.trader.Faction.def.defName = "HD_HelodCivilHighFaction";
-        Check(!other.network.TryRequestInstallation(other.trader, other.actor, out _) && Balance(other.map) == 250,
+        Check(!other.network.TryRequestInstallation(other.trader, other.actor, out _) && Balance(other.map) == 150,
             "HIGH caravan cannot install or collect payment");
         other.trader.Faction.def.defName = TelegraphNetworkRules.ProviderDefName;
         other.trader.Spawned = false;
         Check(!other.network.TryRequestInstallation(other.trader, other.actor, out _), "Departed trader invalidates a pending confirmation");
         other.trader.Spawned = true;
         other.actor.Downed = true;
-        Check(!other.network.TryRequestInstallation(other.trader, other.actor, out _) && Balance(other.map) == 250,
+        Check(!other.network.TryRequestInstallation(other.trader, other.actor, out _) && Balance(other.map) == 150,
             "Incapacitated negotiator cannot pay from a stale confirmation");
         other.actor.Downed = false;
         other.map.listerThings.AllThings[0].Faction = other.trader.Faction;
-        Check(!other.network.TryRequestInstallation(other.trader, other.actor, out _) && Balance(other.map) == 250,
+        Check(!other.network.TryRequestInstallation(other.trader, other.actor, out _) && Balance(other.map) == 150,
             "Unowned terminal cannot qualify for installation");
         other.map.listerThings.AllThings[0].Faction = Faction.OfPlayer;
         Rand.UseMaximum = true;

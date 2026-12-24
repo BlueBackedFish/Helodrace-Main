@@ -150,7 +150,7 @@
         <researchViewX>3</researchViewX>
         <researchViewY>7.2</researchViewY>
         <discoveredLetterTitle>About: The telegraph</discoveredLetterTitle>
-        <discoveredLetterText>The telegraph connects your colony to LOW Helod companies for caravans, forward-base contracts and guards.\n\nAfter building it, ask a visiting LOW Helod caravan to install the line for 250 STL. The line opens 2–3 days later. Companies can be reached from 08:00 to 18:00, and each transmission uses primary cells.</discoveredLetterText>
+        <discoveredLetterText>The telegraph connects your colony to LOW Helod companies for caravans, forward-base contracts and guards.\n\nAfter building it, ask a visiting LOW Helod caravan to install the line for 150 STL. The line opens 2–3 days later. Companies can be reached from 08:00 to 18:00, and each transmission uses primary cells.</discoveredLetterText>
     </ResearchProjectDef>
 
     <ResearchProjectDef>

@@ -180,7 +180,7 @@
   <HelodLineShaft.discoveredLetterTitle>정보: 라인 샤프트</HelodLineShaft.discoveredLetterTitle>
   <HelodLineShaft.discoveredLetterText>라인 샤프트는 기관에 닿지 않은 기계까지 회전 동력을 전달합니다. 전선처럼 깔면, 이어진 설비가 모두 하나의 기계 동력망이 되어 모든 동력원의 출력을 나눠 씁니다.\n\n끊어진 샤프트 줄은 별개의 동력망입니다. 냉방기처럼 중요한 기계는 과부하되지 않는 동력망에 두십시오.</HelodLineShaft.discoveredLetterText>
   <HelodTelegraph.discoveredLetterTitle>정보: 전신</HelodTelegraph.discoveredLetterTitle>
-  <HelodTelegraph.discoveredLetterText>전신기는 정착지를 LOW 헤로드 회사와 연결해 상단 요청, 전진기지 계약, 경비 고용을 할 수 있게 합니다.\n\n건설한 뒤 방문한 LOW 헤로드 상단에 250 STL을 내고 회선 설치를 요청하십시오. 2~3일 뒤 개통됩니다. 회사에는 08:00~18:00에 연락할 수 있으며, 송신할 때마다 일차 전지를 사용합니다.</HelodTelegraph.discoveredLetterText>
+  <HelodTelegraph.discoveredLetterText>전신기는 정착지를 LOW 헤로드 회사와 연결해 상단 요청, 전진기지 계약, 경비 고용을 할 수 있게 합니다.\n\n건설한 뒤 방문한 LOW 헤로드 상단에 150 STL을 내고 회선 설치를 요청하십시오. 2~3일 뒤 개통됩니다. 회사에는 08:00~18:00에 연락할 수 있으며, 송신할 때마다 일차 전지를 사용합니다.</HelodTelegraph.discoveredLetterText>
   <HelodBasicOilDevelopment.discoveredLetterTitle>정보: 유정</HelodBasicOilDevelopment.discoveredLetterTitle>
   <HelodBasicOilDevelopment.discoveredLetterText>원유는 정착지가 직접 뚫은 유정에서 얻습니다.\n\n단단한 지면에 케이블식 굴착기를 건설하고 기계 동력을 연결하십시오. 굴착기는 주기적으로 정비가 필요해 멈추며, 약 7일 뒤 지면이 유전이 됩니다. 그다음 굴착기를 해체하고 유전 위에 펌프잭을 건설하십시오. 배치식 증류기는 작업 명령마다 원유를 연료 하나로 증류합니다.</HelodBasicOilDevelopment.discoveredLetterText>
   <HelodBasicMotor.discoveredLetterTitle>정보: 발전기와 모터</HelodBasicMotor.discoveredLetterTitle>
