@@ -45,6 +45,8 @@ namespace Helodrace.RaidAI
         public bool funnelHold;
         // Where a funnel-held member was heading, for the detour check.
         public IntVec3 funnelGoal = IntVec3.Invalid;
+        // Step 26: when his way to that goal was last searched; the longest wait is searched first.
+        [Unsaved] public int funnelCheckTick = -99999;
         // The Lord's own duty while an order replaces it; restored when the order ends.
         public PawnDuty lordDuty;
         // A grenade the squad leader told this member to throw (RaidOrdnance); short-lived, not saved.
@@ -116,6 +118,8 @@ namespace Helodrace.RaidAI
         // Step 20: the colony objective the approach was picked for (the squad advances on it when no wall is broken).
         [Unsaved] public IntVec3 approachObjective = IntVec3.Invalid;
         [Unsaved] public int approachIdleUntilTick = -1;
+        // Step 26: members were just let go; those by a funnel are watched more often until this tick.
+        [Unsaved] public int funnelCloseWatchUntilTick = -1;
         // Step 23: the wall or door the squad last broke through and when; for a while no other wall beside it is broken.
         [Unsaved] public IntVec3 lastBreachedCell = IntVec3.Invalid;
         [Unsaved] public int lastBreachedTick = -99999;

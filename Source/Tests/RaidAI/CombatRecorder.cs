@@ -33,7 +33,7 @@ public static class CombatRecorderBoot
 
     static CombatRecorderBoot()
     {
-        Enabled = GenCommandLine.TryGetCommandLineArg("hdRaidRecord", out _);
+        Enabled = GenCommandLine.TryGetCommandLineArg("hdRaidRecord", out _) || GenCommandLine.TryGetCommandLineArg("hdRaidBench", out _);
         if (!Enabled) return;
         var h = new Harmony("helodrace.tests.raidai.recorder");
         foreach (Type nested in typeof(CombatRecorderPatches).GetNestedTypes())
@@ -157,12 +157,15 @@ public static class CombatRecorderPatches
     }
 }
 
-public sealed class CombatRecorder : GameComponent
+public sealed partial class CombatRecorder : GameComponent
 {
     public static bool Active { get; private set; }
     public static bool HoldForVideoFrame { get; private set; }
 
     private static bool loadIssued;
+    // The bench runs many captures in one process and has the arguments of each.
+    private static bool Arg(string name, out string value) =>
+        CombatBench.Enabled ? CombatBench.Arg(name, out value) : GenCommandLine.TryGetCommandLineArg(name, out value);
     private bool issuer, started, raided, complete;
     private int loadedTick = -1, raidTick = -1, endTick = -1, durationTicks = 3600;
     private string outDir, mode = "marine", saveName, scenario = "default";
@@ -281,14 +284,15 @@ public sealed class CombatRecorder : GameComponent
 
     public override void GameComponentUpdate()
     {
-        if (complete || !CombatRecorderBoot.Enabled || !GenCommandLine.TryGetCommandLineArg("hdRaidRecord", out outDir)) return;
+        if (CombatBench.Enabled) return;
+        if (complete || !CombatRecorderBoot.Enabled || !Arg("hdRaidRecord", out outDir)) return;
 
         if (!loadIssued)
         {
             if (Find.CurrentMap == null || LongEventHandler.AnyEventNowOrWaiting) return;
             loadIssued = true;
             Directory.CreateDirectory(outDir);
-            if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordSave", out saveName) && !string.IsNullOrEmpty(saveName))
+            if (Arg("hdRaidRecordSave", out saveName) && !string.IsNullOrEmpty(saveName))
             {
                 issuer = true;
                 GameDataSaveLoader.LoadGame(saveName);
@@ -315,7 +319,7 @@ public sealed class CombatRecorder : GameComponent
 
     public override void GameComponentTick()
     {
-        if (complete || issuer || !loadIssued || !CombatRecorderBoot.Enabled || !GenCommandLine.TryGetCommandLineArg("hdRaidRecord", out outDir)) return;
+        if (complete || issuer || !loadIssued && !CombatBench.Enabled || !CombatRecorderBoot.Enabled || !Arg("hdRaidRecord", out outDir)) return;
 
         int tick = GenTicks.TicksGame;
         if (!started)
@@ -359,37 +363,37 @@ public sealed class CombatRecorder : GameComponent
 
     private void ParseArgs()
     {
-        if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordSave", out string sv) && !string.IsNullOrEmpty(sv))
+        if (Arg("hdRaidRecordSave", out string sv) && !string.IsNullOrEmpty(sv))
             saveName = sv;
-        if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordMode", out string m) && !string.IsNullOrEmpty(m))
+        if (Arg("hdRaidRecordMode", out string m) && !string.IsNullOrEmpty(m))
             mode = m.ToLowerInvariant();
-        if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordScenario", out string sc) && !string.IsNullOrEmpty(sc))
+        if (Arg("hdRaidRecordScenario", out string sc) && !string.IsNullOrEmpty(sc))
         {
             sc = sc.ToLowerInvariant();
             scenario = sc == "notrap" || sc == "encounter" ? sc : "default";
         }
-        if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordStrategy", out string st) && !string.IsNullOrEmpty(st))
+        if (Arg("hdRaidRecordStrategy", out string st) && !string.IsNullOrEmpty(st))
             strategyName = st.Equals("ImmediateAttackSappers", StringComparison.OrdinalIgnoreCase) ? "ImmediateAttackSappers"
                 : st.Equals("ImmediateAttackBreaching", StringComparison.OrdinalIgnoreCase) ? "ImmediateAttackBreaching" : "ImmediateAttack";
-        if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordTicks", out string ts) && int.TryParse(ts, out int t) && t > 0)
+        if (Arg("hdRaidRecordTicks", out string ts) && int.TryParse(ts, out int t) && t > 0)
             durationTicks = t;
-        if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordSpeed", out string sp) && Enum.TryParse(sp, true, out TimeSpeed parsed))
+        if (Arg("hdRaidRecordSpeed", out string sp) && Enum.TryParse(sp, true, out TimeSpeed parsed))
             targetSpeed = parsed;
-        if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordOverlay", out string ov) && bool.TryParse(ov, out bool bov))
+        if (Arg("hdRaidRecordOverlay", out string ov) && bool.TryParse(ov, out bool bov))
             enableOverlay = bov;
-        if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordFollow", out string fl) && bool.TryParse(fl, out bool bfl))
+        if (Arg("hdRaidRecordFollow", out string fl) && bool.TryParse(fl, out bool bfl))
             followCamera = bfl;
-        if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordFrames", out string cf) && bool.TryParse(cf, out bool bcf))
+        if (Arg("hdRaidRecordFrames", out string cf) && bool.TryParse(cf, out bool bcf))
             captureFrames = bcf;
-        if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordWidth", out string ws) && int.TryParse(ws, NumberStyles.Integer, CultureInfo.InvariantCulture, out int w) && w > 0)
+        if (Arg("hdRaidRecordWidth", out string ws) && int.TryParse(ws, NumberStyles.Integer, CultureInfo.InvariantCulture, out int w) && w > 0)
             captureWidth = w;
-        if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordHeight", out string hs) && int.TryParse(hs, NumberStyles.Integer, CultureInfo.InvariantCulture, out int h) && h > 0)
+        if (Arg("hdRaidRecordHeight", out string hs) && int.TryParse(hs, NumberStyles.Integer, CultureInfo.InvariantCulture, out int h) && h > 0)
             captureHeight = h;
-        if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordFrameInterval", out string fis) && int.TryParse(fis, NumberStyles.Integer, CultureInfo.InvariantCulture, out int fi))
+        if (Arg("hdRaidRecordFrameInterval", out string fis) && int.TryParse(fis, NumberStyles.Integer, CultureInfo.InvariantCulture, out int fi))
             frameInterval = Math.Max(1, fi);
-        if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordZoom", out string zs) && float.TryParse(zs, NumberStyles.Float, CultureInfo.InvariantCulture, out float z) && z > 0f)
+        if (Arg("hdRaidRecordZoom", out string zs) && float.TryParse(zs, NumberStyles.Float, CultureInfo.InvariantCulture, out float z) && z > 0f)
             captureZoom = z;
-        if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordFps", out string fpss) && int.TryParse(fpss, NumberStyles.Integer, CultureInfo.InvariantCulture, out int fpsv) && fpsv > 0)
+        if (Arg("hdRaidRecordFps", out string fpss) && int.TryParse(fpss, NumberStyles.Integer, CultureInfo.InvariantCulture, out int fpsv) && fpsv > 0)
             videoFps = fpsv;
     }
 
@@ -415,7 +419,7 @@ public sealed class CombatRecorder : GameComponent
         bool marine = mode == "marine";
         raidFaction = EnsureHostile(marine ? "HD_HelodCivilHighFaction" : "HD_HelodCivilLowFaction");
         float points = marine ? 2200f : 1500f;
-        if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordPoints", out string ps) && float.TryParse(ps, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsedPts))
+        if (Arg("hdRaidRecordPoints", out string ps) && float.TryParse(ps, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsedPts))
             points = parsedPts;
 
         colonists.AddRange(map.mapPawns.FreeColonistsSpawned);
@@ -451,7 +455,11 @@ public sealed class CombatRecorder : GameComponent
         }
         if (Registry != null)
             forces.AddRange(Registry.Forces.Where(f => f.faction == raidFaction && f.createdTick >= loadedTick));
+        OpenLogs(tick, points);
+    }
 
+    private void OpenLogs(int tick, float points)
+    {
         WriteMapJson();
         if (captureFrames)
         {
@@ -1302,6 +1310,6 @@ public sealed class CombatRecorder : GameComponent
 
         File.WriteAllText(Path.Combine(outDir, "report.md"), sb.ToString(), Encoding.UTF8);
         File.WriteAllText(Path.Combine(outDir, "complete.txt"), "COMPLETE\n");
-        Waylith.EngineApplication.Instance.Quit(0);
+        if (!CombatBench.Enabled) Waylith.EngineApplication.Instance.Quit(0);
     }
 }

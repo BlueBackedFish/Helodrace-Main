@@ -15,7 +15,7 @@ namespace Helodrace.RaidAI
         private readonly Dictionary<Pawn, RaidMember> byPawn = new Dictionary<Pawn, RaidMember>();
         private bool indexDirty = true;
 
-        public GameComponent_RaidForces(Game game) { }
+        public GameComponent_RaidForces(Game game) => Tactics.BasicRaidAI.Clear();
 
         public static GameComponent_RaidForces Instance => Current.Game?.GetComponent<GameComponent_RaidForces>();
         public IReadOnlyList<RaidForce> Forces => forces;

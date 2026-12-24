@@ -114,6 +114,14 @@ namespace Helodrace.Tactics
                 nextUnderbarrelCheck.Remove(key);
         }
 
+        // Another game has other pawns and another clock: a breach that failed there must not hold off one here.
+        internal static void Clear()
+        {
+            lastBreach.Clear();
+            failedBreach.Clear();
+            nextUnderbarrelCheck.Clear();
+        }
+
         internal const int ScanTicks = ReloadScanTicks;
     }
 

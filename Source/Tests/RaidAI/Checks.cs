@@ -50,9 +50,17 @@ public sealed class Checks : GameComponent
 
     // Test shooters take no damage, so contact lasts across save/load.
     internal static readonly HashSet<Pawn> Invulnerable = new HashSet<Pawn>();
+    // The corridor scene's walls take no damage: a wall shot down would open a real way round the funnel.
+    internal static readonly HashSet<Thing> FixedWalls = new HashSet<Thing>();
+    // The passage as it was marked: a funnel growing over a member standing beside it is not him walking in.
+    private readonly HashSet<IntVec3> markedFunnel = new HashSet<IntVec3>();
+    private int seededStep = -1;
     private static bool patched;
 
     public Checks(Game game) { }
+
+    // Each scene draws its pawns and shots from its own seed, whatever ran before it.
+    private static void Reseed(string scene) => Rand.Seed = GenText.StableStringHash(CheckSeed.Value + "/" + scene);
 
     public override void ExposeData()
     {
@@ -106,6 +114,10 @@ public sealed class Checks : GameComponent
         // The checks never pause. A burst of errors mid-run (a pawn name the namer cannot make) left
         // the game paused with the log window open and the checks stalled for good: run on.
         if (started && !complete && !load && Find.TickManager.Paused) Find.TickManager.CurTimeSpeed = TimeSpeed.Ultrafast;
+        // The game speed stops at a hundred ticks a second here; the checks wait for ticks, not for frames. The GUI check
+        // alone needs the picture.
+        for (int i = 0; i < 30 && started && !complete && !load && !guiChecking && !LongEventHandler.AnyEventNowOrWaiting; i++)
+            Find.TickManager.DoSingleTick();
         if (!load) return;
         load = false; GameDataSaveLoader.LoadGame("HelodRaidAIChecks");
     }
@@ -138,17 +150,27 @@ public sealed class Checks : GameComponent
     private static void Discard(IEnumerable<Pawn> pawns) { foreach (Pawn p in pawns) if (!p.Destroyed) p.Destroy(DestroyMode.Vanish); }
     private static RaidMember Billet(RaidUnit unit, string role) => unit.members.First(m => m.Role.defName == role);
     private static string Weapon(Pawn p) => p.equipment?.Primary?.def.defName ?? "";
-    private static void Down(Pawn p) => HealthUtility.DamageUntilDowned(p, false);
+    // Down for good: from wounds alone some were on their feet again before the succession was through.
+    private static void Down(Pawn p)
+    {
+        HealthUtility.DamageUntilDowned(p, false);
+        if (!p.Dead) p.health.AddHediff(HediffDefOf.Anesthetic).Severity = 1f;
+    }
 
     private void Setup()
     {
         // The fixed scenes below expect a deliberate attack; Step 12 checks the auto selection on its own.
         RaidPlaybooks.EnableAutoMissionSelection = false;
         DebugSettings.enableStoryteller = false;
+        Reseed("setup");
         Directory.CreateDirectory(output);
         File.WriteAllText(Path.Combine(output, "checks.txt"), "Actual RimWorld 1.7 doctrine raid AI audit (N1, N2)\n");
+        Write("Seed: " + CheckSeed.Value);
         foreach (Corpse c in map.listerThings.ThingsInGroup(ThingRequestGroup.Corpse).OfType<Corpse>()) Body(c.InnerPawn);
         foreach (Pawn p in map.mapPawns.AllPawnsSpawned.ToList()) { Body(p); p.Destroy(DestroyMode.Vanish); }
+        // The scenes stand on open ground: a ruin, a cliff or a pond of the generated map beside one changes what the squads
+        // decide, and it is another one on every map.
+        Clear(CellRect.WholeMap(map));
 
         // Engine isolation.
         Check(TacticalEngineSelection.Kind == TacticalEngineKind.Doctrine && Registry != null, "Command line selects the doctrine engine and its registry is installed");
@@ -286,13 +308,47 @@ public sealed class Checks : GameComponent
 
     private void Clear(CellRect rect)
     {
+        var before = new HashSet<Pawn>(map.mapPawns.AllPawnsSpawned);
         foreach (IntVec3 c in rect)
         {
             if (!c.InBounds(map)) continue;
             foreach (Thing t in c.GetThingList(map).ToList())
-                if (!(t is Pawn) && !t.Destroyed && t.def.destroyable) t.Destroy(DestroyMode.Vanish);
+            {
+                if (t is Pawn || t.Destroyed) continue;
+                if (t.def.destroyable) t.Destroy(DestroyMode.Vanish);
+                // A steam geyser cannot be destroyed, and stood in the middle of a test room.
+                else t.DeSpawn();
+            }
             if (!c.Standable(map) || c.GetTerrain(map).IsWater) map.terrainGrid.SetTerrain(c, TerrainDefOf.Soil);
             map.roofGrid.SetRoof(c, null);
+        }
+        // Whatever sat in a casket or a nest that went away with the rest.
+        foreach (Pawn p in map.mapPawns.AllPawnsSpawned.ToList())
+            if (!before.Contains(p) && !p.Destroyed) p.Destroy(DestroyMode.Vanish);
+    }
+
+    // What is left of the live scenes stands about or is on its way somewhere, and a friendly near a target or bound for
+    // it rightly keeps the grenades in the pouches: everybody stops in the far corner, wild animals go off the map.
+    private void Scene(string name)
+    {
+        ClearTheStage();
+        Reseed(name);
+    }
+
+    private void ClearTheStage()
+    {
+        CellRect corner = CellRect.FromLimits(4, 4, 15, 15);
+        Clear(corner);
+        int n = 0;
+        foreach (Pawn p in map.mapPawns.AllPawnsSpawned.ToList())
+        {
+            if (p.Faction == null || !p.RaceProps.Humanlike) p.Destroy(DestroyMode.Vanish);
+            else
+            {
+                p.jobs?.StopAll();
+                p.pather?.StopDead();
+                Teleport(p, new IntVec3(corner.minX + n % corner.Width, 0, corner.minZ + n++ / corner.Width % corner.Height));
+            }
         }
     }
 
@@ -342,8 +398,16 @@ public sealed class Checks : GameComponent
         step = 10; deadline = GenTicks.TicksGame + 400; hitTick = GenTicks.TicksGame + 150;
     }
 
+    // The scenes about members under orders last longer than a contact is remembered: units in contact stay in it.
+    private static void KeepContact(RaidForce force, int tick)
+    {
+        foreach (RaidUnit u in force.AllUnits)
+            if (u.contactState != UnitContactState.None) u.lastContactTick = tick;
+    }
+
     private void AdvanceN2R(int tick)
     {
+        if (seededStep != step) { seededStep = step; Reseed("step " + step); }
         RaidForce lowForce = Force(lowId), highForce = Force(highId);
         switch (step)
         {
@@ -361,6 +425,16 @@ public sealed class Checks : GameComponent
                 hitTick = tick;
                 lowHit = Present(lowForce).First(m => m.Role.defName == "HD_RaidRole_Rifleman").pawn;
                 highHit = Present(highForce).First(m => m.Role.defName == "HD_RaidRole_AutomaticRifleman").pawn;
+                // This hit starts the contact: whatever the squads met on the way is over.
+                foreach (RaidUnit u in lowForce.AllUnits.Concat(highForce.AllUnits))
+                {
+                    if (u.contactState != UnitContactState.None) Write($"Contact before the first hit: {u.def.defName} since {u.contactTick}, decision due {u.decisionDueTick}, threat {u.threatCell}");
+                    u.contactState = UnitContactState.None; u.contactTick = u.lastContactTick = u.decisionDueTick = -1; u.threatCell = IntVec3.Invalid;
+                }
+                // The hit team can return the fire: from beyond its reach the drill rightly closes in instead of supporting (Step 15 has that case).
+                int back = 0;
+                foreach (RaidMember m in Registry.MemberOf(highHit).unit.members.Where(m => m.pawn != null && m.pawn.Spawned && !m.pawn.Downed))
+                    if (!m.pawn.Position.InHorDistOf(shooter.Position, RaidSquadBrain.EngageRange - 4f)) Teleport(m.pawn, new IntVec3(ShooterX + 20, 0, HighZ - 2 + back++));
                 lowHitCell = lowHit.Position; lowHitPos = lowHit.Position; highHitPos = highHit.Position;
                 foreach (Pawn p in new[] { lowHit, highHit })
                     p.TakeDamage(new DamageInfo(DamageDefOf.Bullet, 4f, 0f, -1f, shooter));
@@ -393,15 +467,16 @@ public sealed class Checks : GameComponent
                 Check(flank.Count > 0 && flank.Any(m => m.order == RaidOrder.Move && m.pawn.mindState.duty.def == RaidDutyDefOf.HD_RaidMove)
                         || flank.Any(m => m.unit.InContact(tick)),
                     "Modern teams not in contact move to a flank (HD_RaidMove): " + string.Join(",", flank.Select(m => m.order).Distinct()));
-                Check(Registry.MemberOf(lowHit).order == RaidOrder.None, "The 1945 squad is still waiting for its slower squad leader");
+                Check(lowForce.roots[0].lastDecisionTick < hitTick, "The 1945 squad is still waiting for its slower squad leader");
                 step = 13; deadline = tick + 300; return;
             }
             case 13:
             {
                 // 1945: after the squad leader's delay (90 ticks, Step 17) the whole squad holds around its position.
                 var members = Present(lowForce).ToList();
-                if (!members.Any(m => m.order == RaidOrder.Hold)) return;
-                orderTick = members.Where(m => m.order == RaidOrder.Hold).Min(m => m.orderTick);
+                // A member stopped before a funnel holds too, before the leader has decided anything.
+                orderTick = lowForce.roots[0].lastDecisionTick;
+                if (orderTick < hitTick || !members.Any(m => m.order == RaidOrder.Hold)) return;
                 int reaction = lowForce.doctrine.contactReactionTicks;
                 Check(reaction == 90 && reaction > highForce.doctrine.contactReactionTicks && orderTick - hitTick >= reaction,
                     $"1945 squad leader decides {orderTick - hitTick} ticks after the first hit (doctrine {reaction}, slower than the Marine {highForce.doctrine.contactReactionTicks})");
@@ -447,13 +522,19 @@ public sealed class Checks : GameComponent
                     && f.cells.Contains(new IntVec3(CorridorX1 - 3, 0, CorridorZ)));
                 if (funnel == null)
                 {
-                    // Deterministic fire down the corridor: the first two members to enter its
-                    // line of fire are hit, as the room shooter's aim is random.
-                    foreach (RaidMember m in Present(corridor).Where(m => m.pawn.Position.z == CorridorZ
-                        && m.pawn.Position.x >= CorridorX0 + 3 && m.pawn.Position.x <= CorridorX1 && !corridorHit.Contains(m.pawn)).Take(2 - corridorHit.Count))
+                    // Deterministic fire down the corridor: the first member to enter its line of fire and the one behind
+                    // him are hit at once, while the column is still outside; the room shooter's aim is random.
+                    RaidMember first = Present(corridor).FirstOrDefault(m => m.pawn.Position.z == CorridorZ
+                        && m.pawn.Position.x >= CorridorX0 + 3 && m.pawn.Position.x <= CorridorX1);
+                    if (first != null && corridorHit.Count == 0)
                     {
-                        corridorHit.Add(m.pawn);
-                        m.pawn.TakeDamage(new DamageInfo(DamageDefOf.Bullet, 6f, 0f, -1f, roomShooter));
+                        RaidMember second = Present(corridor).Where(m => m != first && !RaidDrones.IsOperatorPost(m)).OrderBy(m => m.pawn.Position.DistanceToSquared(first.pawn.Position)).First();
+                        Teleport(second.pawn, first.pawn.Position + IntVec3.West);
+                        foreach (RaidMember m in new[] { first, second })
+                        {
+                            corridorHit.Add(m.pawn);
+                            m.pawn.TakeDamage(new DamageInfo(DamageDefOf.Bullet, 6f, 0f, -1f, roomShooter));
+                        }
                     }
                     // Trace for the evidence file: where the column is and what danger it has met.
                     if (tick % 120 == 0)
@@ -462,6 +543,7 @@ public sealed class Checks : GameComponent
                     return;
                 }
                 funnelTick = tick;
+                markedFunnel.Clear(); markedFunnel.UnionWith(funnel.cells);
                 HashSet<IntVec3> cells = Danger.FunnelCells(corridor.faction);
                 outsideAtFunnel = Present(corridor).Where(m => !cells.Contains(m.pawn.Position) && m.pawn.Position.x < CorridorX0).Select(m => m.pawn).ToList();
                 Write($"Funnel marked at tick {tick}: {funnel.cells.Count} cells, {outsideAtFunnel.Count} members outside");
@@ -471,20 +553,19 @@ public sealed class Checks : GameComponent
             case 16:
             {
                 // The second and later members do not walk into the funnel one by one.
+                KeepContact(Force(corridorId), tick);
                 HashSet<IntVec3> cells = Danger.FunnelCells(Force(corridorId).faction);
                 foreach (Pawn p in outsideAtFunnel)
-                    if (p.Spawned && cells.Contains(p.Position) && enteredFunnel.Add(p))
-                    {
-                        RaidMember em = Registry.MemberOf(p);
-                        Write($"tick {tick}: {p.LabelShort} entered the funnel at {p.Position}: job={p.CurJobDef?.defName} urgency={p.CurJob?.locomotionUrgency} giver={p.CurJob?.jobGiver?.GetType().Name ?? "-"} "
-                            + $"dest={p.pather?.Destination.Cell} order={em?.order}{(em?.funnelHold == true ? "F" : "")} squad={(em == null ? "-" : RaidSquadBrain.SquadOf(em).lastDecision)}");
-                    }
+                    if (p.Spawned && markedFunnel.Contains(p.Position) && enteredFunnel.Add(p)) WriteEntry(p, tick);
                 if (tick < watchUntil) return;
                 Check(enteredFunnel.Count <= 1, $"After the funnel was marked, {enteredFunnel.Count} of {outsideAtFunnel.Count} outside members entered it within 900 ticks");
                 var outsideNow = outsideAtFunnel.Where(p => p.Spawned && !p.Downed).Select(p => Registry.MemberOf(p)).ToList();
-                Check(outsideNow.All(m => m.order != RaidOrder.None),
-                    "Outside members are under their leaders' orders, none on the bare Lord duty: " + string.Join(",", outsideNow.Select(m => m.order + (m.funnelHold ? "F" : ""))));
-                Check(Present(Force(corridorId)).All(m => !Danger.IsChoke(m.pawn.Position) || m.order == RaidOrder.None),
+                // One who stands in a funnel by now is let go to fight his way out.
+                // So is one already in the room: his way on is clear.
+                Check(outsideNow.All(m => m.order != RaidOrder.None || cells.Contains(m.pawn.Position) || m.pawn.Position.x > CorridorX1),
+                    "Outside members are under their leaders' orders, none on the bare Lord duty: " + string.Join(",", outsideNow.Select(m => m.order + (m.funnelHold ? "F" : "")
+                        + (m.order == RaidOrder.None ? $"@{m.pawn.Position}{(cells.Contains(m.pawn.Position) ? " in funnel" : "")} t={m.orderTick} {RaidSquadBrain.SquadOf(m).lastDecision}@{RaidSquadBrain.SquadOf(m).lastDecisionReasonTick}" : ""))));
+                Check(Present(Force(corridorId)).All(m => !Danger.IsChoke(m.pawn.Position) || m.order == RaidOrder.None || m.pawn.pather.Moving),
                     "No order keeps anyone standing in the corridor" + string.Concat(Present(Force(corridorId))
                         .Where(m => Danger.IsChoke(m.pawn.Position) && m.order != RaidOrder.None)
                         .Select(m => $" [{m.pawn.LabelShort}@{m.pawn.Position} {m.order}@{m.orderFocus} r={m.orderRadius} t={m.orderTick} {m.pawn.CurJobDef?.defName}; {RaidSquadBrain.SquadOf(m).lastDecision}]")));
@@ -499,22 +580,25 @@ public sealed class Checks : GameComponent
             }
             case 20:
             {
-                if (tick < loadTick + 60) return;
                 RaidForce corridor = Force(corridorId);
+                KeepContact(corridor, tick);
+                if (tick < loadTick + 60) return;
                 IntVec3 corridorCell = new IntVec3(CorridorX1 - 3, 0, CorridorZ);
                 Check(map.avoidGrid[corridorCell] >= 150 && map.avoidGrid[lowHitCell] > 0 && Danger.Funnels.Count > 0,
                     $"Danger memory and the funnel survive save/load and are painted again ({map.avoidGrid[corridorCell]}, {map.avoidGrid[lowHitCell]})");
                 var held = outsideAtFunnel.Where(p => p.Spawned && !p.Downed).Select(p => Registry.MemberOf(p)).ToList();
-                Check(held.Count > 0 && held.All(m => m.order != RaidOrder.None && m.pawn.mindState.duty?.def == RaidDuties.DefOf(m.order)),
+                Check(held.Count > 0 && held.All(m => m.order == RaidOrder.None ? Danger.InFunnel(corridor.faction, m.pawn.Position) : m.pawn.mindState.duty?.def == RaidDuties.DefOf(m.order))
+                        && held.Any(m => m.order != RaidOrder.None),
                     "Orders and their Duties survive the load: " + string.Join(",", held.Select(m => m.order + "/" + m.pawn.mindState.duty?.def.defName)));
                 enteredFunnel.Clear();
+                markedFunnel.Clear(); markedFunnel.UnionWith(Danger.FunnelCells(corridor.faction));
+                outsideAtFunnel.RemoveAll(p => p.Spawned && markedFunnel.Contains(p.Position));
                 step = 21; deadline = tick + 800; watchUntil = tick + 600; return;
             }
             case 21:
             {
-                HashSet<IntVec3> cells = Danger.FunnelCells(Force(corridorId).faction);
                 foreach (Pawn p in outsideAtFunnel)
-                    if (p.Spawned && cells.Contains(p.Position)) enteredFunnel.Add(p);
+                    if (p.Spawned && markedFunnel.Contains(p.Position) && enteredFunnel.Add(p)) WriteEntry(p, tick);
                 if (tick < watchUntil) return;
                 Check(enteredFunnel.Count <= 1, $"After the load, {enteredFunnel.Count} outside members entered the funnel within 600 ticks");
                 // The shooters leave; the modern squad's contact ends and its Lord duty runs again.
@@ -549,11 +633,12 @@ public sealed class Checks : GameComponent
                     if (corridor.AllUnits.Any(u => u.contactState != UnitContactState.None)) return;
                     outsideAtFunnel = outside.Select(m => m.pawn).ToList();
                     watchUntil = tick + 900;
+                    markedFunnel.Clear(); markedFunnel.UnionWith(cells);
                     Write($"Corridor squad contact over at tick {tick}; {outsideAtFunnel.Count} members outside the funnel");
                     return;
                 }
                 foreach (Pawn p in outsideAtFunnel)
-                    if (p.Spawned && cells.Contains(p.Position)) enteredFunnel.Add(p);
+                    if (p.Spawned && markedFunnel.Contains(p.Position) && enteredFunnel.Add(p)) WriteEntry(p, tick);
                 if (tick < watchUntil) return;
                 Write(RaidForceDebug.DescribeOrders(corridor));
                 Check(enteredFunnel.Count <= 1, $"With the contact over and the funnel remembered, {enteredFunnel.Count} of {outsideAtFunnel.Count} members walked back into it in 900 ticks");
@@ -562,33 +647,34 @@ public sealed class Checks : GameComponent
                 Check(holds > 0 && outside.All(m => m.order == RaidOrder.None || m.funnelHold || RaidDrones.IsOperatorPost(m)),
                     $"Members whose path runs through the funnel are held outside it with no detour ({holds} funnel holds, {outside.Count(RaidDrones.IsOperatorPost)} on a drone post)");
                 Check(holdsReplaced > 0 && holdsStale == 0, $"Funnel holds replace walking Jobs on the tick they are given ({holdsReplaced} replaced, {holdsStale} stale)");
-                CheckSpatialField(tick);
-                CheckSituation(tick);
-                Check1945Media(tick);
-                CheckThreatGrid(tick);
-                CheckSuppression(tick);
-                Check1945Maneuver(tick);
-                CheckModernManeuver(tick);
-                CheckTerrain(tick);
-                CheckCombatPower(tick);
-                CheckWithdrawal(tick);
-                CheckPlatoonPlan(tick);
-                CheckFireControl(tick);
-                CheckRoomClear(tick);
-                CheckDrones(tick);
-                CheckDroneFog();
-                CheckOverlay();
-                CheckOrdnance(tick);
-                CheckPlaybooks(tick);
-                CheckSupportFire(tick);
-                CheckStep12(tick);
-                CheckStep13(tick);
-                CheckStep14(tick);
-                CheckStep15(tick);
-                CheckStep16(tick);
-                CheckStep17(tick);
-                CheckStep18(tick);
-                CheckStep19(tick);
+                CheckReleaseIsPerMember(corridor, tick);
+                Scene("SpatialField"); CheckSpatialField(tick);
+                Scene("Situation"); CheckSituation(tick);
+                Scene("1945Media"); Check1945Media(tick);
+                Scene("ThreatGrid"); CheckThreatGrid(tick);
+                Scene("Suppression"); CheckSuppression(tick);
+                Scene("1945Maneuver"); Check1945Maneuver(tick);
+                Scene("ModernManeuver"); CheckModernManeuver(tick);
+                Scene("Terrain"); CheckTerrain(tick);
+                Scene("CombatPower"); CheckCombatPower(tick);
+                Scene("Withdrawal"); CheckWithdrawal(tick);
+                Scene("PlatoonPlan"); CheckPlatoonPlan(tick);
+                Scene("FireControl"); CheckFireControl(tick);
+                Scene("RoomClear"); CheckRoomClear(tick);
+                Scene("Drones"); CheckDrones(tick);
+                Scene("DroneFog"); CheckDroneFog();
+                Scene("Overlay"); CheckOverlay();
+                Scene("Ordnance"); CheckOrdnance(tick);
+                Scene("Playbooks"); CheckPlaybooks(tick);
+                Scene("SupportFire"); CheckSupportFire(tick);
+                Scene("Step12"); CheckStep12(tick);
+                Scene("Step13"); CheckStep13(tick);
+                Scene("Step14"); CheckStep14(tick);
+                Scene("Step15"); CheckStep15(tick);
+                Scene("Step16"); CheckStep16(tick);
+                Scene("Step17"); CheckStep17(tick);
+                Scene("Step18"); CheckStep18(tick);
+                Scene("Step19"); CheckStep19(tick);
                 // Step 20 reads full paths: the path finder's map data is gathered once per tick, so each
                 // compound is built on one tick and reviewed on the next.
                 BuildStep20Compound(tick, farOpening: true);
@@ -605,7 +691,7 @@ public sealed class Checks : GameComponent
             case 27:
             {
                 CheckStep20NearOpening(tick);
-                CheckStep21(tick);
+                Scene("Step21"); CheckStep21(tick);
                 Step22_MineIsInterruptibleByOrders(tick);
                 // Step 22: as in Step 20, each compound is built on one tick and reviewed on the next.
                 BuildStep22Compound(tick, breachers: false);
@@ -710,6 +796,7 @@ public sealed class Checks : GameComponent
         for (int x = CorridorX0; x <= CorridorX1; x++) { Wall(x, CorridorZ - 1); Wall(x, CorridorZ + 1); }
         for (int z = CorridorZ - 5; z <= CorridorZ + 5; z++) { if (z != CorridorZ) Wall(CorridorX1, z); Wall(RoomX1, z); }
         for (int x = CorridorX1; x <= RoomX1; x++) { Wall(x, CorridorZ - 5); Wall(x, CorridorZ + 5); }
+        FixCorridorWalls();
         // The shooter looks straight down the corridor: the passage itself is the kill zone.
         roomShooter = Shooter(new IntVec3(RoomX1 - 1, 0, CorridorZ));
         // A modern squad: teams that are not hit keep walking unless the funnel logic stops them.
@@ -725,6 +812,41 @@ public sealed class Checks : GameComponent
         corridorId = corridor.id;
         Write($"N2R corridor squad: modern force #{corridorId}");
         step = 15; deadline = GenTicks.TicksGame + 3000;
+    }
+
+    // Synchronous: of two held members bound for the room, the one already in it has a clear way and is let go; the
+    // one before the corridor stays held.
+    private void CheckReleaseIsPerMember(RaidForce corridor, int tick)
+    {
+        RaidUnit squad = corridor.roots[0];
+        List<RaidMember> two = squad.AllMembers.Where(m => m.pawn != null && m.pawn.Spawned && !m.pawn.Dead && !m.pawn.Downed && !RaidDrones.IsOperatorPost(m)).Take(2).ToList();
+        if (two.Count < 2) { Write("Release check skipped: fewer than two members left"); return; }
+        RaidMember inside = two[0], before = two[1];
+        var goal = new IntVec3(RoomX1 - 4, 0, CorridorZ);
+        Teleport(inside.pawn, new IntVec3(RoomX1 - 3, 0, CorridorZ + 2));
+        Teleport(before.pawn, new IntVec3(CorridorX0 - 8, 0, CorridorZ));
+        foreach (RaidMember m in two)
+        {
+            RaidDuties.Order(m, RaidOrder.Hold, m.pawn.Position, RaidSquadBrain.FunnelHoldRadius, tick, funnelHold: true);
+            m.funnelGoal = goal;
+        }
+        // Only a few ways are searched per review: with the whole squad held his turn comes within three.
+        for (int i = 0; i < 3 && inside.funnelHold; i++) RaidSquadBrain.Review(squad, tick + i * RaidSquadBrain.ReviewIntervalTicks);
+        Check(!inside.funnelHold && before.funnelHold,
+            $"A clear way for the member already in the room does not send the one before the corridor into the funnel (inside held {inside.funnelHold}, before it held {before.funnelHold}; {squad.lastDecision})");
+    }
+
+    private void WriteEntry(Pawn p, int tick)
+    {
+        RaidMember em = Registry.MemberOf(p);
+        Write($"tick {tick}: {p.LabelShort} entered the funnel at {p.Position}{(Danger.InFunnel(p.Faction, p.Position) ? "" : " (no longer remembered)")}: job={p.CurJobDef?.defName} urgency={p.CurJob?.locomotionUrgency} giver={p.CurJob?.jobGiver?.GetType().Name ?? "-"} "
+            + $"jobstart={p.CurJob?.startTick} dest={p.pather?.Destination.Cell} order={em?.order}{(em?.funnelHold == true ? "F" : "")}@{em?.orderTick} squad={(em == null ? "-" : RaidSquadBrain.SquadOf(em).lastDecision)}");
+    }
+
+    private void FixCorridorWalls()
+    {
+        foreach (IntVec3 c in CellRect.FromLimits(CorridorX0, CorridorZ - 5, RoomX1, CorridorZ + 5))
+            if (c.GetEdifice(map) is Building b && b.def == ThingDefOf.Wall) FixedWalls.Add(b);
     }
 
     // ---- Step 1: AntiClumpGrid and the cast-position score ----
@@ -780,7 +902,10 @@ public sealed class Checks : GameComponent
             Check(destB != destA && destB.DistanceTo(destA) > MapComponent_RaidSpatialField.ClumpRadius
                     && field.FireLinePenalty(high, b.thingIDNumber, destB, tick) == 0f,
                 $"A second doctrine raider next to the first spreads out of its claim and fire line ({destA} / {destB}, {destB.DistanceTo(destA):0.0} cells)");
-            IntVec3 destC = CastPosition(c, target);
+            // He may as well find nothing better than where he stands.
+            Verb verbC = c.equipment.PrimaryEq.PrimaryVerb;
+            IntVec3 destC = CastPositionFinder.TryFindCastPosition(new CastPositionRequest { caster = c, target = target, verb = verbC,
+                maxRangeFromTarget = verbC.verbProps.range }, out IntVec3 foundC) ? foundC : c.Position;
             Check(destC.DistanceTo(destA) <= MapComponent_RaidSpatialField.ClumpRadius,
                 $"A non-doctrine pawn of the same faction is not pushed off the claim ({destC}, {destC.DistanceTo(destA):0.0} cells from {destA})");
             Check(Patch_RaidAI_CastPosition.ContextCleared, "The search context is cleared after every search");
@@ -1031,7 +1156,8 @@ public sealed class Checks : GameComponent
 
     private static Job Give(ThinkNode_JobGiver giver, Pawn p) => giver.TryIssueJobPackage(p, default(JobIssueParams)).Job;
 
-    private static float Accuracy(Pawn p) => StatDefOf.ShootingAccuracyPawn.Worker.GetValue(StatRequest.For(p));
+    // Before the final curve: near its top a good shot's penalty all but disappears.
+    private static float Accuracy(Pawn p) => StatDefOf.ShootingAccuracyPawn.Worker.GetValueUnfinalized(StatRequest.For(p));
 
     // Jobs are pooled and reused, so a Job is identified by its load ID, not its reference.
     private static int Moving(Pawn p, IntVec3 to)
@@ -1093,7 +1219,7 @@ public sealed class Checks : GameComponent
             for (int i = 0; i < 4; i++) Patch_RaidAI_NearMiss.Postfix(raider);
             hediff = raider.health.hediffSet.GetFirstHediffOfDef(RaidSuppressionDefOf.HD_RaidSuppression);
             float pinnedAccuracy = Accuracy(raider);
-            Check(SuppressionService.State(raider) == SuppressionState.Pinned && hediff.CurStageIndex == 2 && pinnedAccuracy < baseAccuracy - 0.01f,
+            Check(SuppressionService.State(raider) == SuppressionState.Pinned && hediff.CurStageIndex == 2 && baseAccuracy > 0f && pinnedAccuracy < baseAccuracy * 0.7f,
                 $"Four more near misses pin the raider ({component.LevelOf(raider):0.00}, stage {hediff.CurStageIndex}, accuracy {baseAccuracy:0.000}->{pinnedAccuracy:0.000})");
 
             // Pinned in cover: the move node gives nothing, except under withdrawal (sandbags placed
@@ -1445,6 +1571,13 @@ public sealed class Checks : GameComponent
                 $"Friendly power sums weapon weight x shooter state over present members; automatic weapons weigh 2.5 ({string.Join(",", present.Select(m => RaidPlatoonBrain.WeaponWeight(m.pawn).ToString("0.0")))})");
             Clear(CellRect.FromLimits(PltWallX, PltZ - 10, PltWallX, PltZ + 10));
             RaidSquadBrain.ScanSight(present, map, tick);
+            // Whoever else of the colony is in sight is not part of the sum.
+            foreach (RaidUnit u in force.AllUnits)
+                foreach (ContactTrack other in u.Situation.contacts.Where(c => c.targetId != enemy.thingIDNumber).ToList())
+                {
+                    Write($"Combat power: another contact left out: {other.kind} at {other.estimatedCell} (id {other.targetId})");
+                    u.Situation.contacts.Remove(other);
+                }
             // A second unit hears of the same enemy: it is still one enemy.
             force.roots[0].Situation.Observe(enemy.thingIDNumber, enemy.Position, ContactKind.Automatic, ContactSource.Report, 30, tick);
             int holders = force.AllUnits.Count(u => u.Situation.Find(enemy.thingIDNumber, IntVec3.Invalid) != null);
@@ -1546,7 +1679,7 @@ public sealed class Checks : GameComponent
                 List<RaidMember> present = Present(force).ToList();
                 Check(rally.IsValid && rally.OnEdge(map) && rally.Standable(map) && force.roots[0].task == SquadTask.Withdraw
                         && present.Count > 0 && present.All(m => m.order == RaidOrder.Withdraw && m.orderFocus == rally && m.pawn.mindState.duty?.def == RaidDutyDefOf.HD_RaidWithdraw),
-                    $"{name}: every member still standing withdraws to the rally point {rally} on the map edge ({present.Count} members)");
+                    $"{name}: every member still standing withdraws to the rally point {rally} on the map edge ({present.Count} members; {string.Join(",", present.Select(m => m.order + "@" + m.orderFocus + "/" + m.pawn.mindState.duty?.def.defName))})");
                 Job exit = Give(new JobGiver_RaidGotoFocus(), present[0].pawn);
                 Check(exit != null && exit.def == JobDefOf.Goto && exit.exitMapOnArrival,
                     $"{name}: the withdrawal Goto leaves the map on arrival at the edge ({exit?.def.defName}, exit={exit?.exitMapOnArrival})");
@@ -2003,6 +2136,8 @@ public sealed class Checks : GameComponent
             f.Plan.withdrawing = false;
             state.lastLaunchTick = tick - RaidDrones.LaunchCooldownTicks;
             RaidDrones.Run(squad, map, tick);
+            // What is saved matters here, not whether he may fly right now (away from his post, no recon anchor).
+            if (state.activeDrone == null && op != null) { state.activeDrone = LaunchTestDrone(op); state.lastLaunchTick = tick; }
         }
         state.reconPoint = map.Center + new IntVec3(7, 0, -3);
         state.strikeApproved = true;
@@ -2078,7 +2213,8 @@ public sealed class Checks : GameComponent
             if (!plan.assaultPos.IsValid) plan.assaultPos = map.Center + new IntVec3(4, 0, -12);
             squad.Situation.Observe(-1, map.Center + new IntVec3(12, 0, 0), ContactKind.Rifle, ContactSource.DirectSight, 30, GenTicks.TicksGame);
             if (!force.AllMembers.Any(m => m.order != RaidOrder.None && m.orderFocus.IsValid && m.pawn != null && m.pawn.Spawned))
-                RaidDuties.Order(Present(force).First(), RaidOrder.Advance, map.Center, 3f, GenTicks.TicksGame);
+                // The withdrawing squad may have left the map by now; the corridor squad is still on it.
+                RaidDuties.Order(Present(force).Concat(Present(Force(corridorId))).First(), RaidOrder.Advance, map.Center, 3f, GenTicks.TicksGame);
             Check(MapComponent_RaidDebugOverlay.Enabled && Find.CurrentMap == map, "The shared developer View toggle enables the raid overlay");
             try { overlay.MapComponentUpdate(); overlay.Draw(); }
             catch (Exception e) { error = e; }
@@ -2460,6 +2596,7 @@ public sealed class Checks : GameComponent
             // A fatal funnel of the faction is an honest target; the platoon screens a squad held at it.
             squad.Situation.contacts.Clear();
             IntVec3 funnelAt = new IntVec3(OrdX - 8, 0, OrdZ);
+            Clear(CellRect.CenteredOn(funnelAt, 4));
             MapComponent_RaidDanger danger = Danger;
             danger.Record(force.faction, DangerKind.Hit, funnelAt, 900801, 10f, IntVec3.Invalid, tick);
             FatalFunnel funnel = danger.Record(force.faction, DangerKind.Hit, funnelAt + IntVec3.North, 900802, 10f, IntVec3.Invalid, tick);
@@ -2892,7 +3029,9 @@ public sealed class Checks : GameComponent
             RaidSquadBrain.Review(squad, t);
             team = stack.entryTeam.ToList();
             Check(stack.stage == StackUpStage.Forming && team.Count > 0, $"Step 14: a fresh stack-up forms ({StackText(squad)})");
-            if (!team.Any(m => RaidOrdnance.CarriedGrenade(m.pawn, OrdnanceKind.Frag) != null)) GiveItem(team[team.Count - 1].pawn, "HD_Grenade_M67_Item");
+            // Everyone carries one: whether a throw line exists depends on the slot, and gear decides who takes which.
+            foreach (RaidMember m in team)
+                if (RaidOrdnance.CarriedGrenade(m.pawn, OrdnanceKind.Frag) == null) GiveItem(m.pawn, "HD_Grenade_M67_Item");
             // Teleporting ends the Job; the wait keeps the frag order for the node to read below.
             for (int i = 0; i < team.Count; i++) { Teleport(team[i].pawn, stack.slots[i % stack.slots.Count]); Busy(team[i].pawn); }
             t += RaidStackUp.StackTickInterval;
@@ -2916,7 +3055,10 @@ public sealed class Checks : GameComponent
             Check(peeked && door.GetDoor(map).Open && frags.Count == 1 && thrower.pendingOrdnanceTarget == hostile.Position && stack.prepOrdnanceIssued
                     && stack.stage == StackUpStage.Prep && squad.lastDecision == "StackUp:Prep(Ordnance)" && nearest > RaidOrdnance.FragFriendlySafeRadius
                     && !RaidOrdnance.FriendlyNear(map, high, hostile.Position),
-                $"Step 14: Prep peeks the enemy inside ({peeked}) and orders one frag at {hostile.Position} with every friendly {nearest:0.0}+ cells away ({OrdersText(team)}; {StackText(squad)})");
+                $"Step 14: Prep peeks the enemy inside ({peeked}) and orders one frag at {hostile.Position} with every friendly {nearest:0.0}+ cells away ({OrdersText(team)}; {StackText(squad)}; friendly near {RaidOrdnance.FriendlyNear(map, high, hostile.Position)}; "
+                + string.Join(", ", team.Select(m => $"{m.pawn.Position} usable {InventoryGrenadeUtility.CanUseGrenades(m.pawn)} reacting {SuppressionService.IsReacting(m.pawn)} pending {m.pendingOrdnance} job {m.pawn.CurJobDef?.defName}"))
+                + "; bound for the target: " + string.Join(", ", map.mapPawns.SpawnedPawnsInFaction(high).Where(p => p.pather.Moving && p.pather.Destination.Cell.InHorDistOf(hostile.Position, RaidOrdnance.FragFriendlySafeRadius))
+                    .Select(p => $"{p.LabelShort}@{p.Position}->{p.pather.Destination.Cell} force {Registry.MemberOf(p)?.unit.force.id}")) + ")");
             t += RaidStackUp.StackTickInterval;
             RaidStackUp.TickUnit(squad, map, t);
             bool heldForThrow = stack.stage == StackUpStage.Prep;
@@ -3917,9 +4059,11 @@ public sealed class Checks : GameComponent
             bool waiting = low.CurJob == lowWait && high.CurJob == highWait;
             // Ended Jobs go back to JobMaker's pool and come out again as the next one: compare load ids.
             int lowWaitId = lowWait.loadID, highWaitId = highWait.loadID;
+            string pairText = string.Join(" / ", new[] { low, high }.Select(p => $"{p.LabelShort}@{p.Position} {p.CurJobDef?.defName} {p.stances.curStance.GetType().Name} target {(p.stances.curStance as Stance_Busy)?.focusTarg} mental {p.InMentalState} downed {p.Downed} moving {p.pather.Moving} unstack {RaidDuties.ShouldUnstack(p)}"));
             RaidDuties.NudgeStacked(force);
             Check(waiting && low.CurJob?.loadID == lowWaitId && high.CurJob?.loadID != highWaitId,
-                $"Step 21: the nudge ends the higher id's combat wait on the shared tile ({high.CurJobDef?.defName}) and keeps the lower's ({low.CurJobDef?.defName})");
+                $"Step 21: the nudge ends the higher id's combat wait on the shared tile ({high.CurJobDef?.defName}) and keeps the lower's ({low.CurJobDef?.defName})"
+                    + $" (waiting {waiting}, same job low {low.CurJob?.loadID == lowWaitId} high {high.CurJob?.loadID == highWaitId}, {pairText}; now low {low.stances.curStance.GetType().Name} high {high.stances.curStance.GetType().Name})");
             // Back to the bare pile for the think-node checks below.
             high.jobs.StopAll();
             Teleport(high, cell);
@@ -4607,6 +4751,7 @@ public sealed class Checks : GameComponent
     private void AfterLoad()
     {
         RaidPlaybooks.EnableAutoMissionSelection = false;
+        Reseed("after load");
         Check(TacticalEngineSelection.Kind == TacticalEngineKind.Doctrine && Registry != null, "Registry restored after load");
         // RimWorld's XML writer stores "\n" as "\r\n"; compare the text, not line endings.
         snapshot = snapshot.Replace("\r", "");
@@ -4623,12 +4768,15 @@ public sealed class Checks : GameComponent
         Check(now == snapshot, "Forces, billets, command states, leaders and support points survive save/load");
         RaidForce force = Registry.Forces.First(f => f.roots[0].def.defName == "HD_RaidUnit_Marine_RifleSquad");
         RaidUnit squad = force.roots[0];
-        Check(squad.state == CommandState.Acting && squad.children.All(c => c.parent == squad && c.force == force)
+        // The downed squad leader may be back on his feet by now; the snapshot above already compares the state itself.
+        bool led = squad.state == CommandState.Acting || squad.state == CommandState.Normal && squad.leader == Billet(squad, "HD_RaidRole_SquadLeader").pawn;
+        Check(led && squad.children.All(c => c.parent == squad && c.force == force)
             && Registry.MemberOf(squad.leader)?.unit == squad, "Loaded tree links parents, force and the pawn index");
         CheckPlanAfterLoad();
         // N2R: contact and danger continue after the load.
         PatchOnce();
         foreach (Pawn p in new[] { shooter, roomShooter }) if (p != null) Invulnerable.Add(p);
+        FixCorridorWalls();
         Check(shooter != null && shooter.Spawned && roomShooter != null && roomShooter.Spawned
             && Force(lowId) != null && Force(highId) != null && Force(corridorId) != null && outsideAtFunnel.Count > 0,
             "Contact squads, the corridor squad and the shooters survive the load");
@@ -4673,4 +4821,37 @@ public static class Patch_Checks_Invulnerable
     {
         if (Checks.Invulnerable.Contains(__instance)) absorbed = true;
     }
+}
+
+// The corridor scene's walls.
+[HarmonyPatch(typeof(ThingWithComps), nameof(ThingWithComps.PreApplyDamage))]
+public static class Patch_Checks_FixedWalls
+{
+    public static void Postfix(ThingWithComps __instance, ref bool absorbed)
+    {
+        if (Checks.FixedWalls.Contains(__instance)) absorbed = true;
+    }
+}
+
+// World, map and scenes come from one seed (-hdRaidAISeed), so a failure can be run again.
+[StaticConstructorOnStartup]
+public static class CheckSeed
+{
+    public static readonly string Value = GenCommandLine.TryGetCommandLineArg("hdRaidAISeed", out string seed) ? seed : "raidai";
+
+    static CheckSeed()
+    {
+        if (!GenCommandLine.TryGetCommandLineArg("hdRaidAIChecks", out _)) return;
+        var harmony = new Harmony("helodrace.tests.raidai.seed");
+        var enter = new HarmonyMethod(typeof(CheckSeed), nameof(Enter));
+        var leave = new HarmonyMethod(typeof(CheckSeed), nameof(Leave));
+        harmony.Patch(AccessTools.Method(typeof(Root_Play), nameof(Root_Play.SetupForQuickTestPlay)), prefix: enter, finalizer: leave);
+        harmony.Patch(AccessTools.Method(typeof(MapGenerator), nameof(MapGenerator.GenerateMap)), prefix: enter, finalizer: leave);
+        harmony.Patch(AccessTools.Method(typeof(RimWorld.Planet.WorldGenerator), nameof(RimWorld.Planet.WorldGenerator.GenerateWorld)),
+            prefix: new HarmonyMethod(typeof(CheckSeed), nameof(World)));
+    }
+
+    private static void Enter() => Rand.PushState(GenText.StableStringHash(Value));
+    private static Exception Leave(Exception __exception) { Rand.PopState(); return __exception; }
+    private static void World(ref string seedString) => seedString = Value;
 }

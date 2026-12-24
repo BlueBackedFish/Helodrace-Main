@@ -277,7 +277,7 @@ namespace Helodrace.RaidAI
                 if (funnelReview || entryOver || phase % ReviewIntervalTicks == 0) Review(unit, tick);
                 else
                 {
-                    if (phase % FunnelWatchTicks == 0) FunnelWatch(unit, tick);
+                    if (phase % (tick < unit.funnelCloseWatchUntilTick ? FunnelCloseWatchTicks : FunnelWatchTicks) == 0) FunnelWatch(unit, tick);
                     // Step 15: a breacher running ahead is checked between reviews too (a member scan when there is none).
                     if (phase % BreacherLeashTicks == 0) HoldSoloBreachers(unit, tick);
                 }
@@ -651,6 +651,7 @@ namespace Helodrace.RaidAI
                         if (mission) changed |= RaidDuties.Order(m, idleOrder, idleFocus, idleRadius, tick);
                         else if (m.order != RaidOrder.None) changed |= RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
                     }
+                    if (changed && !mission) unit.funnelCloseWatchUntilTick = tick + FunnelCloseWatchDuration;
                     // Step 20: the march's own release reason (recorded this tick) is kept in the log.
                     if (changed && (mission || unit.lastDecisionReasonTick != tick))
                         unit.RecordDecision(mission ? NoContactTag(unit.force.Plan.mission) : "NoContact: return to Lord", tick);
@@ -684,13 +685,42 @@ namespace Helodrace.RaidAI
             HoldCrossers(outside, cells, tick);
             // Held members go again once a path to where they were heading avoids every
             // funnel (the funnel is painted high, so a detour is taken when one exists).
-            RaidMember held = outside.FirstOrDefault(m => m.funnelHold && m.funnelGoal.IsValid);
-            if (held != null && PathAvoids(held.pawn, held.funnelGoal, cells))
+            ReleaseHeld(unit, outside, map, cells, tick);
+        }
+
+        public const int FunnelPathChecksPerReview = 4;
+        public const float FunnelSamePlaceRadius = 4f;
+
+        /// <summary>
+        /// Step 26: each held member goes on his own way only: one already through the passage has a clear path to
+        /// the goal, those still before it do not. Members standing together with one goal share a path search; at
+        /// most <see cref="FunnelPathChecksPerReview"/> are made per review, for those who waited longest.
+        /// </summary>
+        private static void ReleaseHeld(RaidUnit unit, List<RaidMember> outside, Map map, HashSet<IntVec3> cells, int tick)
+        {
+            List<RaidMember> held = outside.Where(m => m.funnelHold && m.funnelGoal.IsValid).OrderBy(m => m.funnelCheckTick).ToList();
+            if (held.Count == 0) return;
+            int checks = 0;
+            bool released = false;
+            var done = new bool[held.Count];
+            for (int k = 0; k < held.Count && checks < FunnelPathChecksPerReview; k++)
             {
-                foreach (RaidMember m in outside)
-                    if (m.funnelHold) RaidDuties.Order(m, RaidOrder.None, IntVec3.Invalid, 0f, tick);
-                unit.RecordDecision("FunnelRelease: detour found", tick);
+                if (done[k]) continue;
+                checks++;
+                IntVec3 from = held[k].pawn.Position, goal = held[k].funnelGoal;
+                bool clear = PathAvoids(held[k].pawn, goal, cells);
+                for (int j = 0; j < held.Count; j++)
+                {
+                    IntVec3 at = held[j].pawn.Position;
+                    if (j != k && (done[j] || held[j].funnelGoal != goal || !at.InHorDistOf(from, FunnelSamePlaceRadius) || !GenSight.LineOfSight(from, at, map, true))) continue;
+                    done[j] = true;
+                    held[j].funnelCheckTick = tick;
+                    if (clear) released |= RaidDuties.Order(held[j], RaidOrder.None, IntVec3.Invalid, 0f, tick);
+                }
             }
+            if (!released) return;
+            unit.funnelCloseWatchUntilTick = tick + FunnelCloseWatchDuration;
+            unit.RecordDecision("FunnelRelease: detour found", tick);
         }
 
         private static string NoContactTag(RaidMissionKind mission)
@@ -1397,11 +1427,15 @@ namespace Helodrace.RaidAI
                 IntVec3 goal = objective.IsValid ? objective.Cell : pather.Destination.Cell;
                 RaidDuties.Order(m, RaidOrder.Hold, m.pawn.Position, FunnelHoldRadius, tick, funnelHold: true);
                 m.funnelGoal = goal;
+                m.funnelCheckTick = tick;
                 SquadOf(m).RecordDecision("HoldCrossers: funnel hold", tick);
             }
         }
 
         public const int FunnelWatchTicks = 30;
+        // Step 26: from the mouth of a passage a man sprints in within a dozen ticks of being let go, before the next
+        // regular look at his new path; for a short while after a release the squad looks this often.
+        public const int FunnelCloseWatchTicks = 5, FunnelCloseWatchDuration = 90;
 
         private static bool RemainingCrosses(PawnPath path, HashSet<IntVec3> cells)
         {
