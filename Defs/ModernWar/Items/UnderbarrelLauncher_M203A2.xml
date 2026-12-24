@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Chamber, ammunition and reload of the M203A2; the AR-15 graph part names it as its launcher. -->
+  <ThingDef ParentName="HD_ModularWeaponPartBase">
+    <defName>HD_ModularPart_Underbarrel_M203A2_Part</defName><label>M203A2 underbarrel launcher</label>
+    <description>An M203A2 launcher fitted under a rifle barrel. It fires 40×46mm grenades from the operator's inventory.</description>
+    <graphicData><texPath>Weapons/Modular/Tactical/HD_UB_M203A2</texPath></graphicData>
+    <comps>
+      <li Class="Helodrace.ModernWar.CompProperties_ModularUnderbarrelLauncher">
+      <allowedAmmoDefs>
+        <li>HD_40mmM381HE_Round</li><li>HD_40mmM441HE_Round</li><li>HD_40mmXM1060_Round</li><li>HD_40mmM433HEDP_Round</li><li>HD_40mmM576MP_Round</li><li>HD_40mmM651CS_Round</li><li>HD_40mmSponge_Round</li>
+      </allowedAmmoDefs>
+      <reloadTicks>90</reloadTicks>
+      <casingMoteDef>HD_M79CartridgeMote</casingMoteDef>
+    </li></comps>
+  </ThingDef>
+
+</Defs>

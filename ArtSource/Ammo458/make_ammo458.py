@@ -9,7 +9,6 @@
 출력:
 - ArtSource/Ammo458/output/HD_Bullet_458*.svg/.png, HD_Case_458Socom.svg/.png
 - Textures/Weapons/Modular/Ammunition/HD_Bullet_458*.png (세로 단발 탄 아이콘 / 복합탄창 UI 원본)
-- Textures/Weapons/Modular/Ammunition/Shell/HD_Shell_458Socom.png (세로 빈 탄피)
 - ArtSource/FullTextures/Weapons/ModularGraph/AR15/HDG_AR15_Round_458*.png (가로 탄창/약실용, 141x35)
 - ArtSource/FullTextures/Weapons/ModularGraph/AR15/HDG_AR15_Case_458.png (가로 탄피 배출용, 탄두 제거)
 
@@ -22,7 +21,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(HERE, "output")
 TEX_BULLET = os.path.join(ROOT, "Textures", "Weapons", "Modular", "Ammunition")
-TEX_SHELL = os.path.join(TEX_BULLET, "Shell")
 TEX_AR15 = os.path.join(ROOT, "ArtSource", "FullTextures", "Weapons", "ModularGraph", "AR15")
 
 S = 2.15
@@ -206,7 +204,6 @@ def export_horizontal(src_png, dst_png, target_h=35):
 
 def main():
     os.makedirs(TEX_BULLET, exist_ok=True)
-    os.makedirs(TEX_SHELL, exist_ok=True)
     os.makedirs(TEX_AR15, exist_ok=True)
     for n, c in TYPES.items():
         defs, body = round_group(n, c)
@@ -217,9 +214,8 @@ def main():
     # 빈 탄피 (탄두 제거, 캔버스 중앙 정렬)
     cdefs, cbody = case_group("458Case", y_shift_mm=(L6 - L3) / 2.0)
     cpng = write("HD_Case_458Socom", cdefs, cbody)
-    shutil.copyfile(cpng, os.path.join(TEX_SHELL, "HD_Shell_458Socom.png"))
     csz = export_horizontal(cpng, os.path.join(TEX_AR15, "HDG_AR15_Case_458.png"), target_h=35)
-    print(f"  Case: HD_Shell_458Socom.png + HDG_AR15_Case_458.png {csz}")
+    print(f"  Case: HDG_AR15_Case_458.png {csz}")
     print("done", OUT)
 
 

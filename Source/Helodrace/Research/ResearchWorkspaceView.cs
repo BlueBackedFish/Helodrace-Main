@@ -4,6 +4,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using HarmonyLib;
+using Helodrace.ModernWar.ModularGraph;
 using RimWorld;
 using UnityEngine;
 using Waylith.Math;
@@ -537,10 +538,13 @@ namespace Helodrace.ResearchUI
                 for (int i = 0; i < parts.Count; i++)
                 {
                     var part = parts[i]; float headerHeight = rowHeights[i];
+                    // Only rows in view are drawn: a rifle project unlocks well over a hundred parts.
+                    if (y + headerHeight + 36 < detailScroll.Y || y > detailScroll.Y + rect.height) { y += headerHeight + 36; continue; }
                     var requirements = ResearchWorkspaceData.RequirementsFor(part);
                     bool open = requirements.All(p => p.IsFinished);
                     bool next = requirements.All(p => p.IsFinished || projected.Contains(p));
-                    Widgets.ThingIcon((new Rect(0, y, 36, 36)).ToGame(), part);
+                    if (part is GraphWeaponPartDef graphPart) Dialog_GraphModularWeapon.DrawPartImage(new Rect(0, y, 36, 36), graphPart, 1f);
+                    else Widgets.DefIcon((new Rect(0, y, 36, 36)).ToGame(), part);
                     if (Widgets.ButtonText((new Rect(40, y, w - 40, headerHeight)).ToGame(), part.LabelCap)) Find.WindowStack.Add(new Dialog_InfoCard(part));
                     Text.Font = GameFont.Tiny;
                     GUI.color = (open ? new Color(0.45f, 0.9f, 0.65f) : next ? new Color(1, 0.8f, 0.4f) : Color.gray).ToGame();

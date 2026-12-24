@@ -84,10 +84,10 @@ namespace Helodrace
         public ResearchProjectDef MissingResearch => research?.FirstOrDefault(project => project != null && !project.IsFinished);
         public string Code => code.NullOrEmpty() ? projectile?.LabelCap.ToString() ?? "?" : code;
 
-        /// <summary>Option built from a tree-modding ammunition part (HD_Ammunition_*).</summary>
+        /// <summary>Option built from a modular weapon cartridge (HD_Ammunition_*).</summary>
         public static MixedRoundOption FromAmmunitionPart(ThingDef ammo)
         {
-            ModernWar.CompProperties_ModularWeaponNode props = ammo?.GetCompProperties<ModernWar.CompProperties_ModularWeaponNode>();
+            ModernWar.CompProperties_ModularAmmunition props = ammo?.GetCompProperties<ModernWar.CompProperties_ModularAmmunition>();
             if (props?.projectileOverride == null) return null;
             return new MixedRoundOption
             {
@@ -117,7 +117,7 @@ namespace Helodrace
         public MixedAmmoStyle style = MixedAmmoStyle.AmmoCan;
         public int maxSlots = 10;
         public List<MixedRoundOption> rounds = new List<MixedRoundOption>();
-        /// <summary>Tree-modding ammunition parts whose bullets this belt also takes (same calibre as the rifles).</summary>
+        /// <summary>Modular weapon cartridges whose bullets this belt also takes (same calibre as the rifles).</summary>
         public List<ThingDef> ammunitionParts = new List<ThingDef>();
         /// <summary>Factory belt order, repeated. Its rounds can always be loaded.</summary>
         public List<ThingDef> defaultSequence = new List<ThingDef>();

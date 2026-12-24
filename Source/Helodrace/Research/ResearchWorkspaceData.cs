@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Helodrace.ModernWar;
+using Helodrace.ModernWar.ModularGraph;
 using UnityEngine;
 using Verse;
 
@@ -22,7 +23,7 @@ namespace Helodrace.ResearchUI
     {
         public static HelodResearchSectionDef SectionFor(ResearchProjectDef project) =>
             DefDatabase<HelodResearchSectionDef>.AllDefsListForReading.FirstOrDefault(d => d.projects?.Contains(project) == true);
-        private static Dictionary<ResearchProjectDef, List<ThingDef>> parts;
+        private static Dictionary<ResearchProjectDef, List<Def>> parts;
         private static IEnumerable<ResearchLinkDef> ValidLinks => DefDatabase<ResearchLinkDef>.AllDefsListForReading
             .Where(link => link.leftProjects != null && link.rightProjects != null
                 && link.leftProjects.All(p => p != null) && link.rightProjects.All(p => p != null));
@@ -41,27 +42,29 @@ namespace Helodrace.ResearchUI
                 p => p.prerequisites ?? Enumerable.Empty<ResearchProjectDef>());
         }
 
-        public static List<ThingDef> PartsFor(ResearchProjectDef project)
+        /// <summary>Parts and cartridges of the modifiable modular weapons that need this research.</summary>
+        public static List<Def> PartsFor(ResearchProjectDef project)
         {
             if (parts == null)
             {
-                parts = new Dictionary<ResearchProjectDef, List<ThingDef>>();
-                foreach (ThingDef thing in DefDatabase<ThingDef>.AllDefsListForReading)
-                {
-                    var props = thing.GetCompProperties<CompProperties_ModularWeaponNode>();
-                    if (props?.requiredResearch == null) continue;
-                    foreach (ResearchProjectDef requirement in props.requiredResearch.Where(p => p != null).Distinct())
+                parts = new Dictionary<ResearchProjectDef, List<Def>>();
+                var frames = DefDatabase<GraphWeaponFrameDef>.AllDefsListForReading.Where(frame => frame.moddable).ToList();
+                var used = DefDatabase<GraphWeaponPartDef>.AllDefsListForReading
+                    .Where(part => frames.Any(frame => part.FitsFamily(frame.family))).Cast<Def>()
+                    .Concat(frames.SelectMany(frame => frame.ammunition).Select(option => option.ammo).Where(ammo => ammo != null).Distinct());
+                foreach (Def part in used)
+                    foreach (ResearchProjectDef requirement in RequirementsFor(part).Where(p => p != null).Distinct())
                     {
-                        if (!parts.TryGetValue(requirement, out var list)) parts[requirement] = list = new List<ThingDef>();
-                        list.Add(thing);
+                        if (!parts.TryGetValue(requirement, out var list)) parts[requirement] = list = new List<Def>();
+                        list.Add(part);
                     }
-                }
                 foreach (var list in parts.Values) list.Sort((a, b) => string.Compare(a.label, b.label, System.StringComparison.CurrentCulture));
             }
             return project != null && parts.TryGetValue(project, out var result) ? result : EmptyParts;
         }
-        private static readonly List<ThingDef> EmptyParts = new List<ThingDef>();
-        public static List<ResearchProjectDef> RequirementsFor(ThingDef part) =>
-            part.GetCompProperties<CompProperties_ModularWeaponNode>()?.requiredResearch ?? new List<ResearchProjectDef>();
+        private static readonly List<Def> EmptyParts = new List<Def>();
+        public static List<ResearchProjectDef> RequirementsFor(Def part) =>
+            (part is GraphWeaponPartDef graphPart ? graphPart.requiredResearch
+                : (part as ThingDef)?.GetCompProperties<CompProperties_ModularAmmunition>()?.requiredResearch) ?? new List<ResearchProjectDef>();
     }
 }

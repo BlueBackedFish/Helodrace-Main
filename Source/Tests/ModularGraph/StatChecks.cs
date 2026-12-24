@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
+using Helodrace.ModernWar;
 using Helodrace.ModernWar.ModularGraph;
 using RimWorld;
 using Verse;
@@ -13,6 +14,19 @@ public sealed partial class Checks
 {
     static int VerbValue(Thing weapon, string property)
         => (int)AccessTools.Property(typeof(Verb), property).GetValue(weapon.TryGetComp<CompEquippable>().PrimaryVerb);
+
+    // The research screen lists what a project unlocks for modular weapons, and every parts box on the bench is a plain item.
+    void ResearchPartChecks()
+    {
+        List<Def> rifle = ResearchUI.ResearchWorkspaceData.PartsFor(Def<ResearchProjectDef>("HelodHighAutomaticRifle"));
+        List<Def> advanced = ResearchUI.ResearchWorkspaceData.PartsFor(Def<ResearchProjectDef>("HelodAdvancedAmmunition"));
+        Check(rifle.Contains(Part("HDG_AR15_Underbarrel_M203")) && advanced.Contains(Def<ThingDef>("HD_Ammunition_556M855A1_Ammo")),
+            $"The research screen lists graph parts ({rifle.Count}) and cartridges ({advanced.Count})");
+        Check(rifle.Concat(advanced).Distinct().All(d => !d.label.NullOrEmpty() && ResearchUI.ResearchWorkspaceData.RequirementsFor(d).Count > 0),
+            "Every listed part has a name and its research requirements");
+        Check(DefDatabase<ThingDef>.GetNamedSilentFail("HD_ModularP320FluxPartsBox") == null
+              && Def<ThingDef>("HD_ModularWeaponPartsBox").HasComp(typeof(CompModularWeaponPartsBox)), "One weapon-parts box remains");
+    }
 
     void StatChecks()
     {

@@ -13,35 +13,6 @@ namespace Helodrace.ModernWar
 {
     public static class ModularPresetXmlExporter
     {
-        public static string ExportWeapon(CompModularWeaponNode root)
-        {
-            if (root?.parent?.def == null) return string.Empty;
-            StringBuilder xml = NewDocument();
-            Line(xml, 1, "<Helodrace.ModernWar.ModularWeaponPresetDef>");
-            Line(xml, 2, "<defName>" + ExportedDefName(
-                "HD_WeaponPreset_Exported_", root.parent.def) + "</defName>");
-            Line(xml, 2, "<label>" + Escape("exported " + root.parent.def.label
-                + " preset") + "</label>");
-            Line(xml, 2, "<weaponDef>" + Escape(root.parent.def.defName)
-                + "</weaponDef>");
-            if (Math.Abs(root.GasTubeFlowSetting
-                    - ModularWeaponGasSystemUtility.DefaultSetting) > 0.0001f)
-                Line(xml, 2, "<gasTubeFlowSetting>"
-                    + root.GasTubeFlowSetting.ToString(
-                        "R", CultureInfo.InvariantCulture)
-                    + "</gasTubeFlowSetting>");
-            if (root.ChildCount > 0)
-            {
-                Line(xml, 2, "<parts>");
-                for (int i = 0; i < root.ChildCount; i++)
-                    AppendWeaponPart(xml, root, i, 3);
-                Line(xml, 2, "</parts>");
-            }
-            Line(xml, 1, "</Helodrace.ModernWar.ModularWeaponPresetDef>");
-            FinishDocument(xml);
-            return xml.ToString();
-        }
-
         public static string ExportArmor(CompModularArmor armor)
         {
             if (armor?.parent?.def == null) return string.Empty;
@@ -108,40 +79,6 @@ namespace Helodrace.ModernWar
             Line(xml, 1, "</Helodrace.ModernWar.ModularArmorPresetDef>");
             FinishDocument(xml);
             return xml.ToString();
-        }
-
-        private static void AppendWeaponPart(
-            StringBuilder xml,
-            CompModularWeaponNode parent,
-            int childIndex,
-            int indent)
-        {
-            Thing childThing = parent.ChildAt(childIndex);
-            CompModularWeaponNode child =
-                childThing?.TryGetComp<CompModularWeaponNode>();
-            if (childThing?.def == null || child == null) return;
-
-            Line(xml, indent, "<li>");
-            Line(xml, indent + 1, "<part>" + Escape(childThing.def.defName)
-                + "</part>");
-            Line(xml, indent + 1, "<socketId>" + Escape(
-                parent.SocketIdAt(childIndex)) + "</socketId>");
-            string mountId = parent.MountIdAt(childIndex);
-            if (!mountId.NullOrEmpty())
-                Line(xml, indent + 1, "<mountId>" + Escape(mountId)
-                    + "</mountId>");
-            float railOffset = parent.RailOffsetAt(childIndex);
-            if (Math.Abs(railOffset) > 0.000001f)
-                Line(xml, indent + 1, "<railOffset>" + railOffset.ToString(
-                    "R", CultureInfo.InvariantCulture) + "</railOffset>");
-            if (child.ChildCount > 0)
-            {
-                Line(xml, indent + 1, "<children>");
-                for (int i = 0; i < child.ChildCount; i++)
-                    AppendWeaponPart(xml, child, i, indent + 2);
-                Line(xml, indent + 1, "</children>");
-            }
-            Line(xml, indent, "</li>");
         }
 
         private static StringBuilder NewDocument()
@@ -334,156 +271,50 @@ namespace Helodrace.ModernWar
         }
     }
 
-    public sealed class ModularWeaponPresetPart
-    {
-        public ThingDef part;
-        public string socketId;
-        public string mountId;
-        public float railOffset;
-        public List<ModularWeaponPresetPart> children =
-            new List<ModularWeaponPresetPart>();
-    }
-
-    /// <summary>
-    /// An exact recursive modular weapon tree, also used for initial weapon assemblies.
-    /// </summary>
+    /// <summary>A modular weapon and the complete list of parts it is assembled from.</summary>
     public sealed class ModularWeaponPresetDef : Def
     {
         public ThingDef weaponDef;
-        public float gasTubeFlowSetting = ModularWeaponGasSystemUtility.DefaultSetting;
-        public List<ModularWeaponPresetPart> parts = new List<ModularWeaponPresetPart>();
-        /// <summary>A preset of a graph-modded rifle: the complete list of parts it is assembled from.</summary>
         public List<GraphWeaponPartDef> graphParts = new List<GraphWeaponPartDef>();
 
-        /// <summary>
-        /// Assembles <paramref name="weapon"/> as this preset says, whether it is a tree-modded weapon
-        /// or a graph-modded rifle.
-        /// </summary>
+        /// <summary>Assembles <paramref name="weapon"/> as this preset says.</summary>
         public bool TryApply(Thing weapon, out string rejection)
         {
             rejection = null;
             CompGraphModularWeapon graph = weapon?.TryGetComp<CompGraphModularWeapon>();
-            if (graph != null)
-            {
-                List<GraphWeaponPartDef> kept = GraphWeaponAssembly.Prune(new List<GraphWeaponPartDef>(graphParts), out List<GraphWeaponPartDef> dropped);
-                if (graphParts.NullOrEmpty() || dropped?.Count > 0)
-                {
-                    rejection = defName + " has no graph parts that fit " + weapon.def.defName + ".";
-                    return false;
-                }
-                graph.SetParts(kept);
-                return true;
-            }
-            CompModularWeaponNode root = weapon?.TryGetComp<CompModularWeaponNode>();
-            if (root == null)
+            if (graph == null)
             {
                 rejection = defName + " cannot be applied to " + (weapon?.def?.defName ?? "nothing") + ".";
                 return false;
             }
-            return root.TryApplyPreset(this, out rejection);
+            List<GraphWeaponPartDef> kept = GraphWeaponAssembly.Prune(new List<GraphWeaponPartDef>(graphParts), out List<GraphWeaponPartDef> dropped);
+            if (graphParts.NullOrEmpty() || dropped?.Count > 0)
+            {
+                rejection = defName + " has no graph parts that fit " + weapon.def.defName + ".";
+                return false;
+            }
+            graph.SetParts(kept);
+            return true;
         }
 
         public override IEnumerable<string> ConfigErrors()
         {
             foreach (string error in base.ConfigErrors()) yield return error;
-            if (weaponDef?.GetCompProperties<CompProperties_GraphModularWeapon>() != null)
+            if (weaponDef?.GetCompProperties<CompProperties_GraphModularWeapon>() == null)
             {
-                GraphWeaponFrameDef frame = GraphWeaponFrameDef.For(weaponDef);
-                if (frame == null) yield return defName + ": " + weaponDef.defName + " has no graph frame.";
-                else if (graphParts.NullOrEmpty()) yield return defName + " lists no graphParts.";
-                else
-                {
-                    List<GraphWeaponPartDef> kept = GraphWeaponAssembly.Prune(new List<GraphWeaponPartDef>(graphParts), out List<GraphWeaponPartDef> dropped);
-                    if (dropped?.Count > 0)
-                        yield return defName + ": parts that do not fit together: " + string.Join(", ", dropped.Select(part => part.defName));
-                    GraphWeaponPerformance stats = GraphWeaponPerformance.Evaluate(frame, GraphWeaponAssembly.Solve(kept), 1f);
-                    if (!stats.CanFire) yield return defName + ": missing " + string.Join(", ", stats.missingSlots);
-                }
+                yield return defName + " has no weaponDef with a modular weapon comp.";
                 yield break;
             }
-            CompProperties_ModularWeaponNode root =
-                weaponDef?.GetCompProperties<CompProperties_ModularWeaponNode>();
-            if (root?.isAssemblyRoot != true)
+            GraphWeaponFrameDef frame = GraphWeaponFrameDef.For(weaponDef);
+            if (frame == null) yield return defName + ": " + weaponDef.defName + " has no graph frame.";
+            else if (graphParts.NullOrEmpty()) yield return defName + " lists no graphParts.";
+            else
             {
-                yield return defName
-                    + " has no weaponDef with a modular weapon root comp.";
-                yield break;
-            }
-
-            if (gasTubeFlowSetting < ModularWeaponGasSystemUtility.MinimumSetting
-                || gasTubeFlowSetting > ModularWeaponGasSystemUtility.MaximumSetting)
-                yield return defName + " has gasTubeFlowSetting outside the supported "
-                    + ModularWeaponGasSystemUtility.MinimumSetting + "-"
-                    + ModularWeaponGasSystemUtility.MaximumSetting + " range.";
-
-            foreach (string error in ValidateChildren(root, parts, weaponDef.defName, 0))
-                yield return defName + ": " + error;
-        }
-
-        private static IEnumerable<string> ValidateChildren(
-            CompProperties_ModularWeaponNode parent,
-            List<ModularWeaponPresetPart> entries,
-            string path,
-            int depth)
-        {
-            if (depth > 32)
-            {
-                yield return path + " exceeds the maximum modular tree depth.";
-                yield break;
-            }
-
-            entries = entries ?? new List<ModularWeaponPresetPart>();
-            Dictionary<string, int> socketCounts = new Dictionary<string, int>();
-            for (int i = 0; i < entries.Count; i++)
-            {
-                ModularWeaponPresetPart entry = entries[i];
-                if (entry?.part == null || entry.socketId.NullOrEmpty())
-                {
-                    yield return path + " has an incomplete attachment entry.";
-                    continue;
-                }
-
-                ModularAttachmentSocket socket = parent.SocketNamed(entry.socketId);
-                CompProperties_ModularWeaponNode child =
-                    entry.part.GetCompProperties<CompProperties_ModularWeaponNode>();
-                ModularAttachmentMount mount = child?.MountNamed(entry.mountId);
-                if (socket == null)
-                    yield return path + " has no socket " + entry.socketId + ".";
-                if (child == null)
-                    yield return entry.part.defName + " is not a modular weapon part.";
-                else if (mount == null || socket != null && !mount.Accepts(socket))
-                    yield return entry.part.defName + " has no compatible mount for "
-                        + entry.socketId + ".";
-
-                socketCounts.TryGetValue(entry.socketId, out int count);
-                count++;
-                socketCounts[entry.socketId] = count;
-                if (socket != null)
-                {
-                    int limit = socket.isRail ? socket.maxAttachments : 1;
-                    if (limit > 0 && count > limit)
-                        yield return path + " exceeds the attachment limit of "
-                            + entry.socketId + ".";
-                }
-
-                if (child != null)
-                    foreach (string error in ValidateChildren(
-                        child, entry.children, path + "/" + entry.part.defName,
-                        depth + 1))
-                        yield return error;
-            }
-
-            if (!parent.sockets.NullOrEmpty())
-            {
-                for (int i = 0; i < parent.sockets.Count; i++)
-                {
-                    ModularAttachmentSocket socket = parent.sockets[i];
-                    if (socket?.required == true
-                        && (!socketCounts.TryGetValue(socket.id, out int count)
-                            || count == 0))
-                        yield return path + " does not fill required socket "
-                            + socket.id + ".";
-                }
+                List<GraphWeaponPartDef> kept = GraphWeaponAssembly.Prune(new List<GraphWeaponPartDef>(graphParts), out List<GraphWeaponPartDef> dropped);
+                if (dropped?.Count > 0)
+                    yield return defName + ": parts that do not fit together: " + string.Join(", ", dropped.Select(part => part.defName));
+                GraphWeaponPerformance stats = GraphWeaponPerformance.Evaluate(frame, GraphWeaponAssembly.Solve(kept), 1f);
+                if (!stats.CanFire) yield return defName + ": missing " + string.Join(", ", stats.missingSlots);
             }
         }
     }
@@ -600,7 +431,7 @@ namespace Helodrace.ModernWar
                 pawn.equipment.AddEquipment(weapon);
             }
 
-            if (weapon.TryGetComp<CompGraphModularWeapon>() == null && weapon.TryGetComp<CompModularWeaponNode>() == null) return;
+            if (weapon.TryGetComp<CompGraphModularWeapon>() == null) return;
             if (preset.TryApply(weapon, out string rejection)) return;
             Log.Warning("[Helodrace] Could not apply weapon preset " + preset.defName
                 + " to " + pawn.kindDef.defName + ": " + rejection);

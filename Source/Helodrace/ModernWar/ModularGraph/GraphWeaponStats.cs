@@ -5,8 +5,8 @@ using Verse;
 namespace Helodrace.ModernWar.ModularGraph
 {
     /// <summary>
-    /// Combat stats of a graph rifle. Its parts are converted with the same stat converter as the
-    /// tree-modded weapons, then compared with the frame's factory build: the factory build has
+    /// Combat stats of a graph rifle. Its parts go through the stat
+    /// converter, then are compared with the frame's factory build: the factory build has
     /// the stats of the weapon def, and other parts change them by the difference.
     /// </summary>
     public sealed class GraphWeaponStats
@@ -121,7 +121,7 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             var input = new List<ModularStatPart>(nodes.Count + 4)
             {
-                new ModularStatPart { stats = frame.internalStats, assemblyRoot = true }
+                new ModularStatPart { stats = frame.internalStats }
             };
             // The hold weighs nothing; it changes how the hand steadies the rifle.
             if (grip?.stats != null) input.Add(new ModularStatPart { stats = grip.stats });
@@ -152,16 +152,15 @@ namespace Helodrace.ModernWar.ModularGraph
             }
             // The eye looks through the magnifier into the sight: one clamped ahead of the sight shows nothing.
             if (magnifier && !GraphWeaponAssembly.MagnifierBehindSight(nodes)) magnifier = false;
-            ModularWeaponInternalStats cartridge = ammo?.GetCompProperties<CompProperties_ModularWeaponNode>()?.internalStats;
+            ModularWeaponInternalStats cartridge = ammo?.GetCompProperties<CompProperties_ModularAmmunition>()?.internalStats;
             if (cartridge != null)
                 input.Add(new ModularStatPart
                 {
                     stats = cartridge,
                     massKg = Mathf.Max(0f, cartridge.massKg),
                     ammunition = true,
-                    projectile = true,
                 });
-            return ModularWeaponStatConverter.Resolve(frame.internalStats, frame.weapon, input, gasFlow,
+            return ModularWeaponStatConverter.Resolve(frame.internalStats, input, gasFlow,
                 Sight(optic, magnifier, ironFront && ironRear));
         }
 
@@ -172,12 +171,12 @@ namespace Helodrace.ModernWar.ModularGraph
         private static ModularWeaponSightPerformance Sight(ModularSightKind? optic, bool magnifier, bool irons)
         {
             if (optic == null)
-                return irons ? ModularWeaponSightPerformance.For(ModularSightKind.IronRear, false, 1f)
+                return irons ? ModularWeaponSightPerformance.For(ModularSightKind.IronRear, false)
                     : new ModularWeaponSightPerformance();
             bool window = optic == ModularSightKind.Holographic || optic == ModularSightKind.Reflex;
-            ModularWeaponSightPerformance result = ModularWeaponSightPerformance.For(optic.Value, window && magnifier, 1f);
+            ModularWeaponSightPerformance result = ModularWeaponSightPerformance.For(optic.Value, window && magnifier);
             if (window && !magnifier && irons)
-                result.TakeBest(ModularWeaponSightPerformance.For(ModularSightKind.IronRear, false, 1f));
+                result.TakeBest(ModularWeaponSightPerformance.For(ModularSightKind.IronRear, false));
             return result;
         }
     }

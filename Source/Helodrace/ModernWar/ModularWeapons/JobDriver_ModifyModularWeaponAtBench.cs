@@ -46,17 +46,13 @@ namespace Helodrace.ModernWar
                     pawn.rotationTracker.FaceTarget(Bench);
                     Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
                     ModularWeaponWorkshopSession session = new ModularWeaponWorkshopSession(
-                        Bench, new List<CompModularWeaponPartsBox> { box }, pawn);
-                    CompModularWeaponNode root = weapon.TryGetComp<CompModularWeaponNode>();
-                    Find.WindowStack.Add(root != null
-                        ? new Dialog_ModularWeapon(root, session)
-                        : new Dialog_GraphModularWeapon(
-                            weapon.TryGetComp<CompGraphModularWeapon>(), session));
+                        Bench, box, pawn);
+                    Find.WindowStack.Add(new Dialog_GraphModularWeapon(
+                        weapon.TryGetComp<CompGraphModularWeapon>(), session));
                 },
                 tickAction = delegate
                 {
-                    if (!Find.WindowStack.IsOpen<Dialog_ModularWeapon>()
-                        && !Find.WindowStack.IsOpen<Dialog_GraphModularWeapon>())
+                    if (!Find.WindowStack.IsOpen<Dialog_GraphModularWeapon>())
                         ReadyForNextToil();
                 },
                 defaultCompleteMode = ToilCompleteMode.Never,

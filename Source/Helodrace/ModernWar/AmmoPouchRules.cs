@@ -7,12 +7,8 @@ namespace Helodrace.ModernWar
         public const float CooldownMultiplier = 0.75f;
         public const int CarbonSteelForFullMagazine = 5;
 
-        public static int Capacity(int fixedCapacity, int weaponCapacity) =>
-            fixedCapacity > 0 ? fixedCapacity : weaponCapacity;
-
         public static int EstimateCapacity(int burstShots, float projectileDamage)
         {
-            // Stable fallback for weapons without an authored modular magazine.
             return Math.Min(60, Math.Max(1,
                 (int)Math.Ceiling(Math.Max(1, burstShots) * 4f
                     + 144f / Math.Max(1f, projectileDamage))));
@@ -45,9 +41,6 @@ namespace Helodrace.ModernWar
                 + Math.Max(0, carbonSteelCount) / (float)CarbonSteelForFullMagazine);
         }
 
-        public static float Cooldown(float original, float mechanicalMinimum)
-        {
-            return Math.Max(Math.Max(0f, mechanicalMinimum), original * CooldownMultiplier);
-        }
+        public static float Cooldown(float original) => Math.Max(0f, original * CooldownMultiplier);
     }
 }

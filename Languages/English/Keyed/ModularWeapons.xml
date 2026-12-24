@@ -1,110 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <HD_ModularWeapon_Command>Weapon modding</HD_ModularWeapon_Command>
-  <HD_ModularWeapon_CommandDesc>Open the modular weapon interface. Parts selected here are created and installed immediately.</HD_ModularWeapon_CommandDesc>
-  <HD_ModularWeapon_Title>Weapon modding — {0}</HD_ModularWeapon_Title>
-  <HD_ModularWeapon_Missing>The weapon is no longer available.</HD_ModularWeapon_Missing>
-  <HD_ModularWeapon_Tree>Assembly tree</HD_ModularWeapon_Tree>
-  <HD_ModularWeapon_TreeHint>Hover a row to locate the part on the weapon. Click a part on the weapon to select and reveal it in the tree. Numbers show the total attached descendants.</HD_ModularWeapon_TreeHint>
-  <HD_ModularWeapon_TreeSearch>Search</HD_ModularWeapon_TreeSearch>
-  <HD_ModularWeapon_ExpandAll>Expand all</HD_ModularWeapon_ExpandAll>
-  <HD_ModularWeapon_FocusSelection>Focus selected</HD_ModularWeapon_FocusSelection>
-  <HD_ModularWeapon_TreeNoResults>No matching parts or sockets.</HD_ModularWeapon_TreeNoResults>
-  <HD_ModularWeapon_EmptyRequiredSocket>! Required part missing</HD_ModularWeapon_EmptyRequiredSocket>
-  <HD_ModularWeapon_InternalPart>Internal / normally hidden</HD_ModularWeapon_InternalPart>
-  <HD_ModularWeapon_ResetView>Reset view</HD_ModularWeapon_ResetView>
-  <HD_ModularWeapon_OpenPartImage>Hover to enlarge the part image, including its outline. Click to open a separate image window with zoom and pan.</HD_ModularWeapon_OpenPartImage>
-  <HD_ModularWeapon_ViewGroup>View: {0} ▾</HD_ModularWeapon_ViewGroup>
-  <HD_ModularWeapon_GroupAll>Entire assembly</HD_ModularWeapon_GroupAll>
-  <HD_ModularWeapon_GroupMain>Main weapon</HD_ModularWeapon_GroupMain>
-  <HD_ModularWeapon_GroupAllSights>All sights</HD_ModularWeapon_GroupAllSights>
-  <HD_ModularWeapon_GroupSight>Sight group {0} · {1}</HD_ModularWeapon_GroupSight>
-  <HD_ModularWeapon_GroupAttached>Attached weapon · {0}</HD_ModularWeapon_GroupAttached>
-  <HD_ModularWeapon_GroupMenuHint>View the entire assembly, sights sharing an optical axis, or an independently attached weapon. Each group fits the preview automatically; the tree retains its parent paths.</HD_ModularWeapon_GroupMenuHint>
-  <HD_ModularWeapon_GroupContext>Parent structure. Select this part to return to the entire assembly.</HD_ModularWeapon_GroupContext>
-  <HD_ModularWeapon_ZoomHint>Mouse wheel: zoom at the pointer (25–800%). Middle mouse drag: pan. Reset view: restore zoom and position.</HD_ModularWeapon_ZoomHint>
-  <HD_ModularWeapon_PreviewNavigationHint>Mouse wheel: zoom at the pointer (25–800%). Left-click and drag inside the weapon view to move it. Click without dragging to select a part or rail. Reset view restores zoom and position.</HD_ModularWeapon_PreviewNavigationHint>
-  <HD_ModularWeapon_AssemblyRoot>Assembly root</HD_ModularWeapon_AssemblyRoot>
-  <HD_ModularWeapon_AttachedParts>Parts attached here</HD_ModularWeapon_AttachedParts>
-  <HD_ModularWeapon_ConnectedVia>Socket: {0}</HD_ModularWeapon_ConnectedVia>
-  <HD_ModularWeapon_SurfaceDetail>Orientation: {0}</HD_ModularWeapon_SurfaceDetail>
-  <HD_ModularWeapon_SurfaceTop>top</HD_ModularWeapon_SurfaceTop>
-  <HD_ModularWeapon_SurfaceBottom>bottom</HD_ModularWeapon_SurfaceBottom>
-  <HD_ModularWeapon_SurfaceSide>side only</HD_ModularWeapon_SurfaceSide>
-  <HD_ModularWeapon_SurfaceUnspecified>unspecified</HD_ModularWeapon_SurfaceUnspecified>
-  <HD_ModularWeapon_OppositeMounted>vertically flipped</HD_ModularWeapon_OppositeMounted>
-  <HD_ModularWeapon_ImmediateHint>Click a socket, then click a compatible part. No loose item is required during this development stage.</HD_ModularWeapon_ImmediateHint>
-  <HD_ModularWeapon_RailOffset>Rail position: {0}</HD_ModularWeapon_RailOffset>
-  <HD_ModularWeapon_SelectSocket>Click a socket box or highlighted rail on the weapon to choose a part.</HD_ModularWeapon_SelectSocket>
-  <HD_ModularWeapon_Catalog>Compatible parts — {0}</HD_ModularWeapon_Catalog>
-  <HD_ModularWeapon_Occupancy>Occupied length: {0}</HD_ModularWeapon_Occupancy>
-  <HD_ModularWeapon_RailContactLength>Rail contact: {0}</HD_ModularWeapon_RailContactLength>
-  <HD_ModularWeapon_PhysicalLength>Physical length: {0}</HD_ModularWeapon_PhysicalLength>
-  <HD_ModularWeapon_BodyOffset>Body center from rail contact: {0}</HD_ModularWeapon_BodyOffset>
-  <HD_ModularWeapon_FireDelayModifier>Fire delay multiplier: ×{0}</HD_ModularWeapon_FireDelayModifier>
-  <HD_ModularWeapon_AttachFailed>The part could not be attached.</HD_ModularWeapon_AttachFailed>
-  <HD_ModularWeapon_VerticalOccupancy>Vertical occupancy: {0}</HD_ModularWeapon_VerticalOccupancy>
-  <HD_ModularWeapon_SightPartDetail>Sight: {0} · aim radius {1}</HD_ModularWeapon_SightPartDetail>
-  <HD_ModularWeapon_StatsTitle>Weapon statistics</HD_ModularWeapon_StatsTitle>
-  <HD_ModularWeapon_StatsModeConverted>Display: converted stats</HD_ModularWeapon_StatsModeConverted>
-  <HD_ModularWeapon_StatsModeRaw>Display: raw stats</HD_ModularWeapon_StatsModeRaw>
-  <HD_ModularWeapon_StatsModeHint>Click to switch between converted combat stats and raw performance indicators such as ergonomics and recoil control.</HD_ModularWeapon_StatsModeHint>
   <HD_ModularWeapon_RoundsPerMinute>Cyclic rate</HD_ModularWeapon_RoundsPerMinute>
-  <HD_ModularWeapon_CycleDelay>Cycle delay</HD_ModularWeapon_CycleDelay>
-  <HD_ModularWeapon_BurstShots>Burst shots: {0}</HD_ModularWeapon_BurstShots>
   <HD_ModularWeapon_StatChange>Previous: {0} → Current: {1}</HD_ModularWeapon_StatChange>
-  <HD_ModularWeapon_SocketOverlayTitle>Sockets on {0}</HD_ModularWeapon_SocketOverlayTitle>
-  <HD_ModularWeapon_AddRailPart>+ Add rail part</HD_ModularWeapon_AddRailPart>
-  <HD_ModularWeapon_AddSocketPart>+ Install part</HD_ModularWeapon_AddSocketPart>
-  <HD_ModularWeapon_InspectSocketPart>Click this image to edit the part's own sockets.</HD_ModularWeapon_InspectSocketPart>
-  <HD_ModularWeapon_RemoveSocketPart>Remove this part. At a workbench it returns to the parts box.</HD_ModularWeapon_RemoveSocketPart>
-  <HD_ModularWeapon_RailPartCount>Attached parts: {0}</HD_ModularWeapon_RailPartCount>
-  <HD_ModularWeapon_SocketOverlayHint>Fixed sockets and single-part rails keep labeled boxes; click their small image to edit child sockets. Multi-part rails use square image boxes: click to select, double-click to edit child sockets. Boxes follow the weapon as you pan and zoom. Position sliders stay above the parent rail; hover for the value. × removes a part. Arrows switch box pages.</HD_ModularWeapon_SocketOverlayHint>
-  <HD_ModularWeapon_SelectedAmmunition>Ammunition\n{0}</HD_ModularWeapon_SelectedAmmunition>
-  <HD_ModularWeapon_NoAmmunition>none selected</HD_ModularWeapon_NoAmmunition>
-  <HD_ModularWeapon_AmmunitionPartDetail>Ammunition selection: {0}</HD_ModularWeapon_AmmunitionPartDetail>
-  <HD_ModularWeapon_ChamberPartDetail>Chamber: {0}</HD_ModularWeapon_ChamberPartDetail>
-  <HD_ModularWeapon_AmmoCompatible>Compatible with {0}</HD_ModularWeapon_AmmoCompatible>
-  <HD_ModularWeapon_AmmoFailureToChamber>BLOCKED: will not chamber in {0}</HD_ModularWeapon_AmmoFailureToChamber>
-  <HD_ModularWeapon_AmmoCatastrophic>DANGER: barrel rupture in {0}</HD_ModularWeapon_AmmoCatastrophic>
-  <HD_ModularWeapon_AmmoUnspecified>Chamber compatibility unknown</HD_ModularWeapon_AmmoUnspecified>
-  <HD_ModularWeapon_FailureToChamber>{0} cannot fire: {1} will not chamber correctly in a {2} barrel.</HD_ModularWeapon_FailureToChamber>
-  <HD_ModularWeapon_CatastrophicFailure>{0}'s weapon ruptured! {1} was fired through a {2} barrel.</HD_ModularWeapon_CatastrophicFailure>
-  <HD_ModularWeapon_Mass>Weight</HD_ModularWeapon_Mass>
   <HD_ModularWeapon_RecoilControl>Recoil control</HD_ModularWeapon_RecoilControl>
-  <HD_ModularWeapon_AimSpeed>Aim readiness</HD_ModularWeapon_AimSpeed>
-  <HD_ModularWeapon_MuzzleControl>Muzzle control</HD_ModularWeapon_MuzzleControl>
-  <HD_ModularWeapon_Reliability>Operating reliability</HD_ModularWeapon_Reliability>
-  <HD_ModularWeapon_GasEfficiency>Gas efficiency</HD_ModularWeapon_GasEfficiency>
-  <HD_ModularWeapon_Balance>Balance point</HD_ModularWeapon_Balance>
   <HD_ModularWeapon_Handling>Moment handling</HD_ModularWeapon_Handling>
-  <HD_ModularWeapon_AimStability>Aim stability</HD_ModularWeapon_AimStability>
-  <HD_ModularWeapon_MechanicalPrecision>Mechanical precision</HD_ModularWeapon_MechanicalPrecision>
-  <HD_ModularWeapon_IdentificationDistance>Identification range</HD_ModularWeapon_IdentificationDistance>
   <HD_ModularWeapon_Cells>cells</HD_ModularWeapon_Cells>
-  <HD_ModularWeapon_ImmediateHintDev>Development mode: parts are created and removed without inventory accounting.</HD_ModularWeapon_ImmediateHintDev>
-  <HD_ModularWeapon_WorkshopHint>Researched parts use box stock first, then consume materials within 12 tiles of the bench. Removed parts return to the box.</HD_ModularWeapon_WorkshopHint>
-  <HD_ModularWeapon_CommandDescDev>Open the modular weapon interface without a workbench or parts inventory. Development mode only.</HD_ModularWeapon_CommandDescDev>
-  <HD_ModularWeapon_PartAvailable>Available: {0}</HD_ModularWeapon_PartAvailable>
-  <HD_ModularWeapon_PartUnavailable>{0} must be obtained and placed in the parts box first.</HD_ModularWeapon_PartUnavailable>
-  <HD_ModularWeapon_InstantCraft>Craft now</HD_ModularWeapon_InstantCraft>
-  <HD_ModularWeapon_MaterialUnavailable>Materials required</HD_ModularWeapon_MaterialUnavailable>
   <HD_ModularWeapon_MaterialRequired>Need {1} {0} near the workbench.</HD_ModularWeapon_MaterialRequired>
-  <HD_ModularWeapon_CraftCost>Materials if crafted: {0} (default attachments extra)</HD_ModularWeapon_CraftCost>
-  <HD_ModularWeapon_MustObtain>Obtain first</HD_ModularWeapon_MustObtain>
-  <HD_ModularWeapon_ResearchRequired>Research required: {0}</HD_ModularWeapon_ResearchRequired>
-  <HD_ModularWeapon_CatalogGroup_Discouraged>Discouraged parts</HD_ModularWeapon_CatalogGroup_Discouraged>
-  <HD_ModularWeapon_CatalogGroup_Core>Mechanism and receivers</HD_ModularWeapon_CatalogGroup_Core>
-  <HD_ModularWeapon_CatalogGroup_Barrel>Barrels and muzzles</HD_ModularWeapon_CatalogGroup_Barrel>
-  <HD_ModularWeapon_CatalogGroup_Furniture>Grips and furniture</HD_ModularWeapon_CatalogGroup_Furniture>
-  <HD_ModularWeapon_CatalogGroup_Magazine>Magazines and ammunition</HD_ModularWeapon_CatalogGroup_Magazine>
-  <HD_ModularWeapon_CatalogGroup_Sights>Sights and mounts</HD_ModularWeapon_CatalogGroup_Sights>
-  <HD_ModularWeapon_CatalogGroup_Electronics>Lights and lasers</HD_ModularWeapon_CatalogGroup_Electronics>
-  <HD_ModularWeapon_CatalogGroup_Other>Other parts</HD_ModularWeapon_CatalogGroup_Other>
-  <HD_ModularWeapon_DiscouragedTopGrip>A grip on the top rail obstructs aiming and offers little benefit.</HD_ModularWeapon_DiscouragedTopGrip>
-  <HD_ModularWeapon_DiscouragedBottomSight>A sight under the weapon cannot be used to aim normally.</HD_ModularWeapon_DiscouragedBottomSight>
-  <HD_ModularWeapon_SideGripEfficiency>A side mounted foregrip gives 45% of its handling and muzzle control benefit. Only the most effective foregrip adds a benefit; every part still adds weight.</HD_ModularWeapon_SideGripEfficiency>
-  <HD_ModularWeapon_RailPanelEfficiency>Rail panels improve ergonomics equally on any rail. The second and third panels give half and one quarter of their benefit; all panels add weight.</HD_ModularWeapon_RailPanelEfficiency>
   <HD_ModularWeapon_SelectWeaponTitle>Select a weapon to modify</HD_ModularWeapon_SelectWeaponTitle>
   <HD_ModularWeapon_SelectWeaponDesc>Check each weapon's current attachments in its preview, then choose the weapon to modify. Its colonist will walk to this workbench before the modification window opens.</HD_ModularWeapon_SelectWeaponDesc>
   <HD_ModularWeapon_SelectWeaponAction>Modify at bench</HD_ModularWeapon_SelectWeaponAction>
@@ -117,89 +18,8 @@
   <HD_ModularPartsBox_NoInstallJob>No reachable empty gunsmith table or available colonist was found.</HD_ModularPartsBox_NoInstallJob>
   <HD_ModularWeaponBench_NoWeapon>No available colonist is carrying a configurable modular weapon.</HD_ModularWeaponBench_NoWeapon>
   <HD_ModularWeaponBench_CannotStart>The selected colonist cannot start weapon modification.</HD_ModularWeaponBench_CannotStart>
-  <HD_ModularWeaponBench_WieldedBy>{0} — carried by {1}</HD_ModularWeaponBench_WieldedBy>
-  <HD_ModularPartsBox_Empty>No weapon parts stored.</HD_ModularPartsBox_Empty>
-  <HD_ModularPartsBox_Total>Stored weapon parts: {0}</HD_ModularPartsBox_Total>
-  <HD_ModularPartsBox_More>...and {0} more types</HD_ModularPartsBox_More>
-  <HD_ModularPartsBox_Absorb>Store nearby parts</HD_ModularPartsBox_Absorb>
-  <HD_ModularPartsBox_AbsorbDesc>Store modular parts within 8 cells in this box. Small parts are counted; independent parts remain items.</HD_ModularPartsBox_AbsorbDesc>
-  <HD_ModularPartsBox_Absorbed>Stored {0} weapon part(s).</HD_ModularPartsBox_Absorbed>
-  <HD_ModularWeapon_ExportPreset>Export preset XML</HD_ModularWeapon_ExportPreset>
-  <HD_ModularWeapon_ExportPresetDesc>Copy a complete preset Def for the current recursive weapon assembly to the clipboard.</HD_ModularWeapon_ExportPresetDesc>
-  <HD_ModularWeapon_ExportPresetCopied>The weapon preset XML was copied to the clipboard.</HD_ModularWeapon_ExportPresetCopied>
-  <HD_ModularWeapon_CategoryRequired>Required part</HD_ModularWeapon_CategoryRequired>
-  <HD_ModularWeapon_CategoryFunctional>Functional part</HD_ModularWeapon_CategoryFunctional>
-  <HD_ModularWeapon_CategoryOptional>Optional part</HD_ModularWeapon_CategoryOptional>
-  <HD_ModularWeapon_MissingRequiredParts>{0} cannot fire because required parts are missing: {1}.</HD_ModularWeapon_MissingRequiredParts>
-  <HD_ModularWeapon_FunctionOperational>Function: operational</HD_ModularWeapon_FunctionOperational>
-  <HD_ModularWeapon_FunctionBlocked>Function: cannot fire (missing required parts: {0})</HD_ModularWeapon_FunctionBlocked>
-  <HD_ModularWeapon_FunctionDegraded>Function degraded (missing functional parts: {0})</HD_ModularWeapon_FunctionDegraded>
-  <HD_ModularWeapon_GasTubeSetting>Gas-tube flow: {0}</HD_ModularWeapon_GasTubeSetting>
-  <HD_ModularWeapon_GasTubeReset>100%</HD_ModularWeapon_GasTubeReset>
-  <HD_ModularWeapon_GasTubeEffects>{0} RPM · recoil ×{1} · muzzle flash ×{2}</HD_ModularWeapon_GasTubeEffects>
-  <HD_ModularWeapon_GasTubeUnavailable>No installed gas system; the saved setting is inactive.</HD_ModularWeapon_GasTubeUnavailable>
-  <HD_ModularWeapon_GasTubeDesc>Adjusts the assembled weapon's gas flow. Lower flow reduces cyclic rate and recoil; higher flow increases both. The mechanical RPM limit is never exceeded.</HD_ModularWeapon_GasTubeDesc>
-  <HD_ModularWeapon_RejectNoPart>No valid part was supplied.</HD_ModularWeapon_RejectNoPart>
-  <HD_ModularWeapon_RejectCycle>Attaching this part would create a cycle.</HD_ModularWeapon_RejectCycle>
-  <HD_ModularWeapon_RejectSocketMissing>Socket {0} does not exist on {1}.</HD_ModularWeapon_RejectSocketMissing>
-  <HD_ModularWeapon_RejectSocketFull>Socket {0} has reached its attachment limit.</HD_ModularWeapon_RejectSocketFull>
-  <HD_ModularWeapon_RejectNotModularPart>{0} is not a modular weapon part.</HD_ModularWeapon_RejectNotModularPart>
-  <HD_ModularWeapon_RejectNoMount>{0} has no attachment mount.</HD_ModularWeapon_RejectNoMount>
-  <HD_ModularWeapon_RejectIncompatible>{0} is not compatible with {1}.</HD_ModularWeapon_RejectIncompatible>
-  <HD_ModularWeapon_RejectSpawned>A spawned part must be despawned before it can be attached.</HD_ModularWeapon_RejectSpawned>
-  <HD_ModularWeapon_RejectMoveFailed>RimWorld refused to move the part into the assembly.</HD_ModularWeapon_RejectMoveFailed>
-  <HD_ModularWeapon_RejectAttachedPartMissing>The attached part no longer exists.</HD_ModularWeapon_RejectAttachedPartMissing>
-  <HD_ModularWeapon_RejectNotRail>This attachment is not mounted on a rail.</HD_ModularWeapon_RejectNotRail>
-  <HD_ModularWeapon_RejectSelectedIncompatible>The selected part is not compatible with this socket.</HD_ModularWeapon_RejectSelectedIncompatible>
-  <HD_ModularWeapon_RejectRailTooShort>{0} is longer than rail {1}.</HD_ModularWeapon_RejectRailTooShort>
-  <HD_ModularWeapon_RejectNoFreeRailSpan>There is no free span on rail {0}.</HD_ModularWeapon_RejectNoFreeRailSpan>
-  <HD_ModularWeapon_RejectDoesNotFitRail>{0} does not fit within rail {1}.</HD_ModularWeapon_RejectDoesNotFitRail>
-  <HD_ModularWeapon_RejectRailOverlap>{0} overlaps {1} on rail {2}.</HD_ModularWeapon_RejectRailOverlap>
-  <HD_ModularWeapon_FallbackWeapon>weapon</HD_ModularWeapon_FallbackWeapon>
-  <HD_ModularWeapon_FallbackWeaponUser>weapon user</HD_ModularWeapon_FallbackWeaponUser>
-  <HD_ModularWeapon_ProjectileMass>Projectile mass</HD_ModularWeapon_ProjectileMass>
-  <HD_ModularWeapon_BarrelLength>Barrel length</HD_ModularWeapon_BarrelLength>
-  <HD_ModularWeapon_ReferenceVelocity>Reference velocity</HD_ModularWeapon_ReferenceVelocity>
-  <HD_ModularWeapon_MuzzleVelocity>Muzzle velocity</HD_ModularWeapon_MuzzleVelocity>
-  <HD_ModularWeapon_MuzzleEnergy>Muzzle energy</HD_ModularWeapon_MuzzleEnergy>
-  <HD_ModularWeapon_DamageTransfer>Damage transfer</HD_ModularWeapon_DamageTransfer>
-  <HD_ModularWeapon_PenetrationEfficiency>Penetration efficiency</HD_ModularWeapon_PenetrationEfficiency>
-  <HD_ModularWeapon_ReferenceDamage>Cartridge reference damage</HD_ModularWeapon_ReferenceDamage>
-  <HD_ModularWeapon_ReferencePenetration>Cartridge reference penetration</HD_ModularWeapon_ReferencePenetration>
-  <HD_ModularWeapon_ProjectileDamage>Projectile damage</HD_ModularWeapon_ProjectileDamage>
-  <HD_ModularWeapon_ProjectilePenetration>Armor penetration</HD_ModularWeapon_ProjectilePenetration>
-  <HD_ModularWeapon_FragmentationChance>Fragmentation chance</HD_ModularWeapon_FragmentationChance>
-  <HD_ModularWeapon_BallisticsHint>Values are before target armor at the muzzle. Barrel velocity affects fragmentation only, not primary damage or penetration. Cartridge-based distance falloff remains; traversed armor further reduces fragmentation. Fragment wounds are additional to primary damage.</HD_ModularWeapon_BallisticsHint>
   <HD_ModularWeapon_EffectiveRange>Effective range</HD_ModularWeapon_EffectiveRange>
-  <HD_ModularWeapon_MechanicalRangeFactor>Mechanical range factor</HD_ModularWeapon_MechanicalRangeFactor>
-  <HD_ModularWeapon_RangeFactor>Combined range factor</HD_ModularWeapon_RangeFactor>
-  <HD_Placement_CopyBatch>Copy batch XML</HD_Placement_CopyBatch>
-  <HD_Placement_SaveBatch>Save entire batch</HD_Placement_SaveBatch>
-  <HD_Placement_SwitchWeapon>Switch weapon</HD_Placement_SwitchWeapon>
-  <HD_Placement_BatchStatus>Batch: {0} weapons / {1} unique parts — {2}   |   {3} selected</HD_Placement_BatchStatus>
-  <HD_Placement_Unsaved>unsaved</HD_Placement_Unsaved>
-  <HD_Placement_Saved>saved</HD_Placement_Saved>
-  <HD_Placement_SessionHint>The batch survives closing this editor in the current game session. Export XML before loading/restarting. Ctrl-click selects multiple parts; group dragging moves graphic positions only. Undo follows the latest edit across weapons.</HD_Placement_SessionHint>
-  <HD_Placement_MultiHint>Ctrl-click: multi-select / drag graphics together</HD_Placement_MultiHint>
-  <HD_Placement_Copied>The complete placement batch was copied. Save to a file to keep it after restarting.</HD_Placement_Copied>
-  <HD_Placement_Exported>Saved {0} weapons / {1} unique parts to one XML file: {2}</HD_Placement_Exported>
-  <HD_Placement_ExportFailed>Export failed. Your live edits and batch remain available; see the log.</HD_Placement_ExportFailed>
-  <HD_ModularWeapon_ConflictingPart>Conflicting part</HD_ModularWeapon_ConflictingPart>
-  <HD_ModularWeapon_RejectPartConflict>{0} cannot be installed together with {1}. Remove or replace the conflicting part first.</HD_ModularWeapon_RejectPartConflict>
-  <HD_ModularWeapon_RejectConditionalPartConflict>{0} cannot be installed together with {1} while {2} is installed. Remove or replace one of these parts first.</HD_ModularWeapon_RejectConditionalPartConflict>
-  <HD_ModularWeapon_RejectSecondOptic>{0} cannot be mounted: {1} is already the rifle's optic. Remove it first.</HD_ModularWeapon_RejectSecondOptic>
-  <HD_ModularWeapon_RejectSecondMagnifier>{0} cannot be mounted: {1} already magnifies the sight. Remove it first.</HD_ModularWeapon_RejectSecondMagnifier>
-  <HD_ModularWeapon_RejectSecondForegrip>{0} cannot be mounted: {1} is already the foregrip. Remove it first.</HD_ModularWeapon_RejectSecondForegrip>
-  <HD_ModularWeapon_ProjectilesPerShot>Projectiles per round</HD_ModularWeapon_ProjectilesPerShot>
-  <HD_ModularWeapon_DamagePerProjectile>Damage per projectile</HD_ModularWeapon_DamagePerProjectile>
-  <HD_ModularWeapon_DuplexHint>One round launches {0} independently colliding projectiles. Damage is per projectile; each must hit and penetrate separately.</HD_ModularWeapon_DuplexHint>
   <HD_ModularWeapon_WarmupSeconds>Aim preparation time</HD_ModularWeapon_WarmupSeconds>
-  <HD_ModularWeapon_StockExtension>Stock extension</HD_ModularWeapon_StockExtension>
-  <HD_ModularWeapon_StockSupport>Shoulder support</HD_ModularWeapon_StockSupport>
-  <HD_ModularWeapon_HandlingLength>Handling length</HD_ModularWeapon_HandlingLength>
-  <HD_ModularWeapon_AccuracyModel>Accuracy composition</HD_ModularWeapon_AccuracyModel>
   <HD_ModularWeapon_AccuracyBreakdown>Mechanical ceiling {0} × sight efficiency {1} × hold efficiency {2} = {3} (normal-quality equipment).</HD_ModularWeapon_AccuracyBreakdown>
-  <HD_ModularWeapon_TimingHint>Aim preparation is pre-shot readiness; cooldown is post-shot/burst recovery. Mechanical RPM is independent. With multiple usable sight groups, preparation uses the group best suited to target distance; previews use the representative active group.</HD_ModularWeapon_TimingHint>
-  <HD_ModularWeapon_AmmunitionPrecisionFactor>Ammunition precision factor</HD_ModularWeapon_AmmunitionPrecisionFactor>
   <HD_StartingModularWeapon_Entry>{0} ({1})</HD_StartingModularWeapon_Entry>
 </LanguageData>

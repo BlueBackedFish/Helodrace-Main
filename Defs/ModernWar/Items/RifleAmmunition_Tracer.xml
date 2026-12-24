@@ -69,19 +69,12 @@
     <description>A 5.56x45mm tracer cartridge with a red-orange tipped projectile. The tracer element burns from the base of the bullet and marks its path in flight.</description>
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_556M196</texPath></graphicData>
     <statBases><MarketValue>2</MarketValue></statBases>
-    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
       <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-      <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
       <ammunitionType>5.56 M196 (TRACER)</ammunitionType>
-      <ammunitionCaliber>556x45</ammunitionCaliber><projectileDiameterMm>5.7</projectileDiameterMm>
+      <ammunitionCaliber>556x45</ammunitionCaliber>
       <projectileOverride>HD_Bullet_556M196_Proj</projectileOverride>
-      <casingMoteDef>HD_Mote_Shell55645_Mote</casingMoteDef>
       <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_556M196</feedingRoundTexPath>
-      <overridePriority>20</overridePriority>
-      <mounts>
-        <li><id>ammunition_mount</id><socketTags><li>stanag_ammunition</li></socketTags><transform><position>(-0.064,0,-0.097)</position></transform></li>
-        <li><id>belt_ammunition_mount</id><socketTags><li>m249_ammunition</li></socketTags><transform><position>(-0.035,0,-0.04)</position></transform></li>
-      </mounts>
     </li></comps>
   </ThingDef>
 
@@ -91,19 +84,12 @@
     <description>A 5.56x45mm tracer cartridge matched to the M855 round, with an orange-tipped projectile.</description>
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_556M856</texPath></graphicData>
     <statBases><MarketValue>2</MarketValue></statBases>
-    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
       <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
-      <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
       <ammunitionType>5.56 M856 (TRACER)</ammunitionType>
-      <ammunitionCaliber>556x45</ammunitionCaliber><projectileDiameterMm>5.7</projectileDiameterMm>
+      <ammunitionCaliber>556x45</ammunitionCaliber>
       <projectileOverride>HD_Bullet_556M856_Proj</projectileOverride>
-      <casingMoteDef>HD_Mote_Shell55645_Mote</casingMoteDef>
       <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_556M856</feedingRoundTexPath>
-      <overridePriority>20</overridePriority>
-      <mounts>
-        <li><id>ammunition_mount</id><socketTags><li>stanag_ammunition</li></socketTags><transform><position>(-0.064,0,-0.097)</position></transform></li>
-        <li><id>belt_ammunition_mount</id><socketTags><li>m249_ammunition</li></socketTags><transform><position>(-0.035,0,-0.04)</position></transform></li>
-      </mounts>
     </li></comps>
   </ThingDef>
 
@@ -113,19 +99,12 @@
     <description>A 5.56x45mm tracer cartridge matched to the M855A1 round, with an orange-tipped projectile and a hardened steel penetrator.</description>
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_556M856A1</texPath></graphicData>
     <statBases><MarketValue>3</MarketValue></statBases>
-    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
       <requiredResearch><li>HelodAdvancedAmmunition</li></requiredResearch>
-      <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
       <ammunitionType>5.56 M856A1 (TRACER)</ammunitionType>
-      <ammunitionCaliber>556x45</ammunitionCaliber><projectileDiameterMm>5.7</projectileDiameterMm>
+      <ammunitionCaliber>556x45</ammunitionCaliber>
       <projectileOverride>HD_Bullet_556M856A1_Proj</projectileOverride>
-      <casingMoteDef>HD_Mote_Shell55645_Mote</casingMoteDef>
       <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_556M856A1</feedingRoundTexPath>
-      <overridePriority>20</overridePriority>
-      <mounts>
-        <li><id>ammunition_mount</id><socketTags><li>stanag_ammunition</li></socketTags><transform><position>(-0.064,0,-0.097)</position></transform></li>
-        <li><id>belt_ammunition_mount</id><socketTags><li>m249_ammunition</li></socketTags><transform><position>(-0.035,0,-0.04)</position></transform></li>
-      </mounts>
     </li></comps>
   </ThingDef>
 
@@ -135,16 +114,12 @@
     <description>A 7.62x51mm tracer cartridge with an orange-tipped projectile, matched to the M80 ball round.</description>
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_76251M62</texPath></graphicData>
     <statBases><Mass>0.025</Mass><MarketValue>3</MarketValue></statBases>
-    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
       <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-      <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
       <ammunitionType>7.62 M62 (TRACER)</ammunitionType>
-      <ammunitionCaliber>762x51</ammunitionCaliber><projectileDiameterMm>7.82</projectileDiameterMm>
+      <ammunitionCaliber>762x51</ammunitionCaliber>
       <projectileOverride>HD_Bullet_76251M62_Proj</projectileOverride>
-      <casingMoteDef>HD_Mote_Shell76251_Mote</casingMoteDef>
       <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M62</feedingRoundTexPath>
-      <overridePriority>30</overridePriority>
-      <mounts><li><id>ammunition_mount</id><socketTags><li>m14_ammunition</li></socketTags><transform><position>(-0.035,0,-0.088)</position></transform></li></mounts>
     </li></comps>
   </ThingDef>
 
@@ -154,16 +129,12 @@
     <description>A 7.62x51mm tracer cartridge matched to the M80A1 round, with an orange-tipped projectile.</description>
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_76251M62A1</texPath></graphicData>
     <statBases><Mass>0.025</Mass><MarketValue>4</MarketValue></statBases>
-    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
       <requiredResearch><li>HelodAdvancedAmmunition</li></requiredResearch>
-      <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
       <ammunitionType>7.62 M62A1 (TRACER)</ammunitionType>
-      <ammunitionCaliber>762x51</ammunitionCaliber><projectileDiameterMm>7.82</projectileDiameterMm>
+      <ammunitionCaliber>762x51</ammunitionCaliber>
       <projectileOverride>HD_Bullet_76251M62A1_Proj</projectileOverride>
-      <casingMoteDef>HD_Mote_Shell76251_Mote</casingMoteDef>
       <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M62A1</feedingRoundTexPath>
-      <overridePriority>30</overridePriority>
-      <mounts><li><id>ammunition_mount</id><socketTags><li>m14_ammunition</li></socketTags><transform><position>(-0.035,0,-0.088)</position></transform></li></mounts>
     </li></comps>
   </ThingDef>
 
@@ -173,16 +144,12 @@
     <description>A 7.62x51mm saboted light armor penetrator with a tracer element, built on the M948 with a copper-coloured tracer nose above the amber sabot.</description>
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_76251M959</texPath></graphicData>
     <statBases><Mass>0.025</Mass><MarketValue>4</MarketValue></statBases>
-    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
       <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-      <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
       <ammunitionType>7.62 M959 (SLAP-T)</ammunitionType>
-      <ammunitionCaliber>762x51</ammunitionCaliber><projectileDiameterMm>7.82</projectileDiameterMm>
+      <ammunitionCaliber>762x51</ammunitionCaliber>
       <projectileOverride>HD_Bullet_76251M959_Proj</projectileOverride>
-      <casingMoteDef>HD_Mote_Shell76251_Mote</casingMoteDef>
       <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M959</feedingRoundTexPath>
-      <overridePriority>30</overridePriority>
-      <mounts><li><id>ammunition_mount</id><socketTags><li>m14_ammunition</li></socketTags><transform><position>(-0.035,0,-0.088)</position></transform></li></mounts>
     </li></comps>
   </ThingDef>
 

@@ -21,15 +21,11 @@
     <description>Small bottlenecked cartridge with a solid steel bullet under a thin copper plating. The light, fast bullet was designed to pass through the soft body armor that stops pistol rounds.</description>
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_4630AP</texPath></graphicData>
     <statBases><Mass>0.0063</Mass><MarketValue>3</MarketValue></statBases>
-    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
       <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
-      <graphicLayer>0</graphicLayer><storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
       <ammunitionType>4.6x30 DM11 (AP)</ammunitionType><ammunitionCaliber>46x30</ammunitionCaliber>
-      <projectileDiameterMm>4.65</projectileDiameterMm>
-      <projectileOverride>HD_Bullet_4630AP_Proj</projectileOverride><overridePriority>20</overridePriority>
-      <casingMoteDef>HD_Mote_Shell4630_Mote</casingMoteDef>
+      <projectileOverride>HD_Bullet_4630AP_Proj</projectileOverride>
       <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_4630AP</feedingRoundTexPath>
-      <mounts><li><id>mp7_ammunition_mount</id><socketTags><li>mp7_ammunition</li></socketTags></li></mounts>
     </li></comps>
   </ThingDef>
 
@@ -48,15 +44,11 @@
     <description>Ball cartridge with a jacketed lead-core bullet, heavier and slower than the steel one. It serves for practice and against people without armor.</description>
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_4630FMJ</texPath></graphicData>
     <statBases><Mass>0.0068</Mass><MarketValue>2</MarketValue></statBases>
-    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
       <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
-      <graphicLayer>0</graphicLayer><storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
       <ammunitionType>4.6x30 DM21 (FMJ)</ammunitionType><ammunitionCaliber>46x30</ammunitionCaliber>
-      <projectileDiameterMm>4.65</projectileDiameterMm>
-      <projectileOverride>HD_Bullet_4630FMJ_Proj</projectileOverride><overridePriority>20</overridePriority>
-      <casingMoteDef>HD_Mote_Shell4630_Mote</casingMoteDef>
+      <projectileOverride>HD_Bullet_4630FMJ_Proj</projectileOverride>
       <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_4630FMJ</feedingRoundTexPath>
-      <mounts><li><id>mp7_ammunition_mount</id><socketTags><li>mp7_ammunition</li></socketTags></li></mounts>
     </li></comps>
   </ThingDef>
 
@@ -75,23 +67,12 @@
     <description>Cartridge with a long, heavy bullet that leaves the muzzle below the speed of sound. Fired through a suppressor it makes no crack in flight, at the cost of most of its energy.</description>
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_4630Subsonic</texPath></graphicData>
     <statBases><Mass>0.0082</Mass><MarketValue>4</MarketValue></statBases>
-    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
       <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
-      <graphicLayer>0</graphicLayer><storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
       <ammunitionType>4.6x30 (subsonic)</ammunitionType><ammunitionCaliber>46x30</ammunitionCaliber>
-      <projectileDiameterMm>4.65</projectileDiameterMm>
-      <projectileOverride>HD_Bullet_4630Subsonic_Proj</projectileOverride><overridePriority>20</overridePriority>
-      <casingMoteDef>HD_Mote_Shell4630_Mote</casingMoteDef>
+      <projectileOverride>HD_Bullet_4630Subsonic_Proj</projectileOverride>
       <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_4630Subsonic</feedingRoundTexPath>
-      <mounts><li><id>mp7_ammunition_mount</id><socketTags><li>mp7_ammunition</li></socketTags></li></mounts>
     </li></comps>
   </ThingDef>
 
-  <ThingDef ParentName="MoteBase">
-    <defName>HD_Mote_Shell4630_Mote</defName>
-    <label>4.6x30mm cartridge case</label>
-    <altitudeLayer>MoteOverhead</altitudeLayer>
-    <graphicData><texPath>Weapons/Modular/Ammunition/Shell/HD_Shell_4630</texPath><graphicClass>Graphic_Mote</graphicClass><drawSize>(0.19,0.19)</drawSize></graphicData>
-    <mote><fadeInTime>0</fadeInTime><solidTime>0.7</solidTime><fadeOutTime>0.3</fadeOutTime><archHeight>0.22</archHeight><archDuration>0.35</archDuration><speedPerTime>-2.8</speedPerTime></mote>
-  </ThingDef>
 </Defs>

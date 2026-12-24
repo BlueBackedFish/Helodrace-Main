@@ -88,7 +88,7 @@ namespace Helodrace.Tests
         }
         private static void Heights(List<Thing> fixture)
         {
-            Type actual=typeof(Helodrace.ModernWar.CompModularWeaponNode).Assembly.GetType("Helodrace.ModernWar.Patch_DrawEquipmentAiming_HelodraceHeight",true);
+            Type actual=typeof(Helodrace.ModernWar.ModularWeaponRecoilUtility).Assembly.GetType("Helodrace.ModernWar.Patch_DrawEquipmentAiming_HelodraceHeight",true);
             foreach(string name in new[]{"HD_Gun_M16A4_Weapon","Gun_Autopistol","MeleeWeapon_Knife","Steel",null})
             {
                 Thing thing=null;if(name!=null){ThingDef def=DefDatabase<ThingDef>.GetNamed(name);thing=ThingMaker.MakeThing(def,GenStuff.DefaultStuffFor(def));fixture.Add(thing);}

@@ -69,7 +69,6 @@ namespace Helodrace.ModernWar
                     Rect card = new Rect(5f,
                         5f + i * (cardHeight + 7f),
                         viewRect.width - 10f, cardHeight);
-                    // Only visible rows request time-sliced icon baking.
                     if (card.yMax < scrollPosition.Y
                         || card.y > scrollPosition.Y + scrollRect.height) continue;
                     bool hovered = Mouse.IsOver(card.ToGame());
@@ -115,26 +114,8 @@ namespace Helodrace.ModernWar
 
         private static void DrawWeaponImage(Rect area, Thing weapon)
         {
-            CompModularWeaponNode root = weapon.TryGetComp<CompModularWeaponNode>();
-            // Graph-modding rifles have no part tree to bake; they show their def icon.
-            Texture2D icon = root == null ? null : ModularWeaponIconCache.Get(root);
-            if (icon == null)
-            {
-                // Keep the existing fallback while the shared cache finishes baking.
-                if (weapon.def.uiIcon != null)
-                    Widgets.DrawTextureFitted(area.ToGame(), weapon.def.uiIcon, 1f);
-                return;
-            }
-
-            // Cached assembly icons use a square canvas. Fit their visible pixels
-            // so long guns fill the wide preview without transparent padding.
-            ModularWeaponTextureData pixels = ModularWeaponTextureData.For(icon);
-            if (!pixels.HasPixels) return;
-            Rect uv = pixels.VisibleUv;
-            Vector2 size = new Vector2(icon.width * uv.width, icon.height * uv.height);
-            size *= Mathf.Min(area.width / Mathf.Max(0.001f, size.X),
-                area.height / Mathf.Max(0.001f, size.Y)) * 0.96f;
-            GUI.DrawTextureWithTexCoords(new Rect(area.center - size * 0.5f, size).ToGame(), icon, uv.ToGame());
+            if (weapon.def.uiIcon != null)
+                Widgets.DrawTextureFitted(area.ToGame(), weapon.def.uiIcon, 1f);
         }
     }
 }

@@ -49,12 +49,12 @@ internal static partial class Program
             .Concat(new[] { (string)Inherited(e, "recipeMaker/researchPrerequisite") }).Where(x => !string.IsNullOrEmpty(x)).ToList();
         List<string> GraphPartGates(string id) => all.Single(e => e.Name.LocalName.EndsWith("GraphWeaponPartDef") && (string)e.Element("defName") == id)
             .Element("requiredResearch")?.Elements("li").Select(x => x.Value).ToList() ?? new List<string>();
-        List<string> PartGates(XElement e)
+        List<string> CartridgeGates(XElement e)
         {
             foreach (var ancestor in Chain(e))
             {
                 var component = ancestor.Element("comps")?.Elements("li")
-                    .FirstOrDefault(c => ((string)c.Attribute("Class"))?.EndsWith("CompProperties_ModularWeaponNode") == true);
+                    .FirstOrDefault(c => ((string)c.Attribute("Class"))?.EndsWith("CompProperties_ModularAmmunition") == true);
                 if (component?.Element("requiredResearch") != null)
                     return component.Element("requiredResearch").Elements("li").Select(x => x.Value).ToList();
             }
@@ -70,13 +70,13 @@ internal static partial class Program
             Check(RecipeGates(things[id]).Contains("HelodLowVelocityGrenades"), "Low-velocity ammunition shares the platform gate: " + id);
         Check(RecipeGates(things["HD_40mmM651CS_Round"]).Contains("HelodLessLethalChemical"), "CS ammunition also requires chemical control");
         Check(RecipeGates(things["HD_40mmSponge_Round"]).Contains("HelodLessLethalLowRanged"), "Sponge ammunition also requires less-lethal control");
-        foreach (string id in new[] { "HD_ModularPart_Underbarrel_M203A2_Part", "HD_ModularPart_UnderbarrelBarrel_M203A2_Part", "HD_ModularPart_UnderbarrelTrigger_M203A2_Part" })
-            Check(PartGates(things[id]).Contains("HelodLowVelocityGrenades") && PartGates(things[id]).Contains("HelodHighAutomaticRifle"), "Underbarrel variants retain both technology gates: " + id);
+        Check(new[] { "HelodLowVelocityGrenades", "HelodHighAutomaticRifle" }.All(GraphPartGates("HDG_AR15_Underbarrel_M203").Contains),
+            "The underbarrel launcher retains both technology gates");
         Check(Values(things["HD_Building_CrowsII"], "researchPrerequisites").SequenceEqual(new[] { "HelodRemoteWeaponControl" }), "The remote station uses its dedicated research");
         Check(Values(things["HD_CrowsComputer"], "researchPrerequisites").SequenceEqual(new[] { "HelodModernTech" }), "The computer comes with modern technology");
         Check(RecipeGates(things["HD_Gun_M249_Weapon"]).Contains("HelodMidAutomaticRifle"), "Basic M249 moves out of early machine guns");
         Check(GraphPartGates("HDG_M249_Handguard_E3").Contains("HelodHighAutomaticRifle"), "Late M249 accessories remain later upgrades");
-        Check(PartGates(things["HD_Ammunition_556M855A1_Ammo"]).Contains("HelodAdvancedAmmunition"), "Enhanced ammunition is a separate investment");
+        Check(CartridgeGates(things["HD_Ammunition_556M855A1_Ammo"]).Contains("HelodAdvancedAmmunition"), "Enhanced ammunition is a separate investment");
         foreach (string id in new[] { "HD_Apparel_IBTVAssault", "HD_Apparel_MOLLEBattleBelt" })
             Check(RecipeGates(things[id]).Contains("HelodPASGT"), "Modern protective clothing is gated on its production recipe: " + id);
     }

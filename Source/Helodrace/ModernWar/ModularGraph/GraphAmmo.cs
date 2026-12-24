@@ -3,10 +3,10 @@ using Verse;
 
 namespace Helodrace.ModernWar.ModularGraph
 {
-    /// <summary>One cartridge a frame can load: an existing tree-modding ammunition def and its image on the rifle.</summary>
+    /// <summary>One cartridge a frame can load: its ammunition def and its image on the rifle.</summary>
     public sealed class GraphAmmoOption
     {
-        /// <summary>Tree-modding ammunition (<c>HD_Ammunition_*</c>): its projectile, label and research are used as they are.</summary>
+        /// <summary>Ammunition with <see cref="CompProperties_ModularAmmunition"/>: its projectile, label and research.</summary>
         public ThingDef ammo;
         /// <summary>Side view of the round, cut at canvas scale; drawn at the chamber and magazine points.</summary>
         public string roundTexPath;
@@ -74,10 +74,12 @@ namespace Helodrace.ModernWar.ModularGraph
         }
         /// <summary>The bullet the ammunition fires, or null to keep the rifle's own.</summary>
         public static ThingDef ProjectileOf(ThingDef ammo)
-            => ammo?.GetCompProperties<CompProperties_ModularWeaponNode>()?.projectileOverride;
+            => ammo?.GetCompProperties<CompProperties_ModularAmmunition>()?.projectileOverride;
 
         /// <summary>Research still missing before the ammunition can be loaded, or null.</summary>
-        public static ResearchProjectDef MissingResearch(ThingDef ammo) => ModularWeaponWorkshopSession.MissingResearch(ammo);
+        public static ResearchProjectDef MissingResearch(ThingDef ammo)
+            => ammo?.GetCompProperties<CompProperties_ModularAmmunition>()?.requiredResearch
+                ?.Find(project => project != null && !project.IsFinished);
 
         /// <summary>
         /// The frame's cartridge adjusted to the loaded bullet: velocity from the bullet's

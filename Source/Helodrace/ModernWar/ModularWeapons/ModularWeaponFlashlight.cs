@@ -46,16 +46,10 @@ namespace Helodrace.ModernWar
 
             ThingWithComps weapon = pawn.equipment?.Primary;
             if (weapon == null) return;
-            ModularGraph.CompGraphModularWeapon graphComp = weapon.GetComp<ModularGraph.CompGraphModularWeapon>();
-            CompModularWeaponNode comp = graphComp == null ? weapon.GetComp<CompModularWeaponNode>() : null;
-            if (graphComp == null && (comp == null || !comp.Props.isAssemblyRoot))
-                return;
-            bool hasFlashlight = graphComp != null
-                ? ModularGraph.GraphWeaponTacticalLights.HasFlashlight(graphComp)
-                : ModularWeaponFlashlightRenderer.HasFlashlight(comp);
-            bool hasLaser = graphComp != null
-                ? ModularGraph.GraphWeaponTacticalLights.HasLaser(graphComp)
-                : ModularWeaponLaserRenderer.HasLaser(comp);
+            ModularGraph.CompGraphModularWeapon comp = weapon.GetComp<ModularGraph.CompGraphModularWeapon>();
+            if (comp == null) return;
+            bool hasFlashlight = ModularGraph.GraphWeaponTacticalLights.HasFlashlight(comp);
+            bool hasLaser = ModularGraph.GraphWeaponTacticalLights.HasLaser(comp);
             if (!hasFlashlight && !hasLaser) return;
 
             Vector3 target;
@@ -91,46 +85,15 @@ namespace Helodrace.ModernWar
                 out flipped,
                 out recoilActive);
             Vector3 weaponDirection = WeaponDirection(bodyAngle, flipped);
-            if (graphComp != null)
-            {
-                ModularGraph.GraphWeaponTacticalLights.Draw(
-                    graphComp,
-                    drawLoc,
-                    bodyAngle,
-                    flipped,
-                    target,
-                    hasStanceTarget,
-                    recoilActive,
-                    weaponDirection);
-                return;
-            }
-            if (hasLaser && !hasStanceTarget)
-            {
-                ModularWeaponLaserRenderer.DrawAimDirection(
-                    comp,
-                    drawLoc,
-                    bodyAngle,
-                    flipped,
-                    target);
-            }
-            else if (hasLaser)
-                ModularWeaponLaserRenderer.Draw(
-                    comp,
-                    drawLoc,
-                    bodyAngle,
-                    flipped,
-                    target,
-                    recoilActive,
-                    weaponDirection);
-            if (hasFlashlight && hasStanceTarget)
-                ModularWeaponFlashlightRenderer.Draw(
-                    comp,
-                    drawLoc,
-                    bodyAngle,
-                    flipped,
-                    target,
-                    recoilActive,
-                    weaponDirection);
+            ModularGraph.GraphWeaponTacticalLights.Draw(
+                comp,
+                drawLoc,
+                bodyAngle,
+                flipped,
+                target,
+                hasStanceTarget,
+                recoilActive,
+                weaponDirection);
         }
 
         private static Vector3 WeaponDirection(float bodyAngle, bool flipped)
@@ -153,38 +116,6 @@ namespace Helodrace.ModernWar
             new Dictionary<Color, Material>();
         private static Texture2D proceduralConeTexture;
         private static Texture2D proceduralPoolTexture;
-
-        public static bool HasFlashlight(CompModularWeaponNode comp)
-        {
-            List<ModularRenderNode> nodes = comp?.RenderSnapshot();
-            if (nodes == null) return false;
-            for (int i = 0; i < nodes.Count; i++)
-                if (nodes[i].Props.flashlight != null) return true;
-            return false;
-        }
-
-        public static void Draw(
-            CompModularWeaponNode comp,
-            Vector3 drawLoc,
-            float bodyAngle,
-            bool flipped,
-            Vector3 target,
-            bool alignToWeapon,
-            Vector3 weaponDirection)
-        {
-            List<ModularRenderNode> nodes = comp.RenderSnapshot();
-            for (int i = 0; i < nodes.Count; i++)
-            {
-                ModularRenderNode node = nodes[i];
-                ModularWeaponFlashlightProperties light = node.Props.flashlight;
-                if (light == null) continue;
-
-                Vector3 localPoint = node.Props.graphicOffset.ToNative() + light.emitterOffset.ToNative();
-                Vector3 origin = ModularLightGeometry.EmitterOrigin(node.transform, localPoint,
-                    drawLoc, bodyAngle, flipped, AltitudeLayer.MoteOverhead.AltitudeFor());
-                DrawBeam(light, origin, target, alignToWeapon, weaponDirection);
-            }
-        }
 
         internal static void DrawBeam(
             ModularWeaponFlashlightProperties light,
@@ -455,9 +386,8 @@ namespace Helodrace.ModernWar
             if (pawn == null || !pawn.Spawned) return;
             ThingWithComps primary = __instance.Primary;
             if (primary == null) return;
-            ModularGraph.CompGraphModularWeapon graphComp = primary.GetComp<ModularGraph.CompGraphModularWeapon>();
-            CompModularWeaponNode comp = graphComp == null ? primary.GetComp<CompModularWeaponNode>() : null;
-            if (graphComp == null && (comp == null || !comp.Props.isAssemblyRoot)) return;
+            ModularGraph.CompGraphModularWeapon comp = primary.GetComp<ModularGraph.CompGraphModularWeapon>();
+            if (comp == null) return;
 
             Stance_Busy stance = pawn.stances?.curStance as Stance_Busy;
             if (stance == null || stance.neverAimWeapon
@@ -467,15 +397,7 @@ namespace Helodrace.ModernWar
             Pawn victim = stance.focusTarg.Thing as Pawn;
             if (victim == null || victim.Dead || victim.health == null) return;
 
-            if (graphComp != null)
-            {
-                ModularGraph.GraphWeaponTacticalLights.TickDazzle(pawn, graphComp, victim);
-                return;
-            }
-
-            List<ModularRenderNode> nodes = comp.RenderSnapshot();
-            for (int i = 0; i < nodes.Count; i++)
-                ApplyLight(nodes[i].Props.flashlight, pawn, victim);
+            ModularGraph.GraphWeaponTacticalLights.TickDazzle(pawn, comp, victim);
         }
 
         internal static void ApplyLight(

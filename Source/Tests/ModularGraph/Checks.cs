@@ -930,6 +930,7 @@ public sealed partial class Checks : GameComponent
         m16Comp.GasSetting = 1f;
 
         StatChecks();
+        ResearchPartChecks();
 
         // Procedural muzzle effects: settings order the flash, generation is timed, frames are saved for review.
         GraphMuzzleDevice a2 = Part("HDG_AR15_Muzzle_A2").muzzleDevice, a1 = Part("HDG_AR15_Muzzle_A1").muzzleDevice;

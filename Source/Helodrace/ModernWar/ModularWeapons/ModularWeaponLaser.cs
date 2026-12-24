@@ -14,38 +14,6 @@ namespace Helodrace.ModernWar
         private static readonly Dictionary<Color, Material> materials =
             new Dictionary<Color, Material>();
 
-        public static bool HasLaser(CompModularWeaponNode comp)
-        {
-            List<ModularRenderNode> nodes = comp?.RenderSnapshot();
-            if (nodes == null) return false;
-            for (int i = 0; i < nodes.Count; i++)
-                if (nodes[i].Props.laser != null) return true;
-            return false;
-        }
-
-        public static void Draw(
-            CompModularWeaponNode comp,
-            Vector3 drawLoc,
-            float bodyAngle,
-            bool flipped,
-            Vector3 target,
-            bool alignToWeapon,
-            Vector3 weaponDirection)
-        {
-            List<ModularRenderNode> nodes = comp.RenderSnapshot();
-            for (int i = 0; i < nodes.Count; i++)
-            {
-                ModularRenderNode node = nodes[i];
-                ModularWeaponLaserProperties laser = node.Props.laser;
-                if (laser == null) continue;
-
-                Vector3 localPoint = node.Props.graphicOffset.ToNative() + laser.emitterOffset.ToNative();
-                Vector3 origin = ModularLightGeometry.EmitterOrigin(node.transform, localPoint,
-                    drawLoc, bodyAngle, flipped, AltitudeLayer.MoteOverhead.AltitudeFor());
-                DrawBeam(laser, origin, target, alignToWeapon, weaponDirection);
-            }
-        }
-
         internal static void DrawBeam(
             ModularWeaponLaserProperties laser,
             Vector3 origin,
@@ -76,27 +44,6 @@ namespace Helodrace.ModernWar
                     new Vector3(dotSize, 1f, dotSize)).ToGame(),
                 material,
                 0);
-        }
-
-        public static void DrawAimDirection(
-            CompModularWeaponNode comp,
-            Vector3 drawLoc,
-            float bodyAngle,
-            bool flipped,
-            Vector3 target)
-        {
-            List<ModularRenderNode> nodes = comp.RenderSnapshot();
-            for (int i = 0; i < nodes.Count; i++)
-            {
-                ModularRenderNode node = nodes[i];
-                ModularWeaponLaserProperties laser = node.Props.laser;
-                if (laser == null) continue;
-
-                Vector3 localPoint = node.Props.graphicOffset.ToNative() + laser.emitterOffset.ToNative();
-                Vector3 origin = ModularLightGeometry.EmitterOrigin(node.transform, localPoint,
-                    drawLoc, bodyAngle, flipped, AltitudeLayer.MoteOverhead.AltitudeFor());
-                DrawAimDirectionBeam(laser, origin, target);
-            }
         }
 
         internal static void DrawAimDirectionBeam(

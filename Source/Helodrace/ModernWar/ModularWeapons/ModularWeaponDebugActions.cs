@@ -74,18 +74,8 @@ namespace Helodrace.ModernWar
             SpawnAndSelect("HD_Gun_P320_Weapon", "modular P320");
         }
 
-        [DebugAction("Helodrace", "Spawn modular Flux Raider",
-            allowedGameStates = AllowedGameStates.PlayingOnMap)]
-        public static void SpawnModularFluxRaider()
-        {
-            SpawnAndSelect(
-                "HD_Gun_P320_Weapon",
-                "modular Flux Raider",
-                "HD_WeaponPreset_P320_RaiderKit");
-        }
-
         private static void SpawnAndSelect(
-            string defName, string label, string presetDefName = null)
+            string defName, string label)
         {
             Map map = Find.CurrentMap;
             ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
@@ -101,21 +91,6 @@ namespace Helodrace.ModernWar
             IntVec3 cell = UI.MouseCell();
             if (!cell.InBounds(map)) cell = map.Center;
             Thing thing = ThingMaker.MakeThing(def);
-            if (presetDefName != null)
-            {
-                ModularWeaponPresetDef preset =
-                    DefDatabase<ModularWeaponPresetDef>.GetNamedSilentFail(presetDefName);
-                string rejection = null;
-                if (preset == null || !preset.TryApply(thing, out rejection))
-                {
-                    thing.Destroy(DestroyMode.Vanish);
-                    Messages.Message(
-                        rejection ?? "The " + label + " preset is unavailable.",
-                        MessageTypeDefOf.RejectInput,
-                        false);
-                    return;
-                }
-            }
             if (!GenPlace.TryPlaceThing(thing, cell, map, ThingPlaceMode.Near))
             {
                 thing.Destroy(DestroyMode.Vanish);

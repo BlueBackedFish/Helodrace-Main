@@ -2,27 +2,27 @@
 <Patch>
   <!-- Tracer cartridges: slightly looser than their ball rounds because the tracer element burns off the bullet base. -->
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_Ammunition_556M196_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
+    <xpath>/Defs/ThingDef[defName="HD_Ammunition_556M196_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"]</xpath>
     <value><internalStats><massKg>0.012</massKg><massPositionMeters>0</massPositionMeters><ammunitionPrecisionFactor>0.96</ammunitionPrecisionFactor></internalStats></value>
   </Operation>
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_Ammunition_556M856_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
+    <xpath>/Defs/ThingDef[defName="HD_Ammunition_556M856_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"]</xpath>
     <value><internalStats><massKg>0.012</massKg><massPositionMeters>0</massPositionMeters><ammunitionPrecisionFactor>0.94</ammunitionPrecisionFactor></internalStats></value>
   </Operation>
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_Ammunition_556M856A1_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
+    <xpath>/Defs/ThingDef[defName="HD_Ammunition_556M856A1_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"]</xpath>
     <value><internalStats><massKg>0.012</massKg><massPositionMeters>0</massPositionMeters><ammunitionPrecisionFactor>0.98</ammunitionPrecisionFactor></internalStats></value>
   </Operation>
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_Ammunition_76251M62_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
+    <xpath>/Defs/ThingDef[defName="HD_Ammunition_76251M62_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"]</xpath>
     <value><internalStats><massKg>0.025</massKg><massPositionMeters>0</massPositionMeters><ammunitionPrecisionFactor>0.94</ammunitionPrecisionFactor></internalStats></value>
   </Operation>
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_Ammunition_76251M62A1_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
+    <xpath>/Defs/ThingDef[defName="HD_Ammunition_76251M62A1_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"]</xpath>
     <value><internalStats><massKg>0.025</massKg><massPositionMeters>0</massPositionMeters><ammunitionPrecisionFactor>0.96</ammunitionPrecisionFactor></internalStats></value>
   </Operation>
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_Ammunition_76251M959_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
+    <xpath>/Defs/ThingDef[defName="HD_Ammunition_76251M959_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"]</xpath>
     <value><internalStats><massKg>0.018</massKg><recoilImpulse>-0.15</recoilImpulse><massPositionMeters>0</massPositionMeters><ammunitionPrecisionFactor>0.82</ammunitionPrecisionFactor></internalStats></value>
   </Operation>
 </Patch>

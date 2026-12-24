@@ -32,7 +32,7 @@ namespace Helodrace
     }
 
     // One verb shot/ammunition debit, two independent ordinary ballistic bullets.
-    // Both use native interception, cover, shields and the existing damage snapshot.
+    // Both use native interception, cover and shields.
     public class Projectile_DuplexBullet : Projectile_BallisticBullet
     {
         private bool companionIssued;

@@ -52,25 +52,6 @@ namespace Helodrace.ModernWar
             float aimAngle,
             out Vector3 drawLoc,
             out float bodyAngle,
-            out bool flipped)
-        {
-            bool recoilActive;
-            Resolve(
-                equipment,
-                wielder,
-                aimAngle,
-                out drawLoc,
-                out bodyAngle,
-                out flipped,
-                out recoilActive);
-        }
-
-        public static void Resolve(
-            Thing equipment,
-            Pawn wielder,
-            float aimAngle,
-            out Vector3 drawLoc,
-            out float bodyAngle,
             out bool flipped,
             out bool recoilActive)
         {

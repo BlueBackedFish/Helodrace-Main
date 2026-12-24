@@ -428,11 +428,9 @@ namespace Helodrace.Tests
                 else if (mode == "native-overlays") NativeWindowSubmissionChecks.RunOverlays(output, Check);
                 else if (mode == "native-preview-images") NativePreviewImageChecks.Run(output, Check);
                 else if (mode == "native-armor-ui") NativeWindowSubmissionChecks.RunArmor(output, Check);
-                else if (mode == "native-weapon-ui") NativeWindowSubmissionChecks.RunWeapon(output, Check);
                 else if (mode == "native-power-cutter") NativePowerCutterChecks.Run(output, Check);
                 else if (mode == "native-trajectory") NativeTrajectoryChecks.Run(output, Check);
                 else if (mode == "native-render-offsets") NativeRenderOffsetChecks.Run(output, Check);
-                else if (mode == "native-snapshot") NativeSnapshotChecks.Run(output, Check);
                 else if (mode == "native-small-effects") NativeSmallEffectChecks.Run(output, Check);
                 else if (mode == "native-wire-sniper") NativeWireSniperChecks.Run(output, Check);
                 else if (mode == "native-component-offsets") NativeComponentOffsetChecks.Run(output, Check);
@@ -445,7 +443,6 @@ namespace Helodrace.Tests
                 else if (mode == "native-tactical-geometry") NativeTacticalGeometryChecks.Run(output, Check);
                 else if (mode == "native-small-ui") NativeWindowSubmissionChecks.RunSmallUi(output, Check);
                 else if (mode == "native-preemptive") NativePreemptiveChecks.Run(output, Check);
-                else if (mode == "native-attachment-ui") NativeWindowSubmissionChecks.RunAttachment(output, Check);
                 else if (mode == "main-state")
                 {
                     if (!mainStatePrepared)

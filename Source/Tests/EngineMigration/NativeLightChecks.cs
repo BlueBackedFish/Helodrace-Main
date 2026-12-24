@@ -25,14 +25,12 @@ namespace Helodrace.Tests
             const BindingFlags methods = BindingFlags.Static | BindingFlags.NonPublic;
             Type geometry = product.GetType("Helodrace.ModernWar.ModularLightGeometry", true);
             var laser = (Laser)geometry.GetMethod("TryLaserBeam", methods).CreateDelegate(typeof(Laser));
-            var origin = (Func<ModularTransform2D, NV, NV, float, bool, float, NV>)geometry.GetMethod("EmitterOrigin", methods)
-                .CreateDelegate(typeof(Func<ModularTransform2D, NV, NV, float, bool, float, NV>));
             MethodInfo flashlight = geometry.GetMethod("TryFlashlightBeam", methods);
             var cone = (Func<int, int, (NV[], NV2[], int[])>)typeof(ModularWeaponFlashlightRenderer).GetMethod("BuildConeGeometry", methods)
                 .CreateDelegate(typeof(Func<int, int, (NV[], NV2[], int[])>));
             var toGame = (Func<NM, GM>)product.GetType("Helodrace.GameGeometry", true).GetMethod("ToGame", methods, null, new[] { typeof(NM) }, null)
                 .CreateDelegate(typeof(Func<NM, GM>));
-            int scalarComponents = 0, lasers = 0, flashlights = 0, emitters = 0, coneComponents = 0;
+            int scalarComponents = 0, lasers = 0, flashlights = 0, coneComponents = 0;
             void Near(float actual, float expected)
             {
                 scalarComponents++;
@@ -109,18 +107,6 @@ namespace Helodrace.Tests
                                 }
                                 flashlights++;
                             }
-            foreach (float angle in new[] { -90f, 0f, 35f, 200f })
-                foreach (bool flip in new[] { false, true })
-                    foreach (NV start in positions)
-                    {
-                        var transform = new ModularTransform2D { position = new NV2(.5f, -.2f), angle = 17, scale = new NV2(-2, .5f) };
-                        var point = new NV(.3f, 2, -.1f);
-                        NV2 local = transform.TransformPoint(point); if (flip) local.X = -local.X;
-                        NV2 world = ModularTransform2D.RotateForWorldYaw(local, angle);
-                        GV expected = Game(start) + new GV(world.X, 0, world.Y); expected.y = 2.5f;
-                        Vector(origin(transform, point, start, angle, flip, 2.5f), expected);
-                        emitters++;
-                    }
             foreach (int near in new[] { 1, 15, 100 })
                 foreach (int far in new[] { 1, 110, 250 })
                 {
@@ -170,9 +156,9 @@ namespace Helodrace.Tests
                 check(ReferenceEquals(material, materialFactory.Invoke(null, args)), "native color preserves the procedural material cache hit");
             }
             check(true, lasers + " laser and " + flashlights + " flashlight cases preserve range, clipping, alignment, close scaling and matrices");
-            check(true, emitters + " emitter transforms and " + coneComponents + " cone vertex/UV components preserve mirrored layout and winding");
+            check(true, coneComponents + " cone vertex/UV components preserve layout and winding");
             File.WriteAllText(Path.Combine(output, "native-lights.json"), JsonSerializer.Serialize(new {
-                LaserCases = lasers, FlashlightCases = flashlights, EmitterCases = emitters, ScalarComponents = scalarComponents,
+                LaserCases = lasers, FlashlightCases = flashlights, ScalarComponents = scalarComponents,
                 ConeComponents = coneComponents, Baseline = "6d92def9"
             }, new JsonSerializerOptions { WriteIndented = true }));
         }

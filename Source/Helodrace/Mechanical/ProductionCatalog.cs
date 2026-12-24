@@ -54,7 +54,7 @@ public static class ProductionCatalog
     private static HashSet<ThingCategoryDef> materialCategories;
     // Chain materials kept off the plan list on request. They still appear as inputs in flowcharts.
     private static readonly HashSet<string> NotPlanned = new() { "WoodLog", "Silver", "Steel", "Plasteel", "HD_CrudeOil_Low", "HD_M60Igniter",
-        "HD_M81Igniter", "HD_ModularP320FluxPartsBox", "HD_TCCC_HemostaticAgent" };
+        "HD_M81Igniter", "HD_TCCC_HemostaticAgent" };
 
     // Resources and intermediates of the Helod production chain: storable items directly in a material
     // category that are Helod items or appear as a fixed ingredient or product of a Helod recipe (steel,

@@ -13,13 +13,11 @@
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12ga00Buck</texPath></graphicData>
     <statBases><Mass>0.045</Mass><MarketValue>3</MarketValue></statBases>
     <comps>
-      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
-        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
+      <li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
         <ammunitionType>12ga 00 Buck</ammunitionType>
-        <ammunitionCaliber>12ga</ammunitionCaliber><projectileDiameterMm>18.5</projectileDiameterMm>
+        <ammunitionCaliber>12ga</ammunitionCaliber>
         <projectileOverride>HD_Bullet_12Gauge00Buck_Proj</projectileOverride>
         <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12ga00Buck</feedingRoundTexPath>
-        <overridePriority>20</overridePriority>
       </li>
     </comps>
   </ThingDef>
@@ -54,14 +52,12 @@
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12ga000Buck</texPath></graphicData>
     <statBases><Mass>0.048</Mass><MarketValue>4</MarketValue></statBases>
     <comps>
-      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
         <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
         <ammunitionType>12ga 000 Buck</ammunitionType>
-        <ammunitionCaliber>12ga</ammunitionCaliber><projectileDiameterMm>18.5</projectileDiameterMm>
+        <ammunitionCaliber>12ga</ammunitionCaliber>
         <projectileOverride>HD_Bullet_12ga000Buck_Proj</projectileOverride>
         <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12ga000Buck</feedingRoundTexPath>
-        <overridePriority>21</overridePriority>
       </li>
     </comps>
   </ThingDef>
@@ -96,14 +92,12 @@
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12gaSlug</texPath></graphicData>
     <statBases><Mass>0.048</Mass><MarketValue>4</MarketValue></statBases>
     <comps>
-      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
         <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
         <ammunitionType>12ga Slug</ammunitionType>
-        <ammunitionCaliber>12ga</ammunitionCaliber><projectileDiameterMm>18.5</projectileDiameterMm>
+        <ammunitionCaliber>12ga</ammunitionCaliber>
         <projectileOverride>HD_Bullet_12gaSlug_Proj</projectileOverride>
         <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaSlug</feedingRoundTexPath>
-        <overridePriority>22</overridePriority>
       </li>
     </comps>
   </ThingDef>
@@ -140,14 +134,12 @@
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12gaBuckAndBall</texPath></graphicData>
     <statBases><Mass>0.047</Mass><MarketValue>4</MarketValue></statBases>
     <comps>
-      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
         <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
         <ammunitionType>12ga Buck &amp; Ball</ammunitionType>
-        <ammunitionCaliber>12ga</ammunitionCaliber><projectileDiameterMm>18.5</projectileDiameterMm>
+        <ammunitionCaliber>12ga</ammunitionCaliber>
         <projectileOverride>HD_Bullet_12gaBuckAndBall_Proj</projectileOverride>
         <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaBuckAndBall</feedingRoundTexPath>
-        <overridePriority>22</overridePriority>
       </li>
     </comps>
   </ThingDef>
@@ -182,14 +174,12 @@
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12gaTSSBirdshot</texPath></graphicData>
     <statBases><Mass>0.044</Mass><MarketValue>5</MarketValue></statBases>
     <comps>
-      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
         <requiredResearch><li>HelodAdvancedAmmunition</li></requiredResearch>
-        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
         <ammunitionType>12ga TSS Birdshot</ammunitionType>
-        <ammunitionCaliber>12ga</ammunitionCaliber><projectileDiameterMm>18.5</projectileDiameterMm>
+        <ammunitionCaliber>12ga</ammunitionCaliber>
         <projectileOverride>HD_Bullet_12gaTSSBirdshot_Proj</projectileOverride>
         <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaTSSBirdshot</feedingRoundTexPath>
-        <overridePriority>23</overridePriority>
       </li>
     </comps>
   </ThingDef>
@@ -224,14 +214,12 @@
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12gaFlechetteLight</texPath></graphicData>
     <statBases><Mass>0.044</Mass><MarketValue>6</MarketValue></statBases>
     <comps>
-      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
         <requiredResearch><li>HelodAdvancedAmmunition</li></requiredResearch>
-        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
         <ammunitionType>12ga Flechette (14)</ammunitionType>
-        <ammunitionCaliber>12ga</ammunitionCaliber><projectileDiameterMm>18.5</projectileDiameterMm>
+        <ammunitionCaliber>12ga</ammunitionCaliber>
         <projectileOverride>HD_Bullet_12gaFlechetteLight_Proj</projectileOverride>
         <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaFlechetteLight</feedingRoundTexPath>
-        <overridePriority>23</overridePriority>
       </li>
     </comps>
   </ThingDef>
@@ -266,14 +254,12 @@
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12gaSingleFlechette</texPath></graphicData>
     <statBases><Mass>0.042</Mass><MarketValue>7</MarketValue></statBases>
     <comps>
-      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
         <requiredResearch><li>HelodAdvancedAmmunition</li></requiredResearch>
-        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
         <ammunitionType>12ga Flechette (1)</ammunitionType>
-        <ammunitionCaliber>12ga</ammunitionCaliber><projectileDiameterMm>18.5</projectileDiameterMm>
+        <ammunitionCaliber>12ga</ammunitionCaliber>
         <projectileOverride>HD_Bullet_12gaSingleFlechette_Proj</projectileOverride>
         <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaSingleFlechette</feedingRoundTexPath>
-        <overridePriority>24</overridePriority>
       </li>
     </comps>
   </ThingDef>
@@ -308,14 +294,12 @@
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12ga50BMG</texPath></graphicData>
     <statBases><Mass>0.062</Mass><MarketValue>8</MarketValue></statBases>
     <comps>
-      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
         <requiredResearch><li>HelodAdvancedAmmunition</li></requiredResearch>
-        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
         <ammunitionType>12ga 12.7mm</ammunitionType>
-        <ammunitionCaliber>12ga</ammunitionCaliber><projectileDiameterMm>18.5</projectileDiameterMm>
+        <ammunitionCaliber>12ga</ammunitionCaliber>
         <projectileOverride>HD_Bullet_12ga50BMG_Proj</projectileOverride>
         <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12ga50BMG</feedingRoundTexPath>
-        <overridePriority>25</overridePriority>
       </li>
     </comps>
   </ThingDef>
@@ -359,14 +343,12 @@
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12gaX12</texPath></graphicData>
     <statBases><Mass>0.042</Mass><MarketValue>12</MarketValue></statBases>
     <comps>
-      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
         <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
-        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
         <ammunitionType>12ga X12 XREP</ammunitionType>
-        <ammunitionCaliber>12ga</ammunitionCaliber><projectileDiameterMm>18.5</projectileDiameterMm>
+        <ammunitionCaliber>12ga</ammunitionCaliber>
         <projectileOverride>HD_Bullet_12gaX12_Proj</projectileOverride>
         <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaX12</feedingRoundTexPath>
-        <overridePriority>25</overridePriority>
       </li>
     </comps>
   </ThingDef>

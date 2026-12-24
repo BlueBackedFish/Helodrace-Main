@@ -315,7 +315,7 @@ namespace Helodrace
                 }
             }
 
-            // 3. MixedRoundOption texture (covers tree-modded & legacy guns)
+            // 3. MixedRoundOption texture
             if (raw == null)
             {
                 IReadOnlyList<MixedRoundOption> opts = magazine.Options;
@@ -348,7 +348,7 @@ namespace Helodrace
                 for (int i = 0; i < frame.ammunition.Count; i++)
                 {
                     GraphAmmoOption o = frame.ammunition[i];
-                    ThingDef p = o.ammo?.GetCompProperties<ModernWar.CompProperties_ModularWeaponNode>()?.projectileOverride;
+                    ThingDef p = o.ammo?.GetCompProperties<ModernWar.CompProperties_ModularAmmunition>()?.projectileOverride;
                     if (p == proj) return o;
                 }
             }

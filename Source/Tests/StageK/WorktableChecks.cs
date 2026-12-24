@@ -19,7 +19,6 @@ public sealed partial class Checks
                 users=r.AllRecipeUsers.Select(u=>u.defName).Distinct().OrderBy(n=>n).ToArray(),
                 weapon=r.ProducedThingDef.IsWeapon,
                 apparel=r.ProducedThingDef.apparel!=null,
-                weaponPart=r.ProducedThingDef.GetCompProperties<CompProperties_ModularWeaponNode>()!=null,
                 armorPlate=r.ProducedThingDef.GetCompProperties<CompProperties_ArmorPlateSet>()!=null,
                 workType=r.requiredGiverWorkType?.defName
             }).OrderBy(r=>r.recipe).ToArray();

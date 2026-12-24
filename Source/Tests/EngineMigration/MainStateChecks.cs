@@ -83,11 +83,6 @@ namespace Helodrace.Tests
             check(record.SwapFrontRearPlates(), "front/rear plate order changed through current API");
             check(pawn.inventory.innerContainer.TryAdd(armor), "configured armor stored in actual inventory");
             File.WriteAllText(SnapshotPath("armor"), StablePreset(ModularPresetXmlExporter.ExportArmor(armorComp)));
-
-            var weaponDef = DefDatabase<ThingDef>.GetNamed("HD_Gun_M16A4_Weapon");
-            var weapon = (ThingWithComps)ThingMaker.MakeThing(weaponDef, GenStuff.DefaultStuffFor(weaponDef));
-            check(pawn.inventory.innerContainer.TryAdd(weapon), "default modular weapon stored in actual inventory");
-            File.WriteAllText(SnapshotPath("weapon"), StablePreset(ModularPresetXmlExporter.ExportWeapon(weapon.GetComp<CompModularWeaponNode>())));
         }
 
         private static void VerifyEquipment(Pawn pawn, Action<bool, string> check)
@@ -109,16 +104,6 @@ namespace Helodrace.Tests
                 && typeof(CompArmorPlateSet).GetField("durabilityVersion", BindingFlags.Instance | BindingFlags.NonPublic) == null
                 && typeof(CompModularArmor).GetField("palsGridDoubled", BindingFlags.Instance | BindingFlags.NonPublic) == null,
                 "retired directional plate and PALS migration schema absent");
-
-            var weapon = (ThingWithComps)pawn.inventory.innerContainer.Single(t => t.def.defName == "HD_Gun_M16A4_Weapon");
-            var weaponComp = weapon.GetComp<CompModularWeaponNode>();
-            string actualWeapon = StablePreset(ModularPresetXmlExporter.ExportWeapon(weaponComp));
-            File.WriteAllText(SnapshotPath("weapon").Replace("-before-save", "-current"), actualWeapon);
-            check(actualWeapon == File.ReadAllText(SnapshotPath("weapon")),
-                "current weapon sockets, mounts and instance offsets survive save/load");
-            check(weaponComp.RenderSnapshot().Count > 3, "actual weapon render tree builds without legacy rail reassignment");
-            check(typeof(ModularAttachmentMount).GetField("railOccupancy") == null,
-                "mount schema contains only current contact and physical lengths");
         }
 
         private static string SnapshotPath(string name)

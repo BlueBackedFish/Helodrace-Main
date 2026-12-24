@@ -7,17 +7,6 @@ namespace Helodrace.ModernWar
     // positions, rotations and draw transforms remain native until submission.
     internal static class ModularLightGeometry
     {
-        internal static Vector3 EmitterOrigin(ModularTransform2D transform, Vector3 localPoint,
-            Vector3 drawLoc, float bodyAngle, bool flipped, float altitude)
-        {
-            Vector2 local = transform.TransformPoint(localPoint);
-            if (flipped) local.X = -local.X;
-            Vector2 world = ModularTransform2D.RotateForWorldYaw(local, bodyAngle);
-            Vector3 origin = drawLoc + new Vector3(world.X, 0, world.Y);
-            origin.Y = altitude;
-            return origin;
-        }
-
         internal static bool TryLaserBeam(Vector3 origin, Vector3 target, Vector3 weaponDirection,
             bool alignToWeapon, float maxLength, out Vector3 end, out bool clipped)
         {

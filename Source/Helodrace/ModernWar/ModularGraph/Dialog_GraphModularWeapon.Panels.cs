@@ -698,7 +698,7 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         /// <summary>All layers of a part composited at their canvas positions and fit to <paramref name="rect"/>.</summary>
-        private static void DrawPartImage(Rect rect, GraphWeaponPartDef part, float alpha)
+        internal static void DrawPartImage(Rect rect, GraphWeaponPartDef part, float alpha)
         {
             if (part.layers.Count == 0) return;
             Vector2 min = new Vector2(float.MaxValue), max = new Vector2(float.MinValue);
@@ -972,18 +972,22 @@ namespace Helodrace.ModernWar.ModularGraph
             float touch = weapon.GetStatValue(StatDefOf.AccuracyTouch), near = weapon.GetStatValue(StatDefOf.AccuracyShort);
             float medium = weapon.GetStatValue(StatDefOf.AccuracyMedium), far = weapon.GetStatValue(StatDefOf.AccuracyLong);
             Add("touch", StatDefOf.AccuracyTouch, null, touch, Scaled(touch, s => s.AccuracyTouchFactor), 1f, null, false).Explanation
-                = Dialog_ModularWeapon.AccuracyReport(current.Converted.Touch);
+                = AccuracyReport(current.Converted.Touch);
             Add("short", StatDefOf.AccuracyShort, null, near, Scaled(near, s => s.AccuracyShortFactor), 1f, null, false).Explanation
-                = Dialog_ModularWeapon.AccuracyReport(current.Converted.Short);
+                = AccuracyReport(current.Converted.Short);
             Add("medium", StatDefOf.AccuracyMedium, null, medium, Scaled(medium, s => s.AccuracyMediumFactor), 1f, null, false).Explanation
-                = Dialog_ModularWeapon.AccuracyReport(current.Converted.Medium);
+                = AccuracyReport(current.Converted.Medium);
             Add("long", StatDefOf.AccuracyLong, null, far, Scaled(far, s => s.AccuracyLongFactor), 1f, null, false).Explanation
-                = Dialog_ModularWeapon.AccuracyReport(current.Converted.Long);
+                = AccuracyReport(current.Converted.Long);
             Add("recoilControl", null, "HD_ModularWeapon_RecoilControl", current.Converted.RecoilControl,
                 next?.Converted.RecoilControl, 1f, "P0", false);
             Add("handling", null, "HD_ModularWeapon_Handling", current.Converted.Handling, next?.Converted.Handling, 1f, "P0", false);
             return bars;
         }
+
+        private static string AccuracyReport(ModularWeaponAccuracyBand band) =>
+            "HD_ModularWeapon_AccuracyBreakdown".Translate(band.MechanicalCeiling.ToStringPercent(),
+                band.SightEfficiency.ToStringPercent(), band.HoldEfficiency.ToStringPercent(), band.Accuracy.ToStringPercent());
 
         private static void Heading(ref float y, float width, string text)
         {

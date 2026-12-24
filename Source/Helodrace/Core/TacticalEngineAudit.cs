@@ -633,8 +633,6 @@ namespace Helodrace
                 {
                     text.Append(item.def.defName).Append(':').Append(item.Stuff?.defName).Append(':').Append(item.stackCount)
                         .Append(':').Append(item.HitPoints).Append(':').Append(item.TryGetComp<CompQuality>()?.Quality.ToString()).Append(';');
-                    var weapon = item.TryGetComp<ModernWar.CompModularWeaponNode>();
-                    if (weapon != null) text.Append(CanonicalPreset(ModernWar.ModularPresetXmlExporter.ExportWeapon(weapon)));
                     var armor = item.TryGetComp<ModernWar.CompModularArmor>();
                     if (armor != null) text.Append(CanonicalPreset(ModernWar.ModularPresetXmlExporter.ExportArmor(armor)));
                 }

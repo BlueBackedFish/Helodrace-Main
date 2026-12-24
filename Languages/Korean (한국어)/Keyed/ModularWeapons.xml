@@ -1,110 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <HD_ModularWeapon_Command>총기 모딩</HD_ModularWeapon_Command>
-  <HD_ModularWeapon_CommandDesc>모듈형 총기 편집 화면을 엽니다. 현재 개발 단계에서는 선택한 파츠가 별도 아이템 없이 즉시 생성되어 장착됩니다.</HD_ModularWeapon_CommandDesc>
-  <HD_ModularWeapon_Title>총기 모딩 — {0}</HD_ModularWeapon_Title>
-  <HD_ModularWeapon_Missing>편집할 총기가 더 이상 존재하지 않습니다.</HD_ModularWeapon_Missing>
-  <HD_ModularWeapon_Tree>조립 구조</HD_ModularWeapon_Tree>
-  <HD_ModularWeapon_TreeHint>행에 마우스를 올리면 총기에서 해당 파츠를 강조합니다. 총기 위 파츠를 클릭하면 트리에서도 선택하고 상위 경로를 펼칩니다. 괄호 안 숫자는 연결된 전체 하위 파츠 수입니다.</HD_ModularWeapon_TreeHint>
-  <HD_ModularWeapon_TreeSearch>검색</HD_ModularWeapon_TreeSearch>
-  <HD_ModularWeapon_ExpandAll>전체 펼치기</HD_ModularWeapon_ExpandAll>
-  <HD_ModularWeapon_FocusSelection>선택 경로 보기</HD_ModularWeapon_FocusSelection>
-  <HD_ModularWeapon_TreeNoResults>일치하는 파츠나 장착부가 없습니다.</HD_ModularWeapon_TreeNoResults>
-  <HD_ModularWeapon_EmptyRequiredSocket>! 필수 파츠 없음</HD_ModularWeapon_EmptyRequiredSocket>
-  <HD_ModularWeapon_InternalPart>내부 / 평소 숨겨진 파츠</HD_ModularWeapon_InternalPart>
-  <HD_ModularWeapon_ResetView>화면 초기화</HD_ModularWeapon_ResetView>
-  <HD_ModularWeapon_OpenPartImage>마우스를 올리면 테두리를 포함한 파츠 이미지를 확대합니다. 클릭하면 확대·이동이 가능한 별도 이미지 창을 엽니다.</HD_ModularWeapon_OpenPartImage>
-  <HD_ModularWeapon_ViewGroup>보기: {0} ▾</HD_ModularWeapon_ViewGroup>
-  <HD_ModularWeapon_GroupAll>전체 조립체</HD_ModularWeapon_GroupAll>
-  <HD_ModularWeapon_GroupMain>주 무기</HD_ModularWeapon_GroupMain>
-  <HD_ModularWeapon_GroupAllSights>조준기 전체</HD_ModularWeapon_GroupAllSights>
-  <HD_ModularWeapon_GroupSight>조준기 그룹 {0} · {1}</HD_ModularWeapon_GroupSight>
-  <HD_ModularWeapon_GroupAttached>부착 무기 · {0}</HD_ModularWeapon_GroupAttached>
-  <HD_ModularWeapon_GroupMenuHint>전체 조립체, 광축이 같은 조준기 그룹, 별도로 부착한 무기를 골라 봅니다. 그룹을 바꾸면 화면에 맞게 표시하고 트리에는 상위 연결 경로를 유지합니다.</HD_ModularWeapon_GroupMenuHint>
-  <HD_ModularWeapon_GroupContext>상위 연결 구조입니다. 선택하면 전체 조립체 보기로 돌아갑니다.</HD_ModularWeapon_GroupContext>
-  <HD_ModularWeapon_ZoomHint>마우스 휠: 커서 위치를 기준으로 확대·축소(25~800%). 가운데 버튼 드래그: 화면 이동. 화면 초기화: 배율과 위치 복원.</HD_ModularWeapon_ZoomHint>
-  <HD_ModularWeapon_PreviewNavigationHint>마우스 휠: 커서 위치를 기준으로 확대·축소(25~800%). 총기 화면 안에서 왼쪽 버튼으로 드래그: 위치 이동. 드래그 없이 짧게 클릭: 파츠·레일 선택. 화면 초기화: 배율과 위치 복원.</HD_ModularWeapon_PreviewNavigationHint>
-  <HD_ModularWeapon_AssemblyRoot>조립체 루트</HD_ModularWeapon_AssemblyRoot>
-  <HD_ModularWeapon_AttachedParts>장착된 파츠</HD_ModularWeapon_AttachedParts>
-  <HD_ModularWeapon_ConnectedVia>장착 소켓: {0}</HD_ModularWeapon_ConnectedVia>
-  <HD_ModularWeapon_SurfaceDetail>방향: {0}</HD_ModularWeapon_SurfaceDetail>
-  <HD_ModularWeapon_SurfaceTop>상부</HD_ModularWeapon_SurfaceTop>
-  <HD_ModularWeapon_SurfaceBottom>하부</HD_ModularWeapon_SurfaceBottom>
-  <HD_ModularWeapon_SurfaceSide>측면 전용</HD_ModularWeapon_SurfaceSide>
-  <HD_ModularWeapon_SurfaceUnspecified>미지정</HD_ModularWeapon_SurfaceUnspecified>
-  <HD_ModularWeapon_OppositeMounted>상하 반전 장착</HD_ModularWeapon_OppositeMounted>
-  <HD_ModularWeapon_ImmediateHint>소켓을 선택한 다음 호환 파츠를 누르세요. 현재 개발 단계에서는 바닥이나 인벤토리에 파츠가 없어도 즉시 장착됩니다.</HD_ModularWeapon_ImmediateHint>
-  <HD_ModularWeapon_RailOffset>레일 위치: {0}</HD_ModularWeapon_RailOffset>
-  <HD_ModularWeapon_SelectSocket>총기 화면의 소켓 박스나 강조된 레일을 누르면 호환 파츠를 고를 수 있습니다.</HD_ModularWeapon_SelectSocket>
-  <HD_ModularWeapon_Catalog>호환 파츠 — {0}</HD_ModularWeapon_Catalog>
-  <HD_ModularWeapon_Occupancy>점유 길이: {0}</HD_ModularWeapon_Occupancy>
-  <HD_ModularWeapon_RailContactLength>레일 접촉 길이: {0}</HD_ModularWeapon_RailContactLength>
-  <HD_ModularWeapon_PhysicalLength>실제 길이: {0}</HD_ModularWeapon_PhysicalLength>
-  <HD_ModularWeapon_BodyOffset>레일 접촉점 기준 본체 중심: {0}</HD_ModularWeapon_BodyOffset>
-  <HD_ModularWeapon_FireDelayModifier>발사 지연 배수: ×{0}</HD_ModularWeapon_FireDelayModifier>
-  <HD_ModularWeapon_AttachFailed>파츠를 장착할 수 없습니다.</HD_ModularWeapon_AttachFailed>
-  <HD_ModularWeapon_VerticalOccupancy>수직 점유: {0}</HD_ModularWeapon_VerticalOccupancy>
-  <HD_ModularWeapon_SightPartDetail>조준경: {0} · 조준반경 {1}</HD_ModularWeapon_SightPartDetail>
-  <HD_ModularWeapon_StatsTitle>무기 성능</HD_ModularWeapon_StatsTitle>
-  <HD_ModularWeapon_StatsModeConverted>표시: 환산 스탯</HD_ModularWeapon_StatsModeConverted>
-  <HD_ModularWeapon_StatsModeRaw>표시: 원시 스탯</HD_ModularWeapon_StatsModeRaw>
-  <HD_ModularWeapon_StatsModeHint>누르면 실제 전투에 적용되는 환산 스탯과 인체공학·반동 제어 등의 원시 성능 지표를 번갈아 표시합니다.</HD_ModularWeapon_StatsModeHint>
   <HD_ModularWeapon_RoundsPerMinute>연사 속도</HD_ModularWeapon_RoundsPerMinute>
-  <HD_ModularWeapon_CycleDelay>발사 간격</HD_ModularWeapon_CycleDelay>
-  <HD_ModularWeapon_BurstShots>점사 발수: {0}</HD_ModularWeapon_BurstShots>
   <HD_ModularWeapon_StatChange>변경 전: {0} → 변경 후: {1}</HD_ModularWeapon_StatChange>
-  <HD_ModularWeapon_SocketOverlayTitle>{0}의 장착부</HD_ModularWeapon_SocketOverlayTitle>
-  <HD_ModularWeapon_AddRailPart>+ 레일 파츠 추가</HD_ModularWeapon_AddRailPart>
-  <HD_ModularWeapon_AddSocketPart>+ 파츠 장착</HD_ModularWeapon_AddSocketPart>
-  <HD_ModularWeapon_InspectSocketPart>이 이미지를 누르면 파츠에 달린 소켓을 편집합니다.</HD_ModularWeapon_InspectSocketPart>
-  <HD_ModularWeapon_RemoveSocketPart>이 파츠를 제거합니다. 작업대에서는 부품 상자로 돌려보냅니다.</HD_ModularWeapon_RemoveSocketPart>
-  <HD_ModularWeapon_RailPartCount>장착된 파츠: {0}개</HD_ModularWeapon_RailPartCount>
-  <HD_ModularWeapon_SocketOverlayHint>고정 소켓과 단일 레일은 이름이 있는 기존 박스를 사용하며 작은 이미지를 누르면 하위 소켓을 편집합니다. 다중 레일만 정사각형 이미지 박스를 사용하며 클릭은 선택, 더블클릭은 하위 소켓 편집입니다. 박스는 총기 화면 이동·확대를 따라 움직입니다. 위치 슬라이더는 부모 레일 위에 표시되며 호버하면 값을 확인합니다. ×는 제거, 화살표는 박스 페이지 전환입니다.</HD_ModularWeapon_SocketOverlayHint>
-  <HD_ModularWeapon_SelectedAmmunition>선택 탄종\n{0}</HD_ModularWeapon_SelectedAmmunition>
-  <HD_ModularWeapon_NoAmmunition>선택 없음</HD_ModularWeapon_NoAmmunition>
-  <HD_ModularWeapon_AmmunitionPartDetail>탄종 선택: {0}</HD_ModularWeapon_AmmunitionPartDetail>
-  <HD_ModularWeapon_ChamberPartDetail>총열 약실: {0}</HD_ModularWeapon_ChamberPartDetail>
-  <HD_ModularWeapon_AmmoCompatible>{0} 총열과 호환</HD_ModularWeapon_AmmoCompatible>
-  <HD_ModularWeapon_AmmoFailureToChamber>격발 불가: {0} 약실 폐쇄 불량</HD_ModularWeapon_AmmoFailureToChamber>
-  <HD_ModularWeapon_AmmoCatastrophic>위험: {0} 총열 파열</HD_ModularWeapon_AmmoCatastrophic>
-  <HD_ModularWeapon_AmmoUnspecified>총열 호환성 확인 불가</HD_ModularWeapon_AmmoUnspecified>
-  <HD_ModularWeapon_FailureToChamber>{0}: {1} 탄종은 {2} 총열에서 약실이 완전히 폐쇄되지 않아 격발할 수 없습니다.</HD_ModularWeapon_FailureToChamber>
-  <HD_ModularWeapon_CatastrophicFailure>{0}의 총기가 파열했습니다! {2} 총열에 잘못 장전된 {1} 탄종이 원인입니다.</HD_ModularWeapon_CatastrophicFailure>
-  <HD_ModularWeapon_Mass>&#47924;&#44172;</HD_ModularWeapon_Mass>
   <HD_ModularWeapon_RecoilControl>&#48152;&#46041; &#51228;&#50612;</HD_ModularWeapon_RecoilControl>
-  <HD_ModularWeapon_AimSpeed>조준 준비성</HD_ModularWeapon_AimSpeed>
-  <HD_ModularWeapon_MuzzleControl>&#52509;&#44396; &#49345;&#49849; &#51228;&#50612;</HD_ModularWeapon_MuzzleControl>
-  <HD_ModularWeapon_Reliability>&#51089;&#46041; &#49888;&#47280;&#49457;</HD_ModularWeapon_Reliability>
-  <HD_ModularWeapon_GasEfficiency>&#44032;&#49828; &#54952;&#50984;</HD_ModularWeapon_GasEfficiency>
-  <HD_ModularWeapon_Balance>&#47924;&#44172; &#51473;&#49900;</HD_ModularWeapon_Balance>
   <HD_ModularWeapon_Handling>&#44288;&#49457; &#51312;&#51089;&#49457;</HD_ModularWeapon_Handling>
-  <HD_ModularWeapon_AimStability>조준 안정성</HD_ModularWeapon_AimStability>
-  <HD_ModularWeapon_MechanicalPrecision>기계 정밀도</HD_ModularWeapon_MechanicalPrecision>
-  <HD_ModularWeapon_IdentificationDistance>&#49885;&#48324; &#44144;&#47532;</HD_ModularWeapon_IdentificationDistance>
   <HD_ModularWeapon_Cells>&#52856;</HD_ModularWeapon_Cells>
-  <HD_ModularWeapon_ImmediateHintDev>개발자 모드: 파츠 재고를 계산하지 않고 즉시 생성하거나 제거합니다.</HD_ModularWeapon_ImmediateHintDev>
-  <HD_ModularWeapon_WorkshopHint>연구가 끝난 파츠는 상자 재고를 먼저 쓰고, 없으면 작업대 12칸 이내의 재료를 소모해 만듭니다. 떼어낸 파츠는 상자로 돌아갑니다.</HD_ModularWeapon_WorkshopHint>
-  <HD_ModularWeapon_CommandDescDev>작업대와 파츠 재고를 사용하지 않고 모듈형 총기 편집 화면을 엽니다. 개발자 모드 전용입니다.</HD_ModularWeapon_CommandDescDev>
-  <HD_ModularWeapon_PartAvailable>보유: {0}</HD_ModularWeapon_PartAvailable>
-  <HD_ModularWeapon_PartUnavailable>{0}을(를) 먼저 구해 파츠 상자에 넣어야 합니다.</HD_ModularWeapon_PartUnavailable>
-  <HD_ModularWeapon_InstantCraft>즉시 제작</HD_ModularWeapon_InstantCraft>
-  <HD_ModularWeapon_MaterialUnavailable>제작 재료 부족</HD_ModularWeapon_MaterialUnavailable>
   <HD_ModularWeapon_MaterialRequired>작업대 근처에 {0} {1}개가 필요합니다.</HD_ModularWeapon_MaterialRequired>
-  <HD_ModularWeapon_CraftCost>제작 시 재료: {0} (기본 부착물은 별도)</HD_ModularWeapon_CraftCost>
-  <HD_ModularWeapon_MustObtain>별도 획득 필요</HD_ModularWeapon_MustObtain>
-  <HD_ModularWeapon_ResearchRequired>필요 연구: {0}</HD_ModularWeapon_ResearchRequired>
-  <HD_ModularWeapon_CatalogGroup_Discouraged>비권장 파츠</HD_ModularWeapon_CatalogGroup_Discouraged>
-  <HD_ModularWeapon_CatalogGroup_Core>작동부와 리시버</HD_ModularWeapon_CatalogGroup_Core>
-  <HD_ModularWeapon_CatalogGroup_Barrel>총열과 총구</HD_ModularWeapon_CatalogGroup_Barrel>
-  <HD_ModularWeapon_CatalogGroup_Furniture>손잡이와 외장</HD_ModularWeapon_CatalogGroup_Furniture>
-  <HD_ModularWeapon_CatalogGroup_Magazine>탄창과 탄약</HD_ModularWeapon_CatalogGroup_Magazine>
-  <HD_ModularWeapon_CatalogGroup_Sights>조준기와 마운트</HD_ModularWeapon_CatalogGroup_Sights>
-  <HD_ModularWeapon_CatalogGroup_Electronics>조명과 레이저</HD_ModularWeapon_CatalogGroup_Electronics>
-  <HD_ModularWeapon_CatalogGroup_Other>기타 파츠</HD_ModularWeapon_CatalogGroup_Other>
-  <HD_ModularWeapon_DiscouragedTopGrip>상부 레일의 손잡이는 조준을 방해하고 효용이 거의 없습니다.</HD_ModularWeapon_DiscouragedTopGrip>
-  <HD_ModularWeapon_DiscouragedBottomSight>하부 레일의 조준기는 정상적인 조준에 사용할 수 없습니다.</HD_ModularWeapon_DiscouragedBottomSight>
-  <HD_ModularWeapon_SideGripEfficiency>측면 수직손잡이는 조작성과 총구 제어 이득의 45%를 제공합니다. 가장 효과적인 손잡이 하나만 이득을 주지만, 모든 파츠의 무게는 합산됩니다.</HD_ModularWeapon_SideGripEfficiency>
-  <HD_ModularWeapon_RailPanelEfficiency>레일 패널은 어느 레일에 달아도 인체공학 이득이 같습니다. 두 번째와 세 번째 패널의 이득은 절반과 4분의 1로 줄지만 무게는 모두 합산됩니다.</HD_ModularWeapon_RailPanelEfficiency>
   <HD_ModularWeapon_SelectWeaponTitle>개조할 총기 선택</HD_ModularWeapon_SelectWeaponTitle>
   <HD_ModularWeapon_SelectWeaponDesc>미리보기에서 각 총기의 현재 모딩 상태를 확인하고 개조할 총기를 선택하세요. 해당 정착민이 작업대에 도착하면 모딩 창이 열립니다.</HD_ModularWeapon_SelectWeaponDesc>
   <HD_ModularWeapon_SelectWeaponAction>작업대에서 개조</HD_ModularWeapon_SelectWeaponAction>
@@ -117,89 +18,8 @@
   <HD_ModularPartsBox_NoInstallJob>도달할 수 있는 빈 총기 작업대나 운반 가능한 정착민이 없습니다.</HD_ModularPartsBox_NoInstallJob>
   <HD_ModularWeaponBench_NoWeapon>개조 가능한 모듈형 총기를 든 정착민이 없습니다.</HD_ModularWeaponBench_NoWeapon>
   <HD_ModularWeaponBench_CannotStart>선택한 정착민이 총기 개조 작업을 시작할 수 없습니다.</HD_ModularWeaponBench_CannotStart>
-  <HD_ModularWeaponBench_WieldedBy>{0} — {1} 휴대 중</HD_ModularWeaponBench_WieldedBy>
-  <HD_ModularPartsBox_Empty>보관 중인 총기 파츠가 없습니다.</HD_ModularPartsBox_Empty>
-  <HD_ModularPartsBox_Total>보관된 총기 파츠: {0}</HD_ModularPartsBox_Total>
-  <HD_ModularPartsBox_More>외 {0}종</HD_ModularPartsBox_More>
-  <HD_ModularPartsBox_Absorb>주변 파츠 보관</HD_ModularPartsBox_Absorb>
-  <HD_ModularPartsBox_AbsorbDesc>8칸 안의 모듈형 파츠를 이 상자에 보관합니다. 소형 파츠는 수량으로, 독립 파츠는 아이템으로 보관합니다.</HD_ModularPartsBox_AbsorbDesc>
-  <HD_ModularPartsBox_Absorbed>총기 파츠 {0}개를 보관했습니다.</HD_ModularPartsBox_Absorbed>
-  <HD_ModularWeapon_ExportPreset>&#54532;&#47532;&#49483; XML &#45236;&#48372;&#45236;&#44592;</HD_ModularWeapon_ExportPreset>
-  <HD_ModularWeapon_ExportPresetDesc>&#54788;&#51116; &#52509;&#44592;&#51032; &#51204;&#52404; &#51116;&#44480; &#51312;&#47549; &#44396;&#49457;&#51012; &#54532;&#47532;&#49483; Def XML&#47196; &#53364;&#47549;&#48372;&#46300;&#50640; &#48373;&#49324;&#54633;&#45768;&#45796;.</HD_ModularWeapon_ExportPresetDesc>
-  <HD_ModularWeapon_ExportPresetCopied>&#52509;&#44592; &#54532;&#47532;&#49483; XML&#51012; &#53364;&#47549;&#48372;&#46300;&#50640; &#48373;&#49324;&#54664;&#49845;&#45768;&#45796;.</HD_ModularWeapon_ExportPresetCopied>
-  <HD_ModularWeapon_CategoryRequired>&#54596;&#49688; &#48512;&#54408;</HD_ModularWeapon_CategoryRequired>
-  <HD_ModularWeapon_CategoryFunctional>&#44592;&#45733; &#48512;&#54408;</HD_ModularWeapon_CategoryFunctional>
-  <HD_ModularWeapon_CategoryOptional>&#49440;&#53469; &#48512;&#54408;</HD_ModularWeapon_CategoryOptional>
-  <HD_ModularWeapon_MissingRequiredParts>{0}&#51008;(&#45716;) &#54596;&#49688; &#48512;&#54408;&#51060; &#50630;&#50612; &#44201;&#48156;&#54624; &#49688; &#50630;&#49845;&#45768;&#45796;: {1}.</HD_ModularWeapon_MissingRequiredParts>
-  <HD_ModularWeapon_FunctionOperational>&#44592;&#45733;: &#51221;&#49345; &#51089;&#46041;</HD_ModularWeapon_FunctionOperational>
-  <HD_ModularWeapon_FunctionBlocked>&#44592;&#45733;: &#44201;&#48156; &#48520;&#44032; (&#54596;&#49688; &#48512;&#54408; &#45572;&#46973;: {0})</HD_ModularWeapon_FunctionBlocked>
-  <HD_ModularWeapon_FunctionDegraded>&#44592;&#45733; &#51200;&#54616; (&#44592;&#45733; &#48512;&#54408; &#45572;&#46973;: {0})</HD_ModularWeapon_FunctionDegraded>
-  <HD_ModularWeapon_GasTubeSetting>가스조절기 유량: {0}</HD_ModularWeapon_GasTubeSetting>
-  <HD_ModularWeapon_GasTubeReset>100%</HD_ModularWeapon_GasTubeReset>
-  <HD_ModularWeapon_GasTubeEffects>{0} RPM &#183; &#48152;&#46041; &#215;{1} &#183; &#52509;&#44396;&#54868;&#50684; &#215;{2}</HD_ModularWeapon_GasTubeEffects>
-  <HD_ModularWeapon_GasTubeUnavailable>&#51109;&#52265;&#46108; &#44032;&#49828; &#49884;&#49828;&#53596;&#51060; &#50630;&#50612; &#51200;&#51109;&#46108; &#49444;&#51221;&#51060; &#48708;&#54876;&#49457;&#54868;&#46121;&#45768;&#45796;.</HD_ModularWeapon_GasTubeUnavailable>
-  <HD_ModularWeapon_GasTubeDesc>&#51312;&#47549;&#46108; &#52509;&#44592;&#51032; &#44032;&#49828; &#50976;&#47049;&#51012; &#51312;&#51208;&#54633;&#45768;&#45796;. &#50976;&#47049;&#51012; &#45230;&#52628;&#47732; &#50672;&#49324;&#49549;&#46020;&#50752; &#48152;&#46041;&#51060; &#44057;&#51060; &#51460;&#44256;, &#45458;&#51060;&#47732; &#46168; &#45796; &#45720;&#50612;&#45225;&#45768;&#45796;. &#44592;&#44228;&#51201; RPM &#54620;&#44228;&#45716; &#45336;&#51648; &#50506;&#49845;&#45768;&#45796;.</HD_ModularWeapon_GasTubeDesc>
-  <HD_ModularWeapon_RejectNoPart>유효한 파츠가 지정되지 않았습니다.</HD_ModularWeapon_RejectNoPart>
-  <HD_ModularWeapon_RejectCycle>이 파츠를 장착하면 순환 연결이 생깁니다.</HD_ModularWeapon_RejectCycle>
-  <HD_ModularWeapon_RejectSocketMissing>{1}에 {0} 장착부가 없습니다.</HD_ModularWeapon_RejectSocketMissing>
-  <HD_ModularWeapon_RejectSocketFull>{0} 장착부의 최대 장착 수에 도달했습니다.</HD_ModularWeapon_RejectSocketFull>
-  <HD_ModularWeapon_RejectNotModularPart>{0}은(는) 모듈식 총기 파츠가 아닙니다.</HD_ModularWeapon_RejectNotModularPart>
-  <HD_ModularWeapon_RejectNoMount>{0}에 결합부가 없습니다.</HD_ModularWeapon_RejectNoMount>
-  <HD_ModularWeapon_RejectIncompatible>{0}은(는) {1} 장착부와 호환되지 않습니다.</HD_ModularWeapon_RejectIncompatible>
-  <HD_ModularWeapon_RejectSpawned>지도에 놓인 파츠는 회수한 뒤 장착해야 합니다.</HD_ModularWeapon_RejectSpawned>
-  <HD_ModularWeapon_RejectMoveFailed>파츠를 조립체 안으로 옮기지 못했습니다.</HD_ModularWeapon_RejectMoveFailed>
-  <HD_ModularWeapon_RejectAttachedPartMissing>장착된 파츠가 더 이상 존재하지 않습니다.</HD_ModularWeapon_RejectAttachedPartMissing>
-  <HD_ModularWeapon_RejectNotRail>이 파츠는 레일에 장착되어 있지 않습니다.</HD_ModularWeapon_RejectNotRail>
-  <HD_ModularWeapon_RejectSelectedIncompatible>선택한 파츠는 이 장착부와 호환되지 않습니다.</HD_ModularWeapon_RejectSelectedIncompatible>
-  <HD_ModularWeapon_RejectRailTooShort>{0}이(가) {1} 레일보다 깁니다.</HD_ModularWeapon_RejectRailTooShort>
-  <HD_ModularWeapon_RejectNoFreeRailSpan>{0} 레일에 빈 공간이 없습니다.</HD_ModularWeapon_RejectNoFreeRailSpan>
-  <HD_ModularWeapon_RejectDoesNotFitRail>{0}은(는) {1} 레일 안에 들어가지 않습니다.</HD_ModularWeapon_RejectDoesNotFitRail>
-  <HD_ModularWeapon_RejectRailOverlap>{0}이(가) {2} 레일에서 {1}과(와) 겹칩니다.</HD_ModularWeapon_RejectRailOverlap>
-  <HD_ModularWeapon_FallbackWeapon>총기</HD_ModularWeapon_FallbackWeapon>
-  <HD_ModularWeapon_FallbackWeaponUser>총기 사용자</HD_ModularWeapon_FallbackWeaponUser>
-  <HD_ModularWeapon_ProjectileMass>탄자 질량</HD_ModularWeapon_ProjectileMass>
-  <HD_ModularWeapon_BarrelLength>총열 길이</HD_ModularWeapon_BarrelLength>
-  <HD_ModularWeapon_ReferenceVelocity>기준 탄속</HD_ModularWeapon_ReferenceVelocity>
-  <HD_ModularWeapon_MuzzleVelocity>총구 탄속</HD_ModularWeapon_MuzzleVelocity>
-  <HD_ModularWeapon_MuzzleEnergy>총구 운동에너지</HD_ModularWeapon_MuzzleEnergy>
-  <HD_ModularWeapon_DamageTransfer>에너지 전달 효율</HD_ModularWeapon_DamageTransfer>
-  <HD_ModularWeapon_PenetrationEfficiency>관통 효율</HD_ModularWeapon_PenetrationEfficiency>
-  <HD_ModularWeapon_ReferenceDamage>탄종 기준 피해량</HD_ModularWeapon_ReferenceDamage>
-  <HD_ModularWeapon_ReferencePenetration>탄종 기준 관통력</HD_ModularWeapon_ReferencePenetration>
-  <HD_ModularWeapon_ProjectileDamage>탄환 피해량</HD_ModularWeapon_ProjectileDamage>
-  <HD_ModularWeapon_ProjectilePenetration>방어구 관통력</HD_ModularWeapon_ProjectilePenetration>
-  <HD_ModularWeapon_FragmentationChance>파편화 확률</HD_ModularWeapon_FragmentationChance>
-  <HD_ModularWeapon_BallisticsHint>수치는 총구·방어구 미통과 기준입니다. 총열 탄속 차이는 직접 피해·관통이 아닌 파편화에만 적용됩니다. 탄종 기준 거리 감쇠는 유지되며, 통과한 방어구는 파편화를 추가로 낮춥니다. 파편 상처는 직접 피해와 별도입니다.</HD_ModularWeapon_BallisticsHint>
   <HD_ModularWeapon_EffectiveRange>유효 사거리</HD_ModularWeapon_EffectiveRange>
-  <HD_ModularWeapon_MechanicalRangeFactor>기계적 사거리 배율</HD_ModularWeapon_MechanicalRangeFactor>
-  <HD_ModularWeapon_RangeFactor>최종 사거리 배율</HD_ModularWeapon_RangeFactor>
-  <HD_Placement_CopyBatch>전체 XML 복사</HD_Placement_CopyBatch>
-  <HD_Placement_SaveBatch>전체 한 번에 저장</HD_Placement_SaveBatch>
-  <HD_Placement_SwitchWeapon>총기 전환</HD_Placement_SwitchWeapon>
-  <HD_Placement_BatchStatus>저장 목록: 총기 {0}개 / 공용 파츠 {1}종 — {2}   |   선택 {3}개</HD_Placement_BatchStatus>
-  <HD_Placement_Unsaved>미저장</HD_Placement_Unsaved>
-  <HD_Placement_Saved>저장됨</HD_Placement_Saved>
-  <HD_Placement_SessionHint>창을 닫아도 현재 게임 세션의 저장 목록은 유지됩니다. 불러오기·재시작 전에 XML로 저장하세요. Ctrl+클릭으로 다중 선택하고 드래그하면 그림 위치만 함께 움직입니다. 되돌리기는 총기에 관계없이 마지막 편집부터 취소합니다.</HD_Placement_SessionHint>
-  <HD_Placement_MultiHint>Ctrl+클릭: 다중 선택 / 그림 함께 이동</HD_Placement_MultiHint>
-  <HD_Placement_Copied>모든 총기·파츠의 XML을 복사했습니다. 재시작 후에도 남기려면 파일로 저장하세요.</HD_Placement_Copied>
-  <HD_Placement_Exported>총기 {0}개 / 공용 파츠 {1}종을 XML 한 파일로 저장했습니다: {2}</HD_Placement_Exported>
-  <HD_Placement_ExportFailed>저장에 실패했습니다. 편집값과 저장 목록은 유지됩니다. 로그를 확인하세요.</HD_Placement_ExportFailed>
-  <HD_ModularWeapon_ConflictingPart>충돌 파츠 있음</HD_ModularWeapon_ConflictingPart>
-  <HD_ModularWeapon_RejectPartConflict>{0}: {1}와(과) 함께 장착할 수 없습니다. 충돌하는 파츠를 먼저 제거하거나 교체하세요.</HD_ModularWeapon_RejectPartConflict>
-  <HD_ModularWeapon_RejectConditionalPartConflict>{2} 장착 시 {0}와(과) {1}은(는) 함께 장착할 수 없습니다. 해당 파츠 중 하나를 먼저 제거하거나 교체하세요.</HD_ModularWeapon_RejectConditionalPartConflict>
-  <HD_ModularWeapon_RejectSecondOptic>{0}: 이미 {1}이(가) 조준경으로 달려 있어 장착할 수 없습니다. 먼저 제거하세요.</HD_ModularWeapon_RejectSecondOptic>
-  <HD_ModularWeapon_RejectSecondMagnifier>{0}: 이미 {1}이(가) 배율기로 달려 있어 장착할 수 없습니다. 먼저 제거하세요.</HD_ModularWeapon_RejectSecondMagnifier>
-  <HD_ModularWeapon_RejectSecondForegrip>{0}: 이미 {1}이(가) 손잡이로 달려 있어 장착할 수 없습니다. 먼저 제거하세요.</HD_ModularWeapon_RejectSecondForegrip>
-  <HD_ModularWeapon_ProjectilesPerShot>한 발당 탄자 수</HD_ModularWeapon_ProjectilesPerShot>
-  <HD_ModularWeapon_DamagePerProjectile>탄자당 피해량</HD_ModularWeapon_DamagePerProjectile>
-  <HD_ModularWeapon_DuplexHint>탄약 한 발로 탄자 {0}개를 발사합니다. 탄자는 각각 충돌·관통 판정을 받으며 피해량은 탄자당 수치입니다.</HD_ModularWeapon_DuplexHint>
   <HD_ModularWeapon_WarmupSeconds>조준 준비 시간</HD_ModularWeapon_WarmupSeconds>
-  <HD_ModularWeapon_StockExtension>개머리판 인출</HD_ModularWeapon_StockExtension>
-  <HD_ModularWeapon_StockSupport>견착 지지</HD_ModularWeapon_StockSupport>
-  <HD_ModularWeapon_HandlingLength>취급 전장</HD_ModularWeapon_HandlingLength>
-  <HD_ModularWeapon_AccuracyModel>정확도 구성</HD_ModularWeapon_AccuracyModel>
   <HD_ModularWeapon_AccuracyBreakdown>기계 상한 {0} × 조준 효율 {1} × 유지 효율 {2} = {3} (보통 품질 장비 기준).</HD_ModularWeapon_AccuracyBreakdown>
-  <HD_ModularWeapon_TimingHint>조준 준비는 발사 전 획득, 쿨다운은 발사·점사 후 회복입니다. 기계식 RPM과는 별개입니다. 유효 조준 그룹이 여러 개면 표적 거리에 맞는 그룹의 준비 시간을 쓰며, 미리보기는 대표 활성 그룹을 사용합니다.</HD_ModularWeapon_TimingHint>
-  <HD_ModularWeapon_AmmunitionPrecisionFactor>탄약 정밀도 배율</HD_ModularWeapon_AmmunitionPrecisionFactor>
   <HD_StartingModularWeapon_Entry>{0} ({1})</HD_StartingModularWeapon_Entry>
 </LanguageData>

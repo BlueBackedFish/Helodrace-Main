@@ -36,16 +36,12 @@
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_919GoldDot</texPath></graphicData>
     <statBases><Mass>0.012</Mass><MarketValue>3</MarketValue></statBases>
     <comps>
-      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
         <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
         <ammunitionType>9x19 Gold Dot +P</ammunitionType>
-        <ammunitionCaliber>9x19</ammunitionCaliber><projectileDiameterMm>9.03</projectileDiameterMm>
+        <ammunitionCaliber>9x19</ammunitionCaliber>
         <projectileOverride>HD_Bullet_919GoldDot_Proj</projectileOverride>
-        <casingMoteDef>HD_Mote_Shell919_Mote</casingMoteDef>
         <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919GoldDot</feedingRoundTexPath>
-        <overridePriority>22</overridePriority>
-        <mounts><li><id>ammunition_mount</id><socketTags><li>mp5_ammunition</li><li>p320_ammunition</li></socketTags></li></mounts>
       </li>
     </comps>
   </ThingDef>
@@ -82,16 +78,12 @@
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_919HST</texPath></graphicData>
     <statBases><Mass>0.013</Mass><MarketValue>3</MarketValue></statBases>
     <comps>
-      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
         <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
         <ammunitionType>9x19 HST 147gr</ammunitionType>
-        <ammunitionCaliber>9x19</ammunitionCaliber><projectileDiameterMm>9.03</projectileDiameterMm>
+        <ammunitionCaliber>9x19</ammunitionCaliber>
         <projectileOverride>HD_Bullet_919HST_Proj</projectileOverride>
-        <casingMoteDef>HD_Mote_Shell919_Mote</casingMoteDef>
         <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919HST</feedingRoundTexPath>
-        <overridePriority>22</overridePriority>
-        <mounts><li><id>ammunition_mount</id><socketTags><li>mp5_ammunition</li><li>p320_ammunition</li></socketTags></li></mounts>
       </li>
     </comps>
   </ThingDef>
@@ -128,16 +120,12 @@
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_919CriticalDuty</texPath></graphicData>
     <statBases><Mass>0.012</Mass><MarketValue>3</MarketValue></statBases>
     <comps>
-      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
         <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
         <ammunitionType>9x19 Critical Duty</ammunitionType>
-        <ammunitionCaliber>9x19</ammunitionCaliber><projectileDiameterMm>9.03</projectileDiameterMm>
+        <ammunitionCaliber>9x19</ammunitionCaliber>
         <projectileOverride>HD_Bullet_919CriticalDuty_Proj</projectileOverride>
-        <casingMoteDef>HD_Mote_Shell919_Mote</casingMoteDef>
         <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919CriticalDuty</feedingRoundTexPath>
-        <overridePriority>23</overridePriority>
-        <mounts><li><id>ammunition_mount</id><socketTags><li>mp5_ammunition</li><li>p320_ammunition</li></socketTags></li></mounts>
       </li>
     </comps>
   </ThingDef>
@@ -174,16 +162,12 @@
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_919AP</texPath></graphicData>
     <statBases><Mass>0.011</Mass><MarketValue>4</MarketValue></statBases>
     <comps>
-      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
         <requiredResearch><li>HelodAdvancedAmmunition</li></requiredResearch>
-        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
         <ammunitionType>9x19 7N21 (AP)</ammunitionType>
-        <ammunitionCaliber>9x19</ammunitionCaliber><projectileDiameterMm>9.03</projectileDiameterMm>
+        <ammunitionCaliber>9x19</ammunitionCaliber>
         <projectileOverride>HD_Bullet_919AP_Proj</projectileOverride>
-        <casingMoteDef>HD_Mote_Shell919_Mote</casingMoteDef>
         <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919AP</feedingRoundTexPath>
-        <overridePriority>25</overridePriority>
-        <mounts><li><id>ammunition_mount</id><socketTags><li>mp5_ammunition</li><li>p320_ammunition</li></socketTags></li></mounts>
       </li>
     </comps>
   </ThingDef>
@@ -220,16 +204,12 @@
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_919JHP</texPath></graphicData>
     <statBases><Mass>0.012</Mass><MarketValue>2</MarketValue></statBases>
     <comps>
-      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
         <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
         <ammunitionType>9x19 JHP</ammunitionType>
-        <ammunitionCaliber>9x19</ammunitionCaliber><projectileDiameterMm>9.03</projectileDiameterMm>
+        <ammunitionCaliber>9x19</ammunitionCaliber>
         <projectileOverride>HD_Bullet_919JHP_Proj</projectileOverride>
-        <casingMoteDef>HD_Mote_Shell919_Mote</casingMoteDef>
         <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919JHP</feedingRoundTexPath>
-        <overridePriority>21</overridePriority>
-        <mounts><li><id>ammunition_mount</id><socketTags><li>mp5_ammunition</li><li>p320_ammunition</li></socketTags></li></mounts>
       </li>
     </comps>
   </ThingDef>
@@ -267,16 +247,12 @@
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_919Tracer</texPath></graphicData>
     <statBases><Mass>0.012</Mass><MarketValue>2</MarketValue></statBases>
     <comps>
-      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
         <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-        <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
         <ammunitionType>9x19 Tracer</ammunitionType>
-        <ammunitionCaliber>9x19</ammunitionCaliber><projectileDiameterMm>9.03</projectileDiameterMm>
+        <ammunitionCaliber>9x19</ammunitionCaliber>
         <projectileOverride>HD_Bullet_919Tracer_Proj</projectileOverride>
-        <casingMoteDef>HD_Mote_Shell919_Mote</casingMoteDef>
         <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919Tracer</feedingRoundTexPath>
-        <overridePriority>21</overridePriority>
-        <mounts><li><id>ammunition_mount</id><socketTags><li>mp5_ammunition</li><li>p320_ammunition</li></socketTags></li></mounts>
       </li>
     </comps>
   </ThingDef>

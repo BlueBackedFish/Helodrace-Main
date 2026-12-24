@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Pistol cartridges also fired by submachine guns (M1A1, M3A1 and MP5). -->
+  <ThingDef ParentName="HD_ModularWeaponPartBase">
+    <defName>HD_ModularPart_Ammunition_45ACPM1911_Part</defName><label>.45 ACP M1911 ammunition (FMJ)</label>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_45ACPM1911</texPath></graphicData>
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"><requiredResearch><li>HelodSamiAutomaticPistol</li></requiredResearch><ammunitionCaliber>45ACP</ammunitionCaliber><ammunitionType>.45 ACP (FMJ)</ammunitionType><projectileOverride>HD_Bullet_45ACP_Proj</projectileOverride><feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_45ACPM1911</feedingRoundTexPath>
+    </li></comps>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_ModularPart_Ammunition_919M882_P320_Part</defName><label>9x19mm M882 P320 ammunition (FMJ)</label>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_919M882</texPath></graphicData>
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"><requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch><ammunitionType>9x19 M882 (FMJ)</ammunitionType><ammunitionCaliber>9x19</ammunitionCaliber><projectileOverride>HD_Bullet_919M882_Proj</projectileOverride><feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919M882</feedingRoundTexPath></li></comps>
+  </ThingDef>
+
+</Defs>

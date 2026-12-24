@@ -4,7 +4,6 @@ using HarmonyLib;
 using RimWorld;
 using UnityEngine;
 using Verse;
-using Helodrace.ModernWar;
 
 namespace Helodrace
 {

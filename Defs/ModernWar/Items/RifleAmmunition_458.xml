@@ -170,17 +170,12 @@
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Bullet_458JHP</texPath></graphicData>
     <statBases><MarketValue>3.5</MarketValue></statBases>
     <comps>
-      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
         <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-        <storageMode>Internal</storageMode>
-        <hideWhenAttached>true</hideWhenAttached>
         <ammunitionType>.458 SOCOM 300gr (JHP)</ammunitionType>
         <ammunitionCaliber>458Socom</ammunitionCaliber>
-        <projectileDiameterMm>11.63</projectileDiameterMm>
         <projectileOverride>HD_Bullet_458Socom300_Proj</projectileOverride>
-        <casingMoteDef>HD_Mote_Shell458_Mote</casingMoteDef>
         <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_458JHP</feedingRoundTexPath>
-        <overridePriority>20</overridePriority>
         <internalStats>
           <recoilImpulse>4.5</recoilImpulse>
           <muzzleRise>3.5</muzzleRise>
@@ -198,17 +193,12 @@
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Bullet_458Sub500</texPath></graphicData>
     <statBases><MarketValue>4.0</MarketValue></statBases>
     <comps>
-      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
         <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-        <storageMode>Internal</storageMode>
-        <hideWhenAttached>true</hideWhenAttached>
         <ammunitionType>.458 SOCOM 500gr (Sub)</ammunitionType>
         <ammunitionCaliber>458Socom</ammunitionCaliber>
-        <projectileDiameterMm>11.63</projectileDiameterMm>
         <projectileOverride>HD_Bullet_458Socom500Sub_Proj</projectileOverride>
-        <casingMoteDef>HD_Mote_Shell458_Mote</casingMoteDef>
         <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_458Sub500</feedingRoundTexPath>
-        <overridePriority>20</overridePriority>
         <internalStats>
           <recoilImpulse>3.8</recoilImpulse>
           <muzzleRise>2.8</muzzleRise>
@@ -226,17 +216,12 @@
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Bullet_458TacTx</texPath></graphicData>
     <statBases><MarketValue>5.0</MarketValue></statBases>
     <comps>
-      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
         <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-        <storageMode>Internal</storageMode>
-        <hideWhenAttached>true</hideWhenAttached>
         <ammunitionType>.458 SOCOM TAC-TX</ammunitionType>
         <ammunitionCaliber>458Socom</ammunitionCaliber>
-        <projectileDiameterMm>11.63</projectileDiameterMm>
         <projectileOverride>HD_Bullet_458SocomTacTx_Proj</projectileOverride>
-        <casingMoteDef>HD_Mote_Shell458_Mote</casingMoteDef>
         <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_458TacTx</feedingRoundTexPath>
-        <overridePriority>20</overridePriority>
         <internalStats>
           <recoilImpulse>4.6</recoilImpulse>
           <muzzleRise>3.5</muzzleRise>
@@ -254,17 +239,12 @@
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Bullet_458Ftx</texPath></graphicData>
     <statBases><MarketValue>4.5</MarketValue></statBases>
     <comps>
-      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
         <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-        <storageMode>Internal</storageMode>
-        <hideWhenAttached>true</hideWhenAttached>
         <ammunitionType>.458 SOCOM 325gr (FTX)</ammunitionType>
         <ammunitionCaliber>458Socom</ammunitionCaliber>
-        <projectileDiameterMm>11.63</projectileDiameterMm>
         <projectileOverride>HD_Bullet_458Socom325Ftx_Proj</projectileOverride>
-        <casingMoteDef>HD_Mote_Shell458_Mote</casingMoteDef>
         <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_458Ftx</feedingRoundTexPath>
-        <overridePriority>20</overridePriority>
         <internalStats>
           <recoilImpulse>4.7</recoilImpulse>
           <muzzleRise>3.6</muzzleRise>
@@ -282,17 +262,12 @@
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Bullet_458XP</texPath></graphicData>
     <statBases><MarketValue>5.5</MarketValue></statBases>
     <comps>
-      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
         <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-        <storageMode>Internal</storageMode>
-        <hideWhenAttached>true</hideWhenAttached>
         <ammunitionType>.458 SOCOM 300gr (XP)</ammunitionType>
         <ammunitionCaliber>458Socom</ammunitionCaliber>
-        <projectileDiameterMm>11.63</projectileDiameterMm>
         <projectileOverride>HD_Bullet_458Socom300Xp_Proj</projectileOverride>
-        <casingMoteDef>HD_Mote_Shell458_Mote</casingMoteDef>
         <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_458XP</feedingRoundTexPath>
-        <overridePriority>20</overridePriority>
         <internalStats>
           <recoilImpulse>4.6</recoilImpulse>
           <muzzleRise>3.4</muzzleRise>
@@ -310,17 +285,12 @@
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Bullet_458Cast</texPath></graphicData>
     <statBases><MarketValue>3.8</MarketValue></statBases>
     <comps>
-      <li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
         <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-        <storageMode>Internal</storageMode>
-        <hideWhenAttached>true</hideWhenAttached>
         <ammunitionType>.458 SOCOM 405gr (Cast)</ammunitionType>
         <ammunitionCaliber>458Socom</ammunitionCaliber>
-        <projectileDiameterMm>11.63</projectileDiameterMm>
         <projectileOverride>HD_Bullet_458Socom405Cast_Proj</projectileOverride>
-        <casingMoteDef>HD_Mote_Shell458_Mote</casingMoteDef>
         <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_458Cast</feedingRoundTexPath>
-        <overridePriority>20</overridePriority>
         <internalStats>
           <recoilImpulse>5.0</recoilImpulse>
           <muzzleRise>4.0</muzzleRise>

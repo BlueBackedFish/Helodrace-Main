@@ -8,15 +8,10 @@ namespace Helodrace
     /// Handling of personal firearms while reloading is tracked. The stock cooldowns were tuned when they stood in
     /// for reloading; with a real reload they shrink to the time the action needs, and the aiming time
     /// (warmup) carries the pacing. Sharpshooter fanning and double taps keep almost no recovery, as in the
-    /// Combat Extended patches. Fixed weapons read <see cref="PersonalMagazineExtension"/>; modular rifles scale.
+    /// Combat Extended patches. Fixed weapons read <see cref="PersonalMagazineExtension"/>.
     /// </summary>
     public static class PersonalReloadBalance
     {
-        /// <summary>Modular rifles keep their mechanical rate-of-fire floor; the recoil-recovery cooldown above it shrinks.</summary>
-        public const float ModularCooldownScale = 0.5f;
-        /// <summary>Modular rifles aim longer in exchange.</summary>
-        public const float ModularWarmupScale = 1.2f;
-
         public static CompPersonalMagazine TrackedMagazine(Thing weapon)
         {
             CompPersonalMagazine magazine = weapon?.TryGetComp<CompPersonalMagazine>();

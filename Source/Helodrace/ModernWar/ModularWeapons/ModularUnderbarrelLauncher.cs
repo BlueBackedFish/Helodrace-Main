@@ -215,26 +215,7 @@ namespace Helodrace.ModernWar
     public static class ModularUnderbarrelLauncherUtility
     {
         public static CompModularUnderbarrelLauncher Installed(Thing weapon)
-        {
-            CompModularWeaponNode root = weapon?.TryGetComp<CompModularWeaponNode>();
-            if (root == null) return weapon?.TryGetComp<Helodrace.ModernWar.ModularGraph.CompGraphModularWeapon>()?.Launcher;
-            if (root.Props.isAssemblyRoot != true) return null;
-            foreach (ModularRenderNode node in root.RenderSnapshot())
-            {
-                CompModularUnderbarrelLauncher launcher = node?.thing
-                    ?.TryGetComp<CompModularUnderbarrelLauncher>();
-                if (launcher == null || node.comp == null) continue;
-                bool barrel = false;
-                bool trigger = false;
-                for (int i = 0; i < node.comp.ChildCount; i++)
-                {
-                    barrel |= node.comp.SocketIdAt(i) == "launcher_barrel";
-                    trigger |= node.comp.SocketIdAt(i) == "launcher_trigger";
-                }
-                if (barrel && trigger) return launcher;
-            }
-            return null;
-        }
+            => weapon?.TryGetComp<ModularGraph.CompGraphModularWeapon>()?.Launcher;
     }
 
     public sealed class Verb_ShootModularUnderbarrel : Verb_ShootShotgun

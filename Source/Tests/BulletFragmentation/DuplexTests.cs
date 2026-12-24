@@ -58,9 +58,7 @@ internal static class DuplexTests
         AccessTools.Field(typeof(ProjectileProperties),"damageAmountBase").SetValue(def.projectile,9);
         AccessTools.Field(typeof(ProjectileProperties),"armorPenetrationBase").SetValue(def.projectile,.14f);
         def.modExtensions=new List<DefModExtension>{new BulletBallisticsExtension(),new DuplexProjectileExtension()};
-        var weapon=Bare<ThingWithComps>();var comp=new Helodrace.ModernWar.CompModularWeaponNode {parent=weapon};
-        AccessTools.Field(typeof(ThingWithComps),"comps").SetValue(weapon,new List<ThingComp>{comp});
-        comp.ConvertedStats.BarrelLengthInches=20;
+        var weapon=Bare<ThingWithComps>();
         var coverDef=Bare<ThingDef>();var first=Make(def);
         launches=impacts=FixtureProjectile.Creations=0;
         Rand.PushState(24681);
@@ -68,9 +66,7 @@ internal static class DuplexTests
         finally{Rand.PopState();}
         check(launches==2 && FixtureProjectile.Creations==1 && first.Companion!=null,"One duplex launch produces exactly two native bullet launches, without recursive splitting");
         check(friendly && equipment==weapon && cover==coverDef,"Companion preserves friendly-fire policy, equipment and cover metadata");
-        var snapshotField=AccessTools.Field(typeof(Projectile_BallisticBullet),"ballistics");
-        var a=(BulletBallisticsSnapshot)snapshotField.GetValue(first);var b=(BulletBallisticsSnapshot)snapshotField.GetValue(first.Companion);
-        check(a!=null && b!=null && !ReferenceEquals(a,b) && a.referenceDamage==9 && b.referenceDamage==9,"Both bullets capture separate ballistic snapshots rather than duplicating direct damage at one impact");
+        check(first.DamageAmount==9 && first.Companion.DamageAmount==9,"Both bullets carry the full projectile damage, not one doubled impact");
         var impact=AccessTools.Method(typeof(Bullet),"Impact");impact.Invoke(first,new object[]{pawn,false});impact.Invoke(first.Companion,new object[]{pawn,true});
         check(impacts==2 && FixtureProjectile.Creations==1,"Both bullets use independent native impact/shield handling and do not split on impact");
         var endpoint=first.Companion.Endpoint;
@@ -81,11 +77,10 @@ internal static class DuplexTests
             Scribe.saver.InitSaving(path,"test");first.Companion.ExposeData();Scribe.saver.FinalizeSaving();
             var loaded=Make(def);Scribe.loader.InitLoading(path);loaded.ExposeData();Scribe.loader.FinalizeLoading();
             check((bool)AccessTools.Field(typeof(Projectile_DuplexBullet),"companionIssued").GetValue(loaded),"The companion/split guard survives save/load");
-            check(((BulletBallisticsSnapshot)snapshotField.GetValue(loaded)).referenceDamage==9,"Duplex save/load preserves the ballistic damage snapshot");
             loaded.Launch(pawn,Vector3.zero,new IntVec3(20,0,0),new IntVec3(20,0,0),ProjectileHitFlags.All);
             check(FixtureProjectile.Creations==1,"A restored companion cannot create another bullet");
         }
         finally{Scribe.ForceStop();if(File.Exists(path))File.Delete(path);}
-        Console.WriteLine("PASS: production duplex launch recursion guard, independent ballistic snapshots/impacts, metadata and Scribe roundtrip.");
+        Console.WriteLine("PASS: production duplex launch recursion guard, independent impacts, metadata and Scribe roundtrip.");
     }
 }

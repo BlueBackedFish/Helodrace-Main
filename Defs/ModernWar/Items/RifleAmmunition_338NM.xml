@@ -18,23 +18,12 @@
     <description>Heavy long-range match cartridge. Its 300-grain open-tip bullet carries more energy downrange than the .300 Norma Magnum and pierces light cover more easily, at the cost of recoil.</description>
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_338NM</texPath></graphicData>
     <statBases><Mass>0.052</Mass><MarketValue>7</MarketValue></statBases>
-    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
       <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-      <graphicLayer>0</graphicLayer><storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
       <ammunitionType>.338 NM (OTM)</ammunitionType><ammunitionCaliber>338NM</ammunitionCaliber>
-      <projectileDiameterMm>8.6</projectileDiameterMm>
-      <projectileOverride>HD_Bullet_338NM_Proj</projectileOverride><overridePriority>20</overridePriority>
-      <casingMoteDef>HD_Mote_Shell338NM_Mote</casingMoteDef>
+      <projectileOverride>HD_Bullet_338NM_Proj</projectileOverride>
       <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_338NM</feedingRoundTexPath>
-      <mounts><li><id>mk22_ammunition_mount</id><socketTags><li>mk22_ammunition</li></socketTags></li></mounts>
     </li></comps>
   </ThingDef>
 
-  <ThingDef ParentName="MoteBase">
-    <defName>HD_Mote_Shell338NM_Mote</defName>
-    <label>.338 Norma Magnum cartridge case</label>
-    <altitudeLayer>MoteOverhead</altitudeLayer>
-    <graphicData><texPath>Weapons/Modular/Ammunition/Shell/HD_Shell_338NM</texPath><graphicClass>Graphic_Mote</graphicClass><drawSize>(0.21,0.21)</drawSize></graphicData>
-    <mote><fadeInTime>0</fadeInTime><solidTime>0.7</solidTime><fadeOutTime>0.3</fadeOutTime><archHeight>0.26</archHeight><archDuration>0.4</archDuration><speedPerTime>-2.8</speedPerTime></mote>
-  </ThingDef>
 </Defs>

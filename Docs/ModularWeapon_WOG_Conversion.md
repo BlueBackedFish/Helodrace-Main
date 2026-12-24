@@ -1990,3 +1990,16 @@ M1A1 카빈(`M1A1Carbine`, 모델 `m1_carbine`)을 WOG 투영으로 바꿨다. M
 - **공이치기 각도:** 55도로 젖히면 스퍼가 비버테일 아래로 겹쳐 32도로 줄였다. 전체 검사는 줄이기 전에, 위 게임 검사는 줄인 뒤에 돌렸다.
 
 **출처:** [위키백과 Browning Hi-Power](https://en.wikipedia.org/wiki/Browning_Hi-Power) · [American Rifleman](https://www.americanrifleman.org/articles/2017/10/24/a-look-back-at-the-browning-high-power-pistol) · [Special Ops](https://special-ops.org/?p=79964)
+
+#### 옛 트리식 조립 방식 제거 결과 (2026-12-25)
+
+**사용자 지시:** 더는 쓰지 않는 트리식 총기 조립 방식을 지운다. P320 Flux Raider 파츠 상자와 총기 파츠 상자의 보관 기능은 없애고, 연구 화면의 「해금 부품」에는 그래프 부품과 탄약을 보여 준다.
+
+- **지운 것:** 트리 부품 정의(`ModularWeapons_*.xml`), 조립 컴포넌트와 조립 창, 위치·부품 편집기, 트리 전용 작동 연출과 소리, 부품 분류·위치 패치, 파츠 상자 상인 패치, 쓰지 않는 문구 180개, 트리 그림 213장.
+- **남긴 것:** 작업대와 파츠 상자(작업대에 끼우는 물건), 부품 스탯 환산, 조준 자세, 손전등과 레이저, 총열 아래 유탄발사기, 탄약 정의.
+- **탄약:** `CompProperties_ModularAmmunition`이 투사체, 탄약 스탯, 필요 연구, 급탄 그림을 담는다. 옛 M1911·P320 파일에 있던 두 탄은 `Ammunition_Pistol.xml`로, M203 발사기 정의는 `UnderbarrelLauncher_M203A2.xml`로 옮겼다. 탄피 정의는 `WeaponCasings.xml`에 쓰는 것 세 개만 남겼다.
+- **일부러 남긴 그림:** `300BLK` 3종과 `45ACP` JHP·예광탄의 아이콘 10장은 아직 쓰는 곳이 없지만 2026-12-20에 새로 그린 것이라 두었다.
+- **검사 코드:** `ModularWeaponBalance`는 그래프 총기가 쓰는 환산식과 탄약만 검사한다(통과 704). 트리 창만 보던 `ModularWeaponNavigation`과 옛 창 비교 검사는 지우고, 스탯 막대의 움직임 검사는 `ModularWeaponStatMotion`으로 옮겼다.
+- **게임 검사:** `ModularGraph`에 연구 화면 목록과 파츠 상자 검사 3개를 더했다. 세 번 모두 끝까지 돌았고, 두 번은 통과 1518, 실패 24로 실패 항목이 변경 전과 같다. 한 번은 M79와 M32가 쏘지 못해 실패가 26이었다. 시험 지도가 매번 무작위로 바뀌므로 사격선이 막힌 것으로 추정하며, 원인을 직접 확인하지는 않았다.
+- **Combat Extended 애드온:** `CEModularWeaponStats.cs`가 지운 클래스를 참조한다. 그 부분을 걷어 내기 전에는 빌드되지 않고, 이미 빌드된 DLL도 맞지 않는다.
+- **옛 문서:** 트리 창과 부품을 설명하는 `ModularWeapon_Placement_Workspace`, `_UI_Groups`, `_UI_Icons`, `_Icon_Performance`, `_PartConflicts`, `_ProceduralOutline`, `_Muzzle_XML`, `_Texture_Structure`, `_Pistol_Animation`, `_Flashlight_Port`, `_M14_Import`, `_Development_Status`, `_Stat_Audit`, `_PartStatAudit`는 당시 기록이며 지금 코드와 맞지 않는다.

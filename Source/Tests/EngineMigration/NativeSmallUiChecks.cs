@@ -106,17 +106,22 @@ namespace Helodrace.Tests
                 }
             }
         }
+        private static bool smallActive;
+        private static bool SmallField(GR __0,string __1,ref string __result)
+        {if(!active||!smallActive)return true;Add("field",__0,__1);__result=__1;return false;}
+        private static bool SmallGroup(GR __0){if(!active||!smallActive)return true;Add("group",__0);return false;}
+        private static bool SmallEnd(){if(!active||!smallActive)return true;Add("end-group",default);return false;}
         internal static void RunSmallUi(string output,Action<bool,string> check)
         {
             var h=new Harmony("helodrace.tests.native-small-ui");InstallUi(h,scrollPrefix:nameof(SmallScroll),numericPrefix:nameof(SmallNumeric),boolPrefix:nameof(SmallBool));
             void P(Type t,string n,string p,params Type[] args)=>h.Patch(AccessTools.Method(t,n,args),prefix:new HarmonyMethod(typeof(NativeWindowSubmissionChecks),p));
-            P(typeof(Widgets),"TextField",nameof(WeaponField),typeof(GR),typeof(string));
-            P(typeof(GUI),"BeginGroup",nameof(WeaponGroup),typeof(GR));P(typeof(GUI),"EndGroup",nameof(WeaponEnd),Type.EmptyTypes);
+            P(typeof(Widgets),"TextField",nameof(SmallField),typeof(GR),typeof(string));
+            P(typeof(GUI),"BeginGroup",nameof(SmallGroup),typeof(GR));P(typeof(GUI),"EndGroup",nameof(SmallEnd),Type.EmptyTypes);
             P(typeof(Text),"CalcSize",nameof(SmallSize),typeof(string));P(typeof(UI),"MouseCell",nameof(SmallCell),Type.EmptyTypes);
             h.Patch(AccessTools.PropertyGetter(typeof(ITab),"SelThing"),prefix:new HarmonyMethod(typeof(NativeWindowSubmissionChecks),nameof(SmallSelected)));
             h.Patch(AccessTools.PropertyGetter(typeof(Mouse),"IsInputBlockedNow"),prefix:new HarmonyMethod(typeof(NativeWindowSubmissionChecks),nameof(SmallBlocked)));
             h.Patch(AccessTools.Method(typeof(HelodGasDef).Assembly.GetType("Helodrace.HelodGasStore",true),"DensityPercentAt"),prefix:new HarmonyMethod(typeof(NativeWindowSubmissionChecks),nameof(SmallDensity)));
-            Map map=Find.CurrentMap;GE original=GE.current;int height=UI.screenHeight;active=weaponActive=true;smallMode=0;var things=new List<Thing>();Pawn pawn=null;
+            Map map=Find.CurrentMap;GE original=GE.current;int height=UI.screenHeight;active=smallActive=true;smallMode=0;var things=new List<Thing>();Pawn pawn=null;
             try
             {
                 pawn=PawnGenerator.GeneratePawn(new PawnGenerationRequest(DefDatabase<PawnKindDef>.GetNamed("HD_WW_HelodColonist"),Faction.OfPlayer,canGeneratePawnRelations:false));things.Add(pawn);
@@ -128,7 +133,7 @@ namespace Helodrace.Tests
                 check(smallGas==72,"native gas corner placement, threshold/cache and blocked/outside gates match frozen UI and restore font/anchor/color");
                 check(typeof(Dialog_WeaponLoadout).GetField("scrollPosition",All).FieldType==typeof(NV)&&typeof(ITab_MechanicalNetwork).GetField("scrollPosition",All).FieldType==typeof(NV),"small UI stores native scroll state and transfers host by-ref values exactly");
             }
-            finally {active=weaponActive=false;trace=null;GE.current=original;UI.screenHeight=height;smallSelected=null;h.UnpatchAll(h.Id);foreach(Thing thing in things)if(!thing.Destroyed)thing.Destroy();}
+            finally {active=smallActive=false;trace=null;GE.current=original;UI.screenHeight=height;smallSelected=null;h.UnpatchAll(h.Id);foreach(Thing thing in things)if(!thing.Destroyed)thing.Destroy();}
             File.WriteAllText(Path.Combine(output,"native-small-ui.json"),JsonSerializer.Serialize(new{Frames=frames,Loadouts=smallLoadouts,Actions=smallActions,Mechanical=smallMechanical,Gas=smallGas,Submissions=widgets,ScrollBitPairs=smallBits,Components=components,MaximumFloatError=maximumError,NonzeroDifferences=differences,Baseline="57218ad8",ControlledWidgetsMeasurementsSelectionGasAndScreenHeight=true},new JsonSerializerOptions{WriteIndented=true}));
         }
     }

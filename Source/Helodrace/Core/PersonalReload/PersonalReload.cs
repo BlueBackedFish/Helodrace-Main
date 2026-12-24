@@ -84,8 +84,7 @@ namespace Helodrace
             {
                 if (!def.IsRangedWeapon || def.building != null) continue;
                 bool tracked = def.HasModExtension<PersonalMagazineExtension>()
-                    || def.GetCompProperties<CompProperties_GraphModularWeapon>() != null
-                    || def.GetCompProperties<CompProperties_ModularWeaponNode>()?.isAssemblyRoot == true;
+                    || def.GetCompProperties<CompProperties_GraphModularWeapon>() != null;
                 if (!tracked || def.GetCompProperties<CompProperties_PersonalMagazine>() != null) continue;
                 def.comps ??= new List<CompProperties>();
                 def.comps.Add(new CompProperties_PersonalMagazine());

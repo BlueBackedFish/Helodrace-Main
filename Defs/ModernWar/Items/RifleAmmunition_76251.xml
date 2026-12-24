@@ -62,15 +62,11 @@
     <description>7.62x51mm M80 ammunition is an ammunition component for a compatible modular magazine.</description>
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_76251M80</texPath></graphicData>
     <statBases><Mass>0.025</Mass><MarketValue>3</MarketValue></statBases>
-    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
       <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-      <graphicLayer>0</graphicLayer><storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
       <ammunitionType>7.62 M80 (FMJ)</ammunitionType><ammunitionCaliber>762x51</ammunitionCaliber>
-      <ceAmmoDefName>Ammo_762x51mmNATO_FMJ</ceAmmoDefName><projectileDiameterMm>7.82</projectileDiameterMm>
-      <projectileOverride>HD_Bullet_76251M80_Proj</projectileOverride><overridePriority>20</overridePriority>
-      <casingMoteDef>HD_Mote_Shell76251_Mote</casingMoteDef>
+      <projectileOverride>HD_Bullet_76251M80_Proj</projectileOverride>
       <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M80</feedingRoundTexPath>
-      <mounts><li><id>m14_ammunition_mount</id><socketTags><li>m14_ammunition</li></socketTags><transform><position>(-0.035,0,-0.088)</position></transform></li></mounts>
     </li></comps>
   </ThingDef>
 
@@ -80,16 +76,12 @@
     <description>A 7.62x51mm duplex cartridge carrying two projectiles in one case.</description>
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_76251M198</texPath></graphicData>
     <statBases><Mass>0.025</Mass><MarketValue>4</MarketValue></statBases>
-    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
       <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-      <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
       <ammunitionType>7.62 M198 (DUPLEX)</ammunitionType>
-      <ammunitionCaliber>762x51</ammunitionCaliber><projectileDiameterMm>7.82</projectileDiameterMm>
+      <ammunitionCaliber>762x51</ammunitionCaliber>
       <projectileOverride>HD_Bullet_76251M198_Proj</projectileOverride>
-      <casingMoteDef>HD_Mote_Shell76251_Mote</casingMoteDef>
       <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M198</feedingRoundTexPath>
-      <overridePriority>30</overridePriority>
-      <mounts><li><id>ammunition_mount</id><socketTags><li>m14_ammunition</li></socketTags><transform><position>(-0.035,0,-0.088)</position></transform></li></mounts>
     </li></comps>
   </ThingDef>
 
@@ -99,16 +91,12 @@
     <description>A 7.62x51mm SLAP cartridge carrying a sub-caliber penetrator in a discarding sabot.</description>
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_76251M948</texPath></graphicData>
     <statBases><Mass>0.025</Mass><MarketValue>4</MarketValue></statBases>
-    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
       <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-      <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
       <ammunitionType>7.62 M948 (SLAP)</ammunitionType>
-      <ammunitionCaliber>762x51</ammunitionCaliber><projectileDiameterMm>7.82</projectileDiameterMm>
+      <ammunitionCaliber>762x51</ammunitionCaliber>
       <projectileOverride>HD_Bullet_76251M948_Proj</projectileOverride>
-      <casingMoteDef>HD_Mote_Shell76251_Mote</casingMoteDef>
       <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M948</feedingRoundTexPath>
-      <overridePriority>30</overridePriority>
-      <mounts><li><id>ammunition_mount</id><socketTags><li>m14_ammunition</li></socketTags><transform><position>(-0.035,0,-0.088)</position></transform></li></mounts>
     </li></comps>
   </ThingDef>
 
@@ -118,16 +106,12 @@
     <description>A 7.62x51mm armor-piercing cartridge built around a hard penetrator core.</description>
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_76251M993</texPath></graphicData>
     <statBases><Mass>0.025</Mass><MarketValue>4</MarketValue></statBases>
-    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
       <requiredResearch><li>HelodAdvancedAmmunition</li></requiredResearch>
-      <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
       <ammunitionType>7.62 M993 (AP)</ammunitionType>
-      <ammunitionCaliber>762x51</ammunitionCaliber><projectileDiameterMm>7.82</projectileDiameterMm>
+      <ammunitionCaliber>762x51</ammunitionCaliber>
       <projectileOverride>HD_Bullet_76251M993_Proj</projectileOverride>
-      <casingMoteDef>HD_Mote_Shell76251_Mote</casingMoteDef>
       <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M993</feedingRoundTexPath>
-      <overridePriority>30</overridePriority>
-      <mounts><li><id>ammunition_mount</id><socketTags><li>m14_ammunition</li></socketTags><transform><position>(-0.035,0,-0.088)</position></transform></li></mounts>
     </li></comps>
   </ThingDef>
 
@@ -137,16 +121,12 @@
     <description>An advanced 7.62x51mm armor-piercing cartridge with a core and penetrator enclosed in its jacket, intended for protected targets.</description>
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_76251M1158</texPath></graphicData>
     <statBases><Mass>0.025</Mass><MarketValue>4</MarketValue></statBases>
-    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
       <requiredResearch><li>HelodAdvancedAmmunition</li></requiredResearch>
-      <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
       <ammunitionType>7.62 M1158 (ADVAP)</ammunitionType>
-      <ammunitionCaliber>762x51</ammunitionCaliber><projectileDiameterMm>7.82</projectileDiameterMm>
+      <ammunitionCaliber>762x51</ammunitionCaliber>
       <projectileOverride>HD_Bullet_76251M1158_Proj</projectileOverride>
-      <casingMoteDef>HD_Mote_Shell76251_Mote</casingMoteDef>
       <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M1158</feedingRoundTexPath>
-      <overridePriority>30</overridePriority>
-      <mounts><li><id>ammunition_mount</id><socketTags><li>m14_ammunition</li></socketTags><transform><position>(-0.035,0,-0.088)</position></transform></li></mounts>
     </li></comps>
   </ThingDef>
 
@@ -156,16 +136,12 @@
     <description>A 7.62x51mm match cartridge for long-range precision shooting.</description>
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_76251MK316</texPath></graphicData>
     <statBases><Mass>0.025</Mass><MarketValue>4</MarketValue></statBases>
-    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
       <requiredResearch><li>HelodAdvancedAmmunition</li></requiredResearch>
-      <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
       <ammunitionType>7.62 MK316 (MATCH)</ammunitionType>
-      <ammunitionCaliber>762x51</ammunitionCaliber><projectileDiameterMm>7.82</projectileDiameterMm>
+      <ammunitionCaliber>762x51</ammunitionCaliber>
       <projectileOverride>HD_Bullet_76251MK316_Proj</projectileOverride>
-      <casingMoteDef>HD_Mote_Shell76251_Mote</casingMoteDef>
       <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251MK316</feedingRoundTexPath>
-      <overridePriority>30</overridePriority>
-      <mounts><li><id>ammunition_mount</id><socketTags><li>m14_ammunition</li></socketTags><transform><position>(-0.035,0,-0.088)</position></transform></li></mounts>
     </li></comps>
   </ThingDef>
 
@@ -175,16 +151,12 @@
     <description>A 7.62x51mm open-tip cartridge intended for light-barrier engagement and projectile fragmentation.</description>
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_76251MK319</texPath></graphicData>
     <statBases><Mass>0.025</Mass><MarketValue>4</MarketValue></statBases>
-    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
       <requiredResearch><li>HelodAdvancedAmmunition</li></requiredResearch>
-      <storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
       <ammunitionType>7.62 MK319 (OTM)</ammunitionType>
-      <ammunitionCaliber>762x51</ammunitionCaliber><projectileDiameterMm>7.82</projectileDiameterMm>
+      <ammunitionCaliber>762x51</ammunitionCaliber>
       <projectileOverride>HD_Bullet_76251MK319_Proj</projectileOverride>
-      <casingMoteDef>HD_Mote_Shell76251_Mote</casingMoteDef>
       <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251MK319</feedingRoundTexPath>
-      <overridePriority>30</overridePriority>
-      <mounts><li><id>ammunition_mount</id><socketTags><li>m14_ammunition</li></socketTags><transform><position>(-0.035,0,-0.088)</position></transform></li></mounts>
     </li></comps>
   </ThingDef>
 

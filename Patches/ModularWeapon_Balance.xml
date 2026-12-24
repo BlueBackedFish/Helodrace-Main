@@ -1,399 +1,80 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Patch>
-  <!-- Central balance table. Mass is the part alone, not a complete assembly.
-       Optical combat bonuses are resolved per complete sight group in code. -->
-  <Operation Class="PatchOperationRemove"><xpath>/Defs/ThingDef[defName="HD_ModularPart_Optic_VOTechEXPS" or defName="HD_ModularPart_Magnifier_VOTechG33_Part" or defName="HD_ModularPart_Laser_ANPEQ15_Part" or defName="HD_ModularPart_Laser_IZLIDUltra" or defName="HD_ModularPart_Grip_DaltonDefenseVFG" or defName="HD_ModularPart_RailPanel_HACURXShortLow" or defName="HD_Gun_M4A1_Weapon" or defName="HD_Gun_M14_Weapon" or defName="HD_ModularPart_GasBlock_AR15_Part" or defName="HD_ModularPart_Scope_LumiconTA11_Part" or defName="HD_ModularPart_Grip_HACVFG" or defName="HD_ModularPart_RailPanel_HACURXLow" or defName="HD_ModularPart_RailPanel_HACURXMid" or defName="HD_Gun_M16A4_Weapon" or defName="HD_Gun_M16A1_Weapon" or defName="HD_Gun_M16A2_Weapon" or defName="HD_Gun_M16A3_Weapon" or defName="HD_ModularPart_Underbarrel_M203A2_Part" or defName="HD_ModularPart_OpticMount_DPPPlate" or defName="HD_ModularPart_Stock_FluxRaiderKit" or defName="HD_ModularPart_Optic_PointSightT2_Part" or defName="HD_ModularPart_Laser_DBALPL" or defName="HD_ModularPart_Suppressor_HelveticSRD9_Part" or defName="HD_ModularPart_Optic_LumiconRMR" or defName="HD_ModularPart_Light_X300_Part" or defName="HD_ModularPart_Light_TLR7X"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]/internalStats</xpath></Operation>
+  <!-- Central balance table of cartridges. Mass is the cartridge alone. -->
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Bolt_AR15_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.33</massKg><operatingReliability>0.003</operatingReliability><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Trigger_AR15_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.025</massKg><aimStability>0.5</aimStability><operatingReliability>0.001</operatingReliability><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Barrel_AR15103_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.42</massKg><mechanicalPrecision>-2</mechanicalPrecision><momentOfInertia>0.004</momentOfInertia><barrelLengthInches>10.3</barrelLengthInches><rangeAdjustmentPercent>-12</rangeAdjustmentPercent><massPositionMeters>0.13081</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_GasBlock_MK12LP"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.09</massKg><operatingReliability>0.002</operatingReliability><gasFlow>0.01</gasFlow><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Barrel_AR15300BLK103_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.45</massKg><mechanicalPrecision>-1</mechanicalPrecision><momentOfInertia>0.004</momentOfInertia><barrelLengthInches>10.3</barrelLengthInches><rangeAdjustmentPercent>-8</rangeAdjustmentPercent><massPositionMeters>0.13081</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_GasBlock_300BLKLP"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.09</massKg><operatingReliability>0.002</operatingReliability><gasFlow>0.01</gasFlow><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Barrel_AR15145_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.6</massKg><mechanicalPrecision>1</mechanicalPrecision><momentOfInertia>0.008</momentOfInertia><barrelLengthInches>14.5</barrelLengthInches><rangeAdjustmentPercent>0</rangeAdjustmentPercent><massPositionMeters>0.18415</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Muzzle_HACNT4_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.09</massKg><recoilImpulse>-0.8</recoilImpulse><muzzleRise>-1</muzzleRise><aimSpeed>-0.65</aimSpeed><massPositionMeters>0.48</massPositionMeters><lengthExtensionMeters>0.035</lengthExtensionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Suppressor_BrightStrike4Prong"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.42</massKg><recoilImpulse>-2</recoilImpulse><muzzleRise>-2.1</muzzleRise><momentOfInertia>0.007</momentOfInertia><aimSpeed>-3.95</aimSpeed><massPositionMeters>0.48</massPositionMeters><lengthExtensionMeters>0.14</lengthExtensionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Muzzle_BrightStrikeSF3P762_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.09</massKg><muzzleRise>-1</muzzleRise><recoilImpulse>-0.8</recoilImpulse><aimSpeed>-0.325</aimSpeed><massPositionMeters>0.48</massPositionMeters><lengthExtensionMeters>0.035</lengthExtensionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Handguard_HACRISFDE"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.35</massKg><momentOfInertia>0.005</momentOfInertia><aimSpeed>0.475</aimSpeed><massPositionMeters>0.16</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Optic_VOTechEXPS"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.32</massKg><aimSpeed>-0.975</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Handguard_HACURXM4UP"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.16</massKg><momentOfInertia>0.002</momentOfInertia><aimSpeed>0.975</aimSpeed><massPositionMeters>0.16</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_HandguardExt_HACURXM4DOWN"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.09</massKg><momentOfInertia>0.001</momentOfInertia><aimSpeed>0.65</aimSpeed><massPositionMeters>0.16</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Magnifier_VOTechG33_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.31</massKg><aimSpeed>-1.3</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Laser_ANPEQ15_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.21</massKg><aimSpeed>-0.275</aimSpeed><massPositionMeters>0.15</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Light_BrightStrikeM600_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.13</massKg><aimSpeed>-0.65</aimSpeed><massPositionMeters>0.15</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Laser_IZLIDUltra"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.16</massKg><aimSpeed>-0.125</aimSpeed><massPositionMeters>0.15</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Grip_DaltonDefenseVFG"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.09</massKg><muzzleRise>-0.3</muzzleRise><aimSpeed>1.65</aimSpeed><aimStability>3</aimStability><massPositionMeters>-0.05</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_PistolGrip_IronFangA2_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.09</massKg><aimSpeed>2.3</aimSpeed><aimStability>3</aimStability><massPositionMeters>-0.05</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_RailPanel_HACURXShortLow"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.025</massKg><aimSpeed>0.52</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_BufferTube_Colt"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.12</massKg><operatingReliability>0.002</operatingReliability><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Stock_FieldFormMOEFDE"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.25</massKg><momentOfInertia>0.003</momentOfInertia><aimSpeed>3.25</aimSpeed><massPositionMeters>-0.12</massPositionMeters></internalStats><stock><adjustable>true</adjustable><retractedOffset>0.0375</retractedOffset><extendedOffset>-0.0375</extendedOffset><retractedSupport>0.45</retractedSupport><extendedSupport>0.95</extendedSupport><retractedLengthMeters>0.18</retractedLengthMeters><extendedLengthMeters>0.26</extendedLengthMeters></stock></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Stock_M4_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.22</massKg><momentOfInertia>0.002</momentOfInertia><aimSpeed>2.95</aimSpeed><massPositionMeters>-0.12</massPositionMeters></internalStats><stock><adjustable>true</adjustable><retractedOffset>0.0375</retractedOffset><extendedOffset>-0.0375</extendedOffset><retractedSupport>0.45</retractedSupport><extendedSupport>0.95</extendedSupport><retractedLengthMeters>0.18</retractedLengthMeters><extendedLengthMeters>0.26</extendedLengthMeters></stock></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Ammunition_762M80_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
+    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Ammunition_762M80_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"]</xpath>
     <value><internalStats><massKg>0.025</massKg><massPositionMeters>0</massPositionMeters><ammunitionPrecisionFactor>1</ammunitionPrecisionFactor></internalStats></value>
   </Operation>
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_UpperReceiver_M16A4_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.25</massKg><operatingReliability>0.002</operatingReliability><aimSpeed>-0.325</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Barrel_AR1520_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.78</massKg><mechanicalPrecision>4</mechanicalPrecision><muzzleRise>-0.15</muzzleRise><momentOfInertia>0.012</momentOfInertia><barrelLengthInches>20</barrelLengthInches><rangeAdjustmentPercent>8</rangeAdjustmentPercent><massPositionMeters>0.254</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_GasBlock_AR15_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.09</massKg><operatingReliability>0.002</operatingReliability><gasFlow>0.01</gasFlow><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Handguard_HACURXUP"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.2</massKg><momentOfInertia>0.003</momentOfInertia><aimSpeed>0.975</aimSpeed><massPositionMeters>0.16</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_HandguardExt_HACURXDOWN"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.12</massKg><momentOfInertia>0.002</momentOfInertia><aimSpeed>0.65</aimSpeed><massPositionMeters>0.16</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Magazine_STANAG"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.12</massKg><momentOfInertia>0.002</momentOfInertia><aimSpeed>-0.65</aimSpeed><massPositionMeters>-0.04</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_MagazineExt_StanagGrip"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.02</massKg><aimSpeed>0.325</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_MagazineWrap_StanagTapeBlue"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.005</massKg><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_BufferTube_ColtA2_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.12</massKg><operatingReliability>0.002</operatingReliability><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Stock_IronFangA2_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.35</massKg><momentOfInertia>0.005</momentOfInertia><aimSpeed>1.6</aimSpeed><massPositionMeters>-0.12</massPositionMeters></internalStats><stock><adjustable>false</adjustable><retractedOffset>0</retractedOffset><extendedOffset>0</extendedOffset><retractedSupport>0.45</retractedSupport><extendedSupport>0.95</extendedSupport><retractedLengthMeters>0.18</retractedLengthMeters><extendedLengthMeters>0.27</extendedLengthMeters></stock></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_OpticMount_LumiconTA51_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.05</massKg><aimSpeed>-0.325</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Scope_LumiconTA11_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.43</massKg><aimSpeed>-1.95</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Grip_HACVFG"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.09</massKg><muzzleRise>-0.3</muzzleRise><aimSpeed>1.65</aimSpeed><aimStability>3</aimStability><massPositionMeters>-0.05</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_RailPanel_HACURXLow"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.025</massKg><aimSpeed>0.52</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_RailPanel_HACURXMid"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.025</massKg><aimSpeed>0.52</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_UpperReceiver_M16A1_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.25</massKg><operatingReliability>0.002</operatingReliability><aimSpeed>-0.325</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Handguard_M16A1_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.24</massKg><momentOfInertia>0.003</momentOfInertia><aimSpeed>1.3</aimSpeed><massPositionMeters>0.16</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_UpperReceiver_M16A2_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.25</massKg><operatingReliability>0.002</operatingReliability><aimSpeed>-0.325</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Handguard_M16A2UP"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.15</massKg><momentOfInertia>0.002</momentOfInertia><aimSpeed>0.65</aimSpeed><massPositionMeters>0.16</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_HandguardExt_M16A2DOWN"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.13</massKg><momentOfInertia>0.002</momentOfInertia><aimSpeed>0.65</aimSpeed><massPositionMeters>0.16</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Barrel_AR1520Pencil"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.62</massKg><mechanicalPrecision>2</mechanicalPrecision><momentOfInertia>0.009</momentOfInertia><barrelLengthInches>20</barrelLengthInches><rangeAdjustmentPercent>5</rangeAdjustmentPercent><massPositionMeters>0.254</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Muzzle_M16A1_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.09</massKg><muzzleRise>-1</muzzleRise><recoilImpulse>-0.8</recoilImpulse><aimSpeed>-0.325</aimSpeed><massPositionMeters>0.48</massPositionMeters><lengthExtensionMeters>0.035</lengthExtensionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Magazine_STANAG20_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.09</massKg><aimSpeed>-0.325</aimSpeed><massPositionMeters>-0.04</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Ammunition_45ACPM1911_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
+    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Ammunition_45ACPM1911_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"]</xpath>
     <value><internalStats><massKg>0.021</massKg><massPositionMeters>0</massPositionMeters><ammunitionPrecisionFactor>1</ammunitionPrecisionFactor></internalStats></value>
   </Operation>
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Underbarrel_M203A2_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.95</massKg><momentOfInertia>0.012</momentOfInertia><aimSpeed>-5.6</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_UnderbarrelBarrel_M203A2_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.4</massKg><momentOfInertia>0.004</momentOfInertia><aimSpeed>-1.3</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_UnderbarrelTrigger_M203A2_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.05</massKg><aimSpeed>-0.325</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Receiver_M17_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.15</massKg><aimSpeed>1.65</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Receiver_FluxRaiderKitTan"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.55</massKg><momentOfInertia>0.006</momentOfInertia><aimSpeed>-0.4</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Slide_M17_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.3</massKg><operatingReliability>0.002</operatingReliability><momentOfInertia>0.003</momentOfInertia><aimSpeed>-0.65</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_OpticMount_DPPPlate"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.05</massKg><aimSpeed>-0.325</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Receiver_P320_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.15</massKg><aimSpeed>1.65</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Receiver_FluxRaiderKit"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.55</massKg><momentOfInertia>0.006</momentOfInertia><aimSpeed>-0.4</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Slide_P32047_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.3</massKg><operatingReliability>0.002</operatingReliability><momentOfInertia>0.003</momentOfInertia><aimSpeed>-0.65</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Barrel_P32047_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.115</massKg><mechanicalPrecision>1</mechanicalPrecision><momentOfInertia>0.001</momentOfInertia><barrelLengthInches>4.7</barrelLengthInches><rangeAdjustmentPercent>0</rangeAdjustmentPercent><massPositionMeters>0.05969</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Barrel_P32047Threaded"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.13</massKg><mechanicalPrecision>1</mechanicalPrecision><momentOfInertia>0.0015</momentOfInertia><barrelLengthInches>4.7</barrelLengthInches><rangeAdjustmentPercent>0</rangeAdjustmentPercent><massPositionMeters>0.05969</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Trigger_P320Flat"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.025</massKg><aimStability>0.5</aimStability><operatingReliability>0.001</operatingReliability><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_IronSight_P320Rear"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.025</massKg><aimSpeed>-0.065</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_IronSight_P320Front"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.025</massKg><aimSpeed>-0.065</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Stock_FluxRaiderKit"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.3</massKg><momentOfInertia>0.004</momentOfInertia><rangeAdjustmentPercent>15</rangeAdjustmentPercent><aimSpeed>2.9</aimSpeed><massPositionMeters>-0.12</massPositionMeters></internalStats><stock><adjustable>true</adjustable><retractedOffset>0.145</retractedOffset><extendedOffset>-0.145</extendedOffset><retractedSupport>0.2</retractedSupport><extendedSupport>0.9</extendedSupport><retractedLengthMeters>0.06</retractedLengthMeters><extendedLengthMeters>0.26</extendedLengthMeters></stock></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Mount_T2Low"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.05</massKg><aimSpeed>-0.325</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Optic_PointSightT2_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.13</massKg><aimSpeed>-0.65</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Laser_DBALPL"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.13</massKg><aimSpeed>0.05</aimSpeed><massPositionMeters>0.15</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Muzzle_9mmThreadProtector"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.012</massKg><recoilImpulse>-0.3</recoilImpulse><muzzleRise>-0.4</muzzleRise><massPositionMeters>0.2</massPositionMeters><lengthExtensionMeters>0.035</lengthExtensionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Suppressor_HelveticSRD9_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.36</massKg><recoilImpulse>-2</recoilImpulse><muzzleRise>-2.1</muzzleRise><momentOfInertia>0.006</momentOfInertia><aimSpeed>-3.3</aimSpeed><massPositionMeters>0.2</massPositionMeters><lengthExtensionMeters>0.14</lengthExtensionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_FrontMagazine_P32017_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.085</massKg><aimSpeed>-0.325</aimSpeed><massPositionMeters>-0.04</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_FrontMagazine_P32021_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.105</massKg><aimSpeed>-0.65</aimSpeed><massPositionMeters>-0.04</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_FrontMagazine_P32030_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.15</massKg><aimSpeed>-1.65</aimSpeed><massPositionMeters>-0.04</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Magazine_P32017_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.085</massKg><aimSpeed>-0.325</aimSpeed><massPositionMeters>-0.04</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Magazine_P32021_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.105</massKg><aimSpeed>-0.65</aimSpeed><massPositionMeters>-0.04</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Magazine_P32030_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.15</massKg><aimSpeed>-1.65</aimSpeed><massPositionMeters>-0.04</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Ammunition_919M882_P320_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
+    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Ammunition_919M882_P320_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"]</xpath>
     <value><internalStats><massKg>0.012</massKg><massPositionMeters>0</massPositionMeters><ammunitionPrecisionFactor>1</ammunitionPrecisionFactor></internalStats></value>
   </Operation>
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Mount_RMRLow"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.05</massKg><aimSpeed>-0.325</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Optic_LumiconRMR"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.04</massKg><aimSpeed>-0.325</aimSpeed><massPositionMeters>0</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Light_X300_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.11</massKg><aimSpeed>-0.65</aimSpeed><massPositionMeters>0.15</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Light_TLR7X"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
-    <value><internalStats><massKg>0.075</massKg><aimSpeed>-0.325</aimSpeed><massPositionMeters>0.15</massPositionMeters></internalStats></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_Ammunition_556M193_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
+    <xpath>/Defs/ThingDef[defName="HD_Ammunition_556M193_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"]</xpath>
     <value><internalStats><massKg>0.012</massKg><massPositionMeters>0</massPositionMeters><ammunitionPrecisionFactor>0.98</ammunitionPrecisionFactor></internalStats></value>
   </Operation>
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_Ammunition_556M855_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
+    <xpath>/Defs/ThingDef[defName="HD_Ammunition_556M855_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"]</xpath>
     <value><internalStats><massKg>0.012</massKg><massPositionMeters>0</massPositionMeters><ammunitionPrecisionFactor>0.94</ammunitionPrecisionFactor></internalStats></value>
   </Operation>
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_Ammunition_556M995_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
+    <xpath>/Defs/ThingDef[defName="HD_Ammunition_556M995_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"]</xpath>
     <value><internalStats><massKg>0.012</massKg><massPositionMeters>0</massPositionMeters><ammunitionPrecisionFactor>0.9</ammunitionPrecisionFactor></internalStats></value>
   </Operation>
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_Ammunition_556MK262_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
+    <xpath>/Defs/ThingDef[defName="HD_Ammunition_556MK262_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"]</xpath>
     <value><internalStats><massKg>0.012</massKg><massPositionMeters>0</massPositionMeters><ammunitionPrecisionFactor>1.18</ammunitionPrecisionFactor></internalStats></value>
   </Operation>
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_Ammunition_556MK318_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
+    <xpath>/Defs/ThingDef[defName="HD_Ammunition_556MK318_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"]</xpath>
     <value><internalStats><massKg>0.012</massKg><massPositionMeters>0</massPositionMeters><ammunitionPrecisionFactor>1.07</ammunitionPrecisionFactor></internalStats></value>
   </Operation>
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_Ammunition_76251M198_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
+    <xpath>/Defs/ThingDef[defName="HD_Ammunition_76251M198_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"]</xpath>
     <value><internalStats><massKg>0.027</massKg><recoilImpulse>0.2</recoilImpulse><rangeAdjustmentPercent>-8</rangeAdjustmentPercent><massPositionMeters>0</massPositionMeters><ammunitionPrecisionFactor>0.72</ammunitionPrecisionFactor></internalStats></value>
   </Operation>
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_Ammunition_76251M948_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
+    <xpath>/Defs/ThingDef[defName="HD_Ammunition_76251M948_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"]</xpath>
     <value><internalStats><massKg>0.018</massKg><recoilImpulse>-0.15</recoilImpulse><massPositionMeters>0</massPositionMeters><ammunitionPrecisionFactor>0.84</ammunitionPrecisionFactor></internalStats></value>
   </Operation>
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_Ammunition_76251M993_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
+    <xpath>/Defs/ThingDef[defName="HD_Ammunition_76251M993_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"]</xpath>
     <value><internalStats><massKg>0.024</massKg><recoilImpulse>0.15</recoilImpulse><massPositionMeters>0</massPositionMeters><ammunitionPrecisionFactor>0.9</ammunitionPrecisionFactor></internalStats></value>
   </Operation>
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_Ammunition_76251M1158_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
+    <xpath>/Defs/ThingDef[defName="HD_Ammunition_76251M1158_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"]</xpath>
     <value><internalStats><massKg>0.026</massKg><recoilImpulse>0.3</recoilImpulse><massPositionMeters>0</massPositionMeters><ammunitionPrecisionFactor>0.88</ammunitionPrecisionFactor></internalStats></value>
   </Operation>
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_Ammunition_76251MK316_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
+    <xpath>/Defs/ThingDef[defName="HD_Ammunition_76251MK316_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"]</xpath>
     <value><internalStats><massKg>0.027</massKg><rangeAdjustmentPercent>5</rangeAdjustmentPercent><massPositionMeters>0</massPositionMeters><ammunitionPrecisionFactor>1.16</ammunitionPrecisionFactor></internalStats></value>
   </Operation>
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_Ammunition_76251MK319_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
+    <xpath>/Defs/ThingDef[defName="HD_Ammunition_76251MK319_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"]</xpath>
     <value><internalStats><massKg>0.024</massKg><recoilImpulse>-0.35</recoilImpulse><rangeAdjustmentPercent>-1</rangeAdjustmentPercent><massPositionMeters>0</massPositionMeters><ammunitionPrecisionFactor>1.06</ammunitionPrecisionFactor></internalStats></value>
   </Operation>
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_Ammunition_556M855A1_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
+    <xpath>/Defs/ThingDef[defName="HD_Ammunition_556M855A1_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"]</xpath>
     <value><internalStats><massKg>0.012</massKg><massPositionMeters>0</massPositionMeters><ammunitionPrecisionFactor>1</ammunitionPrecisionFactor></internalStats></value>
   </Operation>
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_Ammunition_300BLKTACTX"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
+    <xpath>/Defs/ThingDef[defName="HD_Ammunition_300BLKTACTX"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"]</xpath>
     <value><internalStats><massKg>0.016</massKg><massPositionMeters>0</massPositionMeters><ammunitionPrecisionFactor>0.96</ammunitionPrecisionFactor></internalStats></value>
   </Operation>
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_Ammunition_919M882_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
+    <xpath>/Defs/ThingDef[defName="HD_Ammunition_919M882_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"]</xpath>
     <value><internalStats><massKg>0.012</massKg><massPositionMeters>0</massPositionMeters><ammunitionPrecisionFactor>1</ammunitionPrecisionFactor></internalStats></value>
   </Operation>
   <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_Ammunition_76251M80A1_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath>
+    <xpath>/Defs/ThingDef[defName="HD_Ammunition_76251M80A1_Ammo"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularAmmunition"]</xpath>
     <value><internalStats><massKg>0.025</massKg><massPositionMeters>0</massPositionMeters><ammunitionPrecisionFactor>0.98</ammunitionPrecisionFactor></internalStats></value>
   </Operation>
-  <Operation Class="PatchOperationRemove"><xpath>/Defs/ThingDef[defName="HD_ModularPart_Optic_VOTechEXPS" or defName="HD_ModularPart_Magnifier_VOTechG33_Part" or defName="HD_ModularPart_Scope_LumiconTA11_Part" or defName="HD_ModularPart_Optic_PointSightT2_Part" or defName="HD_ModularPart_Optic_LumiconRMR"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]/statFactors</xpath></Operation>
-  <!-- Recovery after the burst, not the mechanical interval between rounds. -->
   <Operation Class="PatchOperationReplace"><xpath>/Defs/ThingDef[@Name="HD_M16FamilyBase"]/statBases/AccuracyTouch</xpath><value><AccuracyTouch>0.6</AccuracyTouch></value></Operation>
   <Operation Class="PatchOperationReplace"><xpath>/Defs/ThingDef[@Name="HD_M16FamilyBase"]/statBases/AccuracyShort</xpath><value><AccuracyShort>0.7</AccuracyShort></value></Operation>
   <Operation Class="PatchOperationReplace"><xpath>/Defs/ThingDef[@Name="HD_M16FamilyBase"]/statBases/AccuracyMedium</xpath><value><AccuracyMedium>0.65</AccuracyMedium></value></Operation>
   <Operation Class="PatchOperationReplace"><xpath>/Defs/ThingDef[@Name="HD_M16FamilyBase"]/statBases/AccuracyLong</xpath><value><AccuracyLong>0.55</AccuracyLong></value></Operation>
-  <Operation Class="PatchOperationAdd"><xpath>/Defs/ThingDef[defName="HD_ModularPart_UpperReceiver_M16A1_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath><value><sight><kind>IronRear</kind><integrated>true</integrated><axisOffset>(-0.145,0,0.055)</axisOffset><sightClearanceRadius>0.012</sightClearanceRadius><selectionPriority>20</selectionPriority></sight></value></Operation>
-  <Operation Class="PatchOperationAdd"><xpath>/Defs/ThingDef[defName="HD_ModularPart_UpperReceiver_M16A2_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]</xpath><value><sight><kind>IronRear</kind><integrated>true</integrated><axisOffset>(-0.145,0,0.067)</axisOffset><sightClearanceRadius>0.012</sightClearanceRadius><selectionPriority>20</selectionPriority></sight></value></Operation>
-  <Operation Class="PatchOperationAdd"><xpath>/Defs/ThingDef[defName="HD_ModularPart_GasBlock_AR15_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]/sight</xpath><value><integrated>true</integrated></value></Operation>
 </Patch>

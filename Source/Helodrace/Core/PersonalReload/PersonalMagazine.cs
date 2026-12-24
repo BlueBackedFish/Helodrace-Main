@@ -152,14 +152,6 @@ namespace Helodrace
 
         private PersonalMagazineExtension Extension => parent.def.GetModExtension<PersonalMagazineExtension>();
         private CompGraphModularWeapon Graph => parent.TryGetComp<CompGraphModularWeapon>();
-        private CompModularWeaponNode TreeRoot
-        {
-            get
-            {
-                CompModularWeaponNode node = parent.TryGetComp<CompModularWeaponNode>();
-                return node?.Props.isAssemblyRoot == true ? node : null;
-            }
-        }
 
         public Pawn Holder => (parent.ParentHolder as Pawn_EquipmentTracker)?.pawn;
 
@@ -169,8 +161,6 @@ namespace Helodrace
             {
                 CompGraphModularWeapon graph = Graph;
                 if (graph != null) return graph.Performance?.Capacity ?? 0;
-                CompModularWeaponNode root = TreeRoot;
-                if (root != null) return root.MagazineCapacity;
                 return Extension?.capacity ?? 0;
             }
         }
@@ -767,7 +757,7 @@ namespace Helodrace
         /// <summary>Round <paramref name="index"/> places down from the top of the magazine; null for the loaded ammunition.</summary>
         public ThingDef MagazineProjectileAt(int index) => ProjectileAt(index + (ChamberLoaded ? 1 : 0));
 
-        /// <summary>Round options of the loaded calibre (graph frame list, or tree parts of the chambered calibre).</summary>
+        /// <summary>Round options of the loaded calibre, from the graph frame.</summary>
         public IReadOnlyList<MixedRoundOption> Options
         {
             get
@@ -778,8 +768,6 @@ namespace Helodrace
                     float magBore = GraphAmmo.MagazineBoreMm(graph.Assembly);
                     return PersonalMixedOptions.ForFrame(graph.Frame, magBore > 0f ? magBore : graph.ActiveBoreMm);
                 }
-                CompModularWeaponNode root = TreeRoot;
-                if (root != null) return PersonalMixedOptions.ForProjectile(root.ProjectileOverride);
                 return Array.Empty<MixedRoundOption>();
             }
         }
@@ -801,7 +789,7 @@ namespace Helodrace
         {
             get
             {
-                ThingDef loaded = Graph?.ProjectileOverride ?? TreeRoot?.ProjectileOverride;
+                ThingDef loaded = Graph?.ProjectileOverride;
                 return loaded != null ? new List<ThingDef> { loaded } : new List<ThingDef>();
             }
         }
@@ -811,7 +799,7 @@ namespace Helodrace
         public void ApplySequence(List<ThingDef> sequence)
         {
             bool single = sequence == null || sequence.Count == 0 || sequence.All(p => p == sequence[0]);
-            ThingDef loaded = Graph?.ProjectileOverride ?? TreeRoot?.ProjectileOverride;
+            ThingDef loaded = Graph?.ProjectileOverride;
             mixed = single && (sequence == null || sequence.Count == 0 || sequence[0] == loaded) ? null : new List<ThingDef>(sequence);
             fired = 0;
             Pawn pawn = Holder;
@@ -957,7 +945,7 @@ namespace Helodrace
             options = new List<MixedRoundOption>();
             foreach (ThingDef def in DefDatabase<ThingDef>.AllDefsListForReading)
             {
-                CompProperties_ModularWeaponNode props = def.GetCompProperties<CompProperties_ModularWeaponNode>();
+                CompProperties_ModularAmmunition props = def.GetCompProperties<CompProperties_ModularAmmunition>();
                 if (props?.projectileOverride == null || !string.Equals(props.ammunitionCaliber, caliber, StringComparison.OrdinalIgnoreCase)) continue;
                 MixedRoundOption option = MixedRoundOption.FromAmmunitionPart(def);
                 if (option != null && options.All(o => o.projectile != option.projectile)) options.Add(option);
@@ -974,7 +962,7 @@ namespace Helodrace
                 caliberOfProjectile = new Dictionary<ThingDef, string>();
                 foreach (ThingDef def in DefDatabase<ThingDef>.AllDefsListForReading)
                 {
-                    CompProperties_ModularWeaponNode props = def.GetCompProperties<CompProperties_ModularWeaponNode>();
+                    CompProperties_ModularAmmunition props = def.GetCompProperties<CompProperties_ModularAmmunition>();
                     if (props?.projectileOverride != null && !props.ammunitionCaliber.NullOrEmpty())
                         caliberOfProjectile[props.projectileOverride] = props.ammunitionCaliber;
                 }

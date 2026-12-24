@@ -25,7 +25,6 @@ MOUTH = "#2b2116"
 
 # texture name -> (generator script, single-round pixel size and base line)
 CASES = {
-    "HD_Shell_55645": ("Ammo556/make_ammo556.py", None),
     "HD_Shell_76251": ("Ammo762/make_ammo762.py", (2.0, 189.0)),
     "HD_Shell_3006": ("Ammo3006/make_ammo3006.py", None),
 }

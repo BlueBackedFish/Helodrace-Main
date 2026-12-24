@@ -503,7 +503,7 @@ namespace Helodrace.Tests.FrozenResearch
                     var requirements = ResearchWorkspaceData.RequirementsFor(part);
                     bool open = requirements.All(p => p.IsFinished);
                     bool next = requirements.All(p => p.IsFinished || projected.Contains(p));
-                    Widgets.ThingIcon(new Rect(0, y, 36, 36), part);
+                    Widgets.DefIcon(new Rect(0, y, 36, 36), part);
                     if (Widgets.ButtonText(new Rect(40, y, w - 40, headerHeight), part.LabelCap)) Find.WindowStack.Add(new Dialog_InfoCard(part));
                     Text.Font = GameFont.Tiny;
                     GUI.color = open ? new Color(0.45f, 0.9f, 0.65f) : next ? new Color(1, 0.8f, 0.4f) : Color.gray;
