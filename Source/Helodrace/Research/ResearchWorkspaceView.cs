@@ -343,16 +343,16 @@ namespace Helodrace.ResearchUI
         private void DrawNode(Rect rect, ResearchProjectDef project, ResearchProjectDef selected,
             IResearchWorkspaceHost host, Window window)
         {
-            Color fill = project.IsFinished ? new Color(0.12f, 0.3f, 0.25f)
-                : project.CanStartNow ? new Color(0.19f, 0.28f, 0.34f) : new Color(0.16f, 0.18f, 0.21f);
-            if (project == selected) fill = new Color(0.15f, 0.38f, 0.48f);
+            Color fill = project.IsFinished ? GraphUi.DoneFill
+                : project.CanStartNow ? GraphUi.OpenFill : GraphUi.LockedFill;
+            if (project == selected) fill = GraphUi.SelectedFill;
             if (!Matches(project)) fill *= 0.55f;
             fill.a = 1;
             Widgets.DrawBoxSolid(rect.ToGame(),fill.ToGame());
             var section = ResearchWorkspaceData.SectionFor(project);
             if (section != null) Widgets.DrawBoxSolid((new Rect(rect.x + 1, rect.y + 1, Mathf.Max(1, 3 * zoom), rect.height - 2)).ToGame(), (section.color.ToNative() * 0.8f).ToGame());
-            GUI.color = (project == selected ? new Color(0.35f, 0.9f, 1) : preview.Contains(project)
-                ? new Color(1, 0.75f, 0.3f) : new Color(0.35f, 0.45f, 0.5f)).ToGame();
+            GUI.color = (project == selected ? GraphUi.SelectedBorder : preview.Contains(project)
+                ? GraphUi.MarkedBorder : GraphUi.Border).ToGame();
             Widgets.DrawBox(rect.ToGame(), project == selected || preview.Contains(project) ? 2 : 1); GUI.color = Color.white.ToGame();
             int count = ResearchWorkspaceData.PartsFor(project).Count;
             int links = ResearchWorkspaceData.LinksFor(project).Count;
@@ -361,7 +361,7 @@ namespace Helodrace.ResearchUI
                 project.LabelCap, GameFont.Small);
             DrawCanvasLabel(new Rect(rect.x + 6 * zoom, rect.yMax - 28 * zoom, rect.width - 36 * zoom, 22 * zoom),
                 project.CostApparent.ToString("0") + badges, GameFont.Tiny);
-            Widgets.DrawBoxSolid((new Rect(rect.x + 1, rect.yMax - 4, (rect.width - 2) * project.ProgressPercent, 3)).ToGame(), (new Color(0.3f, 0.8f, 0.7f)).ToGame());
+            GraphUi.NodeProgress(rect, project.ProgressPercent);
             if (!project.IsFinished)
             {
                 Rect add = new Rect(rect.xMax - 27 * zoom, rect.yMax - 27 * zoom, 24 * zoom, 22 * zoom);
@@ -434,9 +434,9 @@ namespace Helodrace.ResearchUI
             foreach (var stroke in strokes)
             {
                 int priority = stroke.Edge.Priority;
-                Color color = priority == 3 ? new Color(0.35f, 0.95f, 1)
-                    : priority == 2 ? new Color(0.95f, 0.74f, 0.3f)
-                    : priority == 1 ? new Color(0.3f, 0.52f, 0.46f) : new Color(0.24f, 0.29f, 0.33f);
+                Color color = priority == 3 ? GraphUi.SelectedWire
+                    : priority == 2 ? GraphUi.ActiveWire
+                    : priority == 1 ? GraphUi.DoneWire : GraphUi.DimWire;
                 DrawOrthogonal(stroke.Line, color, priority == 3 ? 2 : 1);
             }
             foreach (var edge in routes.Where(e => e.Priority >= 2 && nodes.ContainsKey(e.From) && nodes.ContainsKey(e.To)))
@@ -444,7 +444,7 @@ namespace Helodrace.ResearchUI
                 var end = edge.Lines[edge.Lines.Count - 1];
                 float direction = end.B.X >= end.A.X ? 1 : -1;
                 Vector2 tip = new Vector2(end.B.X * zoom, end.B.Y * zoom);
-                Color color = edge.Priority == 3 ? new Color(0.35f, 0.95f, 1) : new Color(0.95f, 0.74f, 0.3f);
+                Color color = edge.Priority == 3 ? GraphUi.SelectedWire : GraphUi.ActiveWire;
                 for (int i = 0; i < 3; i++) Widgets.DrawBoxSolid((new Rect(Mathf.Round(tip.X) - direction * (1 + i),
                     Mathf.Round(tip.Y) - i, 1, i * 2 + 1)).ToGame(),color.ToGame());
             }
