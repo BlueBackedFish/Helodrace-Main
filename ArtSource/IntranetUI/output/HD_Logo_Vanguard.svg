@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="256" height="256" viewBox="0 0 256 256"><defs></defs>
+    <path d="M128 12 L230 42 V126 C230 186 190 224 128 246 C66 224 26 186 26 126 V42 Z" fill="#12160f"/>
+    <path d="M128 26 L217 52 V126 C217 178 183 211 128 231 C73 211 39 178 39 126 V52 Z" fill="#d9b566"/>
+    <path d="M128 36 L208 59 V126 C208 172 177 202 128 221 C79 202 48 172 48 126 V59 Z" fill="#3c4a31"/>
+    <path d="M128 36 L208 59 V126 C208 172 177 202 128 221 Z" fill="#33402a"/>
+    <path d="M62 92 H98 L128 156 L158 92 H194 L141 200 H115 Z" fill="#f3ead2" stroke="#12160f" stroke-width="7" stroke-linejoin="round"/>
+    <polygon points="128.00,55.00 134.35,73.26 153.68,73.66 138.27,85.34 143.87,103.84 128.00,92.80 112.13,103.84 117.73,85.34 102.32,73.66 121.65,73.26" fill="#d9b566" stroke="#12160f" stroke-width="6" stroke-linejoin="round"/></svg>

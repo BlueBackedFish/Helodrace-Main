@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="256" height="256" viewBox="0 0 256 256"><defs></defs>
+    <circle cx="128" cy="128" r="114" fill="#1a56c4"/>
+    <path d="M128 14 A114 114 0 0 1 242 128 H128 Z" fill="#3f86f2"/><path d="M128 242 A114 114 0 0 1 14 128 H128 Z" fill="#0f3a8c"/>
+    <circle cx="128" cy="128" r="80" fill="none" stroke="#ffffff" stroke-width="8"/>
+    <path d="M14 128 H242 M128 14 V242" stroke="#ffffff" stroke-width="8"/>
+    <circle cx="128" cy="128" r="48" fill="#ffffff"/>
+    <polygon points="128.00,93.00 136.93,118.70 164.14,119.26 142.46,135.70 150.34,161.74 128.00,146.20 105.66,161.74 113.54,135.70 91.86,119.26 119.07,118.70" fill="#f0a818"/></svg>
