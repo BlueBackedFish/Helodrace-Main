@@ -3,6 +3,9 @@
   <HD_M79_Inspect>탄약: {0}\n상태: {1}</HD_M79_Inspect>
   <HD_M79_Loaded>장전됨</HD_M79_Loaded>
   <HD_M79_Unloaded>미장전</HD_M79_Unloaded>
+  <HD_M79_Rounds>{1}발 중 {0}발 장전됨</HD_M79_Rounds>
+  <HD_M79_ReloadRounds>재장전 ({0}/{1})</HD_M79_ReloadRounds>
+  <HD_M79_ReloadRoundsDesc>사수의 인벤토리에서 {0}을(를) 꺼내 가득 찰 때까지 장전합니다.</HD_M79_ReloadRoundsDesc>
   <HD_M79_Reload>M79 재장전</HD_M79_Reload>
   <HD_M79_ReloadDesc>사수의 인벤토리에서 {0} 한 발을 장전합니다.</HD_M79_ReloadDesc>
   <HD_M79_AlreadyLoaded>이미 장전되어 있습니다.</HD_M79_AlreadyLoaded>

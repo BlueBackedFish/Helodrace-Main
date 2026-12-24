@@ -6,7 +6,7 @@ using Vector3 = System.Numerics.Vector3;
 namespace Helodrace.ModernWar.ModularGraph
 {
     /// <summary>
-    /// Effects of the underbarrel grenade launcher of a graph rifle. The launcher fires through its own verb, whose
+    /// Effects of 40mm launchers: a graph launcher (M79, M32), or the underbarrel launcher of a graph rifle. The launcher fires through its own verb, whose
     /// sound is the project's 40mm launcher report (the M79's <c>Shot_IncendiaryLauncher</c>); the rifle's generated
     /// report, casing and bolt cycle do not play for it. Its flash and smoke come from the launcher barrel's muzzle.
     /// </summary>
@@ -23,13 +23,14 @@ namespace Helodrace.ModernWar.ModularGraph
             {
                 if (def.Verbs == null || def.GetCompProperties<CompProperties_GraphModularWeapon>() == null) continue;
                 foreach (VerbProperties verb in def.Verbs)
-                    if (verb.verbClass == typeof(Verb_ShootModularUnderbarrel)) verb.muzzleFlashScale = 0f;
+                    if (verb.verbClass == typeof(Verb_ShootModularUnderbarrel) || verb.verbClass == typeof(Verb_ShootM79)) verb.muzzleFlashScale = 0f;
             }
         }
 
-        public static void Shot(CompGraphModularWeapon comp, Map map, GraphAimPose pose)
+        public static void Shot(CompGraphModularWeapon comp, Map map, GraphAimPose pose) => Shot(comp, map, pose, comp.Assembly.LauncherMuzzle);
+
+        public static void Shot(CompGraphModularWeapon comp, Map map, GraphAimPose pose, Vector2? muzzle)
         {
-            Vector2? muzzle = comp.Assembly.LauncherMuzzle;
             if (muzzle == null) return;
             Vector3 at = GraphWeaponWorldRenderer.CanvasToWorld(comp, muzzle.Value, pose);
             map.GetComponent<MapComponent_GraphWeaponEffects>()?.Muzzle(GraphMuzzleFx.For(Settings), at, pose);

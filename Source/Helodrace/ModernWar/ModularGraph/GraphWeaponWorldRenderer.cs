@@ -357,6 +357,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 else
                 {
                     ThingDef next = mixed?.HandProjectile ?? comp.ProjectileOverride
+                        ?? comp.parent.TryGetComp<CompM79Launcher>()?.SelectedProjectileDef
                         ?? (comp.parent.def.Verbs.Count > 0 ? comp.parent.def.Verbs[0].defaultProjectile : null);
                     int clipCount = 0;
                     if (sample.roundEmpty) clipCount = -1;

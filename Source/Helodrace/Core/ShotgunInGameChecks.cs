@@ -231,7 +231,7 @@ namespace Helodrace
             {
                 for (int shot = 0; shot < samples; shot++)
                 {
-                    if (launcher != null) AccessTools.FieldRefAccess<CompM79Launcher, bool>("loaded")(launcher) = true;
+                    if (launcher != null) AccessTools.FieldRefAccess<CompM79Launcher, int>("rounds")(launcher) = 1;
                     if (!(bool)AccessTools.Method(typeof(Verb_ShootShotgun), "TryCastShot").Invoke(verb, null))
                         throw new InvalidOperationException(weaponName + " failed to fire accuracy sample " + shot);
                     var launched = shooter.Map.listerThings.ThingsInGroup(ThingRequestGroup.Projectile).OfType<Projectile_ShotgunPellet>()

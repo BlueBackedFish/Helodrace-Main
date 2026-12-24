@@ -3,6 +3,9 @@
   <HD_M79_Inspect>Ammunition: {0}\nStatus: {1}</HD_M79_Inspect>
   <HD_M79_Loaded>Loaded</HD_M79_Loaded>
   <HD_M79_Unloaded>Unloaded</HD_M79_Unloaded>
+  <HD_M79_Rounds>{0} of {1} loaded</HD_M79_Rounds>
+  <HD_M79_ReloadRounds>Reload ({0}/{1})</HD_M79_ReloadRounds>
+  <HD_M79_ReloadRoundsDesc>Load {0} from the operator's inventory until the launcher is full.</HD_M79_ReloadRoundsDesc>
   <HD_M79_Reload>Reload M79</HD_M79_Reload>
   <HD_M79_ReloadDesc>Load one {0} from the operator's inventory.</HD_M79_ReloadDesc>
   <HD_M79_AlreadyLoaded>The launcher is already loaded.</HD_M79_AlreadyLoaded>

@@ -29,6 +29,8 @@ namespace Helodrace.ModernWar.ModularGraph
             JobReload,
             /// <summary>Follows an underbarrel grenade launcher's reload progress.</summary>
             LauncherReload,
+            /// <summary>Follows the reload job of a grenade launcher (M79, M32).</summary>
+            GrenadeReload,
         }
 
         private sealed class State
@@ -189,6 +191,20 @@ namespace Helodrace.ModernWar.ModularGraph
                 case Driver.LauncherReload:
                     time = (comp.Launcher?.ReloadProgress ?? 1f) * state.def.length;
                     break;
+                case Driver.GrenadeReload:
+                    CompM79Launcher grenades = equipment.TryGetComp<CompM79Launcher>();
+                    time = grenades.ReloadClipTime(state.def);
+                    // Each round plays the loop again: finish the last pass, then start over without the opening's events.
+                    if (state.def.perRound && state.lastStepIndex != grenades.ReloadStep)
+                    {
+                        if (state.lastStepIndex >= 0)
+                        {
+                            FireEvents(comp, pawn, state, state.def.loopEnd > state.def.loopStart ? state.def.loopEnd : state.def.length);
+                            state.lastTime = Math.Min(state.def.loopStart, time);
+                        }
+                        state.lastStepIndex = grenades.ReloadStep;
+                    }
+                    break;
                 case Driver.JobReload:
                     float progress = state.jobTicks <= 0 ? 1f
                         : (float)((GameSeconds - state.start) * 60.0 / state.jobTicks);
@@ -231,6 +247,19 @@ namespace Helodrace.ModernWar.ModularGraph
                 return;
             }
             if (state.def != null && state.driver == Driver.PersonalReload) state.def = null;
+
+            // Reload of a grenade launcher from the inventory (M79, M32).
+            CompM79Launcher grenadeLauncher = equipment.TryGetComp<CompM79Launcher>();
+            if (grenadeLauncher != null && grenadeLauncher.Reloading)
+            {
+                if (!preview && (state.def == null || state.driver != Driver.GrenadeReload))
+                {
+                    GraphWeaponAnimDef def = Choose(comp, GraphAnimKind.Reload, ReloadVariant(comp, grenadeLauncher.Rounds), GraphStoppage.None);
+                    if (def != null) Start(comp, def, Driver.GrenadeReload, def.length, false);
+                }
+                return;
+            }
+            if (state.def != null && state.driver == Driver.GrenadeReload) state.def = null;
 
             // Reload by Combat Extended's job (matched by name so Main does not depend on CE).
             JobDriver driver = pawn?.jobs?.curDriver;
@@ -321,7 +350,12 @@ namespace Helodrace.ModernWar.ModularGraph
                 if (e.name == "Eject" && state.driver != Driver.Realtime)
                 {
                     CompPersonalMagazine mag = comp.parent.TryGetComp<CompPersonalMagazine>();
-                    if (mag == null || !mag.IsRevolver)
+                    CompM79Launcher grenades = comp.parent.TryGetComp<CompM79Launcher>();
+                    if (grenades != null)
+                    {
+                        if (grenades.TakeSpentCase()) comp.NotifyEject(pawn);
+                    }
+                    else if (mag == null || !mag.IsRevolver)
                         comp.NotifyEject(pawn);
                     else
                     {

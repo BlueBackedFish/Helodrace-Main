@@ -735,6 +735,12 @@ namespace Helodrace.ModernWar.ModularGraph
                     ? (verb.CurrentTarget.CenterVector3 - shooter.DrawPos).AngleFlat() : shooter.Rotation.AsAngle;
                 pose = GraphWeaponWorldRenderer.AimPose(parent, shooter.DrawPos.ToNative(), aimAngle);
             }
+            if (verb is Verb_ShootM79)
+            {
+                // The verb plays the 40mm report itself, and the case stays in until the reload.
+                GraphLauncherFx.Shot(this, map, pose, Assembly.MuzzlePoint);
+                return;
+            }
             map.GetComponent<MapComponent_GraphWeaponEffects>()?.Shot(this, pose);
             GraphGunshotAudio.PlayShot(GunshotSettings, GunshotKey, SoundInfo.InMap(new TargetInfo(shooter.Position, map)));
             // The bullet's crack, heard where its path passes the listener.
