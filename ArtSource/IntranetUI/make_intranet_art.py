@@ -53,16 +53,17 @@ def ngon(cx, cy, r, n, rot=0):
 
 # ---- Company marks ------------------------------------------------------------------------------------------------
 
-def mark_vanguard():
-    # Unit-patch shield: the V of the name is also an advancing arrowhead, led by one star.
-    shield = "M128 12 L230 42 V126 C230 186 190 224 128 246 C66 224 26 186 26 126 V42 Z"
-    return f'''
-    <path d="{shield}" fill="#12160f"/>
-    <path d="M128 26 L217 52 V126 C217 178 183 211 128 231 C73 211 39 178 39 126 V52 Z" fill="#d9b566"/>
-    <path d="M128 36 L208 59 V126 C208 172 177 202 128 221 C79 202 48 172 48 126 V59 Z" fill="#3c4a31"/>
-    <path d="M128 36 L208 59 V126 C208 172 177 202 128 221 Z" fill="#33402a"/>
-    <path d="M62 92 H98 L128 156 L158 92 H194 L141 200 H115 Z" fill="#f3ead2" stroke="#12160f" stroke-width="7" stroke-linejoin="round"/>
-    {poly(star(128, 82, 27), fill="#d9b566", stroke="#12160f", stroke_width="6", stroke_linejoin="round")}'''
+def mark_vanguard(ink="#171717"):
+    # Redrawn from the earlier company mark (Textures/Icons/HD_VEG.png): slanted VEG run through by two arrows.
+    # Coordinates are that picture enlarged to 900 px; the group fits the drawing to the 256 px canvas.
+    arrow = f'''<g fill="{ink}"><path d="M611 812 L445 628 L490 604 L566 690 L545 575 L563 567 Z"/>
+    <path d="M482 553 H512 L553 639 L533 650 Z"/>
+    <path d="M347 291 H373 L345 236 L340 151 L316 152 L318 190 L309 172 L305 87 L281 88 L285 147 L235 111 L221 129 L294 181 L303 197
+    L269 175 L256 192 L321 241 Z"/></g>'''
+    letters = (f'<text transform="translate(464 543) skewX(-13)" x="0" y="0" text-anchor="middle" font-family="Britannic Bold" '
+               f'font-size="368" letter-spacing="-4" fill="{ink}">VEG</text>')
+    return (f'<g transform="translate(128 128) scale(.334) translate(-468 -449)">{arrow}'
+            f'<g transform="translate(120.5 0)">{arrow}</g>{letters}</g>')
 
 
 def mark_gridcore():
@@ -160,6 +161,8 @@ MARKS = {
 def marks():
     for name, draw in MARKS.items():
         svg(f"HD_Logo_{name}", 256, 256, draw(), tex=f"Logos/HD_Logo_{name}")
+    # For the company's own dark page header and footer.
+    svg("HD_Logo_VanguardLight", 256, 256, mark_vanguard("#f3ead2"), tex="Logos/HD_Logo_VanguardLight")
 
 
 # ---- Wordmarks: the lettering each site carries in its page header ------------------------------------------------
@@ -176,7 +179,7 @@ def text(x, y, size, family, fill, value, weight="normal", spacing=0, anchor="st
 def wordmarks():
     # All 4:1-ish strips at twice their on-screen height (about 40 px).
     word("Vanguard", 440, 80,
-         text(2, 46, 50, "Rockwell Extra Bold", "#f3ead2", "VANGUARD", spacing=2)
+         f'<g transform="translate(12 0) skewX(-13)">{text(0, 48, 58, "Britannic Bold", "#f3ead2", "VANGUARD", spacing=1)}</g>'
          + text(5, 72, 20, "Bahnschrift", "#d9b566", "EXPEDITIONARY GROUP", spacing=8.6))
     word("GridCore", 340, 80,
          text(2, 50, 52, "Segoe UI", "#0f3d63", 'grid<tspan fill="#e39a00">core</tspan>', weight="bold", spacing=-1.5)
@@ -436,7 +439,7 @@ def sheet():
     small = ImageFont.truetype("malgun.ttf", 15)
     names = [("Vanguard", "뱅가드 원정 그룹", "#1b2116"), ("GridCore", "그리드코어 에너지", "#ffffff"), ("ForwardDynamics", "포워드 다이나믹스", "#ffffff"),
              ("Halberd", "핼버드 항공우주", "#141d2b"), ("Loomwing", "룸윙", "#ffffff"), ("HarvestMart", "하베스트마트 식료품", "#ffffff"),
-             ("ProvNet", "프로브넷 포털 (임시)", "#ffffff"), ("Mail", "메일 (임시)", "#ffffff")]
+             ("ProvNet", "프로브넷 포털", "#ffffff"), ("Mail", "메일", "#ffffff")]
     cw, ch = 460, 330
     im = Image.new("RGB", (cw * 4, ch * 2), "#eef1f5")
     d = ImageDraw.Draw(im)
