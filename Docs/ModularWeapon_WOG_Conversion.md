@@ -56,15 +56,17 @@
 | `HD_Gun_M1A1Harrington_Weapon` | M1A1 Harrington | 애니메이션 전용(W, 2026-12-22) | `thompson` | 근사 | 모델은 M1928A1이다. 매끈한 총열·가늠쇠·오른쪽 장전 손잡이·노리쇠는 그렸다 |
 | `HD_Gun_M3A1_Weapon` | M3A1 submachine gun | 애니메이션 전용(W, 2026-12-22) | `m3_grease_gun` | 근사 | 모델은 M3다. 크랭크 부품을 빼고 긴 배출구·큰 덮개·손가락 구멍 노리쇠를 넣었다 |
 | `HD_Gun_M60E3_Weapon` | M60E3 | 그래프(모딩, W+K, 2026-12-20) | `m60` | 근사 | 기본 M60을 WOG 투영으로 13파츠 분리하고, E3 전방 수직 손잡이·100발 국방색 천 탄띠 파우치는 구형 `m60e3.svg`에서 옮겨 붙였다 |
-| `HD_Gun_M249_Weapon` | M249 | 구형 모듈 | `m249_saw` | 일치 | |
+| `HD_Gun_M249_Weapon` | M249 | 그래프(개조 가능, W, 2026-12-24) | `m249_saw` | 일치 | |
 | `HD_Gun_CrowsII_M240B` | CROWS II M240B | 포탑 | `m240` | 근사 | 포탑 전용 그림이라 우선순위 낮음 |
 | `HD_Gun_M2HB_TurretGun`, `HD_Gun_CrowsII` | M2HB | 포탑 | `browning_m2` | 일치 | 메시 일부를 UnityPy가 풀지 못한다. 2026-12-17에 `wog_extract.py`가 그 메시만 건너뛰게 고쳤다 |
 | `HD_Gun_M1911_Weapon` | Ironfang M1911 | 그래프(모딩, W, 2026-12-19) | `colt_1911` | 일치 | 모딩 가능 그래프 총기(8파츠: 프레임·슬라이드·총열·공이치기·그립 안전장치·방아쇠·호두나무 그립·7발 탄창). 외장 공이치기 각도(`swing`), 직선 후퇴 방아쇠(`travel`), 그립 안전장치(`GripSafety`) C# 구현 |
 | `HD_Gun_Glock19Gen5_Weapon` | Glock 19 Gen5 | 구형 | `glock_19` | 근사 | 모델 세대는 확인해야 한다(Gen5는 손가락 홈이 없다) |
-| `HD_Gun_MP5_Weapon` | MP5 | 구형 모듈 | `mp5`, `hk_mp5k` | 일치 / 근사 | `mp5`는 접는 개머리판(A3)이고 레이저·조준경은 `custom_` |
+| `HD_Gun_MP5_Weapon` | MP5 | 그래프(개조 가능, W, 2026-12-24) | `mp5`, `hk_mp5k` | 일치 / 근사 | `mp5`는 접는 개머리판(A3)이고 레이저·조준경은 `custom_` |
 | `HD_Gun_ColtSAA_Weapon` | Ironfang SAA | 그래프(모딩, W, 2026-12-20) | `colt_saa` | 일치 | 모딩 가능 8파츠 리볼버(프레임·7.5인치 총열·배출봉·6발 실린더·공이치기·방아쇠·메인스프링·호두나무 그립). 우측 배출봉 후퇴(`ChargingHandle`)·공이치기(`Hammer`)·방아쇠(`Trigger`)·6연발 패닝 모드 유지 |
 | `HD_Gun_SWModelThree_Weapon` | W&M Model 3 | 그래프(모딩, W, 2026-12-20) | `sw_schofield` | 근사 | 모딩 가능 8파츠 중절식 리볼버(프레임·총열 걸쇠·7인치 총열·6발 실린더·공이치기·방아쇠·메인스프링·호두나무 그립). 재장전 시 총열+실린더가 `joint_pivot` 둘레로 65° 중절 개방(`Lever`) |
-| `HD_Gun_M79_Weapon` | M79 | 구형 | `m79` | 일치 | |
+| `HD_Gun_M79_Weapon` | M79 | 그래프(애니메이션 전용, W, 2026-12-24) | `m79` | 일치 | |
+| `HD_Gun_M32_Weapon` | M32 | 그래프(애니메이션 전용, W, 2026-12-24) | `m32` | 일치 | 새 총. 뒷부분을 옆으로 젖혀 한 발씩 장전 |
+| `HD_Gun_MP7_Weapon` | MP7 | 그래프(개조 가능, W, 2026-12-24) | `hk_mp7` | 일치 | 새 총. 4.6×30mm 탄약 함께 추가 |
 | `HD_Gun_ColtArmyModel1860_Weapon` | Ironfang M1860 Army | 구형 | 없음 (`colt_walker`는 1847) | 없음 | 형상 참고만 |
 | `HD_Gun_KragJorgensen_Weapon` | Graylock M1892 | 애니메이션 전용(K) | 없음 | 없음 | K 유지 |
 | `HD_Gun_WinM1887_Weapon` | Frontier Arms M1887 | 애니메이션 전용(K) | 없음 | 없음 | K 유지 |
@@ -1778,3 +1780,179 @@ M1A1 카빈(`M1A1Carbine`, 모델 `m1_carbine`)을 WOG 투영으로 바꿨다. M
 - **그대로 둔 그림:** 아이템 그림(`_Assembled`)은 이미 게임 배율이다. AR-15의 탄과 탄피는 그림 크기가 곧 그리는 크기라 줄이지 않았다.
 - **화질:** 맵에서는 전과 거의 같다. 모딩 창에서 크게 확대하면 가장자리가 전보다 흐리다.
 - **검사:** `selftest` 실패 0. 총마다 돌린 `check_art` 결과는 줄이기 전과 같다. `ModularGraph` 전체(`fullsmall1`)는 통과 1251, 실패 4이고 실패는 전부터 있던 네 건이다. 전체 검사의 그림 크기 기준은 0.4배로 고쳤다. 게임이 합성한 42정의 그림은 줄이기 전과 거의 같다(픽셀 평균 차이 255 가운데 0.11 이하). 나눠 쓰는 그림이 있는 M1911, MK22, M870만 추린 검사(`small2`)는 통과 47, 실패 1이고 실패는 전부터 있던 M1911 방아쇠 설정 건이다.
+
+#### M249 경기관총 전환 결과 (2026-12-24)
+
+**지시:** 트리 모딩 M249를 탄띠 급탄 그래프 총기로 바꾼다. E2와 E3 부품을 모두 살린다.
+
+**모델과 실물의 차이:** WOG `m249_saw`(고정 개머리판, 긴 총열).
+
+| 부분 | 실물·모델 | 처리 |
+|---|---|---|
+| 전체 길이 | 실물 103.5~104.1 cm, 모델 103.8 cm | 모델을 따랐다 |
+| E3 부품 전부 | 모델에 없음 | 옛 게임 그림과 공개 수치(총열 349 mm, 전장 893 mm)로 새로 그렸다. 덮개는 E2 덮개 위에 레일을 얹고 가늠자를 뒤로 옮겼다 |
+| E3 개머리판 | 다섯 단계 신축 | 다 뽑은 모습 하나. 접은 길이 775 mm는 수치로만 적었다 |
+| E2 개머리판 | 모델에 볼 홈과 톱니 | 평평한 두 면으로 다시 그렸다 |
+| 운반 손잡이 고리 | 총몸 뒤로 돌아가는 고리 | 보이는 띠만 다시 그렸다 |
+| 표면 | 인산염 피막 | 채도 낮은 회색 |
+| 양각대 | 접힘 | 펼친 모습으로 고정(남은 차이) |
+| 링크 | 탄을 쏘면 줄어든다 | 급탄판 위 링크는 빈 총에서도 보인다(남은 차이) |
+
+**움직이는 부품(2696×1000 캔버스, 24.04592 px/cm, 보어 y 256):**
+
+| 부품 | 움직임 | 근거 |
+|---|---|---|
+| 노리쇠와 작동봉 | 255 px(10.6 cm). 장전된 총은 뒤에 멈춰 있다 | 열린 노리쇠는 교범. **거리는 공개 수치를 찾지 못해 모델에서 쟀다** |
+| 복좌 용수철 | 노리쇠를 따라 눌린다 | 모델 |
+| 장전 손잡이(오른쪽) | 손으로 당겼다 다시 밀어 놓는다. 사격 중에는 서 있다 | 운용 교범 |
+| 급탄 덮개 | 앞쪽 경첩으로 85도. 조준경도 함께 들린다 | 경첩은 교범과 모델, 각도는 추정 |
+| 방아쇠 | 핀을 축으로 돈다 | 모델 |
+
+- **부품:** 21종(기본 15종).
+- **클립:** 일반 장전 6.2초, 빈 총 장전 7.55초(노리쇠 후퇴 → 손잡이 전진 → 덮개 → 상자 → 탄띠 → 덮개), 쉬는 자세 1. 게임에서는 장전 시간에 맞춰 늘거나 준다.
+- **탄약:** M193, M855, M855A1, M995, Mk 262, Mk 318, M196, M856, M856A1. 그림은 AR-15 것을 쓴다.
+- **레일:** TA51+TA11, EXPS3+G33, Vudu, TDVG 손잡이, PEQ-15(옆), M600(옆·아래)이 E3에 붙는다. RMR과 T2는 전용 받침이 있어야 한다. PEQ-15는 기본 위치에서 총열덮개 앞으로 조금 나온다.
+- **검사:** `check_art` 0(실제 빈 공간 6쌍은 `allowGaps`에 이유를 적었다), `publish_textures --check` 0, `selftest` 0, `verify_graph` 기본·E3 조립 통과, XML 구문, HEAD 필드, 텍스처, 한국어 키 대조 통과. 게임 실행은 하지 않았다.
+- **도구 변경:** 없음.
+- **다시 만들 때:** `make_map.py` → `wog_auto.py build` → `build_defs.py`, `build_anims.py` → `publish_textures.py`. `dimensions.json`의 `assemblies`, `poses`, `allowGaps`는 빌드가 만들지 않으므로 커밋된 파일에서 옮긴다.
+
+**출처:** [M249 (Wikipedia)](https://en.wikipedia.org/wiki/M249_Squad_Automatic_Weapon) · [FN Minimi (Wikipedia)](https://en.wikipedia.org/wiki/FN_Minimi) · [Para 총열 13.7인치](https://www.modarmory.com/product/fn-m249-para-barrel-13-7-8-length/) · [신축 개머리판](https://www.apexgunparts.com/m249-collapsible-buttstock-early-style-w-buffer-good.html) · [American Special Ops](https://www.americanspecialops.com/special-ops-weapons/m249.php) · [RECOIL](https://www.recoilweb.com/fn-m249-review-183754.html) · [TM 9-1005-201-10](https://www.scribd.com/document/439539946/TM9-1005-201-10-M249-OPERATOR-S-MANUAL-pdf) · [TM -10 사본](https://pdfcoffee.com/m249-10-tm-pdf-free.html) · [해병대 TBS B3M4138](https://www.trngcmd.marines.mil/Portals/207/Docs/TBS/B3M4138%20M249%20Light%20Machine%20Gun.pdf) · [FM 3-22.68](https://www.globalsecurity.org/military/library/policy/army/fm/3-22-68/c01.htm)(검색 발췌만 읽음)
+
+#### MP5 재작업 결과 (2026-12-24)
+
+| 부분 | 실물 | 처리 |
+|---|---|---|
+| 전체 길이 | A2 680~700 mm | 모델 그대로 708 mm |
+| A3 개머리판 | 밀어 넣고 빼는 구조 | 모델은 접힌 상태라 15 cm 빼서 그렸다. 항상 펼친 그림이고 단계 조절은 없다 |
+| 노리쇠 이동 | 공개 수치를 찾지 못함 | 모델의 장전손잡이 홈 길이 7.8 cm(187.6 px) |
+| 장전손잡이 | 왼쪽, 비스듬히 위 | 관 뒤에 그려 손잡이 끝만 위로 보인다. 홈에 걸릴 때 6 px 오른다 |
+| 15발 탄창 | 짧고 곧음 | 모델에는 곧은 30발뿐이라 8.55 cm 줄였다(총 높이 210 mm에 맞춤) |
+| SD 총열·총열덮개·소음기 | 모델에 없음 | 옛 게임 그림의 크기와 공개된 146 mm 총열·구멍 30개로 그렸다. 소음기 길이의 출처는 찾지 못했다 |
+| SD 전체 길이 | 약 780 mm | 약 808 mm |
+| SD 탄속 | 구멍에서 가스가 빠져 느려짐 | 총열 길이만큼만 느려진다. 구멍 효과는 계산하지 않는다 |
+| 집게식 레일 | 모델에 없음 | 총몸 돌기 위치에 MIL-STD-1913 간격으로 그렸다 |
+
+**움직이는 부품(2480×1080 캔버스, 보어 y 400, 24.05 px/cm):** 노리쇠 `BoltCarrier` 187.6 px, 장전손잡이 `ChargingHandle`(쏠 때 정지), 방아쇠 축 1008.5,520.7, 공이치기 축 1059.2,490.9, 복좌용수철 `Spring`.
+
+- **부품 무게:** 공개된 총 무게(A2 2.54 kg, A3 2.88 kg, 탄창 170 g·120 g)에 합을 맞췄고 부품별 나눔은 추정이다.
+- **공용 부품:** 집게식 레일에 홀로그램 조준기·배율경·Vudu·TA51+TA11을 조합해 연결했다. 세 돌기 총구에는 공용 9mm 소음기도 맞는다. Vudu는 접안부가 가늠자 원통과 겹쳐 보인다.
+- **도구 순서:** `prepare_model.py` → `make_map.py` → `svg_scaffold.py` → `wog_trace.py` → `finish_art.py` → `svg_extract.py` → `build_defs.py` → `build_anims.py` → `publish_textures.py`.
+- **검사:** `check_art` 실패 0(A2, A3+조명+소음기+조준경, SD 조합 각각), `selftest` 실패 0, `verify_graph --family MP5` 이상 없음, 게임 텍스처 차이 0, 번역 누락 0, 새 정의의 필드가 모두 HEAD 소스에 있음. 장전 클립은 별도 미리보기로 프레임을 뽑아 봤다. **게임 실행, 빌드, `ModularGraph` 검사는 하지 않았다.**
+
+**출처:** https://archive.org/stream/gunmanual_Hk_Mp5/Hk%20Mp5_djvu.txt (장전 순서, 무게, 총열), https://en.wikipedia.org/wiki/Heckler_%26_Koch_MP5 , https://www.americanrifleman.org/content/to-slap-or-not-to-slap-heckler-koch-s-mp5 , https://hk-usa.com/wp-content/uploads/2025/08/MP5-LE-Brochure.pdf , https://www.forgottenweapons.com/hk-mp5sd-the-cadillac-of-suppressed-submachine-guns/
+
+#### MP7 W 제작 결과 (2026-12-24)
+
+**사용자 지시:** MP7을 개조 가능한 새 그래프 총기로 만들고 4.6×30mm 탄약을 함께 넣는다.
+
+**자료**
+
+| 값 | 게임 | 근거 |
+|---|---|---|
+| 무게 | 2.0 kg(빈 20발 탄창 포함) | 총 1900 g, 빈 탄창 100 g / 40발 200 g |
+| 총열, 발사 속도 | 7.1인치(180 mm), 950발/분 | 제조사 책자 |
+| 개머리판 이동 | 22.3 cm, 세 위치 | 전체 길이 638 mm - 415 mm |
+| DM11 (기본, AP) | 2.0 g, 720 m/s. 피해 7, 관통 0.32 | 518 J |
+| DM21 (FMJ) | 2.6 g, 612 m/s. 피해 8, 관통 0.18 | RWS 자료, 300 m에서 372 m/s |
+| 아음속 | 4.3 g, 320 m/s. 피해 6, 관통 0.15 | 책자, 220 J |
+| 소음기 | 길이 179 mm, 총열 앞 140 mm, 지름 40 mm, 340 g | 소음기 자료표 |
+
+- **탄약 위치:** 강철탄 관통은 9 mm AP(0.28)와 M855(0.24)보다 높고 M995(0.38)보다 낮다. 피해는 9 mm M882(8), M193(11)보다 낮다. 피해·관통·저지력·탄속은 이 순서에 맞춘 **제안값**이다.
+- **총 위치:** 사거리 24.9(MP5 23.9, MK18 25.9), 조준 0.5초(0.55, 0.7), 명중률 0.82/0.71/0.50/0.29. **제안값.**
+
+**실물·모델과 다른 점**
+
+| 부분 | 처리 |
+|---|---|
+| 노리쇠 이동 거리 | 공개 값을 찾지 못했다. 멈치에 걸린 노리쇠 앞면이 다음 탄 뒤끝을 막 지나는 6.5 cm로 **추정** |
+| 장전손잡이 | 쏠 때 움직이는지 확인하지 못했다. 움직이지 않는 것으로 그렸다 |
+| 재장전 | 교범을 찾지 못했다. 손 순서와 시간(2.7초)은 **추정**. 노리쇠 멈치는 오른손 검지로 누른다 |
+| 40발 탄창 | 모델에 없다. 20발 탄창 벽을 20×4.2 mm만큼 늘렸다 |
+| 소음기 | 모델에 없다. 자료표 치수로 그렸다 |
+| 접은 앞손잡이, 세운 조준기 | 모델 부품을 축에서 90° 돌린 별도 부품. 게임 안에서 접는 동작은 없다 |
+| 레일 아래 총몸 구멍, 방아쇠 위 틈 | 뒤가 비쳐 보여 어두운 바탕을 댔다 |
+| 탄 그림 | 뇌관 홈, 목 길이, 어깨 각도는 추정. DM11의 검은 탄두 끝은 구분용 표시 |
+
+- **캔버스:** 2100×860, 보어 y 260, 24.05 px/cm. 개머리판은 편 상태로 그렸고 한 단계가 268 px이다(0 = 폄, 2 = 넣음). 개머리판 봉은 총몸 위, 뒤쪽 덮개(`receiver_cover`) 아래에 놓인다.
+- **도구:** `ArtSource/MP7Vector/shade_parts.py` → `svg_extract.py MP7` → `build_defs.py` → `build_anims.py` → `publish_textures.py MP7`. 탄약 그림은 `ArtSource/Ammo46/make_ammo46.py`.
+- **검사:** `check_art` 실패 0(예외 없음), `selftest` 실패 0, `publish_textures --check` 차이 0, `verify_graph` 부품 15개 연결 이상 없음. EXPS3, G33, Vudu, TA51, RM33, M600, ANPEQ-15, 측면 레일 패널이 맞는다. 낮은 T2 마운트는 가늠쇠를 밀어낸다. XML, 텍스처 경로, Def 참조, 한국어 키 확인. 두 재장전과 약실 확인은 클립 값을 읽은 미리보기로 눈으로 확인했고, 쉬는 자세는 보지 않았다. **게임 검사는 돌리지 않았다.**
+
+**출처:** [MP7A1 책자](https://archive.org/download/MManuals/HkMp7a1_text.pdf) · [위키백과 MP7](https://en.wikipedia.org/wiki/Heckler_%26_Koch_MP7) · [위키백과 4.6×30mm](https://en.wikipedia.org/wiki/HK_4.6%C3%9730mm) · [RWS DM21](https://www.rws-technology.com/en/armed-forces-law-enforcement/product/46mmx30-dm21-weichkern-40gr-2315832) · [Rotex-LMX 자료표](https://bt-ag.ch/wp-content/uploads/datasheet/DS-123198-EN-Rotex-LMX_MP7.pdf)
+
+#### M79 유탄발사기 W 전환 결과 (2026-12-24)
+
+**사용자 지시:** 구형 M79를 새 그래프 총기로 다시 만든다. 개조하지 않는 총이라 파츠는 적게 둔다.
+
+**자료:** 걸쇠를 오른쪽으로 끝까지 밀면 총열 뒤쪽이 들리며 열린다. 열 때 공이치기가 젖혀지고, 추출기가 탄피를 약 1/2인치 빼 주면 손으로 꺼낸다. 전체 길이 73.1 cm, 총열 35.56 cm(모델 73.6, 35.7). 출처(검색 결과 요약만 확인, 본문은 열지 않음): [tpub 82](https://tpub.com/gunners/82.htm) · [tpub 83](https://tpub.com/gunners/83.htm) · [위키백과](https://en.wikipedia.org/wiki/M79_grenade_launcher). 축 핀을 다룬 자료는 찾지 못했다. 총열과 앞총대가 함께 도는 것은 모델의 계층(`_barrel_and_fore_end_assembly`)과 `fulcrum_pin` 모양으로 정했다.
+
+| 부품 | 움직임 | 근거 |
+|---|---|---|
+| 총열, 앞총대, 가늠자, 잠금 돌기, 추출기 | `Lever` +35°, 축 1253.2,340.4 | 축은 모델의 핀. **각도는 추정**: 약실 아래 끝이 걸쇠 위로 1 cm 넘게 올라오는 값 |
+| 걸쇠 | `ChargingHandle`, 앞으로 9 px | 실물은 옆으로 돌므로 옆에서 짧아 보이는 만큼만 옮겼다 |
+| 방아쇠 | `Trigger` | 모델의 방아쇠 핀 |
+
+**실물·모델과 다른 점**
+
+| 부분 | 처리 |
+|---|---|
+| 가늠자 | 모델대로 앞으로 접은 상태. 옛 그림은 세운 상태였다 |
+| 앞뒤 멜빵 고리 | 뺐다 |
+| 추출기 | 총열에 고정해 그렸다. 탄피를 밀어 내는 움직임은 없다 |
+| 공이치기, 안전장치 | 공이치기는 총몸 안이라 그리지 않았고, 안전장치는 고정이다 |
+
+- **캔버스:** 1970×720, 보어 y 256, 24.05 px/cm. 층 순서는 방아쇠 1, 총열 뒤 돌기 2, 유탄 2.5, 총열 3, 총몸·개머리판 4, 걸쇠 5.
+- **유탄:** M203의 `HDG_AR15_Grenade_*` 7종을 같은 크기로 쓴다. 탄피는 `HD_40MMLow_cartridge`의 색칠된 부분만 쓴다.
+- **발사 동작:** 비교 대상인 M1874에 없어 만들지 않았다.
+- **도구:** `ArtSource/M79Vector/make_svg.py` → `svg_extract.py M79` → `build_defs.py` → `publish_textures.py M79`.
+- **검사:** `check_art` 실패 0, `selftest` 실패 0, `publish_textures --check` 차이 0, XML 6개 정상. 클립 값을 그대로 읽은 미리보기로 닫힘·열림·장전 단계와 유탄 7종을 확인했다. 탄피가 날아가는 모습은 미리보기에 없다. 게임 검사는 돌리지 않았다.
+
+#### M32 6연발 유탄발사기 W 제작 결과 (2026-12-24)
+
+**사용자 지시:** M32를 새 그래프 총기로 만든다. 개조하지 않으므로 파츠는 적게 두고, 실린더는 홈이 있는 깔끔한 단색 도형으로 그린다.
+
+**자료:** 축 핀을 풀면 손잡이가 달린 뒷부분이 위쪽 지지대를 축으로 옆으로(뒤에서 보아 시계 반대 방향) 돈다. 빈 약실에 손가락을 넣어 실린더를 돌려 태엽을 감고, 유탄을 한 발씩 넣는다. 쏠 때마다 가스 피스톤이 실린더를 풀어 다음 약실로 돌린다. 출처(본문 확인): [위키백과](https://en.wikipedia.org/wiki/Milkor_MGL) · [Modern Firearms](https://modernfirearms.net/en/grenade-launchers/south-africa-grenade-launchers/milkor-mgl-eng/). 탄피는 보통 쏟아져 나오고 걸리면 밀어 뺀다는 내용은 검색 결과 요약만 보았다([TTAG](https://www.thetruthaboutguns.com/gun-review-milkor-m32-mgl-shoulder-fired-grenade-launcher/)). 재장전 시간을 적은 자료는 찾지 못했다.
+
+| 값 | 게임 | 근거 |
+|---|---|---|
+| 무게 | 6.45 kg | Modern Firearms, 긴 실린더형 |
+| 장전 | 여섯 발 9.5초(`reloadTicks` 150, `roundTicks` 70) | **추정.** 발사 간격을 더하면 분당 약 15발, 공표값은 18~21발 |
+| 명중률, 대기 1.1초, 조준 1.25초 | M79에서 조정 | **추정** |
+| 사거리·최소 사거리 | M79와 같음 | 같은 탄 |
+
+**실물·모델과 다른 점**
+
+| 부분 | 처리 |
+|---|---|
+| 전체 길이 | 모델은 개머리판을 길게 편 상태로 81.4 cm, 공표값은 79.5 cm |
+| 유탄이 들어가는 약실 | 여섯 발 모두 같은 높이로 들어간다. 발마다 실린더를 돌리지 않는다 |
+| 탄피 | 총구를 들고 쏟는 모습만 있다. 밀어 빼는 동작은 없다 |
+| 발사 후 실린더 회전 | 그리지 않았다 |
+| 개머리판 | 항상 길게 편 상태 |
+| 작은 나사 구멍, 1 px 틈 | 단색 점으로 메웠다 |
+
+- **캔버스:** 2090×820, 보어 y 400, 24.05 px/cm. 층 순서는 방아쇠 8, 총몸 10, 유탄 10.5, 실린더 11·12, 조준경 13, 방아쇠울 14, 뒷부분 15.
+- **도구:** `ArtSource/M32Vector/make_svg.py` → `svg_extract.py M32` → `build_defs.py` → `publish_textures.py M32`. 미리보기는 `preview.py <출력.png>`.
+- **검사:** `check_art` 실패 0(예외 없음), `selftest` 실패 0, `publish_textures --check` 차이 0, XML·텍스처 경로·한국어 키 확인. 클립 값을 읽은 미리보기로 닫힘, 열림, 장전 단계를 눈으로 확인했다. 탄피가 날아가는 모습은 미리보기에 없다. 게임 검사는 돌리지 않았다.
+
+#### M249·MP5·M79·M32·MP7 연결과 합동 검사 결과 (2026-12-24)
+
+**사용자 지시:** M249, MP5, M79를 다시 만들고 M32, MP7을 새로 만든다. 총마다 세션을 나누고, 모델에 없는 옛 변형(M249 E3, MP5SD)은 맞춰 그려 유지한다. 공용 파일은 겹치지 않게 시작한 세션에서 연결했다.
+
+- **교체:** `M249_ModernWar.xml`, `MP5_ModernWar.xml`이 옛 트리 총기 파일을 대신한다. 옛 부품 정의 30개, 이 부품만 쓰던 그림 60장, 부품을 고치던 패치를 지웠다. 이름이 같은 프리셋 셋은 `graphParts`로 옮겼다. 해병대 M249는 M855 대신 기본탄 M855A1을 쓴다.
+- **남은 트리 총기:** 없다. 트리 방식 부품 정의와 코드는 아직 남아 있다.
+- **제작법:** `HD_Make_Gun_M32_Weapon`, `HD_Make_Gun_MP7_Weapon`.
+- **유탄발사기 코드:** `CompM79Launcher`가 `capacity`와 `roundTicks`를 읽어 한 발씩 장전하고, 그래프 장전 클립이 실제 장전 진행을 따른다.
+- **소리:** MP5와 MP7의 verb에 남은 `soundCast`를 지웠다. 그래프 총기의 총성과 겹쳐 났다.
+- **함께 고친 오류:** 9 mm 탄 다섯 종의 `penetratorClass`가 없는 값(`Expanding`, `Hard`)이라 정의를 읽지 못했다. `Soft`, `HardSteel`로 고쳤다. 대상이 없던 P320 패치 하나를 지웠다.
+- **시험 코드:** `ModularWeaponBalance`의 탄약 비교는 총 조립품 대신 시험용 조립품에서 한다. 트리 총기만 보던 기준표와 검사는 지웠다. 통과 3082.
+- **게임 검사(세 총):** HEAD에 이 변경만 얹은 복사본에서 M249, MP5, MP7의 정의, 그림, 번역, 프리셋, 실제 사격, 실제 재장전을 확인했다. 재장전은 M249 420틱, MP5 186틱, MP7 162틱이다. 닫힌 노리쇠 총은 약실에 한 발이 남아 31발, 21발이 된다.
+- **`ModularGraph` 전체 검사:** 두 번 연속 1492개 통과, 24개 실패다. M249, MP5, M79, M32, MP7 항목은 모두 통과했다. 유탄 탄피 검사는 앞 검사의 탄피가 사라진 뒤에 세도록 고쳤다. 작업대에서 조립 창을 여는 검사는 앞선 네 번 중 두 번 실패했고 원인은 찾지 못했다.
+
+**이 변경과 무관한 실패**
+
+| 실패 | 원인 |
+|---|---|
+| 명사수 모드 6건 | `77fc3b65`부터 두 번째 verb가 있는 총은 역할별 모드를 쓰지 않는다. AR-15 계열은 총열 아래 유탄발사기 verb가 두 번째라 여기에 걸린다 |
+| 그림 크기 15건 | M700 13장과 M1A1·M2 카빈 탄창 2장이 0.4배로 줄지 않은 채 커밋됐다 |
+| M1014 7발 탄창 | 탄 위치가 없다 |
+| 총성 설정 2건 | SAA와 S&W Model 3에 그래프 총기로 바뀐 뒤에도 옛 총성 설정이 남아 있다 |

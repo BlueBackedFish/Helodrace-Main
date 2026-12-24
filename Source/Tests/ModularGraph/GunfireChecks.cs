@@ -21,9 +21,6 @@ public sealed partial class Checks
         "HD_Gun_M2HB_TurretGun", "HD_Gun_CrowsII", "HD_Gun_CrowsII_M240B", "HD_Gun_CrowsII_M249Weapon", "HD_Gun_M167VADS_TurretGun",
     };
 
-    // Tree-modded modular weapons keep their own sound path (the AR-15 and M14 rifles are graph rifles and make their own).
-    static readonly string[] ModularGuns = { "HD_Gun_M249_Weapon", "HD_Gun_M1911_Weapon" };
-
     static ProceduralGunfireExtension Gunfire(string gun) => Def<ThingDef>(gun).GetModExtension<ProceduralGunfireExtension>();
 
     IEnumerable<int> GunfireChecks(Map map, IntVec3 spot)
@@ -39,9 +36,8 @@ public sealed partial class Checks
         Check(CoveredGuns.All(g => Def<ThingDef>(g).Verbs.All(v => v.soundCast == null && v.soundCastTail == null && v.muzzleFlashScale == 0f))
               && ProceduralGunfire.DisabledVerbs == verbs,
             $"Vanilla cast sounds and muzzle flash are off on all {verbs} verbs of the covered guns");
-        Check(ModularGuns.All(g => !Def<ThingDef>(g).HasModExtension<ProceduralGunfireExtension>() && Def<ThingDef>(g).Verbs.Any(v => v.soundCast != null))
-              && DefDatabase<ThingDef>.AllDefs.Where(d => d.HasComp(typeof(CompGraphModularWeapon))).All(d => !d.HasModExtension<ProceduralGunfireExtension>()),
-            "Tree-modded modular weapons keep their vanilla sound; graph rifles keep their own settings");
+        Check(DefDatabase<ThingDef>.AllDefs.Where(d => d.HasComp(typeof(CompGraphModularWeapon))).All(d => !d.HasModExtension<ProceduralGunfireExtension>()),
+            "Graph guns keep their own gunfire settings");
 
         // Every gun's report: shared settings share one clip.
         var keys = CoveredGuns.Select(g => Gunfire(g).GunshotKey).Distinct().ToList();

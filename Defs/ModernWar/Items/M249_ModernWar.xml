@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The M249 light machine gun. Its parts and frame are in Defs/ModernWar/ModularGraph. -->
+<Defs>
+  <ThingDef ParentName="BaseHumanMakeableGun">
+    <defName>HD_Gun_M249_Weapon</defName>
+    <label>M249 light machine gun</label>
+    <description>A belt-fed 5.56 mm light machine gun that one soldier can carry and fire. It fires from an open bolt and feeds from a 200-round box hung under the receiver, and a hot barrel can be changed in seconds. The long E2 and the short, railed E3 share one receiver.</description>
+    <graphicData>
+      <!-- The texPath image is the item icon; on the map the gun is drawn from its parts. -->
+      <texPath>Weapons/ModularGraph/M249/HDG_M249_Assembled</texPath>
+      <graphicClass>Helodrace.ModernWar.ModularGraph.Graphic_GraphModularWeapon</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <soundInteract>Interact_Rifle</soundInteract>
+    <weaponClasses><li>RangedHeavy</li></weaponClasses>
+    <weaponTags><li>HD_ModernWarWeapon</li><li>IndustrialGunAdvanced</li></weaponTags>
+    <statBases>
+      <WorkToMake>52000</WorkToMake><Mass>7.5</Mass><MarketValue>1650</MarketValue><MaxHitPoints>110</MaxHitPoints>
+      <AccuracyTouch>0.40</AccuracyTouch><AccuracyShort>0.52</AccuracyShort><AccuracyMedium>0.45</AccuracyMedium><AccuracyLong>0.35</AccuracyLong>
+      <RangedWeapon_Cooldown>1.6</RangedWeapon_Cooldown>
+    </statBases>
+    <costList>
+      <Steel>75</Steel>
+      <HD_GeneralMachinePart>7</HD_GeneralMachinePart>
+    </costList>
+    <recipeMaker>
+      <defaultIngredientFilter>
+        <thingDefs>
+          <li>Steel</li>
+          <li>HD_GeneralMachinePart</li>
+        </thingDefs>
+      </defaultIngredientFilter>
+      <skillRequirements><Crafting>8</Crafting></skillRequirements>
+      <researchPrerequisite>HelodMidAutomaticRifle</researchPrerequisite>
+      <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li><li>HD_GunSmithTable</li></recipeUsers>
+    </recipeMaker>
+    <comps>
+      <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
+      <!-- The mode comes from the gun's role (CompGraphModularWeapon), not a second verb. -->
+      <li Class="Helodrace.CompProperties_SharpshooterWeapon" />
+    </comps>
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_556M855A1_Proj</defaultProjectile>
+        <warmupTime>1.15</warmupTime>
+        <range>31</range>
+        <burstShotCount>7</burstShotCount>
+        <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools><li><label>stock</label><capacities><li>Blunt</li></capacities><power>10</power><cooldownTime>2</cooldownTime></li></tools>
+    <modExtensions>
+      <li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>3</HD_Turning><HD_Milling>2</HD_Milling></requirements></li>
+      <!-- 200-round belt box fired from an open bolt: cover up, box off, belt laid, cover down. -->
+      <li Class="Helodrace.PersonalMagazineExtension"><capacity>200</capacity><chamber>None</chamber><reloadSeconds>7</reloadSeconds><cycleSeconds>0.8</cycleSeconds><altCycleSeconds>0.8</altCycleSeconds><warmupFactor>1.2</warmupFactor></li>
+    </modExtensions>
+  </ThingDef>
+</Defs>

@@ -68,7 +68,7 @@ DefenTech IIIA는 플라스틸 30을 아라미드 30으로, IronHide IV는 플�
 | `HD_ModularPart_IBTVCamelBak` | `HD_Nylon` 20 + `HD_GeneralMachinePart` 1 |
 | `HD_Gun_M14_Weapon` | `Steel` 55 + `HD_GeneralMachinePart` 5 |
 | `HD_Gun_M249_Weapon` | `Steel` 75 + `HD_GeneralMachinePart` 7 |
-| `HD_MP5FamilyBase` | `Steel` 45 + `HD_GeneralMachinePart` 6 |
+| `HD_Gun_MP5_Weapon` | `Steel` 45 + `HD_GeneralMachinePart` 6 |
 | `HD_Gun_P320_Weapon` | `Steel` 24 + `HD_GeneralMachinePart` 3 |
 | `HD_Gun_Glock19Gen5_Weapon` | `Steel` 28 + `HD_GeneralMachinePart` 5 |
 | `HD_PowerforgeJackhammer` | `Steel` 60 + `HD_BasicElectricalComponents` 4 + `HD_GeneralMachinePart` 2 |
@@ -78,6 +78,8 @@ DefenTech IIIA는 플라스틸 30을 아라미드 30으로, IronHide IV는 플�
 | `HD_Make_Gun_M700_Weapon` | `HD_GeneralMachinePart` 8 + `HD_CarbonSteel` 70 + `WoodLog` 15 |
 | `HD_Make_Gun_MK22_Weapon` | `HD_GeneralMachinePart` 14 + `HD_CarbonSteel` 90 |
 | `HD_Make_Gun_M107_Weapon` | `HD_GeneralMachinePart` 16 + `HD_CarbonSteel` 190 + `HD_PressComponent` 6 |
+| `HD_Make_Gun_M32_Weapon` | `HD_GeneralMachinePart` 12 + `HD_CarbonSteel` 120 + `HD_PressComponent` 2 |
+| `HD_Make_Gun_MP7_Weapon` | `HD_GeneralMachinePart` 8 + `HD_CarbonSteel` 35 |
 | `HD_Make_Gun_WinM1873_Weapon` | `HD_GeneralMachinePart` 5 + `HD_CarbonSteel` 80 + `WoodLog` 20 |
 | `HD_Make_Gun_M1874_Weapon` | `HD_GeneralMachinePart` 3 + `HD_CarbonSteel` 75 + `WoodLog` 20 |
 | `HD_Make_Gun_M1941_Weapon` | `HD_GeneralMachinePart` 9 + `HD_CarbonSteel` 105 + `WoodLog` 20 + `HD_PressComponent` 3 |

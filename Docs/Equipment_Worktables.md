@@ -36,7 +36,7 @@
 | 레버·볼트액션, 반자동 권총, 제1·2차 대전기 소총·기관총·바주카, 신호탄총, 화염방사기, M500 | 선삭 Lv.2 + 밀링 Lv.1 |
 | 반자동 산탄총과 M870 (오토-5, M870, M1014) | 선삭 Lv.2 + 밀링 Lv.2 |
 | 냉전기 자동소총·분대 화기 (M14, M16A1~A3, M700, M249, M60E3, M79, M47 드래곤, 네일건) | 선삭 Lv.3 + 밀링 Lv.2 |
-| 현대 화기 (M4A1, M16A4, MK22 MRAD, M107, 글록 19, P320, MP5) | 선삭 Lv.3 + 밀링 Lv.3 |
+| 현대 화기 (M4A1, M16A4, MK22 MRAD, M107, 글록 19, P320, MP5, MP7, M32) | 선삭 Lv.3 + 밀링 Lv.3 |
 | LANCE LRA7 | 선삭 Lv.4 + 밀링 Lv.4 |
 | 금속 조끼, M1 철모, M1952A 방탄 조끼, 진압 방패 | 프레스 성형 Lv.1 |
 | 현대 방탄 장비 13종 (IBTV·FAST MT·탄도 방패·방탄판 5종·IBTV 부속·멀티히트 바이저) | 프레스 성형 Lv.2 |
@@ -78,6 +78,8 @@
 | `HD_Make_Gun_M700_Weapon` | `HD_BasicWorkbench`, `HD_GunSmithTable` | 저격소총·냉전기 소총 연구 모두 필요 |
 | `HD_Make_Gun_MK22_Weapon` | `HD_BasicWorkbench`, `HD_GunSmithTable` | 저격소총·현대 소총·현대 조준 장비 연구 모두 필요 |
 | `HD_Make_Gun_M107_Weapon` | `HD_BasicWorkbench`, `HD_GunSmithTable` | 저격소총·현대 소총 연구 모두 필요 |
+| `HD_Make_Gun_M32_Weapon` | `HD_BasicWorkbench`, `HD_GunSmithTable` | 저속 유탄·현대 소총 연구 모두 필요 |
+| `HD_Make_Gun_MP7_Weapon` | `HD_BasicWorkbench`, `HD_GunSmithTable` | 특수작전 무기 연구 필요 |
 | `HD_Make_Gun_WinM1873_Weapon` | `HD_BasicWorkbench`, `HD_GunSmithTable` | 기존 조건 |
 | `HD_Make_Gun_M1874_Weapon` | `HD_BasicWorkbench`, `HD_GunSmithTable` | 기존 조건 |
 | `HD_Make_Gun_M1941_Weapon` | `HD_BasicWorkbench`, `HD_GunSmithTable` | 기존 조건 |

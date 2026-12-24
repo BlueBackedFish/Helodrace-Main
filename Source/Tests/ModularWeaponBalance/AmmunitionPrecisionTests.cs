@@ -6,15 +6,12 @@ using Verse;
 
 internal static partial class Program
 {
-    private static Dictionary<string,ModularWeaponConvertedStats> AmmoPrecisionBuilds(string weapon, string preset, string[] names)
+    private static Dictionary<string,ModularWeaponConvertedStats> AmmoPrecisionBuilds(string[] names)
     {
         var result=new Dictionary<string,ModularWeaponConvertedStats>();
         foreach(string name in names)
         {
-            var nodes=BuildAssembly(weapon,definitions[preset]);
-            var ammo=nodes.Single(n=>!string.IsNullOrEmpty(n.Props.ammunitionType));
-            ammo.comp.props=Properties(Resolve(definitions[name]));
-            var value=Convert(nodes);result[name]=value;
+            var value=Convert(TestRifle(name));result[name]=value;
             foreach(var band in new[]{value.Touch,value.Short,value.Medium,value.Long})
                 Check(band.Accuracy<=band.MechanicalCeiling && band.MechanicalCeiling<=.97f,"Ammo remains inside the normal-quality mechanical cap: "+name);
             Console.WriteLine(name+" precision="+value.AmmunitionPrecisionFactor.ToString("P0")
@@ -38,15 +35,15 @@ internal static partial class Program
             Near(0,raw.aimStability,"Ammo cannot add hold stability");
             Near(0,raw.aimSpeed,"Ammo cannot add acquisition speed");
         }
-        Check(count==19,"All shipped cartridge selectors and aliases were balanced");
+        Check(count==18,"All shipped cartridge selectors and aliases were balanced");
         string[] rifle556={"HD_Ammunition_556M193_Ammo","HD_Ammunition_556M855_Ammo","HD_Ammunition_556M995_Ammo",
             "HD_Ammunition_556MK262_Ammo","HD_Ammunition_556MK318_Ammo","HD_Ammunition_556M855A1_Ammo"};
-        var builds=AmmoPrecisionBuilds("HD_Gun_M249_Weapon","HD_WeaponPreset_ModularM249_Default",rifle556);
+        var builds=AmmoPrecisionBuilds(rifle556);
         var service=builds[rifle556[5]];var match=builds[rifle556[3]];var ap=builds[rifle556[2]];
         Near(1,service.AmmunitionPrecisionFactor,"M855A1 preserves the stock accuracy reference");
         Near(service.Long.Accuracy*1.18f,match.Long.Accuracy,"5.56 MATCH has a meaningful long-range improvement");
         Near(service.Long.Accuracy*.90f,ap.Long.Accuracy,"5.56 AP pays a precision cost for its existing penetration role");
-        Check(match.Long.Accuracy-ap.Long.Accuracy>.07f,"5.56 MATCH/AP differ by over seven percentage points on the same M249");
+        Check(match.Long.Accuracy-ap.Long.Accuracy>.07f,"5.56 MATCH/AP differ by over seven percentage points on the same rifle");
         Check(match.Medium.Accuracy/ap.Medium.Accuracy>1.20f,"Medium-range ammo choice is meaningful too");
         var ordered=new[]{rifle556[2],rifle556[1],rifle556[0],rifle556[5],rifle556[4],rifle556[3]};
         for(int i=1;i<ordered.Length;i++)
@@ -61,14 +58,11 @@ internal static partial class Program
         }
         Check(match.CEShotSpread<service.CEShotSpread && ap.CEShotSpread>service.CEShotSpread,"CE angular spread follows ammo precision, not sway");
         Near(match.CESwayFactor,service.CESwayFactor,"Match ammo does not stabilize the shooter in CE");
-        var belt=Properties(Resolve(definitions["HD_ModularPart_Ammunition_M249_M855A1_Part"]));
-        Near(service.AmmunitionPrecisionFactor,belt.internalStats.ammunitionPrecisionFactor,"Linked M249 EPR and loose STANAG EPR share the same factor");
 
         string[] rifle762={"HD_ModularPart_Ammunition_762M80_Part","HD_Ammunition_76251M80A1_Ammo","HD_Ammunition_76251M198_Ammo",
             "HD_Ammunition_76251M948_Ammo","HD_Ammunition_76251M993_Ammo","HD_Ammunition_76251M1158_Ammo",
             "HD_Ammunition_76251MK316_Ammo","HD_Ammunition_76251MK319_Ammo"};
-        // Compared on the M249 tree assembly: no tree-modded rifle fires 7.62x51 since the M14 became a graph rifle.
-        var nato=AmmoPrecisionBuilds("HD_Gun_M249_Weapon","HD_WeaponPreset_ModularM249_Default",rifle762);
+        var nato=AmmoPrecisionBuilds(rifle762);
         Check(nato.Values.Select(v=>v.AmmunitionPrecisionFactor).Distinct().Count()==8,"Every 7.62 variant has a distinct consistency profile");
         Check(nato[rifle762[6]].Long.Accuracy>nato[rifle762[0]].Long.Accuracy*1.10f,"7.62 MATCH keeps a substantial advantage even when the cap is reached");
         Check(nato[rifle762[2]].Long.Accuracy<nato[rifle762[6]].Long.Accuracy*.70f,"Duplex has a real per-projectile accuracy cost, independent of secondary spread");
@@ -77,7 +71,7 @@ internal static partial class Program
         Check(nato[rifle762[3]].Long.Accuracy<nato[rifle762[5]].Long.Accuracy
             && nato[rifle762[5]].Long.Accuracy<nato[rifle762[4]].Long.Accuracy,"SLAP/ADVAP/AP have differentiated precision costs");
         AmmoPrecisionContractTests();
-        Console.WriteLine("PASS: all 19 ammunition factors, 6 distinct 5.56 roles, 8 NATO profiles, no stacking, distance scaling and unchanged aim/terminal channels.");
+        Console.WriteLine("PASS: all 18 ammunition factors, 6 distinct 5.56 roles, 8 NATO profiles, no stacking, distance scaling and unchanged aim/terminal channels.");
     }
 
     private static void AmmoPrecisionContractTests()

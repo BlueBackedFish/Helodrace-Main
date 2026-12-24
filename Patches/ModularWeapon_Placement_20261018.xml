@@ -4,18 +4,6 @@
        73 saved definitions / 6 assembly instances. Combat stats, ammunition,
        research, crafting and incompatibleParts remain in their current definitions. -->
   <Operation Class="PatchOperationReplace">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Barrel_M249E2_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]/sockets/li[id="muzzle"]/transform</xpath>
-    <value><transform><position>(0.442916,0,0.008785)</position><layer>1</layer></transform></value>
-  </Operation>
-  <Operation Class="PatchOperationReplace">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Barrel_M249E3_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]/sight/axisOffset</xpath>
-    <value><axisOffset>(0.283464,0,0.064929)</axisOffset></value>
-  </Operation>
-  <Operation Class="PatchOperationReplace">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Barrel_M249E3_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]/sight/sightClearanceRadius</xpath>
-    <value><sightClearanceRadius>0.005</sightClearanceRadius></value>
-  </Operation>
-  <Operation Class="PatchOperationReplace">
     <xpath>/Defs/ThingDef[defName="HD_ModularPart_Handguard_HACURXUP"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]/sockets/li[id="rail_top_front"]/transform</xpath>
     <value><transform><position>(0.123551,0,0.018)</position></transform></value>
   </Operation>
@@ -28,18 +16,6 @@
     <value><railLength>0.22</railLength></value>
   </Operation>
   <Operation Class="PatchOperationReplace">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Handguard_M249E3_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]/sockets/li[id="rail_bottom"]/transform</xpath>
-    <value><transform><position>(0.093561,0,-0.04)</position></transform></value>
-  </Operation>
-  <Operation Class="PatchOperationReplace">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Handguard_M249E3_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]/sockets/li[id="rail_bottom"]/railLength</xpath>
-    <value><railLength>0.11</railLength></value>
-  </Operation>
-  <Operation Class="PatchOperationAdd">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_Handguard_M249E3_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]/sockets</xpath>
-    <value><li><id>rail_side</id><label>M249 side rail</label><tags><li>picatinny</li></tags><isRail>true</isRail><railLength>0.125</railLength><railSurface>Side</railSurface><transform><position>(0.088467,0,-0.022699)</position></transform></li></value>
-  </Operation>
-  <Operation Class="PatchOperationReplace">
     <xpath>/Defs/ThingDef[defName="HD_ModularPart_Mount_RMRLow"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]/mounts/li[id="rail_mount"]/transform</xpath>
     <value><transform><position>(-0.2,0,0.139297)</position></transform></value>
   </Operation>
@@ -50,22 +26,6 @@
   <Operation Class="PatchOperationReplace">
     <xpath>/Defs/ThingDef[defName="HD_ModularPart_Scope_LumiconTA11_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]/graphicLayer</xpath>
     <value><graphicLayer>-1</graphicLayer></value>
-  </Operation>
-  <Operation Class="PatchOperationReplace">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_TopCover_M249E3_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]/sockets/li[id="rail_top"]/transform</xpath>
-    <value><transform><position>(-0.085863,0,0.051152)</position></transform></value>
-  </Operation>
-  <Operation Class="PatchOperationReplace">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_TopCover_M249E3_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]/sockets/li[id="rail_top"]/railLength</xpath>
-    <value><railLength>0.153</railLength></value>
-  </Operation>
-  <Operation Class="PatchOperationReplace">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_TopCover_M249E3_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]/sight/axisOffset</xpath>
-    <value><axisOffset>(-0.213006,0,0.058734)</axisOffset></value>
-  </Operation>
-  <Operation Class="PatchOperationReplace">
-    <xpath>/Defs/ThingDef[defName="HD_ModularPart_TopCover_M249E3_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]/sight/sightClearanceRadius</xpath>
-    <value><sightClearanceRadius>0.007</sightClearanceRadius></value>
   </Operation>
   <Operation Class="PatchOperationReplace">
     <xpath>/Defs/ThingDef[defName="HD_ModularPart_UpperReceiver_M16A1_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]/sockets/li[id="carry_handle_optic"]/transform</xpath>
@@ -82,9 +42,5 @@
   <Operation Class="PatchOperationReplace">
     <xpath>/Defs/ThingDef[defName="HD_ModularPart_UpperReceiver_M16A2_Part"]/comps/li[@Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode"]/sight/sightClearanceRadius</xpath>
     <value><sightClearanceRadius>0.004</sightClearanceRadius></value>
-  </Operation>
-  <Operation Class="PatchOperationReplace">
-    <xpath>/Defs/Helodrace.ModernWar.ModularWeaponPresetDef[defName="HD_WeaponPreset_M249_USMC"]/parts/li[part="HD_ModularPart_TopCover_M249E3_Part" and socketId="top_cover"]/children/li[part="HD_ModularPart_OpticMount_LumiconTA51_Part" and socketId="rail_top"]/railOffset</xpath>
-    <value><railOffset>0</railOffset></value>
   </Operation>
 </Patch>

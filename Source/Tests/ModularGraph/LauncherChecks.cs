@@ -112,6 +112,10 @@ public sealed partial class Checks
         yield return 30;
         // A real shot: the launcher's flash comes from its drawn muzzle.
         var effects = map.GetComponent<MapComponent_GraphWeaponEffects>();
+        Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
+        // Cases left by earlier checks fade first, so that only this reload's are counted.
+        for (int f = 0; f < 6000 && effects.ActiveCasings > 0; f++) yield return 0;
+        Check(effects.ActiveCasings == 0, $"{tag}: no earlier cases are left on the ground");
         Thing wall = GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Wall, ThingDefOf.BlocksGranite), spot + new IntVec3(12, 0, 0), map);
         bool started = pawn.equipment.PrimaryEq.PrimaryVerb.TryStartCastOn(new LocalTargetInfo(wall)), flash = false;
         Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
@@ -119,7 +123,7 @@ public sealed partial class Checks
         Check(started && flash && launcher.Rounds == capacity - 1, $"{tag}: a shot flashes at the drawn muzzle and uses one round ({launcher.Rounds} left, started {started}, flash {flash}, stance {pawn.stances.curStance?.GetType().Name}, job {pawn.CurJobDef?.defName})");
         pawn.stances.CancelBusyStanceHard();
         while (launcher.Loaded) launcher.NotifyShotFired(pawn.equipment.PrimaryEq.PrimaryVerb);
-        int before = effects.ActiveCasings, cases = 0, taken = 0;
+        int cases = 0, taken = 0;
         launcher.TryStartReloadJob(pawn, false);
         int from = Find.TickManager.TicksGame, total = launcher.ReloadDuration(capacity);
         bool played = false;
@@ -127,7 +131,7 @@ public sealed partial class Checks
         {
             yield return 0;
             Find.CameraDriver.SetRootPosAndSize(spot.ToVector3Shifted(), 9f);
-            cases = Math.Max(cases, effects.ActiveCasings - before);
+            cases = Math.Max(cases, effects.ActiveCasings);
             played |= GraphWeaponAnimPlayer.Playing(graph)?.kind == GraphAnimKind.Reload;
             if (taken < 12 && Find.TickManager.TicksGame - from >= total * (taken + 0.5f) / 12f) Shot($"launcher-{tag}-reload-{taken++:00}.png");
         }

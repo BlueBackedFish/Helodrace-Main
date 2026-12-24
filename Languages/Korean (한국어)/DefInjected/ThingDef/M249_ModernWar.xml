@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Gun_M249_Weapon.label>M249 경기관총</HD_Gun_M249_Weapon.label>
+  <HD_Gun_M249_Weapon.description>혼자서 들고 쏠 수 있는 5.56mm 탄띠 급탄식 경기관총입니다. 노리쇠가 뒤로 물러난 상태에서 격발하고, 총몸 아래에 건 200발들이 상자에서 탄띠를 끌어오며, 달아오른 총열은 몇 초 만에 갈아 끼웁니다. 긴 E2와 레일을 갖춘 짧은 E3가 같은 총몸을 씁니다.</HD_Gun_M249_Weapon.description>
+  <HD_Gun_M249_Weapon.tools.0.label>개머리판</HD_Gun_M249_Weapon.tools.0.label>
+</LanguageData>

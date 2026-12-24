@@ -76,6 +76,4 @@ MP5의 연결도 단일 개머리판 레일로 확장했다. MP5A2 고정식은 
 
 ```powershell
 dotnet run --project Source/Tests/ModularWeaponBalance/ModularWeaponBalance.Tests.csproj --no-restore -- .
-dotnet run --project Source/Tests/ModularWeaponBalance/ModularWeaponBalance.Tests.csproj --no-restore -- . --snapshot
-dotnet run --project Source/Tests/ModularWeaponBalance/ModularWeaponBalance.Tests.csproj --no-restore -- . --stock-snapshot
 ```

@@ -36,16 +36,11 @@ internal static partial class Program
         {
             root=Path.GetFullPath(args.Length>0 ? args[0] : ".");
             Load();
-            if (args.Contains("--snapshot")) { Snapshot(); return 0; }
-            if (args.Contains("--stock-snapshot")) { StockSnapshot(); return 0; }
-            if (args.Contains("--migration-snapshot")) { MigrationSnapshot(); return 0; }
             if (args.Contains("--graph-snapshot")) { GraphPartStatTests(true); return 0; }
             PlacementDefinitionTests();
             StatDirectionTests();
             GraphPartStatTests(false);
             SightTests();
-            PresetTests();
-            VariantTests();
             BallisticTests();
             BallisticAuthoringTests();
             RangeTests();
@@ -56,7 +51,7 @@ internal static partial class Program
             PartConflictTests.Run(Check);
             AuthoredPartConflictTests();
             PlacementEditorTests.Run(Check);
-            Console.WriteLine("PASS: "+checks+" modular balance checks using production sight/stat code and patched preset geometry.");
+            Console.WriteLine("PASS: "+checks+" modular balance checks using production sight/stat code.");
             return 0;
         }
         catch(Exception error) { Console.Error.WriteLine(error); return 1; }
@@ -92,49 +87,6 @@ internal static partial class Program
             if(e.Attribute("Name")!=null) parents[e.Attribute("Name").Value]=e;
             if(e.Element("defName")!=null) definitions[e.Element("defName").Value]=e;
         }
-    }
-    private static readonly Dictionary<string,float[]> ReferenceAccuracy = new()
-    {
-        ["HD_Gun_M1911_Weapon"]=new[]{.750f,.709f,.436f,.243f},
-        ["HD_Gun_M249_Weapon"]=new[]{.383f,.505f,.419f,.301f},
-        ["HD_Gun_MP5_Weapon"]=new[]{.813f,.705f,.432f,.219f},
-        ["HD_Gun_P320_Weapon"]=new[]{.760f,.715f,.429f,.244f}
-    };
-    private static readonly Dictionary<string,float[]> ReferenceTimes = new()
-    { ["HD_Gun_M1911_Weapon"]=new[]{.26f,.98f}, ["HD_Gun_M249_Weapon"]=new[]{1.47f,1.66f},
-        ["HD_Gun_MP5_Weapon"]=new[]{.55f,1.50f}, ["HD_Gun_P320_Weapon"]=new[]{.26f,.95f}
-    };
-    private static void Snapshot()
-    {
-        foreach(var pair in ReferenceAccuracy)
-        {
-            var def=Resolve(definitions[pair.Key]); var props=Properties(def);
-            var comp=def.Element("comps").Elements().Single(e=>(string)e.Attribute("Class")==CompClass);
-            var stats=Convert(BuildAssembly(pair.Key,definitions[comp.Element("spawnPreset").Value]));
-            var bands=new[]{stats.Touch,stats.Short,stats.Medium,stats.Long};
-            var verb=def.Element("verbs").Elements().First(e=>(string)e.Element("verbClass")=="Verb_Shoot");
-            Console.WriteLine(pair.Key+" referenceCosts="+((props.internalStats.warmupReferenceCost>0?props.internalStats.warmupReferenceCost:1)*Number(verb.Element("warmupTime"))*stats.VanillaWarmupFactor/ReferenceTimes[pair.Key][0]).ToString("F6",CultureInfo.InvariantCulture)
-                +"/"+((props.internalStats.recoveryReferenceCost>0?props.internalStats.recoveryReferenceCost:1)*Number(def.Element("statBases").Element("RangedWeapon_Cooldown"))*stats.VanillaCooldownFactor/ReferenceTimes[pair.Key][1]).ToString("F6",CultureInfo.InvariantCulture));
-            float[] current={props.internalStats.precisionTouchCeiling,props.internalStats.precisionShortCeiling,
-                props.internalStats.precisionMediumCeiling,props.internalStats.precisionLongCeiling};
-            Console.WriteLine(pair.Key+" suggestedCeilings="+string.Join("/",bands.Select((b,i)=>(current[i]*pair.Value[i]/b.Accuracy).ToString("F6",CultureInfo.InvariantCulture)))
-                +" accuracy="+string.Join("/",bands.Select(b=>b.Accuracy.ToString("F3")))+" stability="+stats.AimStability+" stock="+stats.StockSupport);
-        }
-    }
-    private static void MigrationSnapshot()
-    {
-        var snapshot = ReferenceAccuracy.Keys.ToDictionary(name => name, name => {
-            var definition = Resolve(definitions[name]);
-            var comp = definition.Element("comps").Elements().Single(e => (string)e.Attribute("Class") == CompClass);
-            var stats = Convert(BuildAssembly(name, definitions[comp.Element("spawnPreset").Value]));
-            var verb = definition.Element("verbs").Elements().First(e => (string)e.Element("verbClass") == "Verb_Shoot");
-            return new {
-                Accuracy = new[] { stats.Touch.Accuracy, stats.Short.Accuracy, stats.Medium.Accuracy, stats.Long.Accuracy },
-                Warmup = Number(verb.Element("warmupTime")) * stats.VanillaWarmupFactor,
-                Cooldown = Number(definition.Element("statBases").Element("RangedWeapon_Cooldown")) * stats.VanillaCooldownFactor
-            };
-        });
-        Console.WriteLine(JsonSerializer.Serialize(snapshot, new JsonSerializerOptions { WriteIndented = true }));
     }
     private static XElement Merge(XElement parent, XElement child)
     {
@@ -208,19 +160,12 @@ internal static partial class Program
     }
     private static void PlacementDefinitionTests()
     {
-        var m249=Properties(Resolve(definitions["HD_ModularPart_Handguard_M249E3_Part"]));
-        var side=m249.SocketNamed("rail_side");
-        Check(side?.isRail==true && side.railSurface==ModularRailSurface.Side,"Latest M249 side rail is a functional side attachment surface");
-        Near(side.railLength,.125f,"Latest M249 side rail length");
-        var usmc=definitions["HD_WeaponPreset_M249_USMC"].Descendants("li")
-            .Single(e=>(string)e.Element("part")=="HD_ModularPart_OpticMount_LumiconTA51_Part");
-        Near(Number(usmc.Element("railOffset")),0,"M249 preset retains saved optic rail position");
         string[] protectedFields={"internalStats","statOffsets","statFactors","incompatibleParts","conditionalIncompatibleParts","projectileOverride","requiredResearch","craftCost","statBases"};
         foreach(string path in Directory.GetFiles(Path.Combine(root,"Patches"),"ModularWeapon_Placement_*.xml"))
             foreach(var op in XDocument.Load(path).Root.Elements())
                 Check(!protectedFields.Any(field=>op.Element("xpath").Value.Contains("/"+field)
                     || op.Element("value").Descendants(field).Any()),"Placement imports cannot roll back current combat/crafting/conflict settings");
-        Console.WriteLine("PASS: saved side rail, preset instance offsets and protected combat settings.");
+        Console.WriteLine("PASS: placement imports leave combat settings alone.");
     }
     // Cartridges only graph frames load carry no tree mass; the graph checks cover them.
     private static HashSet<string> graphLoads;
@@ -293,21 +238,7 @@ internal static partial class Program
             Check(fitted.CERecoil<bare.CERecoil && fitted.MassKg>bare.MassKg,"CE recoil benefit and physical weight remain: "+pair.Key);
             muzzles++;
         }
-        Check(muzzles==7,"Every tree muzzle/suppressor definition was tested (the M14 muzzles moved to the graph): "+muzzles);
-        foreach(var preset in definitions.Values.Where(e=>e.Name.LocalName=="Helodrace.ModernWar.ModularWeaponPresetDef"&&e.Element("graphParts")==null))
-        {
-            var nodes=BuildAssembly(preset.Element("weaponDef").Value,preset);
-            var fitted=Convert(nodes);
-            foreach(var device in nodes.Where(n=>n.parentSocketId=="muzzle" || n.parentSocketId=="suppressor").ToArray())
-            {
-                var excluded=new HashSet<CompModularWeaponNode>{device.comp};
-                bool changed;
-                do{changed=false;foreach(var n in nodes)if(n.parentComp!=null && excluded.Contains(n.parentComp))changed|=excluded.Add(n.comp);}while(changed);
-                var unfitted=Convert(nodes.Where(n=>!excluded.Contains(n.comp)).ToList());
-                Check(fitted.VanillaCooldownFactor<unfitted.VanillaCooldownFactor,
-                    "Actual preset muzzle attachment improves recovery: "+preset.Element("defName")+" / "+device.parentSocketId);
-            }
-        }
+        Check(muzzles==6,"Every tree muzzle/suppressor definition was tested: "+muzzles);
         Console.WriteLine("PASS: "+count+" usable parts/roots have stats; all "+muzzles+" muzzle parts outperform a bare muzzle in control/recovery.");
     }
     private static void Rifle762Tests()
@@ -323,13 +254,10 @@ internal static partial class Program
             {"HD_Ammunition_76251MK319_Ammo",(18,.29f,1)}};
         var projectiles=new HashSet<string>();var profiles=new Dictionary<string,ModularWeaponBallisticProfile>();
         var builds=new Dictionary<string,ModularWeaponConvertedStats>();
-        // No tree-modded rifle fires 7.62x51 since the M14 became a graph rifle; the cartridges are compared on the
-        // M249 tree assembly, which only carries them to the converter and ballistic profile.
         foreach(var pair in selectors)
         {
-            var nodes=BuildAssembly("HD_Gun_M249_Weapon",definitions["HD_WeaponPreset_ModularM249_Default"]);
+            var nodes=TestRifle(pair.Key);
             var ammo=nodes.Single(n=>!string.IsNullOrEmpty(n.Props.ammunitionType));
-            ammo.comp.props=Properties(Resolve(definitions[pair.Key]));
             string projectile=ammo.Props.projectileOverride.defName;
             Check(projectiles.Add(projectile),"7.62x51 cartridges have distinct projectiles: "+pair.Key);
             var converted=Convert(nodes);builds[pair.Key]=converted;
@@ -353,53 +281,20 @@ internal static partial class Program
         Check(new DuplexProjectileExtension {secondarySpreadDegrees=float.NaN}.ConfigErrors().Any(),"Invalid duplex XML spread is rejected");
         Console.WriteLine("PASS: all 8 7.62x51 profiles, distinct projectiles, duplex count/spread and barrel-independent terminal damage.");
     }
-    private static float Palette(XElement def)
-    {
-        string texture=(string)def.Element("graphicData")?.Element("texPath");
-        string file=Path.Combine(root,"Textures",texture+".png");
-        if(!File.Exists(file)) return 1;
-        byte[] header=File.ReadAllBytes(file);
-        int Read(int n) => header[n]<<24 | header[n+1]<<16 | header[n+2]<<8 | header[n+3];
-        return Math.Max(Read(16),Read(20))/1024f;
-    }
     private static ModularRenderNode Node(CompProperties_ModularWeaponNode props)
     {
         var thing=Bare<ThingWithComps>(); thing.def=Bare<ThingDef>(); thing.thingIDNumber=++nextId;
         var comp=new CompModularWeaponNode { parent=thing,props=props };
         return new ModularRenderNode { thing=thing,comp=comp,transform=ModularTransform2D.Identity };
     }
-    private static List<ModularRenderNode> BuildAssembly(string weapon, XElement preset)
+    // Every shipped gun is a graph gun now, so the cartridges are compared on one test rifle.
+    private static List<ModularRenderNode> TestRifle(string cartridge)
     {
-        XElement def=Resolve(definitions[weapon]); var node=Node(Properties(def));
-        var transform=ModularTransform2D.Identity; transform.scale=System.Numerics.Vector2.One*node.Props.assemblyScale;node.transform=transform;
-        node.thing.def.statBases=def.Element("statBases")?.Elements().Select(e=>new RimWorld.StatModifier {
-            stat=new RimWorld.StatDef {defName=e.Name.LocalName},value=Number(e)}).ToList();
-        var nodes=new List<ModularRenderNode>{node};
-        void Children(ModularRenderNode parent,XElement parentDef,XElement entries)
-        {
-            if(entries==null)return;
-            foreach(XElement entry in entries.Elements())
-            {
-                XElement childDef=Resolve(definitions[entry.Element("part").Value]); var child=Node(Properties(childDef));
-                string socketId=(string)entry.Element("socketId"),mountId=(string)entry.Element("mountId");
-                var socket=parent.Props.SocketNamed(socketId); var mount=child.Props.MountNamed(mountId);
-                Check(socket!=null && mount!=null,"Preset socket/mount exists");
-                var effective=socket.transform.Clone(); float offset=Number(entry.Element("railOffset"));
-                if(socket.isRail){effective.angle=0;effective.position.x+=offset;}
-                float ratio=Palette(childDef)/Palette(parentDef);
-                if(mount.UsesOppositeSurface(socket)) effective.position+=mount.oppositeSurfaceOffset*ratio;
-                child.transform=parent.transform.Attach(effective.ToNativePose(),mount.EffectiveTransform(socket),child.Props.graphicAngle,ratio);
-                child.railOffset=offset;child.parentComp=parent.comp;child.parentSocketId=socketId;child.mountId=mount.id;child.attachedToRail=socket.isRail;
-                float half=mount.EffectivePhysicalLength*ratio*.5f;
-                var left=socket.transform.position;var right=left;
-                left.x+=offset+mount.physicalCenterOffset*ratio-half;
-                right.x+=offset+mount.physicalCenterOffset*ratio+half;
-                child.occupiedRailStart=parent.transform.TransformPoint(left.ToNative());
-                child.occupiedRailEnd=parent.transform.TransformPoint(right.ToNative());
-                nodes.Add(child); Children(child,childDef,entry.Element("children"));
-            }
-        }
-        Children(node,def,preset.Element("parts")); return nodes;
+        var body=Node(new CompProperties_ModularWeaponNode {isAssemblyRoot=true,internalStats=new ModularWeaponInternalStats
+            {massKg=3,recoilImpulse=5,muzzleRise=4,mechanicalPrecision=60,aimSpeed=55,aimStability=65,naturalSupport=.65f,
+                gasFlow=1,operatingReliability=.97f}});
+        return new List<ModularRenderNode>{body,Node(Properties(Resolve(definitions["HD_ModularPart_Barrel_AR1520_Part"]))),
+            TestSight(ModularSightKind.IronSet,0,.1f),Node(Properties(Resolve(definitions[cartridge])))};
     }
     private static object SightResolution(List<ModularRenderNode> nodes) => typeof(CompModularWeaponNode).Assembly
         .GetType("Helodrace.ModernWar.ModularWeaponSightResolver").GetMethod("Resolve",BindingFlags.Public|BindingFlags.Static)
@@ -468,64 +363,6 @@ internal static partial class Program
         Check(ModularWeaponSightPerformance.For(ModularSightKind.LowPowerVariableOptic,false,1).Short<ironProfile.Short,
             "Future LPVOs have an explicit separate profile rather than bypassing normal optic limits");
     }
-    private static void PresetTests()
-    {
-        foreach(var pair in definitions.Where(p=>p.Key.StartsWith("HD_Gun_")).ToArray())
-        {
-            XElement def=Resolve(pair.Value);XElement comp=def.Element("comps")?.Elements().FirstOrDefault(e=>(string)e.Attribute("Class")==CompClass);
-            if((string)comp?.Element("isAssemblyRoot")!="true")continue;
-            XElement preset=definitions[comp.Element("spawnPreset").Value];
-            var nodes=BuildAssembly(pair.Key,preset);var stats=Convert(nodes);
-            Check(SightProfile(nodes).Short>=0.96f,"Stock integral iron sights must resolve a complete sight line: "+pair.Key);
-            var verbs=def.Element("verbs").Elements().Where(e=>(string)e.Element("verbClass")=="Verb_Shoot").ToArray();
-            float warmup=Number(verbs[0].Element("warmupTime"))*stats.VanillaWarmupFactor;
-            bool pistol=pair.Key.Contains("P320")||pair.Key.Contains("M1911");
-            float cooldown=Number(def.Element("statBases").Element("RangedWeapon_Cooldown"))*stats.VanillaCooldownFactor;
-            float min=pistol?.80f:1.35f;
-            float max=pistol?1.30f:2.25f;
-            Check(cooldown>=min && cooldown<=max,"Stock cooldown outside vanilla-comparable band for "+pair.Key+": "+cooldown);
-            float[] factors={stats.VanillaAccuracyTouchFactor,stats.VanillaAccuracyShortFactor,stats.VanillaAccuracyMediumFactor,stats.VanillaAccuracyLongFactor};
-            string[] keys={"AccuracyTouch","AccuracyShort","AccuracyMedium","AccuracyLong"};
-            float[] accuracy=keys.Select((key,i)=>Number(def.Element("statBases").Element(key))*factors[i]).ToArray();
-            Check(accuracy.All(a=>a>0 && a<=.92f),"Stock gun accuracy must retain meaningful miss chances: "+pair.Key);
-            float range=Number(verbs[0].Element("range"))*stats.RangeFactor;
-            Check(range>=15 && range<=50,"Default build range stays within weapon-scale bounds");
-            Console.WriteLine(pair.Key+" mass="+stats.MassKg.ToString("F2")+" warmup="+warmup.ToString("F2")+" cooldown="+cooldown.ToString("F2")+" range="+range.ToString("F1")+" accuracy="+string.Join("/",accuracy.Select(a=>a.ToString("F3"))));
-        }
-    }
-    private static void VariantTests()
-    {
-        int count=0;
-        foreach(var preset in definitions.Values.Where(e=>e.Name.LocalName=="Helodrace.ModernWar.ModularWeaponPresetDef"&&e.Element("graphParts")==null))
-        {
-            string weapon=preset.Element("weaponDef").Value;
-            var stats=Convert(BuildAssembly(weapon,preset));
-            Check(stats.VanillaWarmupFactor>=0.65f && stats.VanillaWarmupFactor<=2.5f,"Preset warmup remains bounded: "+preset.Element("defName"));
-            Check(stats.RangeFactor>=.5f && stats.RangeFactor<=1.5f,"Preset range remains bounded");
-            var def=Resolve(definitions[weapon]);
-            float[] factors={stats.VanillaAccuracyTouchFactor,stats.VanillaAccuracyShortFactor,stats.VanillaAccuracyMediumFactor,stats.VanillaAccuracyLongFactor};
-            string[] keys={"AccuracyTouch","AccuracyShort","AccuracyMedium","AccuracyLong"};
-            Check(keys.Select((key,i)=>Number(def.Element("statBases").Element(key))*factors[i]).All(a=>a<=.95f),
-                "Authored presets cannot reach near-certain weapon accuracy: "+preset.Element("defName"));
-            count++;
-        }
-        // The M249 USMC preset carries a TA11 scope on a TA51 mount; the same gun with a holographic sight is the lighter close-range build.
-        var original=definitions["HD_WeaponPreset_M249_USMC"];
-        var redDot=new XElement(original);
-        var cover=redDot.Element("parts").Elements().Single(e=>(string)e.Element("socketId")=="top_cover");
-        cover.Element("children").Elements().Where(e=>(string)e.Element("part")=="HD_ModularPart_OpticMount_LumiconTA51_Part").Remove();
-        cover.Element("children").Add(new XElement("li",new XElement("part","HD_ModularPart_Optic_VOTechEXPS"),
-            new XElement("socketId","rail_top"),new XElement("mountId","rail_mount")));
-        var scopeStats=Convert(BuildAssembly("HD_Gun_M249_Weapon",original));
-        var dotStats=Convert(BuildAssembly("HD_Gun_M249_Weapon",redDot));
-        Check(dotStats.VanillaWarmupFactor<scopeStats.VanillaWarmupFactor,"A lighter close-range optic build can still improve acquisition");
-        Check(dotStats.VanillaAccuracyLongFactor<scopeStats.VanillaAccuracyLongFactor,"Faster acquisition retains a long-range tradeoff");
-        Check(dotStats.RangeFactor<scopeStats.RangeFactor,"Short-range optic retains a range tradeoff");
-        Check(Math.Abs(dotStats.VanillaCooldownFactor-scopeStats.VanillaCooldownFactor)<.02f,"Optic mass can affect recovery but acquisition speed must not become a direct cooldown bonus");
-        Near(dotStats.VanillaCycleFactor,scopeStats.VanillaCycleFactor,"An optic swap cannot change mechanical cycling");
-        Check(count>=7,"Stock presets and authored variants were exercised (the AR-15 and M14 presets are graph presets now): "+count);
-        Console.WriteLine("PASS: "+count+" authored presets and a real scope-to-holographic tuning tradeoff.");
-    }
 
     private static ThingDef Projectile(string name)
     {
@@ -545,17 +382,15 @@ internal static partial class Program
     private static void BallisticTests()
     {
         int count=0;
-        foreach(var preset in definitions.Values.Where(e=>e.Name.LocalName=="Helodrace.ModernWar.ModularWeaponPresetDef"&&e.Element("graphParts")==null))
+        foreach(var pair in definitions.Where(d=>d.Value.Name.LocalName=="ThingDef").ToArray())
         {
-            var nodes=BuildAssembly(preset.Element("weaponDef").Value,preset);
-            ThingDef selected=null;int priority=int.MinValue;
-            foreach(var node in nodes)
-                if(node.Props.projectileOverride!=null && node.Props.overridePriority>=priority)
-                { selected=node.Props.projectileOverride;priority=node.Props.overridePriority; }
-            Check(selected!=null,"Every authored preset has an ammunition choice");
+            var cartridge=Resolve(pair.Value).Element("comps")?.Elements().FirstOrDefault(c=>(string)c.Attribute("Class")==CompClass);
+            if(string.IsNullOrEmpty((string)cartridge?.Element("ammunitionType")) || GraphOnlyCartridge(pair.Key,cartridge)) continue;
+            var nodes=TestRifle(pair.Key);
+            var selected=nodes[^1].Props.projectileOverride;
             var stats=Convert(nodes);var value=Ballistics(Projectile(selected.defName),stats);
-            Check(value!=null && value.BarrelLengthInches>0 && value.MuzzleEnergyJoules>0,"Preset has a physical ballistic profile");
-            Check(value.DamageAt()>0 && value.PenetrationAt()>0,"Preset has converted damage/AP");
+            Check(value!=null && value.BarrelLengthInches>0 && value.MuzzleEnergyJoules>0,"Cartridge has a physical ballistic profile");
+            Check(value.DamageAt()>0 && value.PenetrationAt()>0,"Cartridge has converted damage/AP");
             Check(value.DamageAt(25)<=value.DamageAt() && value.PenetrationAt(25)<value.PenetrationAt(),"Distance reduces damage and penetration");
             Check(value.FragmentationChanceAt(25)<=value.FragmentationChanceAt(),"Fragmentation shares retained velocity");
             Check(value.FragmentationChanceAt(10,.8f)<=value.FragmentationChanceAt(10),"Traversed armor reduces fragmentation");
@@ -565,7 +400,7 @@ internal static partial class Program
             var qualityShot=value.Snapshot((int)Math.Round(value.ReferenceDamage*1.25f),value.ReferencePenetration*1.1f);
             Near(value.DamageAt(12,1.25f),qualityShot.DamageAt(12),"Quality damage multiplier is applied exactly once");
             Near(value.PenetrationAt(12,1.1f),qualityShot.PenetrationAt(12),"Quality penetration multiplier is applied exactly once");
-            Console.WriteLine((string)preset.Element("defName")+" barrel="+value.BarrelLengthInches.ToString("F1")
+            Console.WriteLine(pair.Key+" barrel="+value.BarrelLengthInches.ToString("F1")
                 +" velocity="+value.MuzzleVelocityMetersPerSecond.ToString("F0")+" damage="+value.DamageAt()
                 +" AP="+value.PenetrationAt().ToString("P1")+" fragment="+value.FragmentationChanceAt().ToString("P1"));
             count++;
@@ -595,7 +430,7 @@ internal static partial class Program
         Near(tuned.PenetrationAt(),withOptic.PenetrationAt(),"Optics cannot increase ballistic penetration");
         Check(Ballistics(Projectile("HD_Bullet_556M995_Proj"),Convert(nodes2)).FragmentationChanceAt()==0,"AP ammo never acquires fragmentation through the new system");
         Check(Ballistics(Projectile("HD_40mmM381HE_Proj"),Convert(nodes2))==null,"Underbarrel grenades are not scaled as rifle bullets");
-        Console.WriteLine("PASS: "+count+" preset ballistics and damage/AP/fragmentation integration checks.");
+        Console.WriteLine("PASS: "+count+" cartridge ballistics and damage/AP/fragmentation integration checks.");
     }
     private static void BallisticAuthoringTests()
     {
@@ -652,10 +487,6 @@ internal static partial class Program
         Check(Convert(nodes).RangeFactor<=1.5f,"Extreme positive range authoring is capped");
         barrel.Props.internalStats.rangeAdjustmentPercent=-10000;
         Check(Convert(nodes).RangeFactor>=.5f,"Extreme negative range authoring is capped");
-        var full=Convert(BuildAssembly("HD_Gun_P320_Weapon",definitions["HD_WeaponPreset_ModularP320_Default"]));
-        var raider=Convert(BuildAssembly("HD_Gun_P320_Weapon",definitions["HD_WeaponPreset_P320_RaiderKit"]));
-        Check(raider.RangeFactor>full.RangeFactor,"Flux Raider support kit extends the pistol's effective range");
-        Near(full.DamageTransferFactor,raider.DamageTransferFactor,"Flux range bonus cannot increase direct damage");
-        Console.WriteLine("PASS: authored barrel/Flux range, sight-group maximums, input caps and terminal-damage independence.");
+        Console.WriteLine("PASS: authored barrel range, sight-group maximums, input caps and terminal-damage independence.");
     }
 }

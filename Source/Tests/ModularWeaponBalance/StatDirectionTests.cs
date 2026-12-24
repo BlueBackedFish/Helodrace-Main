@@ -10,25 +10,6 @@ using UnityEngine;
 
 internal static partial class Program
 {
-    private static void StockSnapshot()
-    {
-        foreach(var preset in definitions.Values.Where(e=>e.Name.LocalName=="Helodrace.ModernWar.ModularWeaponPresetDef"&&e.Element("graphParts")==null))
-        {
-            string weapon=preset.Element("weaponDef").Value;
-            var def=Resolve(definitions[weapon]);
-            var verb=def.Element("verbs").Elements().First(e=>(string)e.Element("verbClass")=="Verb_Shoot");
-            float warmup=Number(verb.Element("warmupTime")),cooldown=Number(def.Element("statBases").Element("RangedWeapon_Cooldown"));
-            var nodes=BuildAssembly(weapon,preset);
-            foreach(var stock in nodes.Where(n=>n.Props.stock?.adjustable==true))
-            {
-                stock.railOffset=stock.Props.stock.retractedOffset;var a=Convert(nodes);
-                stock.railOffset=stock.Props.stock.extendedOffset;var b=Convert(nodes);
-                Console.WriteLine(preset.Element("defName").Value+" warmup="+(warmup*a.VanillaWarmupFactor).ToString("F3")+"/"+(warmup*b.VanillaWarmupFactor).ToString("F3")
-                    +" cooldown="+(cooldown*a.VanillaCooldownFactor).ToString("F3")+"/"+(cooldown*b.VanillaCooldownFactor).ToString("F3")
-                    +" long="+a.Long.Accuracy.ToString("P1")+"/"+b.Long.Accuracy.ToString("P1"));
-            }
-        }
-    }
     private static void StatDirectionTests()
     {
         var raw=new ModularWeaponInternalStats {massKg=1.5f,recoilImpulse=5,muzzleRise=4,
@@ -117,51 +98,6 @@ internal static partial class Program
         Check(!schema.Any(f=>new[]{"ergonomics","targetAcquisition","aimingPrecision"}.Contains(f.Name)),"Obsolete raw fields removed, no compatibility branches");
         var copy=raw.Clone(); copy.mechanicalPrecision=99;
         Near(60,raw.mechanicalPrecision,"Undo snapshots are independent stat objects");
-        int states=0;
-        foreach(var preset in definitions.Values.Where(e=>e.Name.LocalName=="Helodrace.ModernWar.ModularWeaponPresetDef"&&e.Element("graphParts")==null))
-        {
-            var assembly=BuildAssembly(preset.Element("weaponDef").Value,preset);
-            var original=Convert(assembly);
-            foreach(var band in new[]{original.Touch,original.Short,original.Medium,original.Long})
-                Check(band.Accuracy<=band.MechanicalCeiling && band.SightEfficiency<=1 && band.HoldEfficiency<=1,"Preset accuracy is bounded by its mechanical ceiling");
-            foreach(var adjustable in assembly.Where(n=>n.Props.stock?.adjustable==true))
-            {
-                var p=adjustable.Props.stock;
-                Check(!p.ConfigErrors().Any(),"Authored stock profile is valid");
-                adjustable.railOffset=p.retractedOffset; var a=Convert(assembly);
-                adjustable.railOffset=p.extendedOffset; var b=Convert(assembly);
-                Near(a.MassKg,b.MassKg,"Real preset extension keeps mass");
-                Near(a.VanillaCycleFactor,b.VanillaCycleFactor,"Real preset extension keeps RPM");
-                Near(a.Long.MechanicalCeiling,b.Long.MechanicalCeiling,"Real preset extension keeps precision");
-                Near(a.Long.SightEfficiency,b.Long.SightEfficiency,"Stock state cannot change an optic profile");
-                Check(b.Long.Accuracy>a.Long.Accuracy && b.VanillaCooldownFactor<a.VanillaCooldownFactor
-                    && b.VanillaWarmupFactor>a.VanillaWarmupFactor,"Flux/MP5 extension has a real support/handling tradeoff: "+preset.Element("defName"));
-                var weaponDef=Resolve(definitions[preset.Element("weaponDef").Value]);
-                var primaryVerb=weaponDef.Element("verbs").Elements().First(e=>(string)e.Element("verbClass")=="Verb_Shoot");
-                float baseWarmup=Number(primaryVerb.Element("warmupTime"));
-                Check(Verse.GenTicks.SecondsToTicks(baseWarmup*b.VanillaWarmupFactor)>Verse.GenTicks.SecondsToTicks(baseWarmup*a.VanillaWarmupFactor),
-                    "Stock readiness difference survives actual 60-tick rounding: "+preset.Element("defName"));
-                states++;
-            }
-        }
-        Check(states>=3,"Real authored presets exercise adjustable stocks across platforms (the AR-15 and M14 rifles are graph rifles now): "+states);
-        // Frozen from the same source/Defs on actual 1.6 references before native
-        // conversion, then compared byte-for-byte with the 1.7 result. Authoring
-        // calibration targets in Program are separate from migration regression.
-        using var migrationBaseline = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "EngineMigrationBaseline.json")));
-        foreach(var pair in migrationBaseline.RootElement.EnumerateObject())
-        {
-            var def=Resolve(definitions[pair.Name]);var comp=def.Element("comps").Elements().Single(e=>(string)e.Attribute("Class")==CompClass);
-            var value=Convert(BuildAssembly(pair.Name,definitions[comp.Element("spawnPreset").Value]));
-            var bands=new[]{value.Touch,value.Short,value.Medium,value.Long};
-            var expectedAccuracy = pair.Value.GetProperty("Accuracy").EnumerateArray().Select(e => e.GetSingle()).ToArray();
-            for(int i=0;i<4;i++) Check(Math.Abs(bands[i].Accuracy-expectedAccuracy[i])<.002f,"Migration preserves stock normal-quality accuracy: "+pair.Name);
-            var verb=def.Element("verbs").Elements().First(e=>(string)e.Element("verbClass")=="Verb_Shoot");
-            float warmup=Number(verb.Element("warmupTime"))*value.VanillaWarmupFactor;
-            float cooldown=Number(def.Element("statBases").Element("RangedWeapon_Cooldown"))*value.VanillaCooldownFactor;
-            Check(Math.Abs(warmup-pair.Value.GetProperty("Warmup").GetSingle())<.005f && Math.Abs(cooldown-pair.Value.GetProperty("Cooldown").GetSingle())<.005f,
-                "Migration preserves existing stock timing: "+pair.Name);
-        }
-        Console.WriteLine("PASS: split precision/hold/acquisition, physical canvas invariance, bounded accuracy and "+states+" real stock-state tradeoffs.");
+        Console.WriteLine("PASS: split precision/hold/acquisition, physical canvas invariance, and bounded accuracy.");
     }
 }

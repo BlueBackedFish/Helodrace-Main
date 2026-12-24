@@ -187,6 +187,12 @@
   <HD_Make_Gun_M107_Weapon.label>M107 제작</HD_Make_Gun_M107_Weapon.label>
   <HD_Make_Gun_M107_Weapon.description>M107을 제작합니다.</HD_Make_Gun_M107_Weapon.description>
   <HD_Make_Gun_M107_Weapon.jobString>M107 제작 중.</HD_Make_Gun_M107_Weapon.jobString>
+  <HD_Make_Gun_M32_Weapon.label>M32 유탄발사기 제작</HD_Make_Gun_M32_Weapon.label>
+  <HD_Make_Gun_M32_Weapon.description>발사기 부품으로 작업대에서 M32 유탄발사기를 제작합니다.</HD_Make_Gun_M32_Weapon.description>
+  <HD_Make_Gun_M32_Weapon.jobString>M32 유탄발사기 제작 중.</HD_Make_Gun_M32_Weapon.jobString>
+  <HD_Make_Gun_MP7_Weapon.label>MP7 제작</HD_Make_Gun_MP7_Weapon.label>
+  <HD_Make_Gun_MP7_Weapon.description>MP7을 제작합니다.</HD_Make_Gun_MP7_Weapon.description>
+  <HD_Make_Gun_MP7_Weapon.jobString>MP7 제작 중.</HD_Make_Gun_MP7_Weapon.jobString>
   <HD_Make_Gun_WinM1873_Weapon.label>프론티어 암즈 M1873 제작</HD_Make_Gun_WinM1873_Weapon.label>
   <HD_Make_Gun_WinM1873_Weapon.description>프론티어 암즈 M1873을 제작합니다.</HD_Make_Gun_WinM1873_Weapon.description>
   <HD_Make_Gun_WinM1873_Weapon.jobString>프론티어 암즈 M1873 제작 중.</HD_Make_Gun_WinM1873_Weapon.jobString>

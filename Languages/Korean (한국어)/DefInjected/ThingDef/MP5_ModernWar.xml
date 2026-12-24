@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Gun_MP5_Weapon.label>MP5</HD_Gun_MP5_Weapon.label>
+  <HD_Gun_MP5_Weapon.description>롤러 지연식 노리쇠를 쓰는 9mm 기관단총입니다. 노리쇠가 닫힌 채 쏘기 때문에 열린 노리쇠에서 쏘는 총보다 흔들림이 적습니다. 임무에 맞춰 개머리판과 총열덮개, 조준기, 총구를 바꿀 수 있고, 배기공 총열과 일체형 소음기를 달면 아주 조용한 총이 됩니다.</HD_Gun_MP5_Weapon.description>
+  <HD_Gun_MP5_Weapon.tools.0.label>개머리판</HD_Gun_MP5_Weapon.tools.0.label>
+</LanguageData>

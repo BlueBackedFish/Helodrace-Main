@@ -2747,6 +2747,117 @@
   </RecipeDef>
 
   <RecipeDef>
+    <defName>HD_Make_Gun_M32_Weapon</defName>
+    <label>make M32 grenade launcher</label>
+    <description>Craft an M32 grenade launcher using launcher components at a workbench.</description>
+    <jobString>Making M32 grenade launcher.</jobString>
+    <workAmount>62000</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Crafting</workSkill>
+    <requiredGiverWorkType>Crafting</requiredGiverWorkType>
+    <effectWorking>Sculpt</effectWorking>
+    <soundWorking>Recipe_Machining</soundWorking>
+    <unfinishedThingDef>UnfinishedGun</unfinishedThingDef>
+    <researchPrerequisites>
+      <li>HelodLowVelocityGrenades</li>
+      <li>HelodHighAutomaticRifle</li>
+    </researchPrerequisites>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>HD_GeneralMachinePart</li>
+          </thingDefs>
+        </filter>
+        <count>12</count>
+      </li>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>HD_CarbonSteel</li>
+          </thingDefs>
+        </filter>
+        <count>120</count>
+      </li>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>HD_PressComponent</li>
+          </thingDefs>
+        </filter>
+        <count>2</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>HD_GeneralMachinePart</li>
+        <li>HD_CarbonSteel</li>
+        <li>HD_PressComponent</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <products><HD_Gun_M32_Weapon>1</HD_Gun_M32_Weapon></products>
+    <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li><li>HD_GunSmithTable</li></recipeUsers>
+    <skillRequirements><Crafting>10</Crafting></skillRequirements>
+    <defaultIngredientFilter>
+      <thingDefs>
+        <li>HD_GeneralMachinePart</li>
+        <li>HD_CarbonSteel</li>
+        <li>HD_PressComponent</li>
+      </thingDefs>
+    </defaultIngredientFilter>
+  </RecipeDef>
+
+  <RecipeDef>
+    <defName>HD_Make_Gun_MP7_Weapon</defName>
+    <label>make MP7</label>
+    <description>Craft an MP7 using firearm components at a workbench.</description>
+    <jobString>Making MP7.</jobString>
+    <workAmount>40000</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Crafting</workSkill>
+    <requiredGiverWorkType>Crafting</requiredGiverWorkType>
+    <effectWorking>Sculpt</effectWorking>
+    <soundWorking>Recipe_Machining</soundWorking>
+    <unfinishedThingDef>UnfinishedGun</unfinishedThingDef>
+    <researchPrerequisites>
+      <li>HelodSpecialOperationsWeapons</li>
+    </researchPrerequisites>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>HD_GeneralMachinePart</li>
+          </thingDefs>
+        </filter>
+        <count>8</count>
+      </li>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>HD_CarbonSteel</li>
+          </thingDefs>
+        </filter>
+        <count>35</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>HD_GeneralMachinePart</li>
+        <li>HD_CarbonSteel</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <products><HD_Gun_MP7_Weapon>1</HD_Gun_MP7_Weapon></products>
+    <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li><li>HD_GunSmithTable</li></recipeUsers>
+    <skillRequirements><Crafting>9</Crafting></skillRequirements>
+    <defaultIngredientFilter>
+      <thingDefs>
+        <li>HD_GeneralMachinePart</li>
+        <li>HD_CarbonSteel</li>
+      </thingDefs>
+    </defaultIngredientFilter>
+  </RecipeDef>
+
+  <RecipeDef>
     <defName>HD_Make_Gun_WinM1873_Weapon</defName>
     <label>make Frontier Arms M1873</label>
     <description>Craft a Frontier Arms M1873 using firearm components at a workbench.</description>

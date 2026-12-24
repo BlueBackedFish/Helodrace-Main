@@ -15,7 +15,7 @@
         <referenceBarrelInches>4.7</referenceBarrelInches>
         <velocityHalfDistance>42</velocityHalfDistance>
         <diameterMillimeters>9.0</diameterMillimeters>
-        <penetratorClass>Expanding</penetratorClass>
+        <penetratorClass>Soft</penetratorClass>
       </li>
     </modExtensions>
     <label>9x19mm Gold Dot +P JHP</label>
@@ -61,7 +61,7 @@
         <referenceBarrelInches>4.7</referenceBarrelInches>
         <velocityHalfDistance>40</velocityHalfDistance>
         <diameterMillimeters>9.0</diameterMillimeters>
-        <penetratorClass>Expanding</penetratorClass>
+        <penetratorClass>Soft</penetratorClass>
       </li>
     </modExtensions>
     <label>9x19mm HST 147gr Subsonic JHP</label>
@@ -107,7 +107,7 @@
         <referenceBarrelInches>4.7</referenceBarrelInches>
         <velocityHalfDistance>46</velocityHalfDistance>
         <diameterMillimeters>9.0</diameterMillimeters>
-        <penetratorClass>Expanding</penetratorClass>
+        <penetratorClass>Soft</penetratorClass>
       </li>
     </modExtensions>
     <label>9x19mm Critical Duty +P</label>
@@ -153,7 +153,7 @@
         <referenceBarrelInches>4.7</referenceBarrelInches>
         <velocityHalfDistance>50</velocityHalfDistance>
         <diameterMillimeters>9.0</diameterMillimeters>
-        <penetratorClass>Hard</penetratorClass>
+        <penetratorClass>HardSteel</penetratorClass>
       </li>
     </modExtensions>
     <label>9x19mm 7N21 AP bullet</label>
@@ -199,7 +199,7 @@
         <referenceBarrelInches>4.7</referenceBarrelInches>
         <velocityHalfDistance>40</velocityHalfDistance>
         <diameterMillimeters>9.0</diameterMillimeters>
-        <penetratorClass>Expanding</penetratorClass>
+        <penetratorClass>Soft</penetratorClass>
       </li>
     </modExtensions>
     <label>9x19mm JHP bullet</label>
