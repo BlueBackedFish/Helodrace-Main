@@ -1435,6 +1435,63 @@
   </RecipeDef>
 
   <RecipeDef>
+    <defName>HD_Make_Gun_HiPower_Weapon</defName>
+    <label>craft Hartmann Hi-Power</label>
+    <description>Craft Hartmann Hi-Power using firearm components at a workbench.</description>
+    <jobString>Crafting Hartmann Hi-Power.</jobString>
+    <workAmount>60000</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Crafting</workSkill>
+    <requiredGiverWorkType>Crafting</requiredGiverWorkType>
+    <effectWorking>Sculpt</effectWorking>
+    <soundWorking>Recipe_Machining</soundWorking>
+    <unfinishedThingDef>UnfinishedGun</unfinishedThingDef>
+    <researchPrerequisites>
+      <li>HelodLowAutomaticRifle</li>
+    </researchPrerequisites>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>HD_CarbonSteel</li>
+          </thingDefs>
+        </filter>
+        <count>30</count>
+      </li>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>HD_GeneralMachinePart</li>
+          </thingDefs>
+        </filter>
+        <count>4</count>
+      </li>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>HD_PressComponent</li>
+          </thingDefs>
+        </filter>
+        <count>2</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>HD_CarbonSteel</li>
+        <li>HD_GeneralMachinePart</li>
+        <li>HD_PressComponent</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <products>
+      <HD_Gun_HiPower_Weapon>1</HD_Gun_HiPower_Weapon>
+    </products>
+    <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li><li>HD_GunSmithTable</li></recipeUsers>
+    <skillRequirements>
+      <Crafting>7</Crafting>
+    </skillRequirements>
+  </RecipeDef>
+
+  <RecipeDef>
     <defName>HD_MakePrimaryCell</defName>
     <label>make primary cell</label>
     <description>Assemble a primary cell (chemical battery) using steel and a general machine part.</description>

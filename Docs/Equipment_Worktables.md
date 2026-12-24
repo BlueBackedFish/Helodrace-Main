@@ -80,6 +80,7 @@
 | `HD_Make_Gun_M107_Weapon` | `HD_BasicWorkbench`, `HD_GunSmithTable` | 저격소총·현대 소총 연구 모두 필요 |
 | `HD_Make_Gun_M32_Weapon` | `HD_BasicWorkbench`, `HD_GunSmithTable` | 저속 유탄·현대 소총 연구 모두 필요 |
 | `HD_Make_Gun_MP7_Weapon` | `HD_BasicWorkbench`, `HD_GunSmithTable` | 특수작전 무기 연구 필요 |
+| `HD_Make_Gun_HiPower_Weapon` | `HD_BasicWorkbench`, `HD_GunSmithTable` | 기존 조건 |
 | `HD_Make_Gun_WinM1873_Weapon` | `HD_BasicWorkbench`, `HD_GunSmithTable` | 기존 조건 |
 | `HD_Make_Gun_M1874_Weapon` | `HD_BasicWorkbench`, `HD_GunSmithTable` | 기존 조건 |
 | `HD_Make_Gun_M1941_Weapon` | `HD_BasicWorkbench`, `HD_GunSmithTable` | 기존 조건 |

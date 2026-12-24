@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Gun_HiPower_Weapon.label>하트먼 하이파워</HD_Gun_HiPower_Weapon.label>
+  <HD_Gun_HiPower_Weapon.description>하트먼이 마지막으로 손댄 단동식 반자동 권총입니다. 탄을 두 줄로 엇갈려 담아, 손에 들어오는 손잡이를 유지하면서도 예전 군용 권총보다 훨씬 많은 탄이 들어갑니다. 여러 나라의 군대와 경찰이 국경 양쪽에서 이 권총을 찼습니다.</HD_Gun_HiPower_Weapon.description>
+  <HD_Gun_HiPower_Weapon.tools.0.label>손잡이</HD_Gun_HiPower_Weapon.tools.0.label>
+</LanguageData>

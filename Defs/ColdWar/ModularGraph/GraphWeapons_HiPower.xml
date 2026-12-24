@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hartmann Hi-Power: drawn from a World of Guns model (ArtSource/HiPowerVector, Docs/ModularWeapon_WOG_Workflow.md).
+     Parts: ArtSource/HiPowerVector/build_defs.py. -->
+<Defs>
+  <ThingDef ParentName="BaseHumanMakeableGun">
+    <defName>HD_Gun_HiPower_Weapon</defName>
+    <label>Hartmann Hi-Power</label>
+    <description>A single-action semi-automatic pistol, the last that Hartmann worked on. Its rounds lie in two staggered columns, so the magazine holds far more than those of older service pistols while the grip still fits the hand. Armies and police forces on both sides of many borders have carried it.</description>
+    <weaponTags>
+      <li>HD_ColdWarWeapon</li>
+    </weaponTags>
+    <graphicData>
+      <!-- The texPath image is the item icon; on the map the gun is drawn from its parts. -->
+      <texPath>Weapons/ModularGraph/HiPower/HDG_HiPower_Assembled</texPath>
+      <graphicClass>Helodrace.ModernWar.ModularGraph.Graphic_GraphModularWeapon</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <soundInteract>Interact_Revolver</soundInteract>
+    <!-- Matches HD_Make_Gun_HiPower_Weapon; supplies vanilla smelting metadata. -->
+    <costList>
+      <HD_CarbonSteel>30</HD_CarbonSteel>
+      <HD_GeneralMachinePart>4</HD_GeneralMachinePart>
+      <HD_PressComponent>2</HD_PressComponent>
+    </costList>
+    <recipeMaker Inherit="False" IsNull="True" />
+    <statBases>
+      <Mass>1</Mass>
+      <MarketValue>520</MarketValue>
+      <MaxHitPoints>100</MaxHitPoints>
+      <AccuracyTouch>0.83</AccuracyTouch>
+      <AccuracyShort>0.76</AccuracyShort>
+      <AccuracyMedium>0.5</AccuracyMedium>
+      <AccuracyLong>0.28</AccuracyLong>
+      <RangedWeapon_Cooldown>0.6</RangedWeapon_Cooldown>
+    </statBases>
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_919M882_Proj</defaultProjectile>
+        <warmupTime>0.24</warmupTime>
+        <range>21.9</range>
+        <burstShotCount>1</burstShotCount>
+        <ticksBetweenBurstShots>7</ticksBetweenBurstShots>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>grip</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>9</power>
+        <cooldownTime>2</cooldownTime>
+      </li>
+    </tools>
+    <comps>
+      <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
+      <li Class="Helodrace.CompProperties_SharpshooterWeapon"><pistolRangeBonus>true</pistolRangeBonus></li>
+    </comps>
+    <modExtensions>
+      <li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>2</HD_Turning><HD_Milling>1</HD_Milling></requirements></li>
+      <!-- 13-round magazine -->
+      <li Class="Helodrace.PersonalMagazineExtension"><capacity>13</capacity><reloadSeconds>2.2</reloadSeconds><cycleSeconds>0.22</cycleSeconds><altCycleSeconds>0.16</altCycleSeconds><warmupFactor>1.3</warmupFactor></li>
+    </modExtensions>
+  </ThingDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+    <defName>HDG_Frame_HiPower</defName>
+    <label>Hartmann Hi-Power</label>
+    <weapon>HD_Gun_HiPower_Weapon</weapon>
+    <family>HiPower</family>
+    <roundsPerMinute>480</roundsPerMinute>
+    <internalStats>
+      <recoilImpulse>1.35</recoilImpulse>
+      <muzzleRise>2.7</muzzleRise>
+      <aimSpeed>79</aimSpeed>
+      <aimStability>43</aimStability>
+      <mechanicalPrecision>39</mechanicalPrecision>
+      <momentOfInertia>0.009</momentOfInertia>
+      <identificationDistanceMeters>80</identificationDistanceMeters>
+      <receiverLengthMeters>0.12</receiverLengthMeters>
+      <naturalSupport>0.05</naturalSupport>
+      <massPositionMeters>0</massPositionMeters>
+    </internalStats>
+    <!-- Slide rearward stroke (4.2 cm on 24.04592 px/cm canvas; the nose of the slide ends at the frame's). -->
+    <carrierTravel>101</carrierTravel>
+    <automaticBurstShots>5</automaticBurstShots>
+    <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_919</casingTexPath>
+    <casingRotation>90</casingRotation>
+    <casingSize>24,46</casingSize>
+    <casingSourceRect>113,114,30,48</casingSourceRect>
+    <!-- HDG_Cartridge_9x19_M882 (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml). -->
+    <cartridge>
+      <boreMm>9.03</boreMm>
+      <energy>0.58</energy>
+      <velocityMs>365</velocityMs>
+      <bulletLengthMm>15</bulletLengthMm>
+    </cartridge>
+    <slotGroups>
+      <li><key>receiver</key><slots><li>receiver</li><li>slide</li><li>recoil_spring</li><li>hammer</li><li>hammer_spring</li><li>trigger_group</li><li>magazine</li></slots></li>
+      <li><key>barrel</key><slots><li>barrel</li><li>muzzle</li></slots></li>
+      <li><key>furniture</key><slots><li>pistol_grip</li></slots></li>
+      <li><key>ammo</key><slots><li>ammunition</li></slots></li>
+    </slotGroups>
+    <defaultAmmo>HD_ModularPart_Ammunition_919M882_P320_Part</defaultAmmo>
+    <ammunition>
+      <li><ammo>HD_ModularPart_Ammunition_919M882_P320_Part</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919M882</roundTexPath><boreMm>9.03</boreMm><roundRotation>90</roundRotation><roundSize>24,71</roundSize><roundSourceRect>117,96,22,64</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_919GoldDot_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919GoldDot</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_919_Nickel</casingTexPath><boreMm>9.03</boreMm><roundRotation>90</roundRotation><roundSize>24,71</roundSize><roundSourceRect>117,96,22,64</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_919HST_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919HST</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_919_Nickel</casingTexPath><boreMm>9.03</boreMm><roundRotation>90</roundRotation><roundSize>24,71</roundSize><roundSourceRect>117,96,22,64</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_919CriticalDuty_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919CriticalDuty</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_919_Nickel</casingTexPath><boreMm>9.03</boreMm><roundRotation>90</roundRotation><roundSize>24,71</roundSize><roundSourceRect>117,96,22,64</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_919AP_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919AP</roundTexPath><boreMm>9.03</boreMm><roundRotation>90</roundRotation><roundSize>24,71</roundSize><roundSourceRect>117,96,22,64</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_919JHP_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919JHP</roundTexPath><boreMm>9.03</boreMm><roundRotation>90</roundRotation><roundSize>24,71</roundSize><roundSourceRect>117,96,22,64</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_919Tracer_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_919Tracer</roundTexPath><boreMm>9.03</boreMm><roundRotation>90</roundRotation><roundSize>24,71</roundSize><roundSourceRect>117,96,22,64</roundSourceRect></li>
+    </ammunition>
+    <inspectPoses>
+      <li><slot>slide</slot><demo>CarrierHold</demo><keepWhileFiring>true</keepWhileFiring></li>
+      <li><slot>barrel</slot><fades><li>slide</li></fades><keepWhileFiring>true</keepWhileFiring></li>
+      <li><slot>recoil_spring</slot><fades><li>slide</li><li>receiver</li></fades><demo>CarrierHold</demo><keepWhileFiring>true</keepWhileFiring></li>
+      <li><slot>hammer</slot><fades><li>slide</li><li>receiver</li></fades><demo>TriggerPull</demo><keepWhileFiring>true</keepWhileFiring></li>
+      <li><slot>hammer_spring</slot><fades><li>receiver</li><li>pistol_grip</li></fades><demo>TriggerPull</demo><keepWhileFiring>true</keepWhileFiring></li>
+      <li><slot>trigger_group</slot><fades><li>receiver</li></fades><demo>TriggerPull</demo><keepWhileFiring>true</keepWhileFiring></li>
+      <li><slot>magazine</slot><moves><li><slot>magazine</slot><direction>-0.22,0.976</direction><fraction>0.7</fraction></li></moves></li>
+    </inspectPoses>
+    <defaultParts>
+      <li>HDG_HiPower_Frame</li>
+      <li>HDG_HiPower_Slide</li>
+      <li>HDG_HiPower_Barrel</li>
+      <li>HDG_HiPower_RecoilSpring</li>
+      <li>HDG_HiPower_Hammer</li>
+      <li>HDG_HiPower_HammerSpring</li>
+      <li>HDG_HiPower_Trigger</li>
+      <li>HDG_HiPower_Grips_Walnut</li>
+      <li>HDG_HiPower_Magazine_13</li>
+    </defaultParts>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+</Defs>

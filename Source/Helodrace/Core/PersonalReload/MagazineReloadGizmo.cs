@@ -413,6 +413,7 @@ namespace Helodrace
             if (name.IndexOf("M1911", StringComparison.OrdinalIgnoreCase) >= 0
                 || name.IndexOf("Glock", StringComparison.OrdinalIgnoreCase) >= 0
                 || name.IndexOf("P320", StringComparison.OrdinalIgnoreCase) >= 0
+                || name.IndexOf("HiPower", StringComparison.OrdinalIgnoreCase) >= 0
                 || name.IndexOf("MP5", StringComparison.OrdinalIgnoreCase) >= 0
                 || name.IndexOf("M1A1SMG", StringComparison.OrdinalIgnoreCase) >= 0
                 || name.IndexOf("M3A1", StringComparison.OrdinalIgnoreCase) >= 0

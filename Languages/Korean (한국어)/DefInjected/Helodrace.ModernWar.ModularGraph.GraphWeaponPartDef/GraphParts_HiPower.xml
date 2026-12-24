@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_HiPower_Frame.label>하이파워 프레임</HDG_HiPower_Frame.label>
+  <HDG_HiPower_Frame.description>복열 탄창이 들어가도록 손잡이 폭을 넓힌 블루잉 강철 프레임입니다. 안전장치와 슬라이드 멈치가 엄지 닿는 곳에 있습니다.</HDG_HiPower_Frame.description>
+  <HDG_HiPower_Slide.label>하이파워 슬라이드</HDG_HiPower_Slide.label>
+  <HDG_HiPower_Slide.description>외부 갈퀴, 뒤쪽 미끄럼 방지 홈, 고정식 기계식 조준기를 갖춘 블루잉 강철 슬라이드입니다.</HDG_HiPower_Slide.description>
+  <HDG_HiPower_Barrel.label>하이파워 4.7인치 총열</HDG_HiPower_Barrel.label>
+  <HDG_HiPower_Barrel.description>4.7인치 9x19mm 총열입니다. 약실 아래의 일체형 캠이 반동 때 총열을 끌어내려 슬라이드와의 폐쇄를 풉니다.</HDG_HiPower_Barrel.description>
+  <HDG_HiPower_RecoilSpring.label>하이파워 복좌 스프링</HDG_HiPower_RecoilSpring.label>
+  <HDG_HiPower_RecoilSpring.description>총열 아래에서 발사할 때마다 슬라이드를 앞으로 되돌리는 코일 스프링과 가이드 로드입니다.</HDG_HiPower_RecoilSpring.description>
+  <HDG_HiPower_Hammer.label>하이파워 공이치기</HDG_HiPower_Hammer.label>
+  <HDG_HiPower_Hammer.description>슬라이드가 후퇴하면서 젖히는 외장 스퍼 공이치기입니다.</HDG_HiPower_Hammer.description>
+  <HDG_HiPower_HammerSpring.label>하이파워 해머 스프링</HDG_HiPower_HammerSpring.label>
+  <HDG_HiPower_HammerSpring.description>손잡이 뒤쪽에 들어가는 해머 스프링과, 그 힘을 공이치기에 전하는 스트럿입니다.</HDG_HiPower_HammerSpring.description>
+  <HDG_HiPower_Trigger.label>하이파워 방아쇠</HDG_HiPower_Trigger.label>
+  <HDG_HiPower_Trigger.description>축을 중심으로 도는 단동식 방아쇠입니다. 탄창과 이어진 안전장치가 있어 탄창을 빼면 방아쇠가 끊깁니다.</HDG_HiPower_Trigger.description>
+  <HDG_HiPower_Grips_Walnut.label>하이파워 호두나무 그립</HDG_HiPower_Grips_Walnut.label>
+  <HDG_HiPower_Grips_Walnut.description>나사 하나씩으로 프레임 양옆에 고정하는 호두나무 그립 패널 한 쌍입니다.</HDG_HiPower_Grips_Walnut.description>
+  <HDG_HiPower_Magazine_13.label>하이파워 13발 탄창</HDG_HiPower_Magazine_13.label>
+  <HDG_HiPower_Magazine_13.description>9x19mm 탄 13발을 두 줄로 엇갈려 담는 강철 탄창입니다.</HDG_HiPower_Magazine_13.description>
+</LanguageData>

@@ -83,6 +83,7 @@
 | `HD_Gun_M249_Weapon` | M249 | 5.56 M855A1 | 18.3" (E3 13.7") | 슬롯형 | 가스 750 |
 | `HD_Gun_MP5_Weapon` | MP5 | 9×19 M882 | 8.9" (SD 5.7") | 없음 / 소음기 | 자동 800 |
 | `HD_Gun_MP7_Weapon` | MP7 (H&K MP7A1) | 4.6×30 DM11 | 7.1" | 소염기 | 단행정 가스 피스톤 950 |
+| `HD_Gun_HiPower_Weapon` | 하트먼 하이파워 (브라우닝 하이파워) | 9×19 M882 | 4.7" | 맨 총구 | 쇼트 리코일 반자동 |
 | `HD_Gun_M1903Pedersen_Weapon` | M1903 휘트모어 장치 (페더슨 장치) | .30-18 Auto | 24" | 맨 총구 | 블로우백 반자동, 순환 약 600(추정) |
 | `HD_Gun_KragJorgensen_Weapon` | 그레이록 M1892 (크라그-요르겐센) | .30-40 Krag | 30" | 맨 총구 | 볼트 |
 | `HD_Gun_WinMNinetyFive_Weapon` | 프런티어 암스 M1895 (윈체스터 1895) | .30-40 Krag | 28" | 맨 총구 | 레버 |

@@ -1,0 +1,147 @@
+{
+  "colors": [
+    {
+      "name": "metal_0",
+      "hex": "#1a1c1f"
+    },
+    {
+      "name": "metal_1",
+      "hex": "#212428"
+    },
+    {
+      "name": "metal_2",
+      "hex": "#2a2d32"
+    },
+    {
+      "name": "metal_3",
+      "hex": "#34373d"
+    },
+    {
+      "name": "metal_4",
+      "hex": "#3e4249"
+    },
+    {
+      "name": "metal_5",
+      "hex": "#4b5057"
+    },
+    {
+      "name": "wood_0",
+      "hex": "#5c3a29"
+    },
+    {
+      "name": "wood_1",
+      "hex": "#683f2e"
+    },
+    {
+      "name": "wood_2",
+      "hex": "#764a37"
+    },
+    {
+      "name": "wood_3",
+      "hex": "#845440"
+    },
+    {
+      "name": "wood_4",
+      "hex": "#925e48"
+    },
+    {
+      "name": "wood_5",
+      "hex": "#a06951"
+    },
+    {
+      "name": "brass_0",
+      "hex": "#7a5c2c"
+    },
+    {
+      "name": "brass_1",
+      "hex": "#886630"
+    },
+    {
+      "name": "brass_2",
+      "hex": "#9a7339"
+    },
+    {
+      "name": "brass_3",
+      "hex": "#ac8242"
+    },
+    {
+      "name": "brass_4",
+      "hex": "#be944f"
+    },
+    {
+      "name": "brass_5",
+      "hex": "#d1a85e"
+    },
+    {
+      "name": "copper_0",
+      "hex": "#6e4129"
+    },
+    {
+      "name": "copper_1",
+      "hex": "#7a482d"
+    },
+    {
+      "name": "copper_2",
+      "hex": "#8b5234"
+    },
+    {
+      "name": "copper_3",
+      "hex": "#9c5d3a"
+    },
+    {
+      "name": "copper_4",
+      "hex": "#ad6942"
+    },
+    {
+      "name": "copper_5",
+      "hex": "#bf784d"
+    },
+    {
+      "name": "clip_0",
+      "hex": "#3b3e44"
+    },
+    {
+      "name": "clip_1",
+      "hex": "#45484e"
+    },
+    {
+      "name": "clip_2",
+      "hex": "#4f5259"
+    },
+    {
+      "name": "clip_3",
+      "hex": "#595c63"
+    },
+    {
+      "name": "clip_4",
+      "hex": "#63676e"
+    },
+    {
+      "name": "clip_5",
+      "hex": "#6e7279"
+    }
+  ],
+  "note": "per material, depth step 0 (farthest, darkest) to 5 (nearest)",
+  "depthRangesCm": {
+    "metal": [
+      -1.11,
+      1.318
+    ],
+    "wood": [
+      -1.124,
+      1.382
+    ],
+    "brass": [
+      -0.201,
+      0.882
+    ],
+    "copper": [
+      0.127,
+      0.429
+    ],
+    "clip": [
+      0.0,
+      0.001
+    ]
+  }
+}
