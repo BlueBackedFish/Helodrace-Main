@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Bullet_4630AP_Proj.label>4.6×30mm DM11 강철 탄자</HD_Bullet_4630AP_Proj.label>
+  <HD_Ammunition_4630AP_Ammo.label>4.6×30mm DM11 탄약 (AP)</HD_Ammunition_4630AP_Ammo.label>
+  <HD_Ammunition_4630AP_Ammo.description>통짜 강철 탄자에 구리를 얇게 입힌 작은 병목형 탄약입니다. 가볍고 빠른 탄자는 권총탄을 막아 내는 연질 방탄복을 뚫으려고 만들어졌습니다.</HD_Ammunition_4630AP_Ammo.description>
+  <HD_Ammunition_4630AP_Ammo.comps.0.ammunitionType>4.6×30 DM11 (AP)</HD_Ammunition_4630AP_Ammo.comps.0.ammunitionType>
+  <HD_Bullet_4630FMJ_Proj.label>4.6×30mm DM21 탄자</HD_Bullet_4630FMJ_Proj.label>
+  <HD_Ammunition_4630FMJ_Ammo.label>4.6×30mm DM21 탄약 (FMJ)</HD_Ammunition_4630FMJ_Ammo.label>
+  <HD_Ammunition_4630FMJ_Ammo.description>납 심에 피갑을 씌운 보통탄입니다. 강철 탄자보다 무겁고 느리며, 훈련할 때나 방탄복을 입지 않은 상대에게 씁니다.</HD_Ammunition_4630FMJ_Ammo.description>
+  <HD_Ammunition_4630FMJ_Ammo.comps.0.ammunitionType>4.6×30 DM21 (FMJ)</HD_Ammunition_4630FMJ_Ammo.comps.0.ammunitionType>
+  <HD_Bullet_4630Subsonic_Proj.label>4.6×30mm 아음속 탄자</HD_Bullet_4630Subsonic_Proj.label>
+  <HD_Ammunition_4630Subsonic_Ammo.label>4.6×30mm 아음속 탄약</HD_Ammunition_4630Subsonic_Ammo.label>
+  <HD_Ammunition_4630Subsonic_Ammo.description>길고 무거운 탄자가 음속보다 느리게 총구를 떠나는 탄약입니다. 소음기를 끼우고 쏘면 날아가는 동안 파열음이 나지 않지만, 위력은 대부분 잃습니다.</HD_Ammunition_4630Subsonic_Ammo.description>
+  <HD_Ammunition_4630Subsonic_Ammo.comps.0.ammunitionType>4.6×30 (아음속)</HD_Ammunition_4630Subsonic_Ammo.comps.0.ammunitionType>
+  <HD_Mote_Shell4630_Mote.label>4.6×30mm 탄피</HD_Mote_Shell4630_Mote.label>
+</LanguageData>

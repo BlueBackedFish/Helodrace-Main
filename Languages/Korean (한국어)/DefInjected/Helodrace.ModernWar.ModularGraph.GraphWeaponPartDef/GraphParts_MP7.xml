@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_MP7_Receiver.label>MP7 총몸</HDG_MP7_Receiver.label>
+  <HDG_MP7_Receiver.description>권총 손잡이와 탄창 삽입구, 방아쇠울까지 한 덩어리로 찍어 낸 폴리머 총몸입니다. 속에 넣은 강철 부품이 노리쇠 뭉치를 안내하고, 조정간과 탄창 멈치, 노리쇠 멈치는 양쪽 어느 손으로도 다룰 수 있습니다.</HDG_MP7_Receiver.description>
+  <HDG_MP7_Barrel.label>MP7 7.1인치 총열</HDG_MP7_Barrel.label>
+  <HDG_MP7_Barrel.description>냉간 단조한 180mm 총열입니다. 가늘고 긴 4.6mm 탄자에 맞춰 강선을 촘촘하게 팠습니다. 너트로 총몸에 고정하며, 가운데쯤에 뚫린 구멍에서 가스를 뽑아 씁니다.</HDG_MP7_Barrel.description>
+  <HDG_MP7_GasSystem.label>MP7 가스 작동부</HDG_MP7_GasSystem.label>
+  <HDG_MP7_GasSystem.description>총열 위에 놓인 단행정 가스 피스톤입니다. 노리쇠 뭉치를 툭 쳐서 뒤로 보내고 몇 밀리미터 만에 멈추므로, 화약 가스와 그을음이 총몸 안으로 들어오지 않습니다.</HDG_MP7_GasSystem.description>
+  <HDG_MP7_FlashHider.label>MP7 소염기</HDG_MP7_FlashHider.label>
+  <HDG_MP7_FlashHider.description>옆으로 홈이 트인 소염기입니다. 뒤쪽에 소음기가 걸리는 홈이 있습니다.</HDG_MP7_FlashHider.description>
+  <HDG_MP7_Suppressor.label>4.6mm 신속 탈착 소음기</HDG_MP7_Suppressor.label>
+  <HDG_MP7_Suppressor.description>소염기 위로 씌워 뒤쪽 홈에 거는 지름 40mm 용접 강철 소음기입니다. 보통탄은 소음기를 거쳐도 공기를 가르는 파열음이 남고, 아음속탄을 써야 비로소 조용해집니다.</HDG_MP7_Suppressor.description>
+  <HDG_MP7_BoltCarrier.label>MP7 노리쇠 뭉치</HDG_MP7_BoltCarrier.label>
+  <HDG_MP7_BoltCarrier.description>돌기로 총열에 맞물리는 회전 노리쇠를 품은 강철 뭉치입니다. 앞으로 길게 뻗은 팔이 총열 위를 지나 가스 피스톤에 닿습니다. 마지막 탄을 쏘면 노리쇠 멈치에 걸려 뒤에 머무릅니다.</HDG_MP7_BoltCarrier.description>
+  <HDG_MP7_RecoilSpring.label>MP7 복좌용수철</HDG_MP7_RecoilSpring.label>
+  <HDG_MP7_RecoilSpring.description>노리쇠 뭉치와 총몸 뒤판 사이에서 안내봉에 끼워진 복좌용수철입니다.</HDG_MP7_RecoilSpring.description>
+  <HDG_MP7_ChargingHandle.label>MP7 장전손잡이</HDG_MP7_ChargingHandle.label>
+  <HDG_MP7_ChargingHandle.description>개머리판 위쪽, 총몸 맨 뒤에 있는 T자형 장전손잡이입니다. 어느 손으로든 당길 수 있고 쏘는 동안에는 움직이지 않습니다.</HDG_MP7_ChargingHandle.description>
+  <HDG_MP7_TriggerGroup.label>MP7 방아쇠 뭉치</HDG_MP7_TriggerGroup.label>
+  <HDG_MP7_TriggerGroup.description>단발과 연발을 맡는 방아쇠와 공이치기, 시어입니다. 방아쇠 앞면의 작은 레버가 손가락이 닿기 전까지 방아쇠를 막아 둡니다.</HDG_MP7_TriggerGroup.description>
+  <HDG_MP7_Stock.label>MP7 신축식 개머리판</HDG_MP7_Stock.label>
+  <HDG_MP7_Stock.description>총몸 양옆 홈을 따라 미끄러지는 봉 두 개에 어깨받침을 단 개머리판으로, 세 위치에서 고정됩니다. 끝까지 밀어 넣으면 허벅지 총집에 찰 만큼 총이 짧아집니다.</HDG_MP7_Stock.description>
+  <HDG_MP7_Foregrip.label>MP7 접이식 앞손잡이</HDG_MP7_Foregrip.label>
+  <HDG_MP7_Foregrip.description>총몸 아래 축에 달린 수직 손잡이를 내려 편 상태입니다. 받치는 손이 짧은 총구 앞으로 나가지 않게 잡아 줍니다.</HDG_MP7_Foregrip.description>
+  <HDG_MP7_Foregrip_Folded.label>MP7 앞손잡이 (접음)</HDG_MP7_Foregrip_Folded.label>
+  <HDG_MP7_Foregrip_Folded.description>앞손잡이를 뒤로 젖혀 방아쇠울 앞 총몸에 붙인 상태입니다. 총이 더 납작해지고, 손은 손잡이와 총몸을 함께 감싸 쥡니다.</HDG_MP7_Foregrip_Folded.description>
+  <HDG_MP7_TopRail.label>MP7 상부 레일</HDG_MP7_TopRail.label>
+  <HDG_MP7_TopRail.description>총몸 윗면 전체를 덮는 MIL-STD-1913 레일입니다. 앞뒤에 접이식 조준기를 달고도 그 사이에 광학 조준기를 얹을 자리가 남습니다.</HDG_MP7_TopRail.description>
+  <HDG_MP7_FrontSight.label>MP7 가늠쇠</HDG_MP7_FrontSight.label>
+  <HDG_MP7_FrontSight.description>접어 둔 겸용 가늠쇠입니다. 접힌 채로도 낮은 가늠쇠가 가늠자의 홈과 맞아 급히 겨눌 수 있습니다.</HDG_MP7_FrontSight.description>
+  <HDG_MP7_FrontSight_Up.label>MP7 가늠쇠 (세움)</HDG_MP7_FrontSight_Up.label>
+  <HDG_MP7_FrontSight_Up.description>판을 세운 겸용 가늠쇠입니다. 높은 기둥을 세운 가늠자의 조리개에 맞춰 겨눕니다.</HDG_MP7_FrontSight_Up.description>
+  <HDG_MP7_RearSight.label>MP7 가늠자</HDG_MP7_RearSight.label>
+  <HDG_MP7_RearSight.description>접어 둔 겸용 가늠자입니다. 낮은 판에 열린 홈이 있고, 오른쪽 손잡이로 좌우를 조절합니다.</HDG_MP7_RearSight.description>
+  <HDG_MP7_RearSight_Up.label>MP7 가늠자 (세움)</HDG_MP7_RearSight_Up.label>
+  <HDG_MP7_RearSight_Up.description>판을 세운 겸용 가늠자입니다. 조리개로 보면 열린 홈보다 더 세밀하게 겨눌 수 있습니다.</HDG_MP7_RearSight_Up.description>
+  <HDG_MP7_SideRail.label>MP7 측면 레일</HDG_MP7_SideRail.label>
+  <HDG_MP7_SideRail.description>앞손잡이 위쪽 총몸 옆면에 나사로 고정한 짧은 MIL-STD-1913 레일입니다. 전등이나 레이저를 답니다.</HDG_MP7_SideRail.description>
+  <HDG_MP7_Magazine_20.label>MP7 20발 탄창</HDG_MP7_Magazine_20.label>
+  <HDG_MP7_Magazine_20.description>4.6mm탄 20발을 두 줄로 담는 강판제 탄창입니다. 바닥이 권총 손잡이 끝과 나란합니다.</HDG_MP7_Magazine_20.description>
+  <HDG_MP7_Magazine_40.label>MP7 40발 탄창</HDG_MP7_Magazine_40.label>
+  <HDG_MP7_Magazine_40.description>4.6mm탄 40발을 담는 긴 강판제 탄창입니다. 권총 손잡이 아래로 한 뼘 가까이 내려옵니다.</HDG_MP7_Magazine_40.description>
+</LanguageData>

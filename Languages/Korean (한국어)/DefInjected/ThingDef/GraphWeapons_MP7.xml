@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Gun_MP7_Weapon.label>MP7</HD_Gun_MP7_Weapon.label>
+  <HD_Gun_MP7_Weapon.description>차량 승무원이나 경호원, 돌입조처럼 소총을 들기 어려운 사람을 위한 소형 자동화기입니다. 가스 피스톤과 회전 노리쇠를 쓰는 작은 돌격소총에 가깝지만, 탄창은 권총 손잡이 속에 들어가고 개머리판은 총몸 안으로 밀려 들어갑니다. 작은 4.6mm 탄자는 권총탄을 막는 방탄복을 뚫는 대신 상처를 좁게 남깁니다.</HD_Gun_MP7_Weapon.description>
+  <HD_Gun_MP7_Weapon.tools.0.label>개머리판</HD_Gun_MP7_Weapon.tools.0.label>
+</LanguageData>

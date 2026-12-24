@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 4.6x30mm (30.5 mm case, 38.5 mm overall), the MP7's cartridge. Velocities are from its 180 mm barrel (7.1 in):
+       DM11 2.0 g copper-plated steel at 720 m/s, 518 J (en.wikipedia.org/wiki/HK_4.6x30mm);
+       DM21 2.6 g lead-core ball at 612 m/s, 487 J, 372 m/s left at 300 m (rws-technology.com, DM21);
+       subsonic 4.3 g at 320 m/s, 220 J (MP7A1 brochure, archive.org MManuals).
+       Placed between 9x19mm and 5.56x45mm: armour penetration of the steel load is above 9 mm AP (0.28) and M855 (0.24) and below
+       M995 (0.38); the light bullets wound less than either calibre's ball (M882 8, M193 11). Art: ArtSource/Ammo46/make_ammo46.py. -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_4630AP_Proj</defName>
+    <label>4.6x30mm DM11 steel bullet</label>
+    <thingClass>Helodrace.Projectile_BallisticBullet</thingClass>
+    <graphicData><texPath>Things/Projectile/Bullet_Small</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>2.0</projectileMassGrams><referenceVelocityMetersPerSecond>720</referenceVelocityMetersPerSecond><referenceBarrelInches>7.1</referenceBarrelInches><velocityHalfDistance>36</velocityHalfDistance><diameterMillimeters>4.65</diameterMillimeters><penetratorClass>HardSteel</penetratorClass></li></modExtensions>
+    <projectile><damageDef>Bullet</damageDef><damageAmountBase>7</damageAmountBase><armorPenetrationBase>0.32</armorPenetrationBase><stoppingPower>0.35</stoppingPower><speed>92</speed></projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_Ammunition_4630AP_Ammo</defName>
+    <label>4.6x30mm DM11 cartridge (AP)</label>
+    <description>Small bottlenecked cartridge with a solid steel bullet under a thin copper plating. The light, fast bullet was designed to pass through the soft body armor that stops pistol rounds.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_4630AP</texPath></graphicData>
+    <statBases><Mass>0.0063</Mass><MarketValue>3</MarketValue></statBases>
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
+      <graphicLayer>0</graphicLayer><storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
+      <ammunitionType>4.6x30 DM11 (AP)</ammunitionType><ammunitionCaliber>46x30</ammunitionCaliber>
+      <projectileDiameterMm>4.65</projectileDiameterMm>
+      <projectileOverride>HD_Bullet_4630AP_Proj</projectileOverride><overridePriority>20</overridePriority>
+      <casingMoteDef>HD_Mote_Shell4630_Mote</casingMoteDef>
+      <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_4630AP</feedingRoundTexPath>
+      <mounts><li><id>mp7_ammunition_mount</id><socketTags><li>mp7_ammunition</li></socketTags></li></mounts>
+    </li></comps>
+  </ThingDef>
+
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_4630FMJ_Proj</defName>
+    <label>4.6x30mm DM21 bullet</label>
+    <thingClass>Helodrace.Projectile_BallisticBullet</thingClass>
+    <graphicData><texPath>Things/Projectile/Bullet_Small</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>2.6</projectileMassGrams><referenceVelocityMetersPerSecond>612</referenceVelocityMetersPerSecond><referenceBarrelInches>7.1</referenceBarrelInches><velocityHalfDistance>38</velocityHalfDistance><diameterMillimeters>4.65</diameterMillimeters><penetratorClass>Soft</penetratorClass></li></modExtensions>
+    <projectile><damageDef>Bullet</damageDef><damageAmountBase>8</damageAmountBase><armorPenetrationBase>0.18</armorPenetrationBase><stoppingPower>0.42</stoppingPower><speed>88</speed></projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_Ammunition_4630FMJ_Ammo</defName>
+    <label>4.6x30mm DM21 cartridge (FMJ)</label>
+    <description>Ball cartridge with a jacketed lead-core bullet, heavier and slower than the steel one. It serves for practice and against people without armor.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_4630FMJ</texPath></graphicData>
+    <statBases><Mass>0.0068</Mass><MarketValue>2</MarketValue></statBases>
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
+      <graphicLayer>0</graphicLayer><storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
+      <ammunitionType>4.6x30 DM21 (FMJ)</ammunitionType><ammunitionCaliber>46x30</ammunitionCaliber>
+      <projectileDiameterMm>4.65</projectileDiameterMm>
+      <projectileOverride>HD_Bullet_4630FMJ_Proj</projectileOverride><overridePriority>20</overridePriority>
+      <casingMoteDef>HD_Mote_Shell4630_Mote</casingMoteDef>
+      <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_4630FMJ</feedingRoundTexPath>
+      <mounts><li><id>mp7_ammunition_mount</id><socketTags><li>mp7_ammunition</li></socketTags></li></mounts>
+    </li></comps>
+  </ThingDef>
+
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_4630Subsonic_Proj</defName>
+    <label>4.6x30mm subsonic bullet</label>
+    <thingClass>Helodrace.Projectile_BallisticBullet</thingClass>
+    <graphicData><texPath>Things/Projectile/Bullet_Small</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>4.3</projectileMassGrams><referenceVelocityMetersPerSecond>320</referenceVelocityMetersPerSecond><referenceBarrelInches>7.1</referenceBarrelInches><velocityHalfDistance>60</velocityHalfDistance><diameterMillimeters>4.65</diameterMillimeters><penetratorClass>Soft</penetratorClass></li></modExtensions>
+    <projectile><damageDef>Bullet</damageDef><damageAmountBase>6</damageAmountBase><armorPenetrationBase>0.15</armorPenetrationBase><stoppingPower>0.35</stoppingPower><speed>70</speed></projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_Ammunition_4630Subsonic_Ammo</defName>
+    <label>4.6x30mm subsonic cartridge</label>
+    <description>Cartridge with a long, heavy bullet that leaves the muzzle below the speed of sound. Fired through a suppressor it makes no crack in flight, at the cost of most of its energy.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_4630Subsonic</texPath></graphicData>
+    <statBases><Mass>0.0082</Mass><MarketValue>4</MarketValue></statBases>
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularWeaponNode">
+      <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
+      <graphicLayer>0</graphicLayer><storageMode>Internal</storageMode><hideWhenAttached>true</hideWhenAttached>
+      <ammunitionType>4.6x30 (subsonic)</ammunitionType><ammunitionCaliber>46x30</ammunitionCaliber>
+      <projectileDiameterMm>4.65</projectileDiameterMm>
+      <projectileOverride>HD_Bullet_4630Subsonic_Proj</projectileOverride><overridePriority>20</overridePriority>
+      <casingMoteDef>HD_Mote_Shell4630_Mote</casingMoteDef>
+      <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_4630Subsonic</feedingRoundTexPath>
+      <mounts><li><id>mp7_ammunition_mount</id><socketTags><li>mp7_ammunition</li></socketTags></li></mounts>
+    </li></comps>
+  </ThingDef>
+
+  <ThingDef ParentName="MoteBase">
+    <defName>HD_Mote_Shell4630_Mote</defName>
+    <label>4.6x30mm cartridge case</label>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <graphicData><texPath>Weapons/Modular/Ammunition/Shell/HD_Shell_4630</texPath><graphicClass>Graphic_Mote</graphicClass><drawSize>(0.19,0.19)</drawSize></graphicData>
+    <mote><fadeInTime>0</fadeInTime><solidTime>0.7</solidTime><fadeOutTime>0.3</fadeOutTime><archHeight>0.22</archHeight><archDuration>0.35</archDuration><speedPerTime>-2.8</speedPerTime></mote>
+  </ThingDef>
+</Defs>

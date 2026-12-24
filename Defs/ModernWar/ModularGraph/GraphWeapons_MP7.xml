@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MP7: graph-modded personal defence weapon, new to the mod and drawn from a World of Guns model (ArtSource/MP7Vector).
+     Its 4.6x30mm cartridges are in Defs/ModernWar/Items/RifleAmmunition_4630.xml. -->
+<Defs>
+  <ThingDef ParentName="BaseHumanMakeableGun">
+    <defName>HD_Gun_MP7_Weapon</defName>
+    <label>MP7</label>
+    <description>A compact automatic weapon for people who cannot carry a rifle, such as vehicle crews, bodyguards and entry teams. It works like a small assault rifle, with a gas piston and a rotating bolt, but holds its magazine in the pistol grip and has a stock that slides into the receiver. The small 4.6mm bullet passes through body armor that stops pistol rounds, though it leaves a narrower wound.</description>
+    <graphicData>
+      <!-- The texPath image is the item icon; on the map the gun is drawn from its parts. -->
+      <texPath>Weapons/ModularGraph/MP7/HDG_MP7_Assembled</texPath>
+      <graphicClass>Helodrace.ModernWar.ModularGraph.Graphic_GraphModularWeapon</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <soundInteract>Interact_Rifle</soundInteract>
+    <weaponClasses><li>RangedLight</li></weaponClasses>
+    <weaponTags>
+      <li>HD_ModernWarWeapon</li>
+      <li>IndustrialGunAdvanced</li>
+    </weaponTags>
+    <statBases>
+      <WorkToMake>40000</WorkToMake>
+      <!-- 1.9 kg without a magazine, 0.1 kg for the empty 20-round magazine (manufacturer's MP7A1 brochure). -->
+      <Mass>2.0</Mass>
+      <MarketValue>1250</MarketValue>
+      <MaxHitPoints>100</MaxHitPoints>
+      <!-- Between the MP5 (0.82, 0.70, 0.45, 0.25) and the short rifles: flatter flight than 9 mm, a lighter gun and a shorter barrel. -->
+      <AccuracyTouch>0.82</AccuracyTouch>
+      <AccuracyShort>0.71</AccuracyShort>
+      <AccuracyMedium>0.50</AccuracyMedium>
+      <AccuracyLong>0.29</AccuracyLong>
+      <RangedWeapon_Cooldown>1.6</RangedWeapon_Cooldown>
+    </statBases>
+    <costList>
+      <Steel>35</Steel>
+      <HD_GeneralMachinePart>8</HD_GeneralMachinePart>
+    </costList>
+    <recipeMaker Inherit="False" IsNull="True" />
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_4630AP_Proj</defaultProjectile>
+        <warmupTime>0.5</warmupTime>
+        <range>24.9</range>
+        <burstShotCount>6</burstShotCount>
+        <ticksBetweenBurstShots>4</ticksBetweenBurstShots>
+        <soundCast>Shot_Autopistol</soundCast>
+        <soundCastTail>GunTail_Light</soundCastTail>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>stock</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>7</power>
+        <cooldownTime>1.7</cooldownTime>
+      </li>
+    </tools>
+    <comps>
+      <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
+    </comps>
+    <modExtensions>
+      <li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>3</HD_Turning><HD_Milling>3</HD_Milling></requirements></li>
+      <!-- The capacity comes from the installed magazine; this one is for other mods that read it. -->
+      <li Class="Helodrace.PersonalMagazineExtension"><capacity>20</capacity><reloadSeconds>2.7</reloadSeconds><cycleSeconds>0.4</cycleSeconds><altCycleSeconds>0.4</altCycleSeconds><warmupFactor>1.1</warmupFactor></li>
+    </modExtensions>
+  </ThingDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+    <defName>HDG_Frame_MP7</defName>
+    <label>MP7</label>
+    <weapon>HD_Gun_MP7_Weapon</weapon>
+    <family>MP7</family>
+    <roundsPerMinute>950</roundsPerMinute>
+    <internalStats>
+      <recoilImpulse>1.7</recoilImpulse>
+      <muzzleRise>1.7</muzzleRise>
+      <aimSpeed>71</aimSpeed>
+      <aimStability>60</aimStability>
+      <mechanicalPrecision>59</mechanicalPrecision>
+      <momentOfInertia>0.014</momentOfInertia>
+      <identificationDistanceMeters>190</identificationDistanceMeters>
+      <receiverLengthMeters>0.3</receiverLengthMeters>
+      <naturalSupport>0.12</naturalSupport>
+      <massPositionMeters>0</massPositionMeters>
+    </internalStats>
+    <!-- 6.5 cm: at the bolt catch the bolt face has just passed the rim of the next round (measured on the model; no published value found). -->
+    <carrierTravel>156</carrierTravel>
+    <automaticBurstShots>6</automaticBurstShots>
+    <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_4630</casingTexPath>
+    <casingRotation>90</casingRotation>
+    <casingSize>24,78.7</casingSize>
+    <casingSourceRect>117,100,22,72</casingSourceRect>
+    <!-- Under the bolt carrier (10) and the barrel (11): seen only through the open port. -->
+    <chamberLayer>9.5</chamberLayer>
+    <!-- DM11: 2.0 g at 720 m/s from the 180 mm barrel, 518 J. Energy is relative to 1806 J; velocity is carried to a 20-inch barrel. -->
+    <cartridge>
+      <boreMm>4.65</boreMm>
+      <energy>0.287</energy>
+      <velocityMs>868</velocityMs>
+      <bulletLengthMm>16</bulletLengthMm>
+    </cartridge>
+    <ammoCutaway><li>receiver</li><li>magazine</li></ammoCutaway>
+    <slotGroups>
+      <li><key>receiver</key><slots><li>receiver</li><li>bolt</li><li>recoil_spring</li><li>charging_handle</li><li>trigger_group</li><li>magazine</li></slots></li>
+      <li><key>barrel</key><slots><li>barrel</li><li>gas_system</li><li>muzzle</li><li>suppressor</li></slots></li>
+      <li><key>furniture</key><slots><li>stock</li><li>underbarrel</li></slots></li>
+      <li><key>rail</key><slots><li>top_rail</li><li>front_sight</li><li>rear_sight</li><li>optic_mount</li><li>optic</li><li>magnifier</li><li>side_rail</li><li>rail_handguard_side</li></slots></li>
+      <li><key>ammo</key><slots><li>ammunition</li></slots></li>
+    </slotGroups>
+    <defaultAmmo>HD_Ammunition_4630AP_Ammo</defaultAmmo>
+    <ammunition>
+      <li><ammo>HD_Ammunition_4630AP_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_4630AP</roundTexPath><boreMm>4.65</boreMm><roundRotation>90</roundRotation><roundSize>24,97.3</roundSize><roundSourceRect>117,83,22,89</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_4630FMJ_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_4630FMJ</roundTexPath><boreMm>4.65</boreMm><roundRotation>90</roundRotation><roundSize>24,97.3</roundSize><roundSourceRect>117,83,22,89</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_4630Subsonic_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_4630Subsonic</roundTexPath><boreMm>4.65</boreMm><roundRotation>90</roundRotation><roundSize>24,97.3</roundSize><roundSourceRect>117,83,22,89</roundSourceRect></li>
+    </ammunition>
+    <inspectPoses>
+      <li>
+        <slot>bolt</slot>
+        <fades><li>receiver</li></fades>
+        <demo>CarrierHold</demo>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>recoil_spring</slot>
+        <fades><li>receiver</li><li>stock</li></fades>
+        <demo>CarrierHold</demo>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>charging_handle</slot>
+        <fades><li>receiver</li></fades>
+        <demo>CarrierHold</demo>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>trigger_group</slot>
+        <fades><li>receiver</li></fades>
+        <demo>TriggerPull</demo>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>barrel</slot>
+        <fades><li>receiver</li><li>side_rail</li><li>rail_handguard_side</li><li>muzzle</li><li>suppressor</li></fades>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>gas_system</slot>
+        <fades><li>receiver</li><li>side_rail</li><li>rail_handguard_side</li></fades>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>magazine</slot>
+        <moves>
+          <li>
+            <slot>magazine</slot>
+            <direction>0,1</direction>
+            <fraction>0.7</fraction>
+          </li>
+        </moves>
+      </li>
+    </inspectPoses>
+    <defaultParts>
+      <li>HDG_MP7_Receiver</li>
+      <li>HDG_MP7_Barrel</li>
+      <li>HDG_MP7_GasSystem</li>
+      <li>HDG_MP7_FlashHider</li>
+      <li>HDG_MP7_BoltCarrier</li>
+      <li>HDG_MP7_RecoilSpring</li>
+      <li>HDG_MP7_ChargingHandle</li>
+      <li>HDG_MP7_TriggerGroup</li>
+      <li>HDG_MP7_Stock</li>
+      <li>HDG_MP7_Foregrip</li>
+      <li>HDG_MP7_TopRail</li>
+      <li>HDG_MP7_FrontSight</li>
+      <li>HDG_MP7_RearSight</li>
+      <li>HDG_MP7_SideRail</li>
+      <li>HDG_MP7_Magazine_20</li>
+    </defaultParts>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+</Defs>
