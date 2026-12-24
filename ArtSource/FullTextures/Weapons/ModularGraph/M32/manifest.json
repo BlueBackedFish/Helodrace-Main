@@ -1,0 +1,100 @@
+{
+  "weapon": "M32",
+  "source": "ArtSource/M32Vector/m32.svg",
+  "canvas_px": [
+    2090,
+    820
+  ],
+  "scale_px_per_cm": 24.04592,
+  "picatinny_pitch_px": 24.0,
+  "reference": {
+    "overall_length": {
+      "cm": 81.4
+    },
+    "source": "WOG model m32, stock out; published length of the long-cylinder model 79.5 cm (modernfirearms.net)"
+  },
+  "legacyScale": null,
+  "parts": {
+    "g_m32_cylinder": {
+      "file": "HDG_M32_Cylinder.png",
+      "x": 824,
+      "y": 313,
+      "w": 386,
+      "h": 414,
+      "method": "W",
+      "notes": "flat tones; flutes placed from the depth of the model's side"
+    },
+    "g_m32_cylinder_turn": {
+      "file": "HDG_M32_CylinderTurn.png",
+      "x": 824,
+      "y": 314,
+      "w": 386,
+      "h": 412,
+      "method": "W",
+      "notes": "the same, 30 degrees round"
+    },
+    "g_m32_frame": {
+      "file": "HDG_M32_Frame.png",
+      "x": 738,
+      "y": 209,
+      "w": 1284,
+      "h": 555,
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    },
+    "g_m32_guard": {
+      "file": "HDG_M32_Guard.png",
+      "x": 539,
+      "y": 509,
+      "w": 281,
+      "h": 126,
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    },
+    "g_m32_rear": {
+      "file": "HDG_M32_Rear.png",
+      "x": 62,
+      "y": 190,
+      "w": 1072,
+      "h": 597,
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    },
+    "g_m32_rear_half": {
+      "file": "HDG_M32_RearHalf.png",
+      "x": 62,
+      "y": 202,
+      "w": 1072,
+      "h": 451,
+      "method": "W",
+      "notes": "model's rear part turned 45 degrees about the top tube"
+    },
+    "g_m32_rear_open": {
+      "file": "HDG_M32_RearOpen.png",
+      "x": 62,
+      "y": 101,
+      "w": 1072,
+      "h": 343,
+      "method": "W",
+      "notes": "model's rear part turned 90 degrees about the top tube"
+    },
+    "g_m32_sight": {
+      "file": "HDG_M32_Sight.png",
+      "x": 793,
+      "y": 28,
+      "w": 323,
+      "h": 195,
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    },
+    "g_m32_trigger": {
+      "file": "HDG_M32_Trigger.png",
+      "x": 701,
+      "y": 457,
+      "w": 79,
+      "h": 137,
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    }
+  }
+}

@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M32: six-shot revolving 40 mm grenade launcher, new to the mod and drawn from the World of Guns model (ArtSource/M32Vector).
+     Animation only: its parts are not changed at the bench. -->
+<Defs>
+  <ThingDef ParentName="BaseMakeableGun">
+    <defName>HD_Gun_M32_Weapon</defName>
+    <label>M32 grenade launcher</label>
+    <description>A shoulder-fired grenade launcher with a six-chamber cylinder for 40×46mm low-velocity ammunition. Winding the cylinder by hand tightens a spring, which turns the next chamber into line after every shot, so one soldier can put six grenades on a target within seconds. The rear half of the launcher swings aside to empty and refill the chambers.</description>
+    <graphicData>
+      <!-- The texPath image is the item icon; on the map the launcher is drawn from its parts. -->
+      <texPath>Weapons/ModularGraph/M32/HDG_M32_Assembled</texPath>
+      <graphicClass>Helodrace.ModernWar.ModularGraph.Graphic_GraphModularWeapon</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <soundInteract>Interact_Rifle</soundInteract>
+    <weaponTags>
+      <li>HD_ModernWarLauncher</li>
+      <li>IndustrialGunAdvanced</li>
+    </weaponTags>
+    <statBases>
+      <WorkToMake>62000</WorkToMake>
+      <!-- The long-cylinder model with its sight, empty (modernfirearms.net). -->
+      <Mass>6.45</Mass>
+      <MaxHitPoints>110</MaxHitPoints>
+      <!-- The M79's grenades at the M79's velocity; the range quadrant sight helps from middle distances on. -->
+      <AccuracyTouch>0.32</AccuracyTouch>
+      <AccuracyShort>0.66</AccuracyShort>
+      <AccuracyMedium>0.64</AccuracyMedium>
+      <AccuracyLong>0.45</AccuracyLong>
+      <RangedWeapon_Cooldown>1.1</RangedWeapon_Cooldown>
+    </statBases>
+    <costList>
+      <Steel>120</Steel>
+      <HD_GeneralMachinePart>12</HD_GeneralMachinePart>
+      <ComponentIndustrial>2</ComponentIndustrial>
+    </costList>
+    <recipeMaker Inherit="False" IsNull="True" />
+    <comps>
+      <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
+      <li Class="Helodrace.CompProperties_M79Launcher">
+        <allowedAmmoDefs>
+          <li>HD_40mmM381HE_Round</li><li>HD_40mmM441HE_Round</li><li>HD_40mmXM1060_Round</li><li>HD_40mmM433HEDP_Round</li><li>HD_40mmM576MP_Round</li><li>HD_40mmM651CS_Round</li><li>HD_40mmSponge_Round</li>
+        </allowedAmmoDefs>
+        <!-- Six rounds in 9.5 s. With 2.35 s a shot that is about 15 rounds a minute; 18 to 21 is published for trained crews. -->
+        <capacity>6</capacity>
+        <reloadTicks>150</reloadTicks>
+        <roundTicks>70</roundTicks>
+        <autoReloadDelayTicks>42</autoReloadDelayTicks>
+        <casingMoteDef>HD_M79CartridgeMote</casingMoteDef>
+        <buckshotAccuracyTouch>0.85</buckshotAccuracyTouch>
+        <buckshotAccuracyShort>0.75</buckshotAccuracyShort>
+        <buckshotAccuracyMedium>0.45</buckshotAccuracyMedium>
+        <buckshotAccuracyLong>0.20</buckshotAccuracyLong>
+      </li>
+      <li Class="Helodrace.CompProperties_BackSlung">
+        <deployTicks>110</deployTicks>
+        <stowTicks>75</stowTicks>
+        <aiSidearms><li>HD_Gun_M4A1_Weapon</li></aiSidearms>
+        <aiAnyTarget>true</aiAnyTarget>
+      </li>
+    </comps>
+    <verbs>
+      <li Class="Helodrace.VerbProperties_Shotgun">
+        <verbClass>Helodrace.Verb_ShootM79</verbClass>
+        <spreadAngle>0.9</spreadAngle>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>HD_40mmM381HE_Proj</defaultProjectile>
+        <warmupTime>1.25</warmupTime>
+        <range>27.9</range>
+        <minRange>2.9</minRange>
+        <forcedMissRadius>1.2</forcedMissRadius>
+        <burstShotCount>1</burstShotCount>
+        <ticksBetweenBurstShots>0</ticksBetweenBurstShots>
+        <targetParams><canTargetLocations>true</canTargetLocations></targetParams>
+        <soundCast>Shot_IncendiaryLauncher</soundCast>
+        <soundCastTail>GunTail_Heavy</soundCastTail>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>stock</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>10</power>
+        <cooldownTime>2.7</cooldownTime>
+      </li>
+    </tools>
+    <modExtensions><li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>3</HD_Turning><HD_Milling>3</HD_Milling></requirements></li></modExtensions>
+  </ThingDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+    <defName>HDG_Frame_M32</defName>
+    <label>M32 grenade launcher</label>
+    <weapon>HD_Gun_M32_Weapon</weapon>
+    <family>M32</family>
+    <moddable>false</moddable>
+    <!-- Three rounds a second by the trigger. -->
+    <roundsPerMinute>180</roundsPerMinute>
+    <internalStats>
+      <recoilImpulse>8</recoilImpulse>
+      <muzzleRise>5</muzzleRise>
+      <aimSpeed>42</aimSpeed>
+      <aimStability>50</aimStability>
+      <mechanicalPrecision>30</mechanicalPrecision>
+      <momentOfInertia>0.16</momentOfInertia>
+      <identificationDistanceMeters>150</identificationDistanceMeters>
+      <receiverLengthMeters>0.35</receiverLengthMeters>
+      <naturalSupport>0.1</naturalSupport>
+      <massPositionMeters>0</massPositionMeters>
+    </internalStats>
+    <carrierTravel>0</carrierTravel>
+    <automaticBurstShots>1</automaticBurstShots>
+    <!-- The case inside the picture's own black outline. -->
+    <casingTexPath>Weapons/ColdWar/Projectiles/40mmLow/HD_40MMLow_cartridge</casingTexPath>
+    <casingRotation>90</casingRotation>
+    <casingSize>103,115</casingSize>
+    <casingSourceRect>87,86,82,92</casingSourceRect>
+    <!-- The empties stay in the cylinder until it is opened. -->
+    <ejectOnReloadOnly>true</ejectOnReloadOnly>
+    <!-- Between the frame (10) and the cylinder (11). -->
+    <chamberLayer>10.5</chamberLayer>
+    <loadRoundLayer>10.5</loadRoundLayer>
+    <!-- The M203's grenades, drawn at the canvas scale and lying tip forward. -->
+    <loadRounds>
+      <li><projectile>HD_40mmM381HE_Proj</projectile><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_M381HE</texPath><size>233,103</size><rotation>0</rotation></li>
+      <li><projectile>HD_40mmM441HE_Proj</projectile><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_M441</texPath><size>234,103</size><rotation>0</rotation></li>
+      <li><projectile>HD_40mmXM1060_Proj</projectile><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_XM1060</texPath><size>319,103</size><rotation>0</rotation></li>
+      <li><projectile>HD_40mmM433HEDP_Proj</projectile><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_M433HEDP</texPath><size>234,103</size><rotation>0</rotation></li>
+      <li><projectile>HD_40mmM576Pellet_Proj</projectile><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_M576MP</texPath><size>159,103</size><rotation>0</rotation></li>
+      <li><projectile>HD_40mmM651CS_Proj</projectile><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_M651CS</texPath><size>274,103</size><rotation>0</rotation></li>
+      <li><projectile>HD_40mmSponge_Proj</projectile><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_Sponge</texPath><size>231,103</size><rotation>0</rotation></li>
+    </loadRounds>
+    <!-- 230 g at 76 m/s from the 12-inch barrel, 664 J. Energy is relative to 1806 J; velocity is carried to a 20-inch barrel. -->
+    <cartridge>
+      <boreMm>40</boreMm>
+      <energy>0.37</energy>
+      <velocityMs>83</velocityMs>
+      <bulletLengthMm>52</bulletLengthMm>
+    </cartridge>
+    <defaultParts>
+      <li>HDG_M32_Frame</li>
+      <li>HDG_M32_Cylinder</li>
+      <li>HDG_M32_CylinderTurned</li>
+      <li>HDG_M32_Rear</li>
+      <li>HDG_M32_TriggerGuard</li>
+      <li>HDG_M32_Trigger</li>
+      <li>HDG_M32_Sight</li>
+    </defaultParts>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+</Defs>

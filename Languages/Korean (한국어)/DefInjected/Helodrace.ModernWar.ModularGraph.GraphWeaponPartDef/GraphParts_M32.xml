@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_M32_Frame.label>M32 총몸과 총열</HDG_M32_Frame.label>
+  <HDG_M32_Frame.description>12인치 강선 총열과 앞쪽 총몸, 앞손잡이입니다. 실린더 위로 뻗은 강철관에 조준경 레일과 발사기 뒷부분이 달립니다.</HDG_M32_Frame.description>
+  <HDG_M32_Cylinder.label>M32 6약실 실린더</HDG_M32_Cylinder.label>
+  <HDG_M32_Cylinder.description>긴 약실 여섯 개를 뚫고 겉에 홈을 판 알루미늄 실린더로, 가운데에 태엽이 들어 있습니다. 발사 가스가 멈춤쇠를 풀면 태엽이 다음 약실을 총열 뒤로 돌려놓습니다.</HDG_M32_Cylinder.description>
+  <HDG_M32_CylinderTurned.label>약실 사이로 돌아간 M32 실린더</HDG_M32_CylinderTurned.label>
+  <HDG_M32_CylinderTurned.description>한 약실에서 다음 약실로 돌아가는 중인 실린더입니다.</HDG_M32_CylinderTurned.description>
+  <HDG_M32_Rear.label>M32 뒷총몸과 개머리판</HDG_M32_Rear.label>
+  <HDG_M32_Rear.description>받침판과 방아쇠 뭉치, 권총 손잡이, 길이를 조절하는 개머리판이 한 덩어리로 묶여 있습니다. 걸쇠를 풀면 위쪽 관을 축으로 옆으로 돌아가 실린더 뒤쪽이 드러납니다.</HDG_M32_Rear.description>
+  <HDG_M32_TriggerGuard.label>M32 방아쇠울</HDG_M32_TriggerGuard.label>
+  <HDG_M32_TriggerGuard.description>권총 손잡이와 받침판을 잇는 굽은 강철 띠입니다.</HDG_M32_TriggerGuard.description>
+  <HDG_M32_Trigger.label>M32 방아쇠</HDG_M32_Trigger.label>
+  <HDG_M32_Trigger.description>복동식 방아쇠입니다. 길게 한 번 당기면 공이를 젖혔다가 놓으므로, 불발탄은 다시 당겨 한 번 더 때릴 수 있습니다.</HDG_M32_Trigger.description>
+  <HDG_M32_Sight.label>M32 유탄 조준경</HDG_M32_Sight.label>
+  <HDG_M32_Sight.description>사거리 눈금판에 얹은 반사식 조준경입니다. 거리에 맞춰 기울인 뒤 빛나는 점을 표적에 겹칩니다.</HDG_M32_Sight.description>
+</LanguageData>

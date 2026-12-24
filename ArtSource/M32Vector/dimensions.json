@@ -1,0 +1,91 @@
+{
+  "family": "M32",
+  "canvas_px": [
+    2090,
+    820
+  ],
+  "reference": {
+    "overall_length": {
+      "cm": 81.4
+    },
+    "source": "WOG model m32, stock out; published length of the long-cylinder model 79.5 cm (modernfirearms.net)"
+  },
+  "datums": {
+    "BUTT_X": 64.6,
+    "CHAMBER_X": 839.3,
+    "MUZZLE_X": 2021.6,
+    "BORE_Y": 400
+  },
+  "assemblies": {
+    "default": [
+      "g_m32_trigger",
+      "g_m32_frame",
+      "g_m32_cylinder_turn",
+      "g_m32_cylinder",
+      "g_m32_sight",
+      "g_m32_guard",
+      "g_m32_rear"
+    ],
+    "note": "drawing order of build_defs.py LAYER, bottom first"
+  },
+  "parts": {
+    "g_m32_frame": {
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    },
+    "g_m32_cylinder_turn": {
+      "method": "W",
+      "notes": "the same, 30 degrees round"
+    },
+    "g_m32_cylinder": {
+      "method": "W",
+      "notes": "flat tones; flutes placed from the depth of the model's side"
+    },
+    "g_m32_sight": {
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    },
+    "g_m32_trigger": {
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    },
+    "g_m32_rear": {
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    },
+    "g_m32_guard": {
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    },
+    "g_m32_rear_half": {
+      "method": "W",
+      "notes": "model's rear part turned 45 degrees about the top tube"
+    },
+    "g_m32_rear_open": {
+      "method": "W",
+      "notes": "model's rear part turned 90 degrees about the top tube"
+    }
+  },
+  "dims": {},
+  "poses": [
+    {
+      "name": "trigger_pulled",
+      "rotate": {
+        "g_m32_trigger": [
+          -12,
+          713.8,
+          490.9
+        ]
+      }
+    }
+  ],
+  "cylinders": [
+    {
+      "part": "g_m32_cylinder",
+      "x": [
+        863,
+        1128
+      ]
+    }
+  ]
+}
