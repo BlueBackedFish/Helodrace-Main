@@ -264,13 +264,17 @@ namespace Helodrace.RaidAI
                     RaidDrones.TickSquad(unit, map, tick);
                 }
                 int phase = tick + force.id * 37 + i * 61;
+                bool entryOver = false;
                 // Pre-breach stack-up: only squads that are stacking pay anything.
                 if (unit.HasActiveStackUp && phase % RaidStackUp.StackTickInterval == 0)
                 {
                     map ??= FirstMap(force);
+                    bool entering = unit.StackUp.stage == StackUpStage.Execute;
                     RaidStackUp.TickUnit(unit, map, tick);
+                    // Step 25: the entry is over: what comes next is decided now, not up to a review interval later.
+                    entryOver = entering && !unit.HasActiveStackUp;
                 }
-                if (funnelReview || phase % ReviewIntervalTicks == 0) Review(unit, tick);
+                if (funnelReview || entryOver || phase % ReviewIntervalTicks == 0) Review(unit, tick);
                 else
                 {
                     if (phase % FunnelWatchTicks == 0) FunnelWatch(unit, tick);
@@ -801,9 +805,8 @@ namespace Helodrace.RaidAI
                     Building far = NearestBreachable(unit, center, ArrivalBreachRadius * 2f, IntVec3.Invalid, null, walker, map, danger, tick);
                     if (far != null && BreachSide(far.Position, walker, map, out IntVec3 dir, out _))
                     {
-                        var staging = new IntVec3(far.Position.x - dir.x * (int)ApproachStaging, 0, far.Position.z - dir.z * (int)ApproachStaging);
                         unit.approachBarrier = far.Position;
-                        unit.approachTarget = staging.InBounds(map) && staging.Standable(map) ? staging : far.Position - dir;
+                        unit.approachTarget = StagingCell(far.Position, dir, walker, map);
                         unit.marchPoint = IntVec3.Invalid;
                         onward = true;
                     }
@@ -858,6 +861,8 @@ namespace Helodrace.RaidAI
                 if (wall != null && BreachPerimeter(unit, members, map, danger, wall, tick, out _) && unit.HasActiveStackUp)
                 {
                     unit.approachBarrier = unit.StackUp.barrier?.Position ?? wall.Position;
+                    // Step 25: a stack-up that falls through closes up on this wall again, not on the last target behind the squad.
+                    if (BreachSide(unit.approachBarrier, walker, map, out IntVec3 side, out _)) unit.approachTarget = StagingCell(unit.approachBarrier, side, walker, map);
                     unit.RecordDecision("Approach: arrival stack up", tick);
                     return true;
                 }
@@ -1053,13 +1058,13 @@ namespace Helodrace.RaidAI
             if (reach && DirectPath(walker, objective, map, danger, faction))
                 return OpenApproach(unit, objective);
             // Step 23: through the hole the squad just broke, never by breaking the wall beside it: on to the
-            // objective when the hole leads there, else through the hole itself.
-            if (OpenHole(unit, walker, map, tick))
-            {
-                OpenApproach(unit, objective);
-                if (!reach) unit.approachTarget = unit.lastBreachedCell;
-                return true;
-            }
+            // objective when the hole leads there.
+            bool hole = OpenHole(unit, walker, map, tick);
+            if (hole && reach) return OpenApproach(unit, objective);
+            // Step 25: still walled off behind the hole, the next barrier is picked as seen from the hole, and only one that
+            // leads beyond what the hole opened. Before a breach, a wall the squad could walk round still counts (Step 20).
+            IntVec3 from = hole ? unit.lastBreachedCell : center;
+            Dictionary<Room, bool> reached = hole ? new Dictionary<Room, bool>() : null;
             // Walled off: the best few barriers by distance from the squad and toward the objective.
             var cells = new IntVec3[ApproachBarrierCandidates];
             var scores = new float[ApproachBarrierCandidates];
@@ -1069,7 +1074,8 @@ namespace Helodrace.RaidAI
                 Building b = colony[i];
                 if (!b.Spawned || b.Map != map || RaidStackUp.Barrier(b.Position, map) != b) continue;
                 if (danger != null && danger.InFunnel(faction, b.Position)) continue;
-                float score = System.MathF.Sqrt(b.Position.DistanceToSquared(center)) + ApproachObjectiveWeight * System.MathF.Sqrt(b.Position.DistanceToSquared(objective));
+                if (reached != null && !LeadsBeyondReach(b.Position, walker, map, reached)) continue;
+                float score = System.MathF.Sqrt(b.Position.DistanceToSquared(from)) + ApproachObjectiveWeight * System.MathF.Sqrt(b.Position.DistanceToSquared(objective));
                 int pos = count;
                 while (pos > 0 && scores[pos - 1] > score) pos--;
                 if (pos >= ApproachBarrierCandidates) continue;
@@ -1089,16 +1095,48 @@ namespace Helodrace.RaidAI
                 Room room = interior.GetRoom(map);
                 bool indoor = room != null && !room.PsychologicallyOutdoors && !room.IsDoorway;
                 if (!indoor && walker.CanReach(interior, PathEndMode.OnCell, Danger.Deadly) && DirectPath(walker, interior, map, danger, faction)) continue;
-                var staging = new IntVec3(at.x - dir.x * (int)ApproachStaging, 0, at.z - dir.z * (int)ApproachStaging);
-                if (!staging.InBounds(map) || !staging.Standable(map) || !walker.CanReach(staging, PathEndMode.OnCell, Danger.Deadly)) staging = at - dir;
-                unit.approachTarget = staging;
+                if (hole && walker.CanReach(interior, PathEndMode.OnCell, Danger.Deadly)) continue;
+                unit.approachTarget = StagingCell(at, dir, walker, map);
                 unit.approachBarrier = at;
                 unit.approachObjective = objective;
                 unit.marchPoint = IntVec3.Invalid;
                 return true;
             }
+            if (hole)
+            {
+                // Nothing beyond the hole to break: the squad closes up on the hole itself.
+                OpenApproach(unit, objective);
+                unit.approachTarget = unit.lastBreachedCell;
+                return true;
+            }
             // A long way round but nothing to break: the squad still walks it together.
             return reach && OpenApproach(unit, objective);
+        }
+
+        /// <summary>The cell the squad gathers on before a barrier: <see cref="ApproachStaging"/> cells outside it, else right at it.</summary>
+        private static IntVec3 StagingCell(IntVec3 at, IntVec3 dir, Pawn walker, Map map)
+        {
+            var staging = new IntVec3(at.x - dir.x * (int)ApproachStaging, 0, at.z - dir.z * (int)ApproachStaging);
+            return staging.InBounds(map) && staging.Standable(map) && walker.CanReach(staging, PathEndMode.OnCell, Danger.Deadly) ? staging : at - dir;
+        }
+
+        /// <summary>
+        /// Step 25: whether a wall or door has a walkable side the walker cannot reach. The sides with nothing new
+        /// behind them (a perimeter already broken through) would otherwise fill the few candidate places.
+        /// One reach check per room, kept in <paramref name="reached"/> for the pick.
+        /// </summary>
+        private static bool LeadsBeyondReach(IntVec3 at, Pawn walker, Map map, Dictionary<Room, bool> reached)
+        {
+            for (int d = 0; d < 4; d++)
+            {
+                IntVec3 n = at + GenAdj.CardinalDirections[d];
+                if (!n.InBounds(map) || !n.Walkable(map)) continue;
+                Room room = n.GetRoom(map);
+                if (room == null || room.IsDoorway) continue;
+                if (!reached.TryGetValue(room, out bool inReach)) reached[room] = inReach = walker.CanReach(n, PathEndMode.OnCell, Danger.Deadly);
+                if (!inReach) return true;
+            }
+            return false;
         }
 
         // Step 23: for this long after a breach, and within this radius of its hole, no other wall is broken.

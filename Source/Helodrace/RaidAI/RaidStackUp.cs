@@ -341,10 +341,27 @@ namespace Helodrace.RaidAI
 
         public const int PerimeterExecuteTicks = 240;
 
-        // Through a perimeter wall: the team has its advance orders; the stack-up ends after a short surge.
+        // Through a perimeter wall: the team has its advance orders; the stack-up ends once everyone standing
+        // is through on his cell (Step 25), at the latest after a short surge.
         private static void TickBreached(RaidUnit squad, StackUpState state, int tick)
         {
-            if (tick - state.stageStartTick >= PerimeterExecuteTicks) Abort(squad, "StackUp:Breached", tick, false);
+            if (tick - state.stageStartTick >= PerimeterExecuteTicks || AllThrough(state)) Abort(squad, "StackUp:Breached", tick, false);
+        }
+
+        private static bool AllThrough(StackUpState state)
+        {
+            bool any = false;
+            for (int i = 0; i < state.entryTeam.Count; i++)
+            {
+                RaidMember m = state.entryTeam[i];
+                if (!Present(m) || m.order == RaidOrder.Withdraw) continue;
+                IntVec3 at = m.pawn.Position;
+                // Past the wall, not merely near a cell just behind it.
+                bool past = (at.x - state.breachCell.x) * state.entryDir.x + (at.z - state.breachCell.z) * state.entryDir.z > 0;
+                if (!past || !at.InHorDistOf(m.orderFocus, FanRadius + 1f)) return false;
+                any = true;
+            }
+            return any;
         }
 
         private static void TickForming(RaidUnit squad, StackUpState state, int present, int tick)

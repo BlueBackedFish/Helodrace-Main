@@ -654,6 +654,31 @@ public sealed class Checks : GameComponent
             {
                 Step24_MarineFireteamsOperateByRole(tick);
                 Write("Step 24: Marine fireteams march and cover the breach by role, the drone operator holds his launch post while flying");
+                // Step 25: a closed building inside the closed compound, built on one tick, broken into on the next, reviewed on the one after.
+                BuildStep23Compound(tick);
+                foreach (IntVec3 c in S25Inner.EdgeCells) PlayerWall(c.x, c.z);
+                step = 33; deadline = tick + 300;
+                return;
+            }
+            case 33:
+            {
+                if (!Step25_EntryEndsOnceAllAreThrough(tick)) { Discard(s20Pawns); Clear(S20Area); BeginStep23Overlay(tick); return; }
+                step = 34; deadline = tick + 300;
+                return;
+            }
+            case 34:
+            {
+                Step25_NextBarrierPickedAtOnce(tick);
+                // The same closed building in a compound open only on the far side.
+                BuildStep20Compound(tick, farOpening: true);
+                foreach (IntVec3 c in S25Inner.EdgeCells) PlayerWall(c.x, c.z);
+                step = 35; deadline = tick + 300;
+                return;
+            }
+            case 35:
+            {
+                Step25_NearWallBeforeTheWalkRound(tick);
+                Write("Step 25: the entry through a perimeter ends once all are through, the next wall behind the hole is taken on at once");
                 BeginStep23Overlay(tick);
                 return;
             }
@@ -4328,6 +4353,93 @@ public sealed class Checks : GameComponent
                 $"Step 23: after the breach and a casualty the squad marches through the hole {hole} to {squad.approachTarget}, no wall beside it is broken ({squad.approachBarrier}; {StackText(squad)}; {S20Path(walker)})");
         }
         finally { DiscardWithCorpses(s20Pawns); Clear(S20Area); }
+    }
+
+    // ---- Step 25: no halt at the hole just broken ----
+
+    // The building round the objective, closed on all sides, inside the closed compound.
+    private static readonly CellRect S25Inner = CellRect.FromLimits(S20GapX - 4, S20Z0 + 6, S20GapX + 4, S20Z1 - 5);
+    private IntVec3 s25Hole = IntVec3.Invalid;
+    private RaidMember s25Last;
+
+    // The squad breaks the compound's south wall and goes in. With one man still outside the entry goes on.
+    // Returns whether the scene got that far.
+    private bool Step25_EntryEndsOnceAllAreThrough(int tick)
+    {
+        RaidUnit squad = s20Force.roots.Single();
+        squad.ClearApproach();
+        RaidSquadBrain.Review(squad, tick);
+        int slot = 0;
+        foreach (RaidMember m in squad.members.ToList())
+            Teleport(m.pawn, new IntVec3(137 + slot % 6, 0, S20Z0 - 5 - slot++ / 6));
+        RaidSquadBrain.Review(squad, tick + 1);
+        StackUpState stack = squad.StackUp;
+        if (!squad.HasActiveStackUp || stack.barrier == null || stack.barrier.Position.z != S20Z0)
+        {
+            Check(false, $"Step 25: the squad stacks up on the compound's south wall ({StackText(squad)})");
+            return false;
+        }
+        List<RaidMember> team = stack.entryTeam.ToList();
+        for (int i = 0; i < team.Count; i++) Teleport(team[i].pawn, stack.slots[i % stack.slots.Count]);
+        int t = tick + 1 + RaidStackUp.StackTickInterval;
+        RaidStackUp.TickUnit(squad, map, t);
+        t += RaidStackUp.StackTickInterval;
+        RaidStackUp.TickUnit(squad, map, t);
+        s25Hole = stack.barrier.Position;
+        stack.barrier.Destroy(DestroyMode.KillFinalize);
+        t += RaidStackUp.StackTickInterval;
+        RaidStackUp.TickUnit(squad, map, t);
+        s25Last = team[team.Count - 1];
+        foreach (RaidMember m in team)
+            if (m != s25Last) Teleport(m.pawn, m.orderFocus);
+        bool executing = stack.stage == StackUpStage.Execute;
+        RaidStackUp.TickUnit(squad, map, t + RaidStackUp.StackTickInterval);
+        Check(executing && squad.HasActiveStackUp && stack.stage == StackUpStage.Execute,
+            $"Step 25: with one of {team.Count} still outside the entry through the wall goes on ({StackText(squad)})");
+        return executing && squad.HasActiveStackUp;
+    }
+
+    // The last man is in: the entry ends on that step, and in the same step the squad takes on the wall of the
+    // building behind the hole. Before, it was sent to the hole it stood on until the hole was forgotten.
+    private void Step25_NextBarrierPickedAtOnce(int tick)
+    {
+        try
+        {
+            RaidUnit squad = s20Force.roots.Single();
+            Pawn walker = squad.leader != null && squad.leader.Spawned ? squad.leader : squad.members.First(m => m.pawn.Spawned && !m.pawn.Dead).pawn;
+            bool reach = walker.CanReach(S20Objective, PathEndMode.Touch, Verse.Danger.Deadly);
+            Teleport(s25Last.pawn, s25Last.orderFocus);
+            // The next stack-up step that is no regular review.
+            int index = s20Force.Units.IndexOf(squad), t = tick;
+            while ((t + s20Force.id * 37 + index * 61) % RaidStackUp.StackTickInterval != 0
+                || (t + s20Force.id * 37 + index * 61) % RaidSquadBrain.ReviewIntervalTicks == 0) t++;
+            bool open = RaidSquadBrain.OpenHole(squad, walker, map, t);
+            RaidSquadBrain.Tick(s20Force, t);
+            IntVec3 next = squad.HasActiveStackUp && squad.StackUp.barrier != null ? squad.StackUp.barrier.Position : squad.approachBarrier;
+            List<RaidMember> idle = squad.members.Where(m => m.pawn.Spawned && !m.pawn.Dead
+                && (m.order == RaidOrder.None || m.orderFocus == s25Hole)).ToList();
+            Check(!reach && open && next.IsValid && S25Inner.EdgeCells.Contains(next) && squad.approachTarget != s25Hole && idle.Count == 0,
+                $"Step 25: once all are through the hole {s25Hole} the squad takes on the inner wall {next} at once, nobody is left at the hole ({idle.Count} idle, objective in reach {reach}, hole open {open}, target {squad.approachTarget}; {StackText(squad)}; {OrdersText(squad.members)})");
+        }
+        finally { Discard(s20Pawns); Clear(S20Area); }
+    }
+
+    // With nothing broken yet, a closed building behind a perimeter open only on the far side is no reason to walk
+    // round to it: the squad still breaks the perimeter on its own side.
+    private void Step25_NearWallBeforeTheWalkRound(int tick)
+    {
+        try
+        {
+            RaidUnit squad = s20Force.roots.Single();
+            Pawn walker = squad.leader ?? squad.members.First(m => m.pawn.Spawned).pawn;
+            var inside = new IntVec3(S20GapX, 0, S20Z0 + 3);
+            bool round = walker.CanReach(inside, PathEndMode.OnCell, Verse.Danger.Deadly);
+            squad.ClearApproach();
+            RaidSquadBrain.Review(squad, tick);
+            Check(round && squad.approachBarrier.IsValid && squad.approachBarrier.z == S20Z0,
+                $"Step 25: before any breach the squad takes the near perimeter wall, not the walk round to the inner building ({squad.approachBarrier}, target {squad.approachTarget}, way round {round}; {squad.lastDecision})");
+        }
+        finally { Discard(s20Pawns); Clear(S20Area); }
     }
 
     // ---- Step 24: Marine fireteams by role, the drone operator at his launch post ----
