@@ -102,5 +102,25 @@
       <range>200</range>
       <leadTicks>120000</leadTicks>
     </loomwing>
+    <!-- HarvestMart Provisions: fresh and preserved groceries delivered by SnowGoose. -->
+    <harvestMart>
+      <catalog>
+        <li><thing>RawRice</thing><lot>50</lot></li>
+        <li><thing>RawPotatoes</thing><lot>50</lot></li>
+        <li><thing>RawCorn</thing><lot>50</lot></li>
+        <li><thing>RawBerries</thing><lot>30</lot></li>
+        <li><thing>Milk</thing><lot>30</lot></li>
+        <li><thing>Pemmican</thing><lot>50</lot></li>
+        <li><thing>Chocolate</thing><lot>20</lot></li>
+        <li><thing>MealFine</thing><lot>10</lot></li>
+        <li><thing>Beer</thing><lot>10</lot></li>
+      </catalog>
+      <markup>1.25</markup>
+      <maxLots>10</maxLots>
+      <baseFee>15</baseFee>
+      <feePerTile>0.4</feePerTile>
+      <range>200</range>
+      <leadTicks>45000</leadTicks>
+    </harvestMart>
   </Helodrace.VesenicaCompanyTermsDef>
 </Defs>

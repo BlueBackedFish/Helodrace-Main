@@ -323,6 +323,7 @@ namespace Helodrace
             intranetAccess = true;
             intranetGrantedBy = by;
             intranetTick = Find.TickManager.TicksGame;
+            Economy.GameComponent_CompanyRelations.Current?.UnlockAll(TelegraphCompanies.VesenicaCompanies, notify: false);
             Messages.Message("HD_HighContact_IntranetGranted".Translate(HighFaction?.Name ?? "?"), MessageTypeDefOf.PositiveEvent, false);
             return true;
         }

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Helodrace;
+using Helodrace.Economy;
 
 internal static class Program
 {
@@ -24,6 +25,7 @@ internal static class Program
         HamDialogue();
         Definitions();
         NewCaravanDefinitions();
+        CompanyTrustAndMapping();
         Console.WriteLine("PASS: " + checks + " communications checks.");
     }
 
@@ -358,5 +360,77 @@ internal static class Program
         directory.Clear();
         Check(!directory.TabOpen && directory.FactionId == null && !Enumerable.Range(1, 100).Any(directory.IsExpanded),
             "Going offline clears every faction expansion and company selection");
+    }
+
+    private static void CompanyTrustAndMapping()
+    {
+        Check(TelegraphCompanies.TryCompanyForTraderKind(TelegraphCompanies.FinancialTrader, out var c1) && c1 == TelegraphCompany.NationalIndustrialCredit,
+            "Financial trader maps to National Industrial Credit");
+        Check(TelegraphCompanies.TryCompanyForTraderKind(TelegraphCompanies.CommercialTrader, out var c2) && c2 == TelegraphCompany.CentralHardwareSupply,
+            "Commercial trader maps to Central Hardware & Supply");
+        Check(TelegraphCompanies.TryCompanyForTraderKind(TelegraphCompanies.ArmsTrader, out var c3) && c3 == TelegraphCompany.WhitmoreArms,
+            "Arms trader maps to Whitmore Arms");
+        Check(TelegraphCompanies.TryCompanyForTraderKind(TelegraphCompanies.PetroleumTrader, out var c4) && c4 == TelegraphCompany.ContinentalPetroleum,
+            "Petroleum trader maps to Continental Petroleum");
+        Check(!TelegraphCompanies.TryCompanyForTraderKind("Caravan_Outlander_BulkGoods", out _)
+            && !TelegraphCompanies.TryCompanyForTraderKind(null, out _)
+            && !TelegraphCompanies.TryCompanyForTraderKind("", out _),
+            "Unknown or null trader kinds do not map to a Helod company");
+
+        Check(CompanyTrustRules.ClampRound(-5f) == 0f && CompanyTrustRules.ClampRound(150f) == 100f
+            && CompanyTrustRules.ClampRound(float.NaN) == 0f && CompanyTrustRules.ClampRound(float.PositiveInfinity) == 0f
+            && CompanyTrustRules.ClampRound(12.345f) == 12.35f,
+            "ClampRound enforces [0, 100], NaN/Infinity safety, and 2-decimal rounding");
+        Check(CompanyTrustRules.Add(95f, 10f) == 100f && CompanyTrustRules.Add(5f, -20f) == 0f
+            && CompanyTrustRules.Add(float.NaN, 10f) == 10f && CompanyTrustRules.Add(15f, float.NegativeInfinity) == 15f,
+            "Add handles clamping and NaN/Infinity inputs safely");
+
+        Check(CompanyTrustRules.FromSthalerPayment(0) == 0f && CompanyTrustRules.FromSthalerPayment(-100) == 0f
+            && CompanyTrustRules.FromSthalerPayment(50) == 1f && CompanyTrustRules.FromSthalerPayment(500) == 10f
+            && CompanyTrustRules.FromSthalerPayment(1000) == 12f,
+            "FromSthalerPayment scales at 50 Sthaler/point and caps at 12");
+        Check(CompanyTrustRules.FromTradeSilver(0f) == 0f && CompanyTrustRules.FromTradeSilver(-50f) == 0f
+            && CompanyTrustRules.FromTradeSilver(float.NaN) == 0f && CompanyTrustRules.FromTradeSilver(float.PositiveInfinity) == 0f
+            && CompanyTrustRules.FromTradeSilver(250f) == 1f && CompanyTrustRules.FromTradeSilver(5000f) == 10f,
+            "FromTradeSilver scales at 250 silver/point and caps at 10");
+
+        Check(CompanyTrustRules.TierFor(0f) == CompanyTrustTier.Unfamiliar
+            && CompanyTrustRules.TierFor(19.99f) == CompanyTrustTier.Unfamiliar
+            && CompanyTrustRules.TierFor(20f) == CompanyTrustTier.Known
+            && CompanyTrustRules.TierFor(39.99f) == CompanyTrustTier.Known
+            && CompanyTrustRules.TierFor(40f) == CompanyTrustTier.Trusted
+            && CompanyTrustRules.TierFor(69.99f) == CompanyTrustTier.Trusted
+            && CompanyTrustRules.TierFor(70f) == CompanyTrustTier.Preferred
+            && CompanyTrustRules.TierFor(89.99f) == CompanyTrustTier.Preferred
+            && CompanyTrustRules.TierFor(90f) == CompanyTrustTier.Partner
+            && CompanyTrustRules.TierFor(100f) == CompanyTrustTier.Partner,
+            "TierFor matches exact boundary thresholds across all 5 tiers");
+
+        Check(CompanyTrustRules.ClampBase(-10f) == 0f && CompanyTrustRules.ClampBase(120f) == 100f
+            && CompanyTrustRules.ClampBase(float.NaN) == 0f && CompanyTrustRules.ClampBase(35.555f) == 35.56f,
+            "ClampBase enforces [0, 100], NaN safety, and 2-decimal rounding");
+        Check(CompanyTrustRules.ClampActivity(-150f) == -100f && CompanyTrustRules.ClampActivity(150f) == 100f
+            && CompanyTrustRules.ClampActivity(float.PositiveInfinity) == 0f && CompanyTrustRules.ClampActivity(-12.345f) == -12.35f,
+            "ClampActivity enforces [-100, 100], Infinity safety, and 2-decimal rounding");
+        Check(CompanyTrustRules.EffectiveTrust(30f, 15.25f) == 45.25f
+            && CompanyTrustRules.EffectiveTrust(20f, -50f) == 0f
+            && CompanyTrustRules.EffectiveTrust(85f, 40f) == 100f,
+            "EffectiveTrust sums base + activity and clamps into [0, 100]");
+        Check(CompanyTrustRules.AddBase(25f, 20f) == 45f && CompanyTrustRules.AddBase(90f, 30f) == 100f
+            && CompanyTrustRules.AddBase(10f, -25f) == 0f && CompanyTrustRules.AddBase(15f, float.NaN) == 15f,
+            "AddBase updates quest baseline safely");
+        Check(CompanyTrustRules.AddActivity(10f, -35f) == -25f && CompanyTrustRules.AddActivity(-90f, -30f) == -100f
+            && CompanyTrustRules.AddActivity(80f, 40f) == 100f && CompanyTrustRules.AddActivity(-5f, float.PositiveInfinity) == -5f,
+            "AddActivity updates P&L delta safely");
+        Check(CompanyTrustRules.DecayActivity(10f, 0.25f) == 9.75f
+            && CompanyTrustRules.DecayActivity(10f, 3f) == 7f
+            && CompanyTrustRules.DecayActivity(1.5f, 5f) == 0f
+            && CompanyTrustRules.DecayActivity(-10f, 2.5f) == -7.5f
+            && CompanyTrustRules.DecayActivity(-0.5f, 1f) == 0f
+            && CompanyTrustRules.DecayActivity(12f, 0f) == 12f
+            && CompanyTrustRules.DecayActivity(12f, -3f) == 12f
+            && CompanyTrustRules.DecayActivity(float.NaN, 5f) == 0f
+            && CompanyTrustRules.DecayActivity(12f, float.NaN) == 12f,
+            "DecayActivity converges both positive and negative deltas to 0 without overshoot");
     }
 }

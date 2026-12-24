@@ -9,4 +9,126 @@
   <HD_Intranet_NoProvider>프로비던스 주 망에 연결할 수 없음</HD_Intranet_NoProvider>
   <HD_Intranet_WrongProvider>인트라넷으로는 프로비던스 주 회사에만 연락할 수 있습니다.</HD_Intranet_WrongProvider>
   <HD_Intranet_Online>인트라넷 연결됨</HD_Intranet_Online>
+
+  <!-- 브라우저 상단 UI -->
+  <HD_Intranet_Tab_Portal>포털</HD_Intranet_Tab_Portal>
+  <HD_Intranet_Tab_Mail>메일</HD_Intranet_Tab_Mail>
+  <HD_Intranet_Tab_Vanguard>뱅가드</HD_Intranet_Tab_Vanguard>
+  <HD_Intranet_Tab_GridCore>그리드코어</HD_Intranet_Tab_GridCore>
+  <HD_Intranet_Tab_ForwardDynamics>포워드 다이나믹스</HD_Intranet_Tab_ForwardDynamics>
+  <HD_Intranet_Tab_Halberd>핼버드</HD_Intranet_Tab_Halberd>
+  <HD_Intranet_Tab_Loomwing>룸윙</HD_Intranet_Tab_Loomwing>
+  <HD_Intranet_Tab_HarvestMart>하베스트마트</HD_Intranet_Tab_HarvestMart>
+  <HD_Intranet_NewTabTip>새 탭</HD_Intranet_NewTabTip>
+  <HD_Intranet_Home>홈</HD_Intranet_Home>
+  <HD_Intranet_Back>뒤로</HD_Intranet_Back>
+  <HD_Intranet_Forward>앞으로</HD_Intranet_Forward>
+  <HD_Intranet_Reload>새로고침</HD_Intranet_Reload>
+  <HD_Intranet_CloseTabTip>탭 닫기</HD_Intranet_CloseTabTip>
+  <HD_Intranet_CloseBrowserTip>브라우저 닫기</HD_Intranet_CloseBrowserTip>
+  <HD_Intranet_Footer>{0}  ·  프로브넷 호스팅</HD_Intranet_Footer>
+  <HD_Intranet_Sthaler>{0} 스탈러</HD_Intranet_Sthaler>
+  <HD_Intranet_Balance>{0} 스탈러</HD_Intranet_Balance>
+  <HD_Intranet_StatusOnline>온라인</HD_Intranet_StatusOnline>
+  <HD_Intranet_StatusOffline>오프라인</HD_Intranet_StatusOffline>
+  <HD_Intranet_OfflineTitle>연결 끊김</HD_Intranet_OfflineTitle>
+
+  <!-- 포털 -->
+  <HD_Intranet_Portal_AccountLine>가입 정착지: {0}  |  접속자: {1}</HD_Intranet_Portal_AccountLine>
+  <HD_Intranet_Portal_SearchPlaceholder>인트라넷 사이트 검색</HD_Intranet_Portal_SearchPlaceholder>
+  <HD_Intranet_Portal_NoMatch>“{0}”에 해당하는 사이트가 없습니다.</HD_Intranet_Portal_NoMatch>
+  <HD_Intranet_Portal_ShortcutTip>가운데 버튼으로 누르면 새 탭에서 열립니다.</HD_Intranet_Portal_ShortcutTip>
+  <HD_Intranet_Portal_ServicesTitle>기업 서비스 현황</HD_Intranet_Portal_ServicesTitle>
+  <HD_Intranet_Portal_AccountTitle>접속 계정</HD_Intranet_Portal_AccountTitle>
+  <HD_Intranet_Portal_Subscriber>가입 정착지</HD_Intranet_Portal_Subscriber>
+  <HD_Intranet_Portal_Operator>접속자</HD_Intranet_Portal_Operator>
+  <HD_Intranet_Portal_Gateway>연결망</HD_Intranet_Portal_Gateway>
+  <HD_Intranet_Portal_DeliveriesTitle>배송 중인 화물</HD_Intranet_Portal_DeliveriesTitle>
+  <HD_Intranet_Portal_DeliveriesNone>배송 중인 화물이 없습니다.</HD_Intranet_Portal_DeliveriesNone>
+  <HD_Intranet_Portal_DeliveryRow>{0} → {1}, {2} 뒤 도착</HD_Intranet_Portal_DeliveryRow>
+  <HD_Intranet_Portal_GridCoreActive>요금제: {0} (포트 {1}개)</HD_Intranet_Portal_GridCoreActive>
+  <HD_Intranet_Portal_VanguardCount>운용 중인 계약: {0}건</HD_Intranet_Portal_VanguardCount>
+
+  <HD_Intranet_Tag_Vanguard>원정 작전</HD_Intranet_Tag_Vanguard>
+  <HD_Intranet_Tag_ForwardDynamics>야전 보급품 상점</HD_Intranet_Tag_ForwardDynamics>
+  <HD_Intranet_Tag_Halberd>방산 조달 카탈로그</HD_Intranet_Tag_Halberd>
+  <HD_Intranet_Tag_Loomwing>무인 항공기</HD_Intranet_Tag_Loomwing>
+  <HD_Intranet_Tag_HarvestMart>신선 식품과 저장 식품</HD_Intranet_Tag_HarvestMart>
+
+  <!-- 웹메일 -->
+  <HD_Intranet_Mail_FilterAll>전체 메일</HD_Intranet_Mail_FilterAll>
+  <HD_Intranet_Mail_FilterUnread>안 읽음</HD_Intranet_Mail_FilterUnread>
+  <HD_Intranet_Mail_FilterQuest>의뢰</HD_Intranet_Mail_FilterQuest>
+  <HD_Intranet_Mail_MarkAllRead>모두 읽음으로 표시</HD_Intranet_Mail_MarkAllRead>
+  <HD_Intranet_Mail_SearchPlaceholder>메일 검색</HD_Intranet_Mail_SearchPlaceholder>
+  <HD_Intranet_Mail_SenderAll>발신자: 전체</HD_Intranet_Mail_SenderAll>
+  <HD_Intranet_Mail_SenderFilter>발신자: {0}</HD_Intranet_Mail_SenderFilter>
+  <HD_Intranet_Mail_Category_General>안내</HD_Intranet_Mail_Category_General>
+  <HD_Intranet_Mail_Category_Billing>청구</HD_Intranet_Mail_Category_Billing>
+  <HD_Intranet_Mail_Category_Order>주문</HD_Intranet_Mail_Category_Order>
+  <HD_Intranet_Mail_Category_Quest>의뢰</HD_Intranet_Mail_Category_Quest>
+  <HD_Intranet_Mail_Empty>표시할 메일이 없습니다.</HD_Intranet_Mail_Empty>
+  <HD_Intranet_Mail_SelectPrompt>읽을 메일을 선택하세요.</HD_Intranet_Mail_SelectPrompt>
+  <HD_Intranet_Mail_Delete>삭제</HD_Intranet_Mail_Delete>
+  <HD_Intranet_Mail_VisitSite>사이트 이동</HD_Intranet_Mail_VisitSite>
+  <HD_Intranet_Mail_FromLine>보낸 사람: {0} &lt;{1}&gt;</HD_Intranet_Mail_FromLine>
+
+  <!-- 자동 발송 메일 양식 -->
+  <HD_Intranet_Mail_AdminName>프로브넷 텔레콤</HD_Intranet_Mail_AdminName>
+  <HD_Intranet_Mail_WelcomeSubject>인트라넷 계정이 활성화되었습니다</HD_Intranet_Mail_WelcomeSubject>
+  <HD_Intranet_Mail_WelcomeBody>{0}의 프로비던스 주 인트라넷 개통을 환영합니다.\n\n이제 정착지 단말기가 프로브넷 텔레콤 기업 백본에 정식 인증되었습니다. 포털에서 원하는 웹사이트를 선택하면 상단 브라우저 탭으로 열립니다. 웹메일 확인, 그리드코어 전력 계량 관리, 하베스트마트 식료품 주문, 포워드 다이나믹스·핼버드 항공우주 물자 구매, 룸윙 무인기 조달, 뱅가드 원정대 전진기지 계약을 이용하실 수 있습니다.\n\n주간 요금 청구서, 주문 확인서, 의뢰 건의, 배송 도착 알림은 이 메일함으로 자동 발송됩니다.</HD_Intranet_Mail_WelcomeBody>
+  <HD_Intranet_Mail_DirectorySubject>입점 기업 서비스 안내 및 보안 공지</HD_Intranet_Mail_DirectorySubject>
+  <HD_Intranet_Mail_DirectoryBody>{0} 앞 공지사항:\n\n• 뱅가드 원정대: 전진기지 배치 및 A4 계약서 작성 담당\n• 그리드코어 에너지: 주간 정산 방식의 전력 포트 임대 서비스\n• 하베스트마트 / 포워드 다이나믹스 / 핼버드 / 룸윙: CQ-10B 스노우구스 수송 및 항공기 인도 배송\n\n그리드코어 자동 징수 실패로 전력이 끊기지 않도록 본거지에 충분한 스탈러를 보관하십시오.</HD_Intranet_Mail_DirectoryBody>
+  <HD_Intranet_Mail_GridCoreSignedSubject>그리드코어 계약 개시 ({0})</HD_Intranet_Mail_GridCoreSignedSubject>
+  <HD_Intranet_Mail_GridCoreSignedBody>그리드코어 에너지 전력 공급 계약({0})이 개시되었습니다.\n\n초기 계약금: {1} 스탈러(첫 전력 포트 1기 포함)\n첫 포트 도착 예정: {2}</HD_Intranet_Mail_GridCoreSignedBody>
+  <HD_Intranet_Mail_GridCorePortSubject>추가 전력 포트 발송 안내</HD_Intranet_Mail_GridCorePortSubject>
+  <HD_Intranet_Mail_GridCorePortBody>그리드코어 에너지에서 추가 전력 포트 배송을 배차했습니다.\n\n납부 금액: {0} 스탈러\n도착 예정: {1}</HD_Intranet_Mail_GridCorePortBody>
+  <HD_Intranet_Mail_GridCorePaidSubject>미납금 정산 완료 — 전력 공급 재개</HD_Intranet_Mail_GridCorePaidSubject>
+  <HD_Intranet_Mail_GridCorePaidBody>감사합니다. {0} 스탈러 납부가 확인되어 모든 미납 요금이 정산되었습니다.\n\n설치된 그리드코어 전력 포트의 송전이 즉시 재개됩니다.</HD_Intranet_Mail_GridCorePaidBody>
+  <HD_Intranet_Mail_GridCoreBilledSubject>주간 전력 요금 청구 완료 ({0} 스탈러)</HD_Intranet_Mail_GridCoreBilledSubject>
+  <HD_Intranet_Mail_GridCoreBilledBody>그리드코어 에너지 주간 정산 내역입니다:\n\n• 요금제: {0}\n• 주간 사용량: {1} kWh\n• 자동 징수액: {2} 스탈러\n\n항상 이용해 주셔서 감사합니다.</HD_Intranet_Mail_GridCoreBilledBody>
+  <HD_Intranet_Mail_GridCoreOverdueSubject>[긴급] 주간 요금 징수 실패 — 미납 {0} 스탈러</HD_Intranet_Mail_GridCoreOverdueSubject>
+  <HD_Intranet_Mail_GridCoreOverdueBody>이번 주 그리드코어 에너지 요금({0} 스탈러) 자동 징수에 실패했습니다.\n\n누적 미납액: {1} 스탈러\n\n그리드코어 사이트에서 미납금을 납부할 때까지 전력 공급이 중단됩니다.</HD_Intranet_Mail_GridCoreOverdueBody>
+  <HD_Intranet_Mail_ShopOrderSubject>{0} — 주문 접수 확인</HD_Intranet_Mail_ShopOrderSubject>
+  <HD_Intranet_Mail_ShopOrderBody>{0}에서 주문을 정상 접수했습니다.\n\n• 결제 금액: {1} 스탈러\n• 배송지: {2}\n• 도착 예정: {3}\n\n주문 내역:\n{4}</HD_Intranet_Mail_ShopOrderBody>
+  <HD_Intranet_Mail_DeliveryArrivedSubject>{0} — 배송 화물 도착 안내</HD_Intranet_Mail_DeliveryArrivedSubject>
+  <HD_Intranet_Mail_DeliveryArrivedBody>{0}에서 발송한 화물 또는 기체가 {1} 상공에 도착하고 있습니다.</HD_Intranet_Mail_DeliveryArrivedBody>
+
+  <!-- 그리드코어 사이트 -->
+  <HD_Intranet_GridCore_AccountTitle>내 계약</HD_Intranet_GridCore_AccountTitle>
+  <HD_Intranet_GridCore_Headline>정착지를 전력망에 연결하세요</HD_Intranet_GridCore_Headline>
+  <HD_Intranet_GridCore_NextBill>다음 청구까지 {0}.</HD_Intranet_GridCore_NextBill>
+  <HD_Intranet_GridCore_PlansTitle>요금제</HD_Intranet_GridCore_PlansTitle>
+  <HD_Intranet_GridCore_CurrentPlan>현재 요금제</HD_Intranet_GridCore_CurrentPlan>
+  <HD_Intranet_GridCore_PaygPrice>1 kWh당 {0} 스탈러</HD_Intranet_GridCore_PaygPrice>
+  <HD_Intranet_GridCore_CapPrice>매주 {0} 스탈러</HD_Intranet_GridCore_CapPrice>
+  <HD_Intranet_GridCore_UsageLabel>이번 주 사용량</HD_Intranet_GridCore_UsageLabel>
+  <HD_Intranet_GridCore_EstimateLabel>예상 청구액</HD_Intranet_GridCore_EstimateLabel>
+  <HD_Intranet_GridCore_NextBillLabel>다음 청구까지</HD_Intranet_GridCore_NextBillLabel>
+  <HD_Intranet_GridCore_PortsLabel>전력 포트 현황</HD_Intranet_GridCore_PortsLabel>
+  <HD_Intranet_GridCore_PaygPitch>사용한 만큼 매주 청구합니다. 계약금 {0} 스탈러에 첫 전력 포트가 포함됩니다.</HD_Intranet_GridCore_PaygPitch>
+  <HD_Intranet_GridCore_CapPitch>매주 {0} kWh까지 씁니다. 계약금 {1} 스탈러에 첫 전력 포트가 포함됩니다.</HD_Intranet_GridCore_CapPitch>
+
+  <!-- 쇼핑몰 및 뱅가드 사이트 -->
+  <HD_Intranet_Shop_BalanceOnMap>이 맵의 보유액: {0} 스탈러</HD_Intranet_Shop_BalanceOnMap>
+  <HD_Intranet_Shop_Add>주문에 담기</HD_Intranet_Shop_Add>
+  <HD_Intranet_Shop_Products>상품</HD_Intranet_Shop_Products>
+  <HD_Intranet_Shop_PackOf>한 묶음 {0}개</HD_Intranet_Shop_PackOf>
+  <HD_Intranet_Shop_Goods>물품</HD_Intranet_Shop_Goods>
+  <HD_Intranet_Shop_Delivery>배송비</HD_Intranet_Shop_Delivery>
+  <HD_Intranet_Shop_Total>합계</HD_Intranet_Shop_Total>
+  <HD_Intranet_HarvestMart_Headline>변경 정착지의 식탁까지</HD_Intranet_HarvestMart_Headline>
+  <HD_Intranet_HarvestMart_Basket>장바구니</HD_Intranet_HarvestMart_Basket>
+  <HD_Intranet_ForwardDynamics_Headline>포장해 보내는 야전 보급품</HD_Intranet_ForwardDynamics_Headline>
+  <HD_Intranet_Halberd_Requisition>조달 신청서</HD_Intranet_Halberd_Requisition>
+  <HD_Intranet_Loomwing_Headline>정착지까지 날아와 인도되는 무인기</HD_Intranet_Loomwing_Headline>
+  <HD_Intranet_Loomwing_OrderLink>주문 ({0})</HD_Intranet_Loomwing_OrderLink>
+  <HD_Intranet_Loomwing_OrderTitle>기체 주문</HD_Intranet_Loomwing_OrderTitle>
+  <HD_Intranet_Vanguard_Headline>전진기지 건설부터 작전 지원까지</HD_Intranet_Vanguard_Headline>
+  <HD_Intranet_Vanguard_Credit>군사 신용도</HD_Intranet_Vanguard_Credit>
+  <HD_Intranet_Vanguard_Standing>{0} 우호도</HD_Intranet_Vanguard_Standing>
+  <HD_Intranet_Vanguard_Contracts>전진기지 계약</HD_Intranet_Vanguard_Contracts>
+  <HD_Intranet_Vanguard_ColumnBase>기지</HD_Intranet_Vanguard_ColumnBase>
+  <HD_Intranet_Vanguard_ColumnStatus>상태</HD_Intranet_Vanguard_ColumnStatus>
+  <HD_Intranet_Vanguard_ColumnTile>타일</HD_Intranet_Vanguard_ColumnTile>
 </LanguageData>

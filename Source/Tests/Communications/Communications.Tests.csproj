@@ -14,5 +14,6 @@
     <Compile Include="../../Helodrace/WildWest/HamRadioRoutingRules.cs" Link="HamRadioRoutingRules.cs" />
     <Compile Include="../../Helodrace/WildWest/TelegraphCompanies.cs" Link="TelegraphCompanies.cs" />
     <Compile Include="../../Helodrace/WildWest/TelegraphDirectoryState.cs" Link="TelegraphDirectoryState.cs" />
+    <Compile Include="../../Helodrace/Economy/CompanyTrustRules.cs" Link="CompanyTrustRules.cs" />
   </ItemGroup>
 </Project>

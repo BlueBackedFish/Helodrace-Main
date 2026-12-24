@@ -9,4 +9,126 @@
   <HD_Intranet_NoProvider>Providence State network unreachable</HD_Intranet_NoProvider>
   <HD_Intranet_WrongProvider>The intranet reaches Providence State companies only.</HD_Intranet_WrongProvider>
   <HD_Intranet_Online>Intranet connected</HD_Intranet_Online>
+
+  <!-- Browser chrome -->
+  <HD_Intranet_Tab_Portal>Portal</HD_Intranet_Tab_Portal>
+  <HD_Intranet_Tab_Mail>Mail</HD_Intranet_Tab_Mail>
+  <HD_Intranet_Tab_Vanguard>Vanguard</HD_Intranet_Tab_Vanguard>
+  <HD_Intranet_Tab_GridCore>GridCore</HD_Intranet_Tab_GridCore>
+  <HD_Intranet_Tab_ForwardDynamics>Forward Dynamics</HD_Intranet_Tab_ForwardDynamics>
+  <HD_Intranet_Tab_Halberd>Halberd</HD_Intranet_Tab_Halberd>
+  <HD_Intranet_Tab_Loomwing>Loomwing</HD_Intranet_Tab_Loomwing>
+  <HD_Intranet_Tab_HarvestMart>HarvestMart</HD_Intranet_Tab_HarvestMart>
+  <HD_Intranet_NewTabTip>New tab</HD_Intranet_NewTabTip>
+  <HD_Intranet_Home>Home</HD_Intranet_Home>
+  <HD_Intranet_Back>Back</HD_Intranet_Back>
+  <HD_Intranet_Forward>Forward</HD_Intranet_Forward>
+  <HD_Intranet_Reload>Reload</HD_Intranet_Reload>
+  <HD_Intranet_CloseTabTip>Close tab</HD_Intranet_CloseTabTip>
+  <HD_Intranet_CloseBrowserTip>Close browser</HD_Intranet_CloseBrowserTip>
+  <HD_Intranet_Footer>{0}  ·  Hosted on ProvNet</HD_Intranet_Footer>
+  <HD_Intranet_Sthaler>{0} Sthaler</HD_Intranet_Sthaler>
+  <HD_Intranet_Balance>{0} STL</HD_Intranet_Balance>
+  <HD_Intranet_StatusOnline>ONLINE</HD_Intranet_StatusOnline>
+  <HD_Intranet_StatusOffline>OFFLINE</HD_Intranet_StatusOffline>
+  <HD_Intranet_OfflineTitle>Connection Lost</HD_Intranet_OfflineTitle>
+
+  <!-- Portal -->
+  <HD_Intranet_Portal_AccountLine>Subscriber: {0}  |  Operator: {1}</HD_Intranet_Portal_AccountLine>
+  <HD_Intranet_Portal_SearchPlaceholder>Search intranet sites</HD_Intranet_Portal_SearchPlaceholder>
+  <HD_Intranet_Portal_NoMatch>No site matches “{0}”.</HD_Intranet_Portal_NoMatch>
+  <HD_Intranet_Portal_ShortcutTip>Middle-click to open in a new tab.</HD_Intranet_Portal_ShortcutTip>
+  <HD_Intranet_Portal_ServicesTitle>Company services</HD_Intranet_Portal_ServicesTitle>
+  <HD_Intranet_Portal_AccountTitle>Network account</HD_Intranet_Portal_AccountTitle>
+  <HD_Intranet_Portal_Subscriber>Subscriber</HD_Intranet_Portal_Subscriber>
+  <HD_Intranet_Portal_Operator>Operator</HD_Intranet_Portal_Operator>
+  <HD_Intranet_Portal_Gateway>Gateway</HD_Intranet_Portal_Gateway>
+  <HD_Intranet_Portal_DeliveriesTitle>Incoming shipments</HD_Intranet_Portal_DeliveriesTitle>
+  <HD_Intranet_Portal_DeliveriesNone>No shipments on the way.</HD_Intranet_Portal_DeliveriesNone>
+  <HD_Intranet_Portal_DeliveryRow>{0} → {1}, arriving in {2}</HD_Intranet_Portal_DeliveryRow>
+  <HD_Intranet_Portal_GridCoreActive>Plan: {0} ({1} ports)</HD_Intranet_Portal_GridCoreActive>
+  <HD_Intranet_Portal_VanguardCount>Active contracts: {0}</HD_Intranet_Portal_VanguardCount>
+
+  <HD_Intranet_Tag_Vanguard>EXPEDITIONARY OPERATIONS</HD_Intranet_Tag_Vanguard>
+  <HD_Intranet_Tag_ForwardDynamics>Field supply store</HD_Intranet_Tag_ForwardDynamics>
+  <HD_Intranet_Tag_Halberd>Defense procurement catalog</HD_Intranet_Tag_Halberd>
+  <HD_Intranet_Tag_Loomwing>Unmanned aircraft</HD_Intranet_Tag_Loomwing>
+  <HD_Intranet_Tag_HarvestMart>Fresh and preserved groceries</HD_Intranet_Tag_HarvestMart>
+
+  <!-- WebMail client -->
+  <HD_Intranet_Mail_FilterAll>All mail</HD_Intranet_Mail_FilterAll>
+  <HD_Intranet_Mail_FilterUnread>Unread</HD_Intranet_Mail_FilterUnread>
+  <HD_Intranet_Mail_FilterQuest>Quests</HD_Intranet_Mail_FilterQuest>
+  <HD_Intranet_Mail_MarkAllRead>Mark all as read</HD_Intranet_Mail_MarkAllRead>
+  <HD_Intranet_Mail_SearchPlaceholder>Search mail</HD_Intranet_Mail_SearchPlaceholder>
+  <HD_Intranet_Mail_SenderAll>Sender: All</HD_Intranet_Mail_SenderAll>
+  <HD_Intranet_Mail_SenderFilter>Sender: {0}</HD_Intranet_Mail_SenderFilter>
+  <HD_Intranet_Mail_Category_General>INFO</HD_Intranet_Mail_Category_General>
+  <HD_Intranet_Mail_Category_Billing>BILL</HD_Intranet_Mail_Category_Billing>
+  <HD_Intranet_Mail_Category_Order>ORDER</HD_Intranet_Mail_Category_Order>
+  <HD_Intranet_Mail_Category_Quest>QUEST</HD_Intranet_Mail_Category_Quest>
+  <HD_Intranet_Mail_Empty>No messages in this view.</HD_Intranet_Mail_Empty>
+  <HD_Intranet_Mail_SelectPrompt>Select a message to read.</HD_Intranet_Mail_SelectPrompt>
+  <HD_Intranet_Mail_Delete>Delete</HD_Intranet_Mail_Delete>
+  <HD_Intranet_Mail_VisitSite>Visit Website</HD_Intranet_Mail_VisitSite>
+  <HD_Intranet_Mail_FromLine>From: {0} &lt;{1}&gt;</HD_Intranet_Mail_FromLine>
+
+  <!-- Automated Mail Templates -->
+  <HD_Intranet_Mail_AdminName>ProvNet Telecom</HD_Intranet_Mail_AdminName>
+  <HD_Intranet_Mail_WelcomeSubject>Intranet Account Activated</HD_Intranet_Mail_WelcomeSubject>
+  <HD_Intranet_Mail_WelcomeBody>Welcome to the Providence State Intranet, {0}.\n\nYour colony terminal is now authenticated on the ProvNet Telecom corporate backbone. Select a site from the Portal to open it in a browser tab — including WebMail, GridCore utility telemetry, HarvestMart groceries, Forward Dynamics or Halberd Aerospace storefronts, Loomwing unmanned aircraft, and Vanguard Expeditionary contracts.\n\nBilling statements, dispatch notices, quest proposals, and delivery confirmations will arrive automatically in this inbox.</HD_Intranet_Mail_WelcomeBody>
+  <HD_Intranet_Mail_DirectorySubject>Corporate Service Directory &amp; Security Notice</HD_Intranet_Mail_DirectorySubject>
+  <HD_Intranet_Mail_DirectoryBody>Notice for {0}:\n\n• Vanguard Expeditionary handles forward base deployments and A4 contract filings.\n• GridCore Energy provides metered and capped power ports settled weekly in Sthaler.\n• HarvestMart Provisions, Forward Dynamics, Halberd Aerospace, and Loomwing dispatch orders via CQ-10B SnowGoose or ferry flight.\n\nKeep sufficient Sthaler accessible on your home map to prevent automatic GridCore service suspension.</HD_Intranet_Mail_DirectoryBody>
+  <HD_Intranet_Mail_GridCoreSignedSubject>GridCore Contract Activated ({0})</HD_Intranet_Mail_GridCoreSignedSubject>
+  <HD_Intranet_Mail_GridCoreSignedBody>Your GridCore Energy service contract ({0}) is now active.\n\nInitial charge: {1} Sthaler (includes your first power port).\nEstimated arrival of first port: {2}.</HD_Intranet_Mail_GridCoreSignedBody>
+  <HD_Intranet_Mail_GridCorePortSubject>Additional Power Port Dispatched</HD_Intranet_Mail_GridCorePortSubject>
+  <HD_Intranet_Mail_GridCorePortBody>GridCore Energy has scheduled delivery of an additional power port.\n\nFee paid: {0} Sthaler\nEstimated arrival: {1}</HD_Intranet_Mail_GridCorePortBody>
+  <HD_Intranet_Mail_GridCorePaidSubject>Overdue Balance Cleared — Supply Restored</HD_Intranet_Mail_GridCorePaidSubject>
+  <HD_Intranet_Mail_GridCorePaidBody>Thank you. Your payment of {0} Sthaler has cleared all overdue invoices.\n\nGridCore power ports have been re-energized.</HD_Intranet_Mail_GridCorePaidBody>
+  <HD_Intranet_Mail_GridCoreBilledSubject>Weekly Utility Invoice Paid ({0} Sthaler)</HD_Intranet_Mail_GridCoreBilledSubject>
+  <HD_Intranet_Mail_GridCoreBilledBody>GridCore Energy weekly billing summary:\n\n• Plan: {0}\n• Recorded usage: {1} kWh\n• Collected: {2} Sthaler\n\nThank you for your continued business.</HD_Intranet_Mail_GridCoreBilledBody>
+  <HD_Intranet_Mail_GridCoreOverdueSubject>URGENT: Billing Failed — {0} Sthaler Overdue</HD_Intranet_Mail_GridCoreOverdueSubject>
+  <HD_Intranet_Mail_GridCoreOverdueBody>Automatic collection of your weekly GridCore Energy invoice ({0} Sthaler) failed due to insufficient accessible Sthaler.\n\nTotal overdue balance: {1} Sthaler.\n\nPower delivery has been suspended until the overdue balance is settled via the GridCore portal.</HD_Intranet_Mail_GridCoreOverdueBody>
+  <HD_Intranet_Mail_ShopOrderSubject>{0} — Order Confirmation</HD_Intranet_Mail_ShopOrderSubject>
+  <HD_Intranet_Mail_ShopOrderBody>{0} has confirmed your order.\n\n• Total paid: {1} Sthaler\n• Destination: {2}\n• Estimated arrival: {3}\n\nManifest:\n{4}</HD_Intranet_Mail_ShopOrderBody>
+  <HD_Intranet_Mail_DeliveryArrivedSubject>{0} — Shipment Arriving</HD_Intranet_Mail_DeliveryArrivedSubject>
+  <HD_Intranet_Mail_DeliveryArrivedBody>Your scheduled delivery from {0} is now arriving at {1}.</HD_Intranet_Mail_DeliveryArrivedBody>
+
+  <!-- GridCore Site -->
+  <HD_Intranet_GridCore_AccountTitle>MY ACCOUNT</HD_Intranet_GridCore_AccountTitle>
+  <HD_Intranet_GridCore_Headline>Connect your settlement to the grid</HD_Intranet_GridCore_Headline>
+  <HD_Intranet_GridCore_NextBill>Next bill in {0}.</HD_Intranet_GridCore_NextBill>
+  <HD_Intranet_GridCore_PlansTitle>Plans</HD_Intranet_GridCore_PlansTitle>
+  <HD_Intranet_GridCore_CurrentPlan>Current plan</HD_Intranet_GridCore_CurrentPlan>
+  <HD_Intranet_GridCore_PaygPrice>{0} Sthaler / kWh</HD_Intranet_GridCore_PaygPrice>
+  <HD_Intranet_GridCore_CapPrice>{0} Sthaler / week</HD_Intranet_GridCore_CapPrice>
+  <HD_Intranet_GridCore_UsageLabel>This Week Usage</HD_Intranet_GridCore_UsageLabel>
+  <HD_Intranet_GridCore_EstimateLabel>Estimated Bill</HD_Intranet_GridCore_EstimateLabel>
+  <HD_Intranet_GridCore_NextBillLabel>Next Billing In</HD_Intranet_GridCore_NextBillLabel>
+  <HD_Intranet_GridCore_PortsLabel>Power Ports</HD_Intranet_GridCore_PortsLabel>
+  <HD_Intranet_GridCore_PaygPitch>Billed weekly for the power drawn. The first power port ({0} Sthaler) is included when signing.</HD_Intranet_GridCore_PaygPitch>
+  <HD_Intranet_GridCore_CapPitch>Up to {0} kWh each week. The first power port ({1} Sthaler) is included when signing.</HD_Intranet_GridCore_CapPitch>
+
+  <!-- Shop & Vanguard Sites -->
+  <HD_Intranet_Shop_BalanceOnMap>Available on this map: {0} Sthaler</HD_Intranet_Shop_BalanceOnMap>
+  <HD_Intranet_Shop_Add>Add to order</HD_Intranet_Shop_Add>
+  <HD_Intranet_Shop_Products>Products</HD_Intranet_Shop_Products>
+  <HD_Intranet_Shop_PackOf>{0} per lot</HD_Intranet_Shop_PackOf>
+  <HD_Intranet_Shop_Goods>Goods</HD_Intranet_Shop_Goods>
+  <HD_Intranet_Shop_Delivery>Delivery</HD_Intranet_Shop_Delivery>
+  <HD_Intranet_Shop_Total>Total</HD_Intranet_Shop_Total>
+  <HD_Intranet_HarvestMart_Headline>Groceries for the frontier</HD_Intranet_HarvestMart_Headline>
+  <HD_Intranet_HarvestMart_Basket>Basket</HD_Intranet_HarvestMart_Basket>
+  <HD_Intranet_ForwardDynamics_Headline>Field supplies, packed and shipped</HD_Intranet_ForwardDynamics_Headline>
+  <HD_Intranet_Halberd_Requisition>Requisition</HD_Intranet_Halberd_Requisition>
+  <HD_Intranet_Loomwing_Headline>Unmanned aircraft flown to your settlement</HD_Intranet_Loomwing_Headline>
+  <HD_Intranet_Loomwing_OrderLink>Order ({0})</HD_Intranet_Loomwing_OrderLink>
+  <HD_Intranet_Loomwing_OrderTitle>Order an aircraft</HD_Intranet_Loomwing_OrderTitle>
+  <HD_Intranet_Vanguard_Headline>Forward bases, built and supported</HD_Intranet_Vanguard_Headline>
+  <HD_Intranet_Vanguard_Credit>Military credit</HD_Intranet_Vanguard_Credit>
+  <HD_Intranet_Vanguard_Standing>Standing with {0}</HD_Intranet_Vanguard_Standing>
+  <HD_Intranet_Vanguard_Contracts>Forward base contracts</HD_Intranet_Vanguard_Contracts>
+  <HD_Intranet_Vanguard_ColumnBase>Base</HD_Intranet_Vanguard_ColumnBase>
+  <HD_Intranet_Vanguard_ColumnStatus>Status</HD_Intranet_Vanguard_ColumnStatus>
+  <HD_Intranet_Vanguard_ColumnTile>Tile</HD_Intranet_Vanguard_ColumnTile>
 </LanguageData>

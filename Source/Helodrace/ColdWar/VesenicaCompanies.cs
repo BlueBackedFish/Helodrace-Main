@@ -27,6 +27,7 @@ namespace Helodrace
         public VesenicaShopTerms forwardDynamics = new VesenicaShopTerms();
         public VesenicaShopTerms halberd = new VesenicaShopTerms();
         public VesenicaShopTerms loomwing = new VesenicaShopTerms();
+        public VesenicaShopTerms harvestMart = new VesenicaShopTerms();
 
         /// <summary>The catalog terms of a shop company, or null for a company that sells no catalog.</summary>
         public VesenicaShopTerms Shop(TelegraphCompany company)
@@ -36,6 +37,7 @@ namespace Helodrace
                 case TelegraphCompany.ForwardDynamics: return forwardDynamics;
                 case TelegraphCompany.HalberdAerospace: return halberd;
                 case TelegraphCompany.Loomwing: return loomwing;
+                case TelegraphCompany.HarvestMart: return harvestMart;
                 default: return null;
             }
         }
@@ -101,6 +103,9 @@ namespace Helodrace
         private bool gridCoreSuspended;
         private int gridCorePortsDelivered;
         private List<VesenicaDelivery> deliveries = new List<VesenicaDelivery>();
+        private List<VesenicaIntranetEmail> intranetEmails = new List<VesenicaIntranetEmail>();
+        private int nextEmailId = 1;
+        private bool welcomeEmailsSeeded;
 
         public GameComponent_VesenicaCompanies(Game game)
         {
@@ -108,6 +113,85 @@ namespace Helodrace
 
         public static GameComponent_VesenicaCompanies Instance => Current.Game?.GetComponent<GameComponent_VesenicaCompanies>();
         private static VesenicaCompanyTermsDef Terms => VesenicaCompanyTermsDef.Terms;
+
+        // ---- Intranet WebMail ----------------------------------------------------------------------------------
+
+        public IReadOnlyList<VesenicaIntranetEmail> IntranetEmails => intranetEmails;
+        public IReadOnlyList<VesenicaDelivery> ActiveDeliveries => deliveries;
+        public int UnreadEmailCount => intranetEmails.Count(e => !e.read);
+
+        public void EnsureWelcomeEmails()
+        {
+            if (welcomeEmailsSeeded) return;
+            welcomeEmailsSeeded = true;
+            if (intranetEmails.Count > 0) return;
+
+            string colony = Find.FactionManager?.OfPlayer?.Name ?? "Colony";
+            AddIntranetEmail(
+                "notice@provnet.ves",
+                "HD_Intranet_Mail_AdminName".Translate(),
+                "HD_Intranet_Mail_DirectorySubject".Translate(),
+                "HD_Intranet_Mail_DirectoryBody".Translate(colony),
+                TelegraphCompany.VanguardExpeditionary);
+            AddIntranetEmail(
+                "notice@provnet.ves",
+                "HD_Intranet_Mail_AdminName".Translate(),
+                "HD_Intranet_Mail_WelcomeSubject".Translate(),
+                "HD_Intranet_Mail_WelcomeBody".Translate(colony),
+                null);
+        }
+
+        public void AddIntranetEmail(string senderAddress, string senderName, string subject, string body,
+            TelegraphCompany? linkedCompany = null, VesenicaEmailCategory category = VesenicaEmailCategory.General, string questTag = null)
+        {
+            var email = new VesenicaIntranetEmail
+            {
+                id = nextEmailId++,
+                senderAddress = senderAddress ?? "notice@provnet.ves",
+                senderName = senderName ?? "ProvNet Telecom",
+                subject = subject ?? string.Empty,
+                body = body ?? string.Empty,
+                sentTick = Find.TickManager?.TicksGame ?? 0,
+                read = false,
+                hasCompanyLink = linkedCompany.HasValue,
+                linkedCompany = linkedCompany ?? TelegraphCompany.VanguardExpeditionary,
+                category = category,
+                questTag = questTag
+            };
+            intranetEmails.Insert(0, email);
+            const int maxEmails = 50;
+            if (intranetEmails.Count > maxEmails)
+            {
+                intranetEmails.RemoveRange(maxEmails, intranetEmails.Count - maxEmails);
+            }
+        }
+
+        public void MarkAllEmailsRead()
+        {
+            for (int i = 0; i < intranetEmails.Count; i++)
+            {
+                intranetEmails[i].read = true;
+            }
+        }
+
+        public void DeleteEmail(int id)
+        {
+            intranetEmails.RemoveAll(e => e.id == id);
+        }
+
+        private static string SenderAddressFor(TelegraphCompany company)
+        {
+            switch (company)
+            {
+                case TelegraphCompany.GridCoreEnergy: return "billing@gridcore.ves";
+                case TelegraphCompany.ForwardDynamics: return "orders@forward-dynamics.ves";
+                case TelegraphCompany.HalberdAerospace: return "dispatch@halberd.ves";
+                case TelegraphCompany.Loomwing: return "ferry@loomwing.ves";
+                case TelegraphCompany.HarvestMart: return "orders@harvestmart.ves";
+                case TelegraphCompany.VanguardExpeditionary: return "ops@vanguard.ves";
+                default: return "notice@provnet.ves";
+            }
+        }
 
         // ---- GridCore Energy ----------------------------------------------------------------------------------
 
@@ -147,6 +231,8 @@ namespace Helodrace
 
         public string GridCoreSignFailure(CompTelegraphTable terminal)
         {
+            if (Economy.GameComponent_CompanyRelations.Current?.IsUnlocked(TelegraphCompany.GridCoreEnergy) != true)
+                return "HD_Company_Locked".Translate(TelegraphCompanies.Name(TelegraphCompany.GridCoreEnergy));
             string failure = terminal?.TransmissionFailure(terminal.HighProvider);
             if (failure != null) return failure;
             if (gridCorePlan != GridCorePlan.None) return "HD_GridCore_AlreadySigned".Translate();
@@ -177,10 +263,20 @@ namespace Helodrace
             gridCoreSuspended = false;
             gridCoreOutstanding = 0;
             RecordPayment(Terms.gridCorePortFee);
+            Economy.GameComponent_CompanyRelations.Current?.RecordPaymentTrust(TelegraphCompany.GridCoreEnergy, Terms.gridCorePortFee);
             terminal.TryTransmit();
             ScheduleGridCorePort(terminal.parent.Map);
-            Messages.Message("HD_GridCore_Signed".Translate(PlanLabel(plan), (Terms.gridCoreDeliveryTicks).ToStringTicksToPeriod()),
+            string planText = PlanLabel(plan);
+            string etaText = Terms.gridCoreDeliveryTicks.ToStringTicksToPeriod();
+            Messages.Message("HD_GridCore_Signed".Translate(planText, etaText),
                 terminal.parent, MessageTypeDefOf.PositiveEvent);
+            AddIntranetEmail(
+                "billing@gridcore.ves",
+                TelegraphCompanies.Name(TelegraphCompany.GridCoreEnergy),
+                "HD_Intranet_Mail_GridCoreSignedSubject".Translate(planText),
+                "HD_Intranet_Mail_GridCoreSignedBody".Translate(planText, Terms.gridCorePortFee, etaText),
+                TelegraphCompany.GridCoreEnergy,
+                VesenicaEmailCategory.Billing);
             return true;
         }
 
@@ -190,10 +286,19 @@ namespace Helodrace
             if (reason != null) return false;
             if (!terminal.Network.TryPay(negotiator, Terms.gridCorePortFee, out reason)) return false;
             RecordPayment(Terms.gridCorePortFee);
+            Economy.GameComponent_CompanyRelations.Current?.RecordPaymentTrust(TelegraphCompany.GridCoreEnergy, Terms.gridCorePortFee);
             terminal.TryTransmit();
             ScheduleGridCorePort(terminal.parent.Map);
-            Messages.Message("HD_GridCore_PortOrdered".Translate(Terms.gridCoreDeliveryTicks.ToStringTicksToPeriod()), terminal.parent,
+            string etaText = Terms.gridCoreDeliveryTicks.ToStringTicksToPeriod();
+            Messages.Message("HD_GridCore_PortOrdered".Translate(etaText), terminal.parent,
                 MessageTypeDefOf.PositiveEvent);
+            AddIntranetEmail(
+                "billing@gridcore.ves",
+                TelegraphCompanies.Name(TelegraphCompany.GridCoreEnergy),
+                "HD_Intranet_Mail_GridCorePortSubject".Translate(),
+                "HD_Intranet_Mail_GridCorePortBody".Translate(Terms.gridCorePortFee, etaText),
+                TelegraphCompany.GridCoreEnergy,
+                VesenicaEmailCategory.Billing);
             return true;
         }
 
@@ -209,8 +314,17 @@ namespace Helodrace
             reason = terminal?.TransmissionFailure(terminal.HighProvider);
             if (reason != null || gridCoreOutstanding <= 0) return false;
             if (!terminal.Network.TryPay(negotiator, gridCoreOutstanding, out reason)) return false;
-            RecordPayment(gridCoreOutstanding);
-            Messages.Message("HD_GridCore_OutstandingPaid".Translate(gridCoreOutstanding), terminal.parent, MessageTypeDefOf.PositiveEvent);
+            int paid = gridCoreOutstanding;
+            RecordPayment(paid);
+            Economy.GameComponent_CompanyRelations.Current?.RecordPaymentTrust(TelegraphCompany.GridCoreEnergy, paid);
+            Messages.Message("HD_GridCore_OutstandingPaid".Translate(paid), terminal.parent, MessageTypeDefOf.PositiveEvent);
+            AddIntranetEmail(
+                "billing@gridcore.ves",
+                TelegraphCompanies.Name(TelegraphCompany.GridCoreEnergy),
+                "HD_Intranet_Mail_GridCorePaidSubject".Translate(),
+                "HD_Intranet_Mail_GridCorePaidBody".Translate(paid),
+                TelegraphCompany.GridCoreEnergy,
+                VesenicaEmailCategory.Billing);
             gridCoreOutstanding = 0;
             gridCoreSuspended = false;
             return true;
@@ -233,6 +347,7 @@ namespace Helodrace
             if (gridCorePlan == GridCorePlan.None) return;
             Faction high = GameComponent_HighContact.HighFaction;
             int bill = gridCoreSuspended ? 0 : (int)System.Math.Ceiling(GridCoreBillEstimate);
+            float usageKwh = GridCorePeriodUsageKWh;
             gridCorePeriodStartTick = Find.TickManager.TicksGame;
             gridCorePeriodUsageWh = 0f;
             if (bill > 0)
@@ -240,13 +355,29 @@ namespace Helodrace
                 if (TryCollect(bill))
                 {
                     RecordPayment(bill);
+                    Economy.GameComponent_CompanyRelations.Current?.RecordPaymentTrust(TelegraphCompany.GridCoreEnergy, bill);
                     Messages.Message("HD_GridCore_Billed".Translate(bill), MessageTypeDefOf.NeutralEvent, false);
+                    AddIntranetEmail(
+                        "billing@gridcore.ves",
+                        TelegraphCompanies.Name(TelegraphCompany.GridCoreEnergy),
+                        "HD_Intranet_Mail_GridCoreBilledSubject".Translate(bill),
+                        "HD_Intranet_Mail_GridCoreBilledBody".Translate(PlanLabel(gridCorePlan), usageKwh.ToString("0.0"), bill),
+                        TelegraphCompany.GridCoreEnergy,
+                        VesenicaEmailCategory.Billing);
                 }
                 else
                 {
                     gridCoreOutstanding += bill;
                     gridCoreSuspended = true;
+                    Economy.GameComponent_CompanyRelations.Current?.AdjustActivityTrust(TelegraphCompany.GridCoreEnergy, Economy.CompanyTrustRules.GridCoreOverduePenalty);
                     Messages.Message("HD_GridCore_BillFailed".Translate(bill), MessageTypeDefOf.NegativeEvent, false);
+                    AddIntranetEmail(
+                        "billing@gridcore.ves",
+                        TelegraphCompanies.Name(TelegraphCompany.GridCoreEnergy),
+                        "HD_Intranet_Mail_GridCoreOverdueSubject".Translate(gridCoreOutstanding),
+                        "HD_Intranet_Mail_GridCoreOverdueBody".Translate(bill, gridCoreOutstanding),
+                        TelegraphCompany.GridCoreEnergy,
+                        VesenicaEmailCategory.Billing);
                 }
             }
 
@@ -299,6 +430,8 @@ namespace Helodrace
         {
             VesenicaShopTerms shop = Terms.Shop(company);
             if (shop == null) return "HD_Company_Service_Unavailable".Translate();
+            if (Economy.GameComponent_CompanyRelations.Current?.IsUnlocked(company) != true)
+                return "HD_Company_Locked".Translate(TelegraphCompanies.Name(company));
             string failure = terminal?.TransmissionFailure(terminal.HighProvider);
             if (failure != null) return failure;
             if (PendingOrder(company) != null) return "HD_Shop_OrderPending".Translate();
@@ -348,6 +481,7 @@ namespace Helodrace
             int total = GoodsCost(company, lots) + shop.DeliveryFee(SettlementDistance(destination) ?? 0f);
             if (!terminal.Network.TryPay(negotiator, total, out reason)) return false;
             RecordPayment(total);
+            Economy.GameComponent_CompanyRelations.Current?.RecordPaymentTrust(company, total);
             terminal.TryTransmit();
             VesenicaDelivery delivery = new VesenicaDelivery
             {
@@ -367,8 +501,20 @@ namespace Helodrace
             }
 
             deliveries.Add(delivery);
-            Messages.Message("HD_Shop_Ordered".Translate(TelegraphCompanies.Name(company), total, destination.Parent.LabelCap,
-                shop.leadTicks.ToStringTicksToPeriod()), terminal.parent, MessageTypeDefOf.PositiveEvent);
+            string companyName = TelegraphCompanies.Name(company);
+            string destName = destination.Parent.LabelCap;
+            string leadText = shop.leadTicks.ToStringTicksToPeriod();
+            Messages.Message("HD_Shop_Ordered".Translate(companyName, total, destName, leadText), terminal.parent, MessageTypeDefOf.PositiveEvent);
+            string manifest = shop.landingSpots
+                ? string.Join("\n", delivery.landings.GroupBy(l => l.def).Select(g => " - " + g.Key.LabelCap + " x" + g.Count()))
+                : string.Join("\n", delivery.items.Select(i => " - " + i.thingDef.LabelCap + " x" + i.count));
+            AddIntranetEmail(
+                SenderAddressFor(company),
+                companyName,
+                "HD_Intranet_Mail_ShopOrderSubject".Translate(companyName),
+                "HD_Intranet_Mail_ShopOrderBody".Translate(companyName, total, destName, leadText, manifest),
+                company,
+                VesenicaEmailCategory.Order);
             return true;
         }
 
@@ -449,6 +595,17 @@ namespace Helodrace
             }
 
             if (things.Count == 0) return;
+            if (TelegraphCompanies.IsVesenica(delivery.company))
+            {
+                string senderName = TelegraphCompanies.Name(delivery.company);
+                AddIntranetEmail(
+                    SenderAddressFor(delivery.company),
+                    senderName,
+                    "HD_Intranet_Mail_DeliveryArrivedSubject".Translate(senderName),
+                    "HD_Intranet_Mail_DeliveryArrivedBody".Translate(senderName, map.Parent?.LabelCap ?? "?"),
+                    delivery.company,
+                    VesenicaEmailCategory.Order);
+            }
             IntVec3 target = DropCellFinder.TradeDropSpot(map);
             // Cargo heavier than a CQ-10B can lift (a crated aircraft) is dropped from a cargo plane by parachute.
             if (things.Sum(t => ((t as MinifiedThing)?.InnerThing ?? t).GetStatValue(StatDefOf.Mass) * t.stackCount) > SnowGooseLiftKilograms)
@@ -524,7 +681,14 @@ namespace Helodrace
             Scribe_Values.Look(ref gridCoreSuspended, "gridCoreSuspended");
             Scribe_Values.Look(ref gridCorePortsDelivered, "gridCorePortsDelivered");
             Scribe_Collections.Look(ref deliveries, "deliveries", LookMode.Deep);
-            if (Scribe.mode == LoadSaveMode.PostLoadInit && deliveries == null) deliveries = new List<VesenicaDelivery>();
+            Scribe_Collections.Look(ref intranetEmails, "intranetEmails", LookMode.Deep);
+            Scribe_Values.Look(ref nextEmailId, "nextEmailId", 1);
+            Scribe_Values.Look(ref welcomeEmailsSeeded, "welcomeEmailsSeeded", false);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                deliveries ??= new List<VesenicaDelivery>();
+                intranetEmails ??= new List<VesenicaIntranetEmail>();
+            }
         }
 
         // ---- Debug -------------------------------------------------------------------------------------------
@@ -575,6 +739,9 @@ namespace Helodrace
 
         [DebugAction("Helodrace/Vesenica companies", "Loomwing: deliver one lot of each item here", allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void DebugLoomwingSample() => DebugShopSample(TelegraphCompany.Loomwing);
+
+        [DebugAction("Helodrace/Vesenica companies", "HarvestMart: deliver one lot of each item here", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void DebugHarvestMartSample() => DebugShopSample(TelegraphCompany.HarvestMart);
 
         private static void DebugShopSample(TelegraphCompany company)
         {
@@ -644,6 +811,45 @@ namespace Helodrace
             Scribe_Defs.Look(ref def, "def");
             Scribe_Values.Look(ref cell, "cell", IntVec3.Invalid);
             Scribe_Values.Look(ref rotation, "rotation", Rot4.North);
+        }
+    }
+
+    public enum VesenicaEmailCategory
+    {
+        General,
+        Billing,
+        Order,
+        Quest
+    }
+
+    /// <summary>One message stored in the colony's Providence State intranet inbox.</summary>
+    public sealed class VesenicaIntranetEmail : IExposable
+    {
+        public int id;
+        public string senderAddress;
+        public string senderName;
+        public string subject;
+        public string body;
+        public int sentTick;
+        public bool read;
+        public bool hasCompanyLink;
+        public TelegraphCompany linkedCompany;
+        public VesenicaEmailCategory category;
+        public string questTag;
+
+        public void ExposeData()
+        {
+            Scribe_Values.Look(ref id, "id");
+            Scribe_Values.Look(ref senderAddress, "senderAddress");
+            Scribe_Values.Look(ref senderName, "senderName");
+            Scribe_Values.Look(ref subject, "subject");
+            Scribe_Values.Look(ref body, "body");
+            Scribe_Values.Look(ref sentTick, "sentTick");
+            Scribe_Values.Look(ref read, "read");
+            Scribe_Values.Look(ref hasCompanyLink, "hasCompanyLink");
+            Scribe_Values.Look(ref linkedCompany, "linkedCompany");
+            Scribe_Values.Look(ref category, "category", VesenicaEmailCategory.General);
+            Scribe_Values.Look(ref questTag, "questTag");
         }
     }
 }

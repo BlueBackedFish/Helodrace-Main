@@ -26,6 +26,17 @@ HIGH 접촉 경로(LOW·제국·외지인 연합) 중 하나를 끝내면 켜지
 - `CompTelegraphTable.HighProvider`: 무전기·인트라넷이고 플래그가 켜졌을 때 베세니카. `Serves(faction)`은 LOW 공급 세력 또는 `HighProvider`이면 참이다. `TransmissionFailure`와 지원 무전의 `Reaches`가 이것을 쓴다.
 - 연락처 행의 세력은 회사로 정한다(`TelegraphCompanies.IsVesenica`). 열린 업무 창의 회사가 베세니카 회사면 계약·전진기지 목록·크레딧 계산의 세력도 베세니카다.
 
+## 인트라넷 창 (2026-12-24)
+
+`Dialog_VesenicaIntranet`(`Source/Helodrace/ColdWar/Dialog_VesenicaIntranet*.cs`)는 크롬식 브라우저 창이다. 그리기 도구는 `IntranetUi.cs`, 그림은 `ArtSource/IntranetUI/make_intranet_art.py`가 만든 SVG(`output/`)와 `Textures/UI/Intranet/`의 PNG다.
+
+- **탭**: 누르면 선택, 가운데 버튼으로 닫기, 잡고 끌면 탭이 커서를 따라가고 이웃 탭이 비켜난다. 놓으면 자기 자리로 미끄러져 들어간다. 마지막 탭을 닫으면 창이 닫힌다. 탭이 없는 줄의 빈 곳을 끌면 창이 움직인다.
+- **이동**: 링크는 현재 탭에서 열리고 뒤로·앞으로 기록이 남는다. 가운데 버튼으로 누르면 새 탭에서 열린다.
+- **포털**: 검색창과 원 안에 로고가 든 바로가기, 그 아래 회사별 상태와 계정·배송 현황.
+- **사이트**: 뱅가드(작전 홍보 페이지와 계약 표), 그리드코어(고객 계정과 요금제 카드), 포워드 다이나믹스(상품 카드와 하단 결제 줄), 핼버드(목록·자료표·조달 신청서), 룸윙(기체별 전시 화면과 주문대), 하베스트마트(진열 타일과 장바구니 영수증). 주문 계산(`ShopOrder`)은 상점 넷이 함께 쓴다.
+- **로고**: 회사 여섯과 프로브넷·메일의 로고와 글자 로고는 2026-12-24 사용자가 확정했다. 뱅가드는 같은 날 요청에 따라 기존 `Textures/Icons/HD_VEG.png`(VEG 글자를 꿰뚫는 화살 두 개)를 SVG로 다시 그렸고, 어두운 뱅가드 사이트에는 밝은 색 `HD_Logo_VanguardLight`를 쓴다. 모아 보기는 `ArtSource/IntranetUI/output/HD_Intranet_LogoSheet.png`.
+- **화면 검사**: `Source/Tests/WindowPreview`가 게임을 켜지 않고 빌드한 DLL의 실제 창 코드를 PNG로 그리고 탭 끌기·스크롤·주문 버튼을 눌러 본다. 글꼴은 윈도우 글꼴로 대신하므로 글자 폭은 게임과 조금 다르다.
+
 ## 2. 뱅가드 원정 그룹 / Vanguard Expeditionary Group
 
 베세니카 전진기지 계약 창구. LOW의 파이오니어 해외용역회사와 같은 전진기지 계약서·계약 목록 화면을 쓰고, 공급 세력만 베세니카다.

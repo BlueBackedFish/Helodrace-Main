@@ -40,7 +40,11 @@ namespace Helodrace
                     pawn.pather.StopDead();
                     pawn.rotationTracker.FaceTarget(TelegraphTable);
                     Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
-                    Find.WindowStack.Add(new Dialog_TelegraphTable(TelegraphTable, pawn));
+                    CompTelegraphTable comp = TelegraphTable?.TryGetComp<CompTelegraphTable>();
+                    Window window = comp?.IsIntranet == true
+                        ? (Window)new Dialog_VesenicaIntranet(TelegraphTable, pawn)
+                        : new Dialog_TelegraphTable(TelegraphTable, pawn);
+                    Find.WindowStack.Add(window);
                 },
                 defaultCompleteMode = ToilCompleteMode.Instant
             };
@@ -222,11 +226,18 @@ namespace Helodrace
                 if (directory.TabOpen != tabWasOpen) return;
                 if (directory.TabOpen)
                 {
+                    if (directory.Company.HasValue && Economy.GameComponent_CompanyRelations.Current?.IsUnlocked(directory.Company.Value) == false)
+                    {
+                        directory.CloseTab();
+                        selectedMilitaryActivity = MilitaryActivity.None;
+                        return;
+                    }
                     Rect bodyRect = new Rect(inRect.x, directoryRect.yMax + 8f, inRect.width, contentHeight - directoryHeight - 8f);
                     Widgets.DrawMenuSection(bodyRect.ToGame());
                     Rect inner = UiMath.Inset(bodyRect, 12f);
                     Text.Font = GameFont.Medium;
-                    Widgets.Label((new Rect(inner.x, inner.y, inner.width - 132f, 30f)).ToGame(), TelegraphCompanies.Name(SelectedCompany));
+                    Widgets.Label((new Rect(inner.x, inner.y, inner.width - 296f, 30f)).ToGame(), TelegraphCompanies.Name(SelectedCompany));
+                    DrawCompanyTrustBadge(new Rect(inner.xMax - 286f, inner.y + 2f, 158f, 24f), SelectedCompany);
                     Text.Font = GameFont.Small;
                     if (Widgets.ButtonText((new Rect(inner.xMax - 120f, inner.y, 120f, 26f)).ToGame(), "HD_Company_CloseTab".Translate()))
                     {
@@ -262,10 +273,17 @@ namespace Helodrace
             // appear on the radio and the intranet once intranet access is open.
             CompTelegraphTable comp = telegraphTable?.TryGetComp<CompTelegraphTable>();
             if (comp == null) yield break;
+            Economy.GameComponent_CompanyRelations relations = Economy.GameComponent_CompanyRelations.Current;
             if (!comp.IsIntranet && comp.Provider != null)
-                yield return new DirectoryGroup { Faction = comp.Provider, Companies = TelegraphCompanies.LowCompanies };
+            {
+                IReadOnlyList<TelegraphCompany> low = relations?.FilterUnlocked(TelegraphCompanies.LowCompanies) ?? TelegraphCompanies.LowCompanies;
+                yield return new DirectoryGroup { Faction = comp.Provider, Companies = low };
+            }
             if (comp.HighProvider != null)
-                yield return new DirectoryGroup { Faction = comp.HighProvider, Companies = TelegraphCompanies.VesenicaCompanies };
+            {
+                IReadOnlyList<TelegraphCompany> high = relations?.FilterUnlocked(TelegraphCompanies.VesenicaCompanies) ?? TelegraphCompanies.VesenicaCompanies;
+                yield return new DirectoryGroup { Faction = comp.HighProvider, Companies = high };
+            }
         }
 
         private Faction FactionForCompany(TelegraphCompany company)
@@ -282,7 +300,7 @@ namespace Helodrace
             Rect list = new Rect(inner.x, inner.y + 28f, inner.width, inner.height - 28f);
             float height = 0f;
             foreach (DirectoryGroup group in DirectoryGroups())
-                height += 46f + (directory.IsExpanded(group.Faction.loadID) ? group.Companies.Count * 40f : 0f);
+                height += 46f + (directory.IsExpanded(group.Faction.loadID) ? Math.Max(1, group.Companies.Count) * 40f : 0f);
             Rect view = new Rect(0f, 0f, list.width - 18f, Mathf.Max(list.height, height));
             UnityEngine.Vector2 gameScroll1 = directoryScroll.ToGame();
             Widgets.BeginScrollView(list.ToGame(), ref gameScroll1, view.ToGame());
@@ -312,6 +330,18 @@ namespace Helodrace
                 // Use the state from the start of this GUI pass to keep scroll
                 // geometry consistent while expanding or collapsing a faction.
                 if (!expanded) continue;
+                if (group.Companies.Count == 0)
+                {
+                    Rect emptyRow = new Rect(32f, y, view.width - 32f, 36f);
+                    Text.Anchor = TextAnchor.MiddleLeft;
+                    GUI.color = Color.gray.ToGame();
+                    Widgets.Label((new Rect(emptyRow.x + 12f, emptyRow.y, emptyRow.width - 24f, emptyRow.height)).ToGame(),
+                        "HD_Company_NoneUnlocked".Translate());
+                    GUI.color = Color.white.ToGame();
+                    Text.Anchor = TextAnchor.UpperLeft;
+                    y += 40f;
+                    continue;
+                }
                 foreach (TelegraphCompany company in group.Companies)
                 {
                     Rect companyRow = new Rect(32f, y, view.width - 32f, 36f);
@@ -319,7 +349,9 @@ namespace Helodrace
                     if (selected) Widgets.DrawBoxSolid(companyRow.ToGame(), (new Color(0.2f, 0.3f, 0.4f, 0.7f)).ToGame());
                     Widgets.DrawHighlightIfMouseover(companyRow.ToGame());
                     Text.Anchor = TextAnchor.MiddleLeft;
-                    Widgets.Label((new Rect(companyRow.x + 12f, companyRow.y, companyRow.width - 248f, companyRow.height)).ToGame(), TelegraphCompanies.Name(company));
+                    Widgets.Label((new Rect(companyRow.x + 12f, companyRow.y, companyRow.width - 396f, companyRow.height)).ToGame(), TelegraphCompanies.Name(company));
+                    DrawCompanyTrustBadge(new Rect(companyRow.xMax - 374f, companyRow.y + 7f, 140f, 22f), company);
+                    Text.Anchor = TextAnchor.MiddleLeft;
                     Widgets.Label((new Rect(companyRow.xMax - 224f, companyRow.y, 212f, companyRow.height)).ToGame(), TelegraphCompanies.ServiceKey(company).Translate());
                     Text.Anchor = TextAnchor.UpperLeft;
                     TooltipHandler.TipRegion(companyRow.ToGame(), TelegraphCompanies.Name(company));
@@ -334,6 +366,48 @@ namespace Helodrace
                 }
             }
             Widgets.EndScrollView();
+        }
+
+        internal static Color TrustTierColor(Economy.CompanyTrustTier tier) => tier switch
+        {
+            Economy.CompanyTrustTier.Known => new Color(0.42f, 0.72f, 0.94f, 1f),
+            Economy.CompanyTrustTier.Trusted => new Color(0.45f, 0.82f, 0.52f, 1f),
+            Economy.CompanyTrustTier.Preferred => new Color(0.95f, 0.76f, 0.30f, 1f),
+            Economy.CompanyTrustTier.Partner => new Color(0.36f, 0.90f, 0.84f, 1f),
+            _ => new Color(0.62f, 0.65f, 0.70f, 1f)
+        };
+
+        internal static void DrawCompanyTrustBadge(Rect rect, TelegraphCompany company)
+        {
+            Economy.GameComponent_CompanyRelations relations = Economy.GameComponent_CompanyRelations.Current;
+            float trust = relations?.GetTrust(company) ?? 0f;
+            float baseTrust = relations?.GetBaseTrust(company) ?? 0f;
+            float activityTrust = relations?.GetActivityTrust(company) ?? 0f;
+            string activityText = activityTrust > 0f ? "+" + activityTrust.ToString("0.##") : activityTrust.ToString("0.##");
+            Economy.CompanyTrustTier tier = Economy.CompanyTrustRules.TierFor(trust);
+            string tierLabel = Economy.GameComponent_CompanyRelations.TierLabel(tier);
+            Color tierColor = TrustTierColor(tier);
+            Color badgeFill = new Color(0.11f, 0.13f, 0.16f, 0.95f);
+
+            GameFont prevFont = Text.Font;
+            TextAnchor prevAnchor = Text.Anchor;
+            UnityEngine.Color prevColor = GUI.color;
+
+            Widgets.DrawBoxSolidWithOutline(rect.ToGame(), badgeFill.ToGame(), tierColor.ToGame(), 1);
+            Text.Font = GameFont.Tiny;
+            Text.Anchor = TextAnchor.MiddleCenter;
+            GUI.color = tierColor.ToGame();
+            Widgets.Label(rect.ToGame(), "HD_Company_TrustBadge".Translate(tierLabel, trust.ToString("0.#")));
+            TooltipHandler.TipRegion(rect.ToGame(), "HD_Company_TrustTip".Translate(
+                tierLabel,
+                trust.ToString("0.##"),
+                baseTrust.ToString("0.##"),
+                activityText,
+                Economy.CompanyTrustRules.ActivityDecayPerDay.ToString("0.##")));
+
+            GUI.color = prevColor;
+            Text.Anchor = prevAnchor;
+            Text.Font = prevFont;
         }
 
         private void DrawCompanyPage(Rect rect, CompTelegraphTable comp)
@@ -1667,6 +1741,31 @@ namespace Helodrace
                     return HelodForwardBaseCostKind.FFP;
             }
         }
+
+        internal static void OpenVanguardContractForm(Thing telegraphTable, Pawn operatorPawn)
+        {
+            var dialog = new Dialog_TelegraphTable(telegraphTable, operatorPawn)
+            {
+                SelectedCompany = TelegraphCompany.VanguardExpeditionary,
+                selectedMilitaryActivity = MilitaryActivity.ForwardBaseContract
+            };
+            dialog.windowRect.size = ContractWindowSize.ToGame();
+            dialog.doWindowBackground = false;
+            dialog.doCloseX = false;
+            dialog.closeOnClickedOutside = false;
+            dialog.StartContractEntranceAnimation();
+            Find.WindowStack.Add(dialog);
+        }
+
+        internal static void OpenForwardBaseContractViewer(WorldObject contract)
+        {
+            if (contract == null) return;
+            Find.WindowStack.Add(new ForwardBaseContractViewer(contract, ForwardBaseContractInfo(contract)));
+        }
+
+        internal static string GetForwardBaseContractStatus(WorldObject contract) => ForwardBaseContractStatus(contract);
+
+        internal static float GetMilitaryCredit(Map map, Faction faction) => MilitaryCredit(map, faction);
 
         private sealed class ForwardBaseContractViewer : Window
         {

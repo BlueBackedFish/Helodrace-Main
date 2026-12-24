@@ -16,7 +16,8 @@ namespace Helodrace
         GridCoreEnergy,
         ForwardDynamics,
         HalberdAerospace,
-        Loomwing
+        Loomwing,
+        HarvestMart
     }
 
     public static class TelegraphCompanies
@@ -29,7 +30,7 @@ namespace Helodrace
         // Vesenica companies, listed on the intranet and the radio once intranet access is open.
         public static readonly IReadOnlyList<TelegraphCompany> VesenicaCompanies = Array.AsReadOnly(new[]
             { TelegraphCompany.VanguardExpeditionary, TelegraphCompany.GridCoreEnergy, TelegraphCompany.ForwardDynamics,
-              TelegraphCompany.HalberdAerospace, TelegraphCompany.Loomwing });
+              TelegraphCompany.HalberdAerospace, TelegraphCompany.Loomwing, TelegraphCompany.HarvestMart });
         public static readonly IReadOnlyList<TelegraphCompany> CaravanCompanies = Array.AsReadOnly(new[]
             { TelegraphCompany.NationalIndustrialCredit, TelegraphCompany.CentralHardwareSupply, TelegraphCompany.WhitmoreArms, TelegraphCompany.ContinentalPetroleum });
         public const string FinancialTrader = "HD_WW_Caravan_HelodFinancial";
@@ -48,7 +49,7 @@ namespace Helodrace
 
         public static bool IsVesenica(TelegraphCompany company)
             => company == TelegraphCompany.VanguardExpeditionary || company == TelegraphCompany.GridCoreEnergy || company == TelegraphCompany.ForwardDynamics
-            || company == TelegraphCompany.HalberdAerospace || company == TelegraphCompany.Loomwing;
+            || company == TelegraphCompany.HalberdAerospace || company == TelegraphCompany.Loomwing || company == TelegraphCompany.HarvestMart;
 
         public const string VesenicaFactionDefName = "HD_HelodCivilHighFaction";
 
@@ -72,6 +73,18 @@ namespace Helodrace
             }
         }
 
+        public static bool TryCompanyForTraderKind(string traderKindDefName, out TelegraphCompany company)
+        {
+            switch (traderKindDefName)
+            {
+                case FinancialTrader: company = TelegraphCompany.NationalIndustrialCredit; return true;
+                case CommercialTrader: company = TelegraphCompany.CentralHardwareSupply; return true;
+                case ArmsTrader: company = TelegraphCompany.WhitmoreArms; return true;
+                case PetroleumTrader: company = TelegraphCompany.ContinentalPetroleum; return true;
+                default: company = default; return false;
+            }
+        }
+
         public static string DescriptionKey(TelegraphCompany company)
         {
             switch (company)
@@ -87,6 +100,7 @@ namespace Helodrace
                 case TelegraphCompany.ForwardDynamics: return "HD_Company_ForwardDynamicsDesc";
                 case TelegraphCompany.HalberdAerospace: return "HD_Company_HalberdDesc";
                 case TelegraphCompany.Loomwing: return "HD_Company_LoomwingDesc";
+                case TelegraphCompany.HarvestMart: return "HD_Company_HarvestMartDesc";
                 default: return "HD_Company_Service_Unavailable";
             }
         }
@@ -106,6 +120,7 @@ namespace Helodrace
                 case TelegraphCompany.ForwardDynamics: return "HD_Company_Service_ForwardDynamics";
                 case TelegraphCompany.HalberdAerospace: return "HD_Company_Service_Halberd";
                 case TelegraphCompany.Loomwing: return "HD_Company_Service_Loomwing";
+                case TelegraphCompany.HarvestMart: return "HD_Company_Service_HarvestMart";
                 default: return "HD_Company_Service_Unavailable";
             }
         }
