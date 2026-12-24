@@ -1,9 +1,10 @@
 # Runs Start-CombatCapture.ps1 once per (scenario x raid mode), one RimWorld instance at a time, and archives every
 # capture (video, JSONL logs, report, replay) under <ArchiveRoot>\<yyyyMMdd_HHmmss>_<Label>\<scenario>_<mode>\, then
-# writes suite_summary.md with a per-run comparison table and every run's scenario setup and detected anomalies.
+# writes suite_summary.md with a per-run comparison table and every run's scenario setup and detected anomalies, and
+# issues.md with the movement analysis of every run against the last suite (kept in <ArchiveRoot>\history.tsv).
 param(
     [string]$ArchiveRoot = 'H:\Helodrace-RaidAI-Captures',
-    [string]$SaveFile = 'C:\Users\human\.gemini\antigravity\brain\9bc419b8-a298-4bff-addc-0b2b22dd3164\scratch\sim\SimColony_sanitized.rws',
+    [string]$SaveFile = 'H:\Helodrace-RaidAI-Captures\_saves\SimColony_sanitized.rws',
     [string[]]$Modes = @('1945', 'marine'),
     [ValidateSet('default','notrap','encounter')][string[]]$Scenarios = @('notrap', 'encounter'),
     # The vanilla raid strategy of every run.
@@ -23,6 +24,7 @@ param(
     [switch]$NoVideo
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'CombatCaptureTools.ps1')
 
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
 $capture = Join-Path $PSScriptRoot 'Start-CombatCapture.ps1'
@@ -105,7 +107,7 @@ foreach ($r in $results) {
     $grenades = Get-ReportValue $report 'Grenade throws = \*\*(\d+)\*\*'
     $anomalyCount = Get-ReportValue $report '## Detected Anomalies \((\d+)\)'
     $links = @()
-    foreach ($f in @('combat.mp4', 'replay.html', 'report.md')) {
+    foreach ($f in @('combat.mp4', 'replay.html', 'analysis.md', 'report.md')) {
         if (Test-Path -LiteralPath (Join-Path $r.Out $f)) { $links += "[$f]($($r.Run)/$f)" }
     }
     $null = $sb.AppendLine("| ``$($r.Scenario)`` | ``$($r.Mode)`` | $($r.Ticks) | $($r.Status) | $videoMb | $raiders | $colonists | $breach | $melee/$mine | $stack | $avgSpread/$peakSpread | $uTurns | $splits | $approach | $tileFrames/$tilePeak/$tileHeld | $reflex | $grenades | $anomalyCount | $($links -join ' · ') |")
@@ -128,7 +130,10 @@ $null = $sb.Append($anomalySections.ToString())
 $summaryPath = Join-Path $suiteDir 'suite_summary.md'
 [IO.File]::WriteAllText($summaryPath, $sb.ToString(), [Text.UTF8Encoding]::new($false))
 
+Invoke-CombatAnalysis suite $suiteDir $commit
+
 Write-Host "=== SUITE COMPLETE ==="
+Write-Host "Issues : $(Join-Path $suiteDir 'issues.md')"
 Write-Host "Summary: $summaryPath"
 Get-Content -LiteralPath $summaryPath -Encoding UTF8
 if ($results | Where-Object { $_.Status -ne 'OK' }) { throw "One or more runs failed; see $summaryPath" }

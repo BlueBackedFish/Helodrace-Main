@@ -21,8 +21,10 @@ namespace Helodrace.Tests.RaidAI;
 /// Automated combat video + structured movement/action log recorder.
 /// Activated ONLY when -hdRaidRecord=&lt;outDir&gt; is passed on the command line.
 /// Produces video PNG frames (default 1920x1080 every 5 ticks, -hdRaidRecordWidth/Height/FrameInterval/Zoom),
-/// map.json, frames.jsonl (every 10 ticks), events.jsonl (discrete events),
-/// report.md (timestamped anomaly summary synced to video mm:ss), ready.txt, and complete.txt.
+/// map.json, frames.jsonl (every pawn on the map, every 10 ticks), moves.jsonl (every cell change of every pawn),
+/// events.jsonl (jobs started and ended, orders and decisions with the code that made them, shots, hits, casualties),
+/// report.md (anomaly summary), ready.txt, and complete.txt. Every time is a position in combat.mp4.
+/// Source/Tests/RaidAIAnalysis reads these files and finds stalls and unnatural movement.
 /// </summary>
 [StaticConstructorOnStartup]
 public static class CombatRecorderBoot
@@ -44,6 +46,11 @@ public static class CombatRecorderPatches
     public static Action<Pawn, Job, Job> OnJobStart;
     public static Action<Pawn, DamageInfo> OnDamage;
     public static Action<Pawn, Verb, LocalTargetInfo> OnVerbCast;
+    public static Action<Pawn, Job, JobCondition> OnJobEnd;
+    public static Action<Pawn, LocalTargetInfo> OnPathFail;
+    public static Action<RaidMember, RaidOrder> OnOrder;
+    public static Action<RaidUnit, string> OnUnitDecision;
+    public static Action<RaidForce, string> OnForceDecision;
     public static int JobLoopErrors;
 
     [HarmonyPatch(typeof(Pawn_JobTracker), nameof(Pawn_JobTracker.StartJob))]
@@ -58,6 +65,54 @@ public static class CombatRecorderPatches
         {
             if (CombatRecorder.Active && ___pawn != null && newJob != null)
                 OnJobStart?.Invoke(___pawn, __state, newJob);
+        }
+    }
+
+    [HarmonyPatch(typeof(Pawn_JobTracker), "CleanupCurrentJob")]
+    public static class Patch_JobEnd
+    {
+        public static void Prefix(Pawn ___pawn, JobCondition condition)
+        {
+            Job job = ___pawn?.CurJob;
+            if (CombatRecorder.Active && job != null) OnJobEnd?.Invoke(___pawn, job, condition);
+        }
+    }
+
+    [HarmonyPatch(typeof(Pawn_PathFollower), "PatherFailed")]
+    public static class Patch_PathFail
+    {
+        public static void Prefix(Pawn ___pawn, LocalTargetInfo ___destination)
+        {
+            if (CombatRecorder.Active && ___pawn != null) OnPathFail?.Invoke(___pawn, ___destination);
+        }
+    }
+
+    [HarmonyPatch(typeof(RaidDuties), nameof(RaidDuties.Order))]
+    public static class Patch_Order
+    {
+        public static void Prefix(RaidMember member, out RaidOrder __state) => __state = member.order;
+
+        public static void Postfix(RaidMember member, bool __result, RaidOrder __state)
+        {
+            if (CombatRecorder.Active && __result && member?.pawn != null) OnOrder?.Invoke(member, __state);
+        }
+    }
+
+    [HarmonyPatch(typeof(RaidUnit), nameof(RaidUnit.RecordDecision))]
+    public static class Patch_UnitDecision
+    {
+        public static void Postfix(RaidUnit __instance, string reason)
+        {
+            if (CombatRecorder.Active) OnUnitDecision?.Invoke(__instance, reason);
+        }
+    }
+
+    [HarmonyPatch(typeof(RaidForce), nameof(RaidForce.RecordDecision))]
+    public static class Patch_ForceDecision
+    {
+        public static void Postfix(RaidForce __instance, string reason)
+        {
+            if (CombatRecorder.Active) OnForceDecision?.Invoke(__instance, reason);
         }
     }
 
@@ -138,6 +193,19 @@ public sealed class CombatRecorder : GameComponent
 
     private StreamWriter framesWriter;
     private StreamWriter eventsWriter;
+    private StreamWriter movesWriter;
+
+    // Every pawn seen on the map since the raid arrived, for the movement log.
+    private sealed class Track
+    {
+        public Pawn pawn;
+        public string side;
+        public IntVec3 cell = IntVec3.Invalid;
+        public bool gone;
+    }
+    private readonly Dictionary<int, Track> tracks = new Dictionary<int, Track>();
+    private readonly List<Track> trackList = new List<Track>();
+    private int captureFailures, missedOrders, missedDecisions;
 
     // Anomaly & state trackers
     private sealed class PawnState
@@ -192,7 +260,10 @@ public sealed class CombatRecorder : GameComponent
     public CombatRecorder(Game game) { }
 
     private static GameComponent_RaidForces Registry => GameComponent_RaidForces.Instance;
-    private double WallSec => wallClock.IsRunning ? wallClock.Elapsed.TotalSeconds : 0.0;
+    private int videoFps = 24;
+    // The position in combat.mp4 of the frame captured next; without video, where it would be.
+    private double VideoSec => captureFrames ? frameIndex / (double)videoFps
+        : Math.Max(0, GenTicks.TicksGame - raidTick) / (double)frameInterval / videoFps;
 
     private static string FmtTime(double sec)
     {
@@ -318,6 +389,8 @@ public sealed class CombatRecorder : GameComponent
             frameInterval = Math.Max(1, fi);
         if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordZoom", out string zs) && float.TryParse(zs, NumberStyles.Float, CultureInfo.InvariantCulture, out float z) && z > 0f)
             captureZoom = z;
+        if (GenCommandLine.TryGetCommandLineArg("hdRaidRecordFps", out string fpss) && int.TryParse(fpss, NumberStyles.Integer, CultureInfo.InvariantCulture, out int fpsv) && fpsv > 0)
+            videoFps = fpsv;
     }
 
     private Faction EnsureHostile(string defName)
@@ -388,12 +461,18 @@ public sealed class CombatRecorder : GameComponent
             captureTex = new Texture2D(captureWidth, captureHeight, TextureFormat.RGB24, false);
         }
         framesWriter = new StreamWriter(Path.Combine(outDir, "frames.jsonl"), false, Encoding.UTF8) { AutoFlush = false };
-        eventsWriter = new StreamWriter(Path.Combine(outDir, "events.jsonl"), false, Encoding.UTF8) { AutoFlush = true };
+        eventsWriter = new StreamWriter(Path.Combine(outDir, "events.jsonl"), false, Encoding.UTF8) { AutoFlush = false };
+        movesWriter = new StreamWriter(Path.Combine(outDir, "moves.jsonl"), false, Encoding.UTF8) { AutoFlush = false };
 
         CombatRecorderPatches.JobLoopErrors = 0;
         CombatRecorderPatches.OnJobStart = HandleJobStart;
         CombatRecorderPatches.OnDamage = HandleDamage;
         CombatRecorderPatches.OnVerbCast = HandleVerbCast;
+        CombatRecorderPatches.OnJobEnd = HandleJobEnd;
+        CombatRecorderPatches.OnPathFail = HandlePathFail;
+        CombatRecorderPatches.OnOrder = HandleOrder;
+        CombatRecorderPatches.OnUnitDecision = HandleUnitDecision;
+        CombatRecorderPatches.OnForceDecision = HandleForceDecision;
         Active = true;
         wallClock.Restart();
 
@@ -402,7 +481,169 @@ public sealed class CombatRecorder : GameComponent
         File.WriteAllText(Path.Combine(outDir, "ready.txt"), $"RAID_READY tick={tick} mode={mode} scenario={scenario} raiders={raiders.Count} wallUtc={DateTime.UtcNow:o}\n");
         lordToil = raiders.Select(r => r.GetLord()?.CurLordToil?.GetType().Name).FirstOrDefault(n => n != null) ?? "none";
         WriteEvent(tick, "RaidStart", $"\"mode\":\"{Esc(mode)}\",\"scenario\":\"{Esc(scenario)}\",\"strategy\":\"{Esc(strategyUsed)}\",\"toil\":\"{Esc(lordToil)}\",\"raiders\":{raiders.Count},\"colonists\":{colonists.Count},\"points\":{Num(points)}");
+        foreach (RaidForce f in forces)
+            foreach (RaidUnit u in f.Units)
+            {
+                // What was decided and ordered while the raid was still arriving.
+                if (!u.lastDecision.NullOrEmpty()) HandleUnitDecision(u, u.lastDecision);
+                foreach (RaidMember m in u.members)
+                    if (m.pawn != null && m.order != RaidOrder.None) HandleOrder(m, RaidOrder.None);
+            }
+        TrackPawns(tick);
         SampleFrame(tick);
+    }
+
+    // ---- Every pawn: arrivals, cell changes, departures ----
+
+    private string SideOf(Pawn p) => raiderIds.Contains(p.thingIDNumber) ? "raider" : colonistIds.Contains(p.thingIDNumber) ? "colonist"
+        : p.Faction == raidFaction ? "raider-other" : p.Faction == Faction.OfPlayer ? "colony-other" : p.RaceProps.Animal ? "animal" : "other";
+
+    private void TrackPawns(int tick)
+    {
+        IReadOnlyList<Pawn> spawned = map.mapPawns.AllPawnsSpawned;
+        for (int i = 0; i < spawned.Count; i++)
+        {
+            Pawn p = spawned[i];
+            if (tracks.TryGetValue(p.thingIDNumber, out Track known)) { known.gone = false; continue; }
+            // Reinforcements and pawns that came later are followed like the first ones.
+            if (p.RaceProps.Humanlike && p.Faction == raidFaction && raiderIds.Add(p.thingIDNumber))
+            {
+                raiders.Add(p);
+                states[p.thingIDNumber] = new PawnState { pawn = p, lastCell = p.Position, stillSince = tick };
+            }
+            else if (p.IsFreeColonist && colonistIds.Add(p.thingIDNumber)) colonists.Add(p);
+            var t = new Track { pawn = p, side = SideOf(p) };
+            tracks[p.thingIDNumber] = t;
+            trackList.Add(t);
+            RaidMember m = Registry?.MemberOf(p);
+            WriteEvent(tick, "Spawn", $"\"id\":{p.thingIDNumber},\"pawn\":\"{Esc(p.LabelShort)}\",\"side\":\"{t.side}\",\"kind\":\"{Esc(p.kindDef?.defName ?? "-")}\",\"faction\":\"{Esc(p.Faction?.def.defName ?? "-")}\",\"role\":\"{Esc(m?.Role.defName ?? "-")}\",\"unit\":\"{(m == null ? "-" : Esc(m.unit.def.defName) + "#" + m.unit.number)}\",\"weapon\":\"{Esc(p.equipment?.Primary?.def.defName ?? "-")}\",\"hostile\":{(p.HostileTo(Faction.OfPlayer) ? "true" : "false")},\"x\":{p.Position.x},\"z\":{p.Position.z}");
+        }
+        for (int i = 0; i < trackList.Count; i++)
+        {
+            Track t = trackList[i];
+            Pawn p = t.pawn;
+            if (p.Spawned && p.Map == map)
+            {
+                if (p.Position == t.cell) continue;
+                t.cell = p.Position;
+                movesWriter?.WriteLine($"[{tick - raidTick},{p.thingIDNumber},{t.cell.x},{t.cell.z}]");
+            }
+            else if (!t.gone)
+            {
+                t.gone = true;
+                WriteEvent(tick, "Gone", $"\"id\":{p.thingIDNumber},\"pawn\":\"{Esc(p.LabelShort)}\",\"dead\":{(p.Dead ? "true" : "false")},\"carried\":{(p.ParentHolder is Pawn_CarryTracker ? "true" : "false")},\"x\":{t.cell.x},\"z\":{t.cell.z}");
+            }
+        }
+    }
+
+    // ---- Who decided it ----
+
+    // Plumbing between the code that decided and the hook; naming it would explain nothing.
+    private static readonly HashSet<string> Plumbing = new HashSet<string>
+    {
+        "Pawn_JobTracker", "RaidDuties", "RaidUnit", "RaidForce", "CombatRecorder", "CombatRecorderPatches"
+    };
+
+    /// <summary>
+    /// The code that led here, nearest first: up to three Helodrace methods, or the first two engine methods
+    /// when no Helodrace code is on the stack. Harmony replacements carry their name but no declaring type.
+    /// </summary>
+    private static string Caller()
+    {
+        StackFrame[] frames = new StackTrace(2, false).GetFrames();
+        var own = new List<string>(3);
+        var engine = new List<string>(2);
+        for (int i = 0; i < frames.Length && own.Count < 3; i++)
+        {
+            System.Reflection.MethodBase method = frames[i].GetMethod();
+            if (method == null) continue;
+            Type type = method.DeclaringType;
+            string name = method.Name, space = type?.Namespace ?? "";
+            if (type == null)
+            {
+                // "Namespace.Type.Method_Patch1" or "Namespace.Type::Method_Patch1".
+                string full = name.Replace("::", ".");
+                int patch = full.LastIndexOf("_Patch", StringComparison.Ordinal);
+                if (patch > 0) full = full.Substring(0, patch);
+                int paren = full.IndexOf('(');
+                if (paren > 0) full = full.Substring(0, paren);
+                string[] parts = full.Split('.');
+                if (parts.Length < 2) continue;
+                name = parts[parts.Length - 2] + "." + parts[parts.Length - 1];
+                space = string.Join(".", parts.Take(parts.Length - 2));
+                if (Plumbing.Contains(parts[parts.Length - 2])) continue;
+            }
+            else
+            {
+                Type outer = type;
+                while (outer.DeclaringType != null) outer = outer.DeclaringType;
+                if (Plumbing.Contains(outer.Name) || space.StartsWith("Helodrace.Tests", StringComparison.Ordinal)) continue;
+                // A lambda or local function shows the method it was written in.
+                if (name.StartsWith("<", StringComparison.Ordinal) && name.IndexOf('>') > 1) name = name.Substring(1, name.IndexOf('>') - 1);
+                name = outer.Name + "." + name;
+            }
+            if (space.StartsWith("Helodrace", StringComparison.Ordinal)) { if (!own.Contains(name)) own.Add(name); }
+            else if (own.Count == 0 && engine.Count < 2 && (space.StartsWith("Verse", StringComparison.Ordinal) || space.StartsWith("RimWorld", StringComparison.Ordinal))) engine.Add(name);
+        }
+        return string.Join(" < ", own.Count > 0 ? own : engine);
+    }
+
+    // The squad a unit is or belongs to; -1 above squad level.
+    private static int SquadNumber(RaidUnit u)
+    {
+        for (; u != null; u = u.parent) if (u.def.echelon == Echelon.Squad) return u.number;
+        return -1;
+    }
+
+    private static string UnitTag(RaidUnit u) => u.def.defName + "#" + u.number;
+
+    private void HandleUnitDecision(RaidUnit unit, string decision)
+    {
+        if (!forces.Contains(unit.force)) return;
+        lastDecision[unit] = decision ?? "";
+        WriteDecision(UnitTag(unit), SquadNumber(unit), decision, Caller());
+    }
+
+    private void HandleForceDecision(RaidForce force, string decision)
+    {
+        if (forces.Contains(force)) WriteDecision("Force#" + force.id, -1, decision, Caller());
+    }
+
+    private void WriteDecision(string unit, int squad, string decision, string by)
+    {
+        if (string.IsNullOrEmpty(decision)) return;
+        if (decision.StartsWith("Reflex:")) reflexCount++;
+        if (decision.StartsWith("Approach: stack up")) approachStacks++;
+        else if (decision == "Approach: cohesive march" || decision == "Approach: fireteam march") approachMarches++;
+        WriteEvent(GenTicks.TicksGame, "Decision", $"\"unit\":\"{Esc(unit)}\",\"sq\":{squad},\"decision\":\"{Esc(decision)}\",\"by\":\"{Esc(by)}\"");
+    }
+
+    private void HandleOrder(RaidMember m, RaidOrder old)
+    {
+        if (states.TryGetValue(m.pawn.thingIDNumber, out PawnState st)) WriteOrder(m, st, old, Caller());
+    }
+
+    private void WriteOrder(RaidMember m, PawnState st, RaidOrder old, string by)
+    {
+        Pawn p = m.pawn;
+        WriteEvent(GenTicks.TicksGame, "Order", $"\"id\":{p.thingIDNumber},\"pawn\":\"{Esc(p.LabelShort)}\",\"old\":\"{old}\",\"order\":\"{m.order}\",\"fx\":{m.orderFocus.x},\"fz\":{m.orderFocus.z},\"rad\":{Num(m.orderRadius)},\"fh\":{(m.funnelHold ? "true" : "false")},\"bh\":{(m.breacherHold ? "true" : "false")},\"by\":\"{Esc(by)}\"");
+        st.lastOrder = m.order;
+        st.lastOrderFocus = m.orderFocus;
+        st.lastFunnelHold = m.funnelHold;
+        st.lastBreacherHold = m.breacherHold;
+    }
+
+    private void HandleJobEnd(Pawn pawn, Job job, JobCondition condition)
+    {
+        if (!tracks.ContainsKey(pawn.thingIDNumber)) return;
+        int tick = GenTicks.TicksGame;
+        WriteEvent(tick, "JobEnd", $"\"id\":{pawn.thingIDNumber},\"job\":\"{Esc(job.def?.defName ?? "-")}\",\"cond\":\"{condition}\",\"dur\":{tick - job.startTick},\"by\":\"{Esc(Caller())}\"");
+    }
+
+    private void HandlePathFail(Pawn pawn, LocalTargetInfo dest)
+    {
+        if (!tracks.ContainsKey(pawn.thingIDNumber)) return;
+        WriteEvent(GenTicks.TicksGame, "PathFail", $"\"id\":{pawn.thingIDNumber},\"dx\":{(dest.IsValid ? dest.Cell.x : -1)},\"dz\":{(dest.IsValid ? dest.Cell.z : -1)}");
     }
 
     // ---- Scenarios ----
@@ -575,12 +816,13 @@ public sealed class CombatRecorder : GameComponent
     private void WriteEvent(int tick, string kind, string extraJson)
     {
         if (eventsWriter == null) return;
-        eventsWriter.WriteLine($"{{\"tick\":{tick},\"rel\":{tick - raidTick},\"t\":{Num(WallSec)},\"type\":\"{kind}\",{extraJson}}}");
+        eventsWriter.WriteLine($"{{\"tick\":{tick},\"rel\":{tick - raidTick},\"t\":{Num(VideoSec)},\"type\":\"{kind}\",{extraJson}}}");
     }
 
     private void HandleJobStart(Pawn pawn, Job oldJob, Job newJob)
     {
-        if (!raiderIds.Contains(pawn.thingIDNumber)) return;
+        if (!tracks.ContainsKey(pawn.thingIDNumber)) return;
+        bool raider = raiderIds.Contains(pawn.thingIDNumber);
         int tick = GenTicks.TicksGame;
         string defName = newJob.def?.defName ?? "-";
         string oldName = oldJob?.def?.defName ?? "-";
@@ -589,9 +831,9 @@ public sealed class CombatRecorder : GameComponent
         RaidMember m = Registry?.MemberOf(pawn);
         string order = m == null ? "-" : m.order.ToString();
 
-        if (defName == CompSledgehammerBreach.JobDefName) breachToolStarts++;
-        if (defName == InventoryGrenadeUtility.ThrowJobName) ordnanceCount++;
-        if ((defName == "AttackMelee" || defName == "Mine") && newJob.targetA.Thing is Building b && (b.def.IsWall || b is Building_Door))
+        if (raider && defName == CompSledgehammerBreach.JobDefName) breachToolStarts++;
+        if (raider && defName == InventoryGrenadeUtility.ThrowJobName) ordnanceCount++;
+        if (raider && (defName == "AttackMelee" || defName == "Mine") && newJob.targetA.Thing is Building b && (b.def.IsWall || b is Building_Door))
         {
             if (defName == "AttackMelee") meleeWallStarts++; else mineWallStarts++;
             if (m != null && states.TryGetValue(pawn.thingIDNumber, out PawnState ps) && tick - ps.lastWallBashFlagTick >= 180)
@@ -601,7 +843,7 @@ public sealed class CombatRecorder : GameComponent
                 if (hasBreacher && (!sq.HasActiveStackUp || sq.StackUp.stage != StackUpStage.Prep))
                 {
                     ps.lastWallBashFlagTick = tick;
-                    anomalies.Add($"- **[{FmtTime(WallSec)} | t+{tick - raidTick}] Non-tool wall bash**: `{pawn.LabelShort}` ({m.Role.defName}) started `{defName}` on `{b.def.defName}`@{b.Position} while squad has a live breacher (order={order}, stack={sq.StackUp.stage})");
+                    anomalies.Add($"- **[{FmtTime(VideoSec)} | t+{tick - raidTick}] Non-tool wall bash**: `{pawn.LabelShort}` ({m.Role.defName}) started `{defName}` on `{b.def.defName}`@{b.Position} while squad has a live breacher (order={order}, stack={sq.StackUp.stage})");
                 }
             }
         }
@@ -615,11 +857,11 @@ public sealed class CombatRecorder : GameComponent
             if (st.recentJobTicks.Count >= 6 && tick - st.lastThrashFlagTick >= 180)
             {
                 st.lastThrashFlagTick = tick;
-                anomalies.Add($"- **[{FmtTime(WallSec)} | t+{tick - raidTick}] Job thrashing**: `{pawn.LabelShort}` started {st.recentJobTicks.Count} jobs in 120t (latest: `{oldName}` -> `{defName}`, order={order})");
+                anomalies.Add($"- **[{FmtTime(VideoSec)} | t+{tick - raidTick}] Job thrashing**: `{pawn.LabelShort}` started {st.recentJobTicks.Count} jobs in 120t (latest: `{oldName}` -> `{defName}`, order={order})");
             }
         }
 
-        WriteEvent(tick, "Job", $"\"id\":{pawn.thingIDNumber},\"pawn\":\"{Esc(pawn.LabelShort)}\",\"old\":\"{Esc(oldName)}\",\"job\":\"{Esc(defName)}\",\"target\":\"{Esc(targetName)}\",\"giver\":\"{Esc(giver)}\",\"order\":\"{Esc(order)}\",\"x\":{pawn.Position.x},\"z\":{pawn.Position.z}");
+        WriteEvent(tick, "Job", $"\"id\":{pawn.thingIDNumber},\"pawn\":\"{Esc(pawn.LabelShort)}\",\"old\":\"{Esc(oldName)}\",\"job\":\"{Esc(defName)}\",\"target\":\"{Esc(targetName)}\",\"tx\":{(newJob.targetA.IsValid ? newJob.targetA.Cell.x : -1)},\"tz\":{(newJob.targetA.IsValid ? newJob.targetA.Cell.z : -1)},\"giver\":\"{Esc(giver)}\",\"order\":\"{Esc(order)}\",\"duty\":\"{Esc(pawn.mindState?.duty?.def.defName ?? "-")}\",\"forced\":{(newJob.playerForced ? "true" : "false")},\"x\":{pawn.Position.x},\"z\":{pawn.Position.z}");
     }
 
     private void HandleDamage(Pawn victim, DamageInfo dinfo)
@@ -634,12 +876,12 @@ public sealed class CombatRecorder : GameComponent
             st.lastHitTick = tick;
             st.hitReacted = false;
         }
-        WriteEvent(tick, "Hit", $"\"victim\":\"{Esc(victim.LabelShort)}\",\"isRaider\":{(raiderIds.Contains(victim.thingIDNumber) ? "true" : "false")},\"instigator\":\"{Esc(dinfo.Instigator?.LabelShort ?? "-")}\",\"dmg\":{Num(dinfo.Amount)},\"cover\":{Num(cov)},\"dist\":{Num(dist)},\"x\":{victim.PositionHeld.x},\"z\":{victim.PositionHeld.z}");
+        WriteEvent(tick, "Hit", $"\"id\":{victim.thingIDNumber},\"iid\":{dinfo.Instigator?.thingIDNumber ?? -1},\"victim\":\"{Esc(victim.LabelShort)}\",\"isRaider\":{(raiderIds.Contains(victim.thingIDNumber) ? "true" : "false")},\"instigator\":\"{Esc(dinfo.Instigator?.LabelShort ?? "-")}\",\"dmg\":{Num(dinfo.Amount)},\"cover\":{Num(cov)},\"dist\":{Num(dist)},\"x\":{victim.PositionHeld.x},\"z\":{victim.PositionHeld.z}");
     }
 
     private void HandleVerbCast(Pawn caster, Verb verb, LocalTargetInfo target)
     {
-        if (!raiderIds.Contains(caster.thingIDNumber)) return;
+        if (!tracks.ContainsKey(caster.thingIDNumber)) return;
         int tick = GenTicks.TicksGame;
         if (states.TryGetValue(caster.thingIDNumber, out PawnState st))
         {
@@ -649,12 +891,40 @@ public sealed class CombatRecorder : GameComponent
         WriteEvent(tick, "Shot", $"\"id\":{caster.thingIDNumber},\"pawn\":\"{Esc(caster.LabelShort)}\",\"verb\":\"{Esc(verb.GetType().Name)}\",\"tx\":{target.Cell.x},\"tz\":{target.Cell.z}");
     }
 
+    // Center cell and half height in cells: whether a pawn was in the picture.
+    private static string CamView()
+    {
+        CameraDriver cam = Find.CameraDriver;
+        return cam == null ? "" : $"{cam.MapPosition.x},{cam.MapPosition.z},{Num(cam.RootSize)}";
+    }
+
+    private static string Walk(Pawn p, bool alive)
+    {
+        bool moving = alive && p.pather?.Moving == true;
+        IntVec3 dest = moving ? p.pather.Destination.Cell : IntVec3.Invalid;
+        return $"\"mv\":{(moving ? "true" : "false")},\"dx\":{(dest.IsValid ? dest.x : -1)},\"dz\":{(dest.IsValid ? dest.z : -1)}";
+    }
+
+    // The job step, and whether another pawn blocks the next cell of the path.
+    private static string Motion(Pawn p, bool alive)
+    {
+        string toil = "-";
+        bool blocked = false;
+        if (alive)
+        {
+            JobDriver driver = p.jobs?.curDriver;
+            if (driver != null) toil = driver.CurToilString ?? "-";
+            blocked = p.pather?.Moving == true && p.pather.WillCollideNextCell;
+        }
+        return $"\"toil\":\"{Esc(toil)}\",\"blk\":{(blocked ? "true" : "false")}";
+    }
+
     private void SampleFrame(int tick)
     {
         if (framesWriter == null) return;
         MapComponent_RaidDanger danger = MapComponent_RaidDanger.For(map);
         var sb = new StringBuilder(4096);
-        sb.Append($"{{\"tick\":{tick},\"rel\":{tick - raidTick},\"t\":{Num(WallSec)},\"raiders\":[");
+        sb.Append($"{{\"tick\":{tick},\"rel\":{tick - raidTick},\"t\":{Num(VideoSec)},\"cam\":[{CamView()}],\"raiders\":[");
         for (int i = 0; i < raiders.Count; i++)
         {
             if (i > 0) sb.Append(',');
@@ -667,7 +937,7 @@ public sealed class CombatRecorder : GameComponent
             bool moving = alive && p.pather?.Moving == true;
             IntVec3 dest = moving ? p.pather.Destination.Cell : IntVec3.Invalid;
             string stance = alive && p.stances?.curStance != null ? p.stances.curStance.GetType().Name : "-";
-            sb.Append($"{{\"id\":{p.thingIDNumber},\"n\":\"{Esc(p.LabelShort)}\",\"r\":\"{Esc(m?.Role.defName ?? "-")}\",\"sq\":{(m != null ? RaidSquadBrain.SquadOf(m).number : -1)},\"tm\":{(m != null && m.unit.def.echelon == Echelon.Team ? m.unit.number : -1)},\"x\":{p.PositionHeld.x},\"z\":{p.PositionHeld.z},\"alive\":{(alive ? "true" : "false")},\"down\":{(p.Downed ? "true" : "false")},\"ord\":\"{(m != null ? m.order.ToString() : "-")}\",\"fx\":{(m != null && m.orderFocus.IsValid ? m.orderFocus.x : -1)},\"fz\":{(m != null && m.orderFocus.IsValid ? m.orderFocus.z : -1)},\"job\":\"{Esc(p.CurJobDef?.defName ?? "-")}\",\"mv\":{(moving ? "true" : "false")},\"dx\":{(dest.IsValid ? dest.x : -1)},\"dz\":{(dest.IsValid ? dest.z : -1)},\"cov\":{Num(cov)},\"sup\":{Num(supp)},\"fun\":{(inFunnel ? "true" : "false")},\"st\":\"{Esc(stance)}\"}}");
+            sb.Append($"{{\"id\":{p.thingIDNumber},\"n\":\"{Esc(p.LabelShort)}\",\"r\":\"{Esc(m?.Role.defName ?? "-")}\",\"sq\":{(m != null ? RaidSquadBrain.SquadOf(m).number : -1)},\"tm\":{(m != null && m.unit.def.echelon == Echelon.Team ? m.unit.number : -1)},\"x\":{p.PositionHeld.x},\"z\":{p.PositionHeld.z},\"alive\":{(alive ? "true" : "false")},\"down\":{(p.Downed ? "true" : "false")},\"ord\":\"{(m != null ? m.order.ToString() : "-")}\",\"fx\":{(m != null && m.orderFocus.IsValid ? m.orderFocus.x : -1)},\"fz\":{(m != null && m.orderFocus.IsValid ? m.orderFocus.z : -1)},\"job\":\"{Esc(p.CurJobDef?.defName ?? "-")}\",\"mv\":{(moving ? "true" : "false")},\"dx\":{(dest.IsValid ? dest.x : -1)},\"dz\":{(dest.IsValid ? dest.z : -1)},\"cov\":{Num(cov)},\"sup\":{Num(supp)},\"fun\":{(inFunnel ? "true" : "false")},\"rad\":{Num(m?.orderRadius ?? 0f)},\"hold\":\"{(m == null ? "" : RaidDrones.IsOperatorPost(m) ? "drone" : m.breacherHold ? "breacher" : m.funnelHold ? "funnel" : "")}\",{Motion(p, alive)},\"st\":\"{Esc(stance)}\"}}");
         }
         sb.Append("],\"colonists\":[");
         for (int i = 0; i < colonists.Count; i++)
@@ -675,7 +945,17 @@ public sealed class CombatRecorder : GameComponent
             if (i > 0) sb.Append(',');
             Pawn c = colonists[i];
             bool alive = c.Spawned && !c.Dead;
-            sb.Append($"{{\"id\":{c.thingIDNumber},\"n\":\"{Esc(c.LabelShort)}\",\"x\":{c.PositionHeld.x},\"z\":{c.PositionHeld.z},\"alive\":{(alive ? "true" : "false")},\"down\":{(c.Downed ? "true" : "false")},\"job\":\"{Esc(c.CurJobDef?.defName ?? "-")}\"}}");
+            sb.Append($"{{\"id\":{c.thingIDNumber},\"n\":\"{Esc(c.LabelShort)}\",\"x\":{c.PositionHeld.x},\"z\":{c.PositionHeld.z},\"alive\":{(alive ? "true" : "false")},\"down\":{(c.Downed ? "true" : "false")},\"job\":\"{Esc(c.CurJobDef?.defName ?? "-")}\",\"drafted\":{(c.Drafted ? "true" : "false")},\"cov\":{Num(alive ? CoverUtility.TotalSurroundingCoverScore(c.Position, map) : 0f)},{Walk(c, alive)},{Motion(c, alive)},\"st\":\"{Esc(alive && c.stances?.curStance != null ? c.stances.curStance.GetType().Name : "-")}\"}}");
+        }
+        sb.Append("],\"others\":[");
+        bool firstOther = true;
+        foreach (Track t in trackList)
+        {
+            Pawn p = t.pawn;
+            if (raiderIds.Contains(p.thingIDNumber) || colonistIds.Contains(p.thingIDNumber) || !p.Spawned || p.Dead) continue;
+            if (!firstOther) sb.Append(',');
+            firstOther = false;
+            sb.Append($"{{\"id\":{p.thingIDNumber},\"n\":\"{Esc(p.LabelShort)}\",\"side\":\"{t.side}\",\"x\":{p.Position.x},\"z\":{p.Position.z},\"alive\":true,\"down\":{(p.Downed ? "true" : "false")},\"job\":\"{Esc(p.CurJobDef?.defName ?? "-")}\",{Walk(p, true)}}}");
         }
         sb.Append("],\"stackUps\":[");
         bool firstStack = true;
@@ -720,12 +1000,16 @@ public sealed class CombatRecorder : GameComponent
                 frameIndex++;
             }
         }
-        catch { }
+        catch (Exception e)
+        {
+            if (captureFailures++ == 0) Log.Warning("Combat recorder could not capture a video frame: " + e);
+        }
     }
 
     private void TrackUnitsAndAnomalies(int tick)
     {
         MapComponent_RaidDanger danger = MapComponent_RaidDanger.For(map);
+        TrackPawns(tick);
 
         // Unit decisions & StackUp transitions
         foreach (RaidForce f in forces)
@@ -734,14 +1018,9 @@ public sealed class CombatRecorder : GameComponent
                 string dec = u.lastDecision ?? "";
                 if (!lastDecision.TryGetValue(u, out string prev) || prev != dec)
                 {
+                    // The hook logs every decision as it is made; one found here got past it.
                     lastDecision[u] = dec;
-                    if (!string.IsNullOrEmpty(dec))
-                    {
-                        if (dec.StartsWith("Reflex:")) reflexCount++;
-                        if (dec.StartsWith("Approach: stack up")) approachStacks++;
-                        else if (dec == "Approach: cohesive march") approachMarches++;
-                        WriteEvent(tick, "Decision", $"\"unit\":\"{Esc(u.def.defName)}#{u.number}\",\"decision\":\"{Esc(dec)}\"");
-                    }
+                    if (!string.IsNullOrEmpty(dec)) { missedDecisions++; WriteDecision(UnitTag(u), SquadNumber(u), dec, "(polled)"); }
                 }
                 StackUpStage stg = u.HasActiveStackUp ? u.StackUp.stage : StackUpStage.None;
                 if (!lastStackStage.TryGetValue(u, out StackUpStage prevStg) || prevStg != stg)
@@ -761,12 +1040,12 @@ public sealed class CombatRecorder : GameComponent
             Pawn p = st.pawn;
             if (p.Dead || p.Destroyed)
             {
-                if (!st.dead) { st.dead = true; raiderDeaths++; WriteEvent(tick, "Dead", $"\"pawn\":\"{Esc(p.LabelShort)}\",\"isRaider\":true"); }
+                if (!st.dead) { st.dead = true; raiderDeaths++; WriteEvent(tick, "Dead", $"\"id\":{p.thingIDNumber},\"pawn\":\"{Esc(p.LabelShort)}\",\"isRaider\":true"); }
                 continue;
             }
             if (p.Downed)
             {
-                if (!st.downed) { st.downed = true; raiderDowns++; WriteEvent(tick, "Down", $"\"pawn\":\"{Esc(p.LabelShort)}\",\"isRaider\":true"); }
+                if (!st.downed) { st.downed = true; raiderDowns++; WriteEvent(tick, "Down", $"\"id\":{p.thingIDNumber},\"pawn\":\"{Esc(p.LabelShort)}\",\"isRaider\":true"); }
                 continue;
             }
             if (!p.Spawned) continue;
@@ -774,11 +1053,8 @@ public sealed class CombatRecorder : GameComponent
             RaidMember m = Registry?.MemberOf(p);
             if (m != null && (m.order != st.lastOrder || m.orderFocus != st.lastOrderFocus || m.funnelHold != st.lastFunnelHold || m.breacherHold != st.lastBreacherHold))
             {
-                WriteEvent(tick, "Order", $"\"id\":{p.thingIDNumber},\"pawn\":\"{Esc(p.LabelShort)}\",\"old\":\"{st.lastOrder}\",\"order\":\"{m.order}\",\"fx\":{m.orderFocus.x},\"fz\":{m.orderFocus.z},\"fh\":{(m.funnelHold ? "true" : "false")},\"bh\":{(m.breacherHold ? "true" : "false")}");
-                st.lastOrder = m.order;
-                st.lastOrderFocus = m.orderFocus;
-                st.lastFunnelHold = m.funnelHold;
-                st.lastBreacherHold = m.breacherHold;
+                missedOrders++;
+                WriteOrder(m, st, st.lastOrder, "(polled)");
             }
 
             // Movement / exposed stationary streak
@@ -790,7 +1066,7 @@ public sealed class CombatRecorder : GameComponent
                     bool fired = st.lastShotTick >= st.stillSince;
                     // An operator flying his drone stands at his launch spot by design.
                     if (avgCov < 0.25f && !fired && (m == null || !RaidDrones.IsOperatorPost(m)))
-                        anomalies.Add($"- **[{FmtTime(WallSec)} | t+{st.stillSince - raidTick}..{tick - raidTick}] Exposed stationary ({tick - st.stillSince}t)**: `{p.LabelShort}` stood in open (avgCover={avgCov:0.00}) at {st.lastCell} without firing (order={m?.order}, job={p.CurJobDef?.defName})");
+                        anomalies.Add($"- **[{FmtTime(VideoSec)} | t+{st.stillSince - raidTick}..{tick - raidTick}] Exposed stationary ({tick - st.stillSince}t)**: `{p.LabelShort}` stood in open (avgCover={avgCov:0.00}) at {st.lastCell} without firing (order={m?.order}, job={p.CurJobDef?.defName})");
                 }
                 st.lastCell = p.Position;
                 st.stillSince = tick;
@@ -809,7 +1085,7 @@ public sealed class CombatRecorder : GameComponent
             if (inFunnel && !st.inFunnelFlagged)
             {
                 st.inFunnelFlagged = true;
-                anomalies.Add($"- **[{FmtTime(WallSec)} | t+{tick - raidTick}] Funnel entry**: `{p.LabelShort}` entered marked funnel at {p.Position} (order={m?.order}, job={p.CurJobDef?.defName})");
+                anomalies.Add($"- **[{FmtTime(VideoSec)} | t+{tick - raidTick}] Funnel entry**: `{p.LabelShort}` entered marked funnel at {p.Position} (order={m?.order}, job={p.CurJobDef?.defName})");
             }
             else if (!inFunnel) st.inFunnelFlagged = false;
 
@@ -825,7 +1101,7 @@ public sealed class CombatRecorder : GameComponent
                     {
                         st.lastUTurnTick = tick;
                         uTurns++;
-                        anomalies.Add($"- **[{FmtTime(WallSec)} | t+{tick - raidTick}] Sharp U-turn**: `{p.LabelShort}` #{p.thingIDNumber} {st.mark0} -> {st.mark1} -> {now} (order={m?.order}, job={p.CurJobDef?.defName})");
+                        anomalies.Add($"- **[{FmtTime(VideoSec)} | t+{tick - raidTick}] Sharp U-turn**: `{p.LabelShort}` #{p.thingIDNumber} {st.mark0} -> {st.mark1} -> {now} (order={m?.order}, job={p.CurJobDef?.defName})");
                         WriteEvent(tick, "UTurn", $"\"id\":{p.thingIDNumber},\"pawn\":\"{Esc(p.LabelShort)}\",\"x\":{now.x},\"z\":{now.z}");
                     }
                 }
@@ -841,7 +1117,7 @@ public sealed class CombatRecorder : GameComponent
         // Colonist casualties
         foreach (Pawn c in colonists)
         {
-            if (c.Dead && colonistIds.Remove(c.thingIDNumber)) { colonistDeaths++; WriteEvent(tick, "Dead", $"\"pawn\":\"{Esc(c.LabelShort)}\",\"isRaider\":false"); }
+            if (c.Dead && colonistIds.Remove(c.thingIDNumber)) { colonistDeaths++; WriteEvent(tick, "Dead", $"\"id\":{c.thingIDNumber},\"pawn\":\"{Esc(c.LabelShort)}\",\"isRaider\":false"); }
             else if (c.Downed && c.Spawned && tick % 30 == 0) { /* tracked in frames */ }
         }
     }
@@ -904,7 +1180,7 @@ public sealed class CombatRecorder : GameComponent
             {
                 lastTileStackAnomalyTick = tick;
                 string who = string.Join(", ", kv.Value.Select(p => $"`{p.LabelShort}` #{p.thingIDNumber} ({Registry?.MemberOf(p)?.order}, {p.CurJobDef?.defName})"));
-                anomalies.Add($"- **[{FmtTime(WallSec)} | t+{tick - raidTick}] Same-tile stack ({n}{(stacking ? ", stack-up" : "")})**: {who} at {kv.Key}");
+                anomalies.Add($"- **[{FmtTime(VideoSec)} | t+{tick - raidTick}] Same-tile stack ({n}{(stacking ? ", stack-up" : "")})**: {who} at {kv.Key}");
                 WriteEvent(tick, "SameTile", $"\"x\":{kv.Key.x},\"z\":{kv.Key.z},\"n\":{n},\"stackUp\":{(stacking ? "true" : "false")}");
             }
         }
@@ -937,7 +1213,7 @@ public sealed class CombatRecorder : GameComponent
                     if (lastWallSplitTick.TryGetValue(u, out int last) && tick - last < WallSplitDedupTicks) break;
                     lastWallSplitTick[u] = tick;
                     wallSplits++;
-                    anomalies.Add($"- **[{FmtTime(WallSec)} | t+{tick - raidTick}] Multi-wall split**: squad #{u.number} breaks `{first.def.defName}`@{first.Position} (`{firstPawn.LabelShort}`) and `{b.def.defName}`@{b.Position} (`{m.pawn.LabelShort}`) {first.Position.DistanceTo(b.Position):0.0} cells apart");
+                    anomalies.Add($"- **[{FmtTime(VideoSec)} | t+{tick - raidTick}] Multi-wall split**: squad #{u.number} breaks `{first.def.defName}`@{first.Position} (`{firstPawn.LabelShort}`) and `{b.def.defName}`@{b.Position} (`{m.pawn.LabelShort}`) {first.Position.DistanceTo(b.Position):0.0} cells apart");
                     WriteEvent(tick, "WallSplit", $"\"unit\":\"{Esc(u.def.defName)}#{u.number}\",\"ax\":{first.Position.x},\"az\":{first.Position.z},\"bx\":{b.Position.x},\"bz\":{b.Position.z}");
                     break;
                 }
@@ -980,24 +1256,30 @@ public sealed class CombatRecorder : GameComponent
         CombatRecorderPatches.OnJobStart = null;
         CombatRecorderPatches.OnDamage = null;
         CombatRecorderPatches.OnVerbCast = null;
+        CombatRecorderPatches.OnJobEnd = null;
+        CombatRecorderPatches.OnPathFail = null;
+        CombatRecorderPatches.OnOrder = null;
+        CombatRecorderPatches.OnUnitDecision = null;
+        CombatRecorderPatches.OnForceDecision = null;
 
         SampleFrame(tick);
         WriteEvent(tick, "RaidEnd", $"\"raiderDowns\":{raiderDowns},\"raiderDeaths\":{raiderDeaths},\"colonistDeaths\":{colonistDeaths}");
         framesWriter?.Flush(); framesWriter?.Dispose(); framesWriter = null;
         eventsWriter?.Flush(); eventsWriter?.Dispose(); eventsWriter = null;
+        movesWriter?.Flush(); movesWriter?.Dispose(); movesWriter = null;
         if (captureRt != null) { captureRt.Release(); captureRt = null; }
         captureTex = null;
 
         colonistDowns = colonists.Count(c => c.Downed && !c.Dead);
         var sb = new StringBuilder();
-        sb.AppendLine($"# Combat Capture Report (`{scenario}` / `{mode}` | {durationTicks} ticks | {WallSec:0.1}s video)");
+        sb.AppendLine($"# Combat Capture Report (`{scenario}` / `{mode}` | {durationTicks} ticks | {VideoSec:0.0}s video)");
         sb.AppendLine();
         sb.AppendLine("## Summary");
         sb.AppendLine($"- **Scenario**: `{scenario}`");
         sb.AppendLine($"- **Strategy**: requested `{strategyName}`, used `{strategyUsed}` (first Lord toil `{lordToil}`)");
         sb.AppendLine($"- **Mode / Save**: `{mode}` / `{saveName ?? "quicktest"}` (speed: `{targetSpeed}`, overlay: `{enableOverlay}`)");
         sb.AppendLine(captureFrames
-            ? $"- **Video**: {captureWidth}x{captureHeight}, every {frameInterval}t, zoom {Num(captureZoom)} ({frameIndex} frames)"
+            ? $"- **Video**: {captureWidth}x{captureHeight}, every {frameInterval}t, zoom {Num(captureZoom)} ({frameIndex} frames{(captureFailures > 0 ? $", **{captureFailures} failed**" : "")})"
             : "- **Video**: disabled");
         sb.AppendLine($"- **Raiders**: {raiders.Count} spawned, {raiderDowns} downed, {raiderDeaths} killed");
         sb.AppendLine($"- **Colonists**: {colonists.Count} spawned, {colonistDowns} downed, {colonistDeaths} killed");
@@ -1006,6 +1288,7 @@ public sealed class CombatRecorder : GameComponent
         double avgSpread = spreadSamples > 0 ? spreadSum / spreadSamples : 0.0;
         sb.AppendLine($"- **Cohesion**: AvgSpread = **{Num(avgSpread)}**, PeakSpread = **{Num(peakSpread)}** (squad #{peakSpreadSquad} at t+{(peakSpreadTick < 0 ? 0 : peakSpreadTick - raidTick)}), U-Turns = **{uTurns}**, Multi-wall splits = **{wallSplits}**, Approach stack-ups = **{approachStacks}**, Approach march decisions = {approachMarches}");
         sb.AppendLine($"- **Same-Tile Stack (frames / peak)**: **{stationaryStackFrames}** / **{peakSameTile}** (peak at {peakSameTileCell} t+{(peakSameTileTick < 0 ? 0 : peakSameTileTick - raidTick)}), stacked pairs = {stackedPairs}, piles held {PileHoldTicks}t+ = **{heldPiles}**");
+        sb.AppendLine($"- **Log**: {trackList.Count} pawns followed, orders / decisions the hooks missed = **{missedOrders}** / **{missedDecisions}**");
         if (scenarioNotes.Count > 0)
         {
             sb.AppendLine();

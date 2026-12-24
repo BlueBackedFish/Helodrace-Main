@@ -1,7 +1,7 @@
 # Automated RimWorld 1.7 combat video + structured movement/action log capture.
 # Renders deterministic in-engine frames (default 1920x1080 every 5 ticks; works in background/locked screen),
 # encodes combat.mp4 via ffmpeg, captures map.json + frames.jsonl + events.jsonl + report.md,
-# and generates a standalone interactive replay.html viewer.
+# then runs Start-CombatAnalysis.ps1 on it: analysis.md, a timeline per pawn, a clip per issue and replay.html.
 # -OutputDir writes every capture artifact (frames/, video, logs, report, replay) there instead of the runtime Evidence folder.
 param(
     [Parameter(Mandatory)][string]$RuntimeRoot,
@@ -29,16 +29,8 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '../Game17Runtime.ps1')
-
-function Resolve-Ffmpeg {
-    $cmd = Get-Command ffmpeg -ErrorAction SilentlyContinue
-    if ($cmd) { return $cmd.Source }
-    $wingetLinks = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links\ffmpeg.exe'
-    if (Test-Path -LiteralPath $wingetLinks) { return $wingetLinks }
-    $pkg = Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages') -Recurse -Filter 'ffmpeg.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($pkg) { return $pkg.FullName }
-    return $null
-}
+. (Join-Path $PSScriptRoot 'CombatCaptureTools.ps1')
+if ($OutputDir -and -not $NoVideo) { Assert-CaptureSpace $OutputDir ([int]($Ticks / [Math]::Max(1, $FrameInterval))) $Width $Height }
 
 $repository = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
 $runtime = New-Game17Runtime -RuntimeRoot $RuntimeRoot -ExtraPackageIds @('helodrace.tests.raidai')
@@ -79,10 +71,18 @@ $argsList = @(
     ('-hdRaidRecordWidth=' + $Width),
     ('-hdRaidRecordHeight=' + $Height),
     ('-hdRaidRecordFrameInterval=' + [Math]::Max(1, $FrameInterval)),
+    ('-hdRaidRecordFps=' + $Fps),
     ('-hdRaidRecordZoom=' + $Zoom.ToString($inv)),
     '-hdTacticalEngine=doctrine'
 )
 if ($SaveFile) { $argsList += '-hdRaidRecordSave=CaptureSave' }
+
+# The analysis turns ticks into video positions with these.
+[ordered]@{
+    captured = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'); commit = (& git -C $repository rev-parse --short HEAD); sourceChanged = [bool](& git -C $repository status --porcelain -- Source)
+    mode = $Mode; scenario = $Scenario; strategy = $Strategy; ticks = $Ticks; save = $SaveFile; gameVersion = $runtime.Version
+    fps = $Fps; frameInterval = [Math]::Max(1, $FrameInterval); width = $Width; height = $Height; zoom = $Zoom
+} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $outDir 'meta.json') -Encoding utf8NoBOM
 
 $completeFile = Join-Path $outDir 'complete.txt'
 $process = Start-Game17Runtime -Runtime $runtime -Arguments $argsList -ResultFile $completeFile -CompletionPattern '(?m)^COMPLETE\r?$'
@@ -111,11 +111,11 @@ if (-not $NoVideo -and $ffmpegPath -and (Test-Path -LiteralPath $framesDir)) {
     }
 }
 
-# Generate interactive 2D tactical replay HTML from the captured JSONL logs.
-& (Join-Path $PSScriptRoot 'Generate-ReplayHtml.ps1') -CaptureDir $outDir
+& (Join-Path $PSScriptRoot 'Start-CombatAnalysis.ps1') -CaptureDir $outDir
 
 Write-Host "=== CAPTURE COMPLETE ==="
 Write-Host "Report : $(Join-Path $outDir 'report.md')"
+Write-Host "Analysis: $(Join-Path $outDir 'analysis.md')"
 Write-Host "Replay : $(Join-Path $outDir 'replay.html')"
 if (Test-Path -LiteralPath $videoFile) {
     $mb = [Math]::Round((Get-Item -LiteralPath $videoFile).Length / 1MB, 2)
