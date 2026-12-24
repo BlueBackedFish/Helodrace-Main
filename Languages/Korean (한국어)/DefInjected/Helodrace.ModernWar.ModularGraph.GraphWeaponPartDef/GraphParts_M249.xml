@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_M249_Receiver.label>M249 총몸</HDG_M249_Receiver.label>
+  <HDG_M249_Receiver.description>강판을 접어 강철 약실 받침에 리벳과 용접으로 이어 붙인 총몸입니다. 안쪽에 용접한 레일 위로 노리쇠 뭉치가 오가고, 탄피는 오른쪽 아래의 덮개 달린 구멍으로 빠집니다.</HDG_M249_Receiver.description>
+  <HDG_M249_FeedTray.label>M249 급탄판</HDG_M249_FeedTray.label>
+  <HDG_M249_FeedTray.description>탄띠를 얹는 강철 판으로, 급탄 덮개와 같은 핀에 달려 있습니다. 가운데로 난 홈을 지나는 노리쇠가 탄을 링크에서 밀어 내립니다.</HDG_M249_FeedTray.description>
+  <HDG_M249_TopCover_E2.label>M249 E2 급탄 덮개</HDG_M249_TopCover_E2.label>
+  <HDG_M249_TopCover_E2.description>뒤쪽 걸쇠로 잠기고 앞쪽 경첩으로 열리는 강판 덮개입니다. 안쪽의 굽은 레버가 노리쇠를 따라 흔들리며 탄띠를 한 발씩 끌어옵니다. 위에는 가늠자가 붙어 있습니다.</HDG_M249_TopCover_E2.description>
+  <HDG_M249_TopCover_E3.label>M249 E3 레일 급탄 덮개</HDG_M249_TopCover_E3.label>
+  <HDG_M249_TopCover_E3.description>윗면 전체에 MIL-STD-1913 레일을 얹은 급탄 덮개입니다. 조준경 자리를 내려고 가늠자를 뒤로 물렸으며, 탄띠를 걸 때는 조준경도 덮개와 함께 들립니다.</HDG_M249_TopCover_E3.description>
+  <HDG_M249_Bolt.label>M249 노리쇠와 작동봉</HDG_M249_Bolt.label>
+  <HDG_M249_Bolt.description>회전 노리쇠를 품은 운반체에 작동봉을 핀으로 이은 뭉치로, 작동봉 앞 끝은 가스 피스톤입니다. 쏘지 않을 때는 뒤쪽 시어에 걸려 있어 점사 사이에 총열 속으로 바람이 통합니다.</HDG_M249_Bolt.description>
+  <HDG_M249_Buffer.label>M249 복좌용수철과 완충기</HDG_M249_Buffer.label>
+  <HDG_M249_Buffer.description>안내봉에 끼운 복좌용수철로, 총몸 뒤쪽의 완충기에 기대어 있습니다.</HDG_M249_Buffer.description>
+  <HDG_M249_ChargingHandle.label>M249 장전손잡이</HDG_M249_ChargingHandle.label>
+  <HDG_M249_ChargingHandle.description>총몸 오른쪽 홈을 따라 움직이는 손잡이입니다. 노리쇠를 시어에 걸릴 때까지 당긴 뒤 손으로 다시 앞으로 밀어 두며, 쏘는 동안에는 움직이지 않습니다.</HDG_M249_ChargingHandle.description>
+  <HDG_M249_TriggerGroup.label>M249 방아쇠 뭉치</HDG_M249_TriggerGroup.label>
+  <HDG_M249_TriggerGroup.description>골이 진 권총손잡이와 누름식 안전장치가 달린 방아쇠 뭉치입니다. 핀 하나로 총몸에 고정하며 단발 조정간은 없습니다.</HDG_M249_TriggerGroup.description>
+  <HDG_M249_GasSystem.label>M249 가스 실린더</HDG_M249_GasSystem.label>
+  <HDG_M249_GasSystem.description>총열 아래에서 가스 피스톤을 감싸 이끄는 강철 관입니다. 앞쪽 끝에 양각대가 매달립니다.</HDG_M249_GasSystem.description>
+  <HDG_M249_Barrel_E2.label>M249 E2 18인치 총열</HDG_M249_Barrel_E2.label>
+  <HDG_M249_Barrel_E2.description>가스 블록과 가늠쇠, 접이식 손잡이가 달린 18인치 크롬 도금 중총열입니다. 달아오른 총열도 손잡이를 잡고 비틀어 빼면 장갑 없이 식은 총열로 바꿀 수 있습니다.</HDG_M249_Barrel_E2.description>
+  <HDG_M249_Barrel_E3.label>M249 E3 14인치 총열</HDG_M249_Barrel_E3.label>
+  <HDG_M249_Barrel_E3.description>공수부대와 실내 전투를 위해 14인치가 조금 안 되게 줄인 총열입니다. 총을 돌리기는 쉬워지지만 화염이 커지고 탄속은 떨어집니다.</HDG_M249_Barrel_E3.description>
+  <HDG_M249_Muzzle_E2.label>M249 E2 소염기</HDG_M249_Muzzle_E2.label>
+  <HDG_M249_Muzzle_E2.description>홈을 낸 새장형 소염기입니다. 엎드려 쏠 때 흙먼지가 덜 일도록 아래쪽은 막혀 있습니다.</HDG_M249_Muzzle_E2.description>
+  <HDG_M249_Muzzle_E3.label>M249 E3 소염기</HDG_M249_Muzzle_E3.label>
+  <HDG_M249_Muzzle_E3.description>사방에 홈을 낸 긴 소염기입니다. 짧은 총열에서 커지는 화염에 맞춰 만들었습니다.</HDG_M249_Muzzle_E3.description>
+  <HDG_M249_Handguard_E2.label>M249 E2 총열덮개</HDG_M249_Handguard_E2.label>
+  <HDG_M249_Handguard_E2.description>안에 손질 도구를 넣어 두는 깊은 폴리머 총열덮개입니다. 총열 위에는 구멍 뚫린 강철 방열판을 덮습니다.</HDG_M249_Handguard_E2.description>
+  <HDG_M249_Handguard_E3.label>M249 E3 레일 총열덮개</HDG_M249_Handguard_E3.label>
+  <HDG_M249_Handguard_E3.description>옆면과 아랫면에 MIL-STD-1913 레일을 붙인 얕은 총열덮개입니다. 손잡이나 조명, 레이저를 물릴 수 있습니다.</HDG_M249_Handguard_E3.description>
+  <HDG_M249_Stock_E2.label>M249 E2 고정식 개머리판</HDG_M249_Stock_E2.label>
+  <HDG_M249_Stock_E2.description>양각대를 받치고 쏠 때 남는 손으로 아래쪽 굽은 턱을 잡을 수 있는 고정식 폴리머 개머리판입니다. 앞쪽 끝의 판이 총몸 뒤를 막습니다.</HDG_M249_Stock_E2.description>
+  <HDG_M249_StockAdapter_E3.label>M249 E3 개머리판 받침</HDG_M249_StockAdapter_E3.label>
+  <HDG_M249_StockAdapter_E3.description>신축식 개머리판의 봉이 지나는 통로 두 개와 그 사이의 유압 완충기를 갖춘 총몸 뒤판입니다.</HDG_M249_StockAdapter_E3.description>
+  <HDG_M249_Stock_E3.label>M249 E3 신축식 개머리판</HDG_M249_Stock_E3.label>
+  <HDG_M249_Stock_E3.description>강철 봉 두 개에 어깨받이를 달아 다섯 단계로 고정하는 개머리판입니다. 끝까지 밀어 넣으면 총이 12cm쯤 짧아져 차량이나 문간에서 다루기 쉽습니다.</HDG_M249_Stock_E3.description>
+  <HDG_M249_Bipod.label>M249 양각대</HDG_M249_Bipod.label>
+  <HDG_M249_Bipod.description>다리 길이를 조절하는 접이식 강철 양각대입니다. 가스 실린더에 매달려 있습니다.</HDG_M249_Bipod.description>
+  <HDG_M249_Magazine_200.label>M249 200발 탄띠 상자</HDG_M249_Magazine_200.label>
+  <HDG_M249_Magazine_200.description>총몸 아래에 끼우는 녹색 플라스틱 상자로, 링크로 이은 5.56mm탄 200발이 들어갑니다. 위쪽 뚜껑 틈으로 탄띠 끝을 빼냅니다.</HDG_M249_Magazine_200.description>
+  <HDG_M249_Belt.label>M249 링크 탄띠</HDG_M249_Belt.label>
+  <HDG_M249_Belt.description>작은 강철 링크를 이어 만든 분리식 탄띠입니다. 탄 한 발이 링크 두 개를 묶고 있어, 탄이 빠지면 빈 링크가 오른쪽으로 떨어져 나갑니다.</HDG_M249_Belt.description>
+</LanguageData>

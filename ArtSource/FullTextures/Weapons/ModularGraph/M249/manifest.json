@@ -1,0 +1,337 @@
+{
+  "weapon": "M249",
+  "source": "ArtSource/M249Vector/m249.svg",
+  "canvas_px": [
+    2696,
+    1000
+  ],
+  "scale_px_per_cm": 24.04592,
+  "picatinny_pitch_px": 24.0,
+  "reference": {
+    "overall_length": {
+      "cm": 103.77
+    },
+    "source": "WOG model m249_saw; the fixed-stock M249 is listed at 1,035-1,041 mm (https://en.wikipedia.org/wiki/M249_Squad_Automatic_Weapon)",
+    "published": {
+      "cm": 103.5
+    }
+  },
+  "legacyScale": null,
+  "parts": {
+    "g_m249_backplate": {
+      "file": "HDG_M249_Backplate.png",
+      "x": 699,
+      "y": 189,
+      "w": 110,
+      "h": 212,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m249_barrel": {
+      "file": "HDG_M249_Barrel.png",
+      "x": 1364,
+      "y": 195,
+      "w": 1157,
+      "h": 110,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m249_barrel_e3": {
+      "file": "HDG_M249_BarrelE3.png",
+      "x": 1367,
+      "y": 209,
+      "w": 875,
+      "h": 94,
+      "method": "W",
+      "notes": "drawn in make_map.py: E3 part, not in the model; after the old picture and published lengths"
+    },
+    "g_m249_bipod": {
+      "file": "HDG_M249_Bipod.png",
+      "x": 1957,
+      "y": 287,
+      "w": 112,
+      "h": 615,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m249_bipod_inner": {
+      "file": "HDG_M249_BipodInner.png",
+      "x": 1986,
+      "y": 430,
+      "w": 20,
+      "h": 24,
+      "method": "W",
+      "notes": "drawn in make_map.py: a surface the model's near side hides"
+    },
+    "g_m249_bolt": {
+      "file": "HDG_M249_Bolt.png",
+      "x": 1156,
+      "y": 204,
+      "w": 873,
+      "h": 150,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m249_buffer": {
+      "file": "HDG_M249_Buffer.png",
+      "x": 763,
+      "y": 294,
+      "w": 606,
+      "h": 66,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m249_carry_handle": {
+      "file": "HDG_M249_CarryHandle.png",
+      "x": 1415,
+      "y": 147,
+      "w": 233,
+      "h": 155,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m249_charging_handle": {
+      "file": "HDG_M249_ChargingHandle.png",
+      "x": 1182,
+      "y": 214,
+      "w": 216,
+      "h": 69,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m249_cover_rail": {
+      "file": "HDG_M249_CoverRail.png",
+      "x": 957,
+      "y": 140,
+      "w": 421,
+      "h": 32,
+      "method": "W",
+      "notes": "drawn in make_map.py: E3 part, not in the model; after the old picture and published lengths"
+    },
+    "g_m249_feed_tray": {
+      "file": "HDG_M249_FeedTray.png",
+      "x": 1180,
+      "y": 171,
+      "w": 215,
+      "h": 90,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m249_gas_block": {
+      "file": "HDG_M249_GasBlock.png",
+      "x": 1999,
+      "y": 100,
+      "w": 184,
+      "h": 268,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m249_gas_system": {
+      "file": "HDG_M249_GasSystem.png",
+      "x": 1421,
+      "y": 289,
+      "w": 622,
+      "h": 78,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m249_handguard_e2": {
+      "file": "HDG_M249_HandguardE2.png",
+      "x": 1425,
+      "y": 244,
+      "w": 473,
+      "h": 201,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m249_handguard_e3": {
+      "file": "HDG_M249_HandguardE3.png",
+      "x": 1428,
+      "y": 280,
+      "w": 361,
+      "h": 139,
+      "method": "W",
+      "notes": "drawn in make_map.py: E3 part, not in the model; after the old picture and published lengths"
+    },
+    "g_m249_heat_shield": {
+      "file": "HDG_M249_HeatShield.png",
+      "x": 1499,
+      "y": 184,
+      "w": 614,
+      "h": 76,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m249_heat_shield_inner": {
+      "file": "HDG_M249_HeatShieldInner.png",
+      "x": 1506,
+      "y": 190,
+      "w": 388,
+      "h": 48,
+      "method": "W",
+      "notes": "drawn in make_map.py: a surface the model's near side hides"
+    },
+    "g_m249_links": {
+      "file": "HDG_M249_Links.png",
+      "x": 1214,
+      "y": 198,
+      "w": 70,
+      "h": 44,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m249_magazine": {
+      "file": "HDG_M249_Magazine.png",
+      "x": 1174,
+      "y": 362,
+      "w": 216,
+      "h": 418,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m249_muzzle_e2": {
+      "file": "HDG_M249_MuzzleE2.png",
+      "x": 2482,
+      "y": 229,
+      "w": 115,
+      "h": 54,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m249_muzzle_e3": {
+      "file": "HDG_M249_MuzzleE3.png",
+      "x": 2207,
+      "y": 229,
+      "w": 138,
+      "h": 54,
+      "method": "W",
+      "notes": "drawn in make_map.py: E3 part, not in the model; after the old picture and published lengths"
+    },
+    "g_m249_port_inner": {
+      "file": "HDG_M249_PortInner.png",
+      "x": 1206,
+      "y": 311,
+      "w": 22,
+      "h": 16,
+      "method": "W",
+      "notes": "drawn in make_map.py: a surface the model's near side hides"
+    },
+    "g_m249_rear_sight": {
+      "file": "HDG_M249_RearSight.png",
+      "x": 885,
+      "y": 99,
+      "w": 152,
+      "h": 71,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m249_receiver": {
+      "file": "HDG_M249_Receiver.png",
+      "x": 712,
+      "y": 157,
+      "w": 1305,
+      "h": 258,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m249_receiver_inner": {
+      "file": "HDG_M249_ReceiverInner.png",
+      "x": 806,
+      "y": 199,
+      "w": 1186,
+      "h": 204,
+      "method": "W",
+      "notes": "drawn in make_map.py: a surface the model's near side hides"
+    },
+    "g_m249_spring": {
+      "file": "HDG_M249_Spring.png",
+      "x": 843,
+      "y": 313,
+      "w": 379,
+      "h": 29,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m249_stock_block": {
+      "file": "HDG_M249_StockBlock.png",
+      "x": 572,
+      "y": 219,
+      "w": 205,
+      "h": 178,
+      "method": "W",
+      "notes": "drawn in make_map.py: E3 part, not in the model; after the old picture and published lengths"
+    },
+    "g_m249_stock_buffer": {
+      "file": "HDG_M249_StockBuffer.png",
+      "x": 497,
+      "y": 280,
+      "w": 88,
+      "h": 56,
+      "method": "W",
+      "notes": "drawn in make_map.py: E3 part, not in the model; after the old picture and published lengths"
+    },
+    "g_m249_stock_e2": {
+      "file": "HDG_M249_StockE2.png",
+      "x": 100,
+      "y": 197,
+      "w": 668,
+      "h": 328,
+      "method": "W",
+      "notes": "outline from the WOG model, flat areas redrawn (make_map.py)"
+    },
+    "g_m249_stock_e3": {
+      "file": "HDG_M249_StockE3.png",
+      "x": 197,
+      "y": 195,
+      "w": 62,
+      "h": 235,
+      "method": "W",
+      "notes": "drawn in make_map.py: E3 part, not in the model; after the old picture and published lengths"
+    },
+    "g_m249_stock_rods": {
+      "file": "HDG_M249_StockRods.png",
+      "x": 223,
+      "y": 233,
+      "w": 396,
+      "h": 152,
+      "method": "W",
+      "notes": "drawn in make_map.py: E3 part, not in the model; after the old picture and published lengths"
+    },
+    "g_m249_top_cover": {
+      "file": "HDG_M249_TopCover.png",
+      "x": 760,
+      "y": 142,
+      "w": 639,
+      "h": 86,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m249_trigger": {
+      "file": "HDG_M249_Trigger.png",
+      "x": 1047,
+      "y": 385,
+      "w": 78,
+      "h": 108,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m249_trigger_group": {
+      "file": "HDG_M249_TriggerGroup.png",
+      "x": 771,
+      "y": 354,
+      "w": 404,
+      "h": 313,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m249_trigger_group_inner": {
+      "file": "HDG_M249_TriggerGroupInner.png",
+      "x": 771,
+      "y": 354,
+      "w": 404,
+      "h": 312,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    }
+  }
+}
