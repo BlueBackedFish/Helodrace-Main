@@ -270,7 +270,12 @@
     <defName>HD_Gun_M79_Weapon</defName>
     <label>M79 grenade launcher</label>
     <description>A break-action single-shot grenade launcher chambered for 40×46mm low-velocity ammunition. Its ammunition is selected and loaded directly from the operator's inventory.</description>
-    <graphicData><texPath>Weapons/ColdWar/Ammo/40mmLow/HD_M79</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.75,0.75)</drawSize></graphicData>
+    <graphicData>
+      <!-- The texPath image is the item icon; on the map the gun is drawn from its parts. -->
+      <texPath>Weapons/ModularGraph/M79/HDG_M79_Assembled</texPath>
+      <graphicClass>Helodrace.ModernWar.ModularGraph.Graphic_GraphModularWeapon</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
     <equippedAngleOffset>0</equippedAngleOffset>
     <soundInteract>Interact_Rifle</soundInteract>
     <weaponTags><li>HD_ColdWarLauncher</li><li>IndustrialGunAdvanced</li></weaponTags>
@@ -306,6 +311,7 @@
         <aiSidearms><li>HD_Gun_M16A1_Weapon</li></aiSidearms>
         <aiAnyTarget>true</aiAnyTarget>
       </li>
+      <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
     </comps>
     <verbs>
       <li Class="Helodrace.VerbProperties_Shotgun"><verbClass>Helodrace.Verb_ShootM79</verbClass><spreadAngle>0.9</spreadAngle><hasStandardCommand>true</hasStandardCommand><defaultProjectile>HD_40mmM381HE_Proj</defaultProjectile><warmupTime>1.15</warmupTime><range>27.9</range><minRange>2.9</minRange><forcedMissRadius>1.2</forcedMissRadius><burstShotCount>1</burstShotCount><ticksBetweenBurstShots>0</ticksBetweenBurstShots><targetParams><canTargetLocations>true</canTargetLocations></targetParams><soundCast>Shot_IncendiaryLauncher</soundCast><soundCastTail>GunTail_Heavy</soundCastTail><muzzleFlashScale>5</muzzleFlashScale></li>

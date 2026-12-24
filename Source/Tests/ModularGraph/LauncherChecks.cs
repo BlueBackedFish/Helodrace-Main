@@ -76,5 +76,65 @@ public sealed partial class Checks
         launcher.props = single;
         pawn.Destroy();
         yield return 5;
+
+        foreach (int wait in LauncherClip(map, spot, "HD_Gun_M79_Weapon", "m79")) yield return wait;
+    }
+
+    // A drawn reload after emptying the launcher: the clip plays with the job, throws the empties from the drawn chamber
+    // and shows the selected grenade in the hand.
+    IEnumerable<int> LauncherClip(Map map, IntVec3 spot, string gunName, string tag)
+    {
+        Pawn pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, canGeneratePawnRelations: false,
+            mustBeCapableOfViolence: true, fixedBiologicalAge: 25, fixedChronologicalAge: 25));
+        pawn.equipment.DestroyAllEquipment();
+        pawn.inventory.innerContainer.ClearAndDestroyContents();
+        var gun = (ThingWithComps)ThingMaker.MakeThing(Def<ThingDef>(gunName));
+        pawn.equipment.AddEquipment(gun);
+        GenSpawn.Spawn(pawn, spot, map, Rot4.East);
+        pawn.drafter.Drafted = true;
+        CompM79Launcher launcher = gun.GetComp<CompM79Launcher>();
+        CompGraphModularWeapon graph = gun.GetComp<CompGraphModularWeapon>();
+        int capacity = launcher.Props.capacity;
+        foreach (ThingDef ammo in launcher.Props.allowedAmmoDefs)
+        {
+            GraphLoadRound round = graph.Frame.loadRounds.FirstOrDefault(r => r.projectile == ammo.projectileWhenLoaded);
+            Check(round != null && ContentFinder<UnityEngine.Texture2D>.Get(round.texPath, false) != null, $"{tag}: {ammo.defName} has a picture for the hand");
+        }
+        ThingDef he = Def<ThingDef>("HD_40mmM381HE_Round");
+        Thing carried = ThingMaker.MakeThing(he);
+        carried.stackCount = capacity * 2;
+        pawn.inventory.innerContainer.TryAdd(carried);
+        launcher.SetSelectedAmmo(he);
+        for (int i = 0; i < capacity; i++) launcher.TryLoadRound(pawn);
+        Find.CameraDriver.SetRootPosAndSize(spot.ToVector3Shifted(), 9f);
+        Find.WindowStack.TryRemove(typeof(LudeonTK.EditWindow_Log), false);
+        yield return 30;
+        // A real shot: the launcher's flash comes from its drawn muzzle.
+        var effects = map.GetComponent<MapComponent_GraphWeaponEffects>();
+        Thing wall = GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Wall, ThingDefOf.BlocksGranite), spot + new IntVec3(12, 0, 0), map);
+        bool started = pawn.equipment.PrimaryEq.PrimaryVerb.TryStartCastOn(new LocalTargetInfo(wall)), flash = false;
+        Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
+        for (int f = 0; f < 6000 && !flash; f++) { yield return 0; if (effects.ActiveFlashes > 0) { flash = true; Shot($"launcher-{tag}-flash.png"); } }
+        Check(started && flash && launcher.Rounds == capacity - 1, $"{tag}: a shot flashes at the drawn muzzle and uses one round ({launcher.Rounds} left, started {started}, flash {flash}, stance {pawn.stances.curStance?.GetType().Name}, job {pawn.CurJobDef?.defName})");
+        pawn.stances.CancelBusyStanceHard();
+        while (launcher.Loaded) launcher.NotifyShotFired(pawn.equipment.PrimaryEq.PrimaryVerb);
+        int before = effects.ActiveCasings, cases = 0, taken = 0;
+        launcher.TryStartReloadJob(pawn, false);
+        int from = Find.TickManager.TicksGame, total = launcher.ReloadDuration(capacity);
+        bool played = false;
+        for (int f = 0; f < 6000 && Find.TickManager.TicksGame - from < total + 5; f++)
+        {
+            yield return 0;
+            Find.CameraDriver.SetRootPosAndSize(spot.ToVector3Shifted(), 9f);
+            cases = Math.Max(cases, effects.ActiveCasings - before);
+            played |= GraphWeaponAnimPlayer.Playing(graph)?.kind == GraphAnimKind.Reload;
+            if (taken < 12 && Find.TickManager.TicksGame - from >= total * (taken + 0.5f) / 12f) Shot($"launcher-{tag}-reload-{taken++:00}.png");
+        }
+        Find.TickManager.Pause();
+        Check(played && launcher.Rounds == capacity && cases == capacity,
+            $"{tag}: the clip follows the reload, {launcher.Rounds} loaded, {cases} empties out");
+        if (!wall.Destroyed) wall.Destroy();
+        pawn.Destroy();
+        yield return 5;
     }
 }
