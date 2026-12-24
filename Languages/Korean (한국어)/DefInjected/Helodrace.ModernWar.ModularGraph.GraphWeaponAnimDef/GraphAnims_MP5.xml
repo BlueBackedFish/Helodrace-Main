@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDGA_MP5_ReloadTactical.label>MP5 전술 재장전</HDGA_MP5_ReloadTactical.label>
+  <HDGA_MP5_ReloadEmpty.label>MP5 빈 탄창 재장전</HDGA_MP5_ReloadEmpty.label>
+  <HDGA_MP5_ChamberCheck.label>MP5 약실 확인</HDGA_MP5_ChamberCheck.label>
+  <HDGA_MP5_LowRest.label>MP5 총구 내려 쉬기</HDGA_MP5_LowRest.label>
+</LanguageData>
