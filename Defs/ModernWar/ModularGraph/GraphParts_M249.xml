@@ -340,7 +340,7 @@
       <li>
         <texPath>Weapons/ModularGraph/M249/HDG_M249_CarryHandle</texPath>
         <offset>1415,147</offset>
-        <size>233,155</size>
+        <size>233,96</size>
         <layer>13.5</layer>
       </li>
     </layers>
@@ -385,7 +385,7 @@
       <li>
         <texPath>Weapons/ModularGraph/M249/HDG_M249_CarryHandle</texPath>
         <offset>1415,147</offset>
-        <size>233,155</size>
+        <size>233,96</size>
         <layer>13.5</layer>
       </li>
     </layers>

@@ -39,6 +39,9 @@ def box(f0, f1, u0, u1):
     return poly((f0, u1), (f1, u1), (f1, u0), (f0, u0))
 
 
+px = lambda x0, x1, y0, y1: "M%g,%g L%g,%g L%g,%g L%g,%g Z" % (x0, y0, x1, y0, x1, y1, x0, y1)
+
+
 def tube(f0, f1, r, u=BORE_U):
     return box(f0, f1, u - r, u + r)
 
@@ -54,6 +57,8 @@ STOCK_BELLY = path("M", (-44.3, 21.6), "L", (-35.4, 22.0), "C", (-33.8, 22.1), (
 PAD = path("M", (-44.25, 31.0), "L", (-45.0, 31.05), "L", (-46.3, 31.8), "L", (-47.15, 30.2), "C", (-46.5, 29.2), (-46.35, 28.4), (-46.3, 27.4), "L", (-45.95, 19.4),
            "C", (-45.9, 18.8), (-45.6, 18.55), (-45.1, 18.52), "L", (-44.25, 18.52))
 REDRAW = {
+    # the strap from the handle down to the barrel; the traced one left specks where the receiver cuts through its ring
+    "carry_handle_ring": [("steel_out", 0, px(1472.5, 1501.25, 157.5, 242.25))],
     "buttstock": [("polymer", 3, STOCK), ("polymer", 2, STOCK_BELLY)],
     "buttplate": [("polymer", 1, PAD)],
 }
@@ -79,7 +84,6 @@ def slots(f0, n, u0, u1):
     return " ".join(box(f0 + STEP * k + TOOTH, f0 + STEP * (k + 1), u0, u1) for k in range(n))
 
 
-px = lambda x0, x1, y0, y1: "M%g,%g L%g,%g L%g,%g L%g,%g Z" % (x0, y0, x1, y0, x1, y1, x0, y1)
 disc = lambda x, y, r: "M%g,%g A%g,%g 0 1 1 %g,%g A%g,%g 0 1 1 %g,%g Z" % (x - r, y, r, r, x + r, y, r, r, x - r, y)
 
 HAND = {

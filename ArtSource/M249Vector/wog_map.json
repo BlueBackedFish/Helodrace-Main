@@ -666,6 +666,13 @@
     "fit_arcs": true,
     "square_muzzle": true,
     "redraw": {
+      "carry_handle_ring": [
+        {
+          "material": "steel_out",
+          "level": 0,
+          "d": "M1472.5,157.5 L1501.25,157.5 L1501.25,242.25 L1472.5,242.25 Z"
+        }
+      ],
       "buttstock": [
         {
           "material": "polymer",
