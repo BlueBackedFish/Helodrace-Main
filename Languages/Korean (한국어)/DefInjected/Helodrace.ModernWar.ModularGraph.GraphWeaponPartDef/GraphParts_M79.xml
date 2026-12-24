@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_M79_Body.label>M79 총몸과 개머리판</HDG_M79_Body.label>
+  <HDG_M79_Body.description>약실 뒤를 평평하게 막는 강철 총몸을 두꺼운 고무판을 댄 일체형 호두나무 개머리판에 끼웠습니다. 위쪽의 엄지 걸쇠가 총열을 잠그며, 총열을 꺾으면 안쪽의 공이치기가 젖혀집니다.</HDG_M79_Body.description>
+  <HDG_M79_Barrel.label>M79 총열과 앞총대</HDG_M79_Barrel.label>
+  <HDG_M79_Barrel.description>40×46mm 유탄을 쏘는 짧고 굵은 알루미늄 총열에 호두나무 앞총대를 붙였습니다. 총몸 앞쪽의 축을 중심으로 둘이 함께 꺾입니다. 총열 위에는 앞으로 접히는 가늠자가 있습니다.</HDG_M79_Barrel.description>
+</LanguageData>

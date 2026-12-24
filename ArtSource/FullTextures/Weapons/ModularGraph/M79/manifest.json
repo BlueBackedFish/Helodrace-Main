@@ -1,0 +1,64 @@
+{
+  "weapon": "M79",
+  "source": "ArtSource/M79Vector/m79.svg",
+  "canvas_px": [
+    1970,
+    720
+  ],
+  "scale_px_per_cm": 24.04592,
+  "picatinny_pitch_px": 24.0,
+  "reference": {
+    "overall_length": {
+      "cm": 73.6
+    },
+    "source": "WOG model, butt to muzzle (published 73.1 cm)"
+  },
+  "legacyScale": null,
+  "parts": {
+    "g_m79_barrel": {
+      "file": "HDG_M79_Barrel.png",
+      "x": 1011,
+      "y": 132,
+      "w": 860,
+      "h": 227,
+      "method": "W",
+      "notes": "model outline; tube one tone breech to muzzle, sling swivels left out, sight leaf folded as in the model"
+    },
+    "g_m79_barrel_lugs": {
+      "file": "HDG_M79_BarrelLugs.png",
+      "x": 969,
+      "y": 175,
+      "w": 299,
+      "h": 180,
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    },
+    "g_m79_body": {
+      "file": "HDG_M79_Body.png",
+      "x": 100,
+      "y": 92,
+      "w": 1180,
+      "h": 357,
+      "method": "W",
+      "notes": "stock, pad, receiver, trigger guard and safety measured on the WOG model; rear sling swivel left out"
+    },
+    "g_m79_latch": {
+      "file": "HDG_M79_Latch.png",
+      "x": 862,
+      "y": 175,
+      "w": 105,
+      "h": 36,
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    },
+    "g_m79_trigger": {
+      "file": "HDG_M79_Trigger.png",
+      "x": 845,
+      "y": 312,
+      "w": 126,
+      "h": 121,
+      "method": "W",
+      "notes": "outline measured on the WOG model"
+    }
+  }
+}
