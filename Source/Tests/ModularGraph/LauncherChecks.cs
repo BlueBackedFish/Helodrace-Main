@@ -78,6 +78,7 @@ public sealed partial class Checks
         yield return 5;
 
         foreach (int wait in LauncherClip(map, spot, "HD_Gun_M79_Weapon", "m79")) yield return wait;
+        foreach (int wait in LauncherClip(map, spot, "HD_Gun_M32_Weapon", "m32")) yield return wait;
     }
 
     // A drawn reload after emptying the launcher: the clip plays with the job, throws the empties from the drawn chamber

@@ -1203,7 +1203,7 @@ public sealed partial class Checks : GameComponent
             string[] singleShots = { "HDG_Frame_SprMOne", "HDG_Frame_SprMThreeHigh", "HDG_Frame_M1874", "HDG_Frame_M79" };
             Check(legacyFrames.SequenceEqual(new[] { "HDG_Frame_M1918A2HAR", "HDG_Frame_M1919A6LMG", "HDG_Frame_M1A1Carbine", "HDG_Frame_M1A1SMG",
                     "HDG_Frame_M2Carbine", "HDG_Frame_M3A1SMG", "HDG_Frame_M1903Pedersen", "HDG_Frame_M1Rifle", "HDG_Frame_M1D",
-                    "HDG_Frame_M1941", "HDG_Frame_Auto5" }.Concat(manualFrames).OrderBy(n => n)),
+                    "HDG_Frame_M1941", "HDG_Frame_Auto5", "HDG_Frame_M32" }.Concat(manualFrames).OrderBy(n => n)),
                 "Animation-only legacy guns: " + string.Join(", ", legacyFrames));
             foreach (string legacy in legacyFrames)
             {
@@ -1211,7 +1211,9 @@ public sealed partial class Checks : GameComponent
                 var legacyComp = ThingMaker.MakeThing(legacyFrame.weapon).TryGetComp<CompGraphModularWeapon>();
                 bool automatic = legacyFrame.automaticBurstShots > 1;
                 bool manual = manualFrames.Contains(legacy);
-                Check(!legacyFrame.moddable && legacyFrame.defaultParts.Count == 2 && legacyComp.Assembly.nodes.All(n => n.supported)
+                // The M32 also has its turning cylinder, swinging rear and sight, and one clip that loads round by round.
+                bool revolving = legacy == "HDG_Frame_M32";
+                Check(!legacyFrame.moddable && legacyFrame.defaultParts.Count == (revolving ? 7 : 2) && legacyComp.Assembly.nodes.All(n => n.supported)
                       && legacyComp.Performance.SelfLoading != manual && legacyComp.Assembly.MuzzlePoint != null && legacyComp.FiringHand != null
                       && (automatic ? legacyComp.Stats.BurstShots == legacyFrame.automaticBurstShots && legacyComp.Stats.BurstIntervalTicks > 0
                                     : legacyComp.Stats.BurstShots == 1),
@@ -1232,8 +1234,8 @@ public sealed partial class Checks : GameComponent
                         $"{legacy} loads with the round in the hand: {handRound?.texPath}");
                 }
                 else
-                    Check(DefDatabase<GraphWeaponAnimDef>.AllDefs.Count(a => a.family == legacyFrame.family && a.kind == GraphAnimKind.Reload) >= 2,
-                        $"{legacy} has tactical and empty reload animations");
+                    Check(DefDatabase<GraphWeaponAnimDef>.AllDefs.Count(a => a.family == legacyFrame.family && a.kind == GraphAnimKind.Reload) >= (revolving ? 1 : 2),
+                        revolving ? $"{legacy} has its round-by-round loading animation" : $"{legacy} has tactical and empty reload animations");
             }
             // A turnbolt traced open: its lifted image stands in for the closed bolt once a Cycle clip lifts past half.
             foreach (string turnbolt in new[] { "HDG_Frame_SprMThree", "HDG_Frame_M1903A4", "HDG_Frame_M700" })
