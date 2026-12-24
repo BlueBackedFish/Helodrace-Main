@@ -136,11 +136,14 @@ $rows = foreach ($c in $cases) {
     $speed = (Select-String -LiteralPath $benchFile -Pattern ('^DONE ' + [regex]::Escape($c.Name) + ': (.*)$')).Matches.Groups[1].Value
     "| ``$($c.Name)`` | $speed | $issues | $followed |"
 }
+# An exception in the raid AI ends that tick's work for every squad; a run with one shows nothing about behaviour.
+$broken = @(Select-String -LiteralPath (Join-Path $out 'engine.log') -Pattern '^   at Helodrace\.RaidAI\.' -ErrorAction SilentlyContinue)
 $text = @("# Raid AI bench: $Label", '', "- **Commit**: ``$commit``$(if ($changed) { ' (Source has uncommitted changes)' })", "- **From**: $(if ($From) { $From } else { $SaveFile })",
     ('- **Time**: {0:0}s preparing and building, {1:0}s in the game, {2:0}s analysis' -f $prepared, ($played - $prepared), ($clock.Elapsed.TotalSeconds - $played)), '',
     '| Fight | Run | Issues | Against the original |', '|---|---|---|---|') + $rows
 [IO.File]::WriteAllLines((Join-Path $out 'bench.md'), [string[]]$text)
 $text
 Write-Host "Bench: $out"
+if ($broken.Count) { Write-Host "RAID AI EXCEPTIONS, first at engine.log line $($broken[0].LineNumber): $($broken[0].Line.Trim())" }
 if ($failure) { throw $failure }
 if (Select-String -LiteralPath $benchFile -Pattern '^FAIL ' -Quiet) { throw "A case failed; see $benchFile" }

@@ -2047,6 +2047,80 @@ namespace Helodrace.RaidAI
             return true;
         }
 
+        // ---- Step 26: security while the wall is broken ----
+
+        // Out only when the wall holds long enough to get there and back; called back in time to follow the entry team.
+        public const int SecurityMinTicks = 450, SecurityReturnTicks = 225;
+        public const int SecurityLateral = 9, SecurityLateralMin = 5, SecurityBack = 2, SecurityRear = 11;
+        public const float SecurityRadius = 2f, SecuritySearch = 3f;
+
+        /// <summary>
+        /// Step 26: while the sledgehammer works on a wall, the whole support does not stand on one spot. The leader
+        /// (a modern squad's headquarters) and the automatic weapons keep covering the breach; the others go out in
+        /// pairs along the wall to both sides and to the rear, and come back shortly before the wall falls. Out of
+        /// contact only: under fire the contact drill has the squad. One cover search per post, once per stack-up.
+        /// </summary>
+        public static void BreachSecurity(RaidUnit unit, StackUpState state, Map map, int ticksLeft, bool contact, int tick)
+        {
+            if (contact) { if (state.securityStage == 1) { state.securityStage = 2; state.security.Clear(); } return; }
+            if (state.securityStage == 1 && ticksLeft <= SecurityReturnTicks) { RecallSecurity(unit, state, tick); return; }
+            if (state.securityStage != 0 || ticksLeft < SecurityMinTicks || state.entryDir == IntVec3.Zero) return;
+            state.securityStage = 1;
+            bool old = unit.force.doctrine.contactDrill == ContactDrill.AwaitOrders;
+            IntVec3 at = state.breachCell, dir = state.entryDir, perp = new IntVec3(-dir.z, 0, dir.x), outside = at - dir;
+            int Along(RaidMember m) => (m.pawn.Position.x - at.x) * perp.x + (m.pawn.Position.z - at.z) * perp.z;
+            List<RaidMember> free = unit.AllMembers.Where(m => Present(m) && m.order == RaidOrder.Support && !state.entryTeam.Contains(m) && m.pawn != unit.leader
+                    && !m.breacherHold && !RaidDrones.IsOperatorPost(m) && (old || m.unit != unit)
+                    && m.Role.combatFunction != CombatFunction.AutomaticRifle && m.Role.combatFunction != CombatFunction.MachineGun)
+                .OrderByDescending(Along).ToList();
+            MapComponent_RaidDanger danger = MapComponent_RaidDanger.For(map);
+            // In the open ground before the wall, in sight of the breach, and for 1945 in the leader's voice.
+            IntVec3 Post(IntVec3 raw)
+            {
+                if (!raw.InBounds(map)) return IntVec3.Invalid;
+                IntVec3 c = SafeCoverPoint(raw, map, danger, unit.force.faction, IntVec3.Invalid, tick, SecuritySearch, outside);
+                return c.IsValid && c.InHorDistOf(raw, SecuritySearch) && GenSight.LineOfSight(outside, c, map, true)
+                    && (!old || unit.leader != null && c.InHorDistOf(unit.leader.Position, VoiceRangeNormal)) ? c : IntVec3.Invalid;
+            }
+            IntVec3 Side(int s)
+            {
+                for (int lat = SecurityLateral; lat >= SecurityLateralMin; lat -= 2)
+                {
+                    IntVec3 c = Post(new IntVec3(at.x - dir.x * SecurityBack + perp.x * lat * s, 0, at.z - dir.z * SecurityBack + perp.z * lat * s));
+                    if (c.IsValid) return c;
+                }
+                return IntVec3.Invalid;
+            }
+            IntVec3 right = free.Count > 0 ? Side(1) : IntVec3.Invalid, left = free.Count > 2 ? Side(-1) : IntVec3.Invalid;
+            IntVec3 rear = free.Count > 4 ? Post(new IntVec3(at.x - dir.x * SecurityRear, 0, at.z - dir.z * SecurityRear)) : IntVec3.Invalid;
+            for (int i = 0; i < free.Count; i++)
+            {
+                IntVec3 post = i < 2 ? right : i >= free.Count - 2 ? left : rear;
+                if (!post.IsValid) continue;
+                state.security.Add(free[i]);
+                state.securityPosts.Add(post);
+                state.securityReturn.Add(free[i].orderFocus);
+                RaidDuties.Order(free[i], RaidOrder.Support, post, SecurityRadius, tick);
+            }
+            if (state.security.Count > 0) unit.RecordDecision("StackUp:Security out", tick);
+        }
+
+        /// <summary>Step 26: those still on their security posts go back to the support cell they came from.</summary>
+        public static void RecallSecurity(RaidUnit unit, StackUpState state, int tick)
+        {
+            if (state.securityStage != 1) return;
+            state.securityStage = 2;
+            bool changed = false;
+            for (int i = 0; i < state.security.Count; i++)
+            {
+                RaidMember m = state.security[i];
+                if (Present(m) && m.order == RaidOrder.Support && m.orderFocus == state.securityPosts[i])
+                    changed |= RaidDuties.Order(m, RaidOrder.Support, state.securityReturn[i], SupportRadius, tick);
+            }
+            state.security.Clear();
+            if (changed) unit.RecordDecision("StackUp:Security back", tick);
+        }
+
         public const float PerimeterShiftRadius = 3f;
 
         /// <summary>

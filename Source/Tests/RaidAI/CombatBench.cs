@@ -37,6 +37,7 @@ public static class CombatBench
     private static ulong random;
     private static int startTick, snapshotEvery, snapshots;
     private static readonly Stopwatch loadClock = new Stopwatch(), runClock = new Stopwatch(), snapshotClock = new Stopwatch();
+    private static readonly FieldInfo NextThingId = AccessTools.Field(typeof(UniqueIDsManager), "nextThingID");
     private static readonly StringBuilder trace = new StringBuilder();
     // A frame passes at every tick that is a multiple of this. Frames touch the game too (regions, caches), so they must
     // come at the same ticks in every run and not whenever the machine was quick enough.
@@ -58,13 +59,27 @@ public static class CombatBench
         var no = new HarmonyMethod(typeof(CombatBench), nameof(NoTicks));
         foreach (MethodInfo m in AccessTools.GetDeclaredMethods(typeof(GenView)).Where(m => m.Name == "ShouldSpawnMotesAt")) h.Patch(m, prefix: no);
         foreach (MethodInfo m in AccessTools.GetDeclaredMethods(typeof(Verse.Sound.SoundStarter)).Where(m => m.Name.StartsWith("PlayOneShot"))) h.Patch(m, prefix: no);
+        // Bullets start where the pawn is drawn, which glides after him by the time a frame took: the place he really is at.
+        h.Patch(AccessTools.PropertyGetter(typeof(PawnTweener), "TweenedPos"), postfix: new HarmonyMethod(typeof(CombatBench), nameof(RealPlace)));
+        // Pawns and bullets out of the camera's sight are updated only every fifteen ticks: all of them as if watched from near.
+        h.Patch(AccessTools.Method(typeof(CameraDriver), "InViewOf"), prefix: new HarmonyMethod(typeof(CombatBench), nameof(InView)));
+        h.Patch(AccessTools.PropertyGetter(typeof(CameraDriver), "CurrentZoom"), prefix: new HarmonyMethod(typeof(CombatBench), nameof(Near)));
+        // Blood on the ground takes thing numbers now and then in one run and not in the next, and changes nothing in a fight.
+        foreach (string name in new[] { "DropBloodFilth", "DropBloodSmear" }) h.Patch(AccessTools.Method(typeof(Pawn_HealthTracker), name), prefix: no);
+        // Nothing is looked at: pawns and shots are not drawn. Weapon poses are worked out while drawing.
+        h.Patch(AccessTools.Method(typeof(DynamicDrawManager), "DrawDynamicThings"), prefix: no);
         h.Patch(AccessTools.Method(typeof(Verse.Sound.SubSustainer), "StartSample"), prefix: no);
+        // Null, as when a sound is out of range; the gunshots of graph weapons come this way.
+        h.Patch(AccessTools.Method(typeof(Verse.Sound.SampleOneShot), "TryMakeAndPlay"), prefix: no);
         h.Patch(AccessTools.Method(AccessTools.TypeByName("RimWorld.FishShadowComponent") ?? AccessTools.TypeByName("Verse.FishShadowComponent"), "MapComponentTick"), prefix: no);
         // What a load makes up anew (it draws random numbers) comes out the same every time.
         h.Patch(AccessTools.Method(typeof(Game), nameof(Game.LoadGame)), prefix: new HarmonyMethod(typeof(CombatBench), nameof(SeedLoad)));
         if (plan.Any(c => c.ContainsKey("traceRandom") && c["traceRandom"] != "0"))
+        {
+            h.Patch(AccessTools.Method(typeof(ThingMaker), nameof(ThingMaker.MakeThing)), postfix: new HarmonyMethod(typeof(CombatBench), nameof(Made)));
             foreach (string name in new[] { "Value", "Int" })
                 h.Patch(AccessTools.PropertyGetter(typeof(Rand), name), postfix: new HarmonyMethod(typeof(CombatBench), nameof(Drawn)));
+        }
         h.Patch(AccessTools.Method(typeof(Root_Entry), nameof(Root_Entry.Update)), postfix: new HarmonyMethod(typeof(CombatBench), nameof(Pump)));
         h.Patch(AccessTools.Method(typeof(Root_Play), nameof(Root_Play.Update)), postfix: new HarmonyMethod(typeof(CombatBench), nameof(Pump)));
     }
@@ -73,6 +88,12 @@ public static class CombatBench
     private static readonly StringBuilder draws = new StringBuilder();
     private static readonly StringBuilder pawnTrace = new StringBuilder();
     private static bool drawing;
+    private static void Made(Thing __result)
+    {
+        if (drawing) draws.Append("made ").Append(__result?.ThingID).Append(' ');
+        Drawn();
+    }
+
     private static void Drawn()
     {
         if (!drawing) return;
@@ -88,6 +109,12 @@ public static class CombatBench
         draws.Append('\n');
     }
 
+    private static readonly MethodInfo TweenedPosRoot = AccessTools.Method(typeof(PawnTweener), "TweenedPosRoot");
+    private static void RealPlace(PawnTweener __instance, ref UnityEngine.Vector3 __result) => __result = (UnityEngine.Vector3)TweenedPosRoot.Invoke(__instance, null);
+
+    private static bool InView(ref bool __result) { __result = true; return false; }
+    private static bool Near(ref CameraZoomRange __result) { __result = CameraZoomRange.Closest; return false; }
+
     private static void SeedLoad()
     {
         RandomState = 1u;
@@ -100,6 +127,10 @@ public static class CombatBench
             pawnTrace.Append(GenTicks.TicksGame).Append(' ').Append(p.thingIDNumber).Append(' ').Append(p.Position.x).Append(',').Append(p.Position.z)
                 .Append(' ').Append(p.CurJob?.def.defName ?? "-").Append(' ').Append(p.pather.Moving ? p.pather.nextCellCostLeft : -1f)
                 .Append(' ').Append(p.stances.curStance.GetType().Name).Append(' ').Append(p.def.defName).Append('\n');
+        foreach (Thing t in Find.CurrentMap.listerThings.ThingsInGroup(ThingRequestGroup.Projectile))
+            if (t is Projectile shot)
+                pawnTrace.Append(GenTicks.TicksGame).Append(' ').Append(t.def.defName).Append(' ').Append(shot.ExactPosition.x).Append(',').Append(shot.ExactPosition.z)
+                    .Append(" -> ").Append(shot.usedTarget).Append(" by ").Append(shot.Launcher?.ThingID).Append('\n');
     }
 
     // The bench alone moves time on.
@@ -206,8 +237,9 @@ public static class CombatBench
             Find.TickManager.DoSingleTick();
             if (drawing) TracePawns();
             drawing = false;
-            // The random state after every tick: two runs are the same fight up to the first line that differs.
-            trace.Append(recorder.Rel).Append(' ').Append(RandomState).Append('\n');
+            // The random state and the next thing's number (a bullet's hit is drawn from its number) after every tick:
+            // two runs are the same fight up to the first line that differs.
+            trace.Append(recorder.Rel).Append(' ').Append(RandomState).Append(' ').Append(NextThingId.GetValue(Find.UniqueIDsManager)).Append('\n');
             if (snapshotEvery > 0 && recorder.Rel > 0 && recorder.Rel % snapshotEvery == 0 && !recorder.Done)
             {
                 random = RandomState;
@@ -529,7 +561,9 @@ public static class RaidStateDump
             }
             return list;
         }
-        object target = existing ?? RuntimeHelpers.GetUninitializedObject(type);
+        // Through the constructor when there is one: a field newer than the snapshot starts as the code has it, not null.
+        object target = existing ?? (type.IsValueType || type.GetConstructor(Fields, null, Type.EmptyTypes, null) != null
+            ? Activator.CreateInstance(type, true) : RuntimeHelpers.GetUninitializedObject(type));
         ReadFields(target, n.AsObject(), AllFields(type), c);
         return target;
     }

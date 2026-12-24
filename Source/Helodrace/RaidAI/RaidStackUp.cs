@@ -36,6 +36,10 @@ namespace Helodrace.RaidAI
         public bool assault;
         // Step 16: the wall or door standing in the breach that the team breaks before going in.
         public Building barrier;
+        // Step 26: 0 before, 1 while part of the support is out on security, 2 once it was called back. Post and support cell per man.
+        public int securityStage;
+        public readonly List<RaidMember> security = new List<RaidMember>(6);
+        public readonly List<IntVec3> securityPosts = new List<IntVec3>(6), securityReturn = new List<IntVec3>(6);
 
         public bool Active => stage != StackUpStage.None;
 
@@ -57,6 +61,10 @@ namespace Helodrace.RaidAI
             directEntryUntilTick = -99999;
             assault = false;
             barrier = null;
+            securityStage = 0;
+            security.Clear();
+            securityPosts.Clear();
+            securityReturn.Clear();
         }
     }
 
@@ -572,8 +580,11 @@ namespace Helodrace.RaidAI
                 {
                     if (tick - state.stageStartTick >= BreachTimeoutTicks) { Abort(squad, "StackUp:Breach timeout", tick, true); return; }
                     if (Breach(state)) squad.RecordDecision("StackUp:Prep(Breach)", tick);
+                    // From the next step on, once the hammering is under way.
+                    else RaidSquadBrain.BreachSecurity(squad, state, map, BreachTicksLeft(state), AnyInContact(squad, tick), tick);
                     return;
                 }
+                RaidSquadBrain.RecallSecurity(squad, state, tick);
                 // Step 23: through. The squad remembers the hole; one look through it and, when warranted and safe,
                 // a grenade in first, then the team goes in. Without one it goes in at once.
                 squad.lastBreachedCell = state.breachCell;
@@ -740,6 +751,24 @@ namespace Helodrace.RaidAI
             job ??= JobMaker.MakeJob(JobDefOf.AttackMelee, barrier);
             pawn.jobs.StartJob(job, JobCondition.InterruptForced, resumeCurJobAfterwards: false, cancelBusyStances: true);
             return true;
+        }
+
+        /// <summary>
+        /// Step 26: about how long the sledgehammer still needs for the barrier, from its hit points; 0 for a
+        /// door (broken in one go) and when nobody is at it with a sledgehammer.
+        /// </summary>
+        public static int BreachTicksLeft(StackUpState state)
+        {
+            if (state.barrier == null || state.barrier is Building_Door) return 0;
+            for (int i = 0; i < state.entryTeam.Count; i++)
+            {
+                Pawn pawn = state.entryTeam[i].pawn;
+                if (!Present(state.entryTeam[i]) || pawn.CurJobDef != SledgehammerJob || pawn.CurJob.targetA.Thing != state.barrier) continue;
+                CompSledgehammerBreach tool = CompSledgehammerBreach.WornBy(pawn);
+                if (tool == null) continue;
+                return (int)System.Math.Ceiling(state.barrier.HitPoints / System.Math.Max(1f, tool.Props.hitDamage)) * System.Math.Max(1, tool.Props.hitIntervalTicks);
+            }
+            return 0;
         }
 
         /// <summary>

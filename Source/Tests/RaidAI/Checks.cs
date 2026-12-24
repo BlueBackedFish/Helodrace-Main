@@ -4530,6 +4530,7 @@ public sealed class Checks : GameComponent
         t += RaidStackUp.StackTickInterval;
         RaidStackUp.TickUnit(squad, map, t);
         s25Hole = stack.barrier.Position;
+        Step26_SupportGoesOutAndComesBack(squad, stack, ref t);
         stack.barrier.Destroy(DestroyMode.KillFinalize);
         t += RaidStackUp.StackTickInterval;
         RaidStackUp.TickUnit(squad, map, t);
@@ -4541,6 +4542,34 @@ public sealed class Checks : GameComponent
         Check(executing && squad.HasActiveStackUp && stack.stage == StackUpStage.Execute,
             $"Step 25: with one of {team.Count} still outside the entry through the wall goes on ({StackText(squad)})");
         return executing && squad.HasActiveStackUp;
+    }
+
+    // Step 26: while the wall still stands for long, part of the support goes out along the wall and to the rear; the
+    // leader and the automatic weapon keep covering the breach; with the wall nearly down all are called back.
+    private void Step26_SupportGoesOutAndComesBack(RaidUnit squad, StackUpState stack, ref int t)
+    {
+        List<RaidMember> support = squad.members.Where(m => !stack.entryTeam.Contains(m) && m.order == RaidOrder.Support).ToList();
+        List<IntVec3> before = support.Select(m => m.orderFocus).ToList();
+        stack.barrier.HitPoints = stack.barrier.MaxHitPoints;
+        int left = RaidStackUp.BreachTicksLeft(stack);
+        foreach (RaidUnit u in squad.SelfAndDescendants) u.lastContactTick = -99999;
+        // Taken from the start, whatever the steps above already did.
+        RaidSquadBrain.RecallSecurity(squad, stack, t);
+        stack.securityStage = 0;
+        before = support.Select(m => m.orderFocus).ToList();
+        t += RaidStackUp.StackTickInterval;
+        RaidStackUp.TickUnit(squad, map, t);
+        var moved = support.Where((m, i) => m.orderFocus != before[i]).ToList();
+        var stay = support.Where(m => m.pawn == squad.leader || m.Role.combatFunction == CombatFunction.AutomaticRifle).ToList();
+        bool apart = moved.All(m => m.order == RaidOrder.Support && !m.orderFocus.InHorDistOf(s25Hole, RaidSquadBrain.SecurityLateralMin - 1));
+        Check(left >= RaidSquadBrain.SecurityMinTicks && moved.Count >= 4 && moved.Select(m => m.orderFocus).Distinct().Count() >= 2 && apart
+                && moved.GroupBy(m => m.orderFocus).All(g => g.Count() <= 2) && !stay.Any(moved.Contains),
+            $"Step 26: with {left} ticks of hammering left {moved.Count} of {support.Count} supporters go out on security in pairs, the leader and the automatic rifle stay on the breach {s25Hole} ({OrdersText(support)})");
+        stack.barrier.HitPoints = 60;
+        t += RaidStackUp.StackTickInterval;
+        RaidStackUp.TickUnit(squad, map, t);
+        Check(support.Select(m => m.orderFocus).SequenceEqual(before) && stack.stage == StackUpStage.Prep,
+            $"Step 26: with the wall nearly down they are called back to the support cell ({OrdersText(support)})");
     }
 
     // The last man is in: the entry ends on that step, and in the same step the squad takes on the wall of the
