@@ -43,7 +43,9 @@ namespace Helodrace
         /// <summary>Lying seen from the side: the head is raised off the ground, and the gun lies in the shoulder under the eye.</summary>
         private const float SideHeadLift = 0.19f, SideShoulder = 0.3f, SideGunHeight = -0.07f;
         /// <summary>The body lies at an angle to the gun, turned about the shoulders or, from the back, the head over the gun: degrees seen from the side and from the back.</summary>
-        private const float SideSkew = 20f, BackSkew = 22f, SidePivot = 0.25f, BackPivot = 0.45f;
+        private const float SideSkew = 26f, BackSkew = 22f, WallBackSkew = 10f, SidePivot = 0.25f, BackPivot = 0.45f;
+        /// <summary>Seen from the back, the head is drawn in toward the shoulders.</summary>
+        private const float BackHeadDraw = 0.08f;
         /// <summary>How far past the diagonal the aim turns before the body is shown from another side.</summary>
         private const float ViewSlack = 5f;
         private const float CoverLean = 0.14f, CoverReach = 0.08f, CoverDrop = 0.06f;
@@ -167,7 +169,8 @@ namespace Helodrace
         }
 
         /// <summary>Turn of the body from the line of the gun, clockwise: the legs lie toward the viewer, or to the left of the gun.</summary>
-        private float Skew => view == Rot4.East ? -SideSkew : view == Rot4.West ? SideSkew : BackSkew;
+        private float Skew => view == Rot4.East ? -SideSkew : view == Rot4.West ? SideSkew
+            : side == Vector3.Zero ? BackSkew : WallBackSkew;
 
         /// <summary>What to add to the game's own position of the aimed gun; <paramref name="standing"/> is that for a shooter on their feet.</summary>
         public Vector3 GunOffset(Pawn pawn, float aimAngle, Vector3 standing)
@@ -190,7 +193,11 @@ namespace Helodrace
             move = Vector3.Zero;
             if (Kind != SupportedFireKind.Prone) return false;
             turn = -Skew * Eased;
-            if (!view.IsHorizontal) return true;
+            if (!view.IsHorizontal)
+            {
+                move = new Vector3(0f, 0f, -BackHeadDraw * Size(pawn) * Eased);
+                return true;
+            }
             float back = view == Rot4.East ? -1f : 1f;
             move = Vector3.Transform(new Vector3(back * SideHeadLift * Size(pawn) * Eased, 0f, 0f), HelodAppendageAnimation.RotationAboutUp(turn));
             turn += 90f * back * Eased;
