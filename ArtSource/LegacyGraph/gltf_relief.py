@@ -8,8 +8,11 @@ tells whether a piece is bare steel or painted aluminum.
 
 gltf_parts.py calls ``relief`` for parts with "relief": {...} in gltf_map.json:
     "turn": degrees        the surface must turn at least this much for a border (TURN)
-    "layers": [cm, ...]    the faces are layers of depth between these borders, and each layer has a tone of its own ("range_cm" is then [0, 1])
-    "sunk": cm             with "layers": a face that the normal map sinks this deep goes one layer down (SUNK_CM)
+    "features": [{"name", "at": [[x, y], ...], "tone": 0..1}, ...]   the part taken apart by hand: every feature of the real gun (a rail, a boss, a pin) with the surfaces
+                           of the mesh it is made of, each named by a canvas point on it, and its one tone. Surfaces that are not listed join the feature they
+                           border on most. With "from": "piece" a point names a whole loose piece of the mesh (a pin, a screw), with "from": "bumps"
+                           a face of the normal map, for what the mesh does not have.
+                           ("range_cm" is then [0, 1] and "contrast" 0)
     "steel": saturation    a piece is steel if most of its colors are duller than this (left out: the part is of one material)
 """
 import glob
@@ -29,8 +32,7 @@ STEP_CM = 0.12          # a jump of the mesh this deep is a border too
 RELIEF_GAIN = 8
 REACH = 60              # canvas px: how far the slopes of the normal map are trusted to add up
 EVEN = 3                # pixels: how far the borders are smoothed
-WHOLE = 0.7             # a face with this share of itself in one layer belongs to that layer altogether
-SUNK_CM = 0.02          # how far the normal map must sink a face for a layer of its own
+FACET = 9               # degrees
 TINY = 900              # pixels: smaller faces join a neighbour more readily
 KINDS = {5126: "<f4", 5123: "<u2", 5125: "<u4", 5121: "u1"}
 WIDTHS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
@@ -105,6 +107,38 @@ def pieces(parts):
     return out
 
 
+def facets(parts):
+    """Number of the flat or evenly bent surface that each triangle belongs to, per primitive: grown from the largest triangle over neighbours within
+    FACET degrees of the surface so far. Triangles that face away from the viewer get -1."""
+    out, count = [], 0
+    for (v, normal, *_, tris, _, _), piece in zip(parts, pieces(parts)):
+        corner = v[tris]
+        up = np.cross(corner[:, 1] - corner[:, 0], corner[:, 2] - corner[:, 0])
+        size = np.linalg.norm(up, axis=1)
+        up /= np.maximum(size, 1e-12)[:, None]
+        up *= np.where((up * normal[tris].mean(1)).sum(1) < 0, -1, 1)[:, None]
+        spot = np.unique(np.round(v, 3), axis=0, return_inverse=True)[1].reshape(-1)[tris]
+        beside = {}
+        for i, (a, b, c) in enumerate(spot.tolist()):
+            for edge in ((a, b), (b, c), (c, a)):
+                beside.setdefault((min(edge), max(edge)), []).append(i)
+        near = [[k for edge in ((a, b), (b, c), (c, a)) for k in beside[min(edge), max(edge)] if k != i] for i, (a, b, c) in enumerate(spot.tolist())]
+        seen, number, close = -up[:, 0] > 0.05, np.full(len(tris), -1), np.cos(np.radians(FACET))
+        for first in np.argsort(-size):
+            if number[first] >= 0 or not seen[first]:
+                continue
+            number[first], todo, whole = count, [first], up[first] * size[first]
+            while todo:
+                for k in near[todo.pop()]:
+                    if number[k] < 0 and seen[k] and up[k] @ whole > close * np.linalg.norm(whole):
+                        number[k] = count
+                        whole = whole + up[k] * size[k]
+                        todo.append(k)
+            count += 1
+        out.append(number)
+    return out
+
+
 def sample(picture, uv):
     """Colors between the texture's pixels."""
     h, w = picture.shape[:2]
@@ -116,20 +150,20 @@ def sample(picture, uv):
 
 
 def draw(parts, moved, canvas, clip, from_cm):
-    """Depth (cm, -inf outside), surface normal (canvas right, canvas down, toward the viewer), color and mesh piece (-1 outside) of the right side,
+    """Depth (cm, -inf outside), surface normal (canvas right, canvas down, toward the viewer), color, mesh piece and facet (-1 outside) of the right side,
     and the corner's canvas place."""
     flat = []
-    for (v, *rest), piece in zip(parts, pieces(parts)):
+    for (v, *rest), piece, facet in zip(parts, pieces(parts), facets(parts)):
         x, y = moved(canvas["x0"] + SCALE_PX_PER_CM * v[:, 2], canvas["bore_y"] - SCALE_PX_PER_CM * (v[:, 1] - canvas["bore_y_cm"]))
-        flat.append((x, y, canvas["middle_cm"] - v[:, 0], v[:, 2], piece, *rest))
+        flat.append((x, y, canvas["middle_cm"] - v[:, 0], v[:, 2], piece, facet, *rest))
     x0, y0 = (int(np.floor(min(p[k].min() for p in flat))) - 4 for k in (0, 1))
     x1, y1 = (int(np.ceil(max(p[k].max() for p in flat))) + 4 for k in (0, 1))
     shape = (y1 - y0) * RES, (x1 - x0) * RES
     depth, normal, color = np.full(shape, -np.inf, np.float32), np.zeros(shape + (3,), np.float32), np.zeros(shape + (3,), np.float32)
-    owner = np.full(shape, -1)
-    for px, py, near, forward, piece, up, along, side, uv, tris, bumps, paint in flat:
+    owner, side_of = np.full(shape, -1), np.full(shape, -1)
+    for px, py, near, forward, piece, facet, up, along, side, uv, tris, bumps, paint in flat:
         px, py = (px - x0) * RES - 0.5, (py - y0) * RES - 0.5
-        for t in tris:
+        for t, surface in zip(tris, facet):
             if not clip[0] <= forward[t].mean() <= clip[1] or near[t].mean() < from_cm:
                 continue
             x, y = px[t], py[t]
@@ -151,10 +185,10 @@ def draw(parts, moved, canvas, clip, from_cm):
                 b = sample(bumps, at) / 127.5 - 1
                 n = share @ along[t] * b[:, :1] + share @ side[t] * b[:, 1:2] + n * np.maximum(b[:, 2:], 0.05)
             depth[box][new], normal[box][new] = z[new], np.stack([n[:, 2], -n[:, 1], -n[:, 0]], 1)
-            owner[box][new] = piece[t[0]]
+            owner[box][new], side_of[box][new] = piece[t[0]], surface
             if paint is not None:
                 color[box][new] = sample(paint, at)
-    return depth, normal / np.maximum(np.linalg.norm(normal, axis=2), 1e-9)[..., None], color, owner, (x0, y0)
+    return depth, normal / np.maximum(np.linalg.norm(normal, axis=2), 1e-9)[..., None], color, owner, side_of, (x0, y0)
 
 
 def height(depth, normal, inside):
@@ -271,43 +305,49 @@ def evened(label, piece, reach):
     return out
 
 
-def layered(depth, added, face, piece, inside, borders, sunk):
-    """Faces as layers of depth: all that lies between two ``borders`` (cm) is one layer. A face that the normal map sinks (raises) more than ``sunk`` cm
-    against what surrounds it goes one layer down (up). Returns the face numbers and the layer of each pixel, 0 (far) to 1 (near)."""
-    from scipy import ndimage as nd
-    layer = np.digitize(nd.median_filter(np.where(inside, depth, -9), 2 * EVEN + 1), borders)
-    # A border that nearly follows the edge of a face is drawn on that edge.
-    votes = np.bincount(face[inside] * (len(borders) + 1) + layer[inside], minlength=(face.max() + 1) * (len(borders) + 1)).reshape(-1, len(borders) + 1)
-    whole = votes.max(1) > WHOLE * np.maximum(votes.sum(1), 1)
-    layer = np.where(inside & whole[face], votes.argmax(1)[face], layer)
-    moved = np.zeros_like(layer)
-    for i, box in enumerate(nd.find_objects(face), 1):
-        if box is None:
-            continue
-        box = tuple(slice(max(s.start - 8 * RES, 0), s.stop + 8 * RES) for s in box)
-        own = face[box] == i
-        ring = nd.binary_dilation(own, iterations=6 * RES) & ~own & (piece[box] == piece[box][own][0])
-        # A step in the mesh is a layer already. What is left must be closed in on most sides.
-        ring &= np.abs(depth[box] - np.median(depth[box][own])) < 0.3
-        if own.sum() < TINY or ring.sum() < 0.5 * (nd.binary_dilation(own, iterations=6 * RES) & ~own).sum():
-            continue
-        step = added[box][own].mean() - added[box][ring].mean()
-        if abs(step) > sunk:
-            moved[box][own] = np.sign(step)
-    layer = np.clip(layer + moved, 0, len(borders))
-    out, count = np.zeros_like(face), 0
-    for p in np.unique(piece[inside]):
-        for k in np.unique(layer[inside & (piece == p)]):
-            found, n = nd.label(inside & (piece == p) & (layer == k))
-            out[found > 0] = found[found > 0] + count
-            count += n
-    return evened(out, piece, EVEN), layer / len(borders)
+def features(wanted, facet, piece, bumps, inside, corner):
+    """The number of each pixel's feature (from 1; 0 outside) and its tone."""
+    spot = lambda x, y: (int((y - corner[1]) * RES), int((x - corner[0]) * RES))
+    out, owner = np.zeros(inside.shape, int), {}
+    for i, feature in enumerate(wanted, 1):
+        for x, y in () if "from" in feature else feature["at"]:
+            surface = facet[spot(x, y)]
+            assert surface >= 0 and owner.setdefault(surface, i) == i, "%s: no surface of its own at %g, %g" % (feature["name"], x, y)
+    _, small = np.unique(np.where(inside, facet, -2), return_inverse=True)
+    small = small.reshape(inside.shape)
+    ids = np.unique(np.where(inside, facet, -2))
+    now = np.array([owner.get(k, 0) for k in ids])
+    a, b = np.concatenate([small[1:].ravel(), small[:, 1:].ravel()]), np.concatenate([small[:-1].ravel(), small[:, :-1].ravel()])
+    meet = (a != b) & (ids[a] != -2) & (ids[b] != -2)
+    pairs, length = np.unique(np.sort(np.c_[a[meet], b[meet]], axis=1), axis=0, return_counts=True)
+    # A surface goes to its own loose piece's features first.
+    loose = np.zeros(len(ids), int)
+    loose[small] = piece
+    length = length * np.where(loose[pairs[:, 0]] == loose[pairs[:, 1]], 1, 0.01)
+    while True:
+        votes = np.zeros((len(ids), len(wanted) + 1))
+        for one, two in (pairs.T, pairs.T[::-1]):
+            np.add.at(votes, (one, now[two]), length)
+        votes[:, 0] = 0
+        votes[now > 0] = 0
+        if not votes.any():
+            break
+        # The surest first: what borders on a feature with the largest share of its rim.
+        share = votes.max(1) / np.maximum(votes.sum(1), 1) * (votes.max(1) > 0)
+        rows = np.flatnonzero(share >= share.max() - 1e-9)
+        now[rows] = votes[rows].argmax(1)
+    out = now[small] * inside
+    for i, feature in enumerate(wanted, 1):
+        if "from" in feature:
+            whole = {"piece": piece, "bumps": bumps}[feature["from"]]
+            out[np.isin(whole, [whole[spot(x, y)] for x, y in feature["at"]]) & inside] = i
+    return out, np.array([0] + [f["tone"] for f in wanted], float)[out]
 
 
 def relief(folder, patterns, moved, canvas, spec, clip=(-1e9, 1e9), from_cm=-1e9):
     """Face number (-1 outside), depth with the enlarged relief (cm), steel mask, and the canvas place of the corner. RES pixels per canvas px."""
     from scipy import ndimage as nd
-    depth, normal, color, piece, corner = draw(surfaces(folder, patterns), moved, canvas, clip, from_cm)
+    depth, normal, color, piece, facet, corner = draw(surfaces(folder, patterns), moved, canvas, clip, from_cm)
     inside = np.isfinite(depth)
     piece[inside] = np.unique(piece[inside], return_inverse=True)[1]
     dull = inside & (color[..., 0] - color[..., 2] < spec.get("steel", -1) * color.max(-1))
@@ -333,9 +373,8 @@ def relief(folder, patterns, moved, canvas, spec, clip=(-1e9, 1e9), from_cm=-1e9
     turn = turning(smooth, depth, inside, 4)
     turn[(nd.maximum_filter(piece, 3) != nd.minimum_filter(piece, 3)) & inside] = 90
     label = evened(joined(label, turn, limit), piece, EVEN)
-    added = height(depth, normal, inside)
-    if "layers" in spec:
-        label, high = layered(depth, added, label, piece, inside, spec["layers"], spec.get("sunk", SUNK_CM))
+    if "features" in spec:
+        label, high = features(spec["features"], facet, piece, label, inside, corner)
     else:
-        high = np.where(inside, depth, 0) + RELIEF_GAIN * added
+        high = np.where(inside, depth, 0) + RELIEF_GAIN * height(depth, normal, inside)
     return np.where(inside, label, -1), high, steel, corner
