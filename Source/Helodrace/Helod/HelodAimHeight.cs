@@ -16,8 +16,10 @@ namespace Helodrace
     {
         // Cells on an adult Helod.
         private const float Shoulder = 0.13f;
-        /// <summary>The head is lowered to the stock.</summary>
-        private const float HeadDrop = 0.05f;
+        /// <summary>The head is lowered to the stock; seen from the side it comes forward to it instead.</summary>
+        private const float HeadDrop = 0.05f, SideHeadDrop = 0.02f, SideHeadForward = 0.03f;
+        /// <summary>Seen from the side the body leans into the gun, in degrees.</summary>
+        private const float SideLean = 2.5f;
         /// <summary>Level: aiming east or west. Upright: aiming north or south, where the gun runs along the body.</summary>
         private const float HipLevel = -0.14f, HipUpright = -0.06f;
         /// <summary>From the hip the gun is held in against the body.</summary>
@@ -44,14 +46,27 @@ namespace Helodrace
             return rest == null ? standing : rest.GunOffset(pawn, aimAngle, standing);
         }
 
-        /// <summary>How far the head of a Helod on their feet is lowered to look along the gun, in cells.</summary>
-        public static float HeadDropFor(Pawn pawn)
+        /// <summary>How the head of a Helod on their feet is moved to look along the gun, in cells.</summary>
+        public static Vector3 HeadMove(Pawn pawn, Rot4 facing)
+        {
+            float amount = Shouldered(pawn);
+            if (amount == 0f) return Vector3.Zero;
+            Vector3 move = facing.IsHorizontal ? new Vector3(facing == Rot4.East ? SideHeadForward : -SideHeadForward, 0f, -SideHeadDrop)
+                : new Vector3(0f, 0f, -HeadDrop);
+            return move * (amount * Frame(pawn));
+        }
+
+        /// <summary>Lean of a Helod on their feet into the gun, in degrees clockwise.</summary>
+        public static float Lean(Pawn pawn, Rot4 facing)
+            => !facing.IsHorizontal ? 0f : Shouldered(pawn) * (facing == Rot4.East ? SideLean : -SideLean);
+
+        /// <summary>1 with the gun at the shoulder of a Helod on their feet, 0 otherwise.</summary>
+        private static float Shouldered(Pawn pawn)
         {
             ThingWithComps gun = pawn.equipment?.Primary;
             if (gun == null || !gun.def.IsRangedWeapon || !pawn.Spawned || !HelodRace.IsHelod(pawn)) return 0f;
-            float lowered = Aiming(pawn) && !FromHip(pawn, gun) ? 1f : 0f;
-            lowered = SupportedFire.For(pawn)?.HeadDrop(lowered) ?? lowered;
-            return lowered == 0f ? 0f : HeadDrop * lowered * Frame(pawn);
+            float held = Aiming(pawn) && !FromHip(pawn, gun) ? 1f : 0f;
+            return SupportedFire.For(pawn)?.Shouldered(held) ?? held;
         }
 
         private static Vector3 StandingOffset(Pawn pawn, Thing weapon, float aimAngle)

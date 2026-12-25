@@ -21,8 +21,16 @@ namespace Helodrace
         public static void Postfix(Pawn ___pawn, ref PawnDrawParms __result)
         {
             if ((__result.flags & StillPictures) != 0 || __result.posture != PawnPosture.Standing || __result.swimming
-                || !___pawn.Spawned || !HelodRace.IsHelod(___pawn) || TacticalHighSpeedMovementUtility.IsSliding(___pawn)
-                || SupportedFire.For(___pawn) != null) return;
+                || !___pawn.Spawned || !HelodRace.IsHelod(___pawn) || TacticalHighSpeedMovementUtility.IsSliding(___pawn)) return;
+            // Turned about its middle, from which the game places the gun.
+            float lean = HelodAimHeight.Lean(___pawn, __result.facing);
+            if (lean != 0f)
+            {
+                Vector3 middle = __result.matrix.Position().ToNative();
+                Quaternion leaning = HelodAppendageAnimation.RotationAboutUp(lean);
+                __result.matrix = SpatialMath.CreateTransform(middle - Vector3.Transform(middle, leaning), leaning, Vector3.One).ToGame() * __result.matrix;
+            }
+            if (SupportedFire.For(___pawn) != null) return;
             BodyPose pose = HelodAppendageAnimation.BodyPoseFor(___pawn, __result.facing);
             if (pose.IsStill) return;
 

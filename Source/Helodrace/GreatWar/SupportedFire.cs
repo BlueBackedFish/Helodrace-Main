@@ -204,8 +204,8 @@ namespace Helodrace
             return true;
         }
 
-        /// <summary>How much of the standing shooter's lowered head shows, <paramref name="standing"/> being that without a rest.</summary>
-        public float HeadDrop(float standing) => Kind == SupportedFireKind.Cover ? Math.Max(standing, Eased) : standing * (1f - Eased);
+        /// <summary>How much of the standing shooter's hold on the gun shows, <paramref name="standing"/> being that without a rest.</summary>
+        public float Shouldered(float standing) => Kind == SupportedFireKind.Cover ? Math.Max(standing, Eased) : standing * (1f - Eased);
 
         /// <summary>Lays the standing body down, or leans it on the cover.</summary>
         public void Apply(Pawn pawn, ref PawnDrawParms parms)
@@ -245,10 +245,10 @@ namespace Helodrace
             turn = 0f;
             move = Vector3.Zero;
             if ((parms.flags & SupportedFire.StillPictures) != 0 || parms.posture != PawnPosture.Standing || parms.swimming || parms.pawn == null) return false;
-            float drop = HelodAimHeight.HeadDropFor(parms.pawn);
+            Vector3 standing = HelodAimHeight.HeadMove(parms.pawn, parms.facing);
             bool turned = SupportedFire.For(parms.pawn)?.TryTurnHead(parms.pawn, out turn, out move) == true;
-            move.Z -= drop;
-            return turned || drop != 0f;
+            move += standing;
+            return turned || standing != Vector3.Zero;
         }
 
         // Engine contract: the worker returns the game's vector and quaternion.
