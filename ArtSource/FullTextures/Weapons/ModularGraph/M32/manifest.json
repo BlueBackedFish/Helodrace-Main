@@ -2,99 +2,99 @@
   "weapon": "M32",
   "source": "ArtSource/M32Vector/m32.svg",
   "canvas_px": [
-    1905,
+    1848,
     820
   ],
   "scale_px_per_cm": 24.04592,
   "picatinny_pitch_px": 24.0,
   "reference": {
     "overall_length": {
-      "cm": 73.9
+      "cm": 71.5
     },
-    "source": "published for the M32A1 with the stock out, 739 mm (weaponsystems.net); 203 mm barrel (milkorusa.com)"
+    "source": "3D model of the M32A1 at its own scale (62.4 cm with the stock in, 8-inch barrel); published 64.8 cm in, 73.9 cm out with the issue stock (weaponsystems.net)"
   },
   "legacyScale": null,
   "parts": {
     "g_m32_cylinder": {
       "file": "HDG_M32_Cylinder.png",
-      "x": 884,
-      "y": 313,
-      "w": 386,
-      "h": 414,
+      "x": 967,
+      "y": 329,
+      "w": 325,
+      "h": 347,
       "method": "W",
-      "notes": "flat tones; flutes placed from the depth of the model's side"
+      "notes": "flat tones; hollows placed from the depth of the model's side"
     },
     "g_m32_cylinder_turn": {
       "file": "HDG_M32_CylinderTurn.png",
-      "x": 884,
-      "y": 314,
-      "w": 386,
-      "h": 412,
+      "x": 968,
+      "y": 330,
+      "w": 324,
+      "h": 345,
       "method": "W",
       "notes": "the same, 30 degrees round"
     },
     "g_m32_frame": {
       "file": "HDG_M32_Frame.png",
-      "x": 798,
-      "y": 209,
-      "w": 1040,
-      "h": 555,
+      "x": 874,
+      "y": 238,
+      "w": 903,
+      "h": 461,
       "method": "W",
-      "notes": "model's frame and top tube; barrel and forend drawn from photographs"
+      "notes": "outline measured on the M32A1 model"
     },
     "g_m32_guard": {
       "file": "HDG_M32_Guard.png",
-      "x": 599,
-      "y": 509,
-      "w": 281,
-      "h": 126,
+      "x": 786,
+      "y": 484,
+      "w": 159,
+      "h": 101,
       "method": "W",
-      "notes": "outline measured on the WOG model"
+      "notes": "outline measured on the M32A1 model"
     },
     "g_m32_rear": {
       "file": "HDG_M32_Rear.png",
-      "x": 60,
-      "y": 227,
-      "w": 1134,
-      "h": 560,
+      "x": 57,
+      "y": 261,
+      "w": 1164,
+      "h": 478,
       "method": "W",
-      "notes": "model's housing and grip; stock drawn from photographs"
+      "notes": "stock slid out by 9.1 cm"
     },
     "g_m32_rear_half": {
       "file": "HDG_M32_RearHalf.png",
-      "x": 59,
-      "y": 222,
-      "w": 941,
-      "h": 431,
+      "x": 57,
+      "y": 261,
+      "w": 968,
+      "h": 367,
       "method": "W",
       "notes": "model's rear part turned 45 degrees about the top tube"
     },
     "g_m32_rear_open": {
       "file": "HDG_M32_RearOpen.png",
-      "x": 60,
-      "y": 101,
-      "w": 1134,
-      "h": 343,
+      "x": 57,
+      "y": 147,
+      "w": 1164,
+      "h": 292,
       "method": "W",
       "notes": "model's rear part turned 90 degrees about the top tube"
     },
     "g_m32_sight": {
       "file": "HDG_M32_Sight.png",
-      "x": 853,
-      "y": 28,
-      "w": 323,
-      "h": 195,
+      "x": 994,
+      "y": 52,
+      "w": 310,
+      "h": 201,
       "method": "W",
-      "notes": "outline measured on the WOG model"
+      "notes": "outline measured on the M32A1 model"
     },
     "g_m32_trigger": {
       "file": "HDG_M32_Trigger.png",
-      "x": 761,
-      "y": 457,
-      "w": 79,
-      "h": 137,
+      "x": 846,
+      "y": 447,
+      "w": 66,
+      "h": 126,
       "method": "W",
-      "notes": "outline measured on the WOG model"
+      "notes": "outline measured on the M32A1 model"
     }
   }
 }

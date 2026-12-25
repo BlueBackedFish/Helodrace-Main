@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- M32A1: six-shot revolving 40 mm grenade launcher, new to the mod. Drawn from the World of Guns model of the M32, with the A1's
-     8-inch barrel, railed forend, vertical grip and carbine stock (ArtSource/M32Vector).
+<!-- M32A1: six-shot revolving 40 mm grenade launcher, new to the mod. Drawn from a 3D model of the M32A1
+     with its stock slid out (ArtSource/M32Vector).
      Animation only: its parts are not changed at the bench. -->
 <Defs>
   <ThingDef ParentName="BaseMakeableGun">

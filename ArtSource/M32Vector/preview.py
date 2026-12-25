@@ -32,7 +32,7 @@ def sample(target, channel, time, default=0.0):
     return keys[-1][1]
 
 
-def draw(time, projectile="HD_40mmM381HE_Proj", size=(2150, 1000), move=(130, 130)):
+def draw(time, projectile="HD_40mmM381HE_Proj", size=(2100, 1000), move=(130, 130)):
     placed = []
     for p in parts:
         if sample("slot:" + p.findtext("slot"), "visible", time, 1.0) < .5:
@@ -58,7 +58,7 @@ def draw(time, projectile="HD_40mmM381HE_Proj", size=(2150, 1000), move=(130, 13
     for hand, colour in (("hand:left", (70, 130, 220, 255)), ("hand:right", (225, 120, 60, 255))):
         x, y = sample(hand, "x", time) + move[0], sample(hand, "y", time) + move[1]
         d.ellipse([x - 34, y - 34, x + 34, y + 34], outline=colour, width=9)
-    gun = gun.rotate(-sample("weapon", "rot", time), Image.BICUBIC, center=(952 + move[0], 410 + move[1]),
+    gun = gun.rotate(-sample("weapon", "rot", time), Image.BICUBIC, center=(924 + move[0], 410 + move[1]),
                      translate=(0, round(sample("weapon", "y", time))))
     out = Image.new("RGBA", size, (158, 163, 153, 255))
     out.alpha_composite(gun)
@@ -69,7 +69,7 @@ if __name__ == "__main__":
     times = [0, .37, .6, .98, 1.3, 1.6, 1.95, 2.1, 2.89, 3.0]
     names = ["closed", "swinging aside", "open, empties drop", "winding the cylinder", "next grenade", "coming up", "going in", "in", "swinging shut", "shut"]
     proj = sys.argv[2] if len(sys.argv) > 2 else "HD_40mmM381HE_Proj"
-    w, h = 920, 428
+    w, h = 920, 438
     sheet = Image.new("RGB", (2 * w, h * math.ceil(len(times) / 2)))
     for i, (t, name) in enumerate(zip(times, names)):
         im = draw(t, proj).convert("RGB").resize((w, h), Image.LANCZOS)

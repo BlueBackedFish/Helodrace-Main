@@ -12,25 +12,25 @@
     <massKg>2.7</massKg>
     <barrelLengthInches>8</barrelLengthInches>
     <required>true</required>
-    <ejectionPort>839.2,567.8</ejectionPort>
-    <chamberRound>899.3,349</chamberRound>
-    <muzzle>1837.1,400</muzzle>
-    <supportHand>1587~1697</supportHand>
+    <ejectionPort>919.2,553.4</ejectionPort>
+    <chamberRound>979.3,349</chamberRound>
+    <muzzle>1776.9,400</muzzle>
+    <supportHand>1542~1643</supportHand>
     <supportHandHeight>519~652</supportHandHeight>
     <handSurface>Smooth</handSurface>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M32/HDG_M32_Frame</texPath>
-        <offset>798,209</offset>
-        <size>1040,555</size>
+        <offset>874,238</offset>
+        <size>903,461</size>
         <layer>10</layer>
       </li>
     </layers>
     <sockets>
-      <li><type>m32_cylinder</type><point>1079.7,520</point><capacity>2</capacity></li>
-      <li><type>m32_rear</type><point>887.3,272.1</point></li>
-      <li><type>m32_rail</type><point>1058,221.6</point></li>
-      <li><type>m32_trigger</type><point>773.8,490.9</point><capacity>2</capacity></li>
+      <li><type>m32_cylinder</type><point>1159.7,502.2</point><capacity>2</capacity></li>
+      <li><type>m32_rear</type><point>967.3,291.8</point></li>
+      <li><type>m32_rail</type><point>1150,248</point></li>
+      <li><type>m32_trigger</type><point>871.1,466.8</point><capacity>2</capacity></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -49,8 +49,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M32/HDG_M32_Cylinder</texPath>
-        <offset>884,313</offset>
-        <size>386,414</size>
+        <offset>967,329</offset>
+        <size>325,347</size>
         <layer>12</layer>
       </li>
     </layers>
@@ -58,7 +58,7 @@
       <li>
         <type>m32_cylinder</type>
         <positions>true</positions>
-        <anchor>1079.7,520</anchor>
+        <anchor>1159.7,502.2</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -74,8 +74,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M32/HDG_M32_CylinderTurn</texPath>
-        <offset>884,314</offset>
-        <size>386,412</size>
+        <offset>968,330</offset>
+        <size>324,345</size>
         <layer>11</layer>
       </li>
     </layers>
@@ -83,7 +83,7 @@
       <li>
         <type>m32_cylinder</type>
         <positions>true</positions>
-        <anchor>1079.7,520</anchor>
+        <anchor>1159.7,502.2</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -98,13 +98,13 @@
     <requiredResearch><li>HelodLowVelocityGrenades</li></requiredResearch>
     <massKg>1.95</massKg>
     <required>true</required>
-    <firingHand>538.6,640</firingHand>
-    <stock><adjustable>false</adjustable><retractedSupport>0.8</retractedSupport><extendedSupport>0.8</extendedSupport><retractedLengthMeters>0.33</retractedLengthMeters><extendedLengthMeters>0.33</extendedLengthMeters></stock>
+    <firingHand>683.5,608.7</firingHand>
+    <stock><adjustable>false</adjustable><retractedSupport>0.8</retractedSupport><extendedSupport>0.8</extendedSupport><retractedLengthMeters>0.34</retractedLengthMeters><extendedLengthMeters>0.34</extendedLengthMeters></stock>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M32/HDG_M32_Rear</texPath>
-        <offset>60,227</offset>
-        <size>1134,560</size>
+        <offset>57,261</offset>
+        <size>1164,478</size>
         <layer>15</layer>
         <motion>BoltCarrier</motion>
       </li>
@@ -112,8 +112,8 @@
     <liftedLayers>
       <li>
         <texPath>Weapons/ModularGraph/M32/HDG_M32_RearOpen</texPath>
-        <offset>60,101</offset>
-        <size>1134,343</size>
+        <offset>57,147</offset>
+        <size>1164,292</size>
         <layer>15</layer>
         <motion>BoltCarrier</motion>
       </li>
@@ -122,7 +122,7 @@
       <li>
         <type>m32_rear</type>
         <positions>true</positions>
-        <anchor>887.3,272.1</anchor>
+        <anchor>967.3,291.8</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -139,8 +139,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M32/HDG_M32_Guard</texPath>
-        <offset>599,509</offset>
-        <size>281,126</size>
+        <offset>786,484</offset>
+        <size>159,101</size>
         <layer>14</layer>
         <motion>BoltCarrier</motion>
       </li>
@@ -148,8 +148,8 @@
     <liftedLayers>
       <li>
         <texPath>Weapons/ModularGraph/M32/HDG_M32_RearHalf</texPath>
-        <offset>59,222</offset>
-        <size>941,431</size>
+        <offset>57,261</offset>
+        <size>968,367</size>
         <layer>15</layer>
         <motion>BoltCarrier</motion>
       </li>
@@ -158,7 +158,7 @@
       <li>
         <type>m32_trigger</type>
         <positions>true</positions>
-        <anchor>773.8,490.9</anchor>
+        <anchor>871.1,466.8</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -176,18 +176,18 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M32/HDG_M32_Trigger</texPath>
-        <offset>761,457</offset>
-        <size>79,137</size>
+        <offset>846,447</offset>
+        <size>66,126</size>
         <layer>8</layer>
         <motion>Trigger</motion>
-        <pivot>773.8,490.9</pivot>
+        <pivot>871.1,466.8</pivot>
       </li>
     </layers>
     <parents>
       <li>
         <type>m32_trigger</type>
         <positions>true</positions>
-        <anchor>773.8,490.9</anchor>
+        <anchor>871.1,466.8</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -205,8 +205,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M32/HDG_M32_Sight</texPath>
-        <offset>853,28</offset>
-        <size>323,195</size>
+        <offset>994,52</offset>
+        <size>310,201</size>
         <layer>13</layer>
       </li>
     </layers>
@@ -214,7 +214,7 @@
       <li>
         <type>m32_rail</type>
         <positions>true</positions>
-        <anchor>1058,221.6</anchor>
+        <anchor>1150,248</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

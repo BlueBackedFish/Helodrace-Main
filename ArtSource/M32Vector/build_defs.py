@@ -28,7 +28,7 @@ FAMILY = "M32"
 LAYER = {"trigger": 8, "frame": 10, "cylinder_turn": 11, "cylinder": 12, "sight": 13, "guard": 14, "rear": 15}
 
 at = lambda f, u: (round(X(f), 1), round(Y(u), 1))
-CYLINDER_SEAT, REAR_SEAT, TRIGGER_SEAT, SIGHT_SEAT = at(-7.5, 10.99), at(-15.5, 21.3), at(*TRIGGER_PIN), at(-8.4, 23.4)
+CYLINDER_SEAT, REAR_SEAT, TRIGGER_SEAT, SIGHT_SEAT = at(-7.5, 11.73), at(-15.5, 20.48), at(*TRIGGER_PIN), at(-7.9, 22.3)
 RESEARCH = ["HelodLowVelocityGrenades"]
 
 
@@ -45,8 +45,8 @@ PARTS = [
         sockets=[S("m32_cylinder", CYLINDER_SEAT, 2), S("m32_rear", REAR_SEAT), S("m32_rail", SIGHT_SEAT),
                  # not on the rear frame: a clip that hides a part hides what hangs on it too
                  S("m32_trigger", TRIGGER_SEAT, 2)],
-        ejectionPort=at(-17.5, 9.0), chamberRound=at(-15.0, 18.1), muzzle=at(MUZZLE, 15.98),
-        extraXml=["<supportHand>%d~%d</supportHand>" % (at(13.6, 0)[0], at(18.2, 0)[0]),
+        ejectionPort=at(-17.5, 9.6), chamberRound=at(-15.0, 18.1), muzzle=at(MUZZLE, 15.98),
+        extraXml=["<supportHand>%d~%d</supportHand>" % (at(8.4, 0)[0], at(12.6, 0)[0]),
                   "<supportHandHeight>%d~%d</supportHandHeight>" % (at(0, 11.0)[1], at(0, 5.5)[1]), "<handSurface>Smooth</handSurface>"],
     ),
     dict(
@@ -68,8 +68,8 @@ PARTS = [
         description="Recoil plate, trigger housing, pistol grip and a sliding stock on a jointed tube in one assembly. Unlatched, it swings sideways about the top tube and clears the back of the cylinder.",
         layers=[layer("rear", motion="BoltCarrier")], liftedLayers=[layer("rear_open", "rear", "BoltCarrier")],
         parents=[P("m32_rear", REAR_SEAT, True)],
-        firingHand=at(-30.0, 6.0),
-        stock=dict(adjustable=False, retractedSupport=0.8, extendedSupport=0.8, retractedLengthMeters=0.33, extendedLengthMeters=0.33),
+        firingHand=at(-27.3, 7.3),
+        stock=dict(adjustable=False, retractedSupport=0.8, extendedSupport=0.8, retractedLengthMeters=0.34, extendedLengthMeters=0.34),
     ),
     # Its lifted picture is the whole rear frame half way round; the clip shows it alone for a moment between shut and open.
     dict(
@@ -96,9 +96,9 @@ PARTS = [
 # ---------------------------------------------------------------- clip
 E, O, I, STEP = " EaseInOut", " EaseOut", " EaseIn", " Step"
 LOOP, LOOP_END, LENGTH = 1.25, 2.42, 3.67           # 75 ticks open, 70 a round, 75 shut (CompProperties_M79Launcher)
-FOREGRIP = at(16.0, 7.5)
-GRIP, GRIP_HALF, GRIP_OPEN = at(-30.0, 6.0), at(-30.0, 9.0), at(-30.0, 21.2)
-CHAMBER = 8.5                                       # height of the near lower chamber
+FOREGRIP = at(10.4, 8.0)
+GRIP, GRIP_HALF, GRIP_OPEN = at(-27.3, 7.3), at(-27.3, 11.2), at(-27.3, 20.4)
+CHAMBER = 9.6                                       # height of the near lower chamber
 POUCH, BEHIND, HOME = at(-26.0, -3.0), at(-22.5, CHAMBER), at(-8.4, CHAMBER)
 PALM = 5.0                                          # cm the hand sits behind the grenade's middle
 
