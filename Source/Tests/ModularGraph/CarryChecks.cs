@@ -312,7 +312,7 @@ public sealed partial class Checks
     /// <summary>Taking aim: shouldered in the upper two rows, from the hip in the rest, a column per direction.</summary>
     IEnumerable<int> AimChecks(Map map, IntVec3 spot)
     {
-        var rows = new (string gun, bool special)[] { ("HD_Gun_M4A1_Weapon", false), ("HD_Gun_ColtSAA_Weapon", false), ("HD_Gun_ColtSAA_Weapon", true),
+        var rows = new (string gun, bool special)[] { ("HD_Gun_M4A1_Weapon", false), ("HD_Gun_ColtSAA_Weapon", false), ("HD_Gun_P320_Weapon", false), ("HD_Gun_ColtSAA_Weapon", true),
             ("HD_Gun_Henry_Weapon", true), ("HD_Gun_WinM1887_Weapon", true) };
         // A gun with a mode verb of its own fires it as the def says, whatever its role would do.
         foreach (GraphWeaponFrameDef frame in DefDatabase<GraphWeaponFrameDef>.AllDefsListForReading)
@@ -364,12 +364,28 @@ public sealed partial class Checks
             var drawn = ((GraphAimPose)HarmonyLib.AccessTools.Field(typeof(CompGraphModularWeapon), "lastAim").GetValue(pawns[i].equipment.Primary.TryGetComp<CompGraphModularWeapon>())).origin;
             float raised = drawn.Z - (pawns[i].DrawPos.z + 0.4f * (float)Math.Cos(angle * Math.PI / 180) + 0.05f);
             bool hip = rows[i / directions.Length].special;
+            HandgunStance stance = hip ? HandgunStance.None : HandgunStanceExtension.For(pawns[i].equipment.Primary.def);
+            // A handgun is held out along the aim besides.
+            System.Numerics.Vector3 held = HelodAimHeight.Offset(pawns[i], pawns[i].equipment.Primary, angle);
+            float away = 0f;
+            if (stance != HandgunStance.None)
+            {
+                away = held.X / (float)Math.Sin(angle * Math.PI / 180 + 1e-4);
+                if (i % directions.Length == 0) Check(away > 0.08f && Math.Abs(drawn.X - (pawns[i].DrawPos.x + 0.4f + away)) < 0.05f, $"{rows[i / directions.Length].gun} is held out {away:0.00} cells further ({stance})");
+                raised -= held.Z - HelodAimHeight.Offset(pawns[i], pawns[i].equipment.Primary, 90f).Z;
+            }
             Check(HelodAimHeight.FromHip(pawns[i], pawns[i].equipment.Primary) == hip && (hip ? raised < 0.05f : raised > 0.09f),
                 $"{rows[i / directions.Length].gun} aimed at {angle:0} from the {(hip ? "hip" : "shoulder")} is drawn {raised:0.00} above the game's height");
             bool still = HelodAimHeight.HeadMove(pawns[i], pawns[i].Rotation) == System.Numerics.Vector3.Zero && HelodAimHeight.Lean(pawns[i], pawns[i].Rotation) == 0f;
-            Check(still == hip, $"{rows[i / directions.Length].gun} aimed at {angle:0} from the {(hip ? "hip leaves the head and body alone" : "shoulder brings the head to the stock")}");
+            bool upright = hip || stance == HandgunStance.OneHanded || stance == HandgunStance.Isosceles && !pawns[i].Rotation.IsHorizontal;
+            Check(still == upright && HelodAimHeight.InOneHand(pawns[i]) == (stance == HandgunStance.OneHanded),
+                $"{rows[i / directions.Length].gun} aimed at {angle:0} ({(hip ? "hip" : stance == HandgunStance.None ? "shoulder" : stance.ToString())}) {(upright ? "leaves the head and body alone" : "bends the head and body to the gun")}");
         }
         Shot("carry-aim.png");
+        yield return 10;
+        Find.CameraDriver.SetRootPosAndSize((spot + new IntVec3(1, 0, 1)).ToVector3Shifted(), 2.8f);
+        yield return 30;
+        Shot("carry-handguns.png");
         yield return 10;
         foreach (Pawn pawn in pawns) pawn.Destroy();
     }

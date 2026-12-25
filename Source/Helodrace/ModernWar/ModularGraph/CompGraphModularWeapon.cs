@@ -327,7 +327,7 @@ namespace Helodrace.ModernWar.ModularGraph
             System.Numerics.Vector2? grip = FiringHand;
             if (grip == null) return false;
             System.Numerics.Vector2 firingCanvas = grip.Value;
-            System.Numerics.Vector2? supportCanvas = ActiveSupportHand;
+            System.Numerics.Vector2? supportCanvas = HelodAimHeight.InOneHand((parent.ParentHolder as Pawn_EquipmentTracker)?.pawn) ? null : ActiveSupportHand;
             GraphAnimSample sample = DrawnAnimSample;
             if (sample != null)
             {

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How a Helod on their feet aims each handgun (Source/Helodrace/Helod/HelodAimHeight.cs). Guns not listed are shouldered.
+     OneHanded: the way handguns were taught up to the middle of the 20th century: upright, the arm straight out, the sights at the eye.
+     Isosceles: the modern way: both arms out, the body leaning into the gun. -->
+<Patch>
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>Defs/ThingDef[defName="HD_Gun_ColtArmyModel1860_Weapon" or defName="HD_Gun_ColtSAA_Weapon" or defName="HD_Gun_SWModelThree_Weapon" or defName="HD_Gun_M1911_Weapon" or defName="HD_Gun_HiPower_Weapon" or defName="Gun_Revolver"]</xpath>
+    <value><li Class="Helodrace.HandgunStanceExtension"><stance>OneHanded</stance></li></value>
+  </Operation>
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>Defs/ThingDef[defName="HD_Gun_P320_Weapon" or defName="HD_Gun_Glock19Gen5_Weapon" or defName="Gun_Autopistol" or defName="Gun_MachinePistol"]</xpath>
+    <value><li Class="Helodrace.HandgunStanceExtension"><stance>Isosceles</stance></li></value>
+  </Operation>
+</Patch>

@@ -8,6 +8,24 @@ using Vector3 = System.Numerics.Vector3;
 
 namespace Helodrace
 {
+    public enum HandgunStance : byte
+    {
+        /// <summary>Not a handgun: the stock is at the shoulder.</summary>
+        None,
+        /// <summary>Upright, the arm straight out.</summary>
+        OneHanded,
+        /// <summary>Both arms out, the body leaning into the gun.</summary>
+        Isosceles,
+    }
+
+    /// <summary>On a weapon def: how the handgun is aimed (Patches/HandgunStances.xml).</summary>
+    public sealed class HandgunStanceExtension : DefModExtension
+    {
+        public HandgunStance stance;
+
+        public static HandgunStance For(ThingDef gun) => gun.GetModExtension<HandgunStanceExtension>()?.stance ?? HandgunStance.None;
+    }
+
     /// <summary>
     /// Where a Helod holds a gun while taking aim. The game draws it level with the middle of the body, which on the short Helod
     /// body is the belly: it is raised to the shoulder, under the eye. Fanning and other fire without the sights stays at the hip.
@@ -22,6 +40,10 @@ namespace Helodrace
         private const float SideLean = 2.5f;
         /// <summary>Level: aiming east or west. Upright: aiming north or south, where the gun runs along the body.</summary>
         private const float HipLevel = -0.14f, HipUpright = -0.06f;
+        /// <summary>A handgun has no stock: it is held out from the body, its sights at the eye.</summary>
+        private const float OneHandedEye = 0.32f, IsoscelesEye = 0.27f, OneHandedReach = 0.2f, IsoscelesReach = 0.12f;
+        /// <summary>Toward the viewer the arms are seen end on, so the handgun stays before the chest.</summary>
+        private const float FrontRaise = 0.27f;
         /// <summary>From the hip the gun is held in against the body.</summary>
         private const float HipPull = 0.1f;
 
@@ -51,6 +73,8 @@ namespace Helodrace
         {
             float amount = Shouldered(pawn);
             if (amount == 0f) return Vector3.Zero;
+            // There is no stock to bring the head down to.
+            if (!facing.IsHorizontal && HandgunStanceExtension.For(pawn.equipment.Primary.def) != HandgunStance.None) return Vector3.Zero;
             Vector3 move = facing.IsHorizontal ? new Vector3(facing == Rot4.East ? SideHeadForward : -SideHeadForward, 0f, -SideHeadDrop)
                 : new Vector3(0f, 0f, -HeadDrop);
             return move * (amount * Frame(pawn));
@@ -60,11 +84,17 @@ namespace Helodrace
         public static float Lean(Pawn pawn, Rot4 facing)
             => !facing.IsHorizontal ? 0f : Shouldered(pawn) * (facing == Rot4.East ? SideLean : -SideLean);
 
-        /// <summary>1 with the gun at the shoulder of a Helod on their feet, 0 otherwise.</summary>
+        /// <summary>The gun is aimed in one hand, the other hanging free.</summary>
+        public static bool InOneHand(Pawn pawn)
+            => pawn?.equipment?.Primary is ThingWithComps gun && HandgunStanceExtension.For(gun.def) == HandgunStance.OneHanded
+                && pawn.Spawned && HelodRace.IsHelod(pawn) && Aiming(pawn) && !FromHip(pawn, gun);
+
+        /// <summary>1 for a Helod on their feet who bends to the gun, 0 otherwise: a handgun aimed in one hand comes up to the eye.</summary>
         private static float Shouldered(Pawn pawn)
         {
             ThingWithComps gun = pawn.equipment?.Primary;
-            if (gun == null || !gun.def.IsRangedWeapon || !pawn.Spawned || !HelodRace.IsHelod(pawn)) return 0f;
+            if (gun == null || !gun.def.IsRangedWeapon || !pawn.Spawned || !HelodRace.IsHelod(pawn)
+                || HandgunStanceExtension.For(gun.def) == HandgunStance.OneHanded) return 0f;
             float held = Aiming(pawn) && !FromHip(pawn, gun) ? 1f : 0f;
             return SupportedFire.For(pawn)?.Shouldered(held) ?? held;
         }
@@ -79,6 +109,16 @@ namespace Helodrace
                 // Aiming north the gun is behind the body, and pulling it in would hide it.
                 float pull = HipPull * Math.Min(1f, 1f - north);
                 offset = new Vector3(-east * pull, 0f, HipUpright + (HipLevel - HipUpright) * east * east - north * pull);
+            }
+            else
+            {
+                HandgunStance stance = HandgunStanceExtension.For(gun.def);
+                if (stance != HandgunStance.None)
+                {
+                    bool one = stance == HandgunStance.OneHanded;
+                    float reach = one ? OneHandedReach : IsoscelesReach, front = Math.Max(0f, -north);
+                    offset = new Vector3(east * reach, 0f, (one ? OneHandedEye : IsoscelesEye) + north * reach + FrontRaise * front * front);
+                }
             }
             return offset * Frame(pawn);
         }
