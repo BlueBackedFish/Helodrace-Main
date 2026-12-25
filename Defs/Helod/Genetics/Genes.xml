@@ -75,7 +75,11 @@
     <customEffectDescriptions>
       <li>Body size x120%</li>
       <li>Stomach capacity x150%</li>
+      <li>Ear and tail size x92%</li>
     </customEffectDescriptions>
+    <exclusionTags>
+      <li>HD_HelodFrame</li>
+    </exclusionTags>
     <statFactors>
       <IncomingDamageFactor>0.85</IncomingDamageFactor>
     </statFactors>
@@ -83,7 +87,80 @@
       <li Class="Helodrace.HelodBodyScaleExtension">
         <bodySizeFactor>1.2</bodySizeFactor>
         <drawScaleFactor>1.1</drawScaleFactor>
+        <appendageScaleFactor>0.92</appendageScaleFactor>
         <foodCapacityFactor>1.25</foodCapacityFactor>
+      </li>
+    </modExtensions>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>HD_Gene_PolarBuild</defName>
+    <label>polar build</label>
+    <description>Carriers are big and thickset, with small ears and a short tail. A heavy body holds its warmth through the polar night, and little of it escapes at the tips.</description>
+    <geneClass>Helodrace.Gene_HelodBodyScale</geneClass>
+    <iconPath>Icons/HD_Helod</iconPath>
+    <displayCategory>Miscellaneous</displayCategory>
+    <biostatCpx>0</biostatCpx>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <exclusionTags>
+      <li>HD_HelodFrame</li>
+    </exclusionTags>
+    <customEffectDescriptions>
+      <li>Body size x125%</li>
+      <li>Ear and tail size x85%</li>
+    </customEffectDescriptions>
+    <modExtensions>
+      <li Class="Helodrace.HelodBodyScaleExtension">
+        <bodySizeFactor>1.25</bodySizeFactor>
+        <drawScaleFactor>1.12</drawScaleFactor>
+        <appendageScaleFactor>0.85</appendageScaleFactor>
+      </li>
+    </modExtensions>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>HD_Gene_PlainsBuild</defName>
+    <label>plains build</label>
+    <description>Carriers are light and lean, with long ears and a full tail that shed heat. The build is common among Helods from hot, open plains.</description>
+    <geneClass>Helodrace.Gene_HelodBodyScale</geneClass>
+    <iconPath>Icons/HD_Helod</iconPath>
+    <displayCategory>Miscellaneous</displayCategory>
+    <biostatCpx>0</biostatCpx>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <exclusionTags>
+      <li>HD_HelodFrame</li>
+    </exclusionTags>
+    <customEffectDescriptions>
+      <li>Body size x92%</li>
+      <li>Ear and tail size x108%</li>
+    </customEffectDescriptions>
+    <modExtensions>
+      <li Class="Helodrace.HelodBodyScaleExtension">
+        <bodySizeFactor>0.92</bodySizeFactor>
+        <drawScaleFactor>0.96</drawScaleFactor>
+        <appendageScaleFactor>1.08</appendageScaleFactor>
+      </li>
+    </modExtensions>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>HD_Gene_DesertBuild</defName>
+    <label>desert build</label>
+    <description>Carriers are small and spare, with large ears and a long tail. Families from the southern highlands and deserts have kept this build for generations under a high sun.</description>
+    <geneClass>Helodrace.Gene_HelodBodyScale</geneClass>
+    <iconPath>Icons/HD_Helod</iconPath>
+    <displayCategory>Miscellaneous</displayCategory>
+    <biostatCpx>0</biostatCpx>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <exclusionTags>
+      <li>HD_HelodFrame</li>
+    </exclusionTags>
+    <customEffectDescriptions>
+      <li>Body size x86%</li>
+      <li>Ear and tail size x115%</li>
+    </customEffectDescriptions>
+    <modExtensions>
+      <li Class="Helodrace.HelodBodyScaleExtension">
+        <bodySizeFactor>0.86</bodySizeFactor>
+        <drawScaleFactor>0.93</drawScaleFactor>
+        <appendageScaleFactor>1.15</appendageScaleFactor>
       </li>
     </modExtensions>
   </GeneDef>

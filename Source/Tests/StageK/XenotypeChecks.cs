@@ -49,6 +49,7 @@ public sealed partial class Checks
         }
         File.WriteAllText(Path.Combine(output,"lineages.json"),JsonSerializer.Serialize(summaries,new JsonSerializerOptions{WriteIndented=true}));
         LineageSkins(males,females);
+        LineageFrames(males);
         Check(males[0].skills.GetSkill(SkillDefOf.Medicine).Aptitude==4&&males[0].skills.GetSkill(SkillDefOf.Social).Aptitude==8,"Mackenzie supplies strong medicine and remarkable leadership");
         Check(males[1].skills.GetSkill(SkillDefOf.Plants).Aptitude==4&&males[1].skills.GetSkill(SkillDefOf.Animals).Aptitude==4,"Texas supplies farming and animal handling");
         Check(males[2].skills.GetSkill(SkillDefOf.Shooting).Aptitude==8,"Arctic specializes in shooting aptitude");
@@ -104,6 +105,39 @@ public sealed partial class Checks
         friend.health.RemoveHediff(anesthesia);friend.Position=far;
         var human=Player(mercenary.Position+IntVec3.West);Check(!HelodRace.IsHelod(human)&&Math.Abs(Stat(mercenary,StatDefOf.MeleeDodgeChance)-dodge)<.001f,"A human ally does not accidentally grant Helod-only cohesion");human.Destroy();
         yield return 1;
+    }
+    // Colder lineages are larger with smaller ears and tails (Bergmann, Allen).
+    private void LineageFrames(List<Pawn> pawns)
+    {
+        var expected=new[]{(1.2f,1.1f,.92f),(.92f,.96f,1.08f),(1.25f,1.12f,.85f),(1f,1f,1f),(.86f,.93f,1.15f)};
+        for(int i=0;i<pawns.Count;i++)
+        {
+            var pawn=pawns[i];var (body,draw,appendage)=expected[i];
+            Check(Math.Abs(pawn.BodySize-body)<.001f&&Math.Abs(HelodBodyScale.DrawScaleFactor(pawn)-draw)<.001f&&Math.Abs(HelodBodyScale.AppendageScaleFactor(pawn)-appendage)<.001f,
+                "Lineage frame "+Lineages[i]+" body="+pawn.BodySize+" draw="+HelodBodyScale.DrawScaleFactor(pawn)+" appendage="+HelodBodyScale.AppendageScaleFactor(pawn));
+            Check(Math.Abs(MathF.Sqrt(body)-draw)<.01f,"Drawn size follows body size: "+Lineages[i]);
+            var tree=pawn.Drawer.renderer.renderTree;tree.EnsureInitialized(PawnRenderFlags.None);
+            var parms=new PawnDrawParms{pawn=pawn,facing=Rot4.South,matrix=UnityEngine.Matrix4x4.identity};
+            int parts=0;
+            void Visit(PawnRenderNode node)
+            {
+                if(node==null)return;
+                if(node.Props is PawnRenderNodeProperties_HelodAppendage props)
+                {
+                    parts++;float width=props.appendage==HelodAppendage.Tail?HumanlikeMeshPoolUtility.HumanlikeBodyWidthForPawn(pawn):HumanlikeMeshPoolUtility.HumanlikeHeadWidthForPawn(pawn);
+                    float scale=node.Worker.ScaleFor(node,parms).x;
+                    Check(Math.Abs(scale/(width*HelodRace.DrawScale)-draw*appendage)<.001f,"Rendered "+props.appendage+" scale "+Lineages[i]+" = "+scale);
+                }
+                if(node.children!=null)foreach(var child in node.children)Visit(child);
+            }
+            Visit(tree.rootNode);Check(parts==3,"Both ears and the tail are in the render tree: "+Lineages[i]);
+        }
+        Check(Math.Abs(Stat(pawns[2],StatDefOf.MaxNutrition)/Stat(pawns[3],StatDefOf.MaxNutrition)-1.25f)<.01f,"Stomach capacity follows the polar body size");
+        // A mixed child may carry two frames; only one may act.
+        var mixed=pawns[4];mixed.genes.AddGene(Def<GeneDef>("HD_Gene_PolarBuild"),false);
+        Check(mixed.genes.GenesListForReading.Count(g=>g is Gene_HelodBodyScale&&g.Active)==1&&(Math.Abs(mixed.BodySize-.86f)<.001f||Math.Abs(mixed.BodySize-1.25f)<.001f),"Two inherited frames leave one active: "+mixed.BodySize);
+        mixed.genes.RemoveGene(mixed.genes.GenesListForReading.Last(g=>g.def.defName=="HD_Gene_PolarBuild"));
+        Check(Math.Abs(mixed.BodySize-.86f)<.001f,"Removing the second frame restores the first");
     }
     private void LineageSkins(List<Pawn> males,List<Pawn> females)
     {

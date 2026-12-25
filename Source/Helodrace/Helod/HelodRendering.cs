@@ -183,6 +183,10 @@ namespace Helodrace
             if (developmentalEntry != null)
                 offset += DevelopmentalOffsetFor(developmentalEntry,
                     parms.pawn.DevelopmentalStage, parms.facing);
+            // The ears and tail stay on the head and body as the frame grows or shrinks; Y is the draw layer.
+            float frame = HelodBodyScale.DrawScaleFactor(parms.pawn);
+            offset.X *= frame;
+            offset.Z *= frame;
             return (result + offset).ToGame();
         }
 
@@ -249,7 +253,8 @@ namespace Helodrace
             float width = kind == HelodAppendage.Tail
                 ? HumanlikeMeshPoolUtility.HumanlikeBodyWidthForPawn(parms.pawn)
                 : HumanlikeMeshPoolUtility.HumanlikeHeadWidthForPawn(parms.pawn);
-            float scale = width * HelodRace.DrawScale * HelodBodyScale.DrawScaleFactor(parms.pawn);
+            float scale = width * HelodRace.DrawScale * HelodBodyScale.DrawScaleFactor(parms.pawn)
+                * HelodBodyScale.AppendageScaleFactor(parms.pawn);
             return new Vector3(scale, 1f, scale);
         }
     }

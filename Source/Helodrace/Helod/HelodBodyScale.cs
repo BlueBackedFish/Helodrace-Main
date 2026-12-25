@@ -5,11 +5,15 @@ using Verse;
 
 namespace Helodrace
 {
-    // Gene extension for a larger frame: body size, rendered size and extra stomach capacity.
+    // Gene extension for a lineage's frame. Lineages follow the climate they come from: the colder it is, the larger
+    // the body (Bergmann) and the smaller the ears and tail for that body (Allen).
     public sealed class HelodBodyScaleExtension : DefModExtension
     {
         public float bodySizeFactor = 1f;
+        // Follows the square root of the body size.
         public float drawScaleFactor = 1f;
+        // Size of the ears and tail relative to the drawn body.
+        public float appendageScaleFactor = 1f;
         // Applied on top of the body size increase, which already enlarges the stomach.
         public float foodCapacityFactor = 1f;
     }
@@ -17,6 +21,9 @@ namespace Helodrace
     // Redraws the pawn when a frame gene is added or removed so the mesh size follows.
     public sealed class Gene_HelodBodyScale : Gene
     {
+        private HelodBodyScaleExtension extension;
+        public HelodBodyScaleExtension Extension => extension ??= def.GetModExtension<HelodBodyScaleExtension>();
+
         public override void PostAdd()
         {
             base.PostAdd();
@@ -32,35 +39,20 @@ namespace Helodrace
 
     public static class HelodBodyScale
     {
-        private static List<GeneDef> genes;
-
-        private static List<GeneDef> Genes
-        {
-            get
-            {
-                if (genes == null)
-                {
-                    genes = new List<GeneDef>();
-                    foreach (GeneDef def in DefDatabase<GeneDef>.AllDefsListForReading)
-                        if (def.HasModExtension<HelodBodyScaleExtension>())
-                            genes.Add(def);
-                }
-                return genes;
-            }
-        }
-
+        // Frame genes exclude one another, so at most one is active. Read on every body size query and draw.
         private static HelodBodyScaleExtension ActiveExtension(Pawn pawn)
         {
             if (pawn?.genes == null) return null;
-            var list = Genes;
-            for (int i = 0; i < list.Count; i++)
-                if (pawn.genes.HasActiveGene(list[i]))
-                    return list[i].GetModExtension<HelodBodyScaleExtension>();
+            List<Gene> genes = pawn.genes.GenesListForReading;
+            for (int i = 0; i < genes.Count; i++)
+                if (genes[i] is Gene_HelodBodyScale frame && frame.Active)
+                    return frame.Extension;
             return null;
         }
 
         public static float BodySizeFactor(Pawn pawn) => ActiveExtension(pawn)?.bodySizeFactor ?? 1f;
         public static float DrawScaleFactor(Pawn pawn) => ActiveExtension(pawn)?.drawScaleFactor ?? 1f;
+        public static float AppendageScaleFactor(Pawn pawn) => ActiveExtension(pawn)?.appendageScaleFactor ?? 1f;
         public static float FoodCapacityFactor(Pawn pawn) => ActiveExtension(pawn)?.foodCapacityFactor ?? 1f;
     }
 

@@ -38,7 +38,7 @@
   <XenotypeDef MayRequire="Ludeon.RimWorld.Biotech">
     <defName>HD_TexasHelod</defName>
     <label>Texas helod</label>
-    <description>Hot-country trackers who support a frontier camp through farming, animal handling and hunting. Quick movement and heat tolerance come with fragile bodies, poor social aptitude and vulnerability to cold.</description>
+    <description>Lean, long-eared hot-country trackers who support a frontier camp through farming, animal handling and hunting. Quick movement and heat tolerance come with fragile bodies, poor social aptitude and vulnerability to cold.</description>
     <descriptionShort>Farmers, handlers and hunters; quick but fragile and cold-sensitive.</descriptionShort>
     <iconPath>Icons/HD_HelodRace</iconPath>
     <inheritable>true</inheritable>
@@ -52,6 +52,7 @@
       <li MayRequire="Ludeon.RimWorld.Biotech">MoveSpeed_Quick</li>
       <li MayRequire="Ludeon.RimWorld.Biotech">MaxTemp_LargeIncrease</li>
       <li MayRequire="Ludeon.RimWorld.Biotech">MinTemp_SmallIncrease</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">HD_Gene_PlainsBuild</li>
       <li MayRequire="Ludeon.RimWorld.Biotech">Delicate</li>
       <li MayRequire="Ludeon.RimWorld.Biotech">AptitudeStrong_Plants</li>
       <li MayRequire="Ludeon.RimWorld.Biotech">AptitudeStrong_Animals</li>
@@ -72,7 +73,7 @@
   <XenotypeDef MayRequire="Ludeon.RimWorld.Biotech">
     <defName>HD_ArcticHelod</defName>
     <label>arctic helod</label>
-    <description>Cold-country scouts with exceptional shooting aptitude. Unroofed positions at 10 C or colder shorten aiming time by 15% and improve accuracy. Heat, disease, farming, social work and general work speed are weaknesses.</description>
+    <description>Big, small-eared cold-country scouts with exceptional shooting aptitude. Unroofed positions at 10 C or colder shorten aiming time by 15% and improve accuracy. Heat, disease, farming, social work and general work speed are weaknesses.</description>
     <descriptionShort>Polar scouts and marksmen; cold-field focus, weak immunity and heat sensitivity.</descriptionShort>
     <iconPath>Icons/HD_HelodRace</iconPath>
     <inheritable>true</inheritable>
@@ -86,6 +87,7 @@
       <li MayRequire="Ludeon.RimWorld.Biotech">MoveSpeed_Quick</li>
       <li MayRequire="Ludeon.RimWorld.Biotech">MinTemp_LargeDecrease</li>
       <li MayRequire="Ludeon.RimWorld.Biotech">MaxTemp_SmallDecrease</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">HD_Gene_PolarBuild</li>
       <li MayRequire="Ludeon.RimWorld.Biotech">HD_Gene_PolarPrecision</li>
       <li MayRequire="Ludeon.RimWorld.Biotech">AptitudePoor_Plants</li>
       <li MayRequire="Ludeon.RimWorld.Biotech">AptitudeRemarkable_Shooting</li>
@@ -138,7 +140,7 @@
   <XenotypeDef MayRequire="Ludeon.RimWorld.Biotech">
     <defName>HD_MexicanHelod</defName>
     <label>Mexican helod</label>
-    <description>Mobile mercenaries with strong shooting and melee aptitudes, toughness and fast healing. A healthy allied Helod within eight cells improves composure and evasion. Maintaining BTX and amphetamine supplies is essential.</description>
+    <description>Small, large-eared mobile mercenaries with strong shooting and melee aptitudes, toughness and fast healing. A healthy allied Helod within eight cells improves composure and evasion. Maintaining BTX and amphetamine supplies is essential.</description>
     <descriptionShort>Mobile mercenaries; resilient with comrades, dependent on two supply chains.</descriptionShort>
     <iconPath>Icons/HD_HelodRace</iconPath>
     <inheritable>true</inheritable>
@@ -149,6 +151,7 @@
       <li MayRequire="Ludeon.RimWorld.Biotech">HD_Gene_BTXDependency</li>
       <li MayRequire="Ludeon.RimWorld.Biotech">HD_Gene_Sharpshooter</li>
       <li MayRequire="Ludeon.RimWorld.Biotech">Hair_DarkBrown</li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">HD_Gene_DesertBuild</li>
       <li MayRequire="Ludeon.RimWorld.Biotech">MoveSpeed_Quick</li>
       <li MayRequire="Ludeon.RimWorld.Biotech">Robust</li>
       <li MayRequire="Ludeon.RimWorld.Biotech">WoundHealing_Fast</li>
