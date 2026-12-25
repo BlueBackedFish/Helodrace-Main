@@ -93,8 +93,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M870/HDG_M870_BarrelRifleSights</texPath>
-        <offset>1357,81</offset>
-        <size>1353,191</size>
+        <offset>1357,84</offset>
+        <size>1353,188</size>
         <layer>3</layer>
       </li>
     </layers>
@@ -170,13 +170,13 @@
         <texPath>Weapons/ModularGraph/M870/HDG_M870_TriggerGroup</texPath>
         <offset>942,198</offset>
         <size>318,149</size>
-        <layer>9</layer>
+        <layer>8.2</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M870/HDG_M870_Lifter</texPath>
         <offset>1063,184</offset>
         <size>366,89</size>
-        <layer>9.2</layer>
+        <layer>8.3</layer>
         <motion>Lever</motion>
         <pivot>1128.9,230.2</pivot>
         <swing>-13</swing>
@@ -493,8 +493,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M870/HDG_M870_BarrelVentRib</texPath>
-        <offset>1357,104</offset>
-        <size>1658,168</size>
+        <offset>1357,111</offset>
+        <size>1658,157</size>
         <layer>3</layer>
       </li>
     </layers>
@@ -672,8 +672,8 @@
     <massKg>0.24</massKg>
     <required>true</required>
     <internalStats><aimSpeed>0.8</aimSpeed><aimStability>0.3</aimStability></internalStats>
-    <supportHand>1830~2280</supportHand>
-    <supportHandHeight>142~288</supportHandHeight>
+    <supportHand>1765~2215</supportHand>
+    <supportHandHeight>147~293</supportHandHeight>
     <handSurface>Smooth</handSurface>
     <layers>
       <li>
@@ -685,8 +685,8 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M870/HDG_M870_ForendMoe</texPath>
-        <offset>1798,142</offset>
-        <size>521,169</size>
+        <offset>1734,147</offset>
+        <size>520,169</size>
         <layer>13</layer>
         <motion>BoltCarrier</motion>
       </li>
@@ -699,7 +699,7 @@
       </li>
     </parents>
     <sockets>
-      <li><type>mlok_bottom</type><point>2003.8,287.6</point></li>
+      <li><type>mlok_bottom</type><point>1939,292.6</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -713,8 +713,8 @@
     <massKg>0.31</massKg>
     <required>true</required>
     <internalStats><aimSpeed>0.3</aimSpeed></internalStats>
-    <supportHand>1800~2160</supportHand>
-    <supportHandHeight>170~308</supportHandHeight>
+    <supportHand>1761~2121</supportHand>
+    <supportHandHeight>175~313</supportHandHeight>
     <handSurface>Smooth</handSurface>
     <layers>
       <li>
@@ -726,7 +726,7 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M870/HDG_M870_ForendPr870</texPath>
-        <offset>1777,169</offset>
+        <offset>1738,174</offset>
         <size>483,140</size>
         <layer>13</layer>
         <motion>BoltCarrier</motion>
@@ -740,7 +740,7 @@
       </li>
     </parents>
     <sockets>
-      <li><type>picatinny_handguard_bottom</type><point>2012.6,303</point><stepPixels>25.55</stepPixels><minStep>-6</minStep><maxStep>6</maxStep><railTrack>hg_bottom</railTrack><trackOriginStep>6</trackOriginStep></li>
+      <li><type>picatinny_handguard_bottom</type><point>1973.6,308</point><stepPixels>25.55</stepPixels><minStep>-6</minStep><maxStep>6</maxStep><railTrack>hg_bottom</railTrack><trackOriginStep>6</trackOriginStep></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -756,7 +756,7 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M870/HDG_M870_RailGhostRing</texPath>
-        <offset>1130,70</offset>
+        <offset>1130,73</offset>
         <size>310,44</size>
         <layer>14</layer>
       </li>
@@ -769,7 +769,7 @@
       </li>
     </parents>
     <sockets>
-      <li><type>picatinny_receiver_front</type><point>1293.4,98</point><stepPixels>23.8</stepPixels><minStep>-3</minStep><maxStep>4</maxStep><railTrack>receiver_top</railTrack><trackOriginStep>3</trackOriginStep></li>
+      <li><type>picatinny_receiver_front</type><point>1293.4,101</point><stepPixels>23.8</stepPixels><minStep>-3</minStep><maxStep>4</maxStep><railTrack>receiver_top</railTrack><trackOriginStep>3</trackOriginStep></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -781,13 +781,13 @@
     <slot>stock_adapter</slot>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.52</massKg>
-    <firingHand>837,370</firingHand>
+    <firingHand>843,377</firingHand>
     <internalStats><aimSpeed>-4.2</aimSpeed><aimStability>-1.5</aimStability></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M870/HDG_M870_StockAdapterLeo</texPath>
-        <offset>358,143</offset>
-        <size>651,217</size>
+        <offset>364,154</offset>
+        <size>651,213</size>
         <layer>8.5</layer>
       </li>
     </layers>
@@ -799,9 +799,9 @@
       </li>
     </parents>
     <sockets>
-      <li><type>ar15_grip_mount</type><point>837.6,283.7</point></li>
-      <li><type>ar15_stock_carbine</type><point>526.6,229.9</point><stepPixels>36</stepPixels><minStep>-4</minStep><maxStep>0</maxStep><isStockTube>true</isStockTube></li>
-      <li><type>ar15_stock_fixed</type><point>502.8,229.9</point></li>
+      <li><type>ar15_grip_mount</type><point>843.6,290.7</point></li>
+      <li><type>ar15_stock_carbine</type><point>532.6,236.9</point><stepPixels>36</stepPixels><minStep>-4</minStep><maxStep>0</maxStep><isStockTube>true</isStockTube></li>
+      <li><type>ar15_stock_fixed</type><point>508.8,236.9</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -814,13 +814,13 @@
     <actsAs><li>pistol_grip</li></actsAs>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.5</massKg>
-    <firingHand>872,365</firingHand>
+    <firingHand>878,372</firingHand>
     <internalStats><aimSpeed>-1.8</aimSpeed><aimStability>1.2</aimStability></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M870/HDG_M870_StockAdapterAgr</texPath>
-        <offset>438,143</offset>
-        <size>570,384</size>
+        <offset>444,154</offset>
+        <size>570,380</size>
         <layer>8.5</layer>
       </li>
     </layers>
@@ -832,8 +832,8 @@
       </li>
     </parents>
     <sockets>
-      <li><type>ar15_stock_carbine</type><point>589.4,253.7</point><stepPixels>36</stepPixels><minStep>-3</minStep><maxStep>0</maxStep><isStockTube>true</isStockTube><turn>-8.05</turn></li>
-      <li><type>ar15_stock_fixed</type><point>589.4,253.7</point><turn>-8.05</turn></li>
+      <li><type>ar15_stock_carbine</type><point>595.4,260.7</point><stepPixels>36</stepPixels><minStep>-3</minStep><maxStep>0</maxStep><isStockTube>true</isStockTube><turn>-8.05</turn></li>
+      <li><type>ar15_stock_fixed</type><point>595.4,260.7</point><turn>-8.05</turn></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 

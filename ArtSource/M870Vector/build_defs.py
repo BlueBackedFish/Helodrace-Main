@@ -34,7 +34,7 @@ with open(os.path.join(TEX_DIR, "manifest.json"), encoding="utf-8") as _f:
 LAYER = {
     "receiver_inner": 1, "breacher": 1.5, "mag_tube": 2.95, "barrel": 3, "bead": 3.2, "barrel_rifle_sights": 3, "barrel_vent_rib": 3,
     "action_bars": 4, "bolt": 5, "mag_extension": 3.04, "mag_nut": 3.06, "mag_cap_plug": 3.08, "hammer": 7, "trigger": 8,
-    "trigger_group": 9, "lifter": 9.2, "stock_wood": 10, "stock_synthetic": 10, "stock_pistol_grip": 10, "shell_cuff": 10.5,
+    "trigger_group": 8.2, "lifter": 8.3, "stock_wood": 10, "stock_synthetic": 10, "stock_pistol_grip": 10, "shell_cuff": 10.5,
     "receiver": 12, "mag_extension_10": 3.04, "heat_shield": 3.2, "rail_clamp": 3.3, "forend_wood": 13, "forend_polymer": 13, "rail": 14,
     "forend_moe": 13, "forend_pr870": 13, "rail_ghost_ring": 14, "foregrip_afg": 14.5,
     # AR-15 stocks (9) slide over the adapters' tubes, and these two lie over the AR-15's own tubes (8) in turn; the grip as there.
@@ -71,9 +71,9 @@ RESEARCH = ["HelodLowAutomaticRifle"]
 RAIL_STEP = round(STEP * PX, 2)
 RAIL_Y = round(Y(RAIL_TOP + RAIL_DOWN) + 5, 1)
 # Seats of the traced parts, from the origins their models hang from (gltf_map.json's canvas turns model cm into pixels).
-MLOK_SEAT = (2003.8, 287.6)
-LEO_GRIP, LEO_TUBE = (837.6, 283.7), (526.6, 229.9)
-AGR_TUBE, AGR_SLOPE = (589.4, 253.7), -8.05     # degrees: its tube falls away toward the butt
+MLOK_SEAT = (1939, 292.6)
+LEO_GRIP, LEO_TUBE = (843.6, 290.7), (532.6, 236.9)
+AGR_TUBE, AGR_SLOPE = (595.4, 260.7), -8.05     # degrees: its tube falls away toward the butt
 GRIP_SEAT, SLIDE_SEAT = (825.6, 283.7), (514.6, 229.9)      # the grip and the sliding stock, as they were traced
 PRS_SEAT = (505.2, 243.3)
 AFG_SEAT = (1944.4, 303)
@@ -211,25 +211,25 @@ PARTS += [
              pitch=6.4, needs=["m870_long_barrel"], aimSpeed=-3.0, aimStability=1.5, momentOfInertia=0.012),
     forend("MOE", "forend_moe", 0.24, "M870 MOE slide handle",
            "Long polymer slide handle with a lip at each end to keep the hand from slipping off on the pull. M-LOK slots along the bottom take a rail section.",
-           HIGH, room=(1830, 2280), height=(142, 288), sockets=[S("mlok_bottom", MLOK_SEAT)], aimSpeed=0.8, aimStability=0.3),
+           HIGH, room=(1765, 2215), height=(147, 293), sockets=[S("mlok_bottom", MLOK_SEAT)], aimSpeed=0.8, aimStability=0.3),
     forend("PR870", "forend_pr870", 0.31, "M870 railed slide handle",
            "Reinforced polymer slide handle with a MIL-STD-1913 rail molded into its underside. A foregrip or light mounted there travels with the hand as the gun is pumped.",
-           HIGH, room=(1800, 2160), height=(170, 308), aimSpeed=0.3,
-           sockets=[S("picatinny_handguard_bottom", (2012.6, 303), stepPixels=25.55, minStep=-6, maxStep=6, railTrack="hg_bottom", trackOriginStep=6)]),
+           HIGH, room=(1761, 2121), height=(175, 313), aimSpeed=0.3,
+           sockets=[S("picatinny_handguard_bottom", (1973.6, 308), stepPixels=25.55, minStep=-6, maxStep=6, railTrack="hg_bottom", trackOriginStep=6)]),
     dict(
         defName="HDG_M870_GhostRingRail", slot="top_rail", massKg=0.13, requiredResearch=HIGH, label="M870 ghost ring rail",
         description="Low aluminum rail screwed to the top of the receiver, with a wide aperture sight standing at its rear. The eight MIL-STD-1913 slots ahead of it hold one compact optic.",
         layers=[layer("rail_ghost_ring")], parents=[P("m870_rail", RAIL_SEAT, True)],
-        sockets=[S("picatinny_receiver_front", (1293.4, 98), stepPixels=23.8, minStep=-3, maxStep=4, railTrack="receiver_top", trackOriginStep=3)],
+        sockets=[S("picatinny_receiver_front", (1293.4, 101), stepPixels=23.8, minStep=-3, maxStep=4, railTrack="receiver_top", trackOriginStep=3)],
         internalStats=dict(aimSpeed=0.6, mechanicalPrecision=1.0)),
     dict(
-        defName="HDG_M870_StockAdapter_LEO", slot="stock_adapter", massKg=0.52, requiredResearch=HIGH, firingHand=(837, 370), label="M870 AR-15 stock adapter",
+        defName="HDG_M870_StockAdapter_LEO", slot="stock_adapter", massKg=0.52, requiredResearch=HIGH, firingHand=(843, 377), label="M870 AR-15 stock adapter",
         description="Machined aluminum block bolted on in place of the stock, with a level carbine buffer tube behind it and an AR-15 grip mount below. Police guns wear it so that one stock and grip suit every long gun in the car.",
         layers=[L(G + "stock_adapter_leo", "stock_adapter")], parents=[P("m870_stock", STOCK_SEAT, True)],
-        sockets=[S("ar15_grip_mount", LEO_GRIP), S("ar15_stock_carbine", LEO_TUBE, **notches(4)), S("ar15_stock_fixed", (502.8, 229.9))],
+        sockets=[S("ar15_grip_mount", LEO_GRIP), S("ar15_stock_carbine", LEO_TUBE, **notches(4)), S("ar15_stock_fixed", (508.8, 236.9))],
         internalStats=dict(aimSpeed=-4.2, aimStability=-1.5)),
     dict(
-        defName="HDG_M870_StockAdapter_AGR", slot="stock_adapter", actsAs=["pistol_grip"], massKg=0.5, requiredResearch=HIGH, firingHand=(872, 365),
+        defName="HDG_M870_StockAdapter_AGR", slot="stock_adapter", actsAs=["pistol_grip"], massKg=0.5, requiredResearch=HIGH, firingHand=(878, 372),
         label="M870 grip with buffer tube",
         description="Polymer pistol grip molded in one piece with the block behind the receiver. Its carbine buffer tube slopes down, so an AR-15 stock sits low enough to line the eye up with a bead sight.",
         layers=[L(G + "stock_adapter_agr", "stock_adapter")], parents=[P("m870_stock", STOCK_SEAT, True)],

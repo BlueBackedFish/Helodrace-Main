@@ -39,16 +39,16 @@
     "g_m870_barrel_rifle_sights": {
       "file": "HDG_M870_BarrelRifleSights.png",
       "x": 1357,
-      "y": 81,
+      "y": 84,
       "w": 1353,
-      "h": 191
+      "h": 188
     },
     "g_m870_barrel_vent_rib": {
       "file": "HDG_M870_BarrelVentRib.png",
       "x": 957,
-      "y": 104,
+      "y": 111,
       "w": 1658,
-      "h": 168
+      "h": 157
     },
     "g_m870_bead": {
       "file": "HDG_M870_Bead.png",
@@ -86,9 +86,9 @@
     },
     "g_m870_forend_moe": {
       "file": "HDG_M870_ForendMoe.png",
-      "x": 1798,
-      "y": 142,
-      "w": 521,
+      "x": 1734,
+      "y": 147,
+      "w": 520,
       "h": 169
     },
     "g_m870_forend_polymer": {
@@ -102,8 +102,8 @@
     },
     "g_m870_forend_pr870": {
       "file": "HDG_M870_ForendPr870.png",
-      "x": 1777,
-      "y": 169,
+      "x": 1738,
+      "y": 174,
       "w": 483,
       "h": 140
     },
@@ -210,7 +210,7 @@
     "g_m870_rail_ghost_ring": {
       "file": "HDG_M870_RailGhostRing.png",
       "x": 1130,
-      "y": 70,
+      "y": 73,
       "w": 310,
       "h": 44
     },
@@ -241,17 +241,17 @@
     },
     "g_m870_stock_adapter_agr": {
       "file": "HDG_M870_StockAdapterAgr.png",
-      "x": 438,
-      "y": 143,
+      "x": 444,
+      "y": 154,
       "w": 570,
-      "h": 384
+      "h": 380
     },
     "g_m870_stock_adapter_leo": {
       "file": "HDG_M870_StockAdapterLeo.png",
-      "x": 358,
-      "y": 143,
+      "x": 364,
+      "y": 154,
       "w": 651,
-      "h": 217
+      "h": 213
     },
     "g_m870_stock_gl_core": {
       "file": "HDG_M870_StockGlCore.png",

@@ -16,6 +16,12 @@ Nothing is drawn by hand on top of it. The result goes to
                    "panel": [[x0, y0, x1, y1, far cm, near cm], ...] (a sunk panel whose edge is too soft to split the face: what lies between the two depths in the box is a face of its own),
                    "solid": [[x0, y0, x1, y1], ...] (everything in the box is one face),
                    "wheel": [[x0, y0, x1, y1], ...] (a thumbwheel in the box: one tone, with lines across it for the grip),
+                   "fit_y": [{"rows": [[canvas y, shift px], ...], "at": [[model cm, share of the shift], ...]}, ...] (up and down, one after another: brings a
+                            part onto a gun whose receiver is a little higher or lower than the model's; without "at" it holds along the whole part),
+                   "marks": [{"box": [x0, y0, x1, y1] | "poly": [[x, y], ...] | "disc": [x, y, r], "round": corner px, "repeat": [count, step px], "tone": 0..1 of the ramp}, ...]
+                            (relief that the model has only in its texture: grooves, grip panels; placed where the texture shows it, before "warp" and "fit_y"),
+                   "above_bore": tone (what stands above the barrel's own round, such as a rib or a sight),
+                   "behind": true (openings show the dark inside of the part, not what lies behind the gun),
                    "from_px": x (nothing is drawn behind this canvas x: the rear of a barrel that lies inside the receiver),
                    "turned": x (forward of this canvas x the part is drawn as if turned on a lathe, for a cap whose cuts would leave a ragged outline), "only": [[x, y], ...] (draw just the faces under these canvas points, for a layer that covers a moving part), "warp": [...] in place of the canvas's,
                    "move_cm": {"regex": forward shift of an object the export left out of place},
@@ -38,7 +44,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 from dimensions import SCALE_PX_PER_CM  # noqa: E402
-from extra_parts import box, path  # noqa: E402
+from extra_parts import path  # noqa: E402
+from PIL import Image, ImageDraw  # noqa: E402
 from wog_trace import BASE_GROW, SS, STEP_MIN_AREA, clean, grow, loops_d, raster, shrink, trace_mask  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -49,6 +56,7 @@ FACE_GROW = 2         # supersampled px a face reaches under the nearer ones, so
 FACE_BORDER = 10      # canvas px: faces that touch along less than this need no contrast
 FACE_CONTRAST = 0.13  # share of the ramp between two faces that meet
 WHEEL_LINE, WHEEL_LINE_TONE = 4, 0.45           # width of a thumbwheel's ribs, and how much darker they are
+WHEEL_RIM = 3                                   # canvas px between the ribs' ends and the wheel's edge
 WHEEL_LINES = (-50, -25, 0, 25, 50)             # where they stand around the rim, degrees
 KINDS = {5126: "<f4", 5123: "<u2", 5125: "<u4", 5121: "u1"}
 
@@ -231,18 +239,24 @@ def face_shapes(face, z, base, offset, spec):
         loops = trace_mask(grow(label == i, FACE_GROW) & base, offset, FACE_MIN_AREA) if (base & (label == i)).any() else None
         if loops:
             out.append(path(loops_d(loops), blend(ramps[i], tone[i])))
-    for i, (x0, y0, x1, y1) in zip(wheels, spec.get("wheel", ())):
-        # The ribs stand evenly around the rim, so toward its ends they close up.
-        color, upright = blend(ramps[i], max(tone[i] - WHEEL_LINE_TONE, 0)), y1 - y0 > x1 - x0
+    for i in wheels:
+        # The ribs stand evenly around the rim, so toward its ends they close up. They end inside the wheel's own outline.
+        color, wheel = blend(ramps[i], max(tone[i] - WHEEL_LINE_TONE, 0)), label == i
+        inside, (ys, xs) = shrink(wheel, WHEEL_RIM * SS), np.nonzero(wheel)
+        x0, x1, y0, y1 = (o + side / SS for o, side in ((offset[0], xs.min()), (offset[0], xs.max() + 1), (offset[1], ys.min()), (offset[1], ys.max() + 1)))
+        upright = y1 - y0 > x1 - x0
         for turn in WHEEL_LINES:
             across = np.sin(np.radians(turn)) / 2
             if upright:
                 y = (y0 + y1) / 2 + across * (y1 - y0)
-                line = x0 + 3, y - WHEEL_LINE / 2, x1 - 3, y + WHEEL_LINE / 2
+                line = x0, y - WHEEL_LINE / 2, x1, y + WHEEL_LINE / 2
             else:
                 x = (x0 + x1) / 2 + across * (x1 - x0)
-                line = x - WHEEL_LINE / 2, y0 + 3, x + WHEEL_LINE / 2, y1 - 3
-            out.append(box(color, *line))
+                line = x - WHEEL_LINE / 2, y0, x + WHEEL_LINE / 2, y1
+            rib = np.zeros_like(wheel)
+            rib[tuple(slice(*(round((v - o) * SS) for v in ends)) for o, ends in ((offset[1], line[1::2]), (offset[0], line[::2])))] = True
+            if (rib & inside).any():
+                out.append(path(loops_d(trace_mask(rib & inside, offset, 1)), color))
     return out
 
 
@@ -253,15 +267,64 @@ def blend(ramp, tone):
     return "#%02x%02x%02x" % tuple(int(round(np.interp(tone, at, rgb[:, k]))) for k in range(3))
 
 
+def place(spec, canvas):
+    """The way from canvas points as the model stands to where the part is drawn."""
+    at, shift = zip(*spec.get("warp", canvas["warp"]))
+
+    def moved(x, y):
+        cm, y = (np.asarray(x, float) - canvas["x0"]) / SCALE_PX_PER_CM, np.asarray(y, float)
+        for fit in spec.get("fit_y", ()):
+            where, share = zip(*fit.get("at", [[0, 1]]))
+            y = y + np.interp(y, *zip(*fit["rows"])) * np.interp(cm, where, share)
+        return np.asarray(x, float) + spec.get("draw_px", 0) + np.interp(cm, at, shift), y
+
+    return moved
+
+
+def mark_shapes(base, offset, spec, moved):
+    """The relief that only the texture shows, cut to the part's outline."""
+    out = []
+    for mark in spec.get("marks", ()):
+        count, step = mark.get("repeat", (1, 0))
+        area = Image.new("1", base.shape[::-1])
+        draw = ImageDraw.Draw(area)
+        for k in range(count):
+            if "poly" in mark:
+                pts = np.array(mark["poly"], float) + [k * step, 0]
+            else:
+                x0, y0, x1, y1 = mark["box"] if "box" in mark else [mark["disc"][0] - mark["disc"][2], mark["disc"][1] - mark["disc"][2], mark["disc"][0] + mark["disc"][2], mark["disc"][1] + mark["disc"][2]]
+                r = mark["disc"][2] if "disc" in mark else mark.get("round", 0)
+                turn = np.radians(np.arange(0, 91, 10))
+                pts = np.concatenate([np.c_[cx + r * np.cos(turn + q), cy + r * np.sin(turn + q)] for cx, cy, q in (
+                    (x1 - r, y1 - r, 0), (x0 + r, y1 - r, np.pi / 2), (x0 + r, y0 + r, np.pi), (x1 - r, y0 + r, 3 * np.pi / 2))]) + [k * step, 0]
+            x, y = moved(*pts.T)
+            draw.polygon(list(zip((x - offset[0]) * SS, (y - offset[1]) * SS)), fill=1)
+        loops = trace_mask(np.array(area) & base, offset, 1)
+        if loops:
+            out.append(path(loops_d(loops), blend(spec["ramp"], mark["tone"])))
+    return out
+
+
+def above_bore(here, offset, canvas):
+    """What stands higher over the bore than the barrel hangs below it."""
+    axis = round((canvas["bore_y"] - offset[1]) * SS)
+    columns = np.flatnonzero(here[axis])
+    below = np.array([np.argmin(here[axis:, c]) for c in columns])        # the first gap ends it: lugs beneath stand off
+    half = np.interp(columns, columns[below <= np.median(below) * 1.3], below[below <= np.median(below) * 1.3])
+    out = np.zeros_like(here)
+    for c, h in zip(columns, np.round(half).astype(int)):
+        out[:max(axis - h, 0), c] = here[:max(axis - h, 0), c]
+    return clean(out, 2)
+
+
 def shapes(objects, spec, canvas):
     """SVG shapes of one part, far steps first."""
-    at, shift = zip(*spec.get("warp", canvas["warp"]))
+    moved = place(spec, canvas)
     tris, faces = [], 0
     for v, f in objects:
         face = faces + (smooth_faces(v, f, spec["faces"]) if "faces" in spec else np.zeros(len(f), int))
         faces += len(f)
-        x = canvas["x0"] + spec.get("draw_px", 0) + SCALE_PX_PER_CM * v[:, 2] + np.interp(v[:, 2], at, shift)
-        y = canvas["bore_y"] - SCALE_PX_PER_CM * (v[:, 1] - canvas["bore_y_cm"])
+        x, y = moved(canvas["x0"] + SCALE_PX_PER_CM * v[:, 2], canvas["bore_y"] - SCALE_PX_PER_CM * (v[:, 1] - canvas["bore_y_cm"]))
         near = canvas["middle_cm"] - v[:, 0]           # the right side faces the viewer
         lo, hi = spec.get("clip_cm", (-1e9, 1e9))
         for t, i in zip(f, face):
@@ -284,10 +347,20 @@ def shapes(objects, spec, canvas):
     gap = round(spec.get("close_px", 0) * SS / 2)
     if gap:
         base |= shrink(grow(np.pad(base, gap), gap), gap)[gap:-gap, gap:-gap]
+    outline, under = base.copy(), []
+    if spec.get("behind"):
+        whole = Image.fromarray(np.pad(~base, 1, constant_values=True).astype(np.uint8)).copy()
+        ImageDraw.floodfill(whole, (0, 0), 2)
+        outline = np.array(whole)[1:-1, 1:-1] != 2
+        under = [path(loops_d(trace_mask(outline, offset)), ramp[0])]
+    marks = mark_shapes(outline, offset, spec, moved)
     if "flat" in spec:
-        return [path(loops_d(trace_mask(base, offset)), ramp[spec["flat"]])]
+        out = under + [path(loops_d(trace_mask(base, offset)), ramp[spec["flat"]])]
+        if "above_bore" in spec:
+            out.append(path(loops_d(trace_mask(above_bore(here, offset, canvas), offset, 4)), blend(ramp, spec["above_bore"])))
+        return out + marks
     if "faces" in spec:
-        return face_shapes(number, z, base, offset, spec)
+        return under + face_shapes(number, z, base, offset, spec) + marks
     lo, hi = spec["range_cm"]
     level = np.clip(np.floor((z - lo) / (hi - lo) * len(ramp)), 0, len(ramp) - 1).astype(int)
     floor = int(level[here].min())

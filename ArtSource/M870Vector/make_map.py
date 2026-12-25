@@ -57,7 +57,7 @@ TOOTH, STEP = 0.48, 1.0002
 RAIL_F1 = RAIL_F0 + STEP * RAIL_SLOTS + TOOTH
 t = RAIL_TOP
 RAIL = [
-    poly(4, (-13.3, 31.0), (RAIL_F1, 31.0), (RAIL_F1, 30.75), (-7.0, 30.75), (-7.35, 30.55), (-7.75, 30.1), (-9.75, 26.35), (-9.95, 26.05),
+    poly(5, (-13.3, 31.0), (RAIL_F1, 31.0), (RAIL_F1, 30.75), (-7.0, 30.75), (-7.35, 30.55), (-7.75, 30.1), (-9.75, 26.35), (-9.95, 26.05),
          (-10.3, 25.88), (-15.35, 25.86), (-15.7, 26.0), (-15.85, 26.35), (-15.6, 26.8), (-13.55, 29.15), (-13.3, 29.7)),
     box(2, RAIL_F0, RAIL_F1, 30.98, 31.33),
     box(5, RAIL_F0, RAIL_F1, 31.3, 31.62),
@@ -104,6 +104,10 @@ WALL = [(-17.68, 18.5), (-16.5, 19.0), (-14.0, 19.88), (-12.9, 20.13), (-11.6, 2
 OUTLINE = path("M", WALL[0], "L", *WALL[1:], "C", (2.2, 13.95), (2.0, 14.36), (1.5, 14.36), "L", (-5.3, 14.36), "C", (-5.8, 14.36), (-6.0, 14.2), (-6.4, 14.2), "L", (-16.16, 14.2))
 PORT = path("M", (-4.75, 19.8), "L", (2.0, 19.8), "C", (2.25, 19.8), (2.42, 19.62), (2.42, 19.37), "L", (2.42, 18.25), "C", (2.42, 17.97), (2.25, 17.8), (2.0, 17.8),
             "L", (-4.75, 17.8), "C", (-5.0, 17.8), (-5.17, 17.97), (-5.17, 18.25), "L", (-5.17, 19.37), "C", (-5.17, 19.62), (-5.0, 19.8), (-4.75, 19.8))
+# The roof and the belly curve away from the flat side; the edges run where they do on a detailed model of the gun, over the port and past the pins.
+ROOF = path("M", WALL[0], "L", *WALL[1:8], "L", (4.32, 19.26), "L", (2.42, 19.26), "L", (2.42, 19.37), "C", (2.42, 19.62), (2.25, 19.8), (2.0, 19.8), "L", (-4.75, 19.8),
+            "C", (-5.0, 19.8), (-5.17, 19.62), (-5.17, 19.37), "L", (-5.17, 19.26), "L", (-8.6, 19.26), "C", (-11.4, 19.2), (-14.2, 18.55), (-17.4, 17.68))
+BELLY_EDGE = path("M", (-16.49, 15.14), "L", (4.32, 15.14), "L", (4.32, 13.81), "L", (2.5, 13.81), "C", (2.2, 13.95), (2.0, 14.36), (1.5, 14.36), "L", (-5.3, 14.36), "C", (-5.8, 14.36), (-6.0, 14.2), (-6.4, 14.2), "L", (-16.16, 14.2))
 EJECTOR = P(2, "metal", (-5.95, 19.1), (-1.35, 19.1), (-1.35, 18.55), (-5.95, 18.55))
 
 # slide handle: the model's outline; one colour, with the panel of lengthwise grooves as a flat area
@@ -111,6 +115,8 @@ FOREND = path("M", (10.95, 12.93), "L", (10.95, 15.75), "C", (10.95, 16.15), (11
               "L", (34.85, 18.43), "C", (35.1, 18.43), (35.25, 18.2), (35.25, 17.95), "L", (35.25, 12.93))
 FOREND_PANEL = path("M", (17.0, 15.0), "L", (32.8, 15.0), "C", (33.3, 15.0), (33.6, 15.35), (33.6, 15.85), "C", (33.6, 16.35), (33.3, 16.7), (32.8, 16.7),
                     "L", (17.0, 16.7), "C", (16.5, 16.7), (16.2, 16.35), (16.2, 15.85), "C", (16.2, 15.35), (16.5, 15.0), (17.0, 15.0))
+
+FOREND_BELLY = path("M", (10.95, 12.93), "L", (10.95, 13.95), "L", (35.25, 13.95), "L", (35.25, 12.93))        # where the underside curves in
 
 # front plug of the plain magazine cap: closes the model's extension nut (up 13.82..16.80 at its front)
 CAP_PLUG = [P(2, "metal", (38.35, 16.55), (38.85, 16.3), (38.85, 14.32), (38.35, 14.07))]
@@ -135,10 +141,11 @@ HAMMER = [poly(3, (-7.7, 14.6), (-7.55, 16.05), (-6.8, 17.4), (-6.95, 18.25), (-
 
 def hand_svg():
     pin = lambda n, f, r: shape(n, METAL[2], disc(f, 15.55, r))
-    forend = lambda n, c, body, panel: [shape(n, c[body], FOREND), shape(n + "_panel", c[panel], FOREND_PANEL)]
+    forend = lambda n, c, body, panel: [shape(n, c[body], FOREND), shape(n + "_belly", c[panel], FOREND_BELLY), shape(n + "_panel", c[panel], FOREND_PANEL)]
     groups = {
         "receiver_inner": [shape("receiver_far_wall", METAL[0], OUTLINE), shape("receiver_ejector", *EJECTOR)],
         "receiver": [shape("receiver_wall", METAL[4], OUTLINE + " " + PORT).replace("<path ", '<path fill-rule="evenodd" '),
+                     shape("receiver_roof", METAL[3], ROOF), shape("receiver_belly", METAL[3], BELLY_EDGE),
                      pin("receiver_pin_rear", -15.27, 0.3), pin("receiver_pin_front", -10.16, 0.24)],
         "forend_wood": forend("forend_wood", WOOD, 4, 3),
         "forend_polymer": forend("forend_polymer", POLYMER, 2, 0),
