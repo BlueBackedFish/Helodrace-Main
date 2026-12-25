@@ -209,7 +209,7 @@ def main():
         (poly((15.6, 13.38), (0.01, 13.38), (-0.14, 13.2), (-0.14, 12.12), (15.6, 12.12)), 2),             # recess of the port
         (rbox(8.28, 13.33, 7.55, 11.97, 0.12), 5),                                                        # case deflector
         (poly((-5.55, 11.45), (-18, 11.45), (-18, 11.0), (-5.0, 11.0)), 2),                               # lower edge ahead of the guard
-        (poly((-11.7, 11.0), (-17.5, 11.0), (-17.5, 7.8), (-11.7, 7.8)), 5),                               # mount of the foregrip
+        (poly((-11.7, 11.0), (-17.5, 11.0), (-17.5, 7.8), (-11.7, 7.8)), 1),                               # mount of the foregrip
         (poly((8, 9.76), (1.17, 9.76), (1.17, 7.66), (0, 7.66), (0, 0), (8, 0)), 2),                      # grip
         ("M%.2f,%.2f a24,24 0 0 1 48,0 Z" % (bx - 24, by), 1),                                            # thumb cut at its foot
         (rbox(13.58, 16.67, 12.92, 15.33, 0.08), 5), (rbox(-14.47, 16.36, -15.28, 14.67, 0.08), 5)])      # sling loops
@@ -273,7 +273,7 @@ def main():
         s = set_group(s, part, follower(part, turns, foot) + plate, before="magazine")
 
     # --- foregrip, sights ---------------------------------------------------------------------------
-    for name, t in (("front_grip", 1), ("front_grip_base", 3), ("front_grip_clip", 4), ("front_grip_clip1", 4), ("front_grip_release", 4), ("front_grip_axle", 5), ("front_grip_base_pin", 5)):
+    for name, t in (("front_grip", 3), ("front_grip_base", 1), ("front_grip_clip", 1), ("front_grip_clip1", 1), ("front_grip_release", 4), ("front_grip_axle", 5), ("front_grip_base_pin", 5)):
         s = tone(s, "mp7_foregrip__" + name, t)
     ribs = " ".join(box(-14.6, y + 0.11, -12.2, y - 0.11) for y in (2.25, 2.67, 3.09, 3.51, 3.92))
     s = shade(s, "mp7_foregrip__front_grip_release", 4, [(ribs, 2)])
