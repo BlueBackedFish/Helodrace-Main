@@ -8,6 +8,8 @@ tells whether a piece is bare steel or painted aluminum.
 
 gltf_parts.py calls ``relief`` for parts with "relief": {...} in gltf_map.json:
     "turn": degrees        the surface must turn at least this much for a border (TURN)
+    "layers": [cm, ...]    the faces are layers of depth between these borders, and each layer has a tone of its own ("range_cm" is then [0, 1])
+    "sunk": cm             with "layers": a face that the normal map sinks this deep goes one layer down (SUNK_CM)
     "steel": saturation    a piece is steel if most of its colors are duller than this (left out: the part is of one material)
 """
 import glob
@@ -27,6 +29,8 @@ STEP_CM = 0.12          # a jump of the mesh this deep is a border too
 RELIEF_GAIN = 8
 REACH = 60              # canvas px: how far the slopes of the normal map are trusted to add up
 EVEN = 3                # pixels: how far the borders are smoothed
+WHOLE = 0.7             # a face with this share of itself in one layer belongs to that layer altogether
+SUNK_CM = 0.02          # how far the normal map must sink a face for a layer of its own
 TINY = 900              # pixels: smaller faces join a neighbour more readily
 KINDS = {5126: "<f4", 5123: "<u2", 5125: "<u4", 5121: "u1"}
 WIDTHS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
@@ -111,7 +115,7 @@ def sample(picture, uv):
     return (at(0, 0) * (1 - fx) + at(1, 0) * fx) * (1 - fy) + (at(0, 1) * (1 - fx) + at(1, 1) * fx) * fy
 
 
-def draw(parts, moved, canvas, clip):
+def draw(parts, moved, canvas, clip, from_cm):
     """Depth (cm, -inf outside), surface normal (canvas right, canvas down, toward the viewer), color and mesh piece (-1 outside) of the right side,
     and the corner's canvas place."""
     flat = []
@@ -126,7 +130,7 @@ def draw(parts, moved, canvas, clip):
     for px, py, near, forward, piece, up, along, side, uv, tris, bumps, paint in flat:
         px, py = (px - x0) * RES - 0.5, (py - y0) * RES - 0.5
         for t in tris:
-            if not clip[0] <= forward[t].mean() <= clip[1]:
+            if not clip[0] <= forward[t].mean() <= clip[1] or near[t].mean() < from_cm:
                 continue
             x, y = px[t], py[t]
             a0, a1, b0, b1 = int(np.ceil(x.min() - 0.01)), int(x.max()) + 1, int(np.ceil(y.min() - 0.01)), int(y.max()) + 1
@@ -267,10 +271,43 @@ def evened(label, piece, reach):
     return out
 
 
-def relief(folder, patterns, moved, canvas, spec, clip=(-1e9, 1e9)):
+def layered(depth, added, face, piece, inside, borders, sunk):
+    """Faces as layers of depth: all that lies between two ``borders`` (cm) is one layer. A face that the normal map sinks (raises) more than ``sunk`` cm
+    against what surrounds it goes one layer down (up). Returns the face numbers and the layer of each pixel, 0 (far) to 1 (near)."""
+    from scipy import ndimage as nd
+    layer = np.digitize(nd.median_filter(np.where(inside, depth, -9), 2 * EVEN + 1), borders)
+    # A border that nearly follows the edge of a face is drawn on that edge.
+    votes = np.bincount(face[inside] * (len(borders) + 1) + layer[inside], minlength=(face.max() + 1) * (len(borders) + 1)).reshape(-1, len(borders) + 1)
+    whole = votes.max(1) > WHOLE * np.maximum(votes.sum(1), 1)
+    layer = np.where(inside & whole[face], votes.argmax(1)[face], layer)
+    moved = np.zeros_like(layer)
+    for i, box in enumerate(nd.find_objects(face), 1):
+        if box is None:
+            continue
+        box = tuple(slice(max(s.start - 8 * RES, 0), s.stop + 8 * RES) for s in box)
+        own = face[box] == i
+        ring = nd.binary_dilation(own, iterations=6 * RES) & ~own & (piece[box] == piece[box][own][0])
+        # A step in the mesh is a layer already. What is left must be closed in on most sides.
+        ring &= np.abs(depth[box] - np.median(depth[box][own])) < 0.3
+        if own.sum() < TINY or ring.sum() < 0.5 * (nd.binary_dilation(own, iterations=6 * RES) & ~own).sum():
+            continue
+        step = added[box][own].mean() - added[box][ring].mean()
+        if abs(step) > sunk:
+            moved[box][own] = np.sign(step)
+    layer = np.clip(layer + moved, 0, len(borders))
+    out, count = np.zeros_like(face), 0
+    for p in np.unique(piece[inside]):
+        for k in np.unique(layer[inside & (piece == p)]):
+            found, n = nd.label(inside & (piece == p) & (layer == k))
+            out[found > 0] = found[found > 0] + count
+            count += n
+    return evened(out, piece, EVEN), layer / len(borders)
+
+
+def relief(folder, patterns, moved, canvas, spec, clip=(-1e9, 1e9), from_cm=-1e9):
     """Face number (-1 outside), depth with the enlarged relief (cm), steel mask, and the canvas place of the corner. RES pixels per canvas px."""
     from scipy import ndimage as nd
-    depth, normal, color, piece, corner = draw(surfaces(folder, patterns), moved, canvas, clip)
+    depth, normal, color, piece, corner = draw(surfaces(folder, patterns), moved, canvas, clip, from_cm)
     inside = np.isfinite(depth)
     piece[inside] = np.unique(piece[inside], return_inverse=True)[1]
     dull = inside & (color[..., 0] - color[..., 2] < spec.get("steel", -1) * color.max(-1))
@@ -296,4 +333,9 @@ def relief(folder, patterns, moved, canvas, spec, clip=(-1e9, 1e9)):
     turn = turning(smooth, depth, inside, 4)
     turn[(nd.maximum_filter(piece, 3) != nd.minimum_filter(piece, 3)) & inside] = 90
     label = evened(joined(label, turn, limit), piece, EVEN)
-    return np.where(inside, label, -1), np.where(inside, depth, 0) + RELIEF_GAIN * height(depth, normal, inside), steel, corner
+    added = height(depth, normal, inside)
+    if "layers" in spec:
+        label, high = layered(depth, added, label, piece, inside, spec["layers"], spec.get("sunk", SUNK_CM))
+    else:
+        high = np.where(inside, depth, 0) + RELIEF_GAIN * added
+    return np.where(inside, label, -1), high, steel, corner

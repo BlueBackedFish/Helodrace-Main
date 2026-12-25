@@ -527,7 +527,8 @@ def shapes(objects, spec, canvas, folder=None):
             out.append(path(loops_d(trace_mask(above_bore(here, offset, canvas), offset, 4)), blend(ramp, spec["above_bore"])))
         return out + marks
     if "relief" in spec:
-        seen, high, steel, corner = relief(folder, spec["objects"], moved, canvas, spec["relief"], spec.get("clip_cm", (-1e9, 1e9)))
+        seen, high, steel, corner = relief(folder, spec["objects"], moved, canvas, spec["relief"], spec.get("clip_cm", (-1e9, 1e9)),
+                                          spec.get("from_cm", -1e9))
         rows, columns = (np.clip(((np.arange(n) + 0.5) / SS + o - c) * RES, 0, m - 1).astype(int)
                          for n, o, c, m in zip(here.shape, offset[::-1], corner[::-1], seen.shape))
         number, z = np.where(here, seen[np.ix_(rows, columns)], -1), np.where(here, high[np.ix_(rows, columns)], z)
