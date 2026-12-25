@@ -51,6 +51,13 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
+    "g_m1014_bolt_handle_large": {
+      "file": "HDG_M1014_BoltHandleLarge.png",
+      "x": 1366,
+      "y": 384,
+      "w": 42,
+      "h": 26
+    },
     "g_m1014_buffer": {
       "file": "HDG_M1014_Buffer.png",
       "x": 536,
@@ -77,6 +84,13 @@
       "h": 178,
       "method": "W",
       "notes": "traced from the WOG model"
+    },
+    "g_m1014_choke_breaching": {
+      "file": "HDG_M1014_ChokeBreaching.png",
+      "x": 2522,
+      "y": 352,
+      "w": 108,
+      "h": 68
     },
     "g_m1014_gas_system": {
       "file": "HDG_M1014_GasSystem.png",
@@ -114,6 +128,13 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
+    "g_m1014_handguard_rail": {
+      "file": "HDG_M1014_HandguardRail.png",
+      "x": 1471,
+      "y": 386,
+      "w": 458,
+      "h": 138
+    },
     "g_m1014_magazine": {
       "file": "HDG_M1014_Magazine.png",
       "x": 1446,
@@ -122,6 +143,13 @@
       "h": 72,
       "method": "W",
       "notes": "traced from the WOG model"
+    },
+    "g_m1014_magazine_5": {
+      "file": "HDG_M1014_Magazine5.png",
+      "x": 1446,
+      "y": 420,
+      "w": 1086,
+      "h": 67
     },
     "g_m1014_pistol_grip": {
       "file": "HDG_M1014_PistolGrip.png",
@@ -168,6 +196,13 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
+    "g_m1014_stock_fixed": {
+      "file": "HDG_M1014_StockFixed.png",
+      "x": 209,
+      "y": 398,
+      "w": 791,
+      "h": 352
+    },
     "g_m1014_stock_inner": {
       "file": "HDG_M1014_StockInner.png",
       "x": 209,
@@ -204,5 +239,6 @@
       "method": "W",
       "notes": "traced from the WOG model"
     }
-  }
+  },
+  "extra": "ArtSource/M1014Vector/extra.svg"
 }

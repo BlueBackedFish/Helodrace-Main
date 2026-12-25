@@ -6,8 +6,6 @@
     <weaponDef>HD_Gun_M14_Weapon</weaponDef>
     <graphParts>
       <li>HDG_M14_Receiver</li>
-      <li>HDG_M14_Bolt</li>
-      <li>HDG_M14_OpRod</li>
       <li>HDG_M14_TriggerGroup</li>
       <li>HDG_M14_Barrel_22</li>
       <li>HDG_M14_GasSystem_Standard</li>

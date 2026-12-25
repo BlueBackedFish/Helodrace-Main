@@ -1,13 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HDG_M14_Receiver.label>M14 총몸</HDG_M14_Receiver.label>
-  <HDG_M14_Receiver.description>회전 노리쇠, 급탄 경로, 후방 조리개식 가늠자를 수용하는 M14 전투소총의 단조 강철 총몸입니다.</HDG_M14_Receiver.description>
-
-  <HDG_M14_Bolt.label>M14 노리쇠</HDG_M14_Bolt.label>
-  <HDG_M14_Bolt.description>탄창에서 7.62×51mm 탄약을 밀어 넣어 약실을 폐쇄하는 2돌기 회전 노리쇠입니다.</HDG_M14_Bolt.description>
-
-  <HDG_M14_OpRod.label>M14 작동봉</HDG_M14_OpRod.label>
-  <HDG_M14_OpRod.description>가스 피스톤과 노리쇠 캠 돌기를 연결하며 우측 장전 손잡이와 복좌 스프링을 겸하는 단조 강철 작동봉입니다.</HDG_M14_OpRod.description>
+  <HDG_M14_Receiver.description>회전 노리쇠와, 오른쪽을 따라 노리쇠를 움직이는 작동봉이 달린 단조 강철 총몸입니다. 구멍 가늠자는 거리와 바람에 맞춰 조절합니다. 그 앞의 클립 홈에 클립을 꽂으면 낱알로 묶은 탄을 탄창에 바로 밀어 넣을 수 있습니다.</HDG_M14_Receiver.description>
 
   <HDG_M14_TriggerGroup.label>M14 방아쇠 뭉치</HDG_M14_TriggerGroup.label>
   <HDG_M14_TriggerGroup.description>조정간 격발 기구와 경첩식 방아쇠울을 갖추고 총몸을 개머리판에 고정하는 탈착식 개런드형 방아쇠 뭉치입니다.</HDG_M14_TriggerGroup.description>
@@ -65,4 +59,25 @@
 
   <HDG_M14_Magazine_30.label>30발 M14 탄창</HDG_M14_Magazine_30.label>
   <HDG_M14_Magazine_30.description>부피가 늘어나는 대신 7.62×51mm 탄약을 10발 더 장전할 수 있는 확장형 30발 강철 박스 탄창입니다.</HDG_M14_Magazine_30.description>
+
+  <HDG_M14_TriggerGroup_Semi.label>M14 반자동 방아쇠 뭉치</HDG_M14_TriggerGroup_Semi.label>
+  <HDG_M14_TriggerGroup_Semi.description>민간에 팔렸고 대부분의 분대에도 지급된 소총의 방아쇠 뭉치입니다. 조정간 축이 없어서 노리쇠가 움직이는 동안 단발자를 건드리는 부품이 없습니다. 공이치기 걸림턱을 숫돌로 다듬어 두 단으로 깔끔하게 당겨집니다.</HDG_M14_TriggerGroup_Semi.description>
+
+  <HDG_M14_Barrel_22_Match.label>M14 22인치 경기용 총열</HDG_M14_Barrel_22_Match.label>
+  <HDG_M14_Barrel_22_Match.description>표적 사격용으로 안지름을 공기 게이지로 재 고르고 약실을 빡빡하게 깎은 두꺼운 22인치 총열입니다. 쇠가 두꺼워 달아올라도 탄착점이 흐르지 않지만, 오래 걷고 나면 그 무게가 느껴집니다.</HDG_M14_Barrel_22_Match.description>
+
+  <HDG_M14_Barrel_16.label>M14 16인치 총열</HDG_M14_Barrel_16.label>
+  <HDG_M14_Barrel_16.description>16인치를 조금 넘겨 자른 총열로, 가스 실린더 바로 앞에서 끝납니다. 총열에는 나사산이 없고, 실린더를 고정하는 잠금 고리가 제퇴기를 겸합니다.</HDG_M14_Barrel_16.description>
+
+  <HDG_M14_GasSystem_Short.label>M14 제퇴기 일체형 가스 작동계</HDG_M14_GasSystem_Short.label>
+  <HDG_M14_GasSystem_Short.description>잠금 고리가 총구 앞까지 이어져 홈이 난 제퇴기가 되고 그 위에 가늠쇠가 서 있는 가스 실린더입니다. 총열이 짧으면 피스톤을 밀 시간이 줄어들므로 가스 구멍을 조금 넓혔습니다.</HDG_M14_GasSystem_Short.description>
+
+  <HDG_M14_Stock_Synthetic.label>M14 유리섬유 개머리판</HDG_M14_Stock_Synthetic.label>
+  <HDG_M14_Stock_Synthetic.description>호두나무 개머리판과 같은 모양으로 만든 검은 유리섬유 개머리판입니다. 나무는 밀림에서 부풀어 총몸을 밀어내지만 이 개머리판은 그렇지 않아, 우기를 지나도 영점이 그대로입니다.</HDG_M14_Stock_Synthetic.description>
+
+  <HDG_M14_Handguard_Synthetic.label>M14 검은색 총열덮개</HDG_M14_Handguard_Synthetic.label>
+  <HDG_M14_Handguard_Synthetic.description>합성 개머리판에 맞춰 검은 유리섬유로 찍어 낸 위쪽 총열덮개입니다. 총열에 끼워 고정하며, 조준선을 흐리는 아지랑이를 옆으로 흘려보냅니다.</HDG_M14_Handguard_Synthetic.description>
+
+  <HDG_M14_ScopeMount.label>M14 총몸 조준경 받침</HDG_M14_ScopeMount.label>
+  <HDG_M14_ScopeMount.description>총몸 왼쪽 홈에 큰 나사 하나로 조이고 클립 홈에 받침을 물려 고정하는 강철 받침입니다. 위에 달린 짧은 MIL-STD-1913 레일이 높아서 그 아래로 기계식 조준기를 그대로 쓸 수 있습니다.</HDG_M14_ScopeMount.description>
 </LanguageData>

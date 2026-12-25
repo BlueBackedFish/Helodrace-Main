@@ -4,11 +4,16 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M1014_Receiver</defName>
     <label>M1014 receiver</label>
-    <description>Machined aluminum alloy receiver of the M1014 combat shotgun, fitted with an adjustable ghost-ring rear aperture sight and shell stop.</description>
+    <description>Aluminum alloy receiver with the rotating bolt and trigger group inside. Two short gas pistons under the barrel strike the bolt carrier directly, so the gun runs without adjustment on most loads. A ghost-ring rear sight and a rail for an optic sit on top.</description>
     <family>M1014</family>
     <slot>receiver</slot>
+    <actsAs><li>bolt</li><li>trigger_group</li></actsAs>
     <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>0.72</massKg>
+    <massKg>1.73</massKg>
+    <gasDrive>1</gasDrive>
+    <bufferMass>1</bufferMass>
+    <gasSystem>true</gasSystem>
+    <burst>1</burst>
     <required>true</required>
     <ejectionPort>1355,390</ejectionPort>
     <chamberRound>1348,306</chamberRound>
@@ -26,43 +31,60 @@
         <size>512,182</size>
         <layer>19</layer>
       </li>
-    </layers>
-    <sockets>
-      <li><type>m1014_barrel</type><point>1460,409</point></li>
-      <li><type>m1014_bolt</type><point>1346,390</point></li>
-      <li><type>m1014_trigger_group</type><point>1182,450</point></li>
-      <li><type>m1014_handguard</type><point>1475,444</point></li>
-      <li><type>m1014_mag_tube</type><point>1462,453</point></li>
-      <li><type>m1014_top_rail</type><point>1317,355</point></li>
-      <li><type>m1014_pistol_grip</type><point>963,450</point></li>
-      <li><type>m1014_buffer_tube</type><point>980,440</point></li>
-    </sockets>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M1014_TopRail</defName>
-    <label>M1014 Picatinny rail</label>
-    <description>Twelve-slot MIL-STD-1913 top rail bolted to the M1014 receiver for mounting reflex sights and optics.</description>
-    <family>M1014</family>
-    <slot>top_rail</slot>
-    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>0.08</massKg>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1014/HDG_M1014_TopRail</texPath>
         <offset>1162,336</offset>
         <size>310,21</size>
         <layer>10</layer>
       </li>
-    </layers>
-    <parents>
       <li>
-        <type>m1014_top_rail</type>
-        <positions>true</positions>
-        <anchor>1317,355</anchor>
+        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_GasSystem</texPath>
+        <offset>1428,409</offset>
+        <size>327,22</size>
+        <layer>2</layer>
       </li>
-    </parents>
+      <li>
+        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_Bolt</texPath>
+        <offset>1230,360</offset>
+        <size>232,59</size>
+        <layer>15</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_Hammer</texPath>
+        <offset>1179,365</offset>
+        <size>60,98</size>
+        <layer>6</layer>
+        <motion>Hammer</motion>
+        <pivot>1194.7,446.1</pivot>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_Trigger</texPath>
+        <offset>1021,437</offset>
+        <size>106,105</size>
+        <layer>11</layer>
+        <motion>Trigger</motion>
+        <pivot>1084.4,465.8</pivot>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_TriggerGroup</texPath>
+        <offset>964,397</offset>
+        <size>437,161</size>
+        <layer>12</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_Buffer</texPath>
+        <offset>536,402</offset>
+        <size>736,167</size>
+        <layer>13</layer>
+      </li>
+    </layers>
     <sockets>
+      <li><type>m1014_barrel</type><point>1460,409</point></li>
+      <li><type>m1014_charging_handle</type><point>1346,390</point></li>
+      <li><type>m1014_handguard</type><point>1475,444</point></li>
+      <li><type>m1014_mag_tube</type><point>1462,453</point></li>
+      <li><type>m1014_buffer_tube</type><point>980,440</point></li>
       <li><type>picatinny_receiver_front</type><point>1379,343</point><stepPixels>24</stepPixels><minStep>-8</minStep><maxStep>3</maxStep><railTrack>m1014_top</railTrack><trackOriginStep>8</trackOriginStep></li>
       <li><type>picatinny_receiver_rear</type><point>1235,343</point><stepPixels>24</stepPixels><minStep>-2</minStep><maxStep>9</maxStep><railTrack>m1014_top</railTrack><trackOriginStep>2</trackOriginStep></li>
     </sockets>
@@ -78,7 +100,7 @@
     <massKg>0.92</massKg>
     <barrelLengthInches>18.5</barrelLengthInches>
     <required>true</required>
-    <muzzle>2529.2,409</muzzle>
+    <muzzle>2529.2,387</muzzle>
     <sight><kind>IronFront</kind></sight>
     <internalStats><mechanicalPrecision>1</mechanicalPrecision></internalStats>
     <layers>
@@ -103,56 +125,20 @@
       </li>
     </parents>
     <sockets>
-      <li><type>m1014_gas_system</type><point>1592,420</point></li>
-      <li><type>m1014_muzzle</type><point>2529.2,409</point></li>
+      <li><type>m1014_muzzle</type><point>2529.2,387</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M1014_GasSystem</defName>
-    <label>M1014 ARGO gas system</label>
-    <description>Auto-regulating dual short-stroke stainless steel gas pistons and self-cleaning plugs mounted directly ahead of the chamber.</description>
+    <defName>HDG_M1014_ChargingHandle</defName>
+    <label>M1014 charging handle</label>
+    <description>Curved steel handle that plugs into the right side of the bolt and moves with it on every shot. It pulls straight out by hand, so it is often the first part owners change.</description>
     <family>M1014</family>
-    <slot>gas_system</slot>
+    <slot>charging_handle</slot>
     <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>0.22</massKg>
-    <gasDrive>1</gasDrive>
-    <gasSystem>true</gasSystem>
+    <massKg>0.03</massKg>
     <required>true</required>
     <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_GasSystem</texPath>
-        <offset>1428,409</offset>
-        <size>327,22</size>
-        <layer>2</layer>
-      </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m1014_gas_system</type>
-        <positions>true</positions>
-        <anchor>1592,420</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M1014_Bolt</defName>
-    <label>M1014 rotating bolt</label>
-    <description>Dual-lug rotating bolt head, carrier, extractor, firing pin, and reciprocating right-side charging handle.</description>
-    <family>M1014</family>
-    <slot>bolt</slot>
-    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>0.38</massKg>
-    <required>true</required>
-    <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_Bolt</texPath>
-        <offset>1230,360</offset>
-        <size>232,59</size>
-        <layer>15</layer>
-        <motion>BoltCarrier</motion>
-      </li>
       <li>
         <texPath>Weapons/ModularGraph/M1014/HDG_M1014_BoltHandle</texPath>
         <offset>1376,387</offset>
@@ -163,52 +149,9 @@
     </layers>
     <parents>
       <li>
-        <type>m1014_bolt</type>
+        <type>m1014_charging_handle</type>
         <positions>true</positions>
         <anchor>1346,390</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M1014_TriggerGroup</defName>
-    <label>M1014 trigger group</label>
-    <description>Removable semi-automatic trigger housing with shell lifter, cross-bolt safety, internal hammer, and curved trigger.</description>
-    <family>M1014</family>
-    <slot>trigger_group</slot>
-    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>0.24</massKg>
-    <burst>1</burst>
-    <required>true</required>
-    <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_Hammer</texPath>
-        <offset>1179,365</offset>
-        <size>60,98</size>
-        <layer>6</layer>
-        <motion>Hammer</motion>
-        <pivot>1194.7,446.1</pivot>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_Trigger</texPath>
-        <offset>1021,437</offset>
-        <size>106,105</size>
-        <layer>11</layer>
-        <motion>Trigger</motion>
-        <pivot>1084.4,465.8</pivot>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_TriggerGroup</texPath>
-        <offset>964,397</offset>
-        <size>437,161</size>
-        <layer>12</layer>
-      </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m1014_trigger_group</type>
-        <positions>true</positions>
-        <anchor>1182,450</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -255,6 +198,7 @@
     <massKg>0.28</massKg>
     <capacity>7</capacity>
     <required>true</required>
+    <magazineRound>1518,369</magazineRound>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1014/HDG_M1014_Magazine</texPath>
@@ -273,16 +217,31 @@
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M1014_PistolGrip</defName>
-    <label>M1014 pistol grip</label>
-    <description>Contoured rubberized polymer pistol grip wrapping the receiver tang for recoil control.</description>
+    <defName>HDG_M1014_Stock_Collapsible</defName>
+    <label>M1014 collapsible stock</label>
+    <description>Skeleton stock that slides on the recoil tube and locks in three positions, with a rubber pistol grip. It was made for soldiers who wear body armor or ride in tight vehicles.</description>
     <family>M1014</family>
-    <slot>pistol_grip</slot>
+    <slot>stock</slot>
+    <actsAs><li>pistol_grip</li></actsAs>
     <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>0.16</massKg>
+    <massKg>0.74</massKg>
+    <required>true</required>
     <firingHand>910,580</firingHand>
-    <internalStats><aimSpeed>2</aimSpeed><aimStability>2</aimStability></internalStats>
+    <stock><adjustable>true</adjustable><retractedSupport>0.85</retractedSupport><extendedSupport>0.95</extendedSupport><retractedLengthMeters>0.22</retractedLengthMeters><extendedLengthMeters>0.34</extendedLengthMeters></stock>
+    <internalStats><aimStability>6</aimStability><aimSpeed>2</aimSpeed><massPositionMeters>0.0535</massPositionMeters><momentOfInertia>0.0022</momentOfInertia></internalStats>
     <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_StockInner</texPath>
+        <offset>209,436</offset>
+        <size>471,320</size>
+        <layer>9</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_Stock</texPath>
+        <offset>209,439</offset>
+        <size>454,317</size>
+        <layer>21</layer>
+      </li>
       <li>
         <texPath>Weapons/ModularGraph/M1014/HDG_M1014_PistolGripInner</texPath>
         <offset>808,380</offset>
@@ -295,26 +254,6 @@
         <size>220,364</size>
         <layer>17</layer>
       </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m1014_pistol_grip</type>
-        <positions>true</positions>
-        <anchor>963,450</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M1014_BufferTube</defName>
-    <label>M1014 recoil spring tube</label>
-    <description>Three-position notched steel receiver extension tube guiding the collapsible buttstock and housing the recoil spring.</description>
-    <family>M1014</family>
-    <slot>buffer_tube</slot>
-    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>0.2</massKg>
-    <required>true</required>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1014/HDG_M1014_BufferTubeInner</texPath>
         <offset>519,400</offset>
@@ -335,68 +274,173 @@
         <anchor>980,440</anchor>
       </li>
     </parents>
-    <sockets>
-      <li><type>m1014_buffer</type><point>960,450</point></li>
-      <li><type>m1014_stock</type><point>620,535</point><stepPixels>58</stepPixels><stepAngle>-16</stepAngle><minStep>0</minStep><maxStep>2</maxStep><isStockTube>true</isStockTube></li>
-    </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M1014_Buffer</defName>
-    <label>M1014 recoil spring and plunger</label>
-    <description>Action spring, recoil plunger, and hinged bolt link seated inside the receiver extension tube.</description>
+    <defName>HDG_M1014_Magazine_5</defName>
+    <label>5-round M1014 magazine tube</label>
+    <description>Magazine tube of the gun sold to civilians. It is as long as the military one, but two rings pressed into the steel stop the follower at the fifth shell to satisfy import rules.</description>
     <family>M1014</family>
-    <slot>buffer</slot>
+    <slot>magazine</slot>
     <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>0.12</massKg>
-    <bufferMass>1</bufferMass>
+    <massKg>0.29</massKg>
+    <capacity>5</capacity>
     <required>true</required>
+    <magazineRound>1518,369</magazineRound>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_Buffer</texPath>
-        <offset>536,402</offset>
-        <size>736,167</size>
-        <layer>13</layer>
+        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_Magazine5</texPath>
+        <offset>1446,420</offset>
+        <size>1086,67</size>
+        <layer>8</layer>
       </li>
     </layers>
     <parents>
       <li>
-        <type>m1014_buffer</type>
+        <type>m1014_mag_tube</type>
         <positions>true</positions>
-        <anchor>960,450</anchor>
+        <anchor>1462,453</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M1014_Stock_Collapsible</defName>
-    <label>M1014 collapsible stock</label>
-    <description>Telescoping polymer combat buttstock with raised cheek rest, locking release button, and thick rubber recoil pad.</description>
+    <defName>HDG_M1014_Stock_Fixed</defName>
+    <label>M1014 fixed stock</label>
+    <description>One-piece hollow polymer stock with a rubber pistol grip, fitted to guns that may not have a collapsing one. It has no joint to rattle and settles against the cheek the same way every time.</description>
     <family>M1014</family>
     <slot>stock</slot>
+    <actsAs><li>pistol_grip</li></actsAs>
     <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>0.38</massKg>
-    <stock><adjustable>true</adjustable><retractedSupport>0.85</retractedSupport><extendedSupport>0.95</extendedSupport><retractedLengthMeters>0.22</retractedLengthMeters><extendedLengthMeters>0.34</extendedLengthMeters></stock>
-    <internalStats><recoilImpulse>-0.8</recoilImpulse><muzzleRise>-0.6</muzzleRise><aimStability>4</aimStability></internalStats>
+    <massKg>0.82</massKg>
+    <required>true</required>
+    <firingHand>910,580</firingHand>
+    <stock><adjustable>false</adjustable><retractedSupport>0.96</retractedSupport><extendedSupport>0.96</extendedSupport><retractedLengthMeters>0.32</retractedLengthMeters><extendedLengthMeters>0.32</extendedLengthMeters></stock>
+    <internalStats><aimStability>7</aimStability><aimSpeed>1.6</aimSpeed><momentOfInertia>0.0022</momentOfInertia><massPositionMeters>0.05</massPositionMeters></internalStats>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_StockInner</texPath>
-        <offset>209,436</offset>
-        <size>471,320</size>
-        <layer>9</layer>
+        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_StockFixed</texPath>
+        <offset>209,398</offset>
+        <size>791,352</size>
+        <layer>1</layer>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_Stock</texPath>
-        <offset>209,439</offset>
-        <size>454,317</size>
-        <layer>21</layer>
+        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_PistolGripInner</texPath>
+        <offset>808,380</offset>
+        <size>221,364</size>
+        <layer>4</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_PistolGrip</texPath>
+        <offset>809,380</offset>
+        <size>220,364</size>
+        <layer>17</layer>
       </li>
     </layers>
     <parents>
       <li>
-        <type>m1014_stock</type>
+        <type>m1014_buffer_tube</type>
         <positions>true</positions>
-        <anchor>620,535</anchor>
+        <anchor>980,440</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M1014_ChargingHandle_Large</defName>
+    <label>M1014 oversized charging handle</label>
+    <description>Thick knurled handle in place of the slim factory one. A gloved or wet hand finds it by feel and does not slip off.</description>
+    <family>M1014</family>
+    <slot>charging_handle</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
+    <massKg>0.045</massKg>
+    <required>true</required>
+    <internalStats><aimSpeed>0.3</aimSpeed></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_BoltHandleLarge</texPath>
+        <offset>1366,384</offset>
+        <size>42,26</size>
+        <layer>20</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m1014_charging_handle</type>
+        <positions>true</positions>
+        <anchor>1346,390</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M1014_Handguard_Rail</defName>
+    <label>M1014 aluminum rail handguard</label>
+    <description>Slotted aluminum handguard with a MIL-STD-1913 rail along the bottom for a light or a grip. Air moves through the slots, though after a full tube the metal itself is too hot for a bare hand.</description>
+    <family>M1014</family>
+    <slot>handguard</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.36</massKg>
+    <internalStats><aimStability>1</aimStability><momentOfInertia>0.001</momentOfInertia></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_HandguardInner</texPath>
+        <offset>1471,386</offset>
+        <size>463,115</size>
+        <layer>3</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_HandguardRail</texPath>
+        <offset>1471,386</offset>
+        <size>458,138</size>
+        <layer>18</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m1014_handguard</type>
+        <positions>true</positions>
+        <anchor>1475,444</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>picatinny_handguard_bottom</type><point>1740.2,519</point><stepPixels>24.05</stepPixels><minStep>-8</minStep><maxStep>5</maxStep><railTrack>hg_bottom</railTrack><trackOriginStep>8</trackOriginStep></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M1014_Choke_Breaching</defName>
+    <label>M1014 breaching choke</label>
+    <description>Extended choke tube with a toothed rim and holes along its sides. Pressed against a lock it cannot slide off, and the gas behind a breaching slug escapes sideways and not back at the shooter.</description>
+    <family>M1014</family>
+    <slot>muzzle</slot>
+    <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
+    <massKg>0.11</massKg>
+    <muzzle>2630,387</muzzle>
+    <muzzleDevice>
+      <flashSuppression>0.1</flashSuppression>
+      <coneSpread>8</coneSpread>
+      <blastGainDb>1</blastGainDb>
+      <jets>
+        <li><angle>90</angle><strength>0.35</strength></li>
+        <li><angle>-90</angle><strength>0.35</strength></li>
+      </jets>
+    </muzzleDevice>
+    <internalStats><aimSpeed>-0.5</aimSpeed><momentOfInertia>0.002</momentOfInertia><lengthExtensionMeters>0.042</lengthExtensionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_ChokeBreaching</texPath>
+        <offset>2522,352</offset>
+        <size>108,68</size>
+        <layer>1.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m1014_muzzle</type>
+        <positions>true</positions>
+        <anchor>2529.2,387</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

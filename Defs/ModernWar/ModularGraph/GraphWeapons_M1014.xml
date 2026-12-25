@@ -146,10 +146,7 @@
         <key>receiver</key>
         <slots>
           <li>receiver</li>
-          <li>bolt</li>
-          <li>trigger_group</li>
-          <li>buffer_tube</li>
-          <li>buffer</li>
+          <li>charging_handle</li>
           <li>magazine</li>
         </slots>
       </li>
@@ -157,7 +154,6 @@
         <key>barrel</key>
         <slots>
           <li>barrel</li>
-          <li>gas_system</li>
           <li>muzzle</li>
         </slots>
       </li>
@@ -165,17 +161,16 @@
         <key>furniture</key>
         <slots>
           <li>handguard</li>
-          <li>pistol_grip</li>
           <li>stock</li>
         </slots>
       </li>
       <li>
         <key>rail</key>
         <slots>
-          <li>top_rail</li>
           <li>optic_mount</li>
           <li>optic</li>
           <li>magnifier</li>
+          <li>rail_handguard_bottom</li>
         </slots>
       </li>
       <li>
@@ -199,45 +194,10 @@
     </ammunition>
     <inspectPoses>
       <li>
-        <slot>bolt</slot>
-        <fades>
-          <li>receiver</li>
-          <li>top_rail</li>
-        </fades>
-        <demo>CarrierHold</demo>
-        <keepWhileFiring>true</keepWhileFiring>
-      </li>
-      <li>
-        <slot>gas_system</slot>
-        <fades>
-          <li>handguard</li>
-          <li>barrel</li>
-        </fades>
-        <keepWhileFiring>true</keepWhileFiring>
-      </li>
-      <li>
         <slot>barrel</slot>
         <fades>
           <li>handguard</li>
         </fades>
-        <keepWhileFiring>true</keepWhileFiring>
-      </li>
-      <li>
-        <slot>trigger_group</slot>
-        <fades>
-          <li>receiver</li>
-        </fades>
-        <demo>TriggerPull</demo>
-        <keepWhileFiring>true</keepWhileFiring>
-      </li>
-      <li>
-        <slot>buffer</slot>
-        <fades>
-          <li>buffer_tube</li>
-          <li>stock</li>
-          <li>pistol_grip</li>
-        </fades>
-        <demo>CarrierHold</demo>
         <keepWhileFiring>true</keepWhileFiring>
       </li>
       <li>
@@ -250,16 +210,10 @@
     </inspectPoses>
     <defaultParts>
       <li>HDG_M1014_Receiver</li>
-      <li>HDG_M1014_TopRail</li>
       <li>HDG_M1014_Barrel</li>
-      <li>HDG_M1014_GasSystem</li>
-      <li>HDG_M1014_Bolt</li>
-      <li>HDG_M1014_TriggerGroup</li>
+      <li>HDG_M1014_ChargingHandle</li>
       <li>HDG_M1014_Handguard</li>
       <li>HDG_M1014_Magazine_7</li>
-      <li>HDG_M1014_PistolGrip</li>
-      <li>HDG_M1014_BufferTube</li>
-      <li>HDG_M1014_Buffer</li>
       <li>HDG_M1014_Stock_Collapsible</li>
     </defaultParts>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>

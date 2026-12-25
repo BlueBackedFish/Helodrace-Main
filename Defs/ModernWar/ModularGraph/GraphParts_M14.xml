@@ -4,11 +4,13 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M14_Receiver</defName>
     <label>M14 receiver</label>
-    <description>Forged steel receiver of the M14 battle rifle, housing the rotating bolt, feeding path, and rear aperture sight.</description>
+    <description>Forged steel receiver with a rotating bolt and the operating rod that drives it along the right side. The aperture rear sight adjusts for range and wind, and a clip guide ahead of it lets loose rounds be pushed straight into the magazine.</description>
     <family>M14</family>
     <slot>receiver</slot>
+    <actsAs><li>bolt</li></actsAs>
     <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>1.05</massKg>
+    <massKg>1.71</massKg>
+    <bufferMass>1</bufferMass>
     <required>true</required>
     <ejectionPort>1160,178</ejectionPort>
     <chamberRound>1337,100</chamberRound>
@@ -26,28 +28,6 @@
         <size>511,194</size>
         <layer>11</layer>
       </li>
-    </layers>
-    <sockets>
-      <li><type>m14_barrel</type><point>1259,183</point></li>
-      <li><type>m14_bolt</type><point>1160,180</point></li>
-      <li><type>m14_op_rod_receiver</type><point>1260,176</point></li>
-      <li><type>m14_trigger_group</type><point>970,285</point></li>
-      <li><type>m14_magwell</type><point>1168,220</point></li>
-      <li><type>m14_stock</type><point>1060,240</point></li>
-      <li><type>m14_stripper_clip</type><point>1040,128</point></li>
-    </sockets>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M14_Bolt</defName>
-    <label>M14 bolt</label>
-    <description>Two-lug rotating bolt that strips 7.62x51mm cartridges from the magazine and locks into the receiver recesses.</description>
-    <family>M14</family>
-    <slot>bolt</slot>
-    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>0.28</massKg>
-    <required>true</required>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M14/HDG_M14_Bolt</texPath>
         <offset>1057,158</offset>
@@ -55,27 +35,6 @@
         <layer>10</layer>
         <motion>BoltCarrier</motion>
       </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m14_bolt</type>
-        <positions>true</positions>
-        <anchor>1160,180</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M14_OpRod</defName>
-    <label>M14 operating rod</label>
-    <description>Forged steel operating rod linking the gas piston to the bolt cam lug, carrying the right-side charging handle and recoil spring.</description>
-    <family>M14</family>
-    <slot>op_rod</slot>
-    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>0.38</massKg>
-    <bufferMass>1</bufferMass>
-    <required>true</required>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M14/HDG_M14_OpRodInner</texPath>
         <offset>1188,152</offset>
@@ -91,13 +50,13 @@
         <motion>BoltCarrier</motion>
       </li>
     </layers>
-    <parents>
-      <li>
-        <type>m14_op_rod_receiver</type>
-        <positions>true</positions>
-        <anchor>1260,176</anchor>
-      </li>
-    </parents>
+    <sockets>
+      <li><type>m14_barrel</type><point>1259,183</point></li>
+      <li><type>m14_trigger_group</type><point>970,285</point></li>
+      <li><type>m14_magwell</type><point>1168,220</point></li>
+      <li><type>m14_stock</type><point>1060,240</point></li>
+      <li><type>m14_stripper_clip</type><point>1040,128</point></li>
+    </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -806,6 +765,271 @@
         <anchor>1168,220</anchor>
       </li>
     </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M14_TriggerGroup_Semi</defName>
+    <label>M14 semi-automatic trigger group</label>
+    <description>Trigger group of the rifle sold to civilians and issued to most squads. The selector shaft is gone, so nothing trips the sear while the bolt is moving, and the hammer hooks are stoned for a clean two-stage pull.</description>
+    <family>M14</family>
+    <slot>trigger_group</slot>
+    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
+    <massKg>0.42</massKg>
+    <burst>1</burst>
+    <required>true</required>
+    <internalStats><aimStability>1</aimStability></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M14/HDG_M14_TriggerGroup</texPath>
+        <offset>844,171</offset>
+        <size>255,233</size>
+        <layer>8</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M14/HDG_M14_Trigger</texPath>
+        <offset>879,248</offset>
+        <size>72,135</size>
+        <layer>8.1</layer>
+        <motion>Trigger</motion>
+        <pivot>936,250</pivot>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m14_trigger_group</type>
+        <positions>true</positions>
+        <anchor>970,285</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M14_Barrel_22_Match</defName>
+    <label>M14 22-inch match barrel</label>
+    <description>Thicker 22-inch barrel, air-gauged along its length and cut to a tight chamber for target shooting. The extra steel keeps it from wandering as it heats, and it can be felt at the end of a long march.</description>
+    <family>M14</family>
+    <slot>barrel</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
+    <massKg>1.32</massKg>
+    <barrelLengthInches>22</barrelLengthInches>
+    <gasDrive>1</gasDrive>
+    <required>true</required>
+    <muzzle>2608,183</muzzle>
+    <internalStats><mechanicalPrecision>7</mechanicalPrecision><aimSpeed>-2.3</aimSpeed><momentOfInertia>0.017</momentOfInertia><massPositionMeters>0.22</massPositionMeters><lengthExtensionMeters>0.56</lengthExtensionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M14/HDG_M14_Barrel22</texPath>
+        <offset>1259,149</offset>
+        <size>1349,68</size>
+        <layer>2</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m14_barrel</type>
+        <positions>true</positions>
+        <anchor>1259,183</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>m14_gas_port</type><point>2083,200</point></li>
+      <li><type>m14_muzzle_thread</type><point>2608,183</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M14_Barrel_16</defName>
+    <label>M14 16-inch barrel</label>
+    <description>Barrel cut to just over 16 inches, ending right ahead of the gas cylinder. It has no thread of its own: the brake is part of the lock that holds the cylinder on.</description>
+    <family>M14</family>
+    <slot>barrel</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
+    <massKg>0.9</massKg>
+    <barrelLengthInches>16.25</barrelLengthInches>
+    <gasDrive>1.18</gasDrive>
+    <required>true</required>
+    <muzzle>2251,183</muzzle>
+    <internalStats><mechanicalPrecision>3</mechanicalPrecision><aimSpeed>1.8</aimSpeed><momentOfInertia>0.005</momentOfInertia><massPositionMeters>0.15</massPositionMeters><lengthExtensionMeters>0.41</lengthExtensionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M14/HDG_M14_Barrel16</texPath>
+        <offset>1259,152</offset>
+        <size>992,61</size>
+        <layer>2</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m14_barrel</type>
+        <positions>true</positions>
+        <anchor>1259,183</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>m14_gas_port_short</type><point>2083,200</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M14_GasSystem_Short</defName>
+    <label>M14 gas system with muzzle brake</label>
+    <description>Gas cylinder whose lock ring carries on past the muzzle as a slotted brake with the front sight on top. The gas port is opened up a little, since the short barrel leaves less time to push the piston.</description>
+    <family>M14</family>
+    <slot>gas_system</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
+    <massKg>0.4</massKg>
+    <gasSystem>true</gasSystem>
+    <muzzle>2395,183</muzzle>
+    <sight><kind>IronFront</kind></sight>
+    <muzzleDevice>
+      <flashSuppression>0.15</flashSuppression>
+      <coneSpread>8</coneSpread>
+      <blastGainDb>3</blastGainDb>
+      <jets>
+        <li><angle>90</angle><strength>0.8</strength></li>
+        <li><angle>-90</angle><strength>0.8</strength></li>
+      </jets>
+    </muzzleDevice>
+    <internalStats><recoilImpulse>-1.2</recoilImpulse><muzzleRise>-1.3</muzzleRise><aimSpeed>-0.3</aimSpeed><massPositionMeters>0.3</massPositionMeters><lengthExtensionMeters>0.06</lengthExtensionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M14/HDG_M14_GasSystem16</texPath>
+        <offset>1987,108</offset>
+        <size>408,149</size>
+        <layer>4</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M14/HDG_M14_GasFrontBand</texPath>
+        <offset>2083,143</offset>
+        <size>44,133</size>
+        <layer>13.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m14_gas_port_short</type>
+        <positions>true</positions>
+        <anchor>2083,200</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M14_Stock_Synthetic</defName>
+    <label>M14 fiberglass stock</label>
+    <description>Black fiberglass stock in the shape of the walnut one. Wood swells in the jungle and pushes against the receiver; this does not, so the rifle keeps its zero through the rains.</description>
+    <family>M14</family>
+    <slot>chassis</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
+    <massKg>1.02</massKg>
+    <stock><adjustable>false</adjustable><retractedSupport>0.9</retractedSupport><extendedSupport>0.9</extendedSupport><retractedLengthMeters>0.34</retractedLengthMeters><extendedLengthMeters>0.34</extendedLengthMeters></stock>
+    <internalStats><aimStability>3</aimStability><mechanicalPrecision>1</mechanicalPrecision><momentOfInertia>0.008</momentOfInertia><aimSpeed>0.8</aimSpeed><massPositionMeters>-0.1</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M14/HDG_M14_SlingSwivels</texPath>
+        <offset>257,490</offset>
+        <size>17,41</size>
+        <layer>9</layer>
+        <sourceRect>0,85,7,16</sourceRect>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M14/HDG_M14_SlingSwivels</texPath>
+        <offset>1862,278</offset>
+        <size>96,8</size>
+        <layer>9</layer>
+        <sourceRect>642,0,38,3</sourceRect>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M14/HDG_M14_SlingSwivels</texPath>
+        <offset>260,527</offset>
+        <size>13,49</size>
+        <layer>9.1</layer>
+        <sourceRect>1,100,5,19</sourceRect>
+        <motion>SlingSwivel</motion>
+        <pivot>266,533</pivot>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M14/HDG_M14_SlingSwivels</texPath>
+        <offset>1862,282</offset>
+        <size>13,46</size>
+        <layer>9.1</layer>
+        <sourceRect>642,2,5,18</sourceRect>
+        <motion>SlingSwivel</motion>
+        <pivot>1868,287.5</pivot>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M14/HDG_M14_StockSynthetic</texPath>
+        <offset>60,193</offset>
+        <size>2041,387</size>
+        <layer>12</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m14_stock</type>
+        <positions>true</positions>
+        <anchor>1060,240</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>m14_wood_handguard</type><point>1680,170</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M14_Handguard_Synthetic</defName>
+    <label>M14 black handguard</label>
+    <description>Upper handguard molded in black fiberglass to match the synthetic stock. It clips to the barrel and carries off the shimmer of heat that would blur the sights.</description>
+    <family>M14</family>
+    <slot>handguard</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
+    <massKg>0.13</massKg>
+    <internalStats><aimStability>0.8</aimStability><massPositionMeters>0.14</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M14/HDG_M14_HandguardSynthetic</texPath>
+        <offset>1300,137</offset>
+        <size>801,61</size>
+        <layer>13</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m14_wood_handguard</type>
+        <positions>true</positions>
+        <anchor>1680,170</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M14_ScopeMount</defName>
+    <label>M14 receiver scope mount</label>
+    <description>Steel mount held by one large screw in the groove on the left of the receiver and by a block in the clip guide. A short MIL-STD-1913 rail sits high enough to leave the iron sights usable underneath.</description>
+    <family>M14</family>
+    <slot>top_rail</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.2</massKg>
+    <internalStats><momentOfInertia>0.001</momentOfInertia><aimSpeed>-0.4</aimSpeed><massPositionMeters>0.03</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M14/HDG_M14_ScopeMount</texPath>
+        <offset>983,86</offset>
+        <size>329,90</size>
+        <layer>15</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m14_stripper_clip</type>
+        <positions>true</positions>
+        <anchor>1040,128</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>picatinny_receiver_front</type><point>1268,91</point><stepPixels>24.05</stepPixels><minStep>-11</minStep><maxStep>1</maxStep><railTrack>receiver_top</railTrack><trackOriginStep>11</trackOriginStep></li>
+      <li><type>picatinny_receiver_rear</type><point>1027.5,91</point><stepPixels>24.05</stepPixels><minStep>-1</minStep><maxStep>11</maxStep><railTrack>receiver_top</railTrack><trackOriginStep>1</trackOriginStep></li>
+    </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
 </Defs>

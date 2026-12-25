@@ -29,4 +29,37 @@
 
   <HDG_M1911_Magazine_7.label>M1911 7발 탄창</HDG_M1911_Magazine_7.label>
   <HDG_M1911_Magazine_7.description>.45 ACP 탄 7발을 한 줄로 담는 강철 상자형 탄창입니다. 옆면에 잔탄 확인 구멍과 평평한 바닥판이 있습니다.</HDG_M1911_Magazine_7.description>
+
+  <HDG_M1911_Slide_Target.label>M1911 표적용 슬라이드</HDG_M1911_Slide_Target.label>
+  <HDG_M1911_Slide_Target.description>덜그럭거리지 않을 때까지 손으로 갈아 프레임에 맞춘 슬라이드입니다. 가늠자는 딸깍거리며 한 칸씩 움직이고 가늠쇠는 높고 네모집니다. 총구 쪽에도 홈을 파서 당길 자리를 더했습니다.</HDG_M1911_Slide_Target.description>
+
+  <HDG_M1911_Barrel_Match.label>M1911 5인치 경기용 총열</HDG_M1911_Barrel_Match.label>
+  <HDG_M1911_Barrel_Match.description>뒤끝과 잠금턱을 조금 크게 남긴 뒤 슬라이드 하나에 맞춰 줄로 갈아 낸 총열입니다. 쏠 때마다 같은 자리에 잠기는데, 권총의 탄착군에는 이것이 강선보다 중요합니다.</HDG_M1911_Barrel_Match.description>
+
+  <HDG_M1911_Barrel_Threaded.label>M1911 나사산 총열</HDG_M1911_Barrel_Threaded.label>
+  <HDG_M1911_Barrel_Threaded.description>슬라이드 밖으로 나올 만큼 긴 경기용 총열입니다. 끝 반 인치에 보정기를 끼우는 나사산을 냈습니다.</HDG_M1911_Barrel_Threaded.description>
+
+  <HDG_M1911_Compensator.label>M1911 보정기</HDG_M1911_Compensator.label>
+  <HDG_M1911_Compensator.description>위쪽에 홈 두 줄을 뚫은, 총열에 돌려 끼우는 강철 덩어리입니다. 위로 빠지는 가스가 다음 발을 위해 총구를 눌러 줍니다. 늘어난 무게만큼 총열이 늦게 풀려, 약한 탄으로는 슬라이드가 다 밀리지 않을 수 있습니다.</HDG_M1911_Compensator.description>
+
+  <HDG_M1911_RecoilSpring_Heavy.label>M1911 강화 슬라이드 스프링</HDG_M1911_RecoilSpring_Heavy.label>
+  <HDG_M1911_RecoilSpring_Heavy.description>순정보다 굵은 철사를 감은 스프링입니다. 슬라이드가 프레임을 때리기 전에 속도를 줄여, 센 탄을 쓸 때 쇠가 덜 상합니다.</HDG_M1911_RecoilSpring_Heavy.description>
+
+  <HDG_M1911_Hammer_Ring.label>M1911 고리형 공이치기</HDG_M1911_Hammer_Ring.label>
+  <HDG_M1911_Hammer_Ring.description>긴 돌기 대신 고리가 달린 공이치기입니다. 가벼워서 방아쇠가 떨어진 뒤 더 빨리 넘어가고, 손아귀나 외투 안감에 걸리지 않습니다.</HDG_M1911_Hammer_Ring.description>
+
+  <HDG_M1911_GripSafety_Beavertail.label>M1911 비버테일 손잡이 안전장치</HDG_M1911_GripSafety_Beavertail.label>
+  <HDG_M1911_GripSafety_Beavertail.description>넓은 꼬리가 위로 휘어 올라간 손잡이 안전장치입니다. 공이치기에 물리지 않고 총열 바로 뒤를 높게 잡을 수 있으며, 반동이 손바닥에 더 넓게 퍼집니다.</HDG_M1911_GripSafety_Beavertail.description>
+
+  <HDG_M1911_Trigger_Match.label>M1911 알루미늄 경기용 방아쇠</HDG_M1911_Trigger_Match.label>
+  <HDG_M1911_Trigger_Match.description>단발자가 풀리는 순간 방아쇠를 멈추는 작은 나사가 달린 긴 알루미늄 방아쇠입니다. 가벼워서 슬라이드가 세게 닫힐 때 제 무게로 밀리지 않습니다.</HDG_M1911_Trigger_Match.description>
+
+  <HDG_M1911_Grips_Rubber.label>M1911 고무 손잡이판</HDG_M1911_Grips_Rubber.label>
+  <HDG_M1911_Grips_Rubber.description>강철 심에 검은 고무를 입힌 부드러운 손잡이판입니다. 땀 난 손에도 달라붙고 반동의 따가움을 덜어 줍니다. 옷에도 똑같이 달라붙습니다.</HDG_M1911_Grips_Rubber.description>
+
+  <HDG_M1911_Grips_G10.label>M1911 G10 손잡이판</HDG_M1911_Grips_G10.label>
+  <HDG_M1911_Grips_G10.description>유리천을 에폭시로 눌러 굳힌 판을 얇게 깎아 표면을 거칠게 낸 손잡이판입니다. 기름과 땀, 추위에도 변하지 않고, 손잡이가 얇아져 작은 손에 잘 맞습니다.</HDG_M1911_Grips_G10.description>
+
+  <HDG_M1911_Magazine_8.label>8발 M1911 탄창</HDG_M1911_Magazine_8.label>
+  <HDG_M1911_Magazine_8.description>송탄판을 얇게 하고 스프링을 단단하게 바꿔 여덟 번째 탄이 들어갈 자리를 낸 탄창입니다. 밑의 고무 받침은 손바닥으로 밀어 넣기 쉽게 해 주고 떨어질 때 충격을 받아 냅니다.</HDG_M1911_Magazine_8.description>
 </LanguageData>

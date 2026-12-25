@@ -33,6 +33,20 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
+    "g_m1911_barrel_thread": {
+      "file": "HDG_M1911_BarrelThread.png",
+      "x": 646,
+      "y": 68,
+      "w": 31,
+      "h": 32
+    },
+    "g_m1911_beavertail": {
+      "file": "HDG_M1911_Beavertail.png",
+      "x": 82,
+      "y": 118,
+      "w": 90,
+      "h": 64
+    },
     "g_m1911_chamber_round": {
       "file": "HDG_M1911_ChamberRound.png",
       "x": 316,
@@ -42,6 +56,13 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
+    "g_m1911_compensator": {
+      "file": "HDG_M1911_Compensator.png",
+      "x": 644,
+      "y": 53,
+      "w": 68,
+      "h": 94
+    },
     "g_m1911_follower": {
       "file": "HDG_M1911_Follower.png",
       "x": 146,
@@ -50,6 +71,13 @@
       "h": 276,
       "method": "W",
       "notes": "traced from the WOG model"
+    },
+    "g_m1911_frame_rail": {
+      "file": "HDG_M1911_FrameRail.png",
+      "x": 418,
+      "y": 140,
+      "w": 117,
+      "h": 22
     },
     "g_m1911_grip_safety": {
       "file": "HDG_M1911_GripSafety.png",
@@ -69,6 +97,24 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
+    "g_m1911_grips_g10": {
+      "file": "HDG_M1911_GripsG10.png",
+      "x": 123,
+      "y": 130,
+      "w": 166,
+      "h": 254,
+      "method": "W",
+      "notes": "grips in other colors"
+    },
+    "g_m1911_grips_rubber": {
+      "file": "HDG_M1911_GripsRubber.png",
+      "x": 123,
+      "y": 130,
+      "w": 166,
+      "h": 254,
+      "method": "W",
+      "notes": "grips in other colors"
+    },
     "g_m1911_hammer": {
       "file": "HDG_M1911_Hammer.png",
       "x": 127,
@@ -77,6 +123,13 @@
       "h": 88,
       "method": "W",
       "notes": "traced from the WOG model"
+    },
+    "g_m1911_hammer_ring": {
+      "file": "HDG_M1911_HammerRing.png",
+      "x": 126,
+      "y": 66,
+      "w": 70,
+      "h": 89
     },
     "g_m1911_hammer_spring": {
       "file": "HDG_M1911_HammerSpring.png",
@@ -95,6 +148,13 @@
       "h": 293,
       "method": "W",
       "notes": "traced from the WOG model"
+    },
+    "g_m1911_magazine_pad": {
+      "file": "HDG_M1911_MagazinePad.png",
+      "x": 134,
+      "y": 368,
+      "w": 104,
+      "h": 31
     },
     "g_m1911_magazine_rounds": {
       "file": "HDG_M1911_MagazineRounds.png",
@@ -177,6 +237,13 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
+    "g_m1911_slide_target": {
+      "file": "HDG_M1911_SlideTarget.png",
+      "x": 172,
+      "y": 39,
+      "w": 462,
+      "h": 64
+    },
     "g_m1911_trigger": {
       "file": "HDG_M1911_Trigger.png",
       "x": 193,
@@ -194,6 +261,16 @@
       "h": 271,
       "method": "W",
       "notes": "traced from the WOG model"
+    },
+    "g_m1911_trigger_match": {
+      "file": "HDG_M1911_TriggerMatch.png",
+      "x": 193,
+      "y": 155,
+      "w": 146,
+      "h": 62,
+      "method": "W",
+      "notes": "trigger in other colors"
     }
-  }
+  },
+  "extra": "ArtSource/M1911Vector/extra.svg"
 }

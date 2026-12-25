@@ -1,22 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HDG_M1014_Receiver.label>M1014 리시버</HDG_M1014_Receiver.label>
-  <HDG_M1014_Receiver.description>조절식 고스트 링 가늠자와 쉘 스톱을 갖춘 M1014 알루미늄 합금 리시버입니다.</HDG_M1014_Receiver.description>
-
-  <HDG_M1014_TopRail.label>M1014 피카티니 레일</HDG_M1014_TopRail.label>
-  <HDG_M1014_TopRail.description>도트 사이트와 광학 조준경을 장착할 수 있는 12슬롯 MIL-STD-1913 상부 레일입니다.</HDG_M1014_TopRail.description>
+  <HDG_M1014_Receiver.description>회전 노리쇠와 방아쇠 뭉치가 들어 있는 알루미늄 합금 총몸입니다. 총열 아래의 짧은 가스 피스톤 두 개가 노리쇠 뭉치를 바로 밀어, 대부분의 탄을 따로 조절하지 않고 쏠 수 있습니다. 위쪽에는 고리형 가늠자와 조준경용 레일이 있습니다.</HDG_M1014_Receiver.description>
 
   <HDG_M1014_Barrel.label>M1014 18.5인치 총열</HDG_M1014_Barrel.label>
   <HDG_M1014_Barrel.description>총열 연장부, 나사식 초크, 전방 멜빵 고리, 보호 날개가 달린 가늠쇠를 갖춘 18.5인치 크롬 도금 12게이지 총열입니다.</HDG_M1014_Barrel.description>
-
-  <HDG_M1014_GasSystem.label>M1014 ARGO 가스 작동계</HDG_M1014_GasSystem.label>
-  <HDG_M1014_GasSystem.description>약실 바로 앞에 배치된 자가 조절식 이중 단행정 스테인리스 가스 피스톤과 플러그 뭉치입니다.</HDG_M1014_GasSystem.description>
-
-  <HDG_M1014_Bolt.label>M1014 회전 노리쇠</HDG_M1014_Bolt.label>
-  <HDG_M1014_Bolt.description>이중 폐쇄 돌기 회전 노리쇠 머리, 운반체, 추출기, 공이, 오른쪽 왕복 장전 손잡이로 구성됩니다.</HDG_M1014_Bolt.description>
-
-  <HDG_M1014_TriggerGroup.label>M1014 방아쇠 뭉치</HDG_M1014_TriggerGroup.label>
-  <HDG_M1014_TriggerGroup.description>송탄판, 크로스볼트 안전장치, 내장 공이치기, 방아쇠를 담은 탈착식 반자동 방아쇠 뭉치입니다.</HDG_M1014_TriggerGroup.description>
 
   <HDG_M1014_Handguard.label>M1014 폴리머 총열덮개</HDG_M1014_Handguard.label>
   <HDG_M1014_Handguard.description>ARGO 가스 실린더와 전방 탄창관을 감싸는 좌우 분할식 폴리머 총열덮개입니다.</HDG_M1014_Handguard.description>
@@ -24,15 +12,23 @@
   <HDG_M1014_Magazine_7.label>M1014 7발 관형 탄창</HDG_M1014_Magazine_7.label>
   <HDG_M1014_Magazine_7.description>12게이지 산탄 7발을 담는 총열 하부 강철 관형 탄창입니다. 내부 스프링, 팔로워, 널링 끝마개가 포함됩니다.</HDG_M1014_Magazine_7.description>
 
-  <HDG_M1014_PistolGrip.label>M1014 권총손잡이</HDG_M1014_PistolGrip.label>
-  <HDG_M1014_PistolGrip.description>반동 제어를 위해 리시버 뒤쪽을 감싸는 고무 코팅 폴리머 권총손잡이입니다.</HDG_M1014_PistolGrip.description>
-
-  <HDG_M1014_BufferTube.label>M1014 복좌 스프링 튜브</HDG_M1014_BufferTube.label>
-  <HDG_M1014_BufferTube.description>신축식 개머리판을 3단계로 고정하고 내부에 복좌 스프링을 수납하는 강철 연장 튜브입니다.</HDG_M1014_BufferTube.description>
-
-  <HDG_M1014_Buffer.label>M1014 복좌 스프링과 플런저</HDG_M1014_Buffer.label>
-  <HDG_M1014_Buffer.description>복좌 스프링 튜브 안에서 노리쇠 링크와 맞물려 작동하는 복좌 스프링과 플런저입니다.</HDG_M1014_Buffer.description>
-
   <HDG_M1014_Stock_Collapsible.label>M1014 신축식 개머리판</HDG_M1014_Stock_Collapsible.label>
-  <HDG_M1014_Stock_Collapsible.description>뺨받침, 길이 조절 버튼, 두꺼운 고무 반동 패드가 달린 신축식 폴리머 전투 개머리판입니다.</HDG_M1014_Stock_Collapsible.description>
+  <HDG_M1014_Stock_Collapsible.description>완충관 위를 미끄러지며 세 단계로 고정되는 뼈대형 개머리판으로, 고무 권총손잡이가 함께 달려 있습니다. 방탄복을 입거나 좁은 차량에 타는 병사들을 위해 만들었습니다.</HDG_M1014_Stock_Collapsible.description>
+  <HDG_M1014_ChargingHandle.label>M1014 장전손잡이</HDG_M1014_ChargingHandle.label>
+  <HDG_M1014_ChargingHandle.description>노리쇠 오른쪽에 꽂는 굽은 강철 손잡이로, 쏠 때마다 노리쇠와 함께 움직입니다. 맨손으로 잡아당기면 빠지므로 사수들이 가장 먼저 바꾸는 부품이기도 합니다.</HDG_M1014_ChargingHandle.description>
+
+  <HDG_M1014_Magazine_5.label>5발 M1014 탄창관</HDG_M1014_Magazine_5.label>
+  <HDG_M1014_Magazine_5.description>민간에 파는 총의 탄창관입니다. 길이는 군용과 같지만 수입 규정에 맞추려고 강철관에 눌러 새긴 고리 두 줄이 다섯 번째 탄에서 송탄판을 막습니다.</HDG_M1014_Magazine_5.description>
+
+  <HDG_M1014_Stock_Fixed.label>M1014 고정식 개머리판</HDG_M1014_Stock_Fixed.label>
+  <HDG_M1014_Stock_Fixed.description>고무 권총손잡이가 달린 속이 빈 일체형 합성수지 개머리판입니다. 신축식 개머리판을 달 수 없는 총에 끼웁니다. 덜그럭거릴 이음매가 없고 뺨이 늘 같은 자리에 닿습니다.</HDG_M1014_Stock_Fixed.description>
+
+  <HDG_M1014_ChargingHandle_Large.label>M1014 대형 장전손잡이</HDG_M1014_ChargingHandle_Large.label>
+  <HDG_M1014_ChargingHandle_Large.description>가느다란 순정 손잡이 대신 끼우는 굵은 널링 손잡이입니다. 장갑을 끼었거나 젖은 손으로도 더듬어 찾을 수 있고 미끄러지지 않습니다.</HDG_M1014_ChargingHandle_Large.description>
+
+  <HDG_M1014_Handguard_Rail.label>M1014 알루미늄 레일 총열덮개</HDG_M1014_Handguard_Rail.label>
+  <HDG_M1014_Handguard_Rail.description>아래쪽에 조명이나 손잡이를 다는 MIL-STD-1913 레일이 있고 옆에 홈을 낸 알루미늄 총열덮개입니다. 홈으로 바람이 통하지만, 탄창관 하나를 다 쏘고 나면 쇠가 뜨거워 맨손으로 잡기 어렵습니다.</HDG_M1014_Handguard_Rail.description>
+
+  <HDG_M1014_Choke_Breaching.label>M1014 문 파쇄용 초크</HDG_M1014_Choke_Breaching.label>
+  <HDG_M1014_Choke_Breaching.description>끝에 톱니가 있고 옆에 구멍이 뚫린 긴 초크입니다. 자물쇠에 대고 누르면 미끄러지지 않고, 파쇄용 슬러그를 미는 가스가 사수 쪽으로 튀지 않고 옆으로 빠집니다.</HDG_M1014_Choke_Breaching.description>
 </LanguageData>

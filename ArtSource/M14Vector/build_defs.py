@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "ArtSource", "LegacyGraph"))
 
-from graph_defs_common import L, P, S, write_parts_xml  # noqa: E402
+from graph_defs_common import L, P, S, fold, variant, write_parts_xml  # noqa: E402
 
 OUT = os.path.join(REPO, "Defs", "ModernWar", "ModularGraph", "GraphParts_M14.xml")
 TEX = "Weapons/ModularGraph/M14/"
@@ -53,6 +53,7 @@ LAYER = {
     "ebr_buttstock_outer": 14.5,
     "ebr_grip": 14.6,
     "ebr_top_rail": 15,
+    "scope_mount": 15,
     "optic_mount": 19.4,
     "optic": 19.5,
 }
@@ -69,6 +70,7 @@ STRIPPER_CLIP = (1040, 128)
 GAS_PORT = (2083, 200)
 MUZZLE_22 = (2608, 183)
 MUZZLE_18 = (2364, 183)
+MUZZLE_16 = (2251, 183)
 
 WOOD_HANDGUARD_SEAT = (1680, 170)
 EBR_BUTTSTOCK_MOUNT = (815, 255)
@@ -82,6 +84,8 @@ EBR_HG_TOP_RAIL = (1905, 123)
 EBR_HG_SIDE_RAIL = (1959, 215)
 EBR_HG_BOTTOM_RAIL = (1968, 297)
 RMR_FOOTPRINT = (1192, 77)
+# Receiver scope mount: 13 slots at 24.05 px, middle of the first at x 1003.4, top y = 86 -> socket y = 91 (extra_art.py).
+MOUNT_SLOT = lambda k: (round(1003.4 + 24.05 * k, 1), 91)
 
 EJECTION_PORT = (1160, 178)
 # Top-left of the unrotated 28x166 bullet quad so the rotated horizontal 166x28 round sits in the barrel chamber
@@ -511,6 +515,52 @@ PARTS = [
         magazineStackSpec=dict(top_center=(1163, 224), bottom_center=(1204, 646), angle=-5.5),
         internalStats=dict(aimSpeed=-0.8, momentOfInertia=0.003, massPositionMeters=0.01),
     ),
+]
+PARTS = fold(PARTS, "HDG_M14_", {
+    "Receiver": (["Bolt", "OpRod"], dict(
+        description="Forged steel receiver with a rotating bolt and the operating rod that drives it along the right side. The aperture rear sight adjusts for range and wind, and a clip guide ahead of it lets loose rounds be pushed straight into the magazine.")),
+})
+
+MID, HIGH = ["HelodMidAutomaticRifle"], ["HelodHighAutomaticRifle"]
+# Civilian and special models: the rifle sold to target shooters, the short scout rifle and the scoped rifle.
+PARTS += [
+    variant(PARTS, "HDG_M14_TriggerGroup", "HDG_M14_TriggerGroup_Semi", burst=1, internalStats=dict(aimStability=1.0),
+            requiredResearch=["HelodLowAutomaticRifle"], label="M14 semi-automatic trigger group",
+            description="Trigger group of the rifle sold to civilians and issued to most squads. The selector shaft is gone, so nothing trips the sear while the bolt is moving, and the hammer hooks are stoned for a clean two-stage pull."),
+    variant(PARTS, "HDG_M14_Barrel_22", "HDG_M14_Barrel_22_Match", massKg=1.32, requiredResearch=MID,
+            internalStats=dict(mechanicalPrecision=7.0, aimSpeed=-2.3, momentOfInertia=0.017, massPositionMeters=0.22, lengthExtensionMeters=0.56),
+            label="M14 22-inch match barrel",
+            description="Thicker 22-inch barrel, air-gauged along its length and cut to a tight chamber for target shooting. The extra steel keeps it from wandering as it heats, and it can be felt at the end of a long march."),
+    variant(PARTS, "HDG_M14_Barrel_18", "HDG_M14_Barrel_16", massKg=0.9, barrelLengthInches=16.25, gasDrive=1.18, requiredResearch=MID,
+            layers=[L("g_m14_barrel_16", "barrel")], muzzle=MUZZLE_16, sockets=[S("m14_gas_port_short", GAS_PORT)],
+            internalStats=dict(mechanicalPrecision=3.0, aimSpeed=1.8, momentOfInertia=0.005, massPositionMeters=0.15, lengthExtensionMeters=0.41),
+            label="M14 16-inch barrel",
+            description="Barrel cut to just over 16 inches, ending right ahead of the gas cylinder. It has no thread of its own: the brake is part of the lock that holds the cylinder on."),
+    dict(
+        defName="HDG_M14_GasSystem_Short", slot="gas_system", massKg=0.4, gasSystem=True, requiredResearch=MID,
+        label="M14 gas system with muzzle brake",
+        description="Gas cylinder whose lock ring carries on past the muzzle as a slotted brake with the front sight on top. The gas port is opened up a little, since the short barrel leaves less time to push the piston.",
+        layers=[L("g_m14_gas_system_16", "gas_system"), L("g_m14_gas_front_band", "gas_front_band")],
+        parents=[P("m14_gas_port_short", GAS_PORT, True)], sight="IronFront", muzzle=(2395, 183),
+        muzzleDevice=dict(flashSuppression=0.15, coneSpread=8, blastGainDb=3, jets=[(90, 0.8), (-90, 0.8)]),
+        internalStats=dict(recoilImpulse=-1.2, muzzleRise=-1.3, aimSpeed=-0.3, massPositionMeters=0.3, lengthExtensionMeters=0.06)),
+    variant(PARTS, "HDG_M14_Stock_Wood", "HDG_M14_Stock_Synthetic", massKg=1.02, requiredResearch=MID,
+            layers=[dict(lay, key="g_m14_stock_synthetic") if lay["key"] == "g_m14_stock_wood" else lay
+                    for lay in next(p for p in PARTS if p["defName"] == "HDG_M14_Stock_Wood")["layers"]],
+            internalStats=dict(aimStability=3.0, mechanicalPrecision=1.0, momentOfInertia=0.008, aimSpeed=0.8, massPositionMeters=-0.10),
+            label="M14 fiberglass stock",
+            description="Black fiberglass stock in the shape of the walnut one. Wood swells in the jungle and pushes against the receiver; this does not, so the rifle keeps its zero through the rains."),
+    variant(PARTS, "HDG_M14_Handguard_Wood", "HDG_M14_Handguard_Synthetic", requiredResearch=MID, massKg=0.13,
+            layers=[L("g_m14_handguard_synthetic", "handguard")], label="M14 black handguard",
+            description="Upper handguard molded in black fiberglass to match the synthetic stock. It clips to the barrel and carries off the shimmer of heat that would blur the sights."),
+    dict(
+        defName="HDG_M14_ScopeMount", slot="top_rail", massKg=0.2, requiredResearch=HIGH,
+        label="M14 receiver scope mount",
+        description="Steel mount held by one large screw in the groove on the left of the receiver and by a block in the clip guide. A short MIL-STD-1913 rail sits high enough to leave the iron sights usable underneath.",
+        layers=[L("g_m14_scope_mount", "scope_mount")], parents=[P("m14_stripper_clip", STRIPPER_CLIP, True)],
+        sockets=[S("picatinny_receiver_front", MOUNT_SLOT(11), stepPixels=24.05, minStep=-11, maxStep=1, railTrack="receiver_top", trackOriginStep=11),
+                 S("picatinny_receiver_rear", MOUNT_SLOT(1), stepPixels=24.05, minStep=-1, maxStep=11, railTrack="receiver_top", trackOriginStep=1)],
+        internalStats=dict(momentOfInertia=0.001, aimSpeed=-0.4, massPositionMeters=0.03)),
 ]
 
 

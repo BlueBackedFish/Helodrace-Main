@@ -6,8 +6,6 @@
     <weaponDef>HD_Gun_MK14EBR_Weapon</weaponDef>
     <graphParts>
       <li>HDG_M14_Receiver</li>
-      <li>HDG_M14_Bolt</li>
-      <li>HDG_M14_OpRod</li>
       <li>HDG_M14_TriggerGroup</li>
       <li>HDG_M14_Barrel_18</li>
       <li>HDG_M14_GasSystem_EBR</li>

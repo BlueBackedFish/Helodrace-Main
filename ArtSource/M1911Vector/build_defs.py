@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "ArtSource", "LegacyGraph"))
 
-from graph_defs_common import L, P, S, write_parts_xml  # noqa: E402
+from graph_defs_common import L, P, S, variant, write_parts_xml  # noqa: E402
 
 OUT = os.path.join(REPO, "Defs", "GreatWar", "ModularGraph", "GraphParts_M1911.xml")
 TEX = "Weapons/ModularGraph/M1911/"
@@ -50,6 +50,11 @@ LAYER = {
     "receiver": 15,
     "grips": 16,
     "slide": 17,
+    "slide_sights": 17.1,
+    "magazine_pad": 6.1,
+    "beavertail": 9.1,
+    "barrel_thread": 10.8,
+    "compensator": 17.2,
 }
 
 # Socket points on the shared 748x439 canvas (BORE_Y = 84, measured from WOG colt_1911).
@@ -269,6 +274,60 @@ PARTS = [
         internalStats=dict(aimSpeed=-0.325),
     ),
 ]
+DEFAULT = [p["defName"] for p in PARTS]
+
+# The pistol has been rebuilt by gunsmiths for target matches since before the second war, and every part is still sold.
+MID, HIGH = ["HelodMidAutomaticRifle"], ["HelodHighAutomaticRifle"]
+_layers = {p["defName"]: p["layers"] for p in PARTS}
+_barrel = dict(motion="TiltingBarrel", pivot=(630, 84), swing=-1.6, travel=3)
+THREAD = (676, 84)
+PARTS += [
+    variant(PARTS, "HDG_M1911_Slide", "HDG_M1911_Slide_Target", massKg=0.335, requiredResearch=MID,
+            layers=_layers["HDG_M1911_Slide"] + [L("g_m1911_slide_target", "slide_sights", "BoltCarrier")],
+            internalStats=dict(operatingReliability=0.002, momentOfInertia=0.003, aimSpeed=-0.75, mechanicalPrecision=2.0, aimStability=0.5),
+            label="M1911 target slide",
+            description="Slide fitted to the frame by hand until it no longer rattles. The rear sight moves by clicks, the front blade is tall and square, and a second set of grooves near the muzzle gives the hand somewhere to pull."),
+    variant(PARTS, "HDG_M1911_Barrel", "HDG_M1911_Barrel_Match", massKg=0.125, requiredResearch=MID,
+            internalStats=dict(mechanicalPrecision=4.0, momentOfInertia=0.001), label="M1911 5-inch match barrel",
+            description="Barrel left slightly oversize at the hood and lugs, then filed to one particular slide. It locks up in the same place after every shot, which matters more to a pistol's grouping than the rifling does."),
+    variant(PARTS, "HDG_M1911_Barrel", "HDG_M1911_Barrel_Threaded", massKg=0.14, barrelLengthInches=5.6, requiredResearch=HIGH, muzzle=THREAD,
+            layers=_layers["HDG_M1911_Barrel"] + [L("g_m1911_barrel_thread", "barrel_thread", **_barrel)],
+            sockets=[S("m1911_muzzle_thread", MUZZLE)],
+            internalStats=dict(mechanicalPrecision=3.0, momentOfInertia=0.0013, aimSpeed=-0.2, lengthExtensionMeters=0.012),
+            label="M1911 threaded barrel",
+            description="Match barrel long enough to stand clear of the slide, with a thread cut into the last half inch for a compensator."),
+    dict(
+        defName="HDG_M1911_Compensator", slot="muzzle", massKg=0.08, requiredResearch=HIGH, label="M1911 compensator",
+        description="Steel block screwed to the barrel, with two slots cut through its top. Gas leaving upward presses the muzzle down for the next shot. The added weight slows the barrel as it unlocks, so weak loads may not cycle the slide.",
+        layers=[L("g_m1911_compensator", "compensator", **_barrel)], parents=[P("m1911_muzzle_thread", MUZZLE, True)], muzzle=(712, 84),
+        muzzleDevice=dict(flashSuppression=0.1, coneSpread=9, blastGainDb=2, jets=[(90, 0.7)]),
+        internalStats=dict(muzzleRise=-1.0, recoilImpulse=-0.2, aimSpeed=-0.8, momentOfInertia=0.002, lengthExtensionMeters=0.015)),
+    variant(PARTS, "HDG_M1911_RecoilSpring", "HDG_M1911_RecoilSpring_Heavy", massKg=0.032, requiredResearch=MID,
+            internalStats=dict(operatingReliability=0.002, recoilImpulse=-0.1), label="M1911 heavy recoil spring",
+            description="Spring wound from thicker wire than the factory one. It slows the slide before it strikes the frame, which spares the steel when the pistol is fed hot loads."),
+    variant(PARTS, "HDG_M1911_Hammer", "HDG_M1911_Hammer_Ring", massKg=0.015, requiredResearch=MID,
+            layers=[L("g_m1911_hammer_ring", "hammer", "Hammer", HAMMER_SEAT, swing=55)],
+            internalStats=dict(operatingReliability=0.001, mechanicalPrecision=0.5), label="M1911 ring hammer",
+            description="Hammer with a ring in place of the long spur. It weighs less, falls sooner after the trigger breaks, and no longer catches the web of the hand or the lining of a coat."),
+    variant(PARTS, "HDG_M1911_GripSafety", "HDG_M1911_GripSafety_Beavertail", massKg=0.03, requiredResearch=MID,
+            layers=_layers["HDG_M1911_GripSafety"] + [L("g_m1911_beavertail", "beavertail", "GripSafety", GRIP_SAFETY_SEAT, swing=-9)],
+            internalStats=dict(operatingReliability=0.001, muzzleRise=-0.2, aimSpeed=0.4), label="M1911 beavertail grip safety",
+            description="Grip safety with a wide upswept tail. The hand can sit higher behind the bore without being bitten by the hammer, and the recoil is spread across more of the palm."),
+    variant(PARTS, "HDG_M1911_Trigger", "HDG_M1911_Trigger_Match", massKg=0.02, requiredResearch=MID,
+            layers=[L("g_m1911_trigger_match", "trigger", "Trigger", travel=8)],
+            internalStats=dict(aimStability=1.5, operatingReliability=0.001), label="M1911 aluminum match trigger",
+            description="Long aluminum trigger with a small screw that stops it the moment the sear lets go. Being light, it does not drift back under its own weight when the slide slams shut."),
+    variant(PARTS, "HDG_M1911_Grips_Walnut", "HDG_M1911_Grips_Rubber", massKg=0.11, requiredResearch=["HelodLowAutomaticRifle"],
+            layers=[L("g_m1911_grips_rubber", "grips")], internalStats=dict(aimSpeed=2.0, aimStability=4.0), label="M1911 rubber grips",
+            description="Soft black rubber panels over a steel core. They stick to a sweating hand and dull the sting of recoil, and they stick to a shirt just as well."),
+    variant(PARTS, "HDG_M1911_Grips_Walnut", "HDG_M1911_Grips_G10", massKg=0.08, requiredResearch=HIGH,
+            layers=[L("g_m1911_grips_g10", "grips")], internalStats=dict(aimSpeed=2.7, aimStability=3.5), label="M1911 G10 grips",
+            description="Thin panels cut from glass cloth pressed in epoxy, with a coarse surface. Oil, sweat and cold do nothing to them, and the slimmer grip suits a smaller hand."),
+    variant(PARTS, "HDG_M1911_Magazine_7", "HDG_M1911_Magazine_8", massKg=0.17, capacity=8, requiredResearch=MID,
+            layers=_layers["HDG_M1911_Magazine_7"] + [L("g_m1911_magazine_pad", "magazine_pad")], internalStats=dict(aimSpeed=-0.4),
+            label="8-round M1911 magazine",
+            description="Magazine with a thinner follower and a stiffer spring, which leaves room for an eighth round. The rubber pad under it lets the palm drive it home and takes the blow when it falls."),
+]
 
 
 def compose_icon(manifest_parts, canvas_px):
@@ -277,7 +336,7 @@ def compose_icon(manifest_parts, canvas_px):
     img = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
     items = []
     for part in PARTS:
-        for lay in part["layers"]:
+        for lay in part["layers"] if part["defName"] in DEFAULT else ():
             items.append((LAYER[lay["role"]], manifest_parts[lay["key"]], lay.get("sourceRect")))
     items.sort(key=lambda t: t[0])
     for _, mp, sr in items:

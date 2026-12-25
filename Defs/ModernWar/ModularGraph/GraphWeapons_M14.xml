@@ -154,8 +154,6 @@
         <key>action</key>
         <slots>
           <li>receiver</li>
-          <li>bolt</li>
-          <li>op_rod</li>
           <li>trigger_group</li>
           <li>magazine</li>
         </slots>
@@ -213,26 +211,6 @@
     </ammunition>
     <inspectPoses>
       <li>
-        <slot>bolt</slot>
-        <fades>
-          <li>receiver</li>
-          <li>op_rod</li>
-          <li>top_rail</li>
-        </fades>
-        <demo>CarrierHold</demo>
-        <keepWhileFiring>true</keepWhileFiring>
-      </li>
-      <li>
-        <slot>op_rod</slot>
-        <fades>
-          <li>chassis</li>
-          <li>handguard</li>
-          <li>receiver</li>
-        </fades>
-        <demo>CarrierHold</demo>
-        <keepWhileFiring>true</keepWhileFiring>
-      </li>
-      <li>
         <slot>trigger_group</slot>
         <fades>
           <li>chassis</li>
@@ -245,7 +223,6 @@
         <fades>
           <li>chassis</li>
           <li>handguard</li>
-          <li>op_rod</li>
         </fades>
         <keepWhileFiring>true</keepWhileFiring>
       </li>
@@ -288,8 +265,6 @@
     </cartridge>
     <defaultParts>
       <li>HDG_M14_Receiver</li>
-      <li>HDG_M14_Bolt</li>
-      <li>HDG_M14_OpRod</li>
       <li>HDG_M14_TriggerGroup</li>
       <li>HDG_M14_Barrel_22</li>
       <li>HDG_M14_GasSystem_Standard</li>
@@ -318,8 +293,6 @@
     </cartridge>
     <defaultParts>
       <li>HDG_M14_Receiver</li>
-      <li>HDG_M14_Bolt</li>
-      <li>HDG_M14_OpRod</li>
       <li>HDG_M14_TriggerGroup</li>
       <li>HDG_M14_Barrel_18</li>
       <li>HDG_M14_GasSystem_EBR</li>
