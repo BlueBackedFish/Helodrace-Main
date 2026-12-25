@@ -77,6 +77,33 @@ public sealed partial class Checks
             SupportedFireKind expected = i / 4 == 1 ? SupportedFireKind.Cover : SupportedFireKind.Prone;
             Check(fire?.Kind == expected && fire.Amount == 1f, $"Row {i / 4} aiming {ways[i % 4]}: {fire?.Kind} at {fire?.Amount}, facing {fire?.Angle}");
         }
+        // Row 0 lies in the open, row 1 stands at sandbags. The same shot, with the rest and without it.
+        (float chance, string text) Shot2(Pawn from, Pawn at)
+        {
+            ShotReport report = ShotReport.HitReportFor(from, from.equipment.PrimaryEq.PrimaryVerb, at);
+            return (report.AimOnTargetChance_StandardTarget, report.GetTextReadout());
+        }
+        Pawn enemy = Shooter(spot + new IntVec3(-6, 0, 8), "HD_Gun_M1911_Weapon"), near = Shooter(spot + new IntVec3(-6, 0, 6), "HD_Gun_M1911_Weapon");
+        var atProne = Shot2(enemy, pawns[3]);
+        var nearProne = Shot2(near, pawns[0]);
+        var fromRest = Shot2(pawns[0], enemy);
+        float modeOnly = first.AccuracyMultiplier;
+        SupportedFire.For(pawns[3]).Reset();
+        var atStanding = Shot2(enemy, pawns[3]);
+        SupportedFire.For(pawns[0]).Reset();
+        var nearStanding = Shot2(near, pawns[0]);
+        var fromFeet = Shot2(pawns[0], enemy);
+        string proneLine = "HD_SupportedFire_ProneTarget".Translate(0.7f.ToStringPercent()).Resolve();
+        Check(Math.Abs(atProne.chance / atStanding.chance - 0.7f) < 0.01f && atProne.text.Contains(proneLine) && !atStanding.text.Contains(proneLine),
+            $"A shooter lying down is harder to hit: {atProne.chance:0.000} against {atStanding.chance:0.000}");
+        Check(nearProne.chance == nearStanding.chance, $"Up close lying down does not help: {nearProne.chance:0.000}");
+        Check(fromRest.text.Contains((modeOnly * 1.1f).ToStringPercent()) && fromFeet.text.Contains(modeOnly.ToStringPercent()) && fromRest.chance > fromFeet.chance,
+            $"A settled shooter hits more often: {fromRest.chance:0.000} against {fromFeet.chance:0.000}");
+        string effect = "HD_SupportedFire_Effect".Translate(1.1f.ToStringPercent(), 0.7f.ToStringPercent(), "4.5").Resolve();
+        Check(first.ModeDescription.Contains(effect) && !Mode(enemy).ModeDescription.Contains(effect), "The mode says so: " + first.ModeDescription.Replace("\n", " / "));
+        enemy.Destroy();
+        near.Destroy();
+        Ticks(40);
         Find.TickManager.Pause();
         void Look(int row, float size) => Find.CameraDriver.SetRootPosAndSize((spot + new IntVec3(0, 0, 4 - row * 4)).ToVector3Shifted(), size);
         for (int row = 0; row < 3; row++)

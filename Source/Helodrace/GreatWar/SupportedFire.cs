@@ -20,8 +20,8 @@ namespace Helodrace
 
     /// <summary>
     /// How the wielder of a gun rests it while a sharpshooter mode that asks for it is on (<see cref="CompSharpshooterWeapon.UsesSupportedFire"/>).
-    /// It changes only how the pawn and gun are drawn. The state moves with the game's ticks; drawing, which may run in
-    /// parallel, only reads it.
+    /// Settled, the shooter hits more often, and one lying down is harder to hit from a distance. The state moves with the
+    /// game's ticks; drawing, which may run in parallel, only reads it.
     /// </summary>
     public sealed class SupportedFire
     {
@@ -31,6 +31,11 @@ namespace Helodrace
         private const float TurnPerTick = 9f;
         /// <summary>Cover lower than this does not carry a gun.</summary>
         private const float LowestCover = 0.2f;
+
+        /// <summary>Hit chance of a settled shooter, over the mode's own.</summary>
+        public const float AccuracyFactor = 1.1f;
+        /// <summary>Chance to hit a shooter lying down, from <see cref="ProneFromDistance"/> cells on.</summary>
+        public const float ProneIncomingFactor = 0.7f, ProneFromDistance = 4.5f;
 
         // Cells, on an adult.
         private const float ProneBack = 0.2f, ProneShoulder = 0.55f, WallSide = 0.62f, WallBack = 0.38f;
@@ -45,6 +50,8 @@ namespace Helodrace
         /// <summary>From a wall the shooter lies to the open side of it: which way, in cells.</summary>
         private Vector3 side;
         private int lastAimTick = -HoldTicks - 1;
+
+        public bool Settled => Kind != SupportedFireKind.None && Amount >= 1f;
 
         public bool Active => Kind != SupportedFireKind.None && Amount > 0f;
 
@@ -181,6 +188,31 @@ namespace Helodrace
             Vector3 move = pivot + shift - Vector3.Transform(pivot * scale, turn);
             // Engine contract: PawnDrawParms.matrix is a game matrix.
             parms.matrix = SpatialMath.CreateTransform(move, turn, scale).ToGame() * parms.matrix;
+        }
+    }
+
+    /// <summary>Shots at a shooter lying down. Up close it makes no difference.</summary>
+    [HarmonyPatch(typeof(ShotReport))]
+    public static class Patch_ShotReport_ProneTarget
+    {
+        private static readonly AccessTools.StructFieldRef<ShotReport, TargetInfo> Target = AccessTools.StructFieldRefAccess<ShotReport, TargetInfo>("target");
+        private static readonly AccessTools.StructFieldRef<ShotReport, float> Distance = AccessTools.StructFieldRefAccess<ShotReport, float>("distance");
+
+        private static bool Applies(ref ShotReport report)
+            => Target(ref report).Thing is Pawn pawn && Distance(ref report) >= SupportedFire.ProneFromDistance
+                && SupportedFire.For(pawn) is SupportedFire { Settled: true, Kind: SupportedFireKind.Prone };
+
+        [HarmonyPostfix, HarmonyPatch("get_AimOnTargetChance_StandardTarget")]
+        public static void Chance(ShotReport __instance, ref float __result)
+        {
+            if (Applies(ref __instance)) __result *= SupportedFire.ProneIncomingFactor;
+        }
+
+        [HarmonyPostfix, HarmonyPatch(nameof(ShotReport.GetTextReadout))]
+        public static void Readout(ShotReport __instance, ref string __result)
+        {
+            if (Applies(ref __instance))
+                __result += "\n" + "HD_SupportedFire_ProneTarget".Translate(SupportedFire.ProneIncomingFactor.ToStringPercent()).Resolve();
         }
     }
 

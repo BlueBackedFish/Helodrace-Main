@@ -280,7 +280,9 @@ namespace Helodrace
         public string ModeDescription => (Source != null && Source.HasMode ? Source.ModeDescription : Props.modeDescriptionKey.Translate().Resolve())
             + "\n" + "HD_SharpshooterMode_InstantSwitch".Translate().Resolve()
             + (PreparationTicks > 0 ? "\n" + "HD_SharpshooterMode_StationarySetup"
-                .Translate((PreparationTicks / 60f).ToString("0.0")).Resolve() : "");
+                .Translate((PreparationTicks / 60f).ToString("0.0")).Resolve() : "")
+            + (UsesSupportedFire ? "\n" + "HD_SupportedFire_Effect".Translate(SupportedFire.AccuracyFactor.ToStringPercent(),
+                SupportedFire.ProneIncomingFactor.ToStringPercent(), SupportedFire.ProneFromDistance.ToString("0.#")).Resolve() : "");
     }
     [HarmonyPatch(typeof(StatExtension), "GetStatValue")]
     public static class Patch_StatExtension_GetStatValue
@@ -325,7 +327,8 @@ namespace Helodrace
                 var comp = pawn.equipment.Primary.TryGetComp<CompSharpshooterWeapon>();
                 if (comp != null && !comp.Props.ExternallyOwned && comp.AltModeEffective && verb == comp.SelectedVerb)
                 {
-                    SharpshooterAccuracyReport.Register(__result, comp.AccuracyMultiplier);
+                    SharpshooterAccuracyReport.Register(__result, comp.AccuracyMultiplier
+                        * (SupportedFire.For(pawn)?.Settled == true ? SupportedFire.AccuracyFactor : 1f));
                 }
             }
         }

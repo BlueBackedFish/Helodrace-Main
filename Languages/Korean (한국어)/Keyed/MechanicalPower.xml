@@ -68,6 +68,8 @@
   <HD_SharpshooterMode_InstantSwitch>즉시 전환하며 무기의 조준을 취소합니다. 연사 중이거나 무기 재사용 대기 중에는 전환할 수 없습니다.</HD_SharpshooterMode_InstantSwitch>
   <HD_SharpshooterMode_StationarySetup>정지 후 {0}초간 준비해야 사격할 수 있습니다. 이동하면 준비가 초기화되며, 준비 중에는 사격하지 않습니다.</HD_SharpshooterMode_StationarySetup>
   <HD_SharpshooterMode_CooldownLocked>연사 중이거나 무기 재사용 대기 중에는 전환할 수 없습니다.</HD_SharpshooterMode_CooldownLocked>
+  <HD_SupportedFire_Effect>엎드리거나 낮은 엄폐물에 총을 얹고 자리를 잡으면 명중률 ×{0}. 엎드린 사수는 {2}칸 이상 떨어진 곳에서 맞을 확률도 ×{1}로 줄어듭니다.</HD_SupportedFire_Effect>
+  <HD_SupportedFire_ProneTarget>엎드린 표적: {0}</HD_SupportedFire_ProneTarget>
   <HD_Stat_MechanicalRequiredPower>정격 기계 입력</HD_Stat_MechanicalRequiredPower>
   <HD_Stat_MechanicalRequiredPower_Desc>정격 상태에서 필요한 기계 입력 W입니다. 동력망은 기계 W의 수지를 계산하고 변속기가 회전수와 토크를 변환합니다.</HD_Stat_MechanicalRequiredPower_Desc>
   <HD_MechanicalGenerator_Target>목표 전기 출력: {0} W\n요구 축 입력: {1} W</HD_MechanicalGenerator_Target>
