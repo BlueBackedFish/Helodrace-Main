@@ -272,7 +272,7 @@ def main():
         s = set_group(s, part, follower(part, turns, foot) + plate, before="magazine")
 
     # --- foregrip, sights ---------------------------------------------------------------------------
-    for name, t in (("front_grip", 3), ("front_grip_base", 1), ("front_grip_release", 4), ("front_grip_axle", 5), ("front_grip_base_pin", 5)):
+    for name, t in (("front_grip", 1), ("front_grip_base", 3), ("front_grip_clip", 4), ("front_grip_clip1", 4), ("front_grip_release", 4), ("front_grip_axle", 5), ("front_grip_base_pin", 5)):
         s = tone(s, "mp7_foregrip__" + name, t)
     ribs = " ".join(box(-14.6, y + 0.11, -12.2, y - 0.11) for y in (2.25, 2.67, 3.09, 3.51, 3.92))
     s = shade(s, "mp7_foregrip__front_grip_release", 4, [(ribs, 2)])
