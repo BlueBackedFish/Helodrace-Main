@@ -76,6 +76,7 @@
         <slots>
           <li>barrel</li>
           <li>muzzle</li>
+          <li>rail_handguard_bottom</li>
         </slots>
       </li>
       <li>

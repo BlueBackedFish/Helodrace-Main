@@ -106,6 +106,13 @@
       "method": "W",
       "notes": "grips in other colors"
     },
+    "g_m1911_grips_pachmayr": {
+      "file": "HDG_M1911_GripsPachmayr.png",
+      "x": 119,
+      "y": 127,
+      "w": 191,
+      "h": 257
+    },
     "g_m1911_grips_rubber": {
       "file": "HDG_M1911_GripsRubber.png",
       "x": 123,
@@ -149,6 +156,13 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
+    "g_m1911_magazine_11": {
+      "file": "HDG_M1911_Magazine11.png",
+      "x": 103,
+      "y": 86,
+      "w": 212,
+      "h": 403
+    },
     "g_m1911_magazine_pad": {
       "file": "HDG_M1911_MagazinePad.png",
       "x": 134,
@@ -183,6 +197,13 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
+    "g_m1911_receiver_m45": {
+      "file": "HDG_M1911_ReceiverM45.png",
+      "x": 93,
+      "y": 91,
+      "w": 446,
+      "h": 300
+    },
     "g_m1911_recoil_guide": {
       "file": "HDG_M1911_RecoilGuide.png",
       "x": 382,
@@ -210,6 +231,13 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
+    "g_m1911_sights_novak": {
+      "file": "HDG_M1911_SightsNovak.png",
+      "x": 177,
+      "y": 40,
+      "w": 465,
+      "h": 29
+    },
     "g_m1911_slide": {
       "file": "HDG_M1911_Slide.png",
       "x": 158,
@@ -227,6 +255,13 @@
       "h": 101,
       "method": "W",
       "notes": "traced from the WOG model"
+    },
+    "g_m1911_slide_m45": {
+      "file": "HDG_M1911_SlideM45.png",
+      "x": 157,
+      "y": 55,
+      "w": 491,
+      "h": 95
     },
     "g_m1911_slide_stop": {
       "file": "HDG_M1911_SlideStop.png",

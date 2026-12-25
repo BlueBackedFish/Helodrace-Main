@@ -8,7 +8,7 @@ using Verse;
 namespace Helodrace.Tests.ModularGraph;
 public sealed partial class Checks
 {
-    // The AR-15's folding sights, tall scope mounts, backup reflex sight, bipod adapter and larger magazines.
+    // The AR-15's folding sights, tall scope mounts, backup reflex sight, bipod adapter and larger magazines, and the M45A1's parts.
     IEnumerable<int> AccessoryChecks(Map map, IntVec3 spot)
     {
         const string A = "HDG_AR15_";
@@ -56,6 +56,16 @@ public sealed partial class Checks
         foreach ((string magazine, int rounds) in new[] { ("Magazine_PMAG40", 40), ("Magazine_D60", 60) })
             Check(GraphWeaponAssembly.Solve(Fit(bare, A + magazine)).NodeFor(Part(A + magazine)).supported && Part(A + magazine).capacity == rounds, $"The {magazine} holds {rounds} rounds");
 
+        // The M45A1's frame has its own grip safety and a rail for a pistol light; its slide also fits the old frame.
+        const string P = "HDG_M1911_";
+        List<GraphWeaponPartDef> old = Def<GraphWeaponFrameDef>("HDG_Frame_M1911").defaultParts.ToList();
+        List<GraphWeaponPartDef> marine = Fit(old, P + "Frame_M45A1", P + "Slide_M45A1", P + "Grips_G10", P + "Hammer_Ring", "HDG_P320_Light_X300");
+        Check(marine != null && !marine.Contains(Part(P + "GripSafety")) && marine.Contains(Part(P + "Barrel")) && marine.Contains(Part(P + "Magazine_7")), "The M45A1 frame replaces the grip safety and keeps the rest of the pistol");
+        Check(Fit(old, "HDG_P320_Light_X300") == null, "The old M1911 frame has no rail for a light");
+        List<GraphWeaponPartDef> again = marine == null ? null : Fit(marine, P + "Frame");
+        Check(again != null && !again.Contains(Part("HDG_P320_Light_X300")), "The old frame drops the light with the rail");
+        Check(Part(P + "Magazine_11").capacity == 11, "The long M1911 magazine holds eleven rounds");
+
         Pawn pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(Def<PawnKindDef>("HD_WW_HelodColonist"), Faction.OfPlayer, canGeneratePawnRelations: false,
             mustBeCapableOfViolence: true, fixedBiologicalAge: 25, fixedChronologicalAge: 25));
         GenSpawn.Spawn(pawn, spot, map, Rot4.East);
@@ -69,12 +79,14 @@ public sealed partial class Checks
             ("rmr", "MK18", backed),
             ("m27", "M27IAR", Fit(Frame("M27IAR").defaultParts.Where(p => p.slot != "optic" && p.slot != "optic_mount" && p.slot != "magnifier").ToList(), A + "FrontSight_HK416", A + "RearSight_KAC_Up")),
             ("m16a1", "M16A1", Fit(Frame("M16A1").defaultParts.ToList(), A + "Muzzle_3Prong")),
+            ("m45a1", "", marine),
+            ("pachmayr", "", Fit(old, P + "Slide_M45A1", P + "Grips_Pachmayr", P + "Magazine_11")),
         })
         {
             Check(parts != null, "The accessory build " + name + " goes together");
             if (parts == null) continue;
             pawn.equipment.DestroyAllEquipment();
-            var gun = (ThingWithComps)ThingMaker.MakeThing(Frame(frame).weapon);
+            var gun = (ThingWithComps)ThingMaker.MakeThing((frame == "" ? Def<GraphWeaponFrameDef>("HDG_Frame_M1911") : Frame(frame)).weapon);
             pawn.equipment.AddEquipment(gun);
             var graph = gun.GetComp<CompGraphModularWeapon>();
             graph.SetParts(parts);

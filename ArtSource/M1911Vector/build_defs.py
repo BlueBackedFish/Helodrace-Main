@@ -281,6 +281,8 @@ MID, HIGH = ["HelodMidAutomaticRifle"], ["HelodHighAutomaticRifle"]
 _layers = {p["defName"]: p["layers"] for p in PARTS}
 _barrel = dict(motion="TiltingBarrel", pivot=(630, 84), swing=-1.6, travel=3)
 THREAD = (676, 84)
+# Middle slot of the rail under the M45A1's dust cover.
+RAIL_SEAT = (495, 162)
 PARTS += [
     variant(PARTS, "HDG_M1911_Slide", "HDG_M1911_Slide_Target", massKg=0.335, requiredResearch=MID,
             layers=_layers["HDG_M1911_Slide"] + [L("g_m1911_slide_target", "slide_sights", "BoltCarrier")],
@@ -327,6 +329,27 @@ PARTS += [
             layers=_layers["HDG_M1911_Magazine_7"] + [L("g_m1911_magazine_pad", "magazine_pad")], internalStats=dict(aimSpeed=-0.4),
             label="8-round M1911 magazine",
             description="Magazine with a thinner follower and a stiffer spring, which leaves room for an eighth round. The rubber pad under it lets the palm drive it home and takes the blow when it falls."),
+    # The marines' rebuild: frame and slide in tan, with everything the older pistol needed a gunsmith for.
+    variant(PARTS, "HDG_M1911_Frame", "HDG_M1911_Frame_M45A1", massKg=0.36, requiredResearch=HIGH, actsAs=["grip_safety"],
+            layers=[L("g_m1911_slide_stop", "slide_stop"), L("g_m1911_receiver_m45", "receiver")],
+            sockets=[s for s in PARTS[0]["sockets"] if s["type"] != "m1911_grip_safety"]
+            + [S("picatinny_handguard_bottom", RAIL_SEAT, stepPixels=24, minStep=-1, maxStep=1, railTrack="hg_bottom", trackOriginStep=0)],
+            internalStats=dict(aimStability=1.5, muzzleRise=-0.2, aimSpeed=0.3, operatingReliability=0.001), label="M45A1 frame",
+            description="Tan stainless steel frame with an accessory rail under the dust cover. The beavertail grip safety, flat mainspring housing and two-sided thumb safety are part of it."),
+    variant(PARTS, "HDG_M1911_Slide", "HDG_M1911_Slide_M45A1", massKg=0.33, requiredResearch=HIGH,
+            layers=[L("g_m1911_slide_inner", "slide_inner", "BoltCarrier"),
+                    L("g_m1911_slide_m45", "slide_lower", "BoltCarrier", sourceRect=(0, 65, 491, 30)),
+                    L("g_m1911_slide_m45", "slide", "BoltCarrier", sourceRect=(0, 0, 491, 65)),
+                    L("g_m1911_sights_novak", "slide_sights", "BoltCarrier")],
+            internalStats=dict(operatingReliability=0.003, momentOfInertia=0.003, aimSpeed=-0.5, mechanicalPrecision=1.0, aimStability=0.5), label="M45A1 slide",
+            description="Tan slide with slanted grooves at both ends and Novak sights. The rear sight is ramped so that it does not snag on a holster, and three pale dots line up in poor light."),
+    variant(PARTS, "HDG_M1911_Grips_Walnut", "HDG_M1911_Grips_Pachmayr", massKg=0.13, requiredResearch=["HelodLowAutomaticRifle"],
+            layers=[L("g_m1911_grips_pachmayr", "grips")], internalStats=dict(aimSpeed=1.8, aimStability=4.6), label="Pachmayr grips",
+            description="Wood panels joined by black rubber that wraps around the front of the grip, with ridges between the fingers. The hand always lands in the same place, if it is the right size."),
+    variant(PARTS, "HDG_M1911_Magazine_7", "HDG_M1911_Magazine_11", massKg=0.24, capacity=11, requiredResearch=MID,
+            layers=[L("g_m1911_follower", "follower"), L("g_m1911_magazine_rounds", "magazine_rounds"), L("g_m1911_magazine_11", "magazine")],
+            internalStats=dict(aimSpeed=-0.9, momentOfInertia=0.001), label="11-round M1911 magazine",
+            description="Long steel magazine that stands well out of the grip. It holds four rounds more than the one the pistol came with, and makes it awkward to carry in a holster."),
 ]
 
 

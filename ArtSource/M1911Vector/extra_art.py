@@ -1,8 +1,12 @@
 """Draw the M1911 replacement parts: target slide sights, beavertail, ring hammer, grips, trigger, magazine and compensator.
 
+The M45A1's frame, slide and sights, the 11-round magazine and the Pachmayr grips are traced from another model
+(gltf_map.json, traced.json; see LegacyGraph/gltf_parts.py).
+
 Usage:
     python3 -P ArtSource/M1911Vector/extra_art.py
 """
+import json
 import os
 import sys
 
@@ -30,7 +34,11 @@ PARTS = {
 }
 
 if __name__ == "__main__":
-    export("M1911", PARTS)
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "traced.json"), encoding="utf-8") as f:
+        PARTS.update(json.load(f))
+    # Screws and the brass medallion on the rubber: too small and too even for the trace.
+    PARTS["grips_pachmayr"] += [dot(BLUE[4], 238.5, 162, 7), dot(BLUE[4], 169, 346.5, 7), dot("#9c8350", 216, 234, 12)]
+    export("M1911", PARTS, (748, 540))
     screws = {"#4b5057": "#4b5057"}
     recolor("M1911", "grips", "grips_rubber", {"#845440": POLYMER[1], **screws})
     recolor("M1911", "grips", "grips_g10", {"#845440": "#5b5f50", **screws})

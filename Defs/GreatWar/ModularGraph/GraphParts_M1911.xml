@@ -793,4 +793,165 @@
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M1911_Frame_M45A1</defName>
+    <label>M45A1 frame</label>
+    <description>Tan stainless steel frame with an accessory rail under the dust cover. The beavertail grip safety, flat mainspring housing and two-sided thumb safety are part of it.</description>
+    <family>M1911</family>
+    <slot>receiver</slot>
+    <actsAs><li>grip_safety</li></actsAs>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.36</massKg>
+    <required>true</required>
+    <ejectionPort>365,74</ejectionPort>
+    <chamberRound>340.5,46</chamberRound>
+    <firingHand>215,214</firingHand>
+    <internalStats><aimStability>1.5</aimStability><muzzleRise>-0.2</muzzleRise><aimSpeed>0.3</aimSpeed><operatingReliability>0.001</operatingReliability></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M1911/HDG_M1911_SlideStop</texPath>
+        <offset>285,117</offset>
+        <size>93,28</size>
+        <layer>12</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1911/HDG_M1911_ReceiverM45</texPath>
+        <offset>93,91</offset>
+        <size>446,300</size>
+        <layer>15</layer>
+      </li>
+    </layers>
+    <sockets>
+      <li><type>m1911_slide</type><point>400,139</point></li>
+      <li><type>m1911_barrel</type><point>368,84</point></li>
+      <li><type>m1911_recoil_spring</type><point>430,127</point></li>
+      <li><type>m1911_hammer</type><point>177.2,134</point></li>
+      <li><type>m1911_hammer_spring</type><point>158,249</point></li>
+      <li><type>m1911_trigger</type><point>266,186</point></li>
+      <li><type>m1911_grip</type><point>206,257</point></li>
+      <li><type>m1911_magwell</type><point>255,144</point></li>
+      <li><type>picatinny_handguard_bottom</type><point>495,162</point><stepPixels>24</stepPixels><minStep>-1</minStep><maxStep>1</maxStep><railTrack>hg_bottom</railTrack><trackOriginStep>0</trackOriginStep></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M1911_Slide_M45A1</defName>
+    <label>M45A1 slide</label>
+    <description>Tan slide with slanted grooves at both ends and Novak sights. The rear sight is ramped so that it does not snag on a holster, and three pale dots line up in poor light.</description>
+    <family>M1911</family>
+    <slot>slide</slot>
+    <actsAs><li>bolt</li></actsAs>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.33</massKg>
+    <blowback>true</blowback>
+    <required>true</required>
+    <sight><kind>IronFront</kind><ironPair>true</ironPair></sight>
+    <internalStats><operatingReliability>0.003</operatingReliability><momentOfInertia>0.003</momentOfInertia><aimSpeed>-0.5</aimSpeed><mechanicalPrecision>1</mechanicalPrecision><aimStability>0.5</aimStability></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M1911/HDG_M1911_SlideInner</texPath>
+        <offset>159,48</offset>
+        <size>488,101</size>
+        <layer>7</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1911/HDG_M1911_SlideM45</texPath>
+        <offset>157,120</offset>
+        <size>491,30</size>
+        <layer>14.5</layer>
+        <sourceRect>0,26,196,12</sourceRect>
+        <motion>BoltCarrier</motion>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1911/HDG_M1911_SlideM45</texPath>
+        <offset>157,55</offset>
+        <size>491,65</size>
+        <layer>17</layer>
+        <sourceRect>0,0,196,26</sourceRect>
+        <motion>BoltCarrier</motion>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1911/HDG_M1911_SightsNovak</texPath>
+        <offset>177,40</offset>
+        <size>465,29</size>
+        <layer>17.1</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m1911_slide</type>
+        <positions>true</positions>
+        <anchor>400,139</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M1911_Grips_Pachmayr</defName>
+    <label>Pachmayr grips</label>
+    <description>Wood panels joined by black rubber that wraps around the front of the grip, with ridges between the fingers. The hand always lands in the same place, if it is the right size.</description>
+    <family>M1911</family>
+    <slot>pistol_grip</slot>
+    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
+    <massKg>0.13</massKg>
+    <internalStats><aimSpeed>1.8</aimSpeed><aimStability>4.6</aimStability></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M1911/HDG_M1911_GripsPachmayr</texPath>
+        <offset>119,127</offset>
+        <size>191,257</size>
+        <layer>16</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m1911_grip</type>
+        <positions>true</positions>
+        <anchor>206,257</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M1911_Magazine_11</defName>
+    <label>11-round M1911 magazine</label>
+    <description>Long steel magazine that stands well out of the grip. It holds four rounds more than the one the pistol came with, and makes it awkward to carry in a holster.</description>
+    <family>M1911</family>
+    <slot>magazine</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
+    <massKg>0.24</massKg>
+    <capacity>11</capacity>
+    <magazineRound>252.7,81.7</magazineRound>
+    <internalStats><aimSpeed>-0.9</aimSpeed><momentOfInertia>0.001</momentOfInertia></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M1911/HDG_M1911_Follower</texPath>
+        <offset>146,106</offset>
+        <size>164,276</size>
+        <layer>2</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1911/HDG_M1911_MagazineRounds</texPath>
+        <offset>179,104</offset>
+        <size>128,176</size>
+        <layer>3</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M1911/HDG_M1911_Magazine11</texPath>
+        <offset>103,86</offset>
+        <size>212,403</size>
+        <layer>6</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m1911_magwell</type>
+        <positions>true</positions>
+        <anchor>255,144</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
 </Defs>

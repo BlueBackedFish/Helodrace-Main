@@ -12,7 +12,7 @@ Nothing is drawn by hand on top of it. The result goes to
   "parts": {name: {"file": "build1", "objects": ["regex", ...], "ramp": [far color, ..., near color],
                    "range_cm": [far, near] (depth from the middle of the gun), "flat": step, "faces": degrees, "contrast": share of the ramp between faces that meet,
                    "paint": [[x0, y0, x1, y1, ramp], ...] (faces of another material: those centred in the canvas box),
-                   "join": [[x, y, x, y], ...] (two canvas points on faces that the mesh splits but the real part does not), "clip_cm": [rear, front],
+                   "join": [[x, y, x, y], ...] (two canvas points on faces that the mesh splits but the real part does not), "clip_cm": [rear, front], "from_cm": depth (what lies further in is left out: the far wall seen through a port),
                    "panel": [[x0, y0, x1, y1, far cm, near cm], ...] (a sunk panel whose edge is too soft to split the face: what lies between the two depths in the box is a face of its own),
                    "solid": [[x0, y0, x1, y1], ...] (everything in the box is one face),
                    "wheel": [[x0, y0, x1, y1], ...] (a thumbwheel in the box: one tone, with lines across it for the grip),
@@ -329,7 +329,7 @@ def shapes(objects, spec, canvas):
         near = canvas["middle_cm"] - v[:, 0]           # the right side faces the viewer
         lo, hi = spec.get("clip_cm", (-1e9, 1e9))
         for t, i in zip(f, face):
-            if lo <= v[t, 2].mean() <= hi:
+            if lo <= v[t, 2].mean() <= hi and near[t].mean() >= spec.get("from_cm", -1e9):
                 tris.append((0, "m", list(zip(x[t], y[t])), near[t], i))
     mat, z, number, offset = raster(tris, ["m"])
     if "from_px" in spec:
