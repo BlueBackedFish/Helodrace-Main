@@ -41,6 +41,8 @@
   <HD_SharpshooterMode_Normal>Normal fire</HD_SharpshooterMode_Normal>
   <HD_SharpshooterMode_Fanning>Fanning</HD_SharpshooterMode_Fanning>
   <HD_SharpshooterMode_Fanning_Desc>Switches between normal aimed fire and close-range fanning.</HD_SharpshooterMode_Fanning_Desc>
+  <HD_SharpshooterMode_RapidFire>Rapid fire</HD_SharpshooterMode_RapidFire>
+  <HD_SharpshooterMode_RapidFire_Desc>Switches between normal aimed fire and quick short-range shots from the hip, the lever worked without pause.</HD_SharpshooterMode_RapidFire_Desc>
   <HD_SharpshooterMode_DoubleTap>Double tap</HD_SharpshooterMode_DoubleTap>
   <HD_SharpshooterMode_DoubleTap_Desc>Switches between normal fire and a fast two-shot follow-up.</HD_SharpshooterMode_DoubleTap_Desc>
   <HD_M8Flare_HighAngle>High-angle flare</HD_M8Flare_HighAngle>

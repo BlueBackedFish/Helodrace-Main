@@ -32,8 +32,15 @@
 
     <comps>
       <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
-      <!-- The mode comes from the gun's role (CompGraphModularWeapon), not a second verb. -->
-      <li Class="Helodrace.CompProperties_SharpshooterWeapon" />
+      <!-- Its own mode: worked fast from the hip, not the role's. -->
+      <li Class="Helodrace.CompProperties_SharpshooterWeapon">
+        <altVerbIndex>1</altVerbIndex>
+        <altCooldownMultiplier>0.7</altCooldownMultiplier>
+        <altAccuracyMultiplier>0.8</altAccuracyMultiplier>
+        <altModeFromHip>true</altModeFromHip>
+        <altModeLabelKey>HD_SharpshooterMode_RapidFire</altModeLabelKey>
+        <modeDescriptionKey>HD_SharpshooterMode_RapidFire_Desc</modeDescriptionKey>
+      </li>
     </comps>
     <verbs>
       <li Class="Helodrace.VerbProperties_Shotgun">
@@ -42,6 +49,18 @@
         <defaultProjectile>HD_Bullet_12Gauge00Buck_Proj</defaultProjectile>
         <warmupTime>1.0</warmupTime>
         <range>15.9</range>
+        <burstShotCount>1</burstShotCount>
+        <ticksBetweenBurstShots>0</ticksBetweenBurstShots>
+        <pelletCount>9</pelletCount>
+        <spreadAngle>1.0</spreadAngle>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+      <li Class="Helodrace.VerbProperties_Shotgun">
+        <verbClass>Helodrace.Verb_ShootShotgun</verbClass>
+        <hasStandardCommand>false</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_12Gauge00Buck_Proj</defaultProjectile>
+        <warmupTime>0.3</warmupTime>
+        <range>6.9</range>
         <burstShotCount>1</burstShotCount>
         <ticksBetweenBurstShots>0</ticksBetweenBurstShots>
         <pelletCount>9</pelletCount>

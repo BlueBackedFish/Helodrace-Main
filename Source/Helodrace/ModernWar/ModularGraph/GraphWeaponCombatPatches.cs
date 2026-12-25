@@ -13,6 +13,8 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             if (__instance is Verb_ShootModularUnderbarrel) return;
             CompGraphModularWeapon comp = __instance?.EquipmentSource?.TryGetComp<CompGraphModularWeapon>();
+            // A mode verb of the gun's own fires as its def says.
+            if (comp?.Sharpshooter?.AltVerb == __instance) return;
             GraphWeaponStats stats = comp?.Stats;
             if (stats == null) return;
             __result = comp.ModeBurstInterval(stats.BurstIntervalTicks > 0 ? stats.BurstIntervalTicks : __result);
@@ -29,6 +31,8 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             if (__instance is Verb_ShootModularUnderbarrel) return;
             CompGraphModularWeapon comp = __instance?.EquipmentSource?.TryGetComp<CompGraphModularWeapon>();
+            // A mode verb of the gun's own fires as its def says.
+            if (comp?.Sharpshooter?.AltVerb == __instance) return;
             GraphWeaponStats stats = comp?.Stats;
             if (stats != null) __result = comp.ModeBurstShots(stats.BurstShots);
         }

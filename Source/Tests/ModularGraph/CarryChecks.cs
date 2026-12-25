@@ -309,23 +309,44 @@ public sealed partial class Checks
         yield return 5;
     }
 
-    /// <summary>Taking aim: shouldered in the upper two rows, from the hip in the lowest, a column per direction.</summary>
+    /// <summary>Taking aim: shouldered in the upper two rows, from the hip in the rest, a column per direction.</summary>
     IEnumerable<int> AimChecks(Map map, IntVec3 spot)
     {
-        var rows = new (string gun, bool special)[] { ("HD_Gun_M4A1_Weapon", false), ("HD_Gun_ColtSAA_Weapon", false), ("HD_Gun_ColtSAA_Weapon", true) };
+        var rows = new (string gun, bool special)[] { ("HD_Gun_M4A1_Weapon", false), ("HD_Gun_ColtSAA_Weapon", false), ("HD_Gun_ColtSAA_Weapon", true),
+            ("HD_Gun_Henry_Weapon", true), ("HD_Gun_WinM1887_Weapon", true) };
+        // A gun with a mode verb of its own fires it as the def says, whatever its role would do.
+        foreach (GraphWeaponFrameDef frame in DefDatabase<GraphWeaponFrameDef>.AllDefsListForReading)
+        {
+            ThingDef def = frame.weapon;
+            if (def?.GetCompProperties<CompProperties_SharpshooterWeapon>() == null) continue;
+            Pawn pawn = Carrier(def);
+            GenSpawn.Spawn(pawn, spot, map);
+            var mode = pawn.equipment.Primary.TryGetComp<CompSharpshooterWeapon>();
+            var graph = pawn.equipment.Primary.TryGetComp<CompGraphModularWeapon>();
+            if (mode.AltVerb == null) { pawn.Destroy(); continue; }
+            float usual = pawn.equipment.Primary.GetStatValue(StatDefOf.RangedWeapon_Cooldown);
+            float usualAim = pawn.equipment.PrimaryEq.PrimaryVerb.WarmupTime;
+            int usualShots = pawn.equipment.PrimaryEq.PrimaryVerb.BurstShotCount;
+            bool on = mode.TrySetMode(true);
+            Verb verb = mode.AltVerb;
+            Check(on == mode.CanUseSharpshooterMode && (!on || pawn.equipment.PrimaryEq.PrimaryVerb == verb) && verb.BurstShotCount == verb.verbProps.burstShotCount && verb.TicksBetweenBurstShots == verb.verbProps.ticksBetweenBurstShots,
+                $"{def.defName} in {(on ? mode.CurrentModeLabel : "a mode its holder lacks")}: {usualShots} -> {verb.BurstShotCount} shots every {verb.TicksBetweenBurstShots} ticks to {verb.EffectiveRange:0.0} cells (its role {graph.Role?.defName} would fire {graph.FireMode?.BurstShots(graph.Stats?.BurstShots ?? 1)}), "
+                + $"aim {usualAim:0.00} -> {verb.WarmupTime:0.00} s, recovery {usual:0.00} -> {pawn.equipment.Primary.GetStatValue(StatDefOf.RangedWeapon_Cooldown):0.00} s");
+            pawn.Destroy();
+        }
         var directions = new[] { new IntVec3(6, 0, 0), new IntVec3(6, 0, -6), new IntVec3(0, 0, -6), new IntVec3(-6, 0, 0), new IntVec3(-6, 0, 6), new IntVec3(0, 0, 6) };
         var pawns = new List<Pawn>();
         for (int row = 0; row < rows.Length; row++)
             for (int i = 0; i < directions.Length; i++)
             {
                 Pawn pawn = Carrier(Def<ThingDef>(rows[row].gun));
-                GenSpawn.Spawn(pawn, spot + new IntVec3(i * 2 - 5, 0, 2 - row * 2), map);
+                GenSpawn.Spawn(pawn, spot + new IntVec3(i * 2 - 5, 0, 4 - row * 2), map);
                 pawn.drafter.Drafted = true;
                 var mode = pawn.equipment.Primary.TryGetComp<CompSharpshooterWeapon>();
                 if (rows[row].special) Check(mode.TrySetMode(true), rows[row].gun + " goes into its special mode");
                 pawns.Add(pawn);
             }
-        Find.CameraDriver.SetRootPosAndSize(spot.ToVector3Shifted(), 3.8f);
+        Find.CameraDriver.SetRootPosAndSize(spot.ToVector3Shifted(), 5.2f);
         for (int i = 0; i < 3; i++) Find.TickManager.DoSingleTick();
         yield return 60;
         for (int i = 0; i < pawns.Count; i++)
@@ -345,6 +366,8 @@ public sealed partial class Checks
             bool hip = rows[i / directions.Length].special;
             Check(HelodAimHeight.FromHip(pawns[i], pawns[i].equipment.Primary) == hip && (hip ? raised < 0.05f : raised > 0.09f),
                 $"{rows[i / directions.Length].gun} aimed at {angle:0} from the {(hip ? "hip" : "shoulder")} is drawn {raised:0.00} above the game's height");
+            bool still = HelodAimHeight.HeadMove(pawns[i], pawns[i].Rotation) == System.Numerics.Vector3.Zero && HelodAimHeight.Lean(pawns[i], pawns[i].Rotation) == 0f;
+            Check(still == hip, $"{rows[i / directions.Length].gun} aimed at {angle:0} from the {(hip ? "hip leaves the head and body alone" : "shoulder brings the head to the stock")}");
         }
         Shot("carry-aim.png");
         yield return 10;

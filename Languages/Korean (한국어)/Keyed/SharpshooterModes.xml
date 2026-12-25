@@ -4,6 +4,8 @@
   <HD_SharpshooterMode_Normal>Normal fire</HD_SharpshooterMode_Normal>
   <HD_SharpshooterMode_Fanning>Fanning</HD_SharpshooterMode_Fanning>
   <HD_SharpshooterMode_Fanning_Desc>Switches between normal aimed fire and close-range fanning.</HD_SharpshooterMode_Fanning_Desc>
+  <HD_SharpshooterMode_RapidFire>속사</HD_SharpshooterMode_RapidFire>
+  <HD_SharpshooterMode_RapidFire_Desc>일반 조준 사격과, 총을 허리춤에 두고 레버를 쉬지 않고 당겨 가까운 적을 빠르게 쏘는 사격 사이를 전환합니다.</HD_SharpshooterMode_RapidFire_Desc>
   <HD_SharpshooterMode_DoubleTap>Double tap</HD_SharpshooterMode_DoubleTap>
   <HD_SharpshooterMode_DoubleTap_Desc>Switches between normal fire and a fast two-shot follow-up.</HD_SharpshooterMode_DoubleTap_Desc>
 </LanguageData>

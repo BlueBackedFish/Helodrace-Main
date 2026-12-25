@@ -48,8 +48,14 @@ THING = """  <ThingDef ParentName="BaseMakeableGun">
     <recipeMaker Inherit="False" IsNull="True" />
     <comps>
       <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
-      <!-- The mode comes from the gun's role (CompGraphModularWeapon), not a second verb. -->
-      <li Class="Helodrace.CompProperties_SharpshooterWeapon" />
+      <!-- Its own mode: worked fast from the hip, not the role's. -->
+      <li Class="Helodrace.CompProperties_SharpshooterWeapon">
+        <altVerbIndex>1</altVerbIndex>
+        <altCooldownMultiplier>0.6</altCooldownMultiplier>
+        <altModeFromHip>true</altModeFromHip>
+        <altModeLabelKey>HD_SharpshooterMode_RapidFire</altModeLabelKey>
+        <modeDescriptionKey>HD_SharpshooterMode_RapidFire_Desc</modeDescriptionKey>
+      </li>
     </comps>
     <verbs>
       <li>
@@ -58,6 +64,15 @@ THING = """  <ThingDef ParentName="BaseMakeableGun">
         <defaultProjectile>HD_Bullet_4440_Proj</defaultProjectile>
         <warmupTime>1.1</warmupTime>
         <range>31.9</range>
+        <burstShotCount>1</burstShotCount>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>false</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_4440_Proj</defaultProjectile>
+        <warmupTime>0.3</warmupTime>
+        <range>13.9</range>
         <burstShotCount>1</burstShotCount>
         <muzzleFlashScale>0</muzzleFlashScale>
       </li>

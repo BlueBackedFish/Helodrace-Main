@@ -404,8 +404,8 @@ namespace Helodrace.ModernWar.ModularGraph
             }
         }
 
-        /// <summary>The mode is on and ready to fire.</summary>
-        public bool ModeEffective => FireMode != null && Sharpshooter?.AltModeEffective == true;
+        /// <summary>The role's mode is on and ready to fire. A gun with a mode verb of its own does not use the role's.</summary>
+        public bool ModeEffective => FireMode != null && Sharpshooter?.Source == this && Sharpshooter.AltModeEffective;
 
         /// <summary>Shots per pull: the mode's burst when it is effective, else the trigger group's.</summary>
         public int ModeBurstShots(int burst) => ModeEffective ? FireMode.BurstShots(burst) : burst;
