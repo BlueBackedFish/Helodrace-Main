@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 6.8x51mm Common (51.2 mm case, 71.8 mm overall, .277 Fury), the M7's cartridge.
+       Velocity: 113 gr (7.32 g) hybrid ball at 980 m/s from a 16-inch barrel, 3483 J (en.wikipedia.org/wiki/.277_Fury). Neither the weight nor the
+       speed of the military M1186 and M1184 bullets is published, so both use this load's; the reduced-range bullet is an estimate.
+       Placed above 7.62x51mm: the ball load pierces like M993 (0.48) less its tungsten core, and the tungsten load a little more than M1158 (0.56).
+       Art: ArtSource/Ammo68/make_ammo68.py. -->
+
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_6851GP_Proj</defName>
+    <label>6.8x51mm M1186 bullet</label>
+    <thingClass>Helodrace.Projectile_BallisticBullet</thingClass>
+    <graphicData><texPath>Things/Projectile/Bullet_Small</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>7.32</projectileMassGrams><referenceVelocityMetersPerSecond>980</referenceVelocityMetersPerSecond><referenceBarrelInches>16</referenceBarrelInches><velocityHalfDistance>70</velocityHalfDistance><diameterMillimeters>7.06</diameterMillimeters><penetratorClass>HardSteel</penetratorClass></li></modExtensions>
+    <projectile><damageDef>Bullet</damageDef><damageAmountBase>15</damageAmountBase><armorPenetrationBase>0.42</armorPenetrationBase><stoppingPower>0.85</stoppingPower><speed>102</speed></projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_Ammunition_6851GP_Ammo</defName>
+    <label>6.8x51mm M1186 cartridge (GP)</label>
+    <description>Standard cartridge of the infantry's 6.8mm weapons. A steel case head under the brass body withstands far higher pressure than an all-brass case, so the bullet leaves even a short barrel very fast, and its bare steel tip goes through cover and light armor.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_6851GP</texPath></graphicData>
+    <statBases><Mass>0.0216</Mass><MarketValue>5</MarketValue></statBases>
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
+      <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+      <ammunitionType>6.8 M1186 (GP)</ammunitionType><ammunitionCaliber>68x51</ammunitionCaliber>
+      <projectileOverride>HD_Bullet_6851GP_Proj</projectileOverride>
+      <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_6851GP</feedingRoundTexPath>
+    </li></comps>
+  </ThingDef>
+
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_6851SP_Proj</defName>
+    <label>6.8x51mm M1184 bullet</label>
+    <thingClass>Helodrace.Projectile_BallisticBullet</thingClass>
+    <graphicData><texPath>Things/Projectile/Bullet_Small</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>7.32</projectileMassGrams><referenceVelocityMetersPerSecond>980</referenceVelocityMetersPerSecond><referenceBarrelInches>16</referenceBarrelInches><velocityHalfDistance>70</velocityHalfDistance><diameterMillimeters>7.06</diameterMillimeters><penetratorClass>Tungsten</penetratorClass></li></modExtensions>
+    <projectile><damageDef>Bullet</damageDef><damageAmountBase>13</damageAmountBase><armorPenetrationBase>0.62</armorPenetrationBase><stoppingPower>0.6</stoppingPower><speed>102</speed></projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_Ammunition_6851SP_Ammo</defName>
+    <label>6.8x51mm M1184 cartridge (SP)</label>
+    <description>Special-purpose 6.8mm cartridge with a tungsten penetrator. It is kept for opponents in hard body armor plates that stop other rifle bullets.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_6851SP</texPath></graphicData>
+    <statBases><Mass>0.022</Mass><MarketValue>9</MarketValue></statBases>
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
+      <requiredResearch><li>HelodAdvancedAmmunition</li></requiredResearch>
+      <ammunitionType>6.8 M1184 (SP)</ammunitionType><ammunitionCaliber>68x51</ammunitionCaliber>
+      <projectileOverride>HD_Bullet_6851SP_Proj</projectileOverride>
+      <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_6851SP</feedingRoundTexPath>
+    </li></comps>
+  </ThingDef>
+
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_6851RR_Proj</defName>
+    <label>6.8x51mm M1188 bullet</label>
+    <thingClass>Helodrace.Projectile_BallisticBullet</thingClass>
+    <graphicData><texPath>Things/Projectile/Bullet_Small</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>5.2</projectileMassGrams><referenceVelocityMetersPerSecond>850</referenceVelocityMetersPerSecond><referenceBarrelInches>16</referenceBarrelInches><velocityHalfDistance>32</velocityHalfDistance><diameterMillimeters>7.06</diameterMillimeters><penetratorClass>Soft</penetratorClass></li></modExtensions>
+    <projectile><damageDef>Bullet</damageDef><damageAmountBase>11</damageAmountBase><armorPenetrationBase>0.2</armorPenetrationBase><stoppingPower>0.55</stoppingPower><speed>92</speed></projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_Ammunition_6851RR_Ammo</defName>
+    <label>6.8x51mm M1188 cartridge (reduced range)</label>
+    <description>Training cartridge with a light bullet that loses its speed early, so that 6.8mm rifles can be fired on ranges built for smaller calibers. It works the action like the service cartridge but hits less hard.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_6851RR</texPath></graphicData>
+    <statBases><Mass>0.019</Mass><MarketValue>3</MarketValue></statBases>
+    <comps><li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
+      <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+      <ammunitionType>6.8 M1188 (reduced range)</ammunitionType><ammunitionCaliber>68x51</ammunitionCaliber>
+      <projectileOverride>HD_Bullet_6851RR_Proj</projectileOverride>
+      <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_6851RR</feedingRoundTexPath>
+    </li></comps>
+  </ThingDef>
+
+</Defs>

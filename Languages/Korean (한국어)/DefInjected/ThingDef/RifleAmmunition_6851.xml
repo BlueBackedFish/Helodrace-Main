@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Bullet_6851GP_Proj.label>6.8×51mm M1186 탄자</HD_Bullet_6851GP_Proj.label>
+  <HD_Ammunition_6851GP_Ammo.label>6.8×51mm M1186 탄약 (GP)</HD_Ammunition_6851GP_Ammo.label>
+  <HD_Ammunition_6851GP_Ammo.description>보병용 6.8mm 화기의 기본 탄약입니다. 황동 몸통 아래를 강철로 만든 탄피는 황동 탄피보다 훨씬 높은 압력을 견디므로 짧은 총열에서도 탄자가 매우 빠르게 나갑니다. 드러난 강철 탄두 끝은 엄폐물과 가벼운 방탄재를 뚫습니다.</HD_Ammunition_6851GP_Ammo.description>
+  <HD_Ammunition_6851GP_Ammo.comps.0.ammunitionType>6.8 M1186 (GP)</HD_Ammunition_6851GP_Ammo.comps.0.ammunitionType>
+  <HD_Bullet_6851SP_Proj.label>6.8×51mm M1184 탄자</HD_Bullet_6851SP_Proj.label>
+  <HD_Ammunition_6851SP_Ammo.label>6.8×51mm M1184 탄약 (SP)</HD_Ammunition_6851SP_Ammo.label>
+  <HD_Ammunition_6851SP_Ammo.description>텅스텐 관통자를 넣은 특수 목적 6.8mm 탄약입니다. 다른 소총탄을 막아 내는 단단한 방탄판을 입은 상대에게 쓰려고 아껴 둡니다.</HD_Ammunition_6851SP_Ammo.description>
+  <HD_Ammunition_6851SP_Ammo.comps.0.ammunitionType>6.8 M1184 (SP)</HD_Ammunition_6851SP_Ammo.comps.0.ammunitionType>
+  <HD_Bullet_6851RR_Proj.label>6.8×51mm M1188 탄자</HD_Bullet_6851RR_Proj.label>
+  <HD_Ammunition_6851RR_Ammo.label>6.8×51mm M1188 탄약 (단거리)</HD_Ammunition_6851RR_Ammo.label>
+  <HD_Ammunition_6851RR_Ammo.description>가벼운 탄자가 일찍 속도를 잃는 훈련용 탄약입니다. 작은 구경에 맞춰 만든 사격장에서도 6.8mm 소총을 쏠 수 있습니다. 총은 실전 탄약처럼 작동하지만 위력은 약합니다.</HD_Ammunition_6851RR_Ammo.description>
+  <HD_Ammunition_6851RR_Ammo.comps.0.ammunitionType>6.8 M1188 (단거리)</HD_Ammunition_6851RR_Ammo.comps.0.ammunitionType>
+</LanguageData>

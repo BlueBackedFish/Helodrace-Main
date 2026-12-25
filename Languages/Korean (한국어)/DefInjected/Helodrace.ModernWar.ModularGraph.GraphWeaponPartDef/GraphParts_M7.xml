@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_M7_Receiver.label>M7 총몸</HDG_M7_Receiver.label>
+  <HDG_M7_Receiver.description>보병용 6.8mm 소총의 알루미늄 총몸으로, 윗면 전체에 레일이 있습니다. 회전 노리쇠와 복좌 용수철 두 개, 방아쇠 뭉치가 안에 들어 있습니다. 조정간, 탄창 멈치, 노리쇠 멈치는 양쪽 어디서나 조작할 수 있고, 뒤쪽 장전 손잡이 말고도 왼쪽에 하나가 더 있습니다.</HDG_M7_Receiver.description>
+  <HDG_M7_Barrel_13.label>M7 13인치 총열</HDG_M7_Barrel_13.label>
+  <HDG_M7_Barrel_13.description>6.8mm 탄약의 높은 압력을 견디는 두꺼운 330mm 총열입니다. 가스 블록과 단행정 피스톤이 총열덮개 안쪽에서 총열 위에 얹혀 있습니다. 총몸 앞쪽의 나사 두 개로 고정되어 야전에서도 갈아 끼울 수 있습니다.</HDG_M7_Barrel_13.description>
+  <HDG_M7_Handguard.label>M7 M-LOK 총열덮개</HDG_M7_Handguard.label>
+  <HDG_M7_Handguard.description>총열에 닿지 않는 가벼운 알루미늄 총열덮개입니다. 비스듬한 구멍이 열을 식히고, 윗면 레일은 총몸 레일과 이어지며, 옆면과 아랫면에는 M-LOK 홈이 나 있습니다.</HDG_M7_Handguard.description>
+  <HDG_M7_FlashHider.label>M7 신속 분리식 소염기</HDG_M7_FlashHider.label>
+  <HDG_M7_FlashHider.description>세 갈래로 갈라진 소염기입니다. 뒤쪽의 경사진 턱과 돌기에 소음기가 맞물려 잠깁니다.</HDG_M7_FlashHider.description>
+  <HDG_M7_Suppressor.label>6.8mm 신속 분리식 소음기</HDG_M7_Suppressor.label>
+  <HDG_M7_Suppressor.description>금속을 적층 제조하여 만든 소음기로, 강철 고리로 소염기 위에 잠급니다. 화약 가스를 총몸 쪽으로 되밀지 않고 앞으로 내보내어 사수가 덜 들이마십니다. 탄약 소리가 커서 분대 위치가 드러나기 쉬우므로 처음부터 이 소음기와 함께 지급됩니다.</HDG_M7_Suppressor.description>
+  <HDG_M7_StockTube.label>M7 접이식 개머리판 튜브</HDG_M7_StockTube.label>
+  <HDG_M7_StockTube.description>총몸 뒤쪽 레일에 끼우는 강철 경첩과, 카빈용 신축식 개머리판을 끼우는 튜브입니다. 복좌 용수철이 노리쇠 위에 있어 튜브 속은 비어 있고, 개머리판을 접은 채로도 쏠 수 있습니다.</HDG_M7_StockTube.description>
+  <HDG_M7_Magazine_25.label>M7 25발 탄창</HDG_M7_Magazine_25.label>
+  <HDG_M7_Magazine_25.description>6.8mm 탄약 스물다섯 발이 들어가는 폴리머 탄창입니다. 탄창 입구는 강철이고 옆면에는 격자 모양 돌기가 있습니다. 탄약 길이가 7.62mm와 같아서 옛 소총 탄창과 몸통이 같습니다.</HDG_M7_Magazine_25.description>
+</LanguageData>

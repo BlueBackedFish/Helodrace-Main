@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M7 (SIG MCX Spear): graph-modded infantry rifle, new to the mod and drawn from a glTF model (ArtSource/M7Vector).
+     Its pistol grip, stock, scope mount and scope are AR-15 parts. Its 6.8x51mm cartridges are in
+     Defs/ModernWar/Items/RifleAmmunition_6851.xml. -->
+<Defs>
+  <ThingDef ParentName="BaseHumanMakeableGun">
+    <defName>HD_Gun_M7_Weapon</defName>
+    <label>M7</label>
+    <description>The infantry rifle meant to follow the M4A1. It keeps the controls that soldiers know but works with a gas piston and fires a 6.8mm cartridge at very high pressure, which carries farther and pierces more than either 5.56mm or 7.62mm ball. The price is weight and recoil: with its suppressor and scope it is nearly twice as heavy as a bare M4A1, and a magazine holds five rounds fewer.</description>
+    <graphicData>
+      <!-- The texPath image is the item icon; on the map the gun is drawn from its parts. -->
+      <texPath>Weapons/ModularGraph/M7/HDG_M7_Assembled</texPath>
+      <graphicClass>Helodrace.ModernWar.ModularGraph.Graphic_GraphModularWeapon</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <soundInteract>Interact_Rifle</soundInteract>
+    <weaponTags>
+      <li>HD_ModernWarWeapon</li>
+      <li>IndustrialGunAdvanced</li>
+    </weaponTags>
+    <statBases>
+      <WorkToMake>62000</WorkToMake>
+      <!-- 3.8 kg bare and 4.46 kg with the suppressor (en.wikipedia.org/wiki/XM7), and a magazine, scope mount and scope. -->
+      <Mass>5.4</Mass>
+      <MarketValue>1850</MarketValue>
+      <MaxHitPoints>100</MaxHitPoints>
+      <!-- Near the M14 (0.60, 0.76, 0.82, 0.75): flatter flight and a scope, but a shorter barrel. -->
+      <AccuracyTouch>0.62</AccuracyTouch>
+      <AccuracyShort>0.77</AccuracyShort>
+      <AccuracyMedium>0.83</AccuracyMedium>
+      <AccuracyLong>0.75</AccuracyLong>
+      <RangedWeapon_Cooldown>1.6</RangedWeapon_Cooldown>
+    </statBases>
+    <costList>
+      <Steel>75</Steel>
+      <HD_GeneralMachinePart>13</HD_GeneralMachinePart>
+    </costList>
+    <recipeMaker Inherit="False" IsNull="True" />
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_6851GP_Proj</defaultProjectile>
+        <warmupTime>1.0</warmupTime>
+        <range>34.9</range>
+        <burstShotCount>3</burstShotCount>
+        <ticksBetweenBurstShots>5</ticksBetweenBurstShots>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>stock</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>9</power>
+        <cooldownTime>2</cooldownTime>
+      </li>
+    </tools>
+    <comps>
+      <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
+    </comps>
+    <modExtensions>
+      <li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>3</HD_Turning><HD_Milling>3</HD_Milling></requirements></li>
+      <!-- The capacity comes from the installed magazine; this one is for other mods that read it. -->
+      <li Class="Helodrace.PersonalMagazineExtension"><capacity>25</capacity><reloadSeconds>2.9</reloadSeconds><cycleSeconds>0.4</cycleSeconds><altCycleSeconds>0.4</altCycleSeconds><warmupFactor>1.1</warmupFactor></li>
+    </modExtensions>
+  </ThingDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+    <defName>HDG_Frame_M7</defName>
+    <label>M7</label>
+    <weapon>HD_Gun_M7_Weapon</weapon>
+    <family>M7</family>
+    <!-- Estimated: no cyclic rate is published. -->
+    <roundsPerMinute>750</roundsPerMinute>
+    <internalStats>
+      <recoilImpulse>5.6</recoilImpulse>
+      <muzzleRise>4.6</muzzleRise>
+      <aimSpeed>60</aimSpeed>
+      <aimStability>63</aimStability>
+      <mechanicalPrecision>75</mechanicalPrecision>
+      <momentOfInertia>0.04</momentOfInertia>
+      <identificationDistanceMeters>320</identificationDistanceMeters>
+      <receiverLengthMeters>0.26</receiverLengthMeters>
+      <naturalSupport>0.12</naturalSupport>
+      <massPositionMeters>0</massPositionMeters>
+    </internalStats>
+    <!-- 10.6 cm: at the bolt catch the bolt face has just passed the rim of the next round (measured on the model). -->
+    <carrierTravel>255</carrierTravel>
+    <automaticBurstShots>3</automaticBurstShots>
+    <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_6851</casingTexPath>
+    <casingRotation>90</casingRotation>
+    <casingSize>36.1,125</casingSize>
+    <casingSourceRect>113,86,30,104</casingSourceRect>
+    <!-- Under the bolt carrier (10) and the barrel (11): seen only through the open port. -->
+    <chamberLayer>9.5</chamberLayer>
+    <!-- 7.32 g at 980 m/s from 16 inches, so about 944 m/s and 3.26 kJ from the 13-inch barrel. Energy is relative to 1806 J; velocity is
+         carried to a 20-inch barrel (GunCartridgeDef.ToGraph). -->
+    <cartridge>
+      <boreMm>7.06</boreMm>
+      <energy>1.81</energy>
+      <velocityMs>1020</velocityMs>
+      <bulletLengthMm>30</bulletLengthMm>
+    </cartridge>
+    <ammoCutaway><li>receiver</li><li>magazine</li></ammoCutaway>
+    <slotGroups>
+      <li><key>receiver</key><slots><li>receiver</li><li>pistol_grip</li><li>magazine</li></slots></li>
+      <li><key>barrel</key><slots><li>barrel</li><li>muzzle</li><li>suppressor</li></slots></li>
+      <li><key>furniture</key><slots><li>handguard</li><li>buffer_tube</li><li>stock</li><li>underbarrel</li></slots></li>
+      <li><key>rail</key><slots><li>front_sight</li><li>rear_sight</li><li>optic_mount</li><li>optic</li><li>magnifier</li><li>backup_optic</li><li>rail_handguard_top</li><li>rail_handguard_bottom</li><li>bipod</li></slots></li>
+      <li><key>ammo</key><slots><li>ammunition</li></slots></li>
+    </slotGroups>
+    <defaultAmmo>HD_Ammunition_6851GP_Ammo</defaultAmmo>
+    <ammunition>
+      <li><ammo>HD_Ammunition_6851GP_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_6851GP</roundTexPath><boreMm>7.06</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,2,30,187</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_6851SP_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_6851SP</roundTexPath><boreMm>7.06</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,2,30,187</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_6851RR_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_6851RR</roundTexPath><boreMm>7.06</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,2,30,187</roundSourceRect></li>
+    </ammunition>
+    <inspectPoses>
+      <li>
+        <slot>magazine</slot>
+        <moves>
+          <li>
+            <slot>magazine</slot>
+            <direction>0,1</direction>
+            <fraction>0.7</fraction>
+          </li>
+        </moves>
+      </li>
+    </inspectPoses>
+    <defaultParts>
+      <li>HDG_M7_Receiver</li>
+      <li>HDG_AR15_Grip_SIG</li>
+      <li>HDG_M7_Magazine_25</li>
+      <li>HDG_M7_Barrel_13</li>
+      <li>HDG_M7_FlashHider</li>
+      <li>HDG_M7_Suppressor</li>
+      <li>HDG_M7_Handguard</li>
+      <li>HDG_M7_StockTube</li>
+      <li>HDG_AR15_Stock_SLK</li>
+      <li>HDG_AR15_ScopeMount_SIG</li>
+      <li>HDG_AR15_Optic_Tango6T</li>
+    </defaultParts>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+</Defs>

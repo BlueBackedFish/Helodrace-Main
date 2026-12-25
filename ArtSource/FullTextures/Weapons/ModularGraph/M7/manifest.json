@@ -1,0 +1,147 @@
+{
+  "weapon": "M7",
+  "source": "ArtSource/M7Vector/m7.svg",
+  "canvas_px": [
+    2620,
+    860
+  ],
+  "scale_px_per_cm": 24.04592,
+  "picatinny_pitch_px": 24.0,
+  "reference": {},
+  "legacyScale": null,
+  "parts": {
+    "g_m7_barrel": {
+      "file": "HDG_M7_Barrel.png",
+      "x": 1318,
+      "y": 261,
+      "w": 818,
+      "h": 78
+    },
+    "g_m7_bolt": {
+      "file": "HDG_M7_Bolt.png",
+      "x": 1078,
+      "y": 213,
+      "w": 755,
+      "h": 118
+    },
+    "g_m7_charging_handle": {
+      "file": "HDG_M7_ChargingHandle.png",
+      "x": 797,
+      "y": 195,
+      "w": 492,
+      "h": 30
+    },
+    "g_m7_controls": {
+      "file": "HDG_M7_Controls.png",
+      "x": 947,
+      "y": 345,
+      "w": 180,
+      "h": 82
+    },
+    "g_m7_dust_cover": {
+      "file": "HDG_M7_DustCover.png",
+      "x": 1097,
+      "y": 308,
+      "w": 238,
+      "h": 70
+    },
+    "g_m7_gas_block": {
+      "file": "HDG_M7_GasBlock.png",
+      "x": 1830,
+      "y": 216,
+      "w": 262,
+      "h": 115
+    },
+    "g_m7_hammer": {
+      "file": "HDG_M7_Hammer.png",
+      "x": 1063,
+      "y": 282,
+      "w": 59,
+      "h": 120
+    },
+    "g_m7_handguard": {
+      "file": "HDG_M7_Handguard.png",
+      "x": 1323,
+      "y": 185,
+      "w": 734,
+      "h": 193
+    },
+    "g_m7_magazine_25": {
+      "file": "HDG_M7_Magazine25.png",
+      "x": 1115,
+      "y": 314,
+      "w": 209,
+      "h": 495
+    },
+    "g_m7_muzzle": {
+      "file": "HDG_M7_Muzzle.png",
+      "x": 2099,
+      "y": 267,
+      "w": 121,
+      "h": 66
+    },
+    "g_m7_receiver_inner": {
+      "file": "HDG_M7_ReceiverInner.png",
+      "x": 1090,
+      "y": 240,
+      "w": 260,
+      "h": 105
+    },
+    "g_m7_receiver_lower": {
+      "file": "HDG_M7_ReceiverLower.png",
+      "x": 733,
+      "y": 223,
+      "w": 624,
+      "h": 291
+    },
+    "g_m7_receiver_upper": {
+      "file": "HDG_M7_ReceiverUpper.png",
+      "x": 824,
+      "y": 185,
+      "w": 883,
+      "h": 193
+    },
+    "g_m7_recoil_spring": {
+      "file": "HDG_M7_RecoilSpring.png",
+      "x": 824,
+      "y": 222,
+      "w": 390,
+      "h": 28
+    },
+    "g_m7_stock_hinge": {
+      "file": "HDG_M7_StockHinge.png",
+      "x": 691,
+      "y": 230,
+      "w": 66,
+      "h": 120
+    },
+    "g_m7_stock_tube": {
+      "file": "HDG_M7_StockTube.png",
+      "x": 318,
+      "y": 230,
+      "w": 396,
+      "h": 90
+    },
+    "g_m7_suppressor": {
+      "file": "HDG_M7_Suppressor.png",
+      "x": 2107,
+      "y": 245,
+      "w": 427,
+      "h": 109
+    },
+    "g_m7_trigger": {
+      "file": "HDG_M7_Trigger.png",
+      "x": 963,
+      "y": 376,
+      "w": 126,
+      "h": 115
+    },
+    "g_m7_trigger_group": {
+      "file": "HDG_M7_TriggerGroup.png",
+      "x": 977,
+      "y": 372,
+      "w": 119,
+      "h": 53
+    }
+  }
+}

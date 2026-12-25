@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDGA_M7_ReloadTactical.label>M7 전술 재장전</HDGA_M7_ReloadTactical.label>
+  <HDGA_M7_ReloadEmpty.label>M7 빈 탄창 재장전</HDGA_M7_ReloadEmpty.label>
+  <HDGA_M7_ChamberCheck.label>M7 약실 확인</HDGA_M7_ChamberCheck.label>
+  <HDGA_M7_LowRest.label>M7 총구 내려 쉬기</HDGA_M7_LowRest.label>
+</LanguageData>

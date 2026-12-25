@@ -8,7 +8,7 @@ using Verse;
 namespace Helodrace.Tests.ModularGraph;
 public sealed partial class Checks
 {
-    // The AR-15's folding sights, tall scope mounts, backup reflex sight, bipod adapter and larger magazines, and the M45A1's parts.
+    // The AR-15's folding sights, tall scope mounts, backup reflex sight, bipod adapter and larger magazines, the M45A1's parts, and the M7 with AR-15 parts.
     IEnumerable<int> AccessoryChecks(Map map, IntVec3 spot)
     {
         const string A = "HDG_AR15_";
@@ -68,6 +68,16 @@ public sealed partial class Checks
         Check(Part(P + "GripSafety_M45A1").layers.All(l => l.motion == GraphPartMotion.GripSafety && l.swing != 0f), "The M45A1 grip safety is pressed in by the hand");
         Check(Part(P + "Magazine_11").capacity == 11, "The long M1911 magazine holds eleven rounds");
 
+        // The M7 takes AR-15 pistol grips, carbine stocks and rail parts, but not the AR-15's magazines or barrels.
+        const string M = "HDG_M7_";
+        List<GraphWeaponPartDef> spear = Def<GraphWeaponFrameDef>("HDG_Frame_M7").defaultParts.ToList();
+        List<GraphWeaponPartDef> irons = Fit(spear.Where(p => p.slot != "optic" && p.slot != "optic_mount" && p.slot != "suppressor").ToList(),
+            A + "Grip_MOE", A + "Stock_M4", A + "RearSight_KAC_Up", A + "FrontSight_KAC_Up", A + "Optic_EXPS3", "HDG_MK22_RailSection");
+        Check(irons != null && irons.Contains(Part(A + "RearSight_KAC_Up")) && irons.Contains(Part(A + "FrontSight_KAC_Up")) && irons.Contains(Part(M + "FlashHider")), "The M7 takes AR-15 grips, stocks and sights");
+        Check(Fit(spear, A + "Magazine_30") == null && Fit(spear, A + "Barrel_145") == null, "The M7 does not take AR-15 magazines or barrels");
+        Check(Fit(bare, M + "Magazine_25") == null, "The M7's magazine does not fit an AR-15");
+        Check(Part(M + "Magazine_25").capacity == 25 && Part(M + "Magazine_25").magazineStack.rounds.Count == 25, "The M7's magazine holds and shows 25 rounds");
+
         Pawn pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(Def<PawnKindDef>("HD_WW_HelodColonist"), Faction.OfPlayer, canGeneratePawnRelations: false,
             mustBeCapableOfViolence: true, fixedBiologicalAge: 25, fixedChronologicalAge: 25));
         GenSpawn.Spawn(pawn, spot, map, Rot4.East);
@@ -83,12 +93,14 @@ public sealed partial class Checks
             ("m16a1", "M16A1", Fit(Frame("M16A1").defaultParts.ToList(), A + "Muzzle_3Prong")),
             ("m45a1", "", marine),
             ("pachmayr", "", Fit(old, P + "Slide_M45A1", P + "Grips_Pachmayr", P + "Magazine_11")),
+            ("m7", "HDG_Frame_M7", spear),
+            ("m7irons", "HDG_Frame_M7", irons),
         })
         {
             Check(parts != null, "The accessory build " + name + " goes together");
             if (parts == null) continue;
             pawn.equipment.DestroyAllEquipment();
-            var gun = (ThingWithComps)ThingMaker.MakeThing((frame == "" ? Def<GraphWeaponFrameDef>("HDG_Frame_M1911") : Frame(frame)).weapon);
+            var gun = (ThingWithComps)ThingMaker.MakeThing((frame == "" ? Def<GraphWeaponFrameDef>("HDG_Frame_M1911") : frame.StartsWith("HDG_") ? Def<GraphWeaponFrameDef>(frame) : Frame(frame)).weapon);
             pawn.equipment.AddEquipment(gun);
             var graph = gun.GetComp<CompGraphModularWeapon>();
             graph.SetParts(parts);

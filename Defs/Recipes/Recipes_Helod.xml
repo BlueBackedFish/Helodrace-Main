@@ -2915,6 +2915,57 @@
   </RecipeDef>
 
   <RecipeDef>
+    <defName>HD_Make_Gun_M7_Weapon</defName>
+    <label>make M7</label>
+    <description>Craft an M7 using firearm components at a workbench.</description>
+    <jobString>Making M7.</jobString>
+    <workAmount>62000</workAmount>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workSkill>Crafting</workSkill>
+    <requiredGiverWorkType>Crafting</requiredGiverWorkType>
+    <effectWorking>Sculpt</effectWorking>
+    <soundWorking>Recipe_Machining</soundWorking>
+    <unfinishedThingDef>UnfinishedGun</unfinishedThingDef>
+    <researchPrerequisites>
+      <li>HelodHighAutomaticRifle</li>
+      <li>HelodAdvancedWeaponOptics</li>
+    </researchPrerequisites>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>HD_GeneralMachinePart</li>
+          </thingDefs>
+        </filter>
+        <count>13</count>
+      </li>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>HD_CarbonSteel</li>
+          </thingDefs>
+        </filter>
+        <count>75</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>HD_GeneralMachinePart</li>
+        <li>HD_CarbonSteel</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <products><HD_Gun_M7_Weapon>1</HD_Gun_M7_Weapon></products>
+    <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li><li>HD_GunSmithTable</li></recipeUsers>
+    <skillRequirements><Crafting>10</Crafting></skillRequirements>
+    <defaultIngredientFilter>
+      <thingDefs>
+        <li>HD_GeneralMachinePart</li>
+        <li>HD_CarbonSteel</li>
+      </thingDefs>
+    </defaultIngredientFilter>
+  </RecipeDef>
+
+  <RecipeDef>
     <defName>HD_Make_Gun_WinM1873_Weapon</defName>
     <label>make Frontier Arms M1873</label>
     <description>Craft a Frontier Arms M1873 using firearm components at a workbench.</description>

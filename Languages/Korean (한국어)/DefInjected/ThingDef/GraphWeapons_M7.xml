@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Gun_M7_Weapon.label>M7</HD_Gun_M7_Weapon.label>
+  <HD_Gun_M7_Weapon.description>M4A1의 뒤를 잇도록 만든 보병용 소총입니다. 병사에게 익숙한 조작부는 그대로 두고 가스 피스톤으로 작동하며, 압력이 매우 높은 6.8mm 탄약을 씁니다. 5.56mm나 7.62mm 보통탄보다 멀리 나가고 더 잘 뚫습니다. 대신 무겁고 반동이 큽니다. 소음기와 조준경까지 달면 맨 M4A1의 거의 두 배 무게이고, 탄창에는 다섯 발이 덜 들어갑니다.</HD_Gun_M7_Weapon.description>
+  <HD_Gun_M7_Weapon.tools.0.label>개머리판</HD_Gun_M7_Weapon.tools.0.label>
+</LanguageData>
