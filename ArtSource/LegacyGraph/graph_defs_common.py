@@ -24,13 +24,13 @@ def L(part_key, role, motion=None, pivot=None, sourceRect=None, rotation=0.0, of
 
 
 def S(type_, point, capacity=1, stepPixels=None, minStep=None, maxStep=None,
-      railTrack=None, trackOriginStep=None, isStockTube=False):
-    """A socket the part offers to its children."""
+      railTrack=None, trackOriginStep=None, isStockTube=False, turn=None):
+    """A socket the part offers to its children; ``turn`` degrees clockwise tilts what sits on it (a sloping buffer tube)."""
     return {
         "type": type_, "point": point, "capacity": capacity,
         "stepPixels": stepPixels, "minStep": minStep, "maxStep": maxStep,
         "railTrack": railTrack, "trackOriginStep": trackOriginStep,
-        "isStockTube": isStockTube,
+        "isStockTube": isStockTube, "turn": turn,
     }
 
 
@@ -345,6 +345,8 @@ def write_parts_xml(parts, manifest_parts, *, out, tex, family, layer_order, gen
                     extra += f'<trackOriginStep>{sock["trackOriginStep"]}</trackOriginStep>'
                 if sock.get("isStockTube"):
                     extra += '<isStockTube>true</isStockTube>'
+                if sock.get("turn"):
+                    extra += f'<turn>{sock["turn"]:g}</turn>'
                 lines.append(f'      <li><type>{sock["type"]}</type><point>{fmt_pt(sock["point"])}</point>{extra}</li>')
             lines.append('    </sockets>')
 

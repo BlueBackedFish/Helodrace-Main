@@ -95,6 +95,45 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Which of its link's rails a rail-mounted part sits on (0 = the link's own type, see <see cref="GraphPartLink.otherRails"/>).</summary>
         public int railIndex;
         public readonly List<GraphLinkState> links = new List<GraphLinkState>();
+        private static readonly Dictionary<(GraphWeaponPartDef, float, bool), List<GraphPartLayer>> placedLayers
+            = new Dictionary<(GraphWeaponPartDef, float, bool), List<GraphPartLayer>>();
+
+        /// <summary>Degrees the part is turned about its anchor by the socket it sits on (see <see cref="GraphSocket.turn"/>).</summary>
+        public float Turn { get; private set; }
+        /// <summary>The part sits on a slide handle, or on something clamped to one, and runs back and forth with it.</summary>
+        public bool RidesCarrier { get; private set; }
+        /// <summary>The part's layers as they sit on this rifle: turned with its socket, and moving with the slide handle that carries it.</summary>
+        public List<GraphPartLayer> Layers { get; private set; }
+
+        /// <summary>Settles <see cref="Turn"/>, <see cref="RidesCarrier"/> and <see cref="Layers"/> once the part has found its sockets.</summary>
+        internal void Settle(GraphLinkState at)
+        {
+            GraphPartNode provider = at?.provider;
+            Turn = at?.socket.turn ?? 0f;
+            RidesCarrier = provider != null && (provider.RidesCarrier
+                || provider.def.slot == "handguard" && provider.def.layers.TrueForAll(l => l.motion == GraphPartMotion.BoltCarrier));
+            if (Turn == 0f && !RidesCarrier)
+            {
+                Layers = def.layers;
+                return;
+            }
+            // The outlines are kept per layer, so the same placement always gives the same layers.
+            if (placedLayers.TryGetValue((def, Turn, RidesCarrier), out List<GraphPartLayer> known))
+            {
+                Layers = known;
+                return;
+            }
+            Layers = def.layers.ConvertAll(layer =>
+            {
+                if (Turn != 0f) layer = layer.TurnedAbout(at.link.anchor.Value, Turn);
+                return RidesCarrier && layer.motion == GraphPartMotion.None ? layer.WithCarrier() : layer;
+            });
+            placedLayers[(def, Turn, RidesCarrier)] = Layers;
+        }
+
+        /// <summary>A point of the part's drawing, on this rifle's canvas.</summary>
+        public Vector2 OnCanvas(GraphPoint point)
+            => Turn == 0f ? point.Value + shift : GraphSocket.Turned(point.Value - PositionLink.link.anchor.Value, Turn) + PositionLink.link.anchor.Value + shift;
 
         /// <summary>Key of the part on the rifle (see <see cref="GraphWeaponPartDef.NodeKey"/>).</summary>
         public string Key => def.NodeKey;
@@ -171,7 +210,7 @@ namespace Helodrace.ModernWar.ModularGraph
             get
             {
                 Vector2 min = new Vector2(float.MaxValue), max = new Vector2(float.MinValue);
-                foreach (GraphPartLayer layer in def.layers)
+                foreach (GraphPartLayer layer in Layers)
                 {
                     min = Vector2.Min(min, layer.offset.Value);
                     max = Vector2.Max(max, layer.offset.Value + layer.size.Value);
@@ -198,7 +237,12 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             var result = new GraphWeaponAssembly();
             foreach (GraphWeaponPartDef part in parts)
-                if (part != null) result.nodes.Add(new GraphPartNode { def = part });
+                if (part != null)
+                {
+                    var node = new GraphPartNode { def = part };
+                    node.Settle(null);
+                    result.nodes.Add(node);
+                }
             // Rail parts first wait for the rail they were put on (it may hang from a part solved later),
             // then take any rail they fit with room.
             for (int pass = 0; pass < 2; pass++)
@@ -347,6 +391,7 @@ namespace Helodrace.ModernWar.ModularGraph
             if (posState != null)
                 node.shift = posState.SocketPoint - posState.link.anchor.Value
                     + posState.socket.StepOffset(chosenStep);
+            node.Settle(posState);
             node.supported = true;
             return true;
         }
@@ -763,7 +808,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 foreach (GraphPartNode node in Supported)
                 {
                     if (node.def.launcher == null) continue;
-                    foreach (GraphPartLayer layer in node.def.layers)
+                    foreach (GraphPartLayer layer in node.Layers)
                     {
                         if (layer.motion != GraphPartMotion.LauncherBarrel) continue;
                         Vector2 front = new Vector2(layer.offset.Value.X + layer.size.Value.X, layer.offset.Value.Y + layer.size.Value.Y * 0.5f) + node.shift;

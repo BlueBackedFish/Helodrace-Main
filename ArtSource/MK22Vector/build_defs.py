@@ -123,7 +123,7 @@ PARTS = [
         description="One-piece aluminum upper and handguard. A single clamp screwed down from the side holds the barrel, so a soldier can change caliber in the field. The rail along its top slopes 20 minutes of angle to leave the telescope room for long-range adjustment.",
         layers=[layer("upper_inner"), layer("upper"), layer("top_rail")],
         parents=[P("mk22_upper", UPPER_SEAT, True)],
-        sockets=[S("mk22_barrel", BARREL_SEAT), S("mk22_bolt", BOLT_SEAT), S("mk22_mlok_bottom", MLOK_SEAT),
+        sockets=[S("mk22_barrel", BARREL_SEAT), S("mk22_bolt", BOLT_SEAT), S("mlok_bottom", MLOK_SEAT),
                  rail("picatinny_receiver_front", RAIL_FRONT, 17), rail("picatinny_receiver_rear", RAIL_REAR, 7),
                  rail("picatinny_handguard_top", RAIL_GUARD, 35)],
         ejectionPort=(1200, 355), chamberRound=CHAMBERED,
@@ -200,11 +200,11 @@ PARTS = [
         sight="Scope", internalStats=dict(aimSpeed=-3.0),
     ),
     dict(
-        defName="HDG_MK22_RailSection", slot="underbarrel", massKg=0.06, requiredResearch=RIFLE,
+        defName="HDG_MK22_RailSection", slot="underbarrel", shared=True, massKg=0.06, requiredResearch=RIFLE,
         label="nine-slot rail section",
         description="Aluminum MIL-STD-1913 rail section screwed into the M-LOK slots under the handguard. It carries a foregrip or another rail-mounted accessory.",
         layers=[layer("rail_bottom")],
-        parents=[P("mk22_mlok_bottom", MLOK_SEAT, True)],
+        parents=[P("mlok_bottom", MLOK_SEAT, True)],
         # nine slots at 24.05 px, the first one 17.8 px from the rear end (make_map.py hand_svg)
         sockets=[S("picatinny_handguard_bottom", (round(1925 + 17.8 + 24.05 * 4, 1), 446), stepPixels=24.05, minStep=-4, maxStep=4,
                    railTrack="hg_bottom", trackOriginStep=4)],

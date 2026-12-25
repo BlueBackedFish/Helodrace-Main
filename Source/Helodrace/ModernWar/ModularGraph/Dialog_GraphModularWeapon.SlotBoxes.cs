@@ -99,7 +99,7 @@ namespace Helodrace.ModernWar.ModularGraph
             // The rifle's own bounds give a steady projection for ordering and rows.
             Vector2 min = new Vector2(float.MaxValue), max = new Vector2(float.MinValue);
             foreach (GraphPartNode node in assembly.Supported)
-                foreach (GraphPartLayer layer in node.def.layers)
+                foreach (GraphPartLayer layer in node.Layers)
                 {
                     min = Vector2.Min(min, layer.offset.Value + node.shift);
                     max = Vector2.Max(max, layer.offset.Value + layer.size.Value + node.shift);

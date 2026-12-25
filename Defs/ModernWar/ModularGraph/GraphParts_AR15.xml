@@ -322,6 +322,7 @@
     <sockets>
       <li><type>ar15_buffer_bore_carbine</type><point>600,210</point></li>
       <li><type>ar15_stock_carbine</type><point>430,210</point><stepPixels>36</stepPixels><minStep>-5</minStep><maxStep>0</maxStep><isStockTube>true</isStockTube></li>
+      <li><type>ar15_stock_fixed</type><point>430,210</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -352,6 +353,7 @@
     <sockets>
       <li><type>ar15_buffer_bore_carbine</type><point>600,210</point></li>
       <li><type>ar15_stock_carbine</type><point>430,210</point><stepPixels>36</stepPixels><minStep>-5</minStep><maxStep>0</maxStep><isStockTube>true</isStockTube></li>
+      <li><type>ar15_stock_fixed</type><point>430,210</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -382,6 +384,7 @@
     <sockets>
       <li><type>ar15_buffer_bore_rifle</type><point>600,210</point></li>
       <li><type>ar15_stock_rifle</type><point>300,205</point></li>
+      <li><type>ar15_stock_fixed</type><point>430,210</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -471,6 +474,7 @@
     <slot>stock</slot>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.25</massKg>
+    <shared>true</shared>
     <stockSupport>420,440</stockSupport>
     <internalStats><aimSpeed>2.95</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>-0.12</massPositionMeters></internalStats>
     <stock><adjustable>true</adjustable><retractedOffset>0</retractedOffset><extendedOffset>-5</extendedOffset><retractedSupport>0.84</retractedSupport><extendedSupport>0.92</extendedSupport><retractedLengthMeters>0.18</retractedLengthMeters><extendedLengthMeters>0.26</extendedLengthMeters></stock>
@@ -555,6 +559,7 @@
     <slot>stock</slot>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.29</massKg>
+    <shared>true</shared>
     <stockSupport>390,440</stockSupport>
     <internalStats><aimSpeed>2.8</aimSpeed><momentOfInertia>0.003</momentOfInertia><massPositionMeters>-0.12</massPositionMeters></internalStats>
     <stock><adjustable>true</adjustable><retractedOffset>0</retractedOffset><extendedOffset>-5</extendedOffset><retractedSupport>0.87</retractedSupport><extendedSupport>0.95</extendedSupport><retractedLengthMeters>0.19</retractedLengthMeters><extendedLengthMeters>0.27</extendedLengthMeters></stock>
@@ -3402,6 +3407,7 @@
     <slot>stock</slot>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.19</massKg>
+    <shared>true</shared>
     <stockSupport>390,420</stockSupport>
     <internalStats><aimSpeed>3.4</aimSpeed><momentOfInertia>0.0015</momentOfInertia><massPositionMeters>-0.1</massPositionMeters></internalStats>
     <stock><adjustable>true</adjustable><retractedOffset>0</retractedOffset><extendedOffset>-5</extendedOffset><retractedSupport>0.78</retractedSupport><extendedSupport>0.88</extendedSupport><retractedLengthMeters>0.14</retractedLengthMeters><extendedLengthMeters>0.22</extendedLengthMeters></stock>
@@ -4230,6 +4236,7 @@
     <slot>stock</slot>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.32</massKg>
+    <shared>true</shared>
     <stockSupport>370,430</stockSupport>
     <internalStats><aimSpeed>2.7</aimSpeed><aimStability>0.8</aimStability><momentOfInertia>0.003</momentOfInertia><massPositionMeters>-0.12</massPositionMeters></internalStats>
     <stock><adjustable>true</adjustable><retractedOffset>0</retractedOffset><extendedOffset>-5</extendedOffset><retractedSupport>0.88</retractedSupport><extendedSupport>0.96</extendedSupport><retractedLengthMeters>0.2</retractedLengthMeters><extendedLengthMeters>0.28</extendedLengthMeters></stock>

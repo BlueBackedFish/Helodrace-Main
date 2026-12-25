@@ -96,7 +96,7 @@
       <li><type>ar15_grip_mount</type><point>768,521</point></li>
       <li><type>mk22_barrel</type><point>1333,370</point></li>
       <li><type>mk22_bolt</type><point>1200,370</point></li>
-      <li><type>mk22_mlok_bottom</type><point>2040,428</point></li>
+      <li><type>mlok_bottom</type><point>2040,428</point></li>
       <li><type>picatinny_receiver_front</type><point>1342.4,294</point><stepPixels>24.32</stepPixels><minStep>-17</minStep><maxStep>39</maxStep><railTrack>receiver_top</railTrack><trackOriginStep>17</trackOriginStep></li>
       <li><type>picatinny_receiver_rear</type><point>1099.2,293</point><stepPixels>24.32</stepPixels><minStep>-7</minStep><maxStep>49</maxStep><railTrack>receiver_top</railTrack><trackOriginStep>7</trackOriginStep></li>
       <li><type>picatinny_handguard_top</type><point>1780.2,297</point><stepPixels>24.32</stepPixels><minStep>-35</minStep><maxStep>21</maxStep><railTrack>receiver_top</railTrack><trackOriginStep>35</trackOriginStep></li>
@@ -427,6 +427,7 @@
     <label>nine-slot rail section</label>
     <description>Aluminum MIL-STD-1913 rail section screwed into the M-LOK slots under the handguard. It carries a foregrip or another rail-mounted accessory.</description>
     <family>MK22</family>
+    <shared>true</shared>
     <slot>underbarrel</slot>
     <requiredResearch><li>HelodSniperRifle</li><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.06</massKg>
@@ -440,7 +441,7 @@
     </layers>
     <parents>
       <li>
-        <type>mk22_mlok_bottom</type>
+        <type>mlok_bottom</type>
         <positions>true</positions>
         <anchor>2040,428</anchor>
       </li>

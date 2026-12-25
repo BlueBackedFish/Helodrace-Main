@@ -199,20 +199,23 @@ PARTS = [
          layers=[L("HDG_AR15_M4A1_ColtStockTube", "buffer_tube")],
          parents=[P("ar15_buffer_thread", BUFFER_THREAD, True)],
          sockets=[S("ar15_buffer_bore_carbine", BUFFER_BORE),
-                  S("ar15_stock_carbine", CARBINE_STOCK, stepPixels=36, minStep=-5, maxStep=0, isStockTube=True)]),
+                  S("ar15_stock_carbine", CARBINE_STOCK, stepPixels=36, minStep=-5, maxStep=0, isStockTube=True),
+                  S("ar15_stock_fixed", CARBINE_STOCK)]),
     dict(defName="HDG_AR15_Buffer_HK", slot="buffer_tube", massKg=0.11,
          label="HK enhanced buffer tube",
          description="Reinforced six-position HK416/M27 receiver extension with an enlarged castle nut and drainage ports, notched for collapsible carbine stocks.",
          layers=[L("HDG_AR15_M27_BufferTube", "buffer_tube")],
          parents=[P("ar15_buffer_thread", BUFFER_THREAD, True)],
          sockets=[S("ar15_buffer_bore_carbine", BUFFER_BORE),
-                  S("ar15_stock_carbine", CARBINE_STOCK, stepPixels=36, minStep=-5, maxStep=0, isStockTube=True)]),
+                  S("ar15_stock_carbine", CARBINE_STOCK, stepPixels=36, minStep=-5, maxStep=0, isStockTube=True),
+                  S("ar15_stock_fixed", CARBINE_STOCK)]),
     dict(defName="HDG_AR15_Buffer_Rifle", slot="buffer_tube", massKg=0.12,
          label="rifle buffer tube",
          description="Full-length receiver extension inside a fixed stock. It houses the rifle buffer and the long action spring.",
          layers=[L("HDG_AR15_M16A1_ColtStockTube", "buffer_tube_rear")],
          parents=[P("ar15_buffer_thread", BUFFER_THREAD, True)],
-         sockets=[S("ar15_buffer_bore_rifle", BUFFER_BORE), S("ar15_stock_rifle", RIFLE_STOCK)]),
+         sockets=[S("ar15_buffer_bore_rifle", BUFFER_BORE), S("ar15_stock_rifle", RIFLE_STOCK),
+                  S("ar15_stock_fixed", CARBINE_STOCK)]),
 
     # ---- buffers: the buffer weight and the action spring behind it, sized to one tube length
     dict(defName="HDG_AR15_ActionBuffer_Carbine", slot="buffer", required=True, massKg=0.09, bufferMass=0.92,
@@ -1219,7 +1222,8 @@ def build():
     for name, extra in SETUP.items():
         by_name[name].update(extra)
     for part in PARTS:
-        if part["slot"] == "pistol_grip":
+        # Other guns take AR-15 grips, and stocks that slide on a carbine buffer tube.
+        if part["slot"] == "pistol_grip" or any(link["type"] == "ar15_stock_carbine" for link in part.get("parents", ())):
             part["shared"] = True
         # Rail panels give the hand something to hold where they cover the teeth.
         if "_RailPanel_" in part["defName"]:

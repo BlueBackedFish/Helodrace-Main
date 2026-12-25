@@ -1,19 +1,20 @@
-"""Draw the M870 parts the model lacks: field barrel, heat shield, rail clamp, shell sleeve and pistol-grip stock.
+"""Draw the M870 parts the model lacks. The aftermarket ones are traced from other models, faces and all (gltf_map.json,
+traced.json; see gltf_parts.py); the heat shield, rail clamp, shell sleeve and pistol-grip stock are drawn here.
 
 Usage:
     python3 -P ArtSource/M870Vector/extra_art.py
 """
+import json
 import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "LegacyGraph"))
-from extra_parts import POLYMER, STEEL, box, export, poly, rail_plate, rib, shell_cuff  # noqa: E402
+from extra_parts import POLYMER, STEEL, box, export, poly, rail_plate, shell_cuff  # noqa: E402
 
-BARREL = "#3c3e41"
+# Barrel extension seen through the ejection port, as on the factory barrel.
+BREECH = box(STEEL[1], 1357.4, 118.4, 1475.4, 183.6)
+SHIFT = 400          # the long barrel and tube are traced this far back to stay on the canvas; build_defs.py moves them forward
 PARTS = {
-    "barrel_rib": rib(1480, 2640, 104, 119, STEEL[2]),
-    # The front of the 26-inch barrel, drawn 400 px too far back to stay on the canvas; build_defs.py moves it forward.
-    "barrel_field_tip": [box(BARREL, 2200, 119, 2613.4, 183), *rib(2232, 2612, 104, 119, STEEL[2]), box("#c9c3b0", 2598, 98, 2606, 105, 2)],
     "heat_shield": [box(STEEL[1], 1500, 110, 2190, 156, 6), *(box(STEEL[4], x, 118, x + 34, 128, 5) for x in range(1520, 2160, 58)),
                     *(box(STEEL[4], x, 138, x + 34, 148, 5) for x in range(1549, 2150, 58)), box(STEEL[2], 1600, 108, 1618, 190), box(STEEL[2], 2080, 108, 2098, 190)],
     "rail_clamp": [box(STEEL[1], 2338, 112, 2362, 190, 4), box(STEEL[1], 2452, 112, 2476, 190, 4), *rail_plate(2330, 151, 6, STEEL[2], STEEL[4])],
@@ -26,4 +27,8 @@ PARTS = {
 }
 
 if __name__ == "__main__":
-    export("M870", PARTS)
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "traced.json"), encoding="utf-8") as f:
+        traced = json.load(f)
+    traced["barrel_rifle_sights"].append(BREECH)
+    traced["barrel_vent_rib"].append(box(STEEL[1], 1357.4 - SHIFT, 118.4, 1475.4 - SHIFT, 183.6))
+    export("M870", {**PARTS, **traced})

@@ -32,10 +32,13 @@ with open(os.path.join(TEX_DIR, "manifest.json"), encoding="utf-8") as _f:
 # at 2.5 and a shell pushed into the loading port at 9.5 (GraphWeapons_M870.xml). The shells in the tube are drawn 0.15 under
 # the magazine's topmost layer (GraphMagazineStackUtility), so its layers lie close together: the shells stay behind the tube.
 LAYER = {
-    "receiver_inner": 1, "breacher": 1.5, "mag_tube": 2.95, "barrel": 3, "bead": 3.2, "sight_rear": 3.3, "sight_front": 3.4,
+    "receiver_inner": 1, "breacher": 1.5, "mag_tube": 2.95, "barrel": 3, "bead": 3.2, "barrel_rifle_sights": 3, "barrel_vent_rib": 3,
     "action_bars": 4, "bolt": 5, "mag_extension": 3.04, "mag_nut": 3.06, "mag_cap_plug": 3.08, "hammer": 7, "trigger": 8,
     "trigger_group": 9, "lifter": 9.2, "stock_wood": 10, "stock_synthetic": 10, "stock_pistol_grip": 10, "shell_cuff": 10.5,
-    "receiver": 12, "barrel_rib": 3.05, "barrel_field_tip": 3.04, "heat_shield": 3.2, "rail_clamp": 3.3, "forend_wood": 13, "forend_polymer": 13, "rail": 14,
+    "receiver": 12, "mag_extension_10": 3.04, "heat_shield": 3.2, "rail_clamp": 3.3, "forend_wood": 13, "forend_polymer": 13, "rail": 14,
+    "forend_moe": 13, "forend_pr870": 13, "rail_ghost_ring": 14, "foregrip_afg": 14.5,
+    # AR-15 stocks (9) slide over the adapters' tubes, and these two lie over the AR-15's own tubes (8) in turn; the grip as there.
+    "stock_adapter": 8.5, "stock_prs": 9.05, "stock_gl_core": 9.05, "grip_hogue": 15.5,
 }
 
 BORE = 151
@@ -48,6 +51,7 @@ MUZZLE = p2(52.99, 18.845)
 CLAMP_SEAT, SHIELD_SEAT, BUTT_SEAT = (2406, 151), (1840, 132), (445, 380)
 CLAMP_SLOT = (round(2330 + 11.5 + 6.3 + 24.05 * 3, 1), 151)     # fourth of six slots (extra_art.py)
 LONGER = 61                         # px: one inch more barrel
+DRAWN_BACK = 400                    # px: the longest parts are drawn this far back on the canvas (extra_art.py)
 
 # 12 gauge shell art, tip up, drawn 54 x 168 px and laid tip forward: the anchor is the upright image's corner
 SHELL = (54, 168)
@@ -57,8 +61,8 @@ LIFT = -13                          # degrees: the lifter's front clears a shell
 FIRST, PITCH = 6.2, 7.0             # cm: centre of the shell at the shell latch, and shell to shell
 
 
-def stack(count):
-    rounds = "".join("<li>%.1f,%.1f,0</li>" % p2(FIRST + PITCH * k, TUBE_U) for k in range(count))
+def stack(count, pitch=PITCH):
+    rounds = "".join("<li>%.1f,%.1f,0</li>" % p2(FIRST + pitch * k, TUBE_U) for k in range(count))
     return ("<magazineStack><singleStack>true</singleStack><roundSize>54,168</roundSize><roundRotation>90</roundRotation>"
             "<roundSourceRect>104,53,48,150</roundSourceRect><rounds>%s</rounds></magazineStack>" % rounds)
 
@@ -66,6 +70,14 @@ def stack(count):
 RESEARCH = ["HelodLowAutomaticRifle"]
 RAIL_STEP = round(STEP * PX, 2)
 RAIL_Y = round(Y(RAIL_TOP + RAIL_DOWN) + 5, 1)
+# Seats of the traced parts, from the origins their models hang from (gltf_map.json's canvas turns model cm into pixels).
+MLOK_SEAT = (2003.8, 287.6)
+LEO_GRIP, LEO_TUBE = (837.6, 283.7), (526.6, 229.9)
+AGR_TUBE, AGR_SLOPE = (589.4, 253.7), -8.05     # degrees: its tube falls away toward the butt
+GRIP_SEAT, SLIDE_SEAT = (825.6, 283.7), (514.6, 229.9)      # the grip and the sliding stock, as they were traced
+PRS_SEAT = (505.2, 243.3)
+AFG_SEAT = (1944.4, 303)
+notches = lambda last: dict(stepPixels=36, minStep=-last, maxStep=0, isStockTube=True)
 rail = lambda name, k: S(name, (round(X(slot_f(k)), 1), RAIL_Y), stepPixels=RAIL_STEP, minStep=-k, maxStep=RAIL_SLOTS - 1 - k,
                          railTrack="receiver_top", trackOriginStep=k)
 layer = lambda name, motion=None, pivot=None, **kw: L(G + name, name, motion, pivot, **kw)
@@ -73,28 +85,28 @@ layer = lambda name, motion=None, pivot=None, **kw: L(G + name, name, motion, pi
 
 def barrel(inches, layers, longer, mass, label, description, **stats):
     muzzle = (round(MUZZLE[0] + longer, 1), BORE)
+    more = {20: [S("m870_heat_shield", SHIELD_SEAT)], 26: [S("m870_long_barrel", CLAMP_SEAT)]}.get(inches, [])
     return dict(
         defName="HDG_M870_Barrel_%d" % inches, slot="barrel", required=True, massKg=mass, barrelLengthInches=inches,
         requiredResearch=RESEARCH, label=label, description=description, layers=layers,
-        parents=[P("m870_barrel", BARREL_SEAT, True)], sockets=[S("m870_muzzle", muzzle), S("m870_barrel_clamp", CLAMP_SEAT)]
-                + ([S("m870_heat_shield", SHIELD_SEAT)] if inches == 20 else []),
+        parents=[P("m870_barrel", BARREL_SEAT, True)], sockets=[S("m870_muzzle", muzzle), S("m870_barrel_clamp", CLAMP_SEAT)] + more,
         muzzle=muzzle, sight="IronFront", ironPair=True, internalStats=stats)
 
 
-def forend(name, art, mass, label, description, research, **stats):
+def forend(name, art, mass, label, description, research, room=(1860, 2200), height=(161, 293), sockets=(), **stats):
     return dict(
         defName="HDG_M870_Forend_" + name, slot="handguard", required=True, massKg=mass, requiredResearch=research,
         label=label, description=description,
         layers=[layer("action_bars", "BoltCarrier"), layer(art, "BoltCarrier")],
-        parents=[P("m870_forend", FOREND_SEAT, True)], internalStats=stats,
-        extraXml=["<supportHand>1860~2200</supportHand>", "<supportHandHeight>161~293</supportHandHeight>", "<handSurface>Smooth</handSurface>"])
+        parents=[P("m870_forend", FOREND_SEAT, True)], internalStats=stats, sockets=list(sockets),
+        extraXml=["<supportHand>%g~%g</supportHand>" % room, "<supportHandHeight>%g~%g</supportHandHeight>" % height, "<handSurface>Smooth</handSurface>"])
 
 
-def magazine(count, layers, mass, label, description, **stats):
+def magazine(count, layers, mass, label, description, pitch=PITCH, needs=(), **stats):
     return dict(
         defName="HDG_M870_Magazine_%d" % count, slot="magazine", required=True, massKg=mass, capacity=count, requiredResearch=RESEARCH,
-        label=label, description=description, layers=layers, parents=[P("m870_magazine", TUBE_SEAT, True)],
-        magazineRound=corner(FIRST, TUBE_U), internalStats=stats, extraXml=[stack(count)])
+        label=label, description=description, layers=layers, parents=[P("m870_magazine", TUBE_SEAT, True), *map(P, needs)],
+        magazineRound=corner(FIRST, TUBE_U), internalStats=stats, extraXml=[stack(count, pitch)])
 
 
 def stock(name, art, mass, hand, label, description, research, **stats):
@@ -106,8 +118,6 @@ def stock(name, art, mass, hand, label, description, research, **stats):
         internalStats=stats)
 
 
-_b = MAN["parts"][G + "barrel"]
-FRONT = 240                         # px of the barrel's front drawn a second time, one inch on
 PARTS = [
     dict(
         defName="HDG_M870_Receiver", slot="receiver", required=True, massKg=0.95, requiredResearch=RESEARCH,
@@ -120,8 +130,7 @@ PARTS = [
     ),
     barrel(20, [layer("barrel"), layer("bead")], 0, 0.95, "M870 20-inch barrel",
            "Cylinder-bore 20-inch riot barrel with a plain bead for a sight. The bolt locks into a steel extension at its rear, and a ring underneath slips over the magazine tube, so it comes off after one cap is unscrewed."),
-    barrel(21, [layer("barrel"), layer("barrel", sourceRect=(_b["w"] - FRONT, 0, FRONT, _b["h"]), offsetAdjust=(LONGER, 0)),
-                layer("sight_rear"), layer("sight_front")], LONGER, 1.0, "M870 21-inch barrel with rifle sights",
+    barrel(21, [layer("barrel_rifle_sights")], LONGER, 1.0, "M870 21-inch barrel with rifle sights",
            "The 21-inch barrel of the marines' Mark 1, with a ramped front post and an adjustable notch at the rear. Slugs can be aimed with it instead of pointed.",
            mechanicalPrecision=3.0, aimSpeed=-1.0, momentOfInertia=0.002, lengthExtensionMeters=0.025),
     dict(
@@ -170,7 +179,7 @@ PARTS = [
 ]
 MID, HIGH = ["HelodMidAutomaticRifle"], ["HelodHighAutomaticRifle"]
 PARTS += [
-    barrel(26, [layer("barrel"), layer("barrel_rib"), layer("barrel_field_tip", offsetAdjust=(400, 0))], 366, 1.12, "M870 26-inch field barrel",
+    barrel(26, [layer("barrel_vent_rib", offsetAdjust=(DRAWN_BACK, 0))], 366, 1.12, "M870 26-inch field barrel",
            "Hunting barrel with a raised rib for the eye to follow and a bead at the end. The long sweep of it swings smoothly after a bird, and it catches on everything indoors.",
            mechanicalPrecision=3.0, aimSpeed=-2.5, aimStability=1.5, momentOfInertia=0.006, lengthExtensionMeters=0.15),
     dict(
@@ -195,9 +204,65 @@ PARTS += [
         description="Elastic sleeve pulled over the butt, with loops for five shells. The hand finds the next one without digging in a pocket. The rubber stretches out after a year or two and starts to drop them.",
         layers=[layer("shell_cuff")], parents=[P("m870_butt", BUTT_SEAT, True)], internalStats=dict(aimSpeed=-0.4)),
 ]
+PARTS += [
+    # No gun carries a tube this long past a short muzzle: it needs the field barrel beside it.
+    magazine(10, [layer("mag_tube"), layer("mag_extension_10", offsetAdjust=(DRAWN_BACK, 5))], 0.62, "10-round M870 extended magazine tube",
+             "Competition extension that carries the magazine out to the muzzle of a 26-inch barrel. Ten shells rarely run dry, but a full tube drags the front of the gun down and takes a long while to fill again.",
+             pitch=6.4, needs=["m870_long_barrel"], aimSpeed=-3.0, aimStability=1.5, momentOfInertia=0.012),
+    forend("MOE", "forend_moe", 0.24, "M870 MOE slide handle",
+           "Long polymer slide handle with a lip at each end to keep the hand from slipping off on the pull. M-LOK slots along the bottom take a rail section.",
+           HIGH, room=(1830, 2280), height=(142, 288), sockets=[S("mlok_bottom", MLOK_SEAT)], aimSpeed=0.8, aimStability=0.3),
+    forend("PR870", "forend_pr870", 0.31, "M870 railed slide handle",
+           "Reinforced polymer slide handle with a MIL-STD-1913 rail molded into its underside. A foregrip or light mounted there travels with the hand as the gun is pumped.",
+           HIGH, room=(1800, 2160), height=(170, 308), aimSpeed=0.3,
+           sockets=[S("picatinny_handguard_bottom", (2012.6, 303), stepPixels=25.55, minStep=-6, maxStep=6, railTrack="hg_bottom", trackOriginStep=6)]),
+    dict(
+        defName="HDG_M870_GhostRingRail", slot="top_rail", massKg=0.13, requiredResearch=HIGH, label="M870 ghost ring rail",
+        description="Low aluminum rail screwed to the top of the receiver, with a wide aperture sight standing at its rear. The eight MIL-STD-1913 slots ahead of it hold one compact optic.",
+        layers=[layer("rail_ghost_ring")], parents=[P("m870_rail", RAIL_SEAT, True)],
+        sockets=[S("picatinny_receiver_front", (1293.4, 98), stepPixels=23.8, minStep=-3, maxStep=4, railTrack="receiver_top", trackOriginStep=3)],
+        internalStats=dict(aimSpeed=0.6, mechanicalPrecision=1.0)),
+    dict(
+        defName="HDG_M870_StockAdapter_LEO", slot="stock_adapter", massKg=0.52, requiredResearch=HIGH, firingHand=(837, 370), label="M870 AR-15 stock adapter",
+        description="Machined aluminum block bolted on in place of the stock, with a level carbine buffer tube behind it and an AR-15 grip mount below. Police guns wear it so that one stock and grip suit every long gun in the car.",
+        layers=[L(G + "stock_adapter_leo", "stock_adapter")], parents=[P("m870_stock", STOCK_SEAT, True)],
+        sockets=[S("ar15_grip_mount", LEO_GRIP), S("ar15_stock_carbine", LEO_TUBE, **notches(4)), S("ar15_stock_fixed", (502.8, 229.9))],
+        internalStats=dict(aimSpeed=-4.2, aimStability=-1.5)),
+    dict(
+        defName="HDG_M870_StockAdapter_AGR", slot="stock_adapter", actsAs=["pistol_grip"], massKg=0.5, requiredResearch=HIGH, firingHand=(872, 365),
+        label="M870 grip with buffer tube",
+        description="Polymer pistol grip molded in one piece with the block behind the receiver. Its carbine buffer tube slopes down, so an AR-15 stock sits low enough to line the eye up with a bead sight.",
+        layers=[L(G + "stock_adapter_agr", "stock_adapter")], parents=[P("m870_stock", STOCK_SEAT, True)],
+        sockets=[S("ar15_stock_carbine", AGR_TUBE, turn=AGR_SLOPE, **notches(3)), S("ar15_stock_fixed", AGR_TUBE, turn=AGR_SLOPE)],
+        internalStats=dict(aimSpeed=-1.8, aimStability=1.2)),
+    # Shared with every gun that has an AR-15 grip mount, buffer tube or lower rail.
+    dict(
+        defName="HDG_AR15_Stock_GLCore", slot="stock", shared=True, massKg=0.28, requiredResearch=HIGH, label="GL-Core skeleton stock",
+        description="Sliding carbine stock cut away to a frame. The hook-shaped rubber pad settles into the shoulder even over a vest.",
+        layers=[layer("stock_gl_core")], parents=[P("ar15_stock_carbine", SLIDE_SEAT, True)], extraXml=["<stockSupport>500,330</stockSupport>"],
+        stock=dict(adjustable=True, retractedOffset=0, extendedOffset=-5, retractedSupport=0.85, extendedSupport=0.94, retractedLengthMeters=0.18, extendedLengthMeters=0.26),
+        internalStats=dict(aimSpeed=3.0, momentOfInertia=0.0025, massPositionMeters=-0.12)),
+    dict(
+        defName="HDG_AR15_Stock_PRS", slot="stock", shared=True, massKg=0.79, requiredResearch=HIGH, label="PRS precision stock",
+        description="Heavy fixed stock for deliberate shooting. Two thumbwheels set the height of the cheek piece and the length of pull, and once set they do not creep.",
+        layers=[layer("stock_prs")], parents=[P("ar15_stock_fixed", PRS_SEAT, True)], extraXml=["<stockSupport>440,330</stockSupport>"],
+        stock=dict(adjustable=False, retractedSupport=0.98, extendedSupport=0.98, retractedLengthMeters=0.28, extendedLengthMeters=0.28),
+        internalStats=dict(aimSpeed=0.4, aimStability=3.5, momentOfInertia=0.009, massPositionMeters=-0.14)),
+    dict(
+        defName="HDG_AR15_Grip_Hogue", slot="pistol_grip", shared=True, massKg=0.11, requiredResearch=HIGH, label="rubber-overmolded pistol grip",
+        description="Pistol grip with soft rubber molded over a hard core and three finger grooves in front. It clings to a wet or gloved hand.",
+        layers=[layer("grip_hogue")], parents=[P("ar15_grip_mount", GRIP_SEAT, True)],
+        internalStats=dict(aimSpeed=2.4, aimStability=3.4, massPositionMeters=-0.05)),
+    dict(
+        defName="HDG_AR15_Foregrip_AFG", slot="rail_handguard_bottom", shared=True, massKg=0.07, requiredResearch=HIGH, label="angled foregrip",
+        description="Sloping polymer grip clamped under a rail. The wrist stays straight and the thumb rides high along the gun, close to the bore.",
+        layers=[layer("foregrip_afg")],
+        parents=[P("picatinny_handguard_bottom", AFG_SEAT, True, screws=[(2068, 303)], clamp=(1990, 2146), body=(1816, 2150))],
+        internalStats=dict(massPositionMeters=0.2), extraXml=["<gripKind>Angled</gripKind>", "<gripPoint>1900,350</gripPoint>"]),
+]
 SWAPS = {"HDG_M870_Barrel_26", "HDG_M870_Stock_PistolGrip", "HDG_M870_HeatShield", "HDG_M870_RailClamp", "HDG_M870_ShellSleeve",
          "HDG_M870_Barrel_21", "HDG_M870_Forend_Synthetic", "HDG_M870_Magazine_7", "HDG_M870_Stock_Synthetic", "HDG_M870_TopRail",
-         "HDG_M870_BreachingStandoff"}
+         "HDG_M870_BreachingStandoff", *(p["defName"] for p in PARTS[-10:])}
 DEFAULT = [p["defName"] for p in PARTS if p["defName"] not in SWAPS]
 
 
@@ -299,13 +364,13 @@ def write_clips(path):
         *hand("right", (0, REST_R)),
         track("pose", "carrier", (0, 0), (.12, 0, O), (.38, 1), (.46, 1, E), (.7, 0)),
         track("pose", "hammer", (0, 38), (.16, 38, I), (.34, 0))], [(.32, "Eject")])
-    for count, parts in ((4, ()), (7, ("HDG_M870_Magazine_7",))):
-        tag = "" if count == 4 else "_7"
+    for count in (4, 7, 10):
+        parts, tag = ((), "") if count == 4 else (("HDG_M870_Magazine_%d" % count,), "_%d" % count)
         for variant, pump in (("Tactical", False), ("Empty", True)):
             length, tracks, events = loading(count, pump)
             lines += clip("Reload%s%s" % (variant, tag), "M870 %s-shell loading%s" % (count, " and chambering" if pump else ""), "Reload",
                           length, tracks, events, variant, parts,
-                          "%s shells go up into the tube one after another%s." % ("Four" if count == 4 else "Extended tube: seven",
+                          "%s shells go up into the tube one after another%s." % ({4: "Four", 7: "Extended tube: seven", 10: "Longest tube: ten"}[count],
                                                                                  "; the slide is then worked once to chamber one" if pump else ""))
     lines += clip("ReadyShift", "M870 low-ready shift", "Idle", 3, [
         track("weapon", "rot", (0, 0, E), (.7, 11, E), (1.6, 12.5, E), (2.3, 10, E), (2.75, -2, E), (2.95, 0)),

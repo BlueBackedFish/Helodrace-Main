@@ -46,7 +46,7 @@ namespace Helodrace.ModernWar.ModularGraph
             foreach (GraphPartNode node in assembly.Supported)
             {
                 if (node.def.hideOnWeapon) continue;
-                foreach (GraphPartLayer layer in node.def.layers)
+                foreach (GraphPartLayer layer in node.Layers)
                 {
                     if (layer.motion != GraphPartMotion.SlingSwivel) continue;
                     Vector2 pivot = (layer.pivot?.Value ?? layer.offset.Value + new Vector2(layer.size.x * 0.5f, 0f)) + node.shift;

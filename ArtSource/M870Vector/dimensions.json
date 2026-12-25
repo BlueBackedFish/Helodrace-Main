@@ -120,14 +120,6 @@
       "method": "W",
       "notes": "traced from the WOG model, flat areas redrawn (make_map.py)"
     },
-    "g_m870_sight_rear": {
-      "method": "W",
-      "notes": "drawn in make_map.py from the model's measurements"
-    },
-    "g_m870_sight_front": {
-      "method": "W",
-      "notes": "drawn in make_map.py from the model's measurements"
-    },
     "g_m870_rail": {
       "method": "W",
       "notes": "traced from the WOG model, flat areas redrawn (make_map.py)"

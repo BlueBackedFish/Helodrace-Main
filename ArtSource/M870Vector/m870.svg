@@ -28,14 +28,6 @@
         <path id="m870_barrel__barrel_2" d="M1474.22,118.90 L2647.42,118.90 L2647.42,182.86 L1474.22,182.86 Z" style="fill:#3c3e41;fill-rule:evenodd;stroke:none" />
       </g>
     </g>
-    <g id="g_m870_sight_rear" inkscape:label="g_m870_sight_rear">
-      <path id="m870_sight_rear__sight_rear_0" fill="#484a4e" d="M1709.87,120.82 L1717.09,108.32 L1820.49,108.32 L1832.51,120.82 Z" />
-      <path id="m870_sight_rear__sight_rear_1" fill="#57595d" d="M1717.09,108.32 L1717.09,91.97 L1727.91,91.97 L1741.13,108.32 Z" />
-    </g>
-    <g id="g_m870_sight_front" inkscape:label="g_m870_sight_front">
-      <path id="m870_sight_front__sight_front_0" fill="#484a4e" d="M2565.91,120.82 L2628.43,105.19 L2686.14,105.19 L2689.75,120.82 Z" />
-      <path id="m870_sight_front__sight_front_1" fill="#57595d" d="M2633.24,105.19 L2669.31,88.36 L2678.92,88.36 L2678.92,105.19 Z" />
-    </g>
     <g id="g_m870_bead" inkscape:label="g_m870_bead">
       <path id="m870_bead__bead" fill="#57595d" d="M2616.41,120.82 L2620.01,110.72 L2627.23,110.72 L2630.83,120.82 Z" />
     </g>

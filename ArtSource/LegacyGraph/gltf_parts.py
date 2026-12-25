@@ -16,6 +16,7 @@ Nothing is drawn by hand on top of it. The result goes to
                    "panel": [[x0, y0, x1, y1, far cm, near cm], ...] (a sunk panel whose edge is too soft to split the face: what lies between the two depths in the box is a face of its own),
                    "solid": [[x0, y0, x1, y1], ...] (everything in the box is one face),
                    "wheel": [[x0, y0, x1, y1], ...] (a thumbwheel in the box: one tone, with lines across it for the grip),
+                   "from_px": x (nothing is drawn behind this canvas x: the rear of a barrel that lies inside the receiver),
                    "turned": x (forward of this canvas x the part is drawn as if turned on a lathe, for a cap whose cuts would leave a ragged outline), "only": [[x, y], ...] (draw just the faces under these canvas points, for a layer that covers a moving part), "warp": [...] in place of the canvas's,
                    "move_cm": {"regex": forward shift of an object the export left out of place},
                    "draw_px": shift that keeps a long part on the canvas (build_defs.py moves it back with offsetAdjust),
@@ -267,6 +268,9 @@ def shapes(objects, spec, canvas):
             if lo <= v[t, 2].mean() <= hi:
                 tris.append((0, "m", list(zip(x[t], y[t])), near[t], i))
     mat, z, number, offset = raster(tris, ["m"])
+    if "from_px" in spec:
+        behind = slice(None), slice(max(round((spec["from_px"] - offset[0]) * SS), 0))
+        mat[behind], number[behind] = 0, -1
     if "turned" in spec:
         first, axis = round((spec["turned"] - offset[0]) * SS), round((canvas["bore_y"] - offset[1]) * SS)
         cap = number[:, first:] >= 0

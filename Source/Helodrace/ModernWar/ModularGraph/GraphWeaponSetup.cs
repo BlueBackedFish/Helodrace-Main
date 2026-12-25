@@ -256,7 +256,7 @@ namespace Helodrace.ModernWar.ModularGraph
         }
 
         private static Vector2? Point(GraphPartNode node, GraphPoint point)
-            => node == null || point == null ? (Vector2?)null : point.Value + node.shift;
+            => node == null || point == null ? (Vector2?)null : node.OnCanvas(point);
 
         /// <summary>
         /// True when every Picatinny slot of the handguard rails between <paramref name="from"/> and

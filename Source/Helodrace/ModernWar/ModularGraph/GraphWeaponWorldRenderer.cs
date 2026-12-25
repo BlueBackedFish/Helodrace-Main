@@ -59,7 +59,7 @@ namespace Helodrace.ModernWar.ModularGraph
             GraphWeaponAssembly assembly = GraphWeaponAssembly.Solve(frame.defaultParts);
             Vector2 min = new Vector2(float.MaxValue), max = new Vector2(float.MinValue);
             foreach (GraphPartNode node in assembly.Supported)
-                foreach (GraphPartLayer layer in node.def.layers)
+                foreach (GraphPartLayer layer in node.Layers)
                 {
                     min = Vector2.Min(min, layer.offset.Value + node.shift);
                     max = Vector2.Max(max, layer.offset.Value + node.shift + layer.size.Value);
@@ -113,11 +113,11 @@ namespace Helodrace.ModernWar.ModularGraph
                 // A bolt turned open past LiftedFrom: its traced open image stands in for the closed bolt and handle.
                 List<GraphPartLayer> lifted = node.def.liftedLayers.Count > 0 && pose.boltLift >= GraphWeaponPartDef.LiftedFrom
                     ? node.def.liftedLayers : null;
-                int closedCount = node.def.layers.Count;
+                int closedCount = node.Layers.Count;
                 int layerCount = closedCount + (lifted?.Count ?? 0);
                 for (int layerIndex = 0; layerIndex < layerCount; layerIndex++)
                 {
-                    GraphPartLayer layer = layerIndex < closedCount ? node.def.layers[layerIndex] : lifted[layerIndex - closedCount];
+                    GraphPartLayer layer = layerIndex < closedCount ? node.Layers[layerIndex] : lifted[layerIndex - closedCount];
                     if (lifted != null && layerIndex < closedCount
                         && (layer.motion == GraphPartMotion.BoltCarrier || layer.motion == GraphPartMotion.BoltHandle)) continue;
                     Vector2 center = layer.offset.Value + layer.size.Value * 0.5f + node.shift;
@@ -182,7 +182,7 @@ namespace Helodrace.ModernWar.ModularGraph
                     if (angle != 0f && layer.pivot != null)
                         center = RotateScreenClockwise(center, layer.pivot.Value + pivotShift, angle);
                     if (layer.motion == GraphPartMotion.FoldingSight && pose.leverThrow != 0f)
-                        foreach (GraphPartLayer carrier in node.def.layers)
+                        foreach (GraphPartLayer carrier in node.Layers)
                         {
                             if (carrier.motion != GraphPartMotion.Lever) continue;
                             float swung = pose.leverThrow * carrier.swing;
@@ -224,7 +224,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 foreach (GraphPartNode node in comp.Assembly.Supported)
                 {
                     if (!sample.spares.ContainsKey(node.def.slot)) continue;
-                    foreach (GraphPartLayer layer in node.def.layers)
+                    foreach (GraphPartLayer layer in node.Layers)
                     {
                         Vector2 center = layer.offset.Value + layer.size.Value * 0.5f + node.shift;
                         float angle = layer.rotation;
@@ -542,7 +542,7 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             float top = 0f;
             foreach (GraphPartNode node in comp.Assembly.Supported)
-                foreach (GraphPartLayer layer in node.def.layers)
+                foreach (GraphPartLayer layer in node.Layers)
                     top = Math.Max(top, layer.layer * LayerAltitudeStep);
             return top + TipAltitude;
         }

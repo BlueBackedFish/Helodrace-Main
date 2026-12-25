@@ -36,19 +36,19 @@
       "method": "W",
       "notes": "traced from the WOG model, flat areas redrawn (make_map.py)"
     },
-    "g_m870_barrel_field_tip": {
-      "file": "HDG_M870_BarrelFieldTip.png",
-      "x": 2200,
-      "y": 98,
-      "w": 414,
-      "h": 85
+    "g_m870_barrel_rifle_sights": {
+      "file": "HDG_M870_BarrelRifleSights.png",
+      "x": 1357,
+      "y": 81,
+      "w": 1353,
+      "h": 191
     },
-    "g_m870_barrel_rib": {
-      "file": "HDG_M870_BarrelRib.png",
-      "x": 1480,
+    "g_m870_barrel_vent_rib": {
+      "file": "HDG_M870_BarrelVentRib.png",
+      "x": 957,
       "y": 104,
-      "w": 1160,
-      "h": 16
+      "w": 1658,
+      "h": 168
     },
     "g_m870_bead": {
       "file": "HDG_M870_Bead.png",
@@ -77,6 +77,20 @@
       "method": "W",
       "notes": "traced from the WOG model, flat areas redrawn (make_map.py)"
     },
+    "g_m870_foregrip_afg": {
+      "file": "HDG_M870_ForegripAfg.png",
+      "x": 1816,
+      "y": 272,
+      "w": 335,
+      "h": 140
+    },
+    "g_m870_forend_moe": {
+      "file": "HDG_M870_ForendMoe.png",
+      "x": 1798,
+      "y": 142,
+      "w": 521,
+      "h": 169
+    },
     "g_m870_forend_polymer": {
       "file": "HDG_M870_ForendPolymer.png",
       "x": 1636,
@@ -86,6 +100,13 @@
       "method": "W",
       "notes": "drawn in make_map.py from the model's measurements"
     },
+    "g_m870_forend_pr870": {
+      "file": "HDG_M870_ForendPr870.png",
+      "x": 1777,
+      "y": 169,
+      "w": 483,
+      "h": 140
+    },
     "g_m870_forend_wood": {
       "file": "HDG_M870_ForendWood.png",
       "x": 1636,
@@ -94,6 +115,13 @@
       "h": 133,
       "method": "W",
       "notes": "drawn in make_map.py from the model's measurements"
+    },
+    "g_m870_grip_hogue": {
+      "file": "HDG_M870_GripHogue.png",
+      "x": 719,
+      "y": 278,
+      "w": 219,
+      "h": 246
     },
     "g_m870_hammer": {
       "file": "HDG_M870_Hammer.png",
@@ -138,6 +166,13 @@
       "method": "W",
       "notes": "traced from the WOG model, flat areas redrawn (make_map.py)"
     },
+    "g_m870_mag_extension_10": {
+      "file": "HDG_M870_MagExtension10.png",
+      "x": 1857,
+      "y": 186,
+      "w": 790,
+      "h": 90
+    },
     "g_m870_mag_nut": {
       "file": "HDG_M870_MagNut.png",
       "x": 2253,
@@ -172,6 +207,13 @@
       "w": 168,
       "h": 78
     },
+    "g_m870_rail_ghost_ring": {
+      "file": "HDG_M870_RailGhostRing.png",
+      "x": 1130,
+      "y": 70,
+      "w": 310,
+      "h": 44
+    },
     "g_m870_receiver": {
       "file": "HDG_M870_Receiver.png",
       "x": 948,
@@ -197,23 +239,26 @@
       "w": 230,
       "h": 289
     },
-    "g_m870_sight_front": {
-      "file": "HDG_M870_SightFront.png",
-      "x": 2566,
-      "y": 88,
-      "w": 124,
-      "h": 33,
-      "method": "W",
-      "notes": "drawn in make_map.py from the model's measurements"
+    "g_m870_stock_adapter_agr": {
+      "file": "HDG_M870_StockAdapterAgr.png",
+      "x": 438,
+      "y": 143,
+      "w": 570,
+      "h": 384
     },
-    "g_m870_sight_rear": {
-      "file": "HDG_M870_SightRear.png",
-      "x": 1709,
-      "y": 92,
-      "w": 124,
-      "h": 29,
-      "method": "W",
-      "notes": "drawn in make_map.py from the model's measurements"
+    "g_m870_stock_adapter_leo": {
+      "file": "HDG_M870_StockAdapterLeo.png",
+      "x": 358,
+      "y": 143,
+      "w": 651,
+      "h": 217
+    },
+    "g_m870_stock_gl_core": {
+      "file": "HDG_M870_StockGlCore.png",
+      "x": 259,
+      "y": 185,
+      "w": 463,
+      "h": 335
     },
     "g_m870_stock_pistol_grip": {
       "file": "HDG_M870_StockPistolGrip.png",
@@ -221,6 +266,13 @@
       "y": 153,
       "w": 903,
       "h": 371
+    },
+    "g_m870_stock_prs": {
+      "file": "HDG_M870_StockPrs.png",
+      "x": 28,
+      "y": 193,
+      "w": 705,
+      "h": 333
     },
     "g_m870_stock_synthetic": {
       "file": "HDG_M870_StockSynthetic.png",

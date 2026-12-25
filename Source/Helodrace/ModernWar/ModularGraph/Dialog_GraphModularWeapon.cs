@@ -838,13 +838,13 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             min = new Vector2(float.MaxValue);
             max = new Vector2(float.MinValue);
-            foreach (GraphPartLayer layer in node.def.layers)
+            foreach (GraphPartLayer layer in node.Layers)
             {
                 Vector2 corner = layer.offset.Value + node.shift;
                 min = Vector2.Min(min, corner);
                 max = Vector2.Max(max, corner + layer.size.Value);
             }
-            return node.def.layers.Count > 0;
+            return node.Layers.Count > 0;
         }
 
         /// <summary>
@@ -1216,7 +1216,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 // So do the parts the hovered remove tile would take off.
                 else if (candidateNode == null && removalDropped != null && removalDropped.Contains(node.def)) alpha *= ReplacedAlpha;
                 Vector2 shift = node.shift + slide + InspectShiftOf(node);
-                foreach (GraphPartLayer layer in node.def.layers)
+                foreach (GraphPartLayer layer in node.Layers)
                     drawItems.Add(new DrawItem { node = node, part = node.def, layer = layer, shift = shift, alpha = alpha });
                 if (node.def.StackFor(comp.IsBigBore) != null)
                 {
@@ -1235,7 +1235,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 // Where the hovered part would sit, moved with the pose like the part it replaces.
                 GraphPartNode current = comp.Assembly.InSlot(candidateNode.Key);
                 Vector2 shift = candidateNode.shift + InspectShiftOf(current);
-                foreach (GraphPartLayer layer in candidateNode.def.layers)
+                foreach (GraphPartLayer layer in candidateNode.Layers)
                     drawItems.Add(new DrawItem { part = candidateNode.def, layer = layer, shift = shift, alpha = CandidateAlpha });
             }
             foreach (Ghost ghost in ghosts)

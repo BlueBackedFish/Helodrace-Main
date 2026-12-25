@@ -116,12 +116,6 @@ FOREND_PANEL = path("M", (17.0, 15.0), "L", (32.8, 15.0), "C", (33.3, 15.0), (33
 CAP_PLUG = [P(2, "metal", (38.35, 16.55), (38.85, 16.3), (38.85, 14.32), (38.35, 14.07))]
 BEAD = P(5, "metal", (51.7, 20.1), (51.85, 20.52), (52.15, 20.52), (52.3, 20.1))
 
-# rifle sights of the 21-inch barrel, on a tube whose top is at up 20.18
-SIGHT_REAR = [P(4, "metal", (14.0, 20.1), (14.3, 20.62), (18.6, 20.62), (19.1, 20.1)),
-              P(5, "metal", (14.3, 20.62), (14.3, 21.3), (14.75, 21.3), (15.3, 20.62))]
-SIGHT_FRONT = [P(4, "metal", (49.6, 20.1), (52.2, 20.75), (54.6, 20.75), (54.75, 20.1)),
-               P(5, "metal", (52.4, 20.75), (53.9, 21.45), (54.3, 21.45), (54.3, 20.75))]
-
 # turned parts along the bore and the tube below it, one tone each
 def tube(level, f0, f1, u0, u1):
     return box(level, f0, f1, u0, u1, "metal")
@@ -151,8 +145,6 @@ def hand_svg():
         "stock_wood": [shape("stock_wood", WOOD[4], STOCK), shape("stock_wood_belly", WOOD[2], BELLY), shape("stock_pad", POLYMER[1], PAD)],
         "mag_cap_plug": [shape("mag_cap_plug", *CAP_PLUG[0])],
         "bead": [shape("bead", *BEAD)],
-        "sight_rear": [shape("sight_rear_%d" % i, *s) for i, s in enumerate(SIGHT_REAR)],
-        "sight_front": [shape("sight_front_%d" % i, *s) for i, s in enumerate(SIGHT_FRONT)],
     }
     body = "".join('<g id="%s%s">%s</g>' % (G, k, "".join(v)) for k, v in groups.items())
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2876 708" width="2876" height="708">' + body + "</svg>\n")
@@ -188,8 +180,7 @@ def main():
     keep = {o for v in MAP.values() for o in v}
     hand = "ArtSource/M870Vector/hand_drawn.svg"
     grafts = [("receiver_inner", "hammer"), ("receiver", "trigger_group"), ("stock_wood", "trigger_group"), 
-              ("forend_wood", "receiver"), ("forend_polymer", "forend_wood"), ("mag_cap_plug", "mag_nut"), ("bead", "barrel"),
-              ("sight_rear", "barrel"), ("sight_front", "sight_rear")]
+              ("forend_wood", "receiver"), ("forend_polymer", "forend_wood"), ("mag_cap_plug", "mag_nut"), ("bead", "barrel")]
     cfg = {
         "model": "remington870",
         "source": "World of Guns remington870, unpacked from the user's WOG-dump folder with wog_extract.py; used only as a "

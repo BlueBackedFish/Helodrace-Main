@@ -155,6 +155,31 @@ namespace Helodrace.ModernWar.ModularGraph
         public float shade = 1f;
         /// <summary>Optional pixel sub-rectangle inside <see cref="texPath"/> (top-left origin) when multiple sub-parts share one texture.</summary>
         public GraphRect sourceRect;
+
+        /// <summary>This layer moving back with the carrier.</summary>
+        public GraphPartLayer WithCarrier()
+        {
+            var copy = (GraphPartLayer)MemberwiseClone();
+            copy.motion = GraphPartMotion.BoltCarrier;
+            return copy;
+        }
+
+        /// <summary>This layer with its image turned about a canvas point, degrees clockwise on screen.</summary>
+        public GraphPartLayer TurnedAbout(Vector2 point, float degrees)
+        {
+            var copy = (GraphPartLayer)MemberwiseClone();
+            Vector2 half = size.Value * 0.5f, corner = Turn(offset.Value + half) - half;
+            copy.offset = new GraphPoint { x = corner.X, y = corner.Y };
+            if (pivot != null)
+            {
+                Vector2 turned = Turn(pivot.Value);
+                copy.pivot = new GraphPoint { x = turned.X, y = turned.Y };
+            }
+            copy.rotation += degrees;
+            return copy;
+
+            Vector2 Turn(Vector2 at) => GraphSocket.Turned(at - point, degrees) + point;
+        }
     }
 
     /// <summary>A connection point a part offers to the parts mounted on it.</summary>
@@ -168,6 +193,11 @@ namespace Helodrace.ModernWar.ModularGraph
         public float stepPixels;
         /// <summary>Slide axis angle in degrees on canvas (0 = horizontal +X; e.g. -16 for M1014's angled buffer tube).</summary>
         public float stepAngle;
+        /// <summary>
+        /// Degrees clockwise on screen that the parts mounted here are turned about <see cref="point"/>: a buffer tube that slopes
+        /// down takes the same stocks as a level one. The parts are drawn level.
+        /// </summary>
+        public float turn;
         /// <summary>Minimum step offset relative to <see cref="point"/> (negative = rearward/left).</summary>
         public int minStep;
         /// <summary>Maximum step offset relative to <see cref="point"/> (positive = forward/right).</summary>
@@ -190,9 +220,17 @@ namespace Helodrace.ModernWar.ModularGraph
         public Vector2 StepOffset(float step)
         {
             float d = step * stepPixels;
-            if (stepAngle == 0f) return new Vector2(d, 0f);
-            double rad = stepAngle * (System.Math.PI / 180.0);
+            if (stepAngle + turn == 0f) return new Vector2(d, 0f);
+            double rad = (stepAngle + turn) * (System.Math.PI / 180.0);
             return new Vector2(d * (float)System.Math.Cos(rad), d * (float)System.Math.Sin(rad));
+        }
+
+        /// <summary><paramref name="v"/> turned clockwise on screen (canvas y runs down).</summary>
+        public static Vector2 Turned(Vector2 v, float degrees)
+        {
+            if (degrees == 0f) return v;
+            float rad = degrees * (float)(System.Math.PI / 180.0), cos = (float)System.Math.Cos(rad), sin = (float)System.Math.Sin(rad);
+            return new Vector2(v.X * cos - v.Y * sin, v.X * sin + v.Y * cos);
         }
     }
 

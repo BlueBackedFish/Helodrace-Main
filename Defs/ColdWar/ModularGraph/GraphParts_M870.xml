@@ -92,29 +92,10 @@
     <internalStats><mechanicalPrecision>3</mechanicalPrecision><aimSpeed>-1</aimSpeed><momentOfInertia>0.002</momentOfInertia><lengthExtensionMeters>0.025</lengthExtensionMeters></internalStats>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/M870/HDG_M870_Barrel</texPath>
-        <offset>1357,118</offset>
-        <size>1291,158</size>
+        <texPath>Weapons/ModularGraph/M870/HDG_M870_BarrelRifleSights</texPath>
+        <offset>1357,81</offset>
+        <size>1353,191</size>
         <layer>3</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M870/HDG_M870_Barrel</texPath>
-        <offset>2469,118</offset>
-        <size>240,158</size>
-        <layer>3</layer>
-        <sourceRect>420,0,96,63</sourceRect>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M870/HDG_M870_SightRear</texPath>
-        <offset>1709,92</offset>
-        <size>124,29</size>
-        <layer>3.3</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M870/HDG_M870_SightFront</texPath>
-        <offset>2566,88</offset>
-        <size>124,33</size>
-        <layer>3.4</layer>
       </li>
     </layers>
     <parents>
@@ -511,22 +492,10 @@
     <internalStats><mechanicalPrecision>3</mechanicalPrecision><aimSpeed>-2.5</aimSpeed><aimStability>1.5</aimStability><momentOfInertia>0.006</momentOfInertia><lengthExtensionMeters>0.15</lengthExtensionMeters></internalStats>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/M870/HDG_M870_Barrel</texPath>
-        <offset>1357,118</offset>
-        <size>1291,158</size>
+        <texPath>Weapons/ModularGraph/M870/HDG_M870_BarrelVentRib</texPath>
+        <offset>1357,104</offset>
+        <size>1658,168</size>
         <layer>3</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M870/HDG_M870_BarrelRib</texPath>
-        <offset>1480,104</offset>
-        <size>1160,16</size>
-        <layer>3.05</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M870/HDG_M870_BarrelFieldTip</texPath>
-        <offset>2600,98</offset>
-        <size>414,85</size>
-        <layer>3.04</layer>
       </li>
     </layers>
     <parents>
@@ -539,6 +508,7 @@
     <sockets>
       <li><type>m870_muzzle</type><point>3013.4,151</point></li>
       <li><type>m870_barrel_clamp</type><point>2406,151</point></li>
+      <li><type>m870_long_barrel</type><point>2406,151</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -649,6 +619,337 @@
         <type>m870_butt</type>
         <positions>true</positions>
         <anchor>445,380</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M870_Magazine_10</defName>
+    <label>10-round M870 extended magazine tube</label>
+    <description>Competition extension that carries the magazine out to the muzzle of a 26-inch barrel. Ten shells rarely run dry, but a full tube drags the front of the gun down and takes a long while to fill again.</description>
+    <family>M870</family>
+    <slot>magazine</slot>
+    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
+    <massKg>0.62</massKg>
+    <capacity>10</capacity>
+    <required>true</required>
+    <magazineRound>1495.3,152.2</magazineRound>
+    <internalStats><aimSpeed>-3</aimSpeed><aimStability>1.5</aimStability><momentOfInertia>0.012</momentOfInertia></internalStats>
+    <magazineStack><singleStack>true</singleStack><roundSize>54,168</roundSize><roundRotation>90</roundRotation><roundSourceRect>104,53,48,150</roundSourceRect><rounds><li>1522.3,236.2,0</li><li>1676.2,236.2,0</li><li>1830.1,236.2,0</li><li>1984.0,236.2,0</li><li>2137.9,236.2,0</li><li>2291.8,236.2,0</li><li>2445.7,236.2,0</li><li>2599.6,236.2,0</li><li>2753.5,236.2,0</li><li>2907.4,236.2,0</li></rounds></magazineStack>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M870/HDG_M870_MagTube</texPath>
+        <offset>1457,203</offset>
+        <size>821,66</size>
+        <layer>2.95</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M870/HDG_M870_MagExtension10</texPath>
+        <offset>2257,191</offset>
+        <size>790,90</size>
+        <layer>3.04</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m870_magazine</type>
+        <positions>true</positions>
+        <anchor>1476.6,236.2</anchor>
+      </li>
+      <li>
+        <type>m870_long_barrel</type>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M870_Forend_MOE</defName>
+    <label>M870 MOE slide handle</label>
+    <description>Long polymer slide handle with a lip at each end to keep the hand from slipping off on the pull. M-LOK slots along the bottom take a rail section.</description>
+    <family>M870</family>
+    <slot>handguard</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.24</massKg>
+    <required>true</required>
+    <internalStats><aimSpeed>0.8</aimSpeed><aimStability>0.3</aimStability></internalStats>
+    <supportHand>1830~2280</supportHand>
+    <supportHandHeight>142~288</supportHandHeight>
+    <handSurface>Smooth</handSurface>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M870/HDG_M870_ActionBars</texPath>
+        <offset>1256,191</offset>
+        <size>935,20</size>
+        <layer>4</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M870/HDG_M870_ForendMoe</texPath>
+        <offset>1798,142</offset>
+        <size>521,169</size>
+        <layer>13</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m870_forend</type>
+        <positions>true</positions>
+        <anchor>1476.6,205</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>mlok_bottom</type><point>2003.8,287.6</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M870_Forend_PR870</defName>
+    <label>M870 railed slide handle</label>
+    <description>Reinforced polymer slide handle with a MIL-STD-1913 rail molded into its underside. A foregrip or light mounted there travels with the hand as the gun is pumped.</description>
+    <family>M870</family>
+    <slot>handguard</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.31</massKg>
+    <required>true</required>
+    <internalStats><aimSpeed>0.3</aimSpeed></internalStats>
+    <supportHand>1800~2160</supportHand>
+    <supportHandHeight>170~308</supportHandHeight>
+    <handSurface>Smooth</handSurface>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M870/HDG_M870_ActionBars</texPath>
+        <offset>1256,191</offset>
+        <size>935,20</size>
+        <layer>4</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M870/HDG_M870_ForendPr870</texPath>
+        <offset>1777,169</offset>
+        <size>483,140</size>
+        <layer>13</layer>
+        <motion>BoltCarrier</motion>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m870_forend</type>
+        <positions>true</positions>
+        <anchor>1476.6,205</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>picatinny_handguard_bottom</type><point>2012.6,303</point><stepPixels>25.55</stepPixels><minStep>-6</minStep><maxStep>6</maxStep><railTrack>hg_bottom</railTrack><trackOriginStep>6</trackOriginStep></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M870_GhostRingRail</defName>
+    <label>M870 ghost ring rail</label>
+    <description>Low aluminum rail screwed to the top of the receiver, with a wide aperture sight standing at its rear. The eight MIL-STD-1913 slots ahead of it hold one compact optic.</description>
+    <family>M870</family>
+    <slot>top_rail</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.13</massKg>
+    <internalStats><aimSpeed>0.6</aimSpeed><mechanicalPrecision>1</mechanicalPrecision></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M870/HDG_M870_RailGhostRing</texPath>
+        <offset>1130,70</offset>
+        <size>310,44</size>
+        <layer>14</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m870_rail</type>
+        <positions>true</positions>
+        <anchor>1067.8,230.2</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>picatinny_receiver_front</type><point>1293.4,98</point><stepPixels>23.8</stepPixels><minStep>-3</minStep><maxStep>4</maxStep><railTrack>receiver_top</railTrack><trackOriginStep>3</trackOriginStep></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M870_StockAdapter_LEO</defName>
+    <label>M870 AR-15 stock adapter</label>
+    <description>Machined aluminum block bolted on in place of the stock, with a level carbine buffer tube behind it and an AR-15 grip mount below. Police guns wear it so that one stock and grip suit every long gun in the car.</description>
+    <family>M870</family>
+    <slot>stock_adapter</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.52</massKg>
+    <firingHand>837,370</firingHand>
+    <internalStats><aimSpeed>-4.2</aimSpeed><aimStability>-1.5</aimStability></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M870/HDG_M870_StockAdapterLeo</texPath>
+        <offset>358,143</offset>
+        <size>651,217</size>
+        <layer>8.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m870_stock</type>
+        <positions>true</positions>
+        <anchor>966.9,212.2</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>ar15_grip_mount</type><point>837.6,283.7</point></li>
+      <li><type>ar15_stock_carbine</type><point>526.6,229.9</point><stepPixels>36</stepPixels><minStep>-4</minStep><maxStep>0</maxStep><isStockTube>true</isStockTube></li>
+      <li><type>ar15_stock_fixed</type><point>502.8,229.9</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M870_StockAdapter_AGR</defName>
+    <label>M870 grip with buffer tube</label>
+    <description>Polymer pistol grip molded in one piece with the block behind the receiver. Its carbine buffer tube slopes down, so an AR-15 stock sits low enough to line the eye up with a bead sight.</description>
+    <family>M870</family>
+    <slot>stock_adapter</slot>
+    <actsAs><li>pistol_grip</li></actsAs>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.5</massKg>
+    <firingHand>872,365</firingHand>
+    <internalStats><aimSpeed>-1.8</aimSpeed><aimStability>1.2</aimStability></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M870/HDG_M870_StockAdapterAgr</texPath>
+        <offset>438,143</offset>
+        <size>570,384</size>
+        <layer>8.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m870_stock</type>
+        <positions>true</positions>
+        <anchor>966.9,212.2</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>ar15_stock_carbine</type><point>589.4,253.7</point><stepPixels>36</stepPixels><minStep>-3</minStep><maxStep>0</maxStep><isStockTube>true</isStockTube><turn>-8.05</turn></li>
+      <li><type>ar15_stock_fixed</type><point>589.4,253.7</point><turn>-8.05</turn></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Stock_GLCore</defName>
+    <label>GL-Core skeleton stock</label>
+    <description>Sliding carbine stock cut away to a frame. The hook-shaped rubber pad settles into the shoulder even over a vest.</description>
+    <family>M870</family>
+    <shared>true</shared>
+    <slot>stock</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.28</massKg>
+    <stock><adjustable>true</adjustable><retractedOffset>0</retractedOffset><extendedOffset>-5</extendedOffset><retractedSupport>0.85</retractedSupport><extendedSupport>0.94</extendedSupport><retractedLengthMeters>0.18</retractedLengthMeters><extendedLengthMeters>0.26</extendedLengthMeters></stock>
+    <internalStats><aimSpeed>3</aimSpeed><momentOfInertia>0.0025</momentOfInertia><massPositionMeters>-0.12</massPositionMeters></internalStats>
+    <stockSupport>500,330</stockSupport>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M870/HDG_M870_StockGlCore</texPath>
+        <offset>259,185</offset>
+        <size>463,335</size>
+        <layer>9.05</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_stock_carbine</type>
+        <positions>true</positions>
+        <anchor>514.6,229.9</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Stock_PRS</defName>
+    <label>PRS precision stock</label>
+    <description>Heavy fixed stock for deliberate shooting. Two thumbwheels set the height of the cheek piece and the length of pull, and once set they do not creep.</description>
+    <family>M870</family>
+    <shared>true</shared>
+    <slot>stock</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.79</massKg>
+    <stock><adjustable>false</adjustable><retractedSupport>0.98</retractedSupport><extendedSupport>0.98</extendedSupport><retractedLengthMeters>0.28</retractedLengthMeters><extendedLengthMeters>0.28</extendedLengthMeters></stock>
+    <internalStats><aimSpeed>0.4</aimSpeed><aimStability>3.5</aimStability><momentOfInertia>0.009</momentOfInertia><massPositionMeters>-0.14</massPositionMeters></internalStats>
+    <stockSupport>440,330</stockSupport>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M870/HDG_M870_StockPrs</texPath>
+        <offset>28,193</offset>
+        <size>705,333</size>
+        <layer>9.05</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_stock_fixed</type>
+        <positions>true</positions>
+        <anchor>505.2,243.3</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Grip_Hogue</defName>
+    <label>rubber-overmolded pistol grip</label>
+    <description>Pistol grip with soft rubber molded over a hard core and three finger grooves in front. It clings to a wet or gloved hand.</description>
+    <family>M870</family>
+    <shared>true</shared>
+    <slot>pistol_grip</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.11</massKg>
+    <internalStats><aimSpeed>2.4</aimSpeed><aimStability>3.4</aimStability><massPositionMeters>-0.05</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M870/HDG_M870_GripHogue</texPath>
+        <offset>719,278</offset>
+        <size>219,246</size>
+        <layer>15.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_grip_mount</type>
+        <positions>true</positions>
+        <anchor>825.6,283.7</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Foregrip_AFG</defName>
+    <label>angled foregrip</label>
+    <description>Sloping polymer grip clamped under a rail. The wrist stays straight and the thumb rides high along the gun, close to the bore.</description>
+    <family>M870</family>
+    <shared>true</shared>
+    <slot>rail_handguard_bottom</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.07</massKg>
+    <internalStats><massPositionMeters>0.2</massPositionMeters></internalStats>
+    <gripKind>Angled</gripKind>
+    <gripPoint>1900,350</gripPoint>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M870/HDG_M870_ForegripAfg</texPath>
+        <offset>1816,272</offset>
+        <size>335,140</size>
+        <layer>14.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>picatinny_handguard_bottom</type>
+        <positions>true</positions>
+        <anchor>1944.4,303</anchor>
+        <screws><li>2068,303</li></screws>
+        <clamp>1990~2146</clamp>
+        <body>1816~2150</body>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

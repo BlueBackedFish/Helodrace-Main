@@ -41,4 +41,34 @@
 
   <HDG_M870_ShellSleeve.label>M870 개머리판 산탄 꽂이</HDG_M870_ShellSleeve.label>
   <HDG_M870_ShellSleeve.description>개머리판에 씌우는 고무줄 천으로, 산탄 5발을 꽂습니다. 주머니를 뒤지지 않고 다음 탄을 집을 수 있습니다. 한두 해 지나면 고무가 늘어나 탄이 빠지기 시작합니다.</HDG_M870_ShellSleeve.description>
+
+  <HDG_M870_Magazine_10.label>M870 10발 연장 탄창관</HDG_M870_Magazine_10.label>
+  <HDG_M870_Magazine_10.description>26인치 총열 끝까지 뻗는 경기용 연장 탄창관입니다. 10발이 들어가 좀처럼 바닥나지 않지만, 가득 채우면 총 앞쪽이 무겁게 처지고 다시 채우는 데도 한참 걸립니다.</HDG_M870_Magazine_10.description>
+
+  <HDG_M870_Forend_MOE.label>M870 MOE 펌프 손잡이</HDG_M870_Forend_MOE.label>
+  <HDG_M870_Forend_MOE.description>길쭉한 폴리머 손잡이입니다. 앞뒤 끝에 턱이 있어 당길 때 손이 미끄러져 빠지지 않습니다. 아랫면의 M-LOK 홈에는 레일 토막을 답니다.</HDG_M870_Forend_MOE.description>
+
+  <HDG_M870_Forend_PR870.label>M870 레일 펌프 손잡이</HDG_M870_Forend_PR870.label>
+  <HDG_M870_Forend_PR870.description>아랫면에 MIL-STD-1913 레일을 함께 찍어낸 강화 폴리머 손잡이입니다. 여기에 단 앞손잡이나 전등은 펌프질할 때 손과 함께 앞뒤로 움직입니다.</HDG_M870_Forend_PR870.description>
+
+  <HDG_M870_GhostRingRail.label>M870 고스트 링 레일</HDG_M870_GhostRingRail.label>
+  <HDG_M870_GhostRingRail.description>총몸 윗면에 나사로 고정하는 낮은 알루미늄 레일로, 뒤쪽에 구멍이 넓은 고리형 가늠자가 서 있습니다. 그 앞의 MIL-STD-1913 홈 8칸에 작은 광학 장비 하나를 답니다.</HDG_M870_GhostRingRail.description>
+
+  <HDG_M870_StockAdapter_LEO.label>M870 AR-15 개머리판 어댑터</HDG_M870_StockAdapter_LEO.label>
+  <HDG_M870_StockAdapter_LEO.description>개머리판을 떼어낸 자리에 볼트로 고정하는 절삭 알루미늄 뭉치입니다. 뒤에는 수평으로 뻗은 카빈 버퍼 튜브가, 아래에는 AR-15 권총손잡이 결합부가 있습니다. 순찰차에 실린 긴 총마다 같은 개머리판과 손잡이를 쓰려고 경찰이 즐겨 답니다.</HDG_M870_StockAdapter_LEO.description>
+
+  <HDG_M870_StockAdapter_AGR.label>M870 버퍼 튜브 일체형 손잡이</HDG_M870_StockAdapter_AGR.label>
+  <HDG_M870_StockAdapter_AGR.description>총몸 뒤에 붙는 뭉치와 권총손잡이를 한 덩어리로 찍어낸 폴리머 부품입니다. 카빈 버퍼 튜브가 뒤로 갈수록 낮아져서, AR-15 개머리판을 달아도 눈높이가 가늠쇠 구슬에 맞습니다.</HDG_M870_StockAdapter_AGR.description>
+
+  <HDG_AR15_Stock_GLCore.label>GL-Core 골격형 개머리판</HDG_AR15_Stock_GLCore.label>
+  <HDG_AR15_Stock_GLCore.description>살을 덜어내고 뼈대만 남긴 신축식 카빈 개머리판입니다. 갈고리처럼 휜 고무 패드가 방탄복 위에서도 어깨에 잘 걸립니다.</HDG_AR15_Stock_GLCore.description>
+
+  <HDG_AR15_Stock_PRS.label>PRS 정밀 사격 개머리판</HDG_AR15_Stock_PRS.label>
+  <HDG_AR15_Stock_PRS.description>차분히 겨누어 쏘는 데 맞춘 묵직한 고정식 개머리판입니다. 뺨받침 높이와 개머리판 길이를 휠 두 개로 맞추며, 한번 맞추면 저절로 풀리지 않습니다.</HDG_AR15_Stock_PRS.description>
+
+  <HDG_AR15_Grip_Hogue.label>고무 씌운 권총손잡이</HDG_AR15_Grip_Hogue.label>
+  <HDG_AR15_Grip_Hogue.description>단단한 심에 부드러운 고무를 씌우고 앞쪽에 손가락 홈 세 개를 낸 권총손잡이입니다. 젖은 손이나 장갑 낀 손에도 착 붙습니다.</HDG_AR15_Grip_Hogue.description>
+
+  <HDG_AR15_Foregrip_AFG.label>경사형 앞손잡이</HDG_AR15_Foregrip_AFG.label>
+  <HDG_AR15_Foregrip_AFG.description>레일 아래에 조여 다는 비스듬한 폴리머 손잡이입니다. 손목을 꺾지 않아도 되고, 엄지가 총열 가까이 높게 올라갑니다.</HDG_AR15_Foregrip_AFG.description>
 </LanguageData>

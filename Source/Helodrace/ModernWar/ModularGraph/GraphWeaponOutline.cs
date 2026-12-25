@@ -97,7 +97,7 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             items.Clear();
             foreach (GraphPartNode node in assembly.Supported)
-                foreach (GraphPartLayer layer in node.def.layers) items.Add((layer, node.shift));
+                foreach (GraphPartLayer layer in node.Layers) items.Add((layer, node.shift));
             return ForLayers(items);
         }
 
@@ -190,7 +190,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 bool moved = MovesWith(node, movedSlots);
                 var own = new List<(GraphPartLayer, Vector2)>();
                 var launcherLayers = new List<(GraphPartLayer, Vector2)>();
-                foreach (GraphPartLayer layer in node.def.layers)
+                foreach (GraphPartLayer layer in node.Layers)
                 {
                     if (IsDynamicMotion(layer.motion)) continue; // Outlined live at its animated pose by ForDynamicLayer.
                     if (launcher && layer.motion == GraphPartMotion.LauncherBarrel) launcherLayers.Add((layer, node.shift));
@@ -202,7 +202,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 if (spareSlots.Contains(node.def.slot))
                 {
                     var spare = new List<(GraphPartLayer, Vector2)>();
-                    foreach (GraphPartLayer layer in node.def.layers) spare.Add((layer, node.shift));
+                    foreach (GraphPartLayer layer in node.Layers) spare.Add((layer, node.shift));
                     AddPart(result, spare, node, ClipPartKind.Spare);
                 }
             }

@@ -622,22 +622,6 @@
     "butt_x": 100,
     "bore_y": 151,
     "after": "g_m870_barrel"
-   },
-   {
-    "part": "g_m870_sight_rear",
-    "svg": "ArtSource/M870Vector/hand_drawn.svg",
-    "group": "g_m870_sight_rear",
-    "butt_x": 100,
-    "bore_y": 151,
-    "after": "g_m870_barrel"
-   },
-   {
-    "part": "g_m870_sight_front",
-    "svg": "ArtSource/M870Vector/hand_drawn.svg",
-    "group": "g_m870_sight_front",
-    "butt_x": 100,
-    "bore_y": 151,
-    "after": "g_m870_sight_rear"
    }
   ]
  },

@@ -283,9 +283,9 @@ namespace Helodrace.ModernWar.ModularGraph
                         if (node.def.firingHand != null) return node.def.firingHand.Value + node.shift;
                     return null;
                 }
-                if (grip.def.layers.Count == 0) return null;
+                if (grip.Layers.Count == 0) return null;
                 float minX = float.MaxValue, minY = float.MaxValue, maxX = float.MinValue, maxY = float.MinValue;
-                foreach (GraphPartLayer layer in grip.def.layers)
+                foreach (GraphPartLayer layer in grip.Layers)
                 {
                     minX = Math.Min(minX, layer.offset.x);
                     minY = Math.Min(minY, layer.offset.y);

@@ -7,4 +7,7 @@
   <HDG_Socket_bipod_stud>front sling stud or bipod slot</HDG_Socket_bipod_stud>
   <HDG_Socket_scope_tube_30mm>30 mm scope tube</HDG_Socket_scope_tube_30mm>
   <HDG_Socket_scope_tube_1in>1-inch scope tube</HDG_Socket_scope_tube_1in>
+  <HDG_Socket_mlok_bottom>M-LOK slots under the handguard</HDG_Socket_mlok_bottom>
+  <HDG_Socket_ar15_stock_fixed>receiver extension for a fixed stock</HDG_Socket_ar15_stock_fixed>
+  <HDG_Socket_m870_long_barrel>barrel as long as the magazine tube</HDG_Socket_m870_long_barrel>
 </LanguageData>

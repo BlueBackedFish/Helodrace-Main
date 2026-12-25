@@ -115,7 +115,7 @@ namespace Helodrace.ModernWar.ModularGraph
         private static float TopLayer(GraphPartNode node)
         {
             float top = float.MinValue;
-            foreach (GraphPartLayer layer in node.def.layers) top = Mathf.Max(top, layer.layer);
+            foreach (GraphPartLayer layer in node.Layers) top = Mathf.Max(top, layer.layer);
             return top;
         }
 

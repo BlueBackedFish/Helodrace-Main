@@ -200,16 +200,16 @@ namespace Helodrace.ModernWar.ModularGraph
             foreach (GraphPartNode node in assembly.Supported)
             {
                 string slot = node.def.slot;
-                foreach (GraphPartLayer layer in node.def.layers) butt = Math.Min(butt, layer.offset.x + node.shift.X);
+                foreach (GraphPartLayer layer in node.Layers) butt = Math.Min(butt, layer.offset.x + node.shift.X);
                 bool span = slot == "barrel" || slot == "handguard" || slot == "handguard_lower";
-                if ((slot == "gas_block" || slot == "gas_system") && node.def.layers.Count > 0)
+                if ((slot == "gas_block" || slot == "gas_system") && node.Layers.Count > 0)
                 {
-                    GraphPartLayer layer = node.def.layers[0];
+                    GraphPartLayer layer = node.Layers[0];
                     geometry.gas = layer.offset.Value + layer.size.Value * 0.5f + node.shift;
                     geometry.hasGas = true;
                 }
                 if (!span) continue;
-                foreach (GraphPartLayer layer in node.def.layers)
+                foreach (GraphPartLayer layer in node.Layers)
                 {
                     min = Vector2.Min(min, layer.offset.Value + node.shift);
                     max = Vector2.Max(max, layer.offset.Value + node.shift + layer.size.Value);

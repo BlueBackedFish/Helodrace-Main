@@ -181,7 +181,7 @@ namespace Helodrace.ModernWar.ModularGraph
             Vector2 bore = Vector2.Normalize(new Vector2(ahead.X - at.X, ahead.Z - at.Z));
             float maxLayer = 0f;
             foreach (GraphPartNode node in assembly.Supported)
-                foreach (GraphPartLayer layer in node.def.layers)
+                foreach (GraphPartLayer layer in node.Layers)
                     maxLayer = Math.Max(maxLayer, layer.layer);
             var setup = new GraphCasingFlight.Setup
             {
@@ -232,7 +232,7 @@ namespace Helodrace.ModernWar.ModularGraph
             Vector2? deflector = assembly.CaseDeflector;
             float maxLayer = 0f;
             foreach (GraphPartNode node in assembly.Supported)
-                foreach (GraphPartLayer layer in node.def.layers)
+                foreach (GraphPartLayer layer in node.Layers)
                     maxLayer = Math.Max(maxLayer, layer.layer);
             var setup = new GraphCasingFlight.Setup
             {
