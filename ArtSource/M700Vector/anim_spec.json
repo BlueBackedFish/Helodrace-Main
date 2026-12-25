@@ -137,14 +137,29 @@
       ],
       "note": "telescope with its two rings: a part of its own (HDG_M700_Optic_3x9)"
     },
-    "fixed_1": {
+    "stock_far": {
       "shapes": [
-        6,
-        7,
-        8,
+        6
+      ],
+      "note": "far side of the walnut stock (HDG_M700_Stock_Walnut)"
+    },
+    "follower": {
+      "shapes": [
+        7
+      ],
+      "note": "magazine follower, seen through the port"
+    },
+    "barrel": {
+      "shapes": [
+        8
+      ]
+    },
+    "sling_studs": {
+      "shapes": [
         9,
         10
-      ]
+      ],
+      "note": "screws of the sling swivels in the stock"
     },
     "sling_loop_front": {
       "motion": "SlingSwivel",
@@ -168,14 +183,15 @@
         12
       ]
     },
-    "fixed_2": {
+    "receiver_far": {
       "shapes": [
         13,
         14,
         15,
         16,
         17
-      ]
+      ],
+      "note": "far wall of the receiver with the bolt stop"
     },
     "bolt": {
       "motion": "BoltCarrier",
@@ -196,16 +212,30 @@
         26
       ]
     },
-    "fixed_3": {
+    "safety": {
       "shapes": [
         27,
-        28,
-        31,
+        28
+      ]
+    },
+    "bolt_stop_release": {
+      "shapes": [
+        31
+      ]
+    },
+    "bottom_metal_far": {
+      "shapes": [
         32,
         33,
         34,
-        35,
-        36
+        35
+      ],
+      "note": "far half of the trigger guard and floorplate"
+    },
+    "trigger_housing": {
+      "shapes": [
+        36,
+        41
       ]
     },
     "scope_base": {
@@ -509,6 +539,23 @@
       ],
       "note": "the trigger pin on the model (forward 14.38, up 12.87 cm)"
     },
+    "bottom_metal": {
+      "shapes": [
+        38,
+        39,
+        40,
+        42,
+        43
+      ],
+      "note": "near half of the trigger guard and floorplate"
+    },
+    "stock": {
+      "shapes": [
+        47,
+        48
+      ],
+      "note": "near side of the walnut stock and its butt plate"
+    },
     "bolt_handle": {
       "motion": "BoltCarrier",
       "shapes": [
@@ -519,17 +566,25 @@
   "order": [
     "magazine",
     "scope",
-    "fixed_1",
+    "stock_far",
+    "follower",
+    "barrel",
+    "sling_studs",
     "sling_loop_front",
     "sling_loop_rear",
-    "fixed_2",
+    "receiver_far",
     "bolt",
     "bolt_lifted",
-    "fixed_3",
+    "safety",
+    "bolt_stop_release",
+    "bottom_metal_far",
+    "trigger_housing",
     "scope_base",
     "top_rail",
     "trigger",
+    "bottom_metal",
     "body",
+    "stock",
     "bolt_handle"
   ],
   "allowGaps": [
@@ -539,7 +594,19 @@
     ],
     [
       "g_m700_magazine",
-      "g_m700_fixed_1"
+      "g_m700_stock_far"
+    ],
+    [
+      "g_m700_magazine",
+      "g_m700_follower"
+    ],
+    [
+      "g_m700_magazine",
+      "g_m700_barrel"
+    ],
+    [
+      "g_m700_magazine",
+      "g_m700_sling_studs"
     ],
     [
       "g_m700_magazine",
@@ -551,7 +618,7 @@
     ],
     [
       "g_m700_magazine",
-      "g_m700_fixed_2"
+      "g_m700_receiver_far"
     ],
     [
       "g_m700_magazine",
@@ -563,7 +630,19 @@
     ],
     [
       "g_m700_magazine",
-      "g_m700_fixed_3"
+      "g_m700_safety"
+    ],
+    [
+      "g_m700_magazine",
+      "g_m700_bolt_stop_release"
+    ],
+    [
+      "g_m700_magazine",
+      "g_m700_bottom_metal_far"
+    ],
+    [
+      "g_m700_magazine",
+      "g_m700_trigger_housing"
     ],
     [
       "g_m700_magazine",
@@ -571,7 +650,15 @@
     ],
     [
       "g_m700_magazine",
+      "g_m700_top_rail"
+    ],
+    [
+      "g_m700_magazine",
       "g_m700_trigger"
+    ],
+    [
+      "g_m700_magazine",
+      "g_m700_bottom_metal"
     ],
     [
       "g_m700_magazine",
@@ -579,11 +666,27 @@
     ],
     [
       "g_m700_magazine",
+      "g_m700_stock"
+    ],
+    [
+      "g_m700_magazine",
       "g_m700_bolt_handle"
     ],
     [
       "g_m700_scope",
-      "g_m700_fixed_1"
+      "g_m700_stock_far"
+    ],
+    [
+      "g_m700_scope",
+      "g_m700_follower"
+    ],
+    [
+      "g_m700_scope",
+      "g_m700_barrel"
+    ],
+    [
+      "g_m700_scope",
+      "g_m700_sling_studs"
     ],
     [
       "g_m700_scope",
@@ -595,7 +698,7 @@
     ],
     [
       "g_m700_scope",
-      "g_m700_fixed_2"
+      "g_m700_receiver_far"
     ],
     [
       "g_m700_scope",
@@ -607,7 +710,19 @@
     ],
     [
       "g_m700_scope",
-      "g_m700_fixed_3"
+      "g_m700_safety"
+    ],
+    [
+      "g_m700_scope",
+      "g_m700_bolt_stop_release"
+    ],
+    [
+      "g_m700_scope",
+      "g_m700_bottom_metal_far"
+    ],
+    [
+      "g_m700_scope",
+      "g_m700_trigger_housing"
     ],
     [
       "g_m700_scope",
@@ -615,7 +730,15 @@
     ],
     [
       "g_m700_scope",
+      "g_m700_top_rail"
+    ],
+    [
+      "g_m700_scope",
       "g_m700_trigger"
+    ],
+    [
+      "g_m700_scope",
+      "g_m700_bottom_metal"
     ],
     [
       "g_m700_scope",
@@ -623,46 +746,290 @@
     ],
     [
       "g_m700_scope",
+      "g_m700_stock"
+    ],
+    [
+      "g_m700_scope",
       "g_m700_bolt_handle"
     ],
     [
-      "g_m700_fixed_1",
+      "g_m700_stock_far",
+      "g_m700_follower"
+    ],
+    [
+      "g_m700_stock_far",
+      "g_m700_barrel"
+    ],
+    [
+      "g_m700_stock_far",
+      "g_m700_sling_studs"
+    ],
+    [
+      "g_m700_stock_far",
       "g_m700_sling_loop_front"
     ],
     [
-      "g_m700_fixed_1",
+      "g_m700_stock_far",
       "g_m700_sling_loop_rear"
     ],
     [
-      "g_m700_fixed_1",
-      "g_m700_fixed_2"
+      "g_m700_stock_far",
+      "g_m700_receiver_far"
     ],
     [
-      "g_m700_fixed_1",
+      "g_m700_stock_far",
       "g_m700_bolt"
     ],
     [
-      "g_m700_fixed_1",
+      "g_m700_stock_far",
       "g_m700_bolt_lifted"
     ],
     [
-      "g_m700_fixed_1",
-      "g_m700_fixed_3"
+      "g_m700_stock_far",
+      "g_m700_safety"
     ],
     [
-      "g_m700_fixed_1",
+      "g_m700_stock_far",
+      "g_m700_bolt_stop_release"
+    ],
+    [
+      "g_m700_stock_far",
+      "g_m700_bottom_metal_far"
+    ],
+    [
+      "g_m700_stock_far",
+      "g_m700_trigger_housing"
+    ],
+    [
+      "g_m700_stock_far",
       "g_m700_scope_base"
     ],
     [
-      "g_m700_fixed_1",
+      "g_m700_stock_far",
+      "g_m700_top_rail"
+    ],
+    [
+      "g_m700_stock_far",
       "g_m700_trigger"
     ],
     [
-      "g_m700_fixed_1",
+      "g_m700_stock_far",
+      "g_m700_bottom_metal"
+    ],
+    [
+      "g_m700_stock_far",
       "g_m700_body"
     ],
     [
-      "g_m700_fixed_1",
+      "g_m700_stock_far",
+      "g_m700_stock"
+    ],
+    [
+      "g_m700_stock_far",
+      "g_m700_bolt_handle"
+    ],
+    [
+      "g_m700_follower",
+      "g_m700_barrel"
+    ],
+    [
+      "g_m700_follower",
+      "g_m700_sling_studs"
+    ],
+    [
+      "g_m700_follower",
+      "g_m700_sling_loop_front"
+    ],
+    [
+      "g_m700_follower",
+      "g_m700_sling_loop_rear"
+    ],
+    [
+      "g_m700_follower",
+      "g_m700_receiver_far"
+    ],
+    [
+      "g_m700_follower",
+      "g_m700_bolt"
+    ],
+    [
+      "g_m700_follower",
+      "g_m700_bolt_lifted"
+    ],
+    [
+      "g_m700_follower",
+      "g_m700_safety"
+    ],
+    [
+      "g_m700_follower",
+      "g_m700_bolt_stop_release"
+    ],
+    [
+      "g_m700_follower",
+      "g_m700_bottom_metal_far"
+    ],
+    [
+      "g_m700_follower",
+      "g_m700_trigger_housing"
+    ],
+    [
+      "g_m700_follower",
+      "g_m700_scope_base"
+    ],
+    [
+      "g_m700_follower",
+      "g_m700_top_rail"
+    ],
+    [
+      "g_m700_follower",
+      "g_m700_trigger"
+    ],
+    [
+      "g_m700_follower",
+      "g_m700_bottom_metal"
+    ],
+    [
+      "g_m700_follower",
+      "g_m700_body"
+    ],
+    [
+      "g_m700_follower",
+      "g_m700_stock"
+    ],
+    [
+      "g_m700_follower",
+      "g_m700_bolt_handle"
+    ],
+    [
+      "g_m700_barrel",
+      "g_m700_sling_studs"
+    ],
+    [
+      "g_m700_barrel",
+      "g_m700_sling_loop_front"
+    ],
+    [
+      "g_m700_barrel",
+      "g_m700_sling_loop_rear"
+    ],
+    [
+      "g_m700_barrel",
+      "g_m700_receiver_far"
+    ],
+    [
+      "g_m700_barrel",
+      "g_m700_bolt"
+    ],
+    [
+      "g_m700_barrel",
+      "g_m700_bolt_lifted"
+    ],
+    [
+      "g_m700_barrel",
+      "g_m700_safety"
+    ],
+    [
+      "g_m700_barrel",
+      "g_m700_bolt_stop_release"
+    ],
+    [
+      "g_m700_barrel",
+      "g_m700_bottom_metal_far"
+    ],
+    [
+      "g_m700_barrel",
+      "g_m700_trigger_housing"
+    ],
+    [
+      "g_m700_barrel",
+      "g_m700_scope_base"
+    ],
+    [
+      "g_m700_barrel",
+      "g_m700_top_rail"
+    ],
+    [
+      "g_m700_barrel",
+      "g_m700_trigger"
+    ],
+    [
+      "g_m700_barrel",
+      "g_m700_bottom_metal"
+    ],
+    [
+      "g_m700_barrel",
+      "g_m700_body"
+    ],
+    [
+      "g_m700_barrel",
+      "g_m700_stock"
+    ],
+    [
+      "g_m700_barrel",
+      "g_m700_bolt_handle"
+    ],
+    [
+      "g_m700_sling_studs",
+      "g_m700_sling_loop_front"
+    ],
+    [
+      "g_m700_sling_studs",
+      "g_m700_sling_loop_rear"
+    ],
+    [
+      "g_m700_sling_studs",
+      "g_m700_receiver_far"
+    ],
+    [
+      "g_m700_sling_studs",
+      "g_m700_bolt"
+    ],
+    [
+      "g_m700_sling_studs",
+      "g_m700_bolt_lifted"
+    ],
+    [
+      "g_m700_sling_studs",
+      "g_m700_safety"
+    ],
+    [
+      "g_m700_sling_studs",
+      "g_m700_bolt_stop_release"
+    ],
+    [
+      "g_m700_sling_studs",
+      "g_m700_bottom_metal_far"
+    ],
+    [
+      "g_m700_sling_studs",
+      "g_m700_trigger_housing"
+    ],
+    [
+      "g_m700_sling_studs",
+      "g_m700_scope_base"
+    ],
+    [
+      "g_m700_sling_studs",
+      "g_m700_top_rail"
+    ],
+    [
+      "g_m700_sling_studs",
+      "g_m700_trigger"
+    ],
+    [
+      "g_m700_sling_studs",
+      "g_m700_bottom_metal"
+    ],
+    [
+      "g_m700_sling_studs",
+      "g_m700_body"
+    ],
+    [
+      "g_m700_sling_studs",
+      "g_m700_stock"
+    ],
+    [
+      "g_m700_sling_studs",
       "g_m700_bolt_handle"
     ],
     [
@@ -671,7 +1038,7 @@
     ],
     [
       "g_m700_sling_loop_front",
-      "g_m700_fixed_2"
+      "g_m700_receiver_far"
     ],
     [
       "g_m700_sling_loop_front",
@@ -683,7 +1050,19 @@
     ],
     [
       "g_m700_sling_loop_front",
-      "g_m700_fixed_3"
+      "g_m700_safety"
+    ],
+    [
+      "g_m700_sling_loop_front",
+      "g_m700_bolt_stop_release"
+    ],
+    [
+      "g_m700_sling_loop_front",
+      "g_m700_bottom_metal_far"
+    ],
+    [
+      "g_m700_sling_loop_front",
+      "g_m700_trigger_housing"
     ],
     [
       "g_m700_sling_loop_front",
@@ -691,7 +1070,15 @@
     ],
     [
       "g_m700_sling_loop_front",
+      "g_m700_top_rail"
+    ],
+    [
+      "g_m700_sling_loop_front",
       "g_m700_trigger"
+    ],
+    [
+      "g_m700_sling_loop_front",
+      "g_m700_bottom_metal"
     ],
     [
       "g_m700_sling_loop_front",
@@ -699,11 +1086,15 @@
     ],
     [
       "g_m700_sling_loop_front",
+      "g_m700_stock"
+    ],
+    [
+      "g_m700_sling_loop_front",
       "g_m700_bolt_handle"
     ],
     [
       "g_m700_sling_loop_rear",
-      "g_m700_fixed_2"
+      "g_m700_receiver_far"
     ],
     [
       "g_m700_sling_loop_rear",
@@ -715,7 +1106,19 @@
     ],
     [
       "g_m700_sling_loop_rear",
-      "g_m700_fixed_3"
+      "g_m700_safety"
+    ],
+    [
+      "g_m700_sling_loop_rear",
+      "g_m700_bolt_stop_release"
+    ],
+    [
+      "g_m700_sling_loop_rear",
+      "g_m700_bottom_metal_far"
+    ],
+    [
+      "g_m700_sling_loop_rear",
+      "g_m700_trigger_housing"
     ],
     [
       "g_m700_sling_loop_rear",
@@ -723,7 +1126,15 @@
     ],
     [
       "g_m700_sling_loop_rear",
+      "g_m700_top_rail"
+    ],
+    [
+      "g_m700_sling_loop_rear",
       "g_m700_trigger"
+    ],
+    [
+      "g_m700_sling_loop_rear",
+      "g_m700_bottom_metal"
     ],
     [
       "g_m700_sling_loop_rear",
@@ -731,34 +1142,62 @@
     ],
     [
       "g_m700_sling_loop_rear",
+      "g_m700_stock"
+    ],
+    [
+      "g_m700_sling_loop_rear",
       "g_m700_bolt_handle"
     ],
     [
-      "g_m700_fixed_2",
+      "g_m700_receiver_far",
       "g_m700_bolt"
     ],
     [
-      "g_m700_fixed_2",
+      "g_m700_receiver_far",
       "g_m700_bolt_lifted"
     ],
     [
-      "g_m700_fixed_2",
-      "g_m700_fixed_3"
+      "g_m700_receiver_far",
+      "g_m700_safety"
     ],
     [
-      "g_m700_fixed_2",
+      "g_m700_receiver_far",
+      "g_m700_bolt_stop_release"
+    ],
+    [
+      "g_m700_receiver_far",
+      "g_m700_bottom_metal_far"
+    ],
+    [
+      "g_m700_receiver_far",
+      "g_m700_trigger_housing"
+    ],
+    [
+      "g_m700_receiver_far",
       "g_m700_scope_base"
     ],
     [
-      "g_m700_fixed_2",
+      "g_m700_receiver_far",
+      "g_m700_top_rail"
+    ],
+    [
+      "g_m700_receiver_far",
       "g_m700_trigger"
     ],
     [
-      "g_m700_fixed_2",
+      "g_m700_receiver_far",
+      "g_m700_bottom_metal"
+    ],
+    [
+      "g_m700_receiver_far",
       "g_m700_body"
     ],
     [
-      "g_m700_fixed_2",
+      "g_m700_receiver_far",
+      "g_m700_stock"
+    ],
+    [
+      "g_m700_receiver_far",
       "g_m700_bolt_handle"
     ],
     [
@@ -767,7 +1206,19 @@
     ],
     [
       "g_m700_bolt",
-      "g_m700_fixed_3"
+      "g_m700_safety"
+    ],
+    [
+      "g_m700_bolt",
+      "g_m700_bolt_stop_release"
+    ],
+    [
+      "g_m700_bolt",
+      "g_m700_bottom_metal_far"
+    ],
+    [
+      "g_m700_bolt",
+      "g_m700_trigger_housing"
     ],
     [
       "g_m700_bolt",
@@ -775,7 +1226,15 @@
     ],
     [
       "g_m700_bolt",
+      "g_m700_top_rail"
+    ],
+    [
+      "g_m700_bolt",
       "g_m700_trigger"
+    ],
+    [
+      "g_m700_bolt",
+      "g_m700_bottom_metal"
     ],
     [
       "g_m700_bolt",
@@ -783,11 +1242,27 @@
     ],
     [
       "g_m700_bolt",
+      "g_m700_stock"
+    ],
+    [
+      "g_m700_bolt",
       "g_m700_bolt_handle"
     ],
     [
       "g_m700_bolt_lifted",
-      "g_m700_fixed_3"
+      "g_m700_safety"
+    ],
+    [
+      "g_m700_bolt_lifted",
+      "g_m700_bolt_stop_release"
+    ],
+    [
+      "g_m700_bolt_lifted",
+      "g_m700_bottom_metal_far"
+    ],
+    [
+      "g_m700_bolt_lifted",
+      "g_m700_trigger_housing"
     ],
     [
       "g_m700_bolt_lifted",
@@ -795,7 +1270,15 @@
     ],
     [
       "g_m700_bolt_lifted",
+      "g_m700_top_rail"
+    ],
+    [
+      "g_m700_bolt_lifted",
       "g_m700_trigger"
+    ],
+    [
+      "g_m700_bolt_lifted",
+      "g_m700_bottom_metal"
     ],
     [
       "g_m700_bolt_lifted",
@@ -803,27 +1286,159 @@
     ],
     [
       "g_m700_bolt_lifted",
+      "g_m700_stock"
+    ],
+    [
+      "g_m700_bolt_lifted",
       "g_m700_bolt_handle"
     ],
     [
-      "g_m700_fixed_3",
+      "g_m700_safety",
+      "g_m700_bolt_stop_release"
+    ],
+    [
+      "g_m700_safety",
+      "g_m700_bottom_metal_far"
+    ],
+    [
+      "g_m700_safety",
+      "g_m700_trigger_housing"
+    ],
+    [
+      "g_m700_safety",
       "g_m700_scope_base"
     ],
     [
-      "g_m700_fixed_3",
+      "g_m700_safety",
+      "g_m700_top_rail"
+    ],
+    [
+      "g_m700_safety",
       "g_m700_trigger"
     ],
     [
-      "g_m700_fixed_3",
+      "g_m700_safety",
+      "g_m700_bottom_metal"
+    ],
+    [
+      "g_m700_safety",
       "g_m700_body"
     ],
     [
-      "g_m700_fixed_3",
+      "g_m700_safety",
+      "g_m700_stock"
+    ],
+    [
+      "g_m700_safety",
+      "g_m700_bolt_handle"
+    ],
+    [
+      "g_m700_bolt_stop_release",
+      "g_m700_bottom_metal_far"
+    ],
+    [
+      "g_m700_bolt_stop_release",
+      "g_m700_trigger_housing"
+    ],
+    [
+      "g_m700_bolt_stop_release",
+      "g_m700_scope_base"
+    ],
+    [
+      "g_m700_bolt_stop_release",
+      "g_m700_top_rail"
+    ],
+    [
+      "g_m700_bolt_stop_release",
+      "g_m700_trigger"
+    ],
+    [
+      "g_m700_bolt_stop_release",
+      "g_m700_bottom_metal"
+    ],
+    [
+      "g_m700_bolt_stop_release",
+      "g_m700_body"
+    ],
+    [
+      "g_m700_bolt_stop_release",
+      "g_m700_stock"
+    ],
+    [
+      "g_m700_bolt_stop_release",
+      "g_m700_bolt_handle"
+    ],
+    [
+      "g_m700_bottom_metal_far",
+      "g_m700_trigger_housing"
+    ],
+    [
+      "g_m700_bottom_metal_far",
+      "g_m700_scope_base"
+    ],
+    [
+      "g_m700_bottom_metal_far",
+      "g_m700_top_rail"
+    ],
+    [
+      "g_m700_bottom_metal_far",
+      "g_m700_trigger"
+    ],
+    [
+      "g_m700_bottom_metal_far",
+      "g_m700_bottom_metal"
+    ],
+    [
+      "g_m700_bottom_metal_far",
+      "g_m700_body"
+    ],
+    [
+      "g_m700_bottom_metal_far",
+      "g_m700_stock"
+    ],
+    [
+      "g_m700_bottom_metal_far",
+      "g_m700_bolt_handle"
+    ],
+    [
+      "g_m700_trigger_housing",
+      "g_m700_scope_base"
+    ],
+    [
+      "g_m700_trigger_housing",
+      "g_m700_top_rail"
+    ],
+    [
+      "g_m700_trigger_housing",
+      "g_m700_trigger"
+    ],
+    [
+      "g_m700_trigger_housing",
+      "g_m700_bottom_metal"
+    ],
+    [
+      "g_m700_trigger_housing",
+      "g_m700_body"
+    ],
+    [
+      "g_m700_trigger_housing",
+      "g_m700_stock"
+    ],
+    [
+      "g_m700_trigger_housing",
       "g_m700_bolt_handle"
     ],
     [
       "g_m700_scope_base",
+      "g_m700_top_rail"
+    ],
+    [
+      "g_m700_scope_base",
       "g_m700_trigger"
+    ],
+    [
+      "g_m700_scope_base",
+      "g_m700_bottom_metal"
     ],
     [
       "g_m700_scope_base",
@@ -831,7 +1446,35 @@
     ],
     [
       "g_m700_scope_base",
+      "g_m700_stock"
+    ],
+    [
+      "g_m700_scope_base",
       "g_m700_bolt_handle"
+    ],
+    [
+      "g_m700_top_rail",
+      "g_m700_trigger"
+    ],
+    [
+      "g_m700_top_rail",
+      "g_m700_bottom_metal"
+    ],
+    [
+      "g_m700_top_rail",
+      "g_m700_body"
+    ],
+    [
+      "g_m700_top_rail",
+      "g_m700_stock"
+    ],
+    [
+      "g_m700_top_rail",
+      "g_m700_bolt_handle"
+    ],
+    [
+      "g_m700_trigger",
+      "g_m700_bottom_metal"
     ],
     [
       "g_m700_trigger",
@@ -839,14 +1482,38 @@
     ],
     [
       "g_m700_trigger",
+      "g_m700_stock"
+    ],
+    [
+      "g_m700_trigger",
+      "g_m700_bolt_handle"
+    ],
+    [
+      "g_m700_bottom_metal",
+      "g_m700_body"
+    ],
+    [
+      "g_m700_bottom_metal",
+      "g_m700_stock"
+    ],
+    [
+      "g_m700_bottom_metal",
       "g_m700_bolt_handle"
     ],
     [
       "g_m700_body",
+      "g_m700_stock"
+    ],
+    [
+      "g_m700_body",
+      "g_m700_bolt_handle"
+    ],
+    [
+      "g_m700_stock",
       "g_m700_bolt_handle"
     ]
   ],
-  "allowGaps_note": "traced parts meet edge to edge; the fixed runs are split only to keep the drawing order",
+  "allowGaps_note": "traced parts meet edge to edge; the drawing is split by what a gunsmith can swap",
   "auto": {
     "tool": "wog_auto.py anim-spec",
     "review": [

@@ -28,12 +28,16 @@ FAMILY = "M500"
 LAYER = {
     "receiver_inner": 1, "barrel_extension": 2, "bolt": 3, "choke": 10.8, "barrel": 11, "magazine": 11.5, "action_bars": 12, "forend": 13,
     "trigger": 14, "trigger_group": 15, "stock": 16, "receiver": 17, "top_rail": 18, "rear_sight": 18.5,
+    "barrel_rib": 11.1, "barrel_field_tip": 11.05, "heat_shield": 11.2, "rail_clamp": 11.8, "shell_cuff": 16.5,
 }
 
 at = lambda f, u: (round(X(f), 1), round(Y(u), 1))
 BARREL_SEAT, BOLT_SEAT, TRIGGER_SEAT, TANG = at(0.0, 15.85), at(-4.7, 15.6), at(-13.0, 11.6), at(-20.3, 13.5)
 TUBE_SEAT, LONG_SEAT, FOREND_SEAT, RAIL_SEAT = at(0.0, 12.82), at(45.0, 12.82), at(20.0, 12.82), at(-6.6, 17.5)
 muzzle = lambda f: at(f, 15.85)
+MUZZLE_26 = MUZZLE_20 + 6 * 2.54
+CLAMP_SEAT, SHIELD_SEAT, BUTT_SEAT = (2126, 370), (1600, 348), (336, 560)
+CLAMP_SLOT = (round(2050 + 11.5 + 6.3 + 24.05 * 3, 1), 370)     # fourth of six slots (extra_art.py)
 RAIL_Y = round(Y(RAIL_TOP) + 5, 1)
 rail_point = lambda k: (slot_x(k), RAIL_Y)
 rail = lambda name, k: S(name, rail_point(k), stepPixels=PITCH, minStep=-k, maxStep=11 - k, railTrack="m500_top", trackOriginStep=k)
@@ -45,16 +49,17 @@ BASIC = ["HelodLowAutomaticRifle"]
 LATER = ["HelodMidAutomaticRifle"]
 
 
-def layer(name, role=None, motion=None, pivot=None):
-    return L("g_m500_" + name, role or name, motion, pivot)
+def layer(name, role=None, motion=None, pivot=None, **kw):
+    return L("g_m500_" + name, role or name, motion, pivot, **kw)
 
 
-def barrel(name, inches, end, mass, picture, label, description, pair=True, long=True, **stats):
+def barrel(name, inches, end, mass, picture, label, description, pair=True, long=True, shield=True, extra=(), **stats):
     return dict(
         defName="HDG_M500_Barrel_" + name, slot="barrel", required=True, massKg=mass, barrelLengthInches=inches, requiredResearch=BASIC,
-        label=label, description=description, layers=[layer("barrel_extension"), layer(picture, "barrel")],
+        label=label, description=description, layers=[layer("barrel_extension"), layer(picture, "barrel"), *extra],
         parents=[P("m500_barrel", BARREL_SEAT, True)],
-        sockets=[S("m500_muzzle", muzzle(end))] + ([S("m500_long_barrel", LONG_SEAT)] if long else []),
+        sockets=[S("m500_muzzle", muzzle(end))] + ([S("m500_long_barrel", LONG_SEAT)] if long else [])
+                + [S("m500_barrel_clamp", CLAMP_SEAT)] + ([S("m500_heat_shield", SHIELD_SEAT)] if shield else []),
         muzzle=muzzle(end), sight="IronFront", ironPair=pair, internalStats=stats)
 
 
@@ -85,6 +90,8 @@ def stock(name, picture, mass, hand, label, description, props=None, research=BA
         layers=[layer(picture, "stock")], parents=[P("m500_tang", TANG, True)], firingHand=hand, internalStats=stats)
     if props:
         part["stock"] = props
+    if picture.startswith("stock"):
+        part["sockets"] = [S("m500_butt", BUTT_SEAT)]
     return part
 
 
@@ -162,7 +169,29 @@ PARTS = [
         sight="IronRear",
     ),
 ]
-OPTIONAL = {"HDG_M500_Barrel_18", "HDG_M500_Barrel_20_Ghost", "HDG_M500_Magazine_5", "HDG_M500_Forend_Wood", "HDG_M500_Stock_Wood",
+MODERN = ["HelodHighAutomaticRifle"]
+PARTS += [
+    barrel("26", 26, MUZZLE_26, 1.1, "barrel_20", "M500 26-inch field barrel",
+           "Barrel of the hunting model, with a ventilated rib that keeps the shimmer of a hot barrel out of the shooter's eye. It follows a bird smoothly and is a nuisance in a doorway.",
+           shield=False, extra=[layer("barrel_rib"), layer("barrel_field_tip", offsetAdjust=(380, 0))],
+           mechanicalPrecision=3.0, aimSpeed=-2.5, aimStability=1.5, momentOfInertia=0.006, lengthExtensionMeters=0.15),
+    dict(
+        defName="HDG_M500_HeatShield", slot="heat_shield", massKg=0.13, requiredResearch=BASIC, label="M500 heat shield",
+        description="Slotted steel cover clamped over the barrel, a common sight on police and prison shotguns. It keeps fingers off hot steel when the gun changes hands in a hurry.",
+        layers=[layer("heat_shield")], parents=[P("m500_heat_shield", SHIELD_SEAT, True)], internalStats=dict(aimStability=0.8, aimSpeed=-0.3)),
+    dict(
+        defName="HDG_M500_RailClamp", slot="side_rail", massKg=0.09, requiredResearch=MODERN, label="M500 barrel clamp rail",
+        description="Short MIL-STD-1913 rail held to the side of the barrel by two clamps, for a light. The forend slides behind it, so the beam does not jump with every stroke.",
+        layers=[layer("rail_clamp")], parents=[P("m500_barrel_clamp", CLAMP_SEAT, True)],
+        sockets=[S("picatinny_handguard_side", CLAMP_SLOT, stepPixels=24.05, minStep=-3, maxStep=2, railTrack="hg_side", trackOriginStep=3)],
+        internalStats=dict(aimSpeed=-0.2, momentOfInertia=0.001)),
+    dict(
+        defName="HDG_M500_ShellSleeve", slot="shell_carrier", massKg=0.28, requiredResearch=BASIC, reloadTimeFactor=0.9, label="M500 butt shell sleeve",
+        description="Elastic sleeve on the butt that holds five shells in a row, brass down. They ride with the gun, so whoever picks it up at night has something to load it with.",
+        layers=[layer("shell_cuff")], parents=[P("m500_butt", BUTT_SEAT, True)], internalStats=dict(aimSpeed=-0.4)),
+]
+OPTIONAL = {"HDG_M500_Barrel_26", "HDG_M500_HeatShield", "HDG_M500_RailClamp", "HDG_M500_ShellSleeve",
+            "HDG_M500_Barrel_18", "HDG_M500_Barrel_20_Ghost", "HDG_M500_Magazine_5", "HDG_M500_Forend_Wood", "HDG_M500_Stock_Wood",
             "HDG_M500_Stock_PistolGripOnly", "HDG_M500_Stock_Tactical", "HDG_M500_Choke_Breaching", "HDG_M500_TopRail", "HDG_M500_RearSight"}
 DEFAULT = [p["defName"] for p in PARTS if p["defName"] not in OPTIONAL]
 

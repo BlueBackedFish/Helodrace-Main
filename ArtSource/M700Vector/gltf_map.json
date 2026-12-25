@@ -1,0 +1,325 @@
+{
+ "canvas": {
+  "bore_y_cm": -3.575,
+  "bore_y": 249,
+  "middle_cm": -13.263,
+  "x0": 124.3,
+  "warp": [
+   [
+    36,
+    -57
+   ],
+   [
+    51,
+    0
+   ]
+  ]
+ },
+ "parts": {
+  "barrel_26_stainless": {
+   "file": "build1",
+   "objects": [
+    "^barrel_"
+   ],
+   "ramp": [
+    "#4b4e52",
+    "#5b5f64",
+    "#6b7077",
+    "#7a8087",
+    "#8a9097",
+    "#9aa0a7"
+   ],
+   "flat": 2,
+   "draw_px": -100
+  },
+  "barrel_heavy": {
+   "file": "build1",
+   "objects": [
+    "^barrel_"
+   ],
+   "ramp": [
+    "#1e1f21",
+    "#27282a",
+    "#313335",
+    "#3c3e41",
+    "#484a4e",
+    "#57595d"
+   ],
+   "flat": 3,
+   "warp": [
+    [
+     60,
+     0
+    ],
+    [
+     115.3,
+     -121.1
+    ]
+   ]
+  },
+  "barrel_20": {
+   "file": "build2",
+   "objects": [
+    "^barrel_"
+   ],
+   "ramp": [
+    "#1e1f21",
+    "#27282a",
+    "#313335",
+    "#3c3e41",
+    "#484a4e",
+    "#57595d"
+   ],
+   "flat": 3
+  },
+  "thread_protector": {
+   "file": "build2",
+   "objects": [
+    "^muzzle_"
+   ],
+   "ramp": [
+    "#1e1f21",
+    "#27282a",
+    "#313335",
+    "#3c3e41",
+    "#484a4e",
+    "#57595d"
+   ],
+   "flat": 2
+  },
+  "stock_pro700": {
+   "file": "build1",
+   "objects": [
+    "^stock_m700_magpul_pro_700",
+    "^pistolgrip_"
+   ],
+   "ramp": [
+    "#1d1e1f",
+    "#27292a",
+    "#323435",
+    "#3d3f41",
+    "#47494b",
+    "#515356"
+   ],
+   "range_cm": [
+    -1.6,
+    2.4
+   ]
+  },
+  "inline_mount": {
+   "file": "build1",
+   "objects": [
+    "^mount_m700_magpul"
+   ],
+   "ramp": [
+    "#1e1f21",
+    "#27282a",
+    "#313335",
+    "#3c3e41",
+    "#484a4e",
+    "#57595d"
+   ],
+   "range_cm": [
+    -1.0,
+    2.2
+   ]
+  },
+  "bipod": {
+   "file": "build2",
+   "objects": [
+    "^bipod_base",
+    "^mount_keyslot"
+   ],
+   "ramp": [
+    "#1e1f21",
+    "#27282a",
+    "#313335",
+    "#3c3e41",
+    "#484a4e",
+    "#57595d"
+   ],
+   "range_cm": [
+    -3.6,
+    4.2
+   ]
+  },
+  "stock_aics": {
+   "file": "build2",
+   "objects": [
+    "^stock_"
+   ],
+   "ramp": [
+    "#24271c",
+    "#2f3325",
+    "#3b402f",
+    "#474c38",
+    "#525842",
+    "#5e654c"
+   ],
+   "range_cm": [
+    -1.2,
+    2.2
+   ],
+   "close_px": 6
+  },
+  "magazine_pmag_10": {
+   "file": "build2",
+   "objects": [
+    "^mag_"
+   ],
+   "ramp": [
+    "#17181a",
+    "#1f2022",
+    "#282a2c",
+    "#303235",
+    "#3a3c3f",
+    "#45474b"
+   ],
+   "range_cm": [
+    0,
+    1.45
+   ]
+  },
+  "rail_extended": {
+   "file": "build2",
+   "objects": [
+    "^mount_m700"
+   ],
+   "ramp": [
+    "#1e1f21",
+    "#27282a",
+    "#313335",
+    "#3c3e41",
+    "#484a4e",
+    "#57595d"
+   ],
+   "range_cm": [
+    -0.6,
+    1.1
+   ],
+   "warp": [
+    [
+     0,
+     -40
+    ],
+    [
+     200,
+     -40
+    ]
+   ]
+  },
+  "flash_hider": {
+   "file": "build3",
+   "objects": [
+    "^muzzle_"
+   ],
+   "ramp": [
+    "#1e1f21",
+    "#27282a",
+    "#313335",
+    "#3c3e41",
+    "#484a4e",
+    "#57595d"
+   ],
+   "range_cm": [
+    -0.5,
+    1.35
+   ]
+  },
+  "suppressor": {
+   "file": "build3",
+   "objects": [
+    "^silencer_"
+   ],
+   "ramp": [
+    "#17181a",
+    "#1f2022",
+    "#282a2c",
+    "#303235",
+    "#3a3c3f",
+    "#45474b"
+   ],
+   "range_cm": [
+    0,
+    2.25
+   ],
+   "draw_px": -300
+  },
+  "magazine_promag_20": {
+   "file": "build3",
+   "objects": [
+    "^mag_"
+   ],
+   "ramp": [
+    "#17181a",
+    "#1f2022",
+    "#282a2c",
+    "#303235",
+    "#3a3c3f",
+    "#45474b"
+   ],
+   "range_cm": [
+    0,
+    1.45
+   ]
+  },
+  "scope_mount": {
+   "file": "build3",
+   "objects": [
+    "^mount_"
+   ],
+   "ramp": [
+    "#1e1f21",
+    "#27282a",
+    "#313335",
+    "#3c3e41",
+    "#484a4e",
+    "#57595d"
+   ],
+   "range_cm": [
+    -0.5,
+    2.5
+   ]
+  },
+  "scope_65_20": {
+   "file": "build3",
+   "objects": [
+    "^scope_"
+   ],
+   "ramp": [
+    "#17181a",
+    "#1f2022",
+    "#282a2c",
+    "#303235",
+    "#3a3c3f",
+    "#45474b"
+   ],
+   "range_cm": [
+    0,
+    5.0
+   ],
+   "move_cm": {
+    "_switch_": 14.75
+   }
+  },
+  "stock_archangel": {
+   "file": "build3",
+   "objects": [
+    "^stock_"
+   ],
+   "ramp": [
+    "#17181a",
+    "#1f2022",
+    "#282a2c",
+    "#303235",
+    "#3a3c3f",
+    "#45474b"
+   ],
+   "range_cm": [
+    -1.2,
+    2.7
+   ],
+   "draw_px": 40
+  }
+ }
+}

@@ -72,6 +72,8 @@
     </parents>
     <sockets>
       <li><type>m870_muzzle</type><point>2647.4,151</point></li>
+      <li><type>m870_barrel_clamp</type><point>2406,151</point></li>
+      <li><type>m870_heat_shield</type><point>1840,132</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -124,6 +126,7 @@
     </parents>
     <sockets>
       <li><type>m870_muzzle</type><point>2708.4,151</point></li>
+      <li><type>m870_barrel_clamp</type><point>2406,151</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -391,6 +394,9 @@
         <anchor>966.9,212.2</anchor>
       </li>
     </parents>
+    <sockets>
+      <li><type>m870_butt</type><point>445,380</point></li>
+    </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -420,6 +426,9 @@
         <anchor>966.9,212.2</anchor>
       </li>
     </parents>
+    <sockets>
+      <li><type>m870_butt</type><point>445,380</point></li>
+    </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -483,6 +492,163 @@
         <type>m870_muzzle</type>
         <positions>true</positions>
         <anchor>2647.4,151</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M870_Barrel_26</defName>
+    <label>M870 26-inch field barrel</label>
+    <description>Hunting barrel with a raised rib for the eye to follow and a bead at the end. The long sweep of it swings smoothly after a bird, and it catches on everything indoors.</description>
+    <family>M870</family>
+    <slot>barrel</slot>
+    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
+    <massKg>1.12</massKg>
+    <barrelLengthInches>26</barrelLengthInches>
+    <required>true</required>
+    <muzzle>3013.4,151</muzzle>
+    <sight><kind>IronFront</kind><ironPair>true</ironPair></sight>
+    <internalStats><mechanicalPrecision>3</mechanicalPrecision><aimSpeed>-2.5</aimSpeed><aimStability>1.5</aimStability><momentOfInertia>0.006</momentOfInertia><lengthExtensionMeters>0.15</lengthExtensionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M870/HDG_M870_Barrel</texPath>
+        <offset>1357,118</offset>
+        <size>1291,158</size>
+        <layer>3</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M870/HDG_M870_BarrelRib</texPath>
+        <offset>1480,104</offset>
+        <size>1160,16</size>
+        <layer>3.05</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M870/HDG_M870_BarrelFieldTip</texPath>
+        <offset>2600,98</offset>
+        <size>414,85</size>
+        <layer>3.04</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m870_barrel</type>
+        <positions>true</positions>
+        <anchor>1476.6,151</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>m870_muzzle</type><point>3013.4,151</point></li>
+      <li><type>m870_barrel_clamp</type><point>2406,151</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M870_Stock_PistolGrip</defName>
+    <label>M870 pistol-grip stock</label>
+    <description>Synthetic shoulder stock with a separate pistol grip. The wrist stays straight behind the trigger, and the hand can hold the gun up while the other loads it.</description>
+    <family>M870</family>
+    <slot>stock</slot>
+    <actsAs><li>pistol_grip</li></actsAs>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
+    <massKg>0.85</massKg>
+    <firingHand>880,410</firingHand>
+    <stock><adjustable>false</adjustable><retractedSupport>0.95</retractedSupport><extendedSupport>0.95</extendedSupport><retractedLengthMeters>0.35</retractedLengthMeters><extendedLengthMeters>0.35</extendedLengthMeters></stock>
+    <internalStats><aimSpeed>1.2</aimSpeed><aimStability>1.5</aimStability></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M870/HDG_M870_StockPistolGrip</texPath>
+        <offset>101,153</offset>
+        <size>903,371</size>
+        <layer>10</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m870_stock</type>
+        <positions>true</positions>
+        <anchor>966.9,212.2</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M870_HeatShield</defName>
+    <label>M870 heat shield</label>
+    <description>Slotted sheet steel clipped over the barrel. After a dozen fast shots the barrel burns whatever touches it, and the shield keeps a hand or a sleeve off the steel.</description>
+    <family>M870</family>
+    <slot>heat_shield</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
+    <massKg>0.14</massKg>
+    <internalStats><aimStability>0.8</aimStability><aimSpeed>-0.3</aimSpeed></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M870/HDG_M870_HeatShield</texPath>
+        <offset>1500,108</offset>
+        <size>692,82</size>
+        <layer>3.2</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m870_heat_shield</type>
+        <positions>true</positions>
+        <anchor>1840,132</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M870_RailClamp</defName>
+    <label>M870 barrel clamp rail</label>
+    <description>Pair of clamps around the barrel with a short MIL-STD-1913 rail on the side for a light. It stays put while the slide handle runs back and forth behind it.</description>
+    <family>M870</family>
+    <slot>side_rail</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.09</massKg>
+    <internalStats><aimSpeed>-0.2</aimSpeed><momentOfInertia>0.001</momentOfInertia></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M870/HDG_M870_RailClamp</texPath>
+        <offset>2324,112</offset>
+        <size>168,78</size>
+        <layer>3.3</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m870_barrel_clamp</type>
+        <positions>true</positions>
+        <anchor>2406,151</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>picatinny_handguard_side</type><point>2420,151</point><stepPixels>24.05</stepPixels><minStep>-3</minStep><maxStep>2</maxStep><railTrack>hg_side</railTrack><trackOriginStep>3</trackOriginStep></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M870_ShellSleeve</defName>
+    <label>M870 butt shell sleeve</label>
+    <description>Elastic sleeve pulled over the butt, with loops for five shells. The hand finds the next one without digging in a pocket. The rubber stretches out after a year or two and starts to drop them.</description>
+    <family>M870</family>
+    <slot>shell_carrier</slot>
+    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
+    <massKg>0.28</massKg>
+    <reloadTimeFactor>0.9</reloadTimeFactor>
+    <internalStats><aimSpeed>-0.4</aimSpeed></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M870/HDG_M870_ShellCuff</texPath>
+        <offset>330,232</offset>
+        <size>230,289</size>
+        <layer>10.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m870_butt</type>
+        <positions>true</positions>
+        <anchor>445,380</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

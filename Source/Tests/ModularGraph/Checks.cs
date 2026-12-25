@@ -1242,7 +1242,7 @@ public sealed partial class Checks : GameComponent
             foreach (string turnbolt in new[] { "HDG_Frame_SprMThree", "HDG_Frame_M1903A4", "HDG_Frame_M700" })
             {
                 GraphWeaponFrameDef boltFrame = Def<GraphWeaponFrameDef>(turnbolt);
-                GraphWeaponPartDef boltBody = boltFrame.defaultParts.First(p => p.slot == "receiver");
+                GraphWeaponPartDef boltBody = boltFrame.defaultParts.First(p => p.liftedLayers.Count > 0);
                 GraphWeaponAnimDef boltCycle = GraphWeaponAnimPlayer.Choose(boltFrame, GraphAnimKind.Cycle, GraphAnimVariant.Any, GraphStoppage.None);
                 float liftPeak = boltCycle?.tracks.Where(t => t.target == "pose" && t.channel == "lift").SelectMany(t => t.keys).Select(k => k.v)
                     .DefaultIfEmpty(0f).Max() ?? 0f;
@@ -1251,6 +1251,19 @@ public sealed partial class Checks : GameComponent
                       && !boltBody.layers.Any(l => l.motion == GraphPartMotion.BoltHandle) && liftPeak >= GraphWeaponPartDef.LiftedFrom,
                     $"{turnbolt} shows its bolt traced turned open once the cycle lifts it (peak lift {liftPeak:0.##}): "
                     + string.Join(", ", boltBody.liftedLayers.Select(l => l.texPath)));
+            }
+            // A box magazine on the M700 changes whole; its factory magazine is loaded round by round.
+            {
+                Thing boxRifle = ThingMaker.MakeThing(Def<GraphWeaponFrameDef>("HDG_Frame_M700").weapon);
+                CompGraphModularWeapon boxComp = boxRifle.TryGetComp<CompGraphModularWeapon>();
+                CompPersonalMagazine boxMag = boxRifle.TryGetComp<CompPersonalMagazine>();
+                bool singly = boxMag.LoadsOneAtATime;
+                foreach (string box in new[] { "HDG_M700_BottomMetal_Box", "HDG_M700_Magazine_PMAG10" })
+                    boxComp.SetParts(GraphWeaponAssembly.Install(boxComp.Parts.ToList(), Def<GraphWeaponPartDef>(box), out _, out _));
+                string boxClip = GraphWeaponAnimPlayer.Choose(boxComp, GraphAnimKind.Reload, GraphAnimVariant.Tactical, GraphStoppage.None)?.defName;
+                Check(singly && !boxMag.LoadsOneAtATime && boxMag.Capacity == 10 && boxMag.MaxRounds == 11 && boxClip == "HDGA_M700_ReloadBoxTactical",
+                    $"The M700 with a box magazine holds {boxMag.Capacity} and reloads with {boxClip}");
+                boxRifle.Destroy();
             }
             Check(smgComp.FiringHand != null, "The Harrington's firing hand closes on the grip in its body: " + smgComp.FiringHand);
             Find.CameraDriver.SetRootPosAndSize((spot + new IntVec3(3, 0, -4)).ToVector3Shifted(), 3f);

@@ -36,6 +36,20 @@
       "method": "W",
       "notes": "traced from the WOG model, flat areas redrawn (make_map.py)"
     },
+    "g_m870_barrel_field_tip": {
+      "file": "HDG_M870_BarrelFieldTip.png",
+      "x": 2200,
+      "y": 98,
+      "w": 414,
+      "h": 85
+    },
+    "g_m870_barrel_rib": {
+      "file": "HDG_M870_BarrelRib.png",
+      "x": 1480,
+      "y": 104,
+      "w": 1160,
+      "h": 16
+    },
     "g_m870_bead": {
       "file": "HDG_M870_Bead.png",
       "x": 2616,
@@ -89,6 +103,13 @@
       "h": 120,
       "method": "W",
       "notes": "traced from the WOG model, flat areas redrawn (make_map.py)"
+    },
+    "g_m870_heat_shield": {
+      "file": "HDG_M870_HeatShield.png",
+      "x": 1500,
+      "y": 108,
+      "w": 692,
+      "h": 82
     },
     "g_m870_lifter": {
       "file": "HDG_M870_Lifter.png",
@@ -144,6 +165,13 @@
       "method": "W",
       "notes": "traced from the WOG model, flat areas redrawn (make_map.py)"
     },
+    "g_m870_rail_clamp": {
+      "file": "HDG_M870_RailClamp.png",
+      "x": 2324,
+      "y": 112,
+      "w": 168,
+      "h": 78
+    },
     "g_m870_receiver": {
       "file": "HDG_M870_Receiver.png",
       "x": 948,
@@ -162,6 +190,13 @@
       "method": "W",
       "notes": "drawn in make_map.py from the model's measurements"
     },
+    "g_m870_shell_cuff": {
+      "file": "HDG_M870_ShellCuff.png",
+      "x": 330,
+      "y": 232,
+      "w": 230,
+      "h": 289
+    },
     "g_m870_sight_front": {
       "file": "HDG_M870_SightFront.png",
       "x": 2566,
@@ -179,6 +214,13 @@
       "h": 29,
       "method": "W",
       "notes": "drawn in make_map.py from the model's measurements"
+    },
+    "g_m870_stock_pistol_grip": {
+      "file": "HDG_M870_StockPistolGrip.png",
+      "x": 101,
+      "y": 153,
+      "w": 903,
+      "h": 371
     },
     "g_m870_stock_synthetic": {
       "file": "HDG_M870_StockSynthetic.png",
@@ -216,5 +258,6 @@
       "method": "W",
       "notes": "traced from the WOG model, flat areas redrawn (make_map.py)"
     }
-  }
+  },
+  "extra": "ArtSource/M870Vector/extra.svg"
 }

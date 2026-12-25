@@ -7,7 +7,6 @@ adds them to its manifest.json; the parts drawn from the model stay as they are.
 House style: one flat tone per face, darker the further it lies from the viewer, no outlines, no gradients.
 """
 import json
-import math
 import os
 
 import numpy as np
@@ -54,10 +53,24 @@ def slot_x(first, k):
     return round(first + TOOTH + (PITCH - TOOTH) / 2 + PITCH * k, 1)
 
 
-def turned(points, angle, centre):
-    a = math.radians(angle)
-    return [(centre[0] + (x - centre[0]) * math.cos(a) - (y - centre[1]) * math.sin(a),
-             centre[1] + (x - centre[0]) * math.sin(a) + (y - centre[1]) * math.cos(a)) for x, y in points]
+def rail_plate(x, y, slots, body, tooth):
+    """A rail facing the viewer: its first tooth starts at ``x``, its middle lies at ``y``."""
+    end = x + PITCH * slots + TOOTH
+    return [box(body, x - 6, y - 25, end + 6, y + 25, 3), *(box(tooth, x + PITCH * k, y - 20, x + PITCH * k + TOOTH, y + 20) for k in range(slots + 1))]
+
+
+def rib(x0, x1, top, seat, fill):
+    """The ventilated rib of a field barrel: a flat strip on short posts."""
+    return [box(fill, x0, top, x1, top + 7), *(box(fill, x, top + 6, x + 10, seat + 1) for x in range(int(x0) + 8, int(x1) - 10, 64))]
+
+
+def shell_cuff(outline, x, y, count=5):
+    """An elastic sleeve around the butt with 12-gauge shells in its loops, brass down; ``y`` is the top of the first shell."""
+    out = [poly(POLYMER[0], outline)]
+    for k in range(count):
+        a, b = x + 42 * k, y - 4 * k
+        out += [box("#8a3226", a, b, a + 34, b + 96, 3), box("#b08d4a", a, b + 78, a + 34, b + 100), box("#8f7038", a - 2, b + 98, a + 36, b + 104)]
+    return out + [poly(POLYMER[2], [(x - 6, y + 30), (x + 42 * count - 2, y + 30 - 4 * count), (x + 42 * count - 2, y + 62 - 4 * count), (x - 6, y + 62)])]
 
 
 def recolor(family, source, name, ramp):

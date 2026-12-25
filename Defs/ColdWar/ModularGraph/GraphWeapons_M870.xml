@@ -140,15 +140,15 @@
       </li>
       <li>
         <key>barrel</key>
-        <slots><li>barrel</li><li>muzzle</li></slots>
+        <slots><li>barrel</li><li>muzzle</li><li>heat_shield</li></slots>
       </li>
       <li>
         <key>furniture</key>
-        <slots><li>handguard</li><li>stock</li></slots>
+        <slots><li>handguard</li><li>stock</li><li>shell_carrier</li></slots>
       </li>
       <li>
         <key>rail</key>
-        <slots><li>top_rail</li><li>optic_mount</li><li>optic</li><li>magnifier</li></slots>
+        <slots><li>top_rail</li><li>optic_mount</li><li>optic</li><li>magnifier</li><li>side_rail</li><li>rail_handguard_side</li></slots>
       </li>
       <li>
         <key>ammo</key>

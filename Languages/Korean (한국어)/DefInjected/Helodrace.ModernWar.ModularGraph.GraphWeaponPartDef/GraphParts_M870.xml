@@ -26,4 +26,19 @@
   <HDG_M870_TopRail.description>총몸 위에 걸쳐 방아쇠 뭉치의 핀 두 개로 함께 고정하는 강철 받침입니다. 위쪽의 15칸 MIL-STD-1913 레일에 반사식 조준기 같은 광학 장비를 답니다.</HDG_M870_TopRail.description>
   <HDG_M870_BreachingStandoff.label>M870 문 파괴용 총구</HDG_M870_BreachingStandoff.label>
   <HDG_M870_BreachingStandoff.description>톱니진 끝으로 문을 물고 버티는 강철 총구 부속입니다. 총구와 자물쇠 사이를 일정하게 띄우고, 문 파괴용 슬러그탄을 쏠 때 가스를 옆 구멍으로 빼냅니다.</HDG_M870_BreachingStandoff.description>
+
+  <HDG_M870_Barrel_26.label>M870 26인치 수렵용 총열</HDG_M870_Barrel_26.label>
+  <HDG_M870_Barrel_26.description>눈이 따라가기 쉽도록 윗면에 돋운 줄을 대고 끝에 구슬을 단 수렵용 총열입니다. 길어서 나는 새를 따라 부드럽게 돌지만, 실내에서는 온갖 곳에 걸립니다.</HDG_M870_Barrel_26.description>
+
+  <HDG_M870_Stock_PistolGrip.label>M870 권총손잡이형 개머리판</HDG_M870_Stock_PistolGrip.label>
+  <HDG_M870_Stock_PistolGrip.description>권총손잡이를 따로 뺀 합성수지 개머리판입니다. 방아쇠 뒤에서 손목이 꺾이지 않고, 한 손으로 총을 든 채 다른 손으로 탄을 넣을 수 있습니다.</HDG_M870_Stock_PistolGrip.description>
+
+  <HDG_M870_HeatShield.label>M870 방열판</HDG_M870_HeatShield.label>
+  <HDG_M870_HeatShield.description>총열 위에 끼우는 구멍 뚫린 강판입니다. 열댓 발만 빠르게 쏴도 총열은 닿는 것을 태울 만큼 달아오르는데, 이 판이 손과 소매를 막아 줍니다.</HDG_M870_HeatShield.description>
+
+  <HDG_M870_RailClamp.label>M870 총열 죔쇠 레일</HDG_M870_RailClamp.label>
+  <HDG_M870_RailClamp.description>총열을 무는 죔쇠 한 쌍에 짧은 MIL-STD-1913 레일을 달아 옆에 전등을 붙입니다. 펌프 손잡이가 뒤에서 오가도 움직이지 않습니다.</HDG_M870_RailClamp.description>
+
+  <HDG_M870_ShellSleeve.label>M870 개머리판 산탄 꽂이</HDG_M870_ShellSleeve.label>
+  <HDG_M870_ShellSleeve.description>개머리판에 씌우는 고무줄 천으로, 산탄 5발을 꽂습니다. 주머니를 뒤지지 않고 다음 탄을 집을 수 있습니다. 한두 해 지나면 고무가 늘어나 탄이 빠지기 시작합니다.</HDG_M870_ShellSleeve.description>
 </LanguageData>

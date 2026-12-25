@@ -464,6 +464,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public bool adjustableGas;
         /// <summary>Revolver speedloader kit: enables simultaneous full-cylinder reload and switches the reload clip via requiredParts.</summary>
         public bool speedloader;
+        /// <summary>A detachable magazine for a gun whose factory magazine is loaded round by round: the rounds change with it.</summary>
+        public bool detachableMagazine;
         /// <summary>Multiplier on personal-magazine reload time when this part is installed (1 = unchanged).</summary>
         public float reloadTimeFactor = 1f;
         /// <summary>Accessory carried in the shooter's rig rather than bolted onto the gun (drawn in the modding catalog, skipped on the assembled weapon).</summary>

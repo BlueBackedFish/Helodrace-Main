@@ -170,7 +170,7 @@ namespace Helodrace
             get
             {
                 PersonalMagazineExtension extension = Extension;
-                if (extension != null) return extension.reloadSeconds;
+                if (extension != null && !HasDetachableMagazine) return extension.reloadSeconds;
                 int capacity = Capacity;
                 // Modular rifles: box magazines change quickly, belts need the cover opened and the belt laid.
                 return capacity >= 50 ? 7f : capacity <= 17 ? 2f : 2.5f;
@@ -196,6 +196,19 @@ namespace Helodrace
             for (int i = 0; i < traits.Count; i++)
                 factor *= traits[i].def.GetModExtension<RevolverReloadTraitExtension>()?.fanningCooldownFactorWithoutReload ?? 1f;
             return factor;
+        }
+
+        /// <summary>A detachable magazine replaced the one loaded round by round (see <see cref="GraphWeaponPartDef.detachableMagazine"/>).</summary>
+        public bool HasDetachableMagazine
+        {
+            get
+            {
+                GraphWeaponAssembly asm = Graph?.Assembly;
+                if (asm == null) return false;
+                foreach (GraphPartNode node in asm.Supported)
+                    if (node.def.detachableMagazine) return true;
+                return false;
+            }
         }
 
         /// <summary>True when a modular speedloader part is installed on this revolver.</summary>
@@ -271,7 +284,7 @@ namespace Helodrace
         {
             get
             {
-                if (Capacity <= 1 || IsRevolver || Extension?.chamber == PersonalChamberMode.None) return false;
+                if (Capacity <= 1 || IsRevolver || (Extension?.chamber == PersonalChamberMode.None && !HasDetachableMagazine)) return false;
                 CompGraphModularWeapon graph = Graph;
                 if (graph?.Performance?.OpenBolt == true) return false;
                 PersonalMagazineStyle style = MagazineStyle;
@@ -415,7 +428,7 @@ namespace Helodrace
             }
         }
 
-        public bool LoadsOneAtATime => Extension?.loadOneAtATime == true && Capacity > 1;
+        public bool LoadsOneAtATime => Extension?.loadOneAtATime == true && Capacity > 1 && !HasDetachableMagazine;
         public bool Reloading => reloadLeft >= 0;
 
         /// <summary>Ticks to load the next round, or to load the whole magazine.</summary>

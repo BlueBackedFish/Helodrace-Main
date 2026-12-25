@@ -34,7 +34,8 @@ with open(os.path.join(TEX_DIR, "manifest.json"), encoding="utf-8") as _f:
 LAYER = {
     "receiver_inner": 1, "breacher": 1.5, "mag_tube": 2.95, "barrel": 3, "bead": 3.2, "sight_rear": 3.3, "sight_front": 3.4,
     "action_bars": 4, "bolt": 5, "mag_extension": 3.04, "mag_nut": 3.06, "mag_cap_plug": 3.08, "hammer": 7, "trigger": 8,
-    "trigger_group": 9, "lifter": 9.2, "stock_wood": 10, "stock_synthetic": 10, "receiver": 12, "forend_wood": 13, "forend_polymer": 13, "rail": 14,
+    "trigger_group": 9, "lifter": 9.2, "stock_wood": 10, "stock_synthetic": 10, "stock_pistol_grip": 10, "shell_cuff": 10.5,
+    "receiver": 12, "barrel_rib": 3.05, "barrel_field_tip": 3.04, "heat_shield": 3.2, "rail_clamp": 3.3, "forend_wood": 13, "forend_polymer": 13, "rail": 14,
 }
 
 BORE = 151
@@ -44,6 +45,8 @@ BARREL_SEAT, BOLT_SEAT = p2(4.3, 18.845), p2(-1.5, 18.6)
 TRIGGER_SEAT, TRIGGER_PIVOT = p2(-11.0, 14.2), p2(-14.34, 14.57)
 FOREND_SEAT, TUBE_SEAT, STOCK_SEAT, RAIL_SEAT = p2(4.3, 16.6), p2(4.3, 15.3), p2(-16.9, 16.3), p2(-12.7, 15.55)
 MUZZLE = p2(52.99, 18.845)
+CLAMP_SEAT, SHIELD_SEAT, BUTT_SEAT = (2406, 151), (1840, 132), (445, 380)
+CLAMP_SLOT = (round(2330 + 11.5 + 6.3 + 24.05 * 3, 1), 151)     # fourth of six slots (extra_art.py)
 LONGER = 61                         # px: one inch more barrel
 
 # 12 gauge shell art, tip up, drawn 54 x 168 px and laid tip forward: the anchor is the upright image's corner
@@ -73,7 +76,8 @@ def barrel(inches, layers, longer, mass, label, description, **stats):
     return dict(
         defName="HDG_M870_Barrel_%d" % inches, slot="barrel", required=True, massKg=mass, barrelLengthInches=inches,
         requiredResearch=RESEARCH, label=label, description=description, layers=layers,
-        parents=[P("m870_barrel", BARREL_SEAT, True)], sockets=[S("m870_muzzle", muzzle)],
+        parents=[P("m870_barrel", BARREL_SEAT, True)], sockets=[S("m870_muzzle", muzzle), S("m870_barrel_clamp", CLAMP_SEAT)]
+                + ([S("m870_heat_shield", SHIELD_SEAT)] if inches == 20 else []),
         muzzle=muzzle, sight="IronFront", ironPair=True, internalStats=stats)
 
 
@@ -97,6 +101,7 @@ def stock(name, art, mass, hand, label, description, research, **stats):
     return dict(
         defName="HDG_M870_Stock_" + name, slot="stock", actsAs=["pistol_grip"], massKg=mass, requiredResearch=research,
         label=label, description=description, layers=[layer(art)], parents=[P("m870_stock", STOCK_SEAT, True)], firingHand=hand,
+        sockets=[S("m870_butt", BUTT_SEAT)],
         stock=dict(adjustable=False, retractedSupport=0.92, extendedSupport=0.92, retractedLengthMeters=0.35, extendedLengthMeters=0.35),
         internalStats=stats)
 
@@ -163,7 +168,35 @@ PARTS = [
         internalStats=dict(aimSpeed=-0.5, momentOfInertia=0.002, lengthExtensionMeters=0.053),
     ),
 ]
-SWAPS = {"HDG_M870_Barrel_21", "HDG_M870_Forend_Synthetic", "HDG_M870_Magazine_7", "HDG_M870_Stock_Synthetic", "HDG_M870_TopRail",
+MID, HIGH = ["HelodMidAutomaticRifle"], ["HelodHighAutomaticRifle"]
+PARTS += [
+    barrel(26, [layer("barrel"), layer("barrel_rib"), layer("barrel_field_tip", offsetAdjust=(400, 0))], 366, 1.12, "M870 26-inch field barrel",
+           "Hunting barrel with a raised rib for the eye to follow and a bead at the end. The long sweep of it swings smoothly after a bird, and it catches on everything indoors.",
+           mechanicalPrecision=3.0, aimSpeed=-2.5, aimStability=1.5, momentOfInertia=0.006, lengthExtensionMeters=0.15),
+    dict(
+        defName="HDG_M870_Stock_PistolGrip", slot="stock", actsAs=["pistol_grip"], massKg=0.85, requiredResearch=MID, firingHand=(880, 410),
+        label="M870 pistol-grip stock",
+        description="Synthetic shoulder stock with a separate pistol grip. The wrist stays straight behind the trigger, and the hand can hold the gun up while the other loads it.",
+        layers=[layer("stock_pistol_grip")], parents=[P("m870_stock", STOCK_SEAT, True)],
+        stock=dict(adjustable=False, retractedSupport=0.95, extendedSupport=0.95, retractedLengthMeters=0.35, extendedLengthMeters=0.35),
+        internalStats=dict(aimSpeed=1.2, aimStability=1.5)),
+    dict(
+        defName="HDG_M870_HeatShield", slot="heat_shield", massKg=0.14, requiredResearch=MID, label="M870 heat shield",
+        description="Slotted sheet steel clipped over the barrel. After a dozen fast shots the barrel burns whatever touches it, and the shield keeps a hand or a sleeve off the steel.",
+        layers=[layer("heat_shield")], parents=[P("m870_heat_shield", SHIELD_SEAT, True)], internalStats=dict(aimStability=0.8, aimSpeed=-0.3)),
+    dict(
+        defName="HDG_M870_RailClamp", slot="side_rail", massKg=0.09, requiredResearch=HIGH, label="M870 barrel clamp rail",
+        description="Pair of clamps around the barrel with a short MIL-STD-1913 rail on the side for a light. It stays put while the slide handle runs back and forth behind it.",
+        layers=[layer("rail_clamp")], parents=[P("m870_barrel_clamp", CLAMP_SEAT, True)],
+        sockets=[S("picatinny_handguard_side", CLAMP_SLOT, stepPixels=24.05, minStep=-3, maxStep=2, railTrack="hg_side", trackOriginStep=3)],
+        internalStats=dict(aimSpeed=-0.2, momentOfInertia=0.001)),
+    dict(
+        defName="HDG_M870_ShellSleeve", slot="shell_carrier", massKg=0.28, requiredResearch=RESEARCH, reloadTimeFactor=0.9, label="M870 butt shell sleeve",
+        description="Elastic sleeve pulled over the butt, with loops for five shells. The hand finds the next one without digging in a pocket. The rubber stretches out after a year or two and starts to drop them.",
+        layers=[layer("shell_cuff")], parents=[P("m870_butt", BUTT_SEAT, True)], internalStats=dict(aimSpeed=-0.4)),
+]
+SWAPS = {"HDG_M870_Barrel_26", "HDG_M870_Stock_PistolGrip", "HDG_M870_HeatShield", "HDG_M870_RailClamp", "HDG_M870_ShellSleeve",
+         "HDG_M870_Barrel_21", "HDG_M870_Forend_Synthetic", "HDG_M870_Magazine_7", "HDG_M870_Stock_Synthetic", "HDG_M870_TopRail",
          "HDG_M870_BreachingStandoff"}
 DEFAULT = [p["defName"] for p in PARTS if p["defName"] not in SWAPS]
 

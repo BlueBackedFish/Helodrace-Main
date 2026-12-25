@@ -219,6 +219,8 @@ def write_parts_xml(parts, manifest_parts, *, out, tex, family, layer_order, gen
             lines.append('    <adjustableGas>true</adjustableGas>')
         if part.get("speedloader"):
             lines.append('    <speedloader>true</speedloader>')
+        if part.get("detachableMagazine"):
+            lines.append('    <detachableMagazine>true</detachableMagazine>')
         if part.get("reloadTimeFactor") is not None and part.get("reloadTimeFactor") != 1.0:
             lines.append(f'    <reloadTimeFactor>{part["reloadTimeFactor"]:g}</reloadTimeFactor>')
         if part.get("hideOnWeapon"):

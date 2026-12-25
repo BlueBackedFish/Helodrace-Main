@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- M700: drawn from a World of Guns model; the telescope, its base and a Picatinny rail are parts of their own, the rest one body
-     (ArtSource/M700Vector, Docs/ModularWeapon_WOG_Workflow.md). Parts: ArtSource/M700Vector/build_defs.py. -->
+<!-- M700: drawn from a World of Guns model; split into the parts gunsmiths swap
+     (ArtSource/M700Vector, Docs/ModularWeapon_Tiers.md). Parts: ArtSource/M700Vector/build_defs.py. -->
 <Defs>
   <ThingDef ParentName="BaseMakeableGun">
     <defName>HD_Gun_M700_Weapon</defName>
     <label>M700</label>
-    <description>A sporting bolt-action rifle with a heavy free-floated barrel and a walnut stock. Hunters and target shooters bought it first; armies and police then took it up for sniping. A variable-power telescope sits on the receiver, and its base can be changed for one that takes newer optics.</description>
+    <description>A sporting bolt-action rifle with a free-floated barrel and a walnut stock. Hunters and target shooters bought it first; armies and police then took it up for sniping. A variable-power telescope sits on the receiver, and almost every other part of the rifle can be bought in a newer pattern.</description>
     <weaponTags>
       <li>HD_ColdWarSniper</li>
       <li>HD_ColdWarWeapon</li>
@@ -126,16 +126,26 @@
     </ammunition>
     <ammoCutaway>
       <li>receiver</li>
+      <li>stock</li>
+      <li>bottom_metal</li>
       <li>magazine</li>
     </ammoCutaway>
     <slotGroups>
       <li>
         <key>action</key>
-        <slots><li>receiver</li><li>magazine</li></slots>
+        <slots><li>receiver</li><li>bolt</li><li>trigger_group</li><li>bottom_metal</li><li>magazine</li></slots>
+      </li>
+      <li>
+        <key>barrel</key>
+        <slots><li>barrel</li><li>muzzle</li><li>suppressor</li></slots>
+      </li>
+      <li>
+        <key>furniture</key>
+        <slots><li>stock</li><li>bipod</li></slots>
       </li>
       <li>
         <key>rail</key>
-        <slots><li>top_rail</li><li>optic_mount</li><li>optic</li><li>magnifier</li></slots>
+        <slots><li>top_rail</li><li>optic_mount</li><li>optic</li><li>magnifier</li><li>front_rail</li><li>rail_handguard_top</li></slots>
       </li>
       <li>
         <key>ammo</key>
@@ -144,13 +154,34 @@
     </slotGroups>
     <inspectPoses>
       <li>
+        <slot>bolt</slot>
+        <fades><li>receiver</li><li>top_rail</li></fades>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>barrel</slot>
+        <fades><li>stock</li></fades>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
+        <slot>trigger_group</slot>
+        <fades><li>stock</li><li>bolt</li></fades>
+        <demo>TriggerPull</demo>
+        <keepWhileFiring>true</keepWhileFiring>
+      </li>
+      <li>
         <slot>magazine</slot>
-        <fades><li>receiver</li></fades>
+        <fades><li>stock</li><li>bottom_metal</li></fades>
         <keepWhileFiring>true</keepWhileFiring>
       </li>
     </inspectPoses>
     <defaultParts>
-      <li>HDG_M700_Body</li>
+      <li>HDG_M700_Receiver</li>
+      <li>HDG_M700_Barrel_24</li>
+      <li>HDG_M700_Bolt</li>
+      <li>HDG_M700_Trigger</li>
+      <li>HDG_M700_Stock_Walnut</li>
+      <li>HDG_M700_BottomMetal</li>
       <li>HDG_M700_Magazine</li>
       <li>HDG_M700_ScopeBase</li>
       <li>HDG_M700_Optic_3x9</li>

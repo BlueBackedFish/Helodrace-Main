@@ -2,4 +2,6 @@
 <LanguageData>
   <HDGA_M700_Cycle.label>M700 노리쇠 조작</HDGA_M700_Cycle.label>
   <HDGA_M700_Reload.label>M700 장전</HDGA_M700_Reload.label>
+  <HDGA_M700_ReloadBoxTactical.label>M700 탄창 교체</HDGA_M700_ReloadBoxTactical.label>
+  <HDGA_M700_ReloadBoxEmpty.label>M700 빈 탄창 교체</HDGA_M700_ReloadBoxEmpty.label>
 </LanguageData>

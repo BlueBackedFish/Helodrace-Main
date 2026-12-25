@@ -143,7 +143,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public string family;
         /// <summary>Frame defNames that use the clip; when set, only these.</summary>
         public List<string> frames = new List<string>();
-        /// <summary>Part defNames that must all be installed on the rifle for the clip to fit (e.g. an angled-magwell lower).</summary>
+        /// <summary>Part defNames that must all be installed on the rifle for the clip to fit (e.g. an angled-magwell lower);
+        /// "slot:x" asks for any part in slot x, "socket:x" for any part with a socket of type x.</summary>
         public List<string> requiredParts = new List<string>();
         public GraphAnimKind kind;
         public GraphAnimVariant variant;
@@ -193,11 +194,12 @@ namespace Helodrace.ModernWar.ModularGraph
             foreach (string required in requiredParts)
             {
                 bool bySlot = required.StartsWith("slot:");
-                string slotName = bySlot ? required.Substring(5) : null;
+                bool bySocket = required.StartsWith("socket:");
+                string slotName = bySlot || bySocket ? required.Substring(required.IndexOf(':') + 1) : null;
                 bool found = false;
                 foreach (GraphPartNode node in assembly.Supported)
                 {
-                    if (bySlot ? node.def.slot == slotName : node.def.defName == required)
+                    if (bySocket ? node.def.sockets.Exists(s => s.type == slotName) : bySlot ? node.def.slot == slotName : node.def.defName == required)
                     {
                         found = true;
                         break;

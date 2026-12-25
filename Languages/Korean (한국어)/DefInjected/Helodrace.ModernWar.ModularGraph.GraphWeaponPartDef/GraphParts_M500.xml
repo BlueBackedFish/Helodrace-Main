@@ -34,4 +34,16 @@
   <HDG_M500_TopRail.description>기관부 윗면의 조준기 나사 구멍에 고정하는 12칸 장비용 레일입니다.</HDG_M500_TopRail.description>
   <HDG_M500_RearSight.label>M500 고리형 가늠자</HDG_M500_RearSight.label>
   <HDG_M500_RearSight.description>기관부 레일에 물리는 큰 구멍 가늠자로, 좌우와 높낮이 조절 나사가 있습니다. 고리 가운데로 가늠쇠가 자연스럽게 들어옵니다.</HDG_M500_RearSight.description>
+
+  <HDG_M500_Barrel_26.label>M500 26인치 수렵용 총열</HDG_M500_Barrel_26.label>
+  <HDG_M500_Barrel_26.description>수렵형에 쓰는 총열입니다. 윗면에 바람이 통하는 줄을 돋워 달아오른 총열의 아지랑이가 눈앞을 가리지 않습니다. 새를 부드럽게 따라가지만 문간에서는 거추장스럽습니다.</HDG_M500_Barrel_26.description>
+
+  <HDG_M500_HeatShield.label>M500 방열판</HDG_M500_HeatShield.label>
+  <HDG_M500_HeatShield.description>총열 위에 죄어 붙이는 구멍 뚫린 강철 덮개로, 경찰과 교도소의 산탄총에서 흔히 봅니다. 급하게 총을 넘겨받을 때 뜨거운 쇠에 손을 데지 않게 합니다.</HDG_M500_HeatShield.description>
+
+  <HDG_M500_RailClamp.label>M500 총열 죔쇠 레일</HDG_M500_RailClamp.label>
+  <HDG_M500_RailClamp.description>죔쇠 두 개로 총열 옆에 고정하는 짧은 MIL-STD-1913 레일로, 전등을 답니다. 펌프 손잡이가 그 뒤에서 움직이므로 손잡이를 당길 때마다 불빛이 흔들리지 않습니다.</HDG_M500_RailClamp.description>
+
+  <HDG_M500_ShellSleeve.label>M500 개머리판 산탄 꽂이</HDG_M500_ShellSleeve.label>
+  <HDG_M500_ShellSleeve.description>산탄 5발을 밑동이 아래로 가게 나란히 꽂는 고무줄 천입니다. 탄이 총과 함께 다니므로 밤중에 누가 집어 들어도 바로 장전할 수 있습니다.</HDG_M500_ShellSleeve.description>
 </LanguageData>

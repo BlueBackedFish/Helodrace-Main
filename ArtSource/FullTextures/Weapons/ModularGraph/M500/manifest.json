@@ -60,6 +60,20 @@
       "method": "W",
       "notes": "outline measured on the WOG model"
     },
+    "g_m500_barrel_field_tip": {
+      "file": "HDG_M500_BarrelFieldTip.png",
+      "x": 1944,
+      "y": 319,
+      "w": 441,
+      "h": 80
+    },
+    "g_m500_barrel_rib": {
+      "file": "HDG_M500_BarrelRib.png",
+      "x": 1300,
+      "y": 325,
+      "w": 1080,
+      "h": 17
+    },
     "g_m500_bolt": {
       "file": "HDG_M500_Bolt.png",
       "x": 985,
@@ -114,6 +128,13 @@
       "method": "W",
       "notes": "outline measured on the WOG model"
     },
+    "g_m500_heat_shield": {
+      "file": "HDG_M500_HeatShield.png",
+      "x": 1240,
+      "y": 324,
+      "w": 720,
+      "h": 76
+    },
     "g_m500_magazine_5": {
       "file": "HDG_M500_Magazine5.png",
       "x": 1182,
@@ -131,6 +152,13 @@
       "h": 95,
       "method": "W",
       "notes": "model tube drawn out by two shells"
+    },
+    "g_m500_rail_clamp": {
+      "file": "HDG_M500_RailClamp.png",
+      "x": 2044,
+      "y": 334,
+      "w": 168,
+      "h": 72
     },
     "g_m500_rear_sight": {
       "file": "HDG_M500_RearSight.png",
@@ -158,6 +186,13 @@
       "h": 104,
       "method": "W",
       "notes": "far wall, ejector and shell elevator measured on the WOG model"
+    },
+    "g_m500_shell_cuff": {
+      "file": "HDG_M500_ShellCuff.png",
+      "x": 226,
+      "y": 441,
+      "w": 220,
+      "h": 242
     },
     "g_m500_stock_polymer": {
       "file": "HDG_M500_StockPolymer.png",
@@ -204,5 +239,6 @@
       "method": "W",
       "notes": "outline measured on the WOG model"
     }
-  }
+  },
+  "extra": "ArtSource/M500Vector/extra.svg"
 }

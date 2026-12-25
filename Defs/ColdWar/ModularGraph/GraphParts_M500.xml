@@ -145,6 +145,8 @@
     <sockets>
       <li><type>m500_muzzle</type><point>2398.4,370</point></li>
       <li><type>m500_long_barrel</type><point>2282.1,442.9</point></li>
+      <li><type>m500_barrel_clamp</type><point>2126,370</point></li>
+      <li><type>m500_heat_shield</type><point>1600,348</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -184,6 +186,8 @@
     </parents>
     <sockets>
       <li><type>m500_muzzle</type><point>2306.8,370</point></li>
+      <li><type>m500_barrel_clamp</type><point>2126,370</point></li>
+      <li><type>m500_heat_shield</type><point>1600,348</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -224,6 +228,8 @@
     <sockets>
       <li><type>m500_muzzle</type><point>2398.4,370</point></li>
       <li><type>m500_long_barrel</type><point>2282.1,442.9</point></li>
+      <li><type>m500_barrel_clamp</type><point>2126,370</point></li>
+      <li><type>m500_heat_shield</type><point>1600,348</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -375,6 +381,9 @@
         <anchor>711.9,426.5</anchor>
       </li>
     </parents>
+    <sockets>
+      <li><type>m500_butt</type><point>336,560</point></li>
+    </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -404,6 +413,9 @@
         <anchor>711.9,426.5</anchor>
       </li>
     </parents>
+    <sockets>
+      <li><type>m500_butt</type><point>336,560</point></li>
+    </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -552,6 +564,141 @@
         <anchor>956.9,311.5</anchor>
         <screws><li>932.9,311.5</li></screws>
         <clamp>896.5~1031.7</clamp>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M500_Barrel_26</defName>
+    <label>M500 26-inch field barrel</label>
+    <description>Barrel of the hunting model, with a ventilated rib that keeps the shimmer of a hot barrel out of the shooter's eye. It follows a bird smoothly and is a nuisance in a doorway.</description>
+    <family>M500</family>
+    <slot>barrel</slot>
+    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
+    <massKg>1.1</massKg>
+    <barrelLengthInches>26</barrelLengthInches>
+    <required>true</required>
+    <muzzle>2764.9,370</muzzle>
+    <sight><kind>IronFront</kind><ironPair>true</ironPair></sight>
+    <internalStats><mechanicalPrecision>3</mechanicalPrecision><aimSpeed>-2.5</aimSpeed><aimStability>1.5</aimStability><momentOfInertia>0.006</momentOfInertia><lengthExtensionMeters>0.15</lengthExtensionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M500/HDG_M500_BarrelExtension</texPath>
+        <offset>1110,336</offset>
+        <size>66,51</size>
+        <layer>2</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M500/HDG_M500_Barrel20</texPath>
+        <offset>1174,330</offset>
+        <size>1225,74</size>
+        <layer>11</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M500/HDG_M500_BarrelRib</texPath>
+        <offset>1300,325</offset>
+        <size>1080,17</size>
+        <layer>11.1</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M500/HDG_M500_BarrelFieldTip</texPath>
+        <offset>2324,319</offset>
+        <size>441,80</size>
+        <layer>11.05</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m500_barrel</type>
+        <positions>true</positions>
+        <anchor>1200,370</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>m500_muzzle</type><point>2764.9,370</point></li>
+      <li><type>m500_long_barrel</type><point>2282.1,442.9</point></li>
+      <li><type>m500_barrel_clamp</type><point>2126,370</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M500_HeatShield</defName>
+    <label>M500 heat shield</label>
+    <description>Slotted steel cover clamped over the barrel, a common sight on police and prison shotguns. It keeps fingers off hot steel when the gun changes hands in a hurry.</description>
+    <family>M500</family>
+    <slot>heat_shield</slot>
+    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
+    <massKg>0.13</massKg>
+    <internalStats><aimStability>0.8</aimStability><aimSpeed>-0.3</aimSpeed></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M500/HDG_M500_HeatShield</texPath>
+        <offset>1240,324</offset>
+        <size>720,76</size>
+        <layer>11.2</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m500_heat_shield</type>
+        <positions>true</positions>
+        <anchor>1600,348</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M500_RailClamp</defName>
+    <label>M500 barrel clamp rail</label>
+    <description>Short MIL-STD-1913 rail held to the side of the barrel by two clamps, for a light. The forend slides behind it, so the beam does not jump with every stroke.</description>
+    <family>M500</family>
+    <slot>side_rail</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.09</massKg>
+    <internalStats><aimSpeed>-0.2</aimSpeed><momentOfInertia>0.001</momentOfInertia></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M500/HDG_M500_RailClamp</texPath>
+        <offset>2044,334</offset>
+        <size>168,72</size>
+        <layer>11.8</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m500_barrel_clamp</type>
+        <positions>true</positions>
+        <anchor>2126,370</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>picatinny_handguard_side</type><point>2140,370</point><stepPixels>24.05</stepPixels><minStep>-3</minStep><maxStep>2</maxStep><railTrack>hg_side</railTrack><trackOriginStep>3</trackOriginStep></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M500_ShellSleeve</defName>
+    <label>M500 butt shell sleeve</label>
+    <description>Elastic sleeve on the butt that holds five shells in a row, brass down. They ride with the gun, so whoever picks it up at night has something to load it with.</description>
+    <family>M500</family>
+    <slot>shell_carrier</slot>
+    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
+    <massKg>0.28</massKg>
+    <reloadTimeFactor>0.9</reloadTimeFactor>
+    <internalStats><aimSpeed>-0.4</aimSpeed></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M500/HDG_M500_ShellCuff</texPath>
+        <offset>226,441</offset>
+        <size>220,242</size>
+        <layer>16.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m500_butt</type>
+        <positions>true</positions>
+        <anchor>336,560</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
