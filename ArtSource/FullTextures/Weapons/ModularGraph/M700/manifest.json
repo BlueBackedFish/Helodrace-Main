@@ -45,12 +45,33 @@
       "w": 1469,
       "h": 76
     },
-    "g_m700_bipod": {
-      "file": "HDG_M700_Bipod.png",
-      "x": 1616,
-      "y": 360,
-      "w": 469,
-      "h": 160
+    "g_m700_bipod_far": {
+      "file": "HDG_M700_BipodFar.png",
+      "x": 1682,
+      "y": 362,
+      "w": 196,
+      "h": 136
+    },
+    "g_m700_bipod_leg": {
+      "file": "HDG_M700_BipodLeg.png",
+      "x": 1694,
+      "y": 414,
+      "w": 390,
+      "h": 89
+    },
+    "g_m700_bipod_plate": {
+      "file": "HDG_M700_BipodPlate.png",
+      "x": 1618,
+      "y": 394,
+      "w": 146,
+      "h": 126
+    },
+    "g_m700_bipod_spring": {
+      "file": "HDG_M700_BipodSpring.png",
+      "x": 1618,
+      "y": 389,
+      "w": 266,
+      "h": 48
     },
     "g_m700_body": {
       "file": "HDG_M700_Body.png",
@@ -139,9 +160,9 @@
     "g_m700_flash_hider": {
       "file": "HDG_M700_FlashHider.png",
       "x": 2494,
-      "y": 211,
+      "y": 207,
       "w": 184,
-      "h": 72
+      "h": 79
     },
     "g_m700_follower": {
       "file": "HDG_M700_Follower.png",
@@ -168,12 +189,19 @@
       "method": "K",
       "notes": "legacy shapes [0]"
     },
-    "g_m700_magazine_box_5": {
-      "file": "HDG_M700_MagazineBox5.png",
-      "x": 1040,
+    "g_m700_magazine_ai_10": {
+      "file": "HDG_M700_MagazineAi10.png",
+      "x": 1034,
       "y": 290,
-      "w": 206,
-      "h": 152
+      "w": 219,
+      "h": 279
+    },
+    "g_m700_magazine_ai_5": {
+      "file": "HDG_M700_MagazineAi5.png",
+      "x": 1034,
+      "y": 290,
+      "w": 219,
+      "h": 159
     },
     "g_m700_magazine_pmag_10": {
       "file": "HDG_M700_MagazinePmag10.png",
@@ -232,10 +260,10 @@
     },
     "g_m700_scope_65_20": {
       "file": "HDG_M700_Scope6520.png",
-      "x": 747,
-      "y": 15,
-      "w": 945,
-      "h": 193
+      "x": 748,
+      "y": 17,
+      "w": 943,
+      "h": 189
     },
     "g_m700_scope_base": {
       "file": "HDG_M700_ScopeBase.png",
@@ -340,9 +368,9 @@
     "g_m700_suppressor": {
       "file": "HDG_M700_Suppressor.png",
       "x": 2214,
-      "y": 195,
-      "w": 561,
-      "h": 108
+      "y": 196,
+      "w": 560,
+      "h": 106
     },
     "g_m700_top_rail": {
       "file": "HDG_M700_TopRail.png",

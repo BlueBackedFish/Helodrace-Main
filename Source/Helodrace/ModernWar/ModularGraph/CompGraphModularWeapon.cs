@@ -843,6 +843,26 @@ namespace Helodrace.ModernWar.ModularGraph
             return sightRaise;
         }
 
+        private const int BipodTurnTicks = 24;
+        private float bipodDown;
+        private int bipodTick = -1;
+
+        /// <summary>The wielder stands still in a mode that rests the rifle on its bipod: getting ready, or ready (<see cref="Braced"/>).</summary>
+        public bool SetOnBipod => HasBipodHold && FireMode != null && FireMode.PreparationTicks(true) > 0 && Sharpshooter is CompSharpshooterWeapon mode
+            && mode.altModeActive && mode.CanUseSharpshooterMode && (mode.ReadyToFire || mode.Preparation.StartedAt >= 0);
+
+        /// <summary>How far the bipod's legs are unfolded now, 0..1. Asked for each time the weapon is drawn in the hands.</summary>
+        public float BipodDown()
+        {
+            int now = Find.TickManager.TicksGame;
+            float target = SetOnBipod ? 1f : 0f;
+            // Not drawn for a while: whatever the legs did meanwhile is done.
+            float step = bipodTick < 0 ? 1f : (now - bipodTick) / (float)BipodTurnTicks;
+            bipodTick = now;
+            bipodDown = target > bipodDown ? Math.Min(target, bipodDown + step) : Math.Max(target, bipodDown - step);
+            return bipodDown;
+        }
+
         /// <summary>Moving-part pose for the equipped rifle, following the last shot.</summary>
         public GraphWeaponPose CurrentPose()
         {

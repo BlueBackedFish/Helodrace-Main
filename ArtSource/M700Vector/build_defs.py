@@ -27,8 +27,8 @@ with open(os.path.join(TEX_DIR, "manifest.json"), encoding="utf-8") as _f:
 
 # Draw order, bottom first. A round pushed in by hand is drawn at 5.4 and a fired case at 5.7 (GraphWeapons_M700.xml).
 LAYER = {
-    "magazine": 1, "scope": 1.5, "stock_far": 2, "follower": 2.2, "barrel": 2.4, "muzzle": 2.5, "suppressor": 2.55, "bipod": 2.58, "sling_studs": 2.6,
-    "sling_loop_front": 3, "sling_loop_rear": 4, "receiver_far": 5, "bolt": 6, "bolt_lifted": 7, "bolt_knob_lifted": 7.1, "safety": 8,
+    "magazine": 1, "scope": 1.5, "stock_far": 2, "follower": 2.2, "barrel": 2.4, "muzzle": 2.5, "suppressor": 2.55, "sling_studs": 2.6,
+    "sling_loop_front": 3, "sling_loop_rear": 4, "bipod_far": 4.1, "bipod_leg": 4.2, "bipod_plate": 4.3, "bipod_spring": 4.4, "receiver_far": 5, "bolt": 6, "bolt_lifted": 7, "bolt_knob_lifted": 7.1, "safety": 8,
     "bolt_stop_release": 8.1, "bottom_metal_far": 8.2, "trigger_housing": 8.3, "scope_mount": 8.5, "scope_base": 8.5, "top_rail": 8.5, "trigger": 9,
     "bottom_metal": 9.5, "magazine_well": 9.6, "body": 10, "stock": 10.5, "inline_mount": 10.6, "bolt_handle": 11, "bolt_knob": 11.1,
 }
@@ -93,7 +93,7 @@ PARTS = [
         description="An oiled walnut stock with a raised comb. Damp air swells the wood until it presses on the receiver, so the "
                     "bedding needs regular care.",
         layers=[layer("stock_far"), *SLING, layer("stock")], parents=[P("m700_stock", STOCK_SEAT, True)],
-        sockets=[S("m700_bottom_metal", BOTTOM_SEAT), S("m700_bipod", (1784, 325))]),
+        sockets=[S("m700_bottom_metal", BOTTOM_SEAT), S("bipod_stud", (1784, 325))]),
     # Not required by itself: a chassis has its own, and without either there is no magazine.
     dict(
         defName="HDG_M700_BottomMetal", label="M700 hinged floorplate", slot="bottom_metal", massKg=0.1, requiredResearch=RIFLE,
@@ -140,7 +140,7 @@ def chassis(name, picture, mass, hand, bipod, support, label, description, socke
         requiredResearch=HIGH, firingHand=hand, description=description, internalStats=stats,
         stock=dict(adjustable=False, retractedSupport=support, extendedSupport=support, retractedLengthMeters=0.32, extendedLengthMeters=0.32),
         layers=[as_role(picture, "stock", **({"offsetAdjust": shift[0]} if shift else {}))], parents=[P("m700_stock", STOCK_SEAT, True)],
-        sockets=[S("m700_box_magwell", MAGWELL), S("m700_bipod", bipod), *sockets])
+        sockets=[S("m700_box_magwell", MAGWELL), S("bipod_stud", bipod), *sockets])
 
 
 _stats = lambda name, **more: {**next(p for p in PARTS if p["defName"] == name).get("internalStats", {}), **more}
@@ -182,7 +182,7 @@ PARTS += [
             "height and cheek without tools, and slots under the fore-end take a bipod.",
             [S("m700_front_rail", FRONT_RAIL_SEAT)], aimStability=3.5, mechanicalPrecision=3.0, aimSpeed=-1.0, momentOfInertia=0.008),
     chassis("Stock_AICS", "stock_aics", 2.3, (740, 440), (1786, 371), 0.97, "AICS chassis with folding stock",
-            "Accuracy International's chassis for the M700: green nylon side panels on an aluminum spine that the receiver is bolted to "
+            "Accuracy International's chassis for the M700: sand-colored nylon side panels on an aluminum spine that the receiver is bolted to "
             "without any bedding. The British maker's own sniper rifles are built the same way.",
             [], aimStability=3.0, mechanicalPrecision=3.0, aimSpeed=-0.8, momentOfInertia=0.007),
     chassis("Stock_Archangel", "stock_archangel", 2.2, (725, 440), (1786, 366), 0.95, "Archangel precision stock",
@@ -200,9 +200,12 @@ PARTS += [
         requiredResearch=MID, magazineRound=BOX_TOP, layers=[as_role(picture, "magazine")], internalStats=stats,
         parents=[P("m700_box_magwell", MAGWELL, True)], description=text)
       for name, n, picture, mass, label, stats, text in (
-          ("Box5", 5, "magazine_box_5", 0.18, "5-round M700 box magazine", dict(aimSpeed=-0.2),
-           "A short steel box magazine with the rounds stacked in two columns that merge into one at the lips. It barely shows below the "
-           "stock and leaves room to lie flat."),
+          ("AI5", 5, "magazine_ai_5", 0.2, "5-round AI steel magazine", dict(aimSpeed=-0.2),
+           "Accuracy International's short magazine, folded from sheet steel. The rounds lie in two columns that merge into one at the lips. "
+           "It barely shows below the stock and leaves room to lie flat."),
+          ("AI10", 10, "magazine_ai_10", 0.3, "10-round AI steel magazine", dict(aimSpeed=-0.6, momentOfInertia=0.001),
+           "The steel magazine Accuracy International made for its own rifles. So many stock makers cut their wells to fit it that it became "
+           "the common pattern. A long bead pressed into each side stiffens the box, and it weighs more than a polymer one."),
           ("PMAG10", 10, "magazine_pmag_10", 0.2, "10-round PMAG AC magazine", dict(aimSpeed=-0.4, momentOfInertia=0.001),
            "A Magpul polymer magazine made to the pattern of the Accuracy International steel ones. It shrugs off a drop on concrete, "
            "and the ribs give a cold hand something to pull on."),
@@ -256,7 +259,11 @@ PARTS += [
         defName="HDG_M700_Bipod_Harris", label="Harris bipod", slot="bipod", massKg=0.36, requiredResearch=MID,
         description="A folding bipod with spring-loaded legs that clamps to the front sling stud. The legs flick down in a second and lift the "
                     "rifle just clear of the ground for a shooter lying flat.",
-        layers=[layer("bipod")], parents=[P("m700_bipod", (1786, 371), True)], extraXml=["<gripKind>Bipod</gripKind>"])
+        shared=True,
+        # Leg and spring pivots; the spring's front eye stays on the leg's strap as both turn.
+        layers=[layer("bipod_far"), layer("bipod_leg", "BipodLeg", (1706.5, 446.5), swing=90), layer("bipod_plate"),
+                layer("bipod_spring", "BipodLeg", (1627.5, 398.5), swing=59.6)],
+        parents=[P("bipod_stud", (1786, 371), True)], extraXml=["<gripKind>Bipod</gripKind>"])
 ]
 
 

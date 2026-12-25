@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Globalization;
 using System.Xml;
 using Verse;
@@ -118,6 +119,11 @@ namespace Helodrace.ModernWar.ModularGraph
         /// wielder aims, and swings along with the part's <see cref="Lever"/> layers (the tipping barrel it stands on).
         /// </summary>
         FoldingSight,
+        /// <summary>
+        /// A bipod leg or the spring that pulls it, drawn folded along the barrel: turns around <see cref="GraphPartLayer.pivot"/> by
+        /// <see cref="GraphPartLayer.swing"/> while the rifle is set down on the bipod.
+        /// </summary>
+        BipodLeg,
     }
 
     /// <summary>One image of a part, cut from the vector source at its assembled position.</summary>
@@ -134,7 +140,7 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>
         /// Degrees turned clockwise on screen: full lift/throw for <see cref="GraphPartMotion.BoltHandle"/> or
         /// <see cref="GraphPartMotion.Lever"/>, depressed turn for <see cref="GraphPartMotion.GripSafety"/>,
-        /// raising turn for <see cref="GraphPartMotion.FoldingSight"/>, or
+        /// raising turn for <see cref="GraphPartMotion.FoldingSight"/>, unfolding turn for <see cref="GraphPartMotion.BipodLeg"/>, or
         /// fallen-to-cocked arc for <see cref="GraphPartMotion.Hammer"/> (0 defaults to 90 degrees).
         /// </summary>
         public float swing;
@@ -607,10 +613,10 @@ namespace Helodrace.ModernWar.ModularGraph
                     yield return "layer needs texPath, offset and size";
                 if (((layer.motion == GraphPartMotion.Trigger && layer.travel == 0f) || layer.motion == GraphPartMotion.Hammer || layer.motion == GraphPartMotion.SlingSwivel
                      || layer.motion == GraphPartMotion.BoltHandle || layer.motion == GraphPartMotion.Lever || layer.motion == GraphPartMotion.GripSafety
-                     || layer.motion == GraphPartMotion.TiltingBarrel || layer.motion == GraphPartMotion.FoldingSight) && layer.pivot == null)
+                     || layer.motion == GraphPartMotion.TiltingBarrel || layer.motion == GraphPartMotion.FoldingSight || layer.motion == GraphPartMotion.BipodLeg) && layer.pivot == null)
                     yield return layer.texPath + ": " + layer.motion + " layer needs a pivot";
                 if ((layer.motion == GraphPartMotion.BoltHandle || layer.motion == GraphPartMotion.Lever || layer.motion == GraphPartMotion.GripSafety
-                     || layer.motion == GraphPartMotion.TiltingBarrel || layer.motion == GraphPartMotion.FoldingSight) && layer.swing == 0f)
+                     || layer.motion == GraphPartMotion.TiltingBarrel || layer.motion == GraphPartMotion.FoldingSight || layer.motion == GraphPartMotion.BipodLeg) && layer.swing == 0f)
                     yield return layer.texPath + ": " + layer.motion + " layer needs a swing";
                 if (layer.motion == GraphPartMotion.LauncherBarrel && launcherTravel <= 0f)
                     yield return layer.texPath + ": a launcher barrel layer needs launcherTravel";
@@ -860,13 +866,27 @@ namespace Helodrace.ModernWar.ModularGraph
             return byWeapon.TryGetValue(weapon, out result) ? result : null;
         }
 
-        public IEnumerable<GraphWeaponPartDef> AvailableParts
+        [Unsaved] private List<GraphWeaponPartDef> availableParts;
+
+        /// <summary>The family's own parts, and shared parts of other families that some part here has the sockets for.</summary>
+        public IReadOnlyList<GraphWeaponPartDef> AvailableParts => availableParts ??= FindAvailableParts();
+
+        private List<GraphWeaponPartDef> FindAvailableParts()
         {
-            get
+            List<GraphWeaponPartDef> all = DefDatabase<GraphWeaponPartDef>.AllDefsListForReading;
+            var found = new HashSet<GraphWeaponPartDef>(all.Where(part => part.family == family));
+            // A shared part may hang on another shared part, so look again until nothing new fits.
+            bool added;
+            do
             {
-                foreach (GraphWeaponPartDef part in DefDatabase<GraphWeaponPartDef>.AllDefsListForReading)
-                    if (part.FitsFamily(family)) yield return part;
+                var sockets = new HashSet<string>(found.SelectMany(part => part.sockets).Select(socket => socket.type));
+                added = false;
+                foreach (GraphWeaponPartDef part in all)
+                    if (part.shared && !found.Contains(part) && part.parents.All(link => sockets.Any(type => link.Accepts(type, out _))))
+                        added |= found.Add(part);
             }
+            while (added);
+            return all.Where(found.Contains).ToList();
         }
 
         public override IEnumerable<string> ConfigErrors()

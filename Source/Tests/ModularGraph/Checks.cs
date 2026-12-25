@@ -1514,6 +1514,7 @@ public sealed partial class Checks : GameComponent
         foreach (int wait in GunfireChecks(map, spot)) yield return wait;
         // The LANCE LRA-7, a future weapon with its own lore-based shot.
         foreach (int wait in LauncherChecks(map, spot)) yield return wait;
+        foreach (int wait in BipodChecks(map, spot)) yield return wait;
         foreach (int wait in LanceChecks(map, spot)) yield return wait;
         // Slings, sleepers' guns, rain and shimmer.
         foreach (int wait in CarryChecks(map, spot)) yield return wait;

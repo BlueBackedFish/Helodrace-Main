@@ -151,6 +151,9 @@ namespace Helodrace.ModernWar.ModularGraph
                         case GraphPartMotion.FoldingSight:
                             angle = pose.sightRaise * layer.swing;
                             break;
+                        case GraphPartMotion.BipodLeg:
+                            angle = pose.bipodDown * layer.swing;
+                            break;
                         case GraphPartMotion.TiltingBarrel:
                         {
                             float tiltT = Mathf.Clamp01(pose.carrierTravel / 0.25f);
@@ -525,6 +528,7 @@ namespace Helodrace.ModernWar.ModularGraph
             comp.RecordAnimSample(sample);
             GraphWeaponPose parts = comp.CurrentPose();
             parts.sightRaise = comp.SightRaise();
+            parts.bipodDown = comp.BipodDown();
             if (sample != null) GraphWeaponAnimPose.Override(sample, ref parts);
             Draw(comp, pose.origin, pose.bodyAngle, pose.flipped, pose.flipped ? MeshPool.plane10Flip : MeshPool.plane10, parts, sample);
         }
@@ -786,6 +790,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public float gripSafety;
         /// <summary>Folding sight raised, 0..1 of its swing (up while the wielder aims).</summary>
         public float sightRaise;
+        /// <summary>Bipod legs unfolded, 0..1 of their swing (down while the wielder has set the rifle on them).</summary>
+        public float bipodDown;
 
         public static readonly GraphWeaponPose Rest = default;
 

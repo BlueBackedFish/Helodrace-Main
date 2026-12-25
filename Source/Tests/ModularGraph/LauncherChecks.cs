@@ -117,10 +117,12 @@ public sealed partial class Checks
         for (int f = 0; f < 6000 && effects.ActiveCasings > 0; f++) yield return 0;
         Check(effects.ActiveCasings == 0, $"{tag}: no earlier cases are left on the ground");
         Thing wall = GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Wall, ThingDefOf.BlocksGranite), spot + new IntVec3(12, 0, 0), map);
-        bool started = pawn.equipment.PrimaryEq.PrimaryVerb.TryStartCastOn(new LocalTargetInfo(wall)), flash = false;
+        Verb shot = pawn.equipment.PrimaryEq.PrimaryVerb;
+        string aim = $"available {shot.Available()}, sees the wall {GenSight.LineOfSight(pawn.Position, wall.Position, map, true)}, can hit it {shot.CanHitTarget(wall)}, range {shot.EffectiveRange:0.0}, mental {pawn.MentalStateDef?.defName}, at {pawn.Position - spot}";
+        bool started = shot.TryStartCastOn(new LocalTargetInfo(wall)), flash = false;
         Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
         for (int f = 0; f < 6000 && !flash; f++) { yield return 0; if (effects.ActiveFlashes > 0) { flash = true; Shot($"launcher-{tag}-flash.png"); } }
-        Check(started && flash && launcher.Rounds == capacity - 1, $"{tag}: a shot flashes at the drawn muzzle and uses one round ({launcher.Rounds} left, started {started}, flash {flash}, stance {pawn.stances.curStance?.GetType().Name}, job {pawn.CurJobDef?.defName})");
+        Check(started && flash && launcher.Rounds == capacity - 1, $"{tag}: a shot flashes at the drawn muzzle and uses one round ({launcher.Rounds} left, started {started}, flash {flash}, stance {pawn.stances.curStance?.GetType().Name}, job {pawn.CurJobDef?.defName}, {aim})");
         Check(graph.SightRaise() == 1f, $"{tag}: a folding sight stands up while its wielder aims");
         pawn.stances.CancelBusyStanceHard();
         while (launcher.Loaded) launcher.NotifyShotFired(pawn.equipment.PrimaryEq.PrimaryVerb);

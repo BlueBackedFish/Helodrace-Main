@@ -212,7 +212,7 @@
     </parents>
     <sockets>
       <li><type>m700_bottom_metal</type><point>1150,350</point></li>
-      <li><type>m700_bipod</type><point>1784,325</point></li>
+      <li><type>bipod_stud</type><point>1784,325</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -626,7 +626,7 @@
     </parents>
     <sockets>
       <li><type>m700_bottom_metal</type><point>1150,350</point></li>
-      <li><type>m700_bipod</type><point>1784,325</point></li>
+      <li><type>bipod_stud</type><point>1784,325</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -660,7 +660,7 @@
     </parents>
     <sockets>
       <li><type>m700_box_magwell</type><point>1146.8,279</point></li>
-      <li><type>m700_bipod</type><point>1933,371</point></li>
+      <li><type>bipod_stud</type><point>1933,371</point></li>
       <li><type>m700_front_rail</type><point>1904,280</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -668,7 +668,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M700_Stock_AICS</defName>
     <label>AICS chassis with folding stock</label>
-    <description>Accuracy International's chassis for the M700: green nylon side panels on an aluminum spine that the receiver is bolted to without any bedding. The British maker's own sniper rifles are built the same way.</description>
+    <description>Accuracy International's chassis for the M700: sand-colored nylon side panels on an aluminum spine that the receiver is bolted to without any bedding. The British maker's own sniper rifles are built the same way.</description>
     <family>M700</family>
     <slot>stock</slot>
     <actsAs><li>pistol_grip</li><li>handguard</li><li>bottom_metal</li></actsAs>
@@ -695,7 +695,7 @@
     </parents>
     <sockets>
       <li><type>m700_box_magwell</type><point>1146.8,279</point></li>
-      <li><type>m700_bipod</type><point>1786,371</point></li>
+      <li><type>bipod_stud</type><point>1786,371</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -729,7 +729,7 @@
     </parents>
     <sockets>
       <li><type>m700_box_magwell</type><point>1146.8,279</point></li>
-      <li><type>m700_bipod</type><point>1786,366</point></li>
+      <li><type>bipod_stud</type><point>1786,366</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -774,13 +774,13 @@
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M700_Magazine_Box5</defName>
-    <label>5-round M700 box magazine</label>
-    <description>A short steel box magazine with the rounds stacked in two columns that merge into one at the lips. It barely shows below the stock and leaves room to lie flat.</description>
+    <defName>HDG_M700_Magazine_AI5</defName>
+    <label>5-round AI steel magazine</label>
+    <description>Accuracy International's short magazine, folded from sheet steel. The rounds lie in two columns that merge into one at the lips. It barely shows below the stock and leaves room to lie flat.</description>
     <family>M700</family>
     <slot>magazine</slot>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
-    <massKg>0.18</massKg>
+    <massKg>0.2</massKg>
     <detachableMagazine>true</detachableMagazine>
     <capacity>5</capacity>
     <required>true</required>
@@ -788,9 +788,39 @@
     <internalStats><aimSpeed>-0.2</aimSpeed></internalStats>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/M700/HDG_M700_MagazineBox5</texPath>
-        <offset>1040,290</offset>
-        <size>206,152</size>
+        <texPath>Weapons/ModularGraph/M700/HDG_M700_MagazineAi5</texPath>
+        <offset>1034,290</offset>
+        <size>219,159</size>
+        <layer>1</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m700_box_magwell</type>
+        <positions>true</positions>
+        <anchor>1146.8,279</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M700_Magazine_AI10</defName>
+    <label>10-round AI steel magazine</label>
+    <description>The steel magazine Accuracy International made for its own rifles. So many stock makers cut their wells to fit it that it became the common pattern. A long bead pressed into each side stiffens the box, and it weighs more than a polymer one.</description>
+    <family>M700</family>
+    <slot>magazine</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
+    <massKg>0.3</massKg>
+    <detachableMagazine>true</detachableMagazine>
+    <capacity>10</capacity>
+    <required>true</required>
+    <magazineRound>1133.4,218.2</magazineRound>
+    <internalStats><aimSpeed>-0.6</aimSpeed><momentOfInertia>0.001</momentOfInertia></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M700/HDG_M700_MagazineAi10</texPath>
+        <offset>1034,290</offset>
+        <size>219,279</size>
         <layer>1</layer>
       </li>
     </layers>
@@ -910,8 +940,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M700/HDG_M700_FlashHider</texPath>
-        <offset>2494,211</offset>
-        <size>184,72</size>
+        <offset>2494,207</offset>
+        <size>184,79</size>
         <layer>2.5</layer>
       </li>
     </layers>
@@ -946,8 +976,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M700/HDG_M700_Suppressor</texPath>
-        <offset>2514,195</offset>
-        <size>561,108</size>
+        <offset>2514,196</offset>
+        <size>560,106</size>
         <layer>2.55</layer>
       </li>
     </layers>
@@ -1030,8 +1060,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M700/HDG_M700_Scope6520</texPath>
-        <offset>747,15</offset>
-        <size>945,193</size>
+        <offset>748,17</offset>
+        <size>943,189</size>
         <layer>1.5</layer>
       </li>
     </layers>
@@ -1077,21 +1107,46 @@
     <label>Harris bipod</label>
     <description>A folding bipod with spring-loaded legs that clamps to the front sling stud. The legs flick down in a second and lift the rifle just clear of the ground for a shooter lying flat.</description>
     <family>M700</family>
+    <shared>true</shared>
     <slot>bipod</slot>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.36</massKg>
     <gripKind>Bipod</gripKind>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/M700/HDG_M700_Bipod</texPath>
-        <offset>1616,360</offset>
-        <size>469,160</size>
-        <layer>2.58</layer>
+        <texPath>Weapons/ModularGraph/M700/HDG_M700_BipodFar</texPath>
+        <offset>1682,362</offset>
+        <size>196,136</size>
+        <layer>4.1</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M700/HDG_M700_BipodLeg</texPath>
+        <offset>1694,414</offset>
+        <size>390,89</size>
+        <layer>4.2</layer>
+        <motion>BipodLeg</motion>
+        <pivot>1706.5,446.5</pivot>
+        <swing>90</swing>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M700/HDG_M700_BipodPlate</texPath>
+        <offset>1618,394</offset>
+        <size>146,126</size>
+        <layer>4.3</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M700/HDG_M700_BipodSpring</texPath>
+        <offset>1618,389</offset>
+        <size>266,48</size>
+        <layer>4.4</layer>
+        <motion>BipodLeg</motion>
+        <pivot>1627.5,398.5</pivot>
+        <swing>59.6</swing>
       </li>
     </layers>
     <parents>
       <li>
-        <type>m700_bipod</type>
+        <type>bipod_stud</type>
         <positions>true</positions>
         <anchor>1786,371</anchor>
       </li>

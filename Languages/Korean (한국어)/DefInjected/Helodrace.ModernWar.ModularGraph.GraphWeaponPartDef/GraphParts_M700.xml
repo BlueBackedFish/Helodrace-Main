@@ -52,14 +52,11 @@
   <HDG_M700_BottomMetal_Box.label>M700 탈착식 탄창 삽입구</HDG_M700_BottomMetal_Box.label>
   <HDG_M700_BottomMetal_Box.description>경첩식 바닥판을 떼고 다는 방아쇠울과 강철 탄창 삽입구입니다. 방아쇠울 앞의 멈치를 누르면 탄창이 빠집니다.</HDG_M700_BottomMetal_Box.description>
 
-  <HDG_M700_Magazine_Box5.label>M700 5발 상자 탄창</HDG_M700_Magazine_Box5.label>
-  <HDG_M700_Magazine_Box5.description>두 줄로 쌓은 탄이 입구에서 한 줄로 모이는 짧은 강철 탄창입니다. 총대 아래로 거의 나오지 않아 바짝 엎드리기 좋습니다.</HDG_M700_Magazine_Box5.description>
-
   <HDG_M700_Stock_Pro700.label>맥풀 프로 700 섀시</HDG_M700_Stock_Pro700.label>
   <HDG_M700_Stock_Pro700.description>알루미늄 뼈대에 합성수지 껍데기를 씌운 섀시로, 경첩이 있어 개머리판이 왼쪽으로 접힙니다. 길이와 높이, 볼 받침을 공구 없이 맞추고, 총대 앞쪽 아래의 홈에는 양각대를 답니다.</HDG_M700_Stock_Pro700.description>
 
   <HDG_M700_Stock_AICS.label>AICS 접이식 섀시</HDG_M700_Stock_AICS.label>
-  <HDG_M700_Stock_AICS.description>애큐러시 인터내셔널이 만든 M700용 섀시입니다. 알루미늄 등뼈 양쪽에 녹색 나일론 판을 붙였고, 총몸은 접착제로 자리를 채우지 않고 볼트로 바로 죕니다. 이 영국 회사의 저격소총도 같은 구조입니다.</HDG_M700_Stock_AICS.description>
+  <HDG_M700_Stock_AICS.description>애큐러시 인터내셔널이 만든 M700용 섀시입니다. 알루미늄 등뼈 양쪽에 모래색 나일론 판을 붙였고, 총몸은 접착제로 자리를 채우지 않고 볼트로 바로 죕니다. 이 영국 회사의 저격소총도 같은 구조입니다.</HDG_M700_Stock_AICS.description>
 
   <HDG_M700_Stock_Archangel.label>아크에인절 정밀 총대</HDG_M700_Stock_Archangel.label>
   <HDG_M700_Stock_Archangel.description>탄소섬유를 섞은 합성수지 총대입니다. 손잡이가 가파르게 서 있고, 볼 받침과 개머리판을 손잡이 바퀴로 조절합니다. 알루미늄 섀시보다 훨씬 싸지만 총몸은 금속 기둥이 받칩니다.</HDG_M700_Stock_Archangel.description>
@@ -93,4 +90,10 @@
 
   <HDG_M700_Bipod_Harris.label>해리스 양각대</HDG_M700_Bipod_Harris.label>
   <HDG_M700_Bipod_Harris.description>앞쪽 멜빵 고리 나사에 물리는 접이식 양각대입니다. 용수철이 든 다리가 한순간에 펴져, 엎드린 사수의 총을 땅에서 살짝 띄웁니다.</HDG_M700_Bipod_Harris.description>
+
+  <HDG_M700_Magazine_AI5.label>5발 AI 강철 탄창</HDG_M700_Magazine_AI5.label>
+  <HDG_M700_Magazine_AI5.description>애큐러시 인터내셔널이 강판을 접어 만든 짧은 탄창입니다. 탄이 두 줄로 쌓였다가 입구에서 한 줄로 모입니다. 총대 밖으로 거의 나오지 않아 바닥에 바짝 엎드리기 좋습니다.</HDG_M700_Magazine_AI5.description>
+
+  <HDG_M700_Magazine_AI10.label>10발 AI 강철 탄창</HDG_M700_Magazine_AI10.label>
+  <HDG_M700_Magazine_AI10.description>애큐러시 인터내셔널이 자사 소총용으로 만든 강철 탄창입니다. 수많은 총대 회사가 이 탄창에 맞춰 삽입구를 파면서 사실상 표준이 됐습니다. 양옆을 길게 눌러 낸 골이 몸통을 잡아 주며, 합성수지 탄창보다 무겁습니다.</HDG_M700_Magazine_AI10.description>
 </LanguageData>

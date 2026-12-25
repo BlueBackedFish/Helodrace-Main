@@ -1,7 +1,9 @@
 """Trace the parts of a textured glTF gun into flat SVG shapes for a family's extra_art.py.
 
 For guns whose parts come from a second model than the family's own (the M700's aftermarket parts): the side view of each listed
-object is cut into depth steps, near faces light and far faces dark, and traced like wog_trace.py does. The result goes to
+object is cut into depth steps, near faces light and far faces dark, and traced like wog_trace.py does. That suits flat
+plates and pressed ribs; on round and sloped bodies the steps look like stairs, so those are traced as one outline ("flat") and
+extra_art.py draws their seams, grooves and panels on it. The result goes to
 ``ArtSource/<Family>Vector/traced.json``, which extra_art.py draws; the models themselves stay outside the repository.
 
 ``ArtSource/<Family>Vector/gltf_map.json``:

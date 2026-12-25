@@ -81,6 +81,9 @@ namespace Helodrace.ModernWar.ModularGraph
         private Action pendingAction;
         // The demo action of the settled pose, played once per selection.
         private GraphInspectPose demoPose;
+        /// <summary>How far the bipod's legs are unfolded: they come down while it is the selected part.</summary>
+        private float bipodDown;
+        public float BipodDown => bipodDown;
         private double demoStart = double.NegativeInfinity;
         private string demoSlot;
         // Catalog tile under the mouse: drawn see-through where it would be installed.
@@ -719,6 +722,8 @@ namespace Helodrace.ModernWar.ModularGraph
             UpdateAmmo(now, delta, slow);
             bool busy = animator.Busy(now) || pendingAction != null || AmmoActive;
             bool settling = false;
+            bool bipodSelected = comp.Assembly.Supported.Any(node => node.def.gripKind == GraphGripKind.Bipod && IsSelected(node.def));
+            bipodDown = Mathf.MoveTowards(bipodDown, bipodSelected && !exploded ? 1f : 0f, delta / (PoseSeconds * slow));
             foreach (GraphInspectPose pose in comp.Frame.inspectPoses)
             {
                 // The exploded view replaces the inspection poses while it is on.
@@ -1314,6 +1319,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 case GraphPartMotion.Trigger: return layer.travel != 0f ? 0f : Mathf.Max(animator.TriggerAngle(now), DemoTriggerAngle(now));
                 case GraphPartMotion.Hammer: return GraphWeaponAnimator.HammerDrawAngle(Mathf.Max(animator.HammerAngle(now), DemoHammerAngle(now)), layer.swing);
                 case GraphPartMotion.GripSafety: return Mathf.Max(animator.GripSafetyAmount(now), DemoTriggerAngle(now) > 0f ? 1f : 0f) * layer.swing;
+                case GraphPartMotion.BipodLeg: return Smooth01(bipodDown) * layer.swing;
                 case GraphPartMotion.TiltingBarrel:
                 {
                     float tiltT = Mathf.Clamp01(CarrierTravel(now) / 0.25f);

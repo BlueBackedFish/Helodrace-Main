@@ -123,7 +123,8 @@ namespace Helodrace.ModernWar.ModularGraph
                || motion == GraphPartMotion.Hammer
                || motion == GraphPartMotion.GripSafety
                || motion == GraphPartMotion.TiltingBarrel
-               || motion == GraphPartMotion.FoldingSight;
+               || motion == GraphPartMotion.FoldingSight
+               || motion == GraphPartMotion.BipodLeg;
 
         /// <summary>
         /// Outline of one dynamic moving layer (bolt, lifted bolt, op-rod, lever, hammer, charging handle, sling swivel)

@@ -94,17 +94,10 @@
     "^pistolgrip_"
    ],
    "ramp": [
-    "#1d1e1f",
-    "#27292a",
-    "#323435",
-    "#3d3f41",
-    "#47494b",
-    "#515356"
+    "#3c3e41"
    ],
-   "range_cm": [
-    -1.6,
-    2.4
-   ]
+   "flat": 0,
+   "close_px": 8
   },
   "inline_mount": {
    "file": "build1",
@@ -112,36 +105,9 @@
     "^mount_m700_magpul"
    ],
    "ramp": [
-    "#1e1f21",
-    "#27282a",
-    "#313335",
-    "#3c3e41",
-    "#484a4e",
-    "#57595d"
+    "#3c3e41"
    ],
-   "range_cm": [
-    -1.0,
-    2.2
-   ]
-  },
-  "bipod": {
-   "file": "build2",
-   "objects": [
-    "^bipod_base",
-    "^mount_keyslot"
-   ],
-   "ramp": [
-    "#1e1f21",
-    "#27282a",
-    "#313335",
-    "#3c3e41",
-    "#484a4e",
-    "#57595d"
-   ],
-   "range_cm": [
-    -3.6,
-    4.2
-   ]
+   "flat": 0
   },
   "stock_aics": {
    "file": "build2",
@@ -149,18 +115,10 @@
     "^stock_"
    ],
    "ramp": [
-    "#24271c",
-    "#2f3325",
-    "#3b402f",
-    "#474c38",
-    "#525842",
-    "#5e654c"
+    "#8a7250"
    ],
-   "range_cm": [
-    -1.2,
-    2.2
-   ],
-   "close_px": 6
+   "close_px": 6,
+   "flat": 0
   },
   "magazine_pmag_10": {
    "file": "build2",
@@ -208,43 +166,6 @@
     ]
    ]
   },
-  "flash_hider": {
-   "file": "build3",
-   "objects": [
-    "^muzzle_"
-   ],
-   "ramp": [
-    "#1e1f21",
-    "#27282a",
-    "#313335",
-    "#3c3e41",
-    "#484a4e",
-    "#57595d"
-   ],
-   "range_cm": [
-    -0.5,
-    1.35
-   ]
-  },
-  "suppressor": {
-   "file": "build3",
-   "objects": [
-    "^silencer_"
-   ],
-   "ramp": [
-    "#17181a",
-    "#1f2022",
-    "#282a2c",
-    "#303235",
-    "#3a3c3f",
-    "#45474b"
-   ],
-   "range_cm": [
-    0,
-    2.25
-   ],
-   "draw_px": -300
-  },
   "magazine_promag_20": {
    "file": "build3",
    "objects": [
@@ -269,38 +190,9 @@
     "^mount_"
    ],
    "ramp": [
-    "#1e1f21",
-    "#27282a",
-    "#313335",
-    "#3c3e41",
-    "#484a4e",
-    "#57595d"
+    "#313335"
    ],
-   "range_cm": [
-    -0.5,
-    2.5
-   ]
-  },
-  "scope_65_20": {
-   "file": "build3",
-   "objects": [
-    "^scope_"
-   ],
-   "ramp": [
-    "#17181a",
-    "#1f2022",
-    "#282a2c",
-    "#303235",
-    "#3a3c3f",
-    "#45474b"
-   ],
-   "range_cm": [
-    0,
-    5.0
-   ],
-   "move_cm": {
-    "_switch_": 14.75
-   }
+   "flat": 0
   },
   "stock_archangel": {
    "file": "build3",
@@ -308,18 +200,11 @@
     "^stock_"
    ],
    "ramp": [
-    "#17181a",
-    "#1f2022",
-    "#282a2c",
-    "#303235",
-    "#3a3c3f",
-    "#45474b"
+    "#333538"
    ],
-   "range_cm": [
-    -1.2,
-    2.7
-   ],
-   "draw_px": 40
+   "draw_px": 40,
+   "flat": 0,
+   "close_px": 8
   }
  }
 }
