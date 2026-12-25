@@ -18,7 +18,7 @@ Nothing is drawn by hand on top of it. The result goes to
                    "wheel": [[x0, y0, x1, y1], ...] (a thumbwheel in the box: one tone, with lines across it for the grip),
                    "fit_y": [{"rows": [[canvas y, shift px], ...], "at": [[model cm, share of the shift], ...]}, ...] (up and down, one after another: brings a
                             part onto a gun whose receiver is a little higher or lower than the model's; without "at" it holds along the whole part),
-                   "marks": [{"box": [x0, y0, x1, y1] | "poly": [[x, y], ...] | "disc": [x, y, r], "round": corner px (of a "poly": how much of each side its corners take), "repeat": [count, step px], "tone": 0..1 of the ramp}, ...]
+                   "marks": [{"box": [x0, y0, x1, y1] | "poly": [[x, y], ...] | "disc": [x, y, r], "round": corner px (of a "poly": how much of each side its corners take), "repeat": [count, step px], "tone": 0..1 of the ramp | "color": "#rrggbb"}, ...]
                             (relief that the model has only in its texture: grooves, grip panels; placed where the texture shows it, before "warp" and "fit_y"; with "drawn": true where it is drawn, to meet a part of our own),
                    "above_bore": tone (what stands above the barrel's own round, such as a rib or a sight),
                    "behind": true (openings show the dark inside of the part, not what lies behind the gun),
@@ -29,6 +29,9 @@ Nothing is drawn by hand on top of it. The result goes to
                    "draw_px": shift that keeps a long part on the canvas (build_defs.py moves it back with offsetAdjust),
                    "line": [outline px, inner px] (outlines and borders between faces are drawn as straight sides and smooth bends that stay this close to the
                             model: takes out the ripple of small relief and the corners of a coarse round),
+                   "crisp": true (the outline keeps its corners: machined and molded parts with flat sides),
+                   "within": [[x, y], ...] (only what lies inside this area where it is drawn), "cut": [[[x, y], ...], ...] (... and what does not belong to the part:
+                            a piece that the model joins to it but that moves by itself),
                    "fill": [[[x, y], ...], ...] (areas where it is drawn that count as part of the outline: holes and teeth too fine to show),
                    "small": canvas px² (a face smaller than this joins its neighbours),
                    "close_px": widest gap between two pieces that is painted over}}
@@ -231,8 +234,8 @@ def bends(points, closed, limit=BEND, reach=BEND_REACH * SS):
     return np.array(out)
 
 
-def straightened(label, reach):
-    """``label`` (-1 outside) with every border between two labels redrawn as straight sides and smooth bends."""
+def straightened(label, reach, smooth=True):
+    """``label`` (-1 outside) with every border between two labels redrawn as straight sides and, if ``smooth``, rounded bends."""
     wide = np.pad(label, 1, constant_values=-1)
     corners = np.sort(np.stack([wide[:-1, :-1], wide[:-1, 1:], wide[1:, :-1], wide[1:, 1:]]), axis=0)
     meet = (np.diff(corners, axis=0) != 0).sum(axis=0) > 1          # three faces or more: the line ends here
@@ -253,7 +256,7 @@ def straightened(label, reach):
             line = np.concatenate([straight(chain[:other + 1], reach), straight(chain[other:], reach)[1:-1]])
         else:
             line = straight(chain, reach)
-        line = bends(line, closed)
+        line = bends(line, closed) if smooth else line
         return line[::-1] if turned else line
 
     for i in np.unique(label[label >= 0]):
@@ -433,7 +436,7 @@ def mark_shapes(base, offset, spec, moved):
             draw.polygon(list(zip((x - offset[0]) * SS, (y - offset[1]) * SS)), fill=1)
         loops = trace_mask(np.array(area) & base, offset, 1)
         if loops:
-            out.append(path(loops_d(loops), blend(spec["ramp"], mark["tone"])))
+            out.append(path(loops_d(loops), mark.get("color") or blend(spec["ramp"], mark["tone"])))
     return out
 
 
@@ -475,16 +478,28 @@ def shapes(objects, spec, canvas):
             whole = slice(axis - half, axis + half + 1), first + column
             mat[whole], z[whole], number[whole] = 1, depth, faces
     here, ramp = mat > 0, spec["ramp"]
-    base = grow(here, BASE_GROW)
+    if spec.get("crisp"):
+        base = here.copy()
+        for axis in (0, 1):                 # a square, so that corners keep their point
+            base = np.any([np.roll(base, k, axis) for k in range(-BASE_GROW, BASE_GROW + 1)], axis=0)
+    else:
+        base = grow(here, BASE_GROW)
     gap = round(spec.get("close_px", 0) * SS / 2)
     if gap:
         base |= shrink(grow(np.pad(base, gap), gap), gap)[gap:-gap, gap:-gap]
-    for area in spec.get("fill", ()):
-        whole = Image.fromarray(base)
-        ImageDraw.Draw(whole).polygon([((x - offset[0]) * SS, (y - offset[1]) * SS) for x, y in area], fill=1)
-        base = np.array(whole)
+    def area(points):
+        out = Image.new("1", base.shape[::-1])
+        ImageDraw.Draw(out).polygon([((x - offset[0]) * SS, (y - offset[1]) * SS) for x, y in points], fill=1)
+        return np.array(out)
+
+    if "within" in spec:
+        base &= area(spec["within"])
+    for points in spec.get("cut", ()):
+        base &= ~area(points)
+    for points in spec.get("fill", ()):
+        base |= area(points)
     if "line" in spec:
-        base = straightened(np.where(base, 0, -1), spec["line"][0] * SS) == 0
+        base = straightened(np.where(base, 0, -1), spec["line"][0] * SS, not spec.get("crisp")) == 0
     outline, under = base.copy(), []
     if spec.get("behind"):
         whole = Image.fromarray(np.pad(~base, 1, constant_values=True).astype(np.uint8)).copy()

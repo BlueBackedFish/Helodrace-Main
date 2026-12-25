@@ -56,14 +56,16 @@ public sealed partial class Checks
         foreach ((string magazine, int rounds) in new[] { ("Magazine_PMAG40", 40), ("Magazine_D60", 60) })
             Check(GraphWeaponAssembly.Solve(Fit(bare, A + magazine)).NodeFor(Part(A + magazine)).supported && Part(A + magazine).capacity == rounds, $"The {magazine} holds {rounds} rounds");
 
-        // The M45A1's frame has its own grip safety and a rail for a pistol light; its slide also fits the old frame.
+        // The M45A1's frame has a rail for a pistol light; its slide and grip safety also fit the old frame.
         const string P = "HDG_M1911_";
         List<GraphWeaponPartDef> old = Def<GraphWeaponFrameDef>("HDG_Frame_M1911").defaultParts.ToList();
-        List<GraphWeaponPartDef> marine = Fit(old, P + "Frame_M45A1", P + "Slide_M45A1", P + "Grips_G10", P + "Hammer_Ring", "HDG_P320_Light_X300");
-        Check(marine != null && !marine.Contains(Part(P + "GripSafety")) && marine.Contains(Part(P + "Barrel")) && marine.Contains(Part(P + "Magazine_7")), "The M45A1 frame replaces the grip safety and keeps the rest of the pistol");
+        List<GraphWeaponPartDef> marine = Fit(old, P + "Frame_M45A1", P + "GripSafety_M45A1", P + "Slide_M45A1", P + "Grips_G10", P + "Hammer_Ring", "HDG_P320_Light_X300");
+        Check(marine != null && !marine.Contains(Part(P + "GripSafety")) && marine.Contains(Part(P + "GripSafety_M45A1")) && marine.Contains(Part(P + "Barrel")) && marine.Contains(Part(P + "Magazine_7")), "The M45A1 grip safety replaces the old one and the frame keeps the rest of the pistol");
         Check(Fit(old, "HDG_P320_Light_X300") == null, "The old M1911 frame has no rail for a light");
         List<GraphWeaponPartDef> again = marine == null ? null : Fit(marine, P + "Frame");
         Check(again != null && !again.Contains(Part("HDG_P320_Light_X300")), "The old frame drops the light with the rail");
+        Check(Fit(old, P + "Frame_M45A1")?.Contains(Part(P + "GripSafety")) == true, "The M45A1 frame keeps the grip safety that the pistol had");
+        Check(Part(P + "GripSafety_M45A1").layers.All(l => l.motion == GraphPartMotion.GripSafety && l.swing != 0f), "The M45A1 grip safety is pressed in by the hand");
         Check(Part(P + "Magazine_11").capacity == 11, "The long M1911 magazine holds eleven rounds");
 
         Pawn pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(Def<PawnKindDef>("HD_WW_HelodColonist"), Faction.OfPlayer, canGeneratePawnRelations: false,

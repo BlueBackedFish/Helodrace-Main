@@ -63,11 +63,13 @@
   <HDG_M1911_Magazine_8.label>8발 M1911 탄창</HDG_M1911_Magazine_8.label>
   <HDG_M1911_Magazine_8.description>송탄판을 얇게 하고 스프링을 단단하게 바꿔 여덟 번째 탄이 들어갈 자리를 낸 탄창입니다. 밑의 고무 받침은 손바닥으로 밀어 넣기 쉽게 해 주고 떨어질 때 충격을 받아 냅니다.</HDG_M1911_Magazine_8.description>
   <HDG_M1911_Frame_M45A1.label>M45A1 프레임</HDG_M1911_Frame_M45A1.label>
-  <HDG_M1911_Frame_M45A1.description>총열 아래에 부속 레일이 달린 황갈색 스테인리스강 프레임입니다. 손등을 덮는 비버테일 손잡이 안전장치, 평평한 등판, 양쪽 엄지 안전장치가 모두 프레임에 포함되어 있습니다.</HDG_M1911_Frame_M45A1.description>
+  <HDG_M1911_Frame_M45A1.description>총열 아래에 부속 레일이 달린 황갈색 스테인리스강 프레임입니다. 평평한 등판과 양쪽 엄지 안전장치가 포함되어 있고, 뒤쪽은 비버테일 손잡이 안전장치에 맞게 높이 파여 있습니다.</HDG_M1911_Frame_M45A1.description>
   <HDG_M1911_Slide_M45A1.label>M45A1 슬라이드</HDG_M1911_Slide_M45A1.label>
   <HDG_M1911_Slide_M45A1.description>앞뒤에 비스듬한 홈을 판 황갈색 슬라이드에 노박 가늠자를 얹었습니다. 가늠자 앞쪽이 비스듬해 권총집에 걸리지 않고, 어두운 곳에서는 옅은 점 세 개를 나란히 맞춰 겨눕니다.</HDG_M1911_Slide_M45A1.description>
   <HDG_M1911_Grips_Pachmayr.label>파크마이어 손잡이</HDG_M1911_Grips_Pachmayr.label>
   <HDG_M1911_Grips_Pachmayr.description>나무 판 두 장을 손잡이 앞까지 감싸는 검은 고무로 이은 손잡이입니다. 손가락 사이마다 턱이 있어, 손 크기만 맞으면 늘 같은 자리를 쥐게 됩니다.</HDG_M1911_Grips_Pachmayr.description>
   <HDG_M1911_Magazine_11.label>11발 M1911 탄창</HDG_M1911_Magazine_11.label>
   <HDG_M1911_Magazine_11.description>손잡이 아래로 길게 나오는 강철 탄창입니다. 원래 탄창보다 네 발을 더 담지만 권총집에 넣고 다니기는 불편합니다.</HDG_M1911_Magazine_11.description>
+  <HDG_M1911_GripSafety_M45A1.label>M45A1 손잡이 안전장치</HDG_M1911_GripSafety_M45A1.label>
+  <HDG_M1911_GripSafety_M45A1.description>아래쪽에 도톰한 돌기가 있는 황갈색 비버테일 손잡이 안전장치입니다. 총을 높게 잡아 손바닥이 뜨더라도 돌기가 눌려 안전장치가 확실히 풀립니다.</HDG_M1911_GripSafety_M45A1.description>
 </LanguageData>

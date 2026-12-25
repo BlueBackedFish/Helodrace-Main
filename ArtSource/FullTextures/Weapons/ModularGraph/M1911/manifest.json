@@ -88,6 +88,13 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
+    "g_m1911_grip_safety_m45": {
+      "file": "HDG_M1911_GripSafetyM45.png",
+      "x": 93,
+      "y": 127,
+      "w": 86,
+      "h": 119
+    },
     "g_m1911_grips": {
       "file": "HDG_M1911_Grips.png",
       "x": 123,
@@ -109,9 +116,9 @@
     "g_m1911_grips_pachmayr": {
       "file": "HDG_M1911_GripsPachmayr.png",
       "x": 119,
-      "y": 126,
+      "y": 127,
       "w": 191,
-      "h": 258
+      "h": 257
     },
     "g_m1911_grips_rubber": {
       "file": "HDG_M1911_GripsRubber.png",

@@ -796,17 +796,16 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M1911_Frame_M45A1</defName>
     <label>M45A1 frame</label>
-    <description>Tan stainless steel frame with an accessory rail under the dust cover. The beavertail grip safety, flat mainspring housing and two-sided thumb safety are part of it.</description>
+    <description>Tan stainless steel frame with an accessory rail under the dust cover. The flat mainspring housing and two-sided thumb safety are part of it, and its back is cut higher for a beavertail grip safety.</description>
     <family>M1911</family>
     <slot>receiver</slot>
-    <actsAs><li>grip_safety</li></actsAs>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>0.36</massKg>
+    <massKg>0.33</massKg>
     <required>true</required>
     <ejectionPort>365,74</ejectionPort>
     <chamberRound>340.5,46</chamberRound>
     <firingHand>215,214</firingHand>
-    <internalStats><aimStability>1.5</aimStability><muzzleRise>-0.2</muzzleRise><aimSpeed>0.3</aimSpeed><operatingReliability>0.001</operatingReliability></internalStats>
+    <internalStats><aimStability>1.5</aimStability></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_SlideStop</texPath>
@@ -827,11 +826,41 @@
       <li><type>m1911_recoil_spring</type><point>430,127</point></li>
       <li><type>m1911_hammer</type><point>177.2,134</point></li>
       <li><type>m1911_hammer_spring</type><point>158,249</point></li>
+      <li><type>m1911_grip_safety</type><point>150.3,148.8</point></li>
       <li><type>m1911_trigger</type><point>266,186</point></li>
       <li><type>m1911_grip</type><point>206,257</point></li>
       <li><type>m1911_magwell</type><point>255,144</point></li>
       <li><type>picatinny_handguard_bottom</type><point>495,162</point><stepPixels>24</stepPixels><minStep>-1</minStep><maxStep>1</maxStep><railTrack>hg_bottom</railTrack><trackOriginStep>0</trackOriginStep></li>
     </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M1911_GripSafety_M45A1</defName>
+    <label>M45A1 grip safety</label>
+    <description>Tan beavertail grip safety with a raised pad at its lower end. The pad makes sure that the palm presses it in even when the hand rides high on the frame.</description>
+    <family>M1911</family>
+    <slot>grip_safety</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.03</massKg>
+    <internalStats><operatingReliability>0.001</operatingReliability><muzzleRise>-0.25</muzzleRise><aimSpeed>0.4</aimSpeed></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M1911/HDG_M1911_GripSafetyM45</texPath>
+        <offset>93,127</offset>
+        <size>86,119</size>
+        <layer>9</layer>
+        <motion>GripSafety</motion>
+        <pivot>150.3,148.8</pivot>
+        <swing>-7</swing>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m1911_grip_safety</type>
+        <positions>true</positions>
+        <anchor>150.3,148.8</anchor>
+      </li>
+    </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -900,8 +929,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_GripsPachmayr</texPath>
-        <offset>119,126</offset>
-        <size>191,258</size>
+        <offset>119,127</offset>
+        <size>191,257</size>
         <layer>16</layer>
       </li>
     </layers>
