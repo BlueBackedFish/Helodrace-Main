@@ -16,9 +16,9 @@
     <li>귀·꼬리 크기 x92%</li>
   </HD_Gene_SturdyBuild.customEffectDescriptions>
   <HD_Gene_PolarBuild.label>극지 체격</HD_Gene_PolarBuild.label>
-  <HD_Gene_PolarBuild.description>몸집이 크고 두툼하며 귀가 작고 꼬리가 짧습니다. 육중한 몸은 극지의 긴 밤에도 온기를 품고, 몸 끝으로 새어 나가는 열이 적습니다.</HD_Gene_PolarBuild.description>
+  <HD_Gene_PolarBuild.description>몸집이 작고 다부지며, 귀가 작고 꼬리가 짧아 새어 나가는 열이 적습니다. 먹을 것이 귀한 극지에서 여러 세대가 굶주린 겨울을 나며 몸집이 커지지 못했습니다.</HD_Gene_PolarBuild.description>
   <HD_Gene_PolarBuild.customEffectDescriptions>
-    <li>몸 크기 x125%</li>
+    <li>몸 크기 x90%</li>
     <li>귀·꼬리 크기 x85%</li>
   </HD_Gene_PolarBuild.customEffectDescriptions>
   <HD_Gene_PlainsBuild.label>평원 체격</HD_Gene_PlainsBuild.label>

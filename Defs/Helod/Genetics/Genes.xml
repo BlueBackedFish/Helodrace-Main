@@ -95,7 +95,7 @@
   <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
     <defName>HD_Gene_PolarBuild</defName>
     <label>polar build</label>
-    <description>Carriers are big and thickset, with small ears and a short tail. A heavy body holds its warmth through the polar night, and little of it escapes at the tips.</description>
+    <description>Carriers are small and compact, with small ears and a short tail that lose little warmth. Food is scarce in the far north, and generations of lean winters have kept these families from growing large.</description>
     <geneClass>Helodrace.Gene_HelodBodyScale</geneClass>
     <iconPath>Icons/HD_Helod</iconPath>
     <displayCategory>Miscellaneous</displayCategory>
@@ -105,13 +105,13 @@
       <li>HD_HelodFrame</li>
     </exclusionTags>
     <customEffectDescriptions>
-      <li>Body size x125%</li>
+      <li>Body size x90%</li>
       <li>Ear and tail size x85%</li>
     </customEffectDescriptions>
     <modExtensions>
       <li Class="Helodrace.HelodBodyScaleExtension">
-        <bodySizeFactor>1.25</bodySizeFactor>
-        <drawScaleFactor>1.12</drawScaleFactor>
+        <bodySizeFactor>0.9</bodySizeFactor>
+        <drawScaleFactor>0.95</drawScaleFactor>
         <appendageScaleFactor>0.85</appendageScaleFactor>
       </li>
     </modExtensions>

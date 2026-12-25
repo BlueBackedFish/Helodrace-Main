@@ -73,7 +73,7 @@
   <XenotypeDef MayRequire="Ludeon.RimWorld.Biotech">
     <defName>HD_ArcticHelod</defName>
     <label>arctic helod</label>
-    <description>Big, small-eared cold-country scouts with exceptional shooting aptitude. Unroofed positions at 10 C or colder shorten aiming time by 15% and improve accuracy. Heat, disease, farming, social work and general work speed are weaknesses.</description>
+    <description>Small, short-eared cold-country scouts with exceptional shooting aptitude. Unroofed positions at 10 C or colder shorten aiming time by 15% and improve accuracy. Heat, disease, farming, social work and general work speed are weaknesses.</description>
     <descriptionShort>Polar scouts and marksmen; cold-field focus, weak immunity and heat sensitivity.</descriptionShort>
     <iconPath>Icons/HD_HelodRace</iconPath>
     <inheritable>true</inheritable>

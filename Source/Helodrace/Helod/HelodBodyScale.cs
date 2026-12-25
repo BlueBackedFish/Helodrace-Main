@@ -5,8 +5,8 @@ using Verse;
 
 namespace Helodrace
 {
-    // Gene extension for a lineage's frame. Lineages follow the climate they come from: the colder it is, the larger
-    // the body (Bergmann) and the smaller the ears and tail for that body (Allen).
+    // Gene extension for a lineage's frame. Lineages follow the climate they come from: the colder it is, the smaller
+    // the ears and tail (Allen) and the larger the body (Bergmann), except in the Arctic, where scarce food keeps it small.
     public sealed class HelodBodyScaleExtension : DefModExtension
     {
         public float bodySizeFactor = 1f;

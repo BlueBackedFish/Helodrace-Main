@@ -106,10 +106,10 @@ public sealed partial class Checks
         var human=Player(mercenary.Position+IntVec3.West);Check(!HelodRace.IsHelod(human)&&Math.Abs(Stat(mercenary,StatDefOf.MeleeDodgeChance)-dodge)<.001f,"A human ally does not accidentally grant Helod-only cohesion");human.Destroy();
         yield return 1;
     }
-    // Colder lineages are larger with smaller ears and tails (Bergmann, Allen).
+    // Colder lineages are larger with smaller ears and tails (Bergmann, Allen); scarce food keeps the Arctic body small.
     private void LineageFrames(List<Pawn> pawns)
     {
-        var expected=new[]{(1.2f,1.1f,.92f),(.92f,.96f,1.08f),(1.25f,1.12f,.85f),(1f,1f,1f),(.86f,.93f,1.15f)};
+        var expected=new[]{(1.2f,1.1f,.92f),(.92f,.96f,1.08f),(.9f,.95f,.85f),(1f,1f,1f),(.86f,.93f,1.15f)};
         for(int i=0;i<pawns.Count;i++)
         {
             var pawn=pawns[i];var (body,draw,appendage)=expected[i];
@@ -132,10 +132,10 @@ public sealed partial class Checks
             }
             Visit(tree.rootNode);Check(parts==3,"Both ears and the tail are in the render tree: "+Lineages[i]);
         }
-        Check(Math.Abs(Stat(pawns[2],StatDefOf.MaxNutrition)/Stat(pawns[3],StatDefOf.MaxNutrition)-1.25f)<.01f,"Stomach capacity follows the polar body size");
+        Check(Math.Abs(Stat(pawns[2],StatDefOf.MaxNutrition)/Stat(pawns[3],StatDefOf.MaxNutrition)-.9f)<.01f,"Stomach capacity follows the polar body size");
         // A mixed child may carry two frames; only one may act.
         var mixed=pawns[4];mixed.genes.AddGene(Def<GeneDef>("HD_Gene_PolarBuild"),false);
-        Check(mixed.genes.GenesListForReading.Count(g=>g is Gene_HelodBodyScale&&g.Active)==1&&(Math.Abs(mixed.BodySize-.86f)<.001f||Math.Abs(mixed.BodySize-1.25f)<.001f),"Two inherited frames leave one active: "+mixed.BodySize);
+        Check(mixed.genes.GenesListForReading.Count(g=>g is Gene_HelodBodyScale&&g.Active)==1&&(Math.Abs(mixed.BodySize-.86f)<.001f||Math.Abs(mixed.BodySize-.9f)<.001f),"Two inherited frames leave one active: "+mixed.BodySize);
         mixed.genes.RemoveGene(mixed.genes.GenesListForReading.Last(g=>g.def.defName=="HD_Gene_PolarBuild"));
         Check(Math.Abs(mixed.BodySize-.86f)<.001f,"Removing the second frame restores the first");
     }
