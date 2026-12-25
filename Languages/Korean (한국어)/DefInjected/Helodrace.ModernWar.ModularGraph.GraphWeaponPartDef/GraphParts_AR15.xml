@@ -93,7 +93,9 @@
   <HDG_AR15_Upper_M16A4.label>M16A4 플랫탑 상부 총몸</HDG_AR15_Upper_M16A4.label>
   <HDG_AR15_Upper_M16A4.description>고정식 운반 손잡이 대신 윗면에 레일이 달리고, 배출구 뒤에 탄피 편향판이 있는 소총 상부 총몸. 레일에 가늠자, 운반 손잡이, 조준경을 물린다.</HDG_AR15_Upper_M16A4.description>
   <HDG_AR15_Optic_Vudu.label>가변 배율 조준경</HDG_AR15_Optic_Vudu.label>
-  <HDG_AR15_Optic_Vudu.description>30mm 통에 조절 다이얼과 조명 십자선을 갖춘 망원 조준경. 레일에 조여 붙이는 고리 고정구 둘로 잡으며, 접안부가 상부 총몸 뒤쪽 위로 뻗는다.</HDG_AR15_Optic_Vudu.description>
+  <HDG_AR15_Optic_Vudu.description>30mm 경통에 조절 다이얼과 조명 십자선을 갖춘 망원 조준경. 배율을 가장 낮추면 도트 사이트처럼 두 눈을 뜨고 쓸 수 있다. 접안부가 상부 총몸 뒤쪽 위로 뻗는다.</HDG_AR15_Optic_Vudu.description>
+  <HDG_AR15_ScopeMount_30Low.label>저상형 30mm 조준경 링</HDG_AR15_ScopeMount_30Low.label>
+  <HDG_AR15_ScopeMount_30Low.description>피카티니 레일에 조여 붙이고 30mm 경통을 감싸는 따로 떨어진 링 두 개. 조준경을 총몸 가까이 낮게 잡아 주어 뺨을 개머리판에 붙인 채 조준할 수 있다.</HDG_AR15_ScopeMount_30Low.description>
   <HDG_AR15_OpticMount_TA51.label>루미콘 TA51 레일 마운트</HDG_AR15_OpticMount_TA51.label>
   <HDG_AR15_OpticMount_TA51.description>고정 배율 소형 조준경을 평면형 상부 레일에 고정하는 낮은 받침형 마운트. 조준경의 장착 돌기를 받침 안에 볼트로 물린다.</HDG_AR15_OpticMount_TA51.description>
   <HDG_AR15_Optic_TA11.label>루미콘 TA11 3.5배 조준경</HDG_AR15_Optic_TA11.label>

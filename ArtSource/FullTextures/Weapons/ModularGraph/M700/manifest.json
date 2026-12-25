@@ -256,7 +256,7 @@
       "w": 791,
       "h": 112,
       "method": "K",
-      "notes": "legacy shapes [1, 2, 3, 4, 5]"
+      "notes": "legacy shapes [1, 2, 3]"
     },
     "g_m700_scope_65_20": {
       "file": "HDG_M700_Scope6520.png",
@@ -268,11 +268,11 @@
     "g_m700_scope_base": {
       "file": "HDG_M700_ScopeBase.png",
       "x": 971,
-      "y": 192,
+      "y": 115,
       "w": 385,
-      "h": 23,
+      "h": 100,
       "method": "K",
-      "notes": "legacy shapes [29, 30]"
+      "notes": "legacy shapes [29, 30, 4, 5]"
     },
     "g_m700_scope_mount": {
       "file": "HDG_M700_ScopeMount.png",

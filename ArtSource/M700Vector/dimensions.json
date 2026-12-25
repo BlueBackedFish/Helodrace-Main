@@ -128,7 +128,7 @@
     },
     "g_m700_scope": {
       "method": "K",
-      "notes": "legacy shapes [1, 2, 3, 4, 5]"
+      "notes": "legacy shapes [1, 2, 3]"
     },
     "g_m700_stock_far": {
       "method": "K",
@@ -184,7 +184,7 @@
     },
     "g_m700_scope_base": {
       "method": "K",
-      "notes": "legacy shapes [29, 30]"
+      "notes": "legacy shapes [29, 30, 4, 5]"
     },
     "g_m700_top_rail": {
       "method": "K",

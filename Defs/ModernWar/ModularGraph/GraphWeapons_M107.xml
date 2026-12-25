@@ -121,7 +121,7 @@
     <slotGroups>
       <li><key>lower</key><slots><li>lower_receiver</li><li>pistol_grip</li><li>magazine</li></slots></li>
       <li><key>furniture</key><slots><li>bipod</li></slots></li>
-      <li><key>rail</key><slots><li>optic</li><li>magnifier</li></slots></li>
+      <li><key>rail</key><slots><li>optic_mount</li><li>optic</li><li>magnifier</li></slots></li>
     </slotGroups>
     <inspectPoses>
       <li>
@@ -134,6 +134,7 @@
       <li>HDG_AR15_Grip_A2</li>
       <li>HDG_M107_Bipod</li>
       <li>HDG_M107_Magazine_10</li>
+      <li>HDG_M107_ScopeMount_30High</li>
       <li>HDG_M107_Optic_Scope</li>
     </defaultParts>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>

@@ -5,4 +5,6 @@
   <HDG_Slot_shell_carrier>Shell carrier</HDG_Slot_shell_carrier>
   <HDG_Slot_front_rail>Fore-end rail</HDG_Slot_front_rail>
   <HDG_Socket_bipod_stud>front sling stud or bipod slot</HDG_Socket_bipod_stud>
+  <HDG_Socket_scope_tube_30mm>30 mm scope tube</HDG_Socket_scope_tube_30mm>
+  <HDG_Socket_scope_tube_1in>1-inch scope tube</HDG_Socket_scope_tube_1in>
 </LanguageData>

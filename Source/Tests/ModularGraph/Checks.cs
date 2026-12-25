@@ -348,7 +348,7 @@ public sealed partial class Checks : GameComponent
         Check(gripMin == -2 && gripMax == 2 && Part("HDG_AR15_Foregrip_TDVG").PositionLink.ScrewSlots(24f).SequenceEqual(new[] { 0 })
               && peqMin == -1 && peqMax == 1 && panelMin == -8 && panelMax == 0
               && DefDatabase<GraphWeaponPartDef>.AllDefs.Where(d => d.RailMounted).All(d => d.SharesRail ? d.NodeKey == d.defName : d.NodeKey == d.slot)
-              && new[] { "HDG_AR15_CarryHandle", "HDG_AR15_Optic_EXPS3", "HDG_AR15_Magnifier_G33", "HDG_AR15_Optic_Vudu", "HDG_AR15_OpticMount_TA51" }.All(n => Part(n).RailMounted && !Part(n).SharesRail),
+              && new[] { "HDG_AR15_CarryHandle", "HDG_AR15_Optic_EXPS3", "HDG_AR15_Magnifier_G33", "HDG_AR15_ScopeMount_30Low", "HDG_AR15_OpticMount_TA51" }.All(n => Part(n).RailMounted && !Part(n).SharesRail),
             $"Rail clamps take the slots under their screws and bases (foregrip {gripMin}..{gripMax}, AN/PEQ-15 {peqMin}..{peqMax}, short panel {panelMin}..{panelMax}); parts on a rail's own slot are keyed by part, and optics, the magnifier and the carrying handle stay one to a rifle");
         var railComp = ThingMaker.MakeThing(Def<ThingDef>("HD_Gun_MK18_Weapon")).TryGetComp<CompGraphModularWeapon>();
         next = GraphWeaponAssembly.Install(railComp.Parts.ToList(), Part("HDG_AR15_Light_M600_Bottom"), railComp.PartSteps,
@@ -493,10 +493,11 @@ public sealed partial class Checks : GameComponent
             "Moved to the receiver rail, it clamps there with nothing left to remember (" + RailText(topComp.Assembly) + ")");
         Check(topComp.TryMoveToRail("optic", RailOn(topComp, "optic", "hg_top")) && topComp.Assembly.InSlot("optic")?.railIndex == 1,
             "and it moves back onto the handguard rail");
-        next = GraphWeaponAssembly.Install(topComp.Parts.ToList(), Part("HDG_AR15_Optic_Vudu"), topComp.PartSteps, out dropped, out _, out _, out topSteps);
+        next = GraphWeaponAssembly.Install(topComp.Parts.ToList(), Part("HDG_AR15_ScopeMount_30Low"), topComp.PartSteps, out _, out _, out _, out topSteps);
+        next = next == null ? null : GraphWeaponAssembly.Install(next, Part("HDG_AR15_Optic_Vudu"), topSteps, out dropped, out _, out _, out topSteps);
         topped = next == null ? null : GraphWeaponAssembly.Solve(next, topSteps);
         Check(next != null && dropped.Contains(Part("HDG_AR15_Optic_EXPS3")) && topped.InSlot("optic")?.def == Part("HDG_AR15_Optic_Vudu")
-              && topped.InSlot("optic").PositionLink.socket.railTrack == "receiver_top",
+              && topped.InSlot("optic_mount")?.PositionLink.socket.railTrack == "receiver_top",
             "A rifle takes one sight: the variable scope replaces the holographic sight, and its rings clamp to the receiver only");
         Check(GraphWeaponAssembly.Install(topComp.Parts.ToList(), Part("HDG_AR15_Magnifier_G33"), topComp.PartSteps, out _, out _, out _, out _) != null
               && Part("HDG_AR15_Magnifier_G33").PositionLink.Accepts("picatinny_handguard_top", out bool topLoose) && !topLoose,
@@ -787,9 +788,11 @@ public sealed partial class Checks : GameComponent
         next = GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_Magazine_PMAG30"), out _, out _);
         next = GraphWeaponAssembly.Install(next, Part("HDG_AR15_Magazine_EPM30"), out _, out _);
         Check(next != null && next.Any(p => p.slot == "magazine" && p.capacity == 30 && p.defName == "HDG_AR15_Magazine_EPM30"), "The polymer and enhanced performance magazines swap in the same slot");
-        next = GraphWeaponAssembly.Install(mk18Comp.Parts.ToList(), Part("HDG_AR15_Optic_Vudu"), out dropped, out _);
+        next = GraphWeaponAssembly.Install(GraphWeaponAssembly.Install(mk18Comp.Parts.ToList(), Part("HDG_AR15_ScopeMount_30Low"), out _, out _),
+            Part("HDG_AR15_Optic_Vudu"), out dropped, out _);
         Check(next != null && next.Any(p => p.defName == "HDG_AR15_Optic_Vudu") && next.All(p => p.defName != "HDG_AR15_Optic_EXPS3" && p.defName != "HDG_AR15_Magnifier_G33"),
             "The scope takes both rail positions from the holographic sight and the magnifier");
+        ScopeChecks();
         next = GraphWeaponAssembly.Install(GraphWeaponAssembly.Install(a4Comp.Parts.ToList(), Part("HDG_AR15_CarryHandle"), out _, out _),
             Part("HDG_AR15_Optic_TA11"), out dropped, out _);
         GraphWeaponAssembly handleRifle = next == null ? null : GraphWeaponAssembly.Solve(next);

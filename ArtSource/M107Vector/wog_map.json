@@ -272,12 +272,14 @@
     ],
     "g_m107_optic": [
       "custom_optical_sight",
+      "scope_cover_1",
+      "scope_cover_2"
+    ],
+    "g_m107_scope_rings": [
       "screw_1",
       "screw_2",
       "nail_1",
       "nail_2",
-      "scope_cover_1",
-      "scope_cover_2",
       "carrying_handle_mount_clamp003",
       "carrying_handle_mount_clamp004",
       "scope_ring_1",
@@ -372,6 +374,7 @@
       "g_m107_monopod",
       "g_m107_top_rail",
       "g_m107_optic",
+      "g_m107_scope_rings",
       "g_m107_carry_handle",
       "g_m107_trigger",
       "g_m107_trigger_group",

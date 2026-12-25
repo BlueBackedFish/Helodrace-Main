@@ -131,11 +131,9 @@
       "shapes": [
         1,
         2,
-        3,
-        4,
-        5
+        3
       ],
-      "note": "telescope with its two rings: a part of its own (HDG_M700_Optic_3x9)"
+      "note": "telescope: a part of its own (HDG_M700_Optic_3x9)"
     },
     "stock_far": {
       "shapes": [
@@ -241,9 +239,11 @@
     "scope_base": {
       "shapes": [
         29,
-        30
+        30,
+        4,
+        5
       ],
-      "note": "smooth one-piece base (HDG_M700_ScopeBase)"
+      "note": "smooth one-piece base and its two rings (HDG_M700_ScopeBase)"
     },
     "top_rail": {
       "optional": true,

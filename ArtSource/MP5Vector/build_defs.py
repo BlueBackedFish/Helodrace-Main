@@ -246,7 +246,7 @@ PARTS = [
          required=True, capacity=15, magazineRound=corner(*LINE_15[0]),
          extraXml=["<magazineGrip>1242,655</magazineGrip>", stack_xml(LINE_15, 15)],
          parents=[P("mp5_magwell", MAGWELL, True)]),
-    part("ClawRail", "optic_mount", "MP5 claw mount rail",
+    part("ClawRail", "top_rail", "MP5 claw mount rail",
          "MIL-STD-1913 rail on two claws that grip the lugs of the receiver. It comes off and goes back on without tools.",
          [L("g_mp5_claw_rail", "claw_rail")], 0.14, default=False,
          requiredResearch=RESEARCH + ["HelodAdvancedWeaponOptics"],

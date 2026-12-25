@@ -40,18 +40,6 @@
           <path id="m700_scope__scope_windage_cap_0" d="M1163,204 A26,26 0 1 1 1215,204 A26,26 0 1 1 1163,204 Z" style="fill:#63603b;fill-rule:evenodd;stroke:none" />
         </g>
       </g>
-      <g id="kra_4_place" transform="matrix(0.999996 0.000000 0.000000 0.999996 0.0004 -51.9988)">
-        <g id="kra_4" inkscape:label="scope_ring_front">
-          <path id="m700_scope_rings__scope_ring_front_0" d="M1270,179 A12,12 0 0 1 1282,167 L1302,167 A12,12 0 0 1 1314,179 L1314,232 A9,9 0 0 1 1307,240 L1307,247 L1277,247 L1277,240 A9,9 0 0 1 1270,232 Z" style="fill:#3c3e41;fill-rule:evenodd;stroke:none" />
-          <path id="m700_scope_rings__scope_ring_front_1" d="M1270,202 L1314,202 L1314,206 L1270,206 Z" style="fill:#27282a;fill-rule:evenodd;stroke:none" />
-        </g>
-      </g>
-      <g id="kra_5_place" transform="matrix(0.999996 0.000000 0.000000 0.999996 0.0004 -51.9988)">
-        <g id="kra_5" inkscape:label="scope_ring_rear">
-          <path id="m700_scope_rings__scope_ring_rear_0" d="M992,179 A12,12 0 0 1 1004,167 L1028,167 A12,12 0 0 1 1040,179 L1040,232 A9,9 0 0 1 1033,240 L1033,247 L999,247 L999,240 A9,9 0 0 1 992,232 Z" style="fill:#3c3e41;fill-rule:evenodd;stroke:none" />
-          <path id="m700_scope_rings__scope_ring_rear_1" d="M992,202 L1040,202 L1040,206 L992,206 Z" style="fill:#27282a;fill-rule:evenodd;stroke:none" />
-        </g>
-      </g>
     </g>
     <g id="g_m700_stock_far" inkscape:label="g_m700_stock_far">
       <g id="kra_6_place" transform="matrix(0.999996 0.000000 0.000000 0.999996 0.0004 -51.9988)">
@@ -249,6 +237,18 @@
       </g>
     </g>
     <g id="g_m700_scope_base" inkscape:label="g_m700_scope_base">
+      <g id="kra_4_place" transform="matrix(0.999996 0.000000 0.000000 0.999996 0.0004 -51.9988)">
+        <g id="kra_4" inkscape:label="scope_ring_front">
+          <path id="m700_scope_rings__scope_ring_front_0" d="M1270,179 A12,12 0 0 1 1282,167 L1302,167 A12,12 0 0 1 1314,179 L1314,232 A9,9 0 0 1 1307,240 L1307,247 L1277,247 L1277,240 A9,9 0 0 1 1270,232 Z" style="fill:#3c3e41;fill-rule:evenodd;stroke:none" />
+          <path id="m700_scope_rings__scope_ring_front_1" d="M1270,202 L1314,202 L1314,206 L1270,206 Z" style="fill:#27282a;fill-rule:evenodd;stroke:none" />
+        </g>
+      </g>
+      <g id="kra_5_place" transform="matrix(0.999996 0.000000 0.000000 0.999996 0.0004 -51.9988)">
+        <g id="kra_5" inkscape:label="scope_ring_rear">
+          <path id="m700_scope_rings__scope_ring_rear_0" d="M992,179 A12,12 0 0 1 1004,167 L1028,167 A12,12 0 0 1 1040,179 L1040,232 A9,9 0 0 1 1033,240 L1033,247 L999,247 L999,240 A9,9 0 0 1 992,232 Z" style="fill:#3c3e41;fill-rule:evenodd;stroke:none" />
+          <path id="m700_scope_rings__scope_ring_rear_1" d="M992,202 L1040,202 L1040,206 L992,206 Z" style="fill:#27282a;fill-rule:evenodd;stroke:none" />
+        </g>
+      </g>
       <g id="kra_29_place" transform="matrix(0.999996 0.000000 0.000000 0.999996 0.0004 -51.9988)">
         <g id="kra_29" inkscape:label="pikatini002">
           <path id="m700_scope_mount__pikatini002_0" d="M971.25,246 L973,244 L1060,244 L1060,265.25 L1059,266.25 L972.25,266.25 L971.25,265.25 Z" style="fill:#27282a;fill-rule:evenodd;stroke:none" />

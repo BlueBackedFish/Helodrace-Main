@@ -27,6 +27,7 @@
   "assemblies": {
     "default": [
       "g_m107_upper_receiver_inner",
+      "g_m107_optic",
       "g_m107_receiver_inner",
       "g_m107_follower",
       "g_m107_magazine",
@@ -44,7 +45,7 @@
       "g_m107_rear_sight",
       "g_m107_upper_receiver",
       "g_m107_stock",
-      "g_m107_optic",
+      "g_m107_scope_rings",
       "g_m107_charging_handle"
     ],
     "magazine_5": [
@@ -141,6 +142,10 @@
       "notes": "traced from the WOG model"
     },
     "g_m107_optic": {
+      "method": "W",
+      "notes": "traced from the WOG model, its tube brought to 30 mm"
+    },
+    "g_m107_scope_rings": {
       "method": "W",
       "notes": "traced from the WOG model"
     }

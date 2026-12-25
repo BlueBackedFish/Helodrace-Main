@@ -237,20 +237,19 @@
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M107_Optic_Scope</defName>
-    <label>4.5-14x50 long-range scope</label>
-    <description>Variable-power telescope with a 50mm objective lens, held to the rail by two steel rings. Its reticle marks let the shooter estimate range and hold over at well past a kilometre.</description>
+    <defName>HDG_M107_ScopeMount_30High</defName>
+    <label>high 30 mm scope rings</label>
+    <description>Two broad steel rings that clamp onto a Picatinny rail and hold a 30 mm tube high above it, with room for a large objective lens and its cover. Hex nuts tighten them hard enough to stand the recoil of a 12.7mm rifle.</description>
     <family>M107</family>
-    <slot>optic</slot>
+    <shared>true</shared>
+    <slot>optic_mount</slot>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>0.9</massKg>
-    <sight><kind>Scope</kind></sight>
-    <internalStats><aimSpeed>-2.6</aimSpeed><momentOfInertia>0.002</momentOfInertia></internalStats>
+    <massKg>0.3</massKg>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/M107/HDG_M107_Optic</texPath>
-        <offset>899,7</offset>
-        <size>831,324</size>
+        <texPath>Weapons/ModularGraph/M107/HDG_M107_ScopeRings</texPath>
+        <offset>1178,163</offset>
+        <size>278,168</size>
         <layer>20</layer>
       </li>
     </layers>
@@ -261,6 +260,38 @@
         <anchor>1422,320</anchor>
         <screws><li>1216.3,320</li><li>1409.4,320</li></screws>
         <clamp>1181~1453</clamp>
+        <body>1181~1453</body>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>scope_tube_30mm</type><point>1316.6,214</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M107_Optic_Scope</defName>
+    <label>4.5-14x50 long-range scope</label>
+    <description>Variable-power telescope with a 50 mm objective lens on a 30 mm tube. Its reticle marks let the shooter estimate range and hold over at well past a kilometre.</description>
+    <family>M107</family>
+    <shared>true</shared>
+    <slot>optic</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.6</massKg>
+    <sight><kind>Scope</kind></sight>
+    <internalStats><aimSpeed>-2.6</aimSpeed><momentOfInertia>0.002</momentOfInertia></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M107/HDG_M107_Optic</texPath>
+        <offset>899,7</offset>
+        <size>831,281</size>
+        <layer>1.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>scope_tube_30mm</type>
+        <positions>true</positions>
+        <anchor>1316.6,214</anchor>
         <body>895~1736</body>
       </li>
     </parents>

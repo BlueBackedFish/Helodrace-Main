@@ -35,6 +35,7 @@ RESEARCH = ["HelodHighAutomaticRifle"]
 # fired case lie at 9.5 (frame chamberLayer), under the carrier and the barrel.
 LAYER = {
     "upper_receiver_inner": 1,
+    "optic": 1.5,     # behind its rings; in the other rifles that take it, behind the bolt handle too
     "receiver_inner": 2,
     "follower": 3,
     "magazine": 4,
@@ -52,7 +53,7 @@ LAYER = {
     "rear_sight": 16,
     "upper_receiver": 17,
     "stock": 18,
-    "optic": 20,
+    "optic_mount": 20,
     "charging_handle": 21,
 }
 
@@ -79,6 +80,7 @@ CARRY_SEAT = (1833, 320)
 RAIL_REAR = (1134, 320)      # slot 8
 RAIL_FRONT = (1422, 320)     # slot 20
 SCOPE_SCREWS = ((1216.3, 320), (1409.4, 320))
+RINGS_SEAT = (1316.6, 214)   # axis of the tube, midway between the rings
 
 
 def part(name, slot, label, description, layers, mass, **fields):
@@ -186,12 +188,18 @@ PARTS = [
          "Swinging carrying handle clamped to the rail near the balance point. It hangs on the left side when it is let go.",
          [L("g_m107_carry_handle", "carry_handle")], 0.1,
          parents=[P("m107_carry_handle", CARRY_SEAT, True)]),
+    part("ScopeMount_30High", "optic_mount", "high 30 mm scope rings",
+         "Two broad steel rings that clamp onto a Picatinny rail and hold a 30 mm tube high above it, with room for a large "
+         "objective lens and its cover. Hex nuts tighten them hard enough to stand the recoil of a 12.7mm rifle.",
+         [L("g_m107_scope_rings", "optic_mount")], 0.3, shared=True,
+         parents=[P("picatinny_receiver_front", RAIL_FRONT, True, screws=SCOPE_SCREWS, clamp=(1181, 1453), body=(1181, 1453))],
+         sockets=[S("scope_tube_30mm", RINGS_SEAT)]),
     part("Optic_Scope", "optic", "4.5-14x50 long-range scope",
-         "Variable-power telescope with a 50mm objective lens, held to the rail by two steel rings. Its reticle marks let the "
+         "Variable-power telescope with a 50 mm objective lens on a 30 mm tube. Its reticle marks let the "
          "shooter estimate range and hold over at well past a kilometre.",
-         [L("g_m107_optic", "optic")], 0.9,
-         sight="Scope",
-         parents=[P("picatinny_receiver_front", RAIL_FRONT, True, screws=SCOPE_SCREWS, clamp=(1181, 1453), body=(895, 1736))],
+         [L("g_m107_optic", "optic")], 0.6,
+         sight="Scope", shared=True,
+         parents=[P("scope_tube_30mm", RINGS_SEAT, True, body=(895, 1736))],
          internalStats=dict(aimSpeed=-2.6, momentOfInertia=0.002)),
 ]
 # The brake cannot come off, so its cut in recoil is in the frame's recoilImpulse and muzzleRise.

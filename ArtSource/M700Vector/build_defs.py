@@ -36,10 +36,10 @@ SLOT, SLOTS, RAIL_MID, RAIL_Y = 24.05, 15, 1163.25, 198
 BORE = 249
 BARREL_SEAT, BOLT_SEAT, TRIGGER_SEAT, STOCK_SEAT, BOTTOM_SEAT = (1367, 249), (1090, 249), (946, 300), (1150, 300), (1150, 350)
 MUZZLE_24, MUZZLE_20, BRAKE_MOUNT = (2775.6, BORE), (2531.3, BORE), (2497, BORE)
-MUZZLE_26, SCOPE_30_SEAT, FRONT_RAIL_SEAT = (2896.8, BORE), (1160, 145), (1904, 280)
+MUZZLE_26, SCOPE_30_SEAT, FRONT_RAIL_SEAT = (2896.8, BORE), (1160, 136), (1904, 280)
 LONG_FIRST, LONG_SLOTS = 1009.5, 16
 INLINE_SLOT = lambda k: round(1699.5 + SLOT * k, 1)
-MAGWELL, BASE_SEAT, RING_SEAT = (1146.8, 279), (1163, 212), (1154, 194)
+MAGWELL, BASE_SEAT, SCOPE_1IN_SEAT = (1146.8, 279), (1163, 212), (1155, 152)
 ROUND = (26.8, 159.9)               # 7.62x51 art, tip up; the round points are the upright image's corner
 corner = lambda x, y: (round(x - ROUND[0] / 2, 1), round(y - ROUND[1] / 2, 1))
 BOLT_FACE = 1318
@@ -108,27 +108,25 @@ PARTS = [
         requiredResearch=RIFLE, magazineRound=BOX_TOP, layers=[layer("magazine"), layer("follower")],
         parents=[P("m700_magwell", MAGWELL, True)]),
     dict(
-        defName="HDG_M700_ScopeBase", label="M700 smooth scope base", slot="top_rail", massKg=0.1,
-        description="A one-piece steel base screwed along the top of the receiver and cut thin over the port. The front "
-                    "scope ring turns into a dovetail, and two opposed screws at the rear shift the other ring sideways "
-                    "to correct for windage.",
+        defName="HDG_M700_ScopeBase", label="M700 one-inch scope mount", slot="top_rail", massKg=0.22,
+        description="A one-piece steel base screwed along the top of the receiver and cut thin over the port, with two low "
+                    "rings for a one-inch tube. The front ring turns into a dovetail, and two opposed screws at the rear "
+                    "shift the other ring sideways to correct for windage.",
         requiredResearch=RIFLE, layers=[layer("scope_base")], parents=[P("m700_scope_base", BASE_SEAT, True)],
-        sockets=[S("m700_scope_rings", RING_SEAT)]),
+        sockets=[S("scope_tube_1in", SCOPE_1IN_SEAT)]),
     dict(
         defName="HDG_M700_TopRail", label="M700 Picatinny rail", slot="top_rail", massKg=0.12,
-        description="A steel rail screwed to the receiver in place of the smooth scope base. Fifteen MIL-STD-1913 slots "
-                    "run unbroken over the port and take any optic made for such a rail. The rings of the old base do "
-                    "not fit it.",
+        description="A steel rail screwed to the receiver in place of the scope mount. Fifteen MIL-STD-1913 slots "
+                    "run unbroken over the port and take any optic or scope ring made for such a rail.",
         requiredResearch=["HelodHighAutomaticRifle"], layers=[layer("top_rail")],
         parents=[P("m700_scope_base", BASE_SEAT, True)],
         sockets=[rail("front", FRONT_SLOT), rail("rear", REAR_SLOT)]),
     dict(
-        defName="HDG_M700_Optic_3x9", label="3-9x40 hunting telescope", slot="optic", massKg=0.48, sight="Scope",
+        defName="HDG_M700_Optic_3x9", label="3-9x40 hunting telescope", slot="optic", massKg=0.36, sight="Scope", shared=True,
         description="A variable telescope of 3 to 9 power in a one-inch aluminum tube, its green anodizing worn toward "
-                    "bronze. Turning the power ring also moves a range scale inside the view. Two low steel rings hold "
-                    "it close above the barrel.",
+                    "bronze. Turning the power ring also moves a range scale inside the view.",
         requiredResearch=RIFLE, internalStats=dict(aimSpeed=-2.6), layers=[layer("scope")],
-        parents=[P("m700_scope_rings", RING_SEAT, True)]),
+        parents=[P("scope_tube_1in", SCOPE_1IN_SEAT, True, body=(784, 1575))]),
 ]
 DEFAULT = [p["defName"] for p in PARTS if p["defName"] != "HDG_M700_TopRail"]
 
@@ -242,12 +240,12 @@ PARTS += [
         defName="HDG_M700_ScopeMount_30", label="M700 integral 30 mm scope mount", slot="top_rail", massKg=0.24, requiredResearch=MID,
         description="Base and both rings machined from one bar and screwed straight to the receiver. With no joint between them there is "
                     "nothing to work loose, but it takes only 30 mm tubes.",
-        layers=[layer("scope_mount")], parents=[P("m700_scope_base", BASE_SEAT, True)], sockets=[S("m700_scope_30", SCOPE_30_SEAT)]),
+        layers=[layer("scope_mount")], parents=[P("m700_scope_base", BASE_SEAT, True)], sockets=[S("scope_tube_30mm", SCOPE_30_SEAT)]),
     dict(
-        defName="HDG_M700_Optic_Mark4", label="Leupold Mark 4 6.5-20x50 telescope", slot="optic", massKg=0.62, sight="Scope", requiredResearch=HIGH,
+        defName="HDG_M700_Optic_Mark4", label="Leupold Mark 4 6.5-20x50 telescope", slot="optic", massKg=0.62, sight="Scope", shared=True, requiredResearch=HIGH,
         description="A long-range telescope of 6.5 to 20 power in a 30 mm tube, with tall turrets marked for correcting the aim by hand. At "
                     "full power the view is narrow, and finding a moving target in it takes practice.",
-        layers=[as_role("scope_65_20", "scope")], parents=[P("m700_scope_30", SCOPE_30_SEAT, True)],
+        layers=[as_role("scope_65_20", "scope")], parents=[P("scope_tube_30mm", (1149, 136), True, body=(747, 1692))],
         internalStats=dict(aimSpeed=-3.2, aimStability=1.0, identificationDistanceMeters=80, momentOfInertia=0.002)),
     dict(
         defName="HDG_M700_InlineMount", label="Pro 700 inline fore-end mount", slot="front_rail", massKg=0.12, requiredResearch=HIGH,

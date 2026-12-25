@@ -7,7 +7,9 @@
   <HDG_M107_Magazine_10.label>M107 10발 탄창</HDG_M107_Magazine_10.label>
   <HDG_M107_Magazine_10.description>12.7mm탄 10발을 두 줄로 담는 강판제 상자형 탄창입니다. 앞쪽을 먼저 걸고 뒤쪽을 밀어 올려 끼웁니다.</HDG_M107_Magazine_10.description>
   <HDG_M107_Optic_Scope.label>4.5-14×50 장거리 조준경</HDG_M107_Optic_Scope.label>
-  <HDG_M107_Optic_Scope.description>대물렌즈가 50mm인 가변배율 조준경으로, 강철 고리 두 개로 레일에 고정합니다. 십자선 눈금으로 거리를 어림하고 1km가 넘는 표적의 낙차를 보정합니다.</HDG_M107_Optic_Scope.description>
+  <HDG_M107_Optic_Scope.description>30mm 경통에 50mm 대물렌즈를 단 가변배율 조준경입니다. 십자선 눈금으로 거리를 어림하고 1km가 넘는 표적의 낙차를 보정합니다.</HDG_M107_Optic_Scope.description>
+  <HDG_M107_ScopeMount_30High.label>고상형 30mm 조준경 링</HDG_M107_ScopeMount_30High.label>
+  <HDG_M107_ScopeMount_30High.description>피카티니 레일에 물려 30mm 경통을 높이 받치는 넓은 강철 링 두 개입니다. 큰 대물렌즈와 덮개가 들어갈 자리가 남습니다. 육각 너트로 단단히 죄어 12.7mm 소총의 반동도 견딥니다.</HDG_M107_ScopeMount_30High.description>
   <HDG_M107_Magazine_5.label>M107 5발 탄창</HDG_M107_Magazine_5.label>
   <HDG_M107_Magazine_5.description>12.7mm탄 5발을 담는 짧은 강판제 탄창입니다. 탄창 삽입구 아래로 거의 나오지 않아 양각대를 펴고 엎드렸을 때 총을 더 낮게 둘 수 있습니다.</HDG_M107_Magazine_5.description>
 </LanguageData>

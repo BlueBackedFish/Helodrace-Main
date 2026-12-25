@@ -442,7 +442,7 @@
     <label>MP5 claw mount rail</label>
     <description>MIL-STD-1913 rail on two claws that grip the lugs of the receiver. It comes off and goes back on without tools.</description>
     <family>MP5</family>
-    <slot>optic_mount</slot>
+    <slot>top_rail</slot>
     <requiredResearch><li>HelodSpecialOperationsWeapons</li><li>HelodAdvancedWeaponOptics</li></requiredResearch>
     <massKg>0.14</massKg>
     <layers>

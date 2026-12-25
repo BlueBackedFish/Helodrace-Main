@@ -9,7 +9,8 @@ Run after finish_art.py. All measures are canvas px (24.04592 px/cm) read off th
 * rail: teeth and upper slope, undercut slope, web;
 * bolt: the guide rib of the carrier light, the round top a middle tone, the flat below it dark, pins and handle tip raised;
 * telescope, in the manner of the AR15 Vudu: one tone per turned section, thicker is lighter, tapers and grooves dark,
-  the side turret a lighter disc, grip grooves and a light scale on the top turret, both lens covers open; mount: ring, post behind it, clamp, nut;
+  the side turret a lighter disc, grip grooves and a light scale on the top turret, both lens covers open;
+* its mount as a group of its own (ring, post behind it, clamp, nut), and between the rings the 30 mm tube they are made for;
 * the lug of the lower receiver that runs down inside the pistol grip;
 * the rear sight as a group of its own.
 
@@ -40,6 +41,30 @@ SHORTER = 143  # five rounds: 5 x 11.9 mm (20.4 mm cases, staggered inside a 37 
 REAR_SIGHT = ("elevation_screw_ball", "elevation_screw_pin", "elevation_screw_spring", "elevation_screw1", "rear_sight_aperture",
               "rear_sight_base_detent", "rear_sight_scale_screw", "windage_knob_pin", "windage_knob", "rear_sight_scale",
               "rear_sight_body", "windage_screw_spring", "windage_screw")
+
+
+# The 30 mm tube: its axis, the half height, and the gaps the rings of the model leave in the telescope's outline.
+TUBE_Y, TUBE_HALF, TUBE_GAPS = 214, 36, ((1180, 1261), (1372, 1454))
+
+
+def scope_mount(s):
+    """Move the rings out of the telescope's group and close the tube they covered."""
+    rings = [m.group(0) for m in re.finditer(r'\n      <g id="m107_optic__(?!custom_optical_sight|scope_cover)\w+".*?\n      </g>', s, re.S)]
+    if not rings:
+        return s
+    for ring in rings:
+        s = s.replace(ring, "")
+    s = s.replace("m107_optic__scope_ring", "m107_scope_rings__scope_ring")     # the clip paths
+    s = set_group(s, "scope_rings", "".join(rings).replace("m107_optic__", "m107_scope_rings__"), before="carry_handle")
+    outline = re.search(r'id="m107_optic__custom_optical_sight_0" d="([^"]*)"', s).group(1)
+    top, bottom = "%.2f" % (TUBE_Y - TUBE_HALF), "%.2f" % (TUBE_Y + TUBE_HALF)
+    # The tube's ends had rounded corners against the rings; now it runs on.
+    new = re.sub(r"L\d+\.\d+,(173\.75|254\.25) ", "", outline)
+    new = new.replace(",172.75", "," + top).replace(",255.25", "," + bottom)
+    for a, b in (("1179.50,", "1180.00,"), ("1372.25,", "1372.00,"), ("1454.50,", "1454.00,")):
+        new = new.replace(a, b)
+    new += "".join(" M%d,%s L%d,%s L%d,%s L%d,%s Z" % (x0, top, x1, top, x1, bottom, x0, bottom) for x0, x1 in TUBE_GAPS)
+    return s.replace(outline, new)
 
 
 def style(tone):
@@ -185,6 +210,7 @@ def main():
 
     s = shade(s, "m107_top_rail__picatinny_rail", 2, [(box(900, 300, 2400, 322), 4), (box(900, 322, 2400, 330), 1)])
 
+    s = scope_mount(s)
     s = shade(s, "m107_optic__custom_optical_sight", 1, [
         (box(890, 130, 951, 290), 3), (box(951, 130, 1023.5, 290), 2), (box(1023.5, 130, 1042, 290), 0),       # eyepiece, taper
         (box(1069.5, 130, 1089, 290), 2), (box(1098.5, 130, 1104.2, 290), 0),                                 # power ring, groove
@@ -194,8 +220,8 @@ def main():
     for name, (pivot, turn, closed) in COVERS.items():
         s = re.sub(r'\n      <g id="m107_optic__%s".*?\n      </g>' % name, lambda m: obj("optic", name, [(poly(turned(closed, pivot, turn)), 1)]), s, flags=re.S)
     for ring in "12":
-        s = shade(s, "m107_optic__scope_ring_" + ring, 3, [(box(1100, 255.2, 1500, 340), 2)])
-        s = re.sub(r'(<circle id="m107_optic__screw_%s_0"[^>]*style=")[^"]*' % ring, lambda m: m.group(1) + style(1), s)  # seen through the bore of the nut
+        s = shade(s, "m107_scope_rings__scope_ring_" + ring, 3, [(box(1100, 255.2, 1500, 340), 2)])
+        s = re.sub(r'(<circle id="m107_scope_rings__screw_%s_0"[^>]*style=")[^"]*' % ring, lambda m: m.group(1) + style(1), s)  # seen through the bore of the nut
 
     rib = [(990, 371.7), (1005.7, 371.7), (1005.7, 404.7), (1449.3, 404.7), (1458, 402), (1462, 393.3), (1462, 383), (1510, 383),
            (1510, 432.7), (1465.3, 432.7), (1462.3, 427.3), (1456, 423), (990, 423)]

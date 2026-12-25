@@ -902,11 +902,11 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Optic_Vudu</defName>
     <label>variable-power scope</label>
-    <description>Telescopic sight in a 30mm tube with a turret and an illuminated reticle, held in two ring mounts that clamp onto the rail. Its eyepiece reaches back over the rear of the receiver.</description>
+    <description>Telescopic sight in a 30 mm tube with a turret and an illuminated reticle. At its lowest power it can be used with both eyes open, like a reflex sight. Its eyepiece reaches back over the rear of the receiver.</description>
     <family>AR15</family>
     <slot>optic</slot>
     <requiredResearch><li>HelodAdvancedWeaponOptics</li></requiredResearch>
-    <massKg>0.82</massKg>
+    <massKg>0.6</massKg>
     <shared>true</shared>
     <internalStats><aimSpeed>-2.6</aimSpeed><momentOfInertia>0.002</momentOfInertia></internalStats>
     <sight><kind>LowPowerVariableOptic</kind></sight>
@@ -915,8 +915,29 @@
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_Vudu</texPath>
         <offset>600,-6</offset>
         <size>652,130</size>
-        <layer>19.5</layer>
+        <layer>1.5</layer>
       </li>
+    </layers>
+    <parents>
+      <li>
+        <type>scope_tube_30mm</type>
+        <positions>true</positions>
+        <anchor>1030.5,70.5</anchor>
+        <body>600~1252</body>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_ScopeMount_30Low</defName>
+    <label>low 30 mm scope rings</label>
+    <description>Two separate rings that clamp onto a Picatinny rail and close around a 30 mm tube. They hold the scope close above the receiver, so the cheek stays down on the stock.</description>
+    <family>AR15</family>
+    <slot>optic_mount</slot>
+    <requiredResearch><li>HelodAdvancedWeaponOptics</li></requiredResearch>
+    <massKg>0.22</massKg>
+    <shared>true</shared>
+    <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A4_30mmscopemount1</texPath>
         <offset>923,27</offset>
@@ -937,9 +958,12 @@
         <anchor>1070,135</anchor>
         <screws><li>945,135</li><li>1115,135</li></screws>
         <clamp>924~1136</clamp>
-        <body>600~1252</body>
+        <body>924~1136</body>
       </li>
     </parents>
+    <sockets>
+      <li><type>scope_tube_30mm</type><point>1030.5,70.5</point></li>
+    </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

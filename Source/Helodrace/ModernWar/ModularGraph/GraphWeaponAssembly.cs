@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Verse;
 using Vector2 = System.Numerics.Vector2;
 
@@ -11,6 +12,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public GraphPartNode provider;
         public GraphSocket socket;
         public bool loose;
+        /// <summary>What the part carries on itself, along the canvas x axis as the part was drawn (see <see cref="GraphWeaponAssembly.CarriedBody"/>).</summary>
+        public GraphSpan carried;
 
         public Vector2 SocketPoint => provider.shift + socket.point.Value;
 
@@ -53,7 +56,7 @@ namespace Helodrace.ModernWar.ModularGraph
         public bool BodyRange(int step, out float from, out float to)
         {
             from = to = 0f;
-            if (!socket.IsRail || !link.BodyOffsets(out float min, out float max)) return false;
+            if (!socket.IsRail || !link.BodyOffsets(carried, out float min, out float max)) return false;
             float at = SocketPoint.X + step * socket.stepPixels;
             from = at + min;
             to = at + max;
@@ -257,6 +260,30 @@ namespace Helodrace.ModernWar.ModularGraph
                     }
         }
 
+        /// <summary>
+        /// The body of whatever sits on <paramref name="mount"/> among these parts, drawn onto the mount's own canvas: a
+        /// telescope in its rings takes the room above the rail, so the rings are clamped with it in mind. Null when bare.
+        /// </summary>
+        public GraphSpan CarriedBody(GraphWeaponPartDef mount)
+        {
+            GraphSpan result = null;
+            foreach (GraphPartNode node in nodes)
+            {
+                GraphPartLink link = node.def.PositionLink;
+                if (link?.body == null || link.RailMount) continue;
+                foreach (GraphSocket socket in mount.sockets)
+                {
+                    if (!link.Accepts(socket.type, out _)) continue;
+                    float move = socket.point.x - link.anchor.x;
+                    float from = link.body.min + move, to = link.body.max + move;
+                    result = result == null
+                        ? new GraphSpan { min = from, max = to }
+                        : new GraphSpan { min = Math.Min(result.min, from), max = Math.Max(result.max, to) };
+                }
+            }
+            return result;
+        }
+
         private bool TryResolve(GraphPartNode node, IReadOnlyDictionary<string, int> slotSteps, bool relaxed)
         {
             var found = new List<GraphLinkState>();
@@ -341,6 +368,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 slotSteps.TryGetValue(GraphWeaponPartDef.RailChoiceKey(node.Key), out savedRail);
                 hasStep = slotSteps.TryGetValue(node.Key, out savedStep);
             }
+            GraphSpan carried = CarriedBody(node.def);
             var candidates = new List<(GraphLinkState state, int index)>();
             foreach (GraphPartNode provider in nodes)
             {
@@ -349,7 +377,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 {
                     int index = link.RailIndex(socket.type);
                     if (index < 0 || !relaxed && index != savedRail) continue;
-                    candidates.Add((new GraphLinkState { link = link, provider = provider, socket = socket }, index));
+                    candidates.Add((new GraphLinkState { link = link, provider = provider, socket = socket, carried = carried }, index));
                 }
             }
             // The rail it was put on first, then the link's own rail and the others in order; providers in part order.
@@ -570,13 +598,16 @@ namespace Helodrace.ModernWar.ModularGraph
             var displaced = new List<GraphWeaponPartDef>();
             if (node == null || !node.supported)
             {
-                if (part.RailMounted)
+                // A part that sits on a clamped mount (a telescope in its rings) needs room for the mount on the rail.
+                GraphWeaponPartDef clamped = part.RailMounted ? part : next.Find(other => other.RailMounted && !solved.NodeFor(other).supported
+                    && part.PositionLink != null && other.sockets.Any(socket => part.PositionLink.Accepts(socket.type, out _)));
+                if (clamped != null)
                 {
                     // No free room on the rail: the new part takes its place first, and the parts already
                     // clamped to the rails it fits slide aside where they can. Those left without room drop.
-                    next.Remove(part);
-                    int firstOnRail = next.FindIndex(other => SharesRailWith(part, other));
-                    next.Insert(firstOnRail < 0 ? next.Count : firstOnRail, part);
+                    next.Remove(clamped);
+                    int firstOnRail = next.FindIndex(other => SharesRailWith(clamped, other));
+                    next.Insert(firstOnRail < 0 ? next.Count : firstOnRail, clamped);
                 }
                 else
                 {

@@ -12,7 +12,11 @@ Nothing is drawn by hand on top of it. The result goes to
   "parts": {name: {"file": "build1", "objects": ["regex", ...], "ramp": [far color, ..., near color],
                    "range_cm": [far, near] (depth from the middle of the gun), "flat": step, "faces": degrees, "contrast": share of the ramp between faces that meet,
                    "paint": [[x0, y0, x1, y1, ramp], ...] (faces of another material: those centred in the canvas box),
-                   "join": [[x, y, x, y], ...] (two canvas points on faces that the mesh splits but the real part does not), "clip_cm": [rear, front], "only": [[x, y], ...] (draw just the faces under these canvas points, for a layer that covers a moving part), "warp": [...] in place of the canvas's,
+                   "join": [[x, y, x, y], ...] (two canvas points on faces that the mesh splits but the real part does not), "clip_cm": [rear, front],
+                   "panel": [[x0, y0, x1, y1, far cm, near cm], ...] (a sunk panel whose edge is too soft to split the face: what lies between the two depths in the box is a face of its own),
+                   "solid": [[x0, y0, x1, y1], ...] (everything in the box is one face),
+                   "wheel": [[x0, y0, x1, y1], ...] (a thumbwheel in the box: one tone, with lines across it for the grip),
+                   "turned": x (forward of this canvas x the part is drawn as if turned on a lathe, for a cap whose cuts would leave a ragged outline), "only": [[x, y], ...] (draw just the faces under these canvas points, for a layer that covers a moving part), "warp": [...] in place of the canvas's,
                    "move_cm": {"regex": forward shift of an object the export left out of place},
                    "draw_px": shift that keeps a long part on the canvas (build_defs.py moves it back with offsetAdjust),
                    "close_px": widest gap between two pieces that is painted over}}
@@ -33,7 +37,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 from dimensions import SCALE_PX_PER_CM  # noqa: E402
-from extra_parts import path  # noqa: E402
+from extra_parts import box, path  # noqa: E402
 from wog_trace import BASE_GROW, SS, STEP_MIN_AREA, clean, grow, loops_d, raster, shrink, trace_mask  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -43,6 +47,8 @@ FACE_MIN_AREA = 40    # smallest face, canvas px²
 FACE_GROW = 2         # supersampled px a face reaches under the nearer ones, so that no gap shows
 FACE_BORDER = 10      # canvas px: faces that touch along less than this need no contrast
 FACE_CONTRAST = 0.13  # share of the ramp between two faces that meet
+WHEEL_LINE, WHEEL_LINE_TONE = 4, 0.45           # width of a thumbwheel's ribs, and how much darker they are
+WHEEL_LINES = (-50, -25, 0, 25, 50)             # where they stand around the rim, degrees
 KINDS = {5126: "<f4", 5123: "<u2", 5125: "<u4", 5121: "u1"}
 
 
@@ -158,6 +164,19 @@ def round_open(mask, steps):
 def face_shapes(face, z, base, offset, spec):
     """One flat shape per face of the model, far ones first."""
     spot = lambda x, y: (round((y - offset[1]) * SS), round((x - offset[0]) * SS))
+    window = lambda x0, y0, x1, y1: tuple(slice(max(a, 0), max(b, 0)) for a, b in zip(spot(x0, y0), spot(x1, y1)))
+    for x0, y0, x1, y1, far, near in spec.get("panel", ()):
+        part, depths = face[window(x0, y0, x1, y1)], z[window(x0, y0, x1, y1)]
+        part[(part >= 0) & (depths >= far) & (depths <= near)] = face.max() + 1
+    for area in spec.get("solid", ()):
+        part = face[window(*area)]
+        part[part >= 0] = face.max() + 1
+    wheels = []
+    for area in spec.get("wheel", ()):
+        part, whole = face[window(*area)], np.bincount(face[face >= 0])
+        ids, inside = np.unique(part[part >= 0], return_counts=True)
+        wheels.append(face.max() + 1)
+        part[np.isin(part, ids[inside > 0.7 * whole[ids]])] = wheels[-1]
     for x0, y0, x1, y1 in spec.get("join", ()):
         face[face == face[spot(x1, y1)]] = face[spot(x0, y0)]
     label = np.full(face.shape, -1)
@@ -173,6 +192,7 @@ def face_shapes(face, z, base, offset, spec):
         if own.sum() >= FACE_MIN_AREA * SS * SS:
             label[window][own] = i
     known = label >= 0
+    wheels = [np.unique(label[known]).tolist().index(w) for w in wheels]
     number, at = np.unique(label[known], return_inverse=True)
     depth = np.bincount(at, z[known]) / np.bincount(at)
     label[known] = at
@@ -210,6 +230,18 @@ def face_shapes(face, z, base, offset, spec):
         loops = trace_mask(grow(label == i, FACE_GROW) & base, offset, FACE_MIN_AREA) if (base & (label == i)).any() else None
         if loops:
             out.append(path(loops_d(loops), blend(ramps[i], tone[i])))
+    for i, (x0, y0, x1, y1) in zip(wheels, spec.get("wheel", ())):
+        # The ribs stand evenly around the rim, so toward its ends they close up.
+        color, upright = blend(ramps[i], max(tone[i] - WHEEL_LINE_TONE, 0)), y1 - y0 > x1 - x0
+        for turn in WHEEL_LINES:
+            across = np.sin(np.radians(turn)) / 2
+            if upright:
+                y = (y0 + y1) / 2 + across * (y1 - y0)
+                line = x0 + 3, y - WHEEL_LINE / 2, x1 - 3, y + WHEEL_LINE / 2
+            else:
+                x = (x0 + x1) / 2 + across * (x1 - x0)
+                line = x - WHEEL_LINE / 2, y0 + 3, x + WHEEL_LINE / 2, y1 - 3
+            out.append(box(color, *line))
     return out
 
 
@@ -235,6 +267,14 @@ def shapes(objects, spec, canvas):
             if lo <= v[t, 2].mean() <= hi:
                 tris.append((0, "m", list(zip(x[t], y[t])), near[t], i))
     mat, z, number, offset = raster(tris, ["m"])
+    if "turned" in spec:
+        first, axis = round((spec["turned"] - offset[0]) * SS), round((canvas["bore_y"] - offset[1]) * SS)
+        cap = number[:, first:] >= 0
+        depth = z[:, first:][cap].mean()
+        for column in np.flatnonzero(cap.any(axis=0)):
+            half = np.abs(np.flatnonzero(cap[:, column]) - axis).max()
+            whole = slice(axis - half, axis + half + 1), first + column
+            mat[whole], z[whole], number[whole] = 1, depth, faces
     here, ramp = mat > 0, spec["ramp"]
     base = grow(here, BASE_GROW)
     gap = round(spec.get("close_px", 0) * SS / 2)

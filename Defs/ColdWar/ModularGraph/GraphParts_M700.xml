@@ -286,17 +286,17 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M700_ScopeBase</defName>
-    <label>M700 smooth scope base</label>
-    <description>A one-piece steel base screwed along the top of the receiver and cut thin over the port. The front scope ring turns into a dovetail, and two opposed screws at the rear shift the other ring sideways to correct for windage.</description>
+    <label>M700 one-inch scope mount</label>
+    <description>A one-piece steel base screwed along the top of the receiver and cut thin over the port, with two low rings for a one-inch tube. The front ring turns into a dovetail, and two opposed screws at the rear shift the other ring sideways to correct for windage.</description>
     <family>M700</family>
     <slot>top_rail</slot>
     <requiredResearch><li>HelodSniperRifle</li><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>0.1</massKg>
+    <massKg>0.22</massKg>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M700/HDG_M700_ScopeBase</texPath>
-        <offset>971,192</offset>
-        <size>385,23</size>
+        <offset>971,115</offset>
+        <size>385,100</size>
         <layer>8.5</layer>
       </li>
     </layers>
@@ -308,14 +308,14 @@
       </li>
     </parents>
     <sockets>
-      <li><type>m700_scope_rings</type><point>1154,194</point></li>
+      <li><type>scope_tube_1in</type><point>1155,152</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M700_TopRail</defName>
     <label>M700 Picatinny rail</label>
-    <description>A steel rail screwed to the receiver in place of the smooth scope base. Fifteen MIL-STD-1913 slots run unbroken over the port and take any optic made for such a rail. The rings of the old base do not fit it.</description>
+    <description>A steel rail screwed to the receiver in place of the scope mount. Fifteen MIL-STD-1913 slots run unbroken over the port and take any optic or scope ring made for such a rail.</description>
     <family>M700</family>
     <slot>top_rail</slot>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
@@ -344,11 +344,12 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M700_Optic_3x9</defName>
     <label>3-9x40 hunting telescope</label>
-    <description>A variable telescope of 3 to 9 power in a one-inch aluminum tube, its green anodizing worn toward bronze. Turning the power ring also moves a range scale inside the view. Two low steel rings hold it close above the barrel.</description>
+    <description>A variable telescope of 3 to 9 power in a one-inch aluminum tube, its green anodizing worn toward bronze. Turning the power ring also moves a range scale inside the view.</description>
     <family>M700</family>
+    <shared>true</shared>
     <slot>optic</slot>
     <requiredResearch><li>HelodSniperRifle</li><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>0.48</massKg>
+    <massKg>0.36</massKg>
     <sight><kind>Scope</kind></sight>
     <internalStats><aimSpeed>-2.6</aimSpeed></internalStats>
     <layers>
@@ -361,9 +362,10 @@
     </layers>
     <parents>
       <li>
-        <type>m700_scope_rings</type>
+        <type>scope_tube_1in</type>
         <positions>true</positions>
-        <anchor>1154,194</anchor>
+        <anchor>1155,152</anchor>
+        <body>784~1575</body>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -1043,7 +1045,7 @@
       </li>
     </parents>
     <sockets>
-      <li><type>m700_scope_30</type><point>1160,145</point></li>
+      <li><type>scope_tube_30mm</type><point>1160,136</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -1052,6 +1054,7 @@
     <label>Leupold Mark 4 6.5-20x50 telescope</label>
     <description>A long-range telescope of 6.5 to 20 power in a 30 mm tube, with tall turrets marked for correcting the aim by hand. At full power the view is narrow, and finding a moving target in it takes practice.</description>
     <family>M700</family>
+    <shared>true</shared>
     <slot>optic</slot>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.62</massKg>
@@ -1067,9 +1070,10 @@
     </layers>
     <parents>
       <li>
-        <type>m700_scope_30</type>
+        <type>scope_tube_30mm</type>
         <positions>true</positions>
-        <anchor>1160,145</anchor>
+        <anchor>1149,136</anchor>
+        <body>747~1692</body>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

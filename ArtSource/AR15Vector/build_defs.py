@@ -26,7 +26,8 @@ FAMILY = "AR15"
 
 # Draw order follows the M4A1 group order in the source (later groups cover earlier ones).
 LAYER = {
-    "upper_back": 1, "gas_tube": 2, "trigger_body": 3, "trigger": 3.1, "hammer": 3.2,
+    # A telescope lies over the middle of the gun: behind its rings, the rail and the handles on the near side.
+    "upper_back": 1, "scope": 1.5, "gas_tube": 2, "trigger_body": 3, "trigger": 3.1, "hammer": 3.2,
     "spring": 3.8, "buffer": 3.9, "bolt": 4, "carrier": 4.05, "magazine": 5, "lower": 6, "buffer_tube": 8, "stock": 9,
     "buffer_tube_rear": 5.9, "barrel": 10, "charging_handle": 11, "upper": 12, "charging_handle_upper": 12.5, "carry_handle": 13, "handguard_upper": 14,
     "handguard_lower": 15, "muzzle": 16, "delta_ring": 17, "handguard_cap": 17.5, "front_sight": 18,
@@ -58,6 +59,8 @@ CASE_DEFLECTOR = (921, 195)
 # Where the TA11 scope's mounting boss meets its carrier: on the TA51 saddle (as drawn) or atop the carrying handle.
 TA_SCOPE_SEAT = (960, 122)
 TA_HANDLE_TOP = (960, 57)
+# Axis of the tube midway between the low scope rings. Telescope mounts come in two sizes: scope_tube_30mm and scope_tube_1in.
+LOW_RINGS = (1030.5, 70.5)
 # Fixed handles: the groove sits 7px under the handle's top edge at that x (M16A1 top y=46, M16A2 y=49).
 TA_FIXED_HANDLE_A1 = (960, 53)
 TA_FIXED_HANDLE_A2 = (960, 56)
@@ -309,13 +312,18 @@ PARTS = [
          parents=[P("picatinny_receiver_rear", RAIL_REAR, True, screws=[(907, 135)], clamp=(865, 949), body=(715, 955),
                     otherRails=TOP_RAILS)]),
 
-    dict(defName="HDG_AR15_Optic_Vudu", slot="optic", shared=True, massKg=0.82,
+    dict(defName="HDG_AR15_Optic_Vudu", slot="optic", shared=True, massKg=0.6,
          label="variable-power scope",
-         description="Telescopic sight in a 30mm tube with a turret and an illuminated reticle, held in two ring mounts that clamp onto the rail. Its eyepiece reaches back over the rear of the receiver.",
-         layers=[L("HDG_AR15_M16A4_Vudu", "optic"), L("HDG_AR15_M16A4_30mmscopemount1", "scope_mount"),
-                 L("HDG_AR15_M16A4_30mmscopemount2", "scope_mount")],
+         description="Telescopic sight in a 30 mm tube with a turret and an illuminated reticle. At its lowest power it can be used with both eyes open, like a reflex sight. Its eyepiece reaches back over the rear of the receiver.",
+         layers=[L("HDG_AR15_M16A4_Vudu", "scope")],
+         parents=[P("scope_tube_30mm", LOW_RINGS, True, body=(600, 1252))]),
+    dict(defName="HDG_AR15_ScopeMount_30Low", slot="optic_mount", shared=True, massKg=0.22,
+         label="low 30 mm scope rings",
+         description="Two separate rings that clamp onto a Picatinny rail and close around a 30 mm tube. They hold the scope close above the receiver, so the cheek stays down on the stock.",
+         layers=[L("HDG_AR15_M16A4_30mmscopemount1", "scope_mount"), L("HDG_AR15_M16A4_30mmscopemount2", "scope_mount")],
+         sockets=[S("scope_tube_30mm", LOW_RINGS)],
          # The rings clamp to the receiver only: forward on the handguard the eyepiece would sit too far from the eye.
-         parents=[P("picatinny_receiver_front", RAIL_FRONT, True, screws=[(945, 135), (1115, 135)], clamp=(924, 1136), body=(600, 1252))]),
+         parents=[P("picatinny_receiver_front", RAIL_FRONT, True, screws=[(945, 135), (1115, 135)], clamp=(924, 1136), body=(924, 1136))]),
     dict(defName="HDG_AR15_OpticMount_TA51", slot="optic_mount", shared=True, massKg=0.09,
          label="Lumicon TA51 rail mount",
          description="Low saddle mount that clamps a compact fixed-power scope onto a flat-top rail. The scope's mounting boss bolts down into the saddle.",
@@ -1173,7 +1181,7 @@ def point(p):
 
 
 def part_research(def_name):
-    if any(k in def_name for k in ("_Optic_", "_Magnifier_", "_OpticMount_")):
+    if any(k in def_name for k in ("_Optic_", "_Magnifier_", "_OpticMount_", "_ScopeMount_")):
         return ["HelodAdvancedWeaponOptics"]
     if any(k in def_name for k in ("_Suppressor_", "_SF4F", "_458")):
         return ["HelodSpecialOperationsWeapons"]

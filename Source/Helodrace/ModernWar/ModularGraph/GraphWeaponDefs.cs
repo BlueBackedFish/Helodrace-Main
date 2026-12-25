@@ -223,7 +223,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public GraphSpan clamp;
         /// <summary>
         /// Rail mounts: the bulk of the part beside the rail as drawn (a light's head and tail, a grip),
-        /// which no other part on the same rail face can share. Flat covers have none.
+        /// which no other part on the same rail face can share. Flat covers have none. A part that sits on a rail
+        /// mount (a telescope in its rings) gives its own here, and the mount keeps that room free too.
         /// </summary>
         public GraphSpan body;
         /// <summary>
@@ -282,13 +283,13 @@ namespace Helodrace.ModernWar.ModularGraph
                 yield return (int)System.Math.Round((screw.x - AnchorX) / pitch);
         }
 
-        /// <summary>The body along the rail, in canvas pixels from <see cref="anchor"/>.</summary>
-        public bool BodyOffsets(out float from, out float to)
+        /// <summary>The body along the rail with what the part carries, in canvas pixels from <see cref="anchor"/>.</summary>
+        public bool BodyOffsets(GraphSpan carried, out float from, out float to)
         {
             from = to = 0f;
-            if (!RailMount || body == null) return false;
-            from = body.min - AnchorX;
-            to = body.max - AnchorX;
+            if (!RailMount || body == null && carried == null) return false;
+            from = System.Math.Min(body?.min ?? carried.min, carried?.min ?? body.min) - AnchorX;
+            to = System.Math.Max(body?.max ?? carried.max, carried?.max ?? body.max) - AnchorX;
             return true;
         }
 
@@ -635,7 +636,8 @@ namespace Helodrace.ModernWar.ModularGraph
                 if (link.RailMount && !link.positions) yield return "parent link " + link.type + " has screws but does not position the part";
                 if (link.clamp != null && link.clamp.min > link.clamp.max) yield return "parent link " + link.type + " has a clamp running backwards";
                 if (link.body != null && link.body.min > link.body.max) yield return "parent link " + link.type + " has a body running backwards";
-                if (!link.RailMount && (link.clamp != null || link.body != null)) yield return "parent link " + link.type + " has a clamp or body but no screws";
+                if (!link.RailMount && link.clamp != null) yield return "parent link " + link.type + " has a clamp but no screws";
+                if (link.body != null && !link.positions) yield return "parent link " + link.type + " has a body but does not position the part";
                 if (!link.RailMount && link.otherRails.Count > 0) yield return "parent link " + link.type + " lists other rails but has no screws";
                 if (railVariantOf != null && link.positions && !link.RailMount) yield return "a rail version must clamp onto its rail";
                 if (link.fixedStep && !link.RailMount) yield return "parent link " + link.type + " is fixed on a rail but has no screws";

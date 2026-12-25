@@ -119,9 +119,9 @@
       "x": 899,
       "y": 7,
       "w": 831,
-      "h": 324,
+      "h": 281,
       "method": "W",
-      "notes": "traced from the WOG model"
+      "notes": "traced from the WOG model, its tube brought to 30 mm"
     },
     "g_m107_rear_sight": {
       "file": "HDG_M107_RearSight.png",
@@ -156,6 +156,15 @@
       "y": 357,
       "w": 778,
       "h": 107,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_m107_scope_rings": {
+      "file": "HDG_M107_ScopeRings.png",
+      "x": 1178,
+      "y": 163,
+      "w": 278,
+      "h": 168,
       "method": "W",
       "notes": "traced from the WOG model"
     },

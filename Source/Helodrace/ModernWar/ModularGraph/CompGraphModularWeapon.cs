@@ -580,7 +580,7 @@ namespace Helodrace.ModernWar.ModularGraph
                         {
                             def = version,
                             railIndex = index,
-                            state = new GraphLinkState { link = link, provider = provider, socket = socket },
+                            state = new GraphLinkState { link = link, provider = provider, socket = socket, carried = current.CarriedBody(version) },
                         });
                     }
                 }
