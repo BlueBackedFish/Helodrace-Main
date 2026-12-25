@@ -3,53 +3,53 @@
 <Defs>
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M32_Frame</defName>
-    <label>M32 frame and barrel</label>
-    <description>Rifled 12-inch barrel, front frame ring and foregrip. A steel tube runs back over the cylinder and carries the rail and the rear half of the launcher.</description>
+    <label>M32A1 frame and barrel</label>
+    <description>Rifled 8-inch barrel in a forend with four accessory rails, front frame ring and vertical grip. A steel tube runs back over the cylinder and carries the rail and the rear half of the launcher.</description>
     <family>M32</family>
     <slot>receiver</slot>
     <actsAs><li>barrel</li><li>handguard</li></actsAs>
     <requiredResearch><li>HelodLowVelocityGrenades</li></requiredResearch>
-    <massKg>2.5</massKg>
-    <barrelLengthInches>12</barrelLengthInches>
+    <massKg>2.7</massKg>
+    <barrelLengthInches>8</barrelLengthInches>
     <required>true</required>
-    <ejectionPort>779.2,567.8</ejectionPort>
-    <chamberRound>839.3,349</chamberRound>
-    <muzzle>2021.6,400</muzzle>
-    <supportHand>1505~1637</supportHand>
-    <supportHandHeight>466~603</supportHandHeight>
+    <ejectionPort>839.2,567.8</ejectionPort>
+    <chamberRound>899.3,349</chamberRound>
+    <muzzle>1837.1,400</muzzle>
+    <supportHand>1587~1697</supportHand>
+    <supportHandHeight>519~652</supportHandHeight>
     <handSurface>Smooth</handSurface>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M32/HDG_M32_Frame</texPath>
-        <offset>738,209</offset>
-        <size>1284,555</size>
+        <offset>798,209</offset>
+        <size>1040,555</size>
         <layer>10</layer>
       </li>
     </layers>
     <sockets>
-      <li><type>m32_cylinder</type><point>1019.7,520</point><capacity>2</capacity></li>
-      <li><type>m32_rear</type><point>827.3,272.1</point></li>
-      <li><type>m32_rail</type><point>998,221.6</point></li>
-      <li><type>m32_trigger</type><point>713.8,490.9</point><capacity>2</capacity></li>
+      <li><type>m32_cylinder</type><point>1079.7,520</point><capacity>2</capacity></li>
+      <li><type>m32_rear</type><point>887.3,272.1</point></li>
+      <li><type>m32_rail</type><point>1058,221.6</point></li>
+      <li><type>m32_trigger</type><point>773.8,490.9</point><capacity>2</capacity></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M32_Cylinder</defName>
-    <label>M32 six-chamber cylinder</label>
+    <label>M32A1 six-chamber cylinder</label>
     <description>Fluted aluminum cylinder with six long chambers and a coil spring at its core. Gas from each shot frees the stop, and the spring turns the next chamber into line.</description>
     <family>M32</family>
     <slot>magazine</slot>
     <actsAs><li>bolt</li></actsAs>
     <requiredResearch><li>HelodLowVelocityGrenades</li></requiredResearch>
-    <massKg>1.6</massKg>
+    <massKg>1.75</massKg>
     <blowback>true</blowback>
     <capacity>6</capacity>
     <required>true</required>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M32/HDG_M32_Cylinder</texPath>
-        <offset>824,313</offset>
+        <offset>884,313</offset>
         <size>386,414</size>
         <layer>12</layer>
       </li>
@@ -58,14 +58,14 @@
       <li>
         <type>m32_cylinder</type>
         <positions>true</positions>
-        <anchor>1019.7,520</anchor>
+        <anchor>1079.7,520</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M32_CylinderTurned</defName>
-    <label>M32 cylinder between chambers</label>
+    <label>M32A1 cylinder between chambers</label>
     <description>The cylinder seen while it turns from one chamber to the next.</description>
     <family>M32</family>
     <slot>cylinder_turned</slot>
@@ -74,7 +74,7 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M32/HDG_M32_CylinderTurn</texPath>
-        <offset>824,314</offset>
+        <offset>884,314</offset>
         <size>386,412</size>
         <layer>11</layer>
       </li>
@@ -83,28 +83,28 @@
       <li>
         <type>m32_cylinder</type>
         <positions>true</positions>
-        <anchor>1019.7,520</anchor>
+        <anchor>1079.7,520</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M32_Rear</defName>
-    <label>M32 rear frame and stock</label>
-    <description>Recoil plate, trigger housing, pistol grip and sliding stock in one assembly. Unlatched, it swings sideways about the top tube and clears the back of the cylinder.</description>
+    <label>M32A1 rear frame and stock</label>
+    <description>Recoil plate, trigger housing, pistol grip and a sliding stock on a jointed tube in one assembly. Unlatched, it swings sideways about the top tube and clears the back of the cylinder.</description>
     <family>M32</family>
     <slot>stock</slot>
     <actsAs><li>pistol_grip</li></actsAs>
     <requiredResearch><li>HelodLowVelocityGrenades</li></requiredResearch>
-    <massKg>1.75</massKg>
+    <massKg>1.95</massKg>
     <required>true</required>
-    <firingHand>478.6,640</firingHand>
-    <stock><adjustable>false</adjustable><retractedSupport>0.8</retractedSupport><extendedSupport>0.8</extendedSupport><retractedLengthMeters>0.3</retractedLengthMeters><extendedLengthMeters>0.3</extendedLengthMeters></stock>
+    <firingHand>538.6,640</firingHand>
+    <stock><adjustable>false</adjustable><retractedSupport>0.8</retractedSupport><extendedSupport>0.8</extendedSupport><retractedLengthMeters>0.33</retractedLengthMeters><extendedLengthMeters>0.33</extendedLengthMeters></stock>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M32/HDG_M32_Rear</texPath>
-        <offset>62,190</offset>
-        <size>1072,597</size>
+        <offset>60,227</offset>
+        <size>1134,560</size>
         <layer>15</layer>
         <motion>BoltCarrier</motion>
       </li>
@@ -112,8 +112,8 @@
     <liftedLayers>
       <li>
         <texPath>Weapons/ModularGraph/M32/HDG_M32_RearOpen</texPath>
-        <offset>62,101</offset>
-        <size>1072,343</size>
+        <offset>60,101</offset>
+        <size>1134,343</size>
         <layer>15</layer>
         <motion>BoltCarrier</motion>
       </li>
@@ -122,14 +122,14 @@
       <li>
         <type>m32_rear</type>
         <positions>true</positions>
-        <anchor>827.3,272.1</anchor>
+        <anchor>887.3,272.1</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M32_TriggerGuard</defName>
-    <label>M32 trigger guard</label>
+    <label>M32A1 trigger guard</label>
     <description>Bent steel strap between the pistol grip and the recoil plate.</description>
     <family>M32</family>
     <slot>trigger_guard</slot>
@@ -139,7 +139,7 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M32/HDG_M32_Guard</texPath>
-        <offset>539,509</offset>
+        <offset>599,509</offset>
         <size>281,126</size>
         <layer>14</layer>
         <motion>BoltCarrier</motion>
@@ -148,8 +148,8 @@
     <liftedLayers>
       <li>
         <texPath>Weapons/ModularGraph/M32/HDG_M32_RearHalf</texPath>
-        <offset>62,202</offset>
-        <size>878,451</size>
+        <offset>59,222</offset>
+        <size>941,431</size>
         <layer>15</layer>
         <motion>BoltCarrier</motion>
       </li>
@@ -158,14 +158,14 @@
       <li>
         <type>m32_trigger</type>
         <positions>true</positions>
-        <anchor>713.8,490.9</anchor>
+        <anchor>773.8,490.9</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M32_Trigger</defName>
-    <label>M32 trigger</label>
+    <label>M32A1 trigger</label>
     <description>Double-action trigger. One long pull cocks and drops the firing pin, so a dud can simply be struck again.</description>
     <family>M32</family>
     <slot>trigger_group</slot>
@@ -176,25 +176,25 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M32/HDG_M32_Trigger</texPath>
-        <offset>701,457</offset>
+        <offset>761,457</offset>
         <size>79,137</size>
         <layer>8</layer>
         <motion>Trigger</motion>
-        <pivot>713.8,490.9</pivot>
+        <pivot>773.8,490.9</pivot>
       </li>
     </layers>
     <parents>
       <li>
         <type>m32_trigger</type>
         <positions>true</positions>
-        <anchor>713.8,490.9</anchor>
+        <anchor>773.8,490.9</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M32_Sight</defName>
-    <label>M32 grenade sight</label>
+    <label>M32A1 grenade sight</label>
     <description>Reflex sight on a range quadrant. The shooter tilts it to the distance and lays the lit dot on the target.</description>
     <family>M32</family>
     <slot>optic</slot>
@@ -205,7 +205,7 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M32/HDG_M32_Sight</texPath>
-        <offset>793,28</offset>
+        <offset>853,28</offset>
         <size>323,195</size>
         <layer>13</layer>
       </li>
@@ -214,7 +214,7 @@
       <li>
         <type>m32_rail</type>
         <positions>true</positions>
-        <anchor>998,221.6</anchor>
+        <anchor>1058,221.6</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

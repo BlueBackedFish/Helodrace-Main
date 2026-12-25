@@ -25,6 +25,30 @@
       "hex": "#57595d"
     },
     {
+      "name": "fde_0",
+      "hex": "#685a42"
+    },
+    {
+      "name": "fde_1",
+      "hex": "#73644a"
+    },
+    {
+      "name": "fde_2",
+      "hex": "#7e6e53"
+    },
+    {
+      "name": "fde_3",
+      "hex": "#89785b"
+    },
+    {
+      "name": "fde_4",
+      "hex": "#948264"
+    },
+    {
+      "name": "fde_5",
+      "hex": "#9f8d6e"
+    },
+    {
       "name": "polymer_0",
       "hex": "#1b1c1e"
     },

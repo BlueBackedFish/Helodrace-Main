@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- M32: six-shot revolving 40 mm grenade launcher, new to the mod and drawn from the World of Guns model (ArtSource/M32Vector).
+<!-- M32A1: six-shot revolving 40 mm grenade launcher, new to the mod. Drawn from the World of Guns model of the M32, with the A1's
+     8-inch barrel, railed forend, vertical grip and carbine stock (ArtSource/M32Vector).
      Animation only: its parts are not changed at the bench. -->
 <Defs>
   <ThingDef ParentName="BaseMakeableGun">
     <defName>HD_Gun_M32_Weapon</defName>
-    <label>M32 grenade launcher</label>
-    <description>A shoulder-fired grenade launcher with a six-chamber cylinder for 40×46mm low-velocity ammunition. Winding the cylinder by hand tightens a spring, which turns the next chamber into line after every shot, so one soldier can put six grenades on a target within seconds. The rear half of the launcher swings aside to empty and refill the chambers.</description>
+    <label>M32A1 grenade launcher</label>
+    <description>A short-barreled, shoulder-fired grenade launcher with a six-chamber cylinder for 40×46mm low-velocity ammunition. Winding the cylinder by hand tightens a spring, which turns the next chamber into line after every shot, so one soldier can put six grenades on a target within seconds. The rear half of the launcher swings aside to empty and refill the chambers. Its forend carries accessory rails and a vertical grip, and the stock slides to fit the shooter.</description>
     <graphicData>
       <!-- The texPath image is the item icon; on the map the launcher is drawn from its parts. -->
       <texPath>Weapons/ModularGraph/M32/HDG_M32_Assembled</texPath>
@@ -19,8 +20,8 @@
     </weaponTags>
     <statBases>
       <WorkToMake>62000</WorkToMake>
-      <!-- The long-cylinder model with its sight, empty (modernfirearms.net). -->
-      <Mass>6.45</Mass>
+      <!-- 15.4 lb empty; as heavy as the longer M32 (milkorusa.com). -->
+      <Mass>7</Mass>
       <MaxHitPoints>110</MaxHitPoints>
       <!-- The M79's grenades at the M79's velocity; the range quadrant sight helps from middle distances on. -->
       <AccuracyTouch>0.32</AccuracyTouch>
@@ -92,7 +93,7 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
     <defName>HDG_Frame_M32</defName>
-    <label>M32 grenade launcher</label>
+    <label>M32A1 grenade launcher</label>
     <weapon>HD_Gun_M32_Weapon</weapon>
     <family>M32</family>
     <moddable>false</moddable>
@@ -104,7 +105,7 @@
       <aimSpeed>42</aimSpeed>
       <aimStability>50</aimStability>
       <mechanicalPrecision>30</mechanicalPrecision>
-      <momentOfInertia>0.16</momentOfInertia>
+      <momentOfInertia>0.15</momentOfInertia>
       <identificationDistanceMeters>150</identificationDistanceMeters>
       <receiverLengthMeters>0.35</receiverLengthMeters>
       <naturalSupport>0.1</naturalSupport>
@@ -132,11 +133,11 @@
       <li><projectile>HD_40mmM651CS_Proj</projectile><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_M651CS</texPath><size>274,103</size><rotation>0</rotation></li>
       <li><projectile>HD_40mmSponge_Proj</projectile><texPath>Weapons/ModularGraph/AR15/HDG_AR15_Grenade_Sponge</texPath><size>231,103</size><rotation>0</rotation></li>
     </loadRounds>
-    <!-- 230 g at 76 m/s from the 12-inch barrel, 664 J. Energy is relative to 1806 J; velocity is carried to a 20-inch barrel. -->
+    <!-- 230 g at 76 m/s, the same as published for the 12-inch barrel, 664 J. Energy is relative to 1806 J; velocity is carried to a 20-inch barrel. -->
     <cartridge>
       <boreMm>40</boreMm>
       <energy>0.37</energy>
-      <velocityMs>83</velocityMs>
+      <velocityMs>90</velocityMs>
       <bulletLengthMm>52</bulletLengthMm>
     </cartridge>
     <defaultParts>

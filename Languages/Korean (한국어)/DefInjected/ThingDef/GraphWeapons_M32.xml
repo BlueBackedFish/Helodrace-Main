@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <HD_Gun_M32_Weapon.label>M32 유탄발사기</HD_Gun_M32_Weapon.label>
-  <HD_Gun_M32_Weapon.description>약실 여섯 개짜리 실린더에 40×46mm 저속탄을 넣어 쏘는 견착식 유탄발사기입니다. 실린더를 손으로 돌려 태엽을 감아 두면 한 발을 쏠 때마다 다음 약실이 총열 뒤로 돌아오므로, 병사 혼자서 몇 초 만에 유탄 여섯 발을 쏟아부을 수 있습니다. 발사기 뒷부분을 옆으로 젖히면 약실이 드러나 탄피를 빼고 새 유탄을 넣습니다.</HD_Gun_M32_Weapon.description>
+  <HD_Gun_M32_Weapon.label>M32A1 유탄발사기</HD_Gun_M32_Weapon.label>
+  <HD_Gun_M32_Weapon.description>약실 여섯 개짜리 실린더에 40×46mm 저속탄을 넣어 쏘는, 총열이 짧은 견착식 유탄발사기입니다. 실린더를 손으로 돌려 태엽을 감아 두면 한 발을 쏠 때마다 다음 약실이 총열 뒤로 돌아오므로, 병사 혼자서 몇 초 만에 유탄 여섯 발을 쏟아부을 수 있습니다. 발사기 뒷부분을 옆으로 젖히면 약실이 드러나 탄피를 빼고 새 유탄을 넣습니다. 총열덮개에는 부속 레일과 수직 손잡이가 있고, 개머리판은 사수의 체격에 맞춰 길이를 바꿉니다.</HD_Gun_M32_Weapon.description>
   <HD_Gun_M32_Weapon.tools.0.label>개머리판</HD_Gun_M32_Weapon.tools.0.label>
 </LanguageData>

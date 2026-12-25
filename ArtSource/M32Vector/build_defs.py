@@ -1,4 +1,4 @@
-"""Write the M32's graph parts, frame, reload clip and item icon from ArtSource/FullTextures/Weapons/ModularGraph/M32/manifest.json.
+"""Write the M32A1's graph parts, frame, reload clip and item icon from ArtSource/FullTextures/Weapons/ModularGraph/M32/manifest.json.
 
 Points are gun centimetres measured on the model, turned into canvas pixels by make_svg.py's X and Y. The weapon and its frame
 (GraphWeapons_M32.xml) are written by hand.
@@ -38,56 +38,56 @@ def layer(name, role=None, motion=None, pivot=None):
 
 PARTS = [
     dict(
-        defName="HDG_M32_Frame", slot="receiver", actsAs=["barrel", "handguard"], required=True, massKg=2.5, barrelLengthInches=12, requiredResearch=RESEARCH,
-        label="M32 frame and barrel",
-        description="Rifled 12-inch barrel, front frame ring and foregrip. A steel tube runs back over the cylinder and carries the rail and the rear half of the launcher.",
+        defName="HDG_M32_Frame", slot="receiver", actsAs=["barrel", "handguard"], required=True, massKg=2.7, barrelLengthInches=8, requiredResearch=RESEARCH,
+        label="M32A1 frame and barrel",
+        description="Rifled 8-inch barrel in a forend with four accessory rails, front frame ring and vertical grip. A steel tube runs back over the cylinder and carries the rail and the rear half of the launcher.",
         layers=[layer("frame")],
         sockets=[S("m32_cylinder", CYLINDER_SEAT, 2), S("m32_rear", REAR_SEAT), S("m32_rail", SIGHT_SEAT),
                  # not on the rear frame: a clip that hides a part hides what hangs on it too
                  S("m32_trigger", TRIGGER_SEAT, 2)],
         ejectionPort=at(-17.5, 9.0), chamberRound=at(-15.0, 18.1), muzzle=at(MUZZLE, 15.98),
-        extraXml=["<supportHand>%d~%d</supportHand>" % (at(12.7, 0)[0], at(18.2, 0)[0]),
-                  "<supportHandHeight>%d~%d</supportHandHeight>" % (at(0, 13.2)[1], at(0, 7.5)[1]), "<handSurface>Smooth</handSurface>"],
+        extraXml=["<supportHand>%d~%d</supportHand>" % (at(13.6, 0)[0], at(18.2, 0)[0]),
+                  "<supportHandHeight>%d~%d</supportHandHeight>" % (at(0, 11.0)[1], at(0, 5.5)[1]), "<handSurface>Smooth</handSurface>"],
     ),
     dict(
-        defName="HDG_M32_Cylinder", slot="magazine", actsAs=["bolt"], required=True, massKg=1.6, capacity=6, blowback=True, requiredResearch=RESEARCH,
-        label="M32 six-chamber cylinder",
+        defName="HDG_M32_Cylinder", slot="magazine", actsAs=["bolt"], required=True, massKg=1.75, capacity=6, blowback=True, requiredResearch=RESEARCH,
+        label="M32A1 six-chamber cylinder",
         description="Fluted aluminum cylinder with six long chambers and a coil spring at its core. Gas from each shot frees the stop, and the spring turns the next chamber into line.",
         layers=[layer("cylinder")], parents=[P("m32_cylinder", CYLINDER_SEAT, True)],
     ),
     # The cylinder half a chamber further round, under the other one: a clip that hides the first shows this one.
     dict(
         defName="HDG_M32_CylinderTurned", slot="cylinder_turned", required=True, massKg=0, requiredResearch=RESEARCH,
-        label="M32 cylinder between chambers",
+        label="M32A1 cylinder between chambers",
         description="The cylinder seen while it turns from one chamber to the next.",
         layers=[layer("cylinder_turn")], parents=[P("m32_cylinder", CYLINDER_SEAT, True)],
     ),
     dict(
-        defName="HDG_M32_Rear", slot="stock", actsAs=["pistol_grip"], required=True, massKg=1.75, requiredResearch=RESEARCH,
-        label="M32 rear frame and stock",
-        description="Recoil plate, trigger housing, pistol grip and sliding stock in one assembly. Unlatched, it swings sideways about the top tube and clears the back of the cylinder.",
+        defName="HDG_M32_Rear", slot="stock", actsAs=["pistol_grip"], required=True, massKg=1.95, requiredResearch=RESEARCH,
+        label="M32A1 rear frame and stock",
+        description="Recoil plate, trigger housing, pistol grip and a sliding stock on a jointed tube in one assembly. Unlatched, it swings sideways about the top tube and clears the back of the cylinder.",
         layers=[layer("rear", motion="BoltCarrier")], liftedLayers=[layer("rear_open", "rear", "BoltCarrier")],
         parents=[P("m32_rear", REAR_SEAT, True)],
         firingHand=at(-30.0, 6.0),
-        stock=dict(adjustable=False, retractedSupport=0.8, extendedSupport=0.8, retractedLengthMeters=0.3, extendedLengthMeters=0.3),
+        stock=dict(adjustable=False, retractedSupport=0.8, extendedSupport=0.8, retractedLengthMeters=0.33, extendedLengthMeters=0.33),
     ),
     # Its lifted picture is the whole rear frame half way round; the clip shows it alone for a moment between shut and open.
     dict(
         defName="HDG_M32_TriggerGuard", slot="trigger_guard", required=True, massKg=0.05, requiredResearch=RESEARCH,
-        label="M32 trigger guard",
+        label="M32A1 trigger guard",
         description="Bent steel strap between the pistol grip and the recoil plate.",
         layers=[layer("guard", motion="BoltCarrier")], liftedLayers=[layer("rear_half", "rear", "BoltCarrier")],
         parents=[P("m32_trigger", TRIGGER_SEAT, True)],
     ),
     dict(
         defName="HDG_M32_Trigger", slot="trigger_group", required=True, massKg=0.05, burst=1, requiredResearch=RESEARCH,
-        label="M32 trigger",
+        label="M32A1 trigger",
         description="Double-action trigger. One long pull cocks and drops the firing pin, so a dud can simply be struck again.",
         layers=[layer("trigger", motion="Trigger", pivot=TRIGGER_SEAT)], parents=[P("m32_trigger", TRIGGER_SEAT, True)],
     ),
     dict(
         defName="HDG_M32_Sight", slot="optic", required=True, massKg=0.5, requiredResearch=RESEARCH,
-        label="M32 grenade sight",
+        label="M32A1 grenade sight",
         description="Reflex sight on a range quadrant. The shooter tilts it to the distance and lays the lit dot on the target.",
         layers=[layer("sight")], parents=[P("m32_rail", SIGHT_SEAT, True)], sight="Reflex",
     ),
@@ -96,7 +96,7 @@ PARTS = [
 # ---------------------------------------------------------------- clip
 E, O, I, STEP = " EaseInOut", " EaseOut", " EaseIn", " Step"
 LOOP, LOOP_END, LENGTH = 1.25, 2.42, 3.67           # 75 ticks open, 70 a round, 75 shut (CompProperties_M79Launcher)
-FOREGRIP = at(15.4, 7.5)
+FOREGRIP = at(16.0, 7.5)
 GRIP, GRIP_HALF, GRIP_OPEN = at(-30.0, 6.0), at(-30.0, 9.0), at(-30.0, 21.2)
 CHAMBER = 8.5                                       # height of the near lower chamber
 POUCH, BEHIND, HOME = at(-26.0, -3.0), at(-22.5, CHAMBER), at(-8.4, CHAMBER)
@@ -150,7 +150,7 @@ def write_clips(path_out):
              "<!-- Generated by ArtSource/M32Vector/build_defs.py. Edit the script, not this file.",
              "     The rear frame swings aside about the top tube, the empties slide out of the raised gun, the cylinder is wound by hand, one",
              "     grenade goes in per loop, and the frame swings shut. -->", "<Defs>",
-             "  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>", "    <defName>HDGA_M32_Reload</defName>", "    <label>M32 loading</label>",
+             "  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>", "    <defName>HDGA_M32_Reload</defName>", "    <label>M32A1 loading</label>",
              "    <family>M32</family>", "    <kind>Reload</kind>", "    <variant>Any</variant>", "    <length>%g</length>" % LENGTH,
              "    <perRound>true</perRound>", "    <loopStart>%g</loopStart>" % LOOP, "    <loopEnd>%g</loopEnd>" % LOOP_END, "    <tracks>"]
     lines += tracks + ["    </tracks>", "    <events>"] + ["      <li><t>%g</t><name>%s</name></li>" % e for e in events] + ["    </events>"]

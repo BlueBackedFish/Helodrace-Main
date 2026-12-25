@@ -2,22 +2,22 @@
   "weapon": "M32",
   "source": "ArtSource/M32Vector/m32.svg",
   "canvas_px": [
-    2090,
+    1905,
     820
   ],
   "scale_px_per_cm": 24.04592,
   "picatinny_pitch_px": 24.0,
   "reference": {
     "overall_length": {
-      "cm": 81.4
+      "cm": 73.9
     },
-    "source": "WOG model m32, stock out; published length of the long-cylinder model 79.5 cm (modernfirearms.net)"
+    "source": "published for the M32A1 with the stock out, 739 mm (weaponsystems.net); 203 mm barrel (milkorusa.com)"
   },
   "legacyScale": null,
   "parts": {
     "g_m32_cylinder": {
       "file": "HDG_M32_Cylinder.png",
-      "x": 824,
+      "x": 884,
       "y": 313,
       "w": 386,
       "h": 414,
@@ -26,7 +26,7 @@
     },
     "g_m32_cylinder_turn": {
       "file": "HDG_M32_CylinderTurn.png",
-      "x": 824,
+      "x": 884,
       "y": 314,
       "w": 386,
       "h": 412,
@@ -35,16 +35,16 @@
     },
     "g_m32_frame": {
       "file": "HDG_M32_Frame.png",
-      "x": 738,
+      "x": 798,
       "y": 209,
-      "w": 1284,
+      "w": 1040,
       "h": 555,
       "method": "W",
-      "notes": "outline measured on the WOG model"
+      "notes": "model's frame and top tube; barrel and forend drawn from photographs"
     },
     "g_m32_guard": {
       "file": "HDG_M32_Guard.png",
-      "x": 539,
+      "x": 599,
       "y": 509,
       "w": 281,
       "h": 126,
@@ -53,34 +53,34 @@
     },
     "g_m32_rear": {
       "file": "HDG_M32_Rear.png",
-      "x": 62,
-      "y": 190,
-      "w": 1072,
-      "h": 597,
+      "x": 60,
+      "y": 227,
+      "w": 1134,
+      "h": 560,
       "method": "W",
-      "notes": "outline measured on the WOG model"
+      "notes": "model's housing and grip; stock drawn from photographs"
     },
     "g_m32_rear_half": {
       "file": "HDG_M32_RearHalf.png",
-      "x": 62,
-      "y": 202,
-      "w": 878,
-      "h": 451,
+      "x": 59,
+      "y": 222,
+      "w": 941,
+      "h": 431,
       "method": "W",
       "notes": "model's rear part turned 45 degrees about the top tube"
     },
     "g_m32_rear_open": {
       "file": "HDG_M32_RearOpen.png",
-      "x": 62,
+      "x": 60,
       "y": 101,
-      "w": 1072,
+      "w": 1134,
       "h": 343,
       "method": "W",
       "notes": "model's rear part turned 90 degrees about the top tube"
     },
     "g_m32_sight": {
       "file": "HDG_M32_Sight.png",
-      "x": 793,
+      "x": 853,
       "y": 28,
       "w": 323,
       "h": 195,
@@ -89,7 +89,7 @@
     },
     "g_m32_trigger": {
       "file": "HDG_M32_Trigger.png",
-      "x": 701,
+      "x": 761,
       "y": 457,
       "w": 79,
       "h": 137,
