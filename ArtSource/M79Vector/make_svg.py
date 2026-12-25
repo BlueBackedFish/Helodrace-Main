@@ -19,7 +19,7 @@ BORE_U, BORE_Y = 8.18, 256
 BUTT, BREECH, MUZZLE = -36.46, 1.46, 37.16
 FULCRUM, OPEN_DEG = (11.5, 4.67), 35    # pin; no published angle: the bore's lower edge then clears the latch by over 1 cm
 TRIGGER_PIN = (-0.64, 4.61)
-SIGHT_PIN, SIGHT_DEG = (22.1, 12.4), 90  # the leaf's knuckle in its base; raised, the leaf stands square to that base
+SIGHT_PIN, SIGHT_DEG = (22.1, 12.4), 97.1  # the leaf's knuckle in its base; folded, the leaf slopes 7.1 degrees down, raised it stands square to the bore
 
 
 def X(f):
