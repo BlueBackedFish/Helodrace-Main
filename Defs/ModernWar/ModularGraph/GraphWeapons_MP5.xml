@@ -38,7 +38,7 @@
       <li><key>receiver</key><slots><li>receiver</li><li>trigger_group</li><li>charging_handle</li><li>magazine</li></slots></li>
       <li><key>barrel</key><slots><li>barrel</li><li>suppressor</li></slots></li>
       <li><key>furniture</key><slots><li>handguard</li><li>stock</li></slots></li>
-      <li><key>rail</key><slots><li>top_rail</li><li>optic_mount</li><li>optic</li><li>magnifier</li></slots></li>
+      <li><key>rail</key><slots><li>top_rail</li><li>optic_mount</li><li>optic</li><li>magnifier</li><li>backup_optic</li><li>front_sight</li><li>rear_sight</li></slots></li>
       <li><key>ammo</key><slots><li>ammunition</li></slots></li>
     </slotGroups>
     <defaultAmmo>HD_ModularPart_Ammunition_919M882_P320_Part</defaultAmmo>

@@ -262,7 +262,7 @@
       <li><key>lower</key><slots><li>lower_receiver</li><li>trigger_group</li><li>pistol_grip</li><li>magazine</li><li>buffer_tube</li><li>buffer</li><li>stock</li></slots></li>
       <li><key>upper</key><slots><li>upper_receiver</li><li>bolt_carrier</li><li>bolt</li><li>charging_handle</li></slots></li>
       <li><key>barrel</key><slots><li>barrel</li><li>gas_block</li><li>gas_tube</li><li>handguard</li><li>handguard_lower</li><li>underbarrel</li><li>muzzle</li><li>suppressor</li></slots></li>
-      <li><key>rail</key><slots><li>carry_handle</li><li>optic_mount</li><li>optic</li><li>magnifier</li><li>rail_handguard_top</li><li>rail_handguard_side</li><li>rail_handguard_bottom</li></slots></li>
+      <li><key>rail</key><slots><li>carry_handle</li><li>optic_mount</li><li>optic</li><li>magnifier</li><li>backup_optic</li><li>front_sight</li><li>rear_sight</li><li>rail_handguard_top</li><li>rail_handguard_side</li><li>rail_handguard_bottom</li><li>bipod</li></slots></li>
       <li><key>ammo</key><slots><li>ammunition</li></slots></li>
     </slotGroups>
     <ammunition>

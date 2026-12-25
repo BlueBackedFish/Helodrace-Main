@@ -25,6 +25,7 @@ Nothing is drawn by hand on top of it. The result goes to
                    "from_px": x (nothing is drawn behind this canvas x: the rear of a barrel that lies inside the receiver),
                    "turned": x (forward of this canvas x the part is drawn as if turned on a lathe, for a cap whose cuts would leave a ragged outline), "only": [[x, y], ...] (draw just the faces under these canvas points, for a layer that covers a moving part), "warp": [...] in place of the canvas's,
                    "move_cm": {"regex": forward shift of an object the export left out of place},
+                   "turn": {"regex": [cm forward, cm up, degrees]} (an object turned about a hinge, rear end up, such as a folded sight that is to stand),
                    "draw_px": shift that keeps a long part on the canvas (build_defs.py moves it back with offsetAdjust),
                    "close_px": widest gap between two pieces that is painted over}}
 
@@ -390,6 +391,10 @@ def main():
             own = full.rsplit("/", 1)[1]
             if any(re.search(p, own) for p in spec["objects"]):
                 v, f = get()
+                for p, (forward, up, degrees) in spec.get("turn", {}).items():
+                    if re.search(p, own):
+                        c, s = np.cos(np.radians(degrees)), np.sin(np.radians(degrees))
+                        v = np.c_[v[:, 0], (v[:, 1:] - [up, forward]) @ [[c, s], [-s, c]] + [up, forward]]
                 found.append((v + [0, 0, sum(d for p, d in spec.get("move_cm", {}).items() if re.search(p, own))], f))
         assert found, "%s: no object matches %s" % (name, spec["objects"])
         traced[name] = shapes(found, spec, cfg["canvas"])

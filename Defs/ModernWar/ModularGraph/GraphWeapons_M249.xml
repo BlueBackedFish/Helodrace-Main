@@ -30,7 +30,7 @@
       <li><key>action</key><slots><li>receiver</li><li>top_cover</li><li>magazine</li><li>belt</li></slots></li>
       <li><key>barrel</key><slots><li>barrel</li></slots></li>
       <li><key>furniture</key><slots><li>handguard</li><li>stock_adapter</li><li>stock</li><li>bipod</li></slots></li>
-      <li><key>rail</key><slots><li>optic_mount</li><li>optic</li><li>magnifier</li><li>rail_handguard_side</li><li>rail_handguard_bottom</li></slots></li>
+      <li><key>rail</key><slots><li>optic_mount</li><li>optic</li><li>magnifier</li><li>backup_optic</li><li>front_sight</li><li>rear_sight</li><li>rail_handguard_side</li><li>rail_handguard_bottom</li></slots></li>
       <li><key>ammo</key><slots><li>ammunition</li></slots></li>
     </slotGroups>
     <ammunition>

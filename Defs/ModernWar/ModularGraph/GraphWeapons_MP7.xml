@@ -107,7 +107,7 @@
       <li><key>receiver</key><slots><li>receiver</li><li>magazine</li></slots></li>
       <li><key>barrel</key><slots><li>muzzle</li><li>suppressor</li></slots></li>
       <li><key>furniture</key><slots><li>stock</li><li>underbarrel</li></slots></li>
-      <li><key>rail</key><slots><li>top_rail</li><li>front_sight</li><li>rear_sight</li><li>optic_mount</li><li>optic</li><li>magnifier</li><li>side_rail</li><li>rail_handguard_side</li></slots></li>
+      <li><key>rail</key><slots><li>top_rail</li><li>front_sight</li><li>rear_sight</li><li>optic_mount</li><li>optic</li><li>magnifier</li><li>backup_optic</li><li>side_rail</li><li>rail_handguard_side</li></slots></li>
       <li><key>ammo</key><slots><li>ammunition</li></slots></li>
     </slotGroups>
     <defaultAmmo>HD_Ammunition_4630AP_Ammo</defaultAmmo>

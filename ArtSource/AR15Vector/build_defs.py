@@ -17,6 +17,7 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)  # python -I leaves the script's folder off the path
 
 import magazine_stack  # noqa: E402
+from extra_art import DOWN  # noqa: E402
 OUT = os.path.join(REPO, "Defs", "ModernWar", "ModularGraph", "GraphParts_AR15.xml")
 TEX = "Weapons/ModularGraph/AR15/"
 TEX_DIR = os.path.join(REPO, "ArtSource", "FullTextures", "Weapons", "ModularGraph", "AR15")
@@ -33,7 +34,7 @@ LAYER = {
     "handguard_lower": 15, "muzzle": 16, "delta_ring": 17, "handguard_cap": 17.5, "front_sight": 18,
     # Above the lower receivers of the other rifles that take these grips (M107 15, MK22 12.2).
     "grip": 15.5,
-    "gas_block_low": 13.5, "optic_mount": 19.4, "foregrip": 14.5, "suppressor": 16.5, "magnifier": 19, "optic": 19.5,
+    "rear_sight": 18, "backup_optic": 19.7, "gas_block_low": 13.5, "optic_mount": 19.4, "foregrip": 14.5, "suppressor": 16.5, "magnifier": 19, "optic": 19.5,
     # The M5 rail system is drawn over the launcher's body, which hangs from its lower rail.
     "ris_lower": 13.8, "ras_lower": 14.2, "ras_upper": 14.6, "scope_mount": 19.6,
     # The launcher hangs below the upper handguard, so it is drawn under it (its rear housing rises behind the handguard's lower edge).
@@ -61,6 +62,12 @@ TA_SCOPE_SEAT = (960, 122)
 TA_HANDLE_TOP = (960, 57)
 # Axis of the tube midway between the low scope rings. Telescope mounts come in two sizes: scope_tube_30mm and scope_tube_1in.
 LOW_RINGS = (1030.5, 70.5)
+# The same point of the one-piece mounts, which hold the tube higher and further forward.
+GEISSELE_RINGS, SIG_RINGS = (1085.5, 34.5), (1072, 36)
+# Where a small reflex sight's saddle straps onto the TA11's eyepiece.
+TA11_EYEPIECE = (735, 24)
+# The collar ahead of the gas block that the HK416's front sight closes around.
+HK416_SIGHT_COLLAR = (1941, 205)
 # Fixed handles: the groove sits 7px under the handle's top edge at that x (M16A1 top y=46, M16A2 y=49).
 TA_FIXED_HANDLE_A1 = (960, 53)
 TA_FIXED_HANDLE_A2 = (960, 56)
@@ -337,7 +344,65 @@ PARTS = [
          label="Lumicon TA11 3.5x scope",
          description="Compact prismatic scope of fixed 3.5x power with a 35mm objective lens, in a forged aluminium housing. A strip of light-gathering fibre lights its reticle by day and a tritium lamp by night, and marks below the centre allow for bullet drop at range. Its mounting boss bolts onto a rail mount or into the groove atop a carrying handle.",
          layers=[L("HDG_AR15_M16A4_Ta11", "optic")],
-         parents=[P("ar15_ta_scope_mount", TA_SCOPE_SEAT, True)]),
+         parents=[P("ar15_ta_scope_mount", TA_SCOPE_SEAT, True)],
+         sockets=[S("ta11_eyepiece", TA11_EYEPIECE)]),
+    dict(defName="HDG_AR15_Optic_RMR_RM35", slot="backup_optic", shared=True, massKg=0.06,
+         label="Lumicon RMR on RM35 saddle",
+         description="Tiny reflex sight on a saddle that straps around the eyepiece of a TA11 scope. The shooter lifts their head a little and uses the dot up close, then drops back to the scope for a longer shot.",
+         layers=[L("HDG_AR15_OpticRmrRm35", "backup_optic")],
+         parents=[P("ta11_eyepiece", TA11_EYEPIECE, True)]),
+    dict(defName="HDG_AR15_Optic_Razor", slot="optic", shared=True, massKg=0.61,
+         label="Razor 1-6x scope",
+         description="Variable-power scope in a bronze-coloured 30 mm tube, from true 1x to 6x, with a bright dot at the centre of its reticle. The wide eyepiece is forgiving of where the shooter's head is.",
+         layers=[L("HDG_AR15_ScopeRazor", "scope")],
+         parents=[P("scope_tube_30mm", GEISSELE_RINGS, True, body=(709, 1327))]),
+    dict(defName="HDG_AR15_Optic_Tango6T", slot="optic", shared=True, massKg=0.63,
+         label="Tango6T 1-6x scope",
+         description="Rugged variable-power scope in a tan 30 mm tube, from 1x to 6x. A ribbed ring in front of the eyepiece changes the power, and its reticle carries marks for bullet drop.",
+         layers=[L("HDG_AR15_ScopeTango6t", "scope")],
+         parents=[P("scope_tube_30mm", SIG_RINGS, True, body=(634, 1293))]),
+    dict(defName="HDG_AR15_ScopeMount_Geissele", slot="optic_mount", shared=True, massKg=0.2,
+         label="Geissele 30 mm scope mount",
+         description="One-piece aluminium mount that holds a 30 mm tube in two rings over a bridge. The front ring reaches ahead of the clamp, so the scope sits forward and high enough for an upright head.",
+         layers=[L("HDG_AR15_ScopeMountGeissele", "scope_mount")],
+         sockets=[S("scope_tube_30mm", GEISSELE_RINGS)],
+         parents=[P("picatinny_receiver_front", RAIL_FRONT, True, screws=[(902, 135), (1094, 135)], clamp=(883, 1112), body=(883, 1225))]),
+    dict(defName="HDG_AR15_ScopeMount_SIG", slot="optic_mount", shared=True, massKg=0.21,
+         label="SIG Alpha4 30 mm scope mount",
+         description="One-piece tan mount with two rings for a 30 mm tube and windows cut through its bridge to save weight. It holds the scope at the height of a head-up stance.",
+         layers=[L("HDG_AR15_ScopeMountSig", "scope_mount")],
+         sockets=[S("scope_tube_30mm", SIG_RINGS)],
+         parents=[P("picatinny_receiver_front", RAIL_FRONT, True, screws=[(950, 135), (1070, 135)], clamp=(927, 1100), body=(927, 1217))]),
+
+    # ---- folding iron sights: the same sight folded or raised
+    dict(defName="HDG_AR15_RearSight_KAC", slot="rear_sight", shared=True, massKg=0.05,
+         label="KAC folding rear sight",
+         description="Rail-mounted rear sight with its aperture folded down flat, out of the way of a scope. It has to be raised before it can be used.",
+         layers=[L("HDG_AR15_SightRearKac", "rear_sight")],
+         parents=[P("picatinny_receiver_rear", RAIL_REAR, True, screws=[(806, 135)], clamp=(794, 818))],
+         # A scope in the low rings lies where the folded aperture is.
+         conflicts=[dict(part="HDG_AR15_ScopeMount_30Low", reasonKey="HDG_Conflict_LowRingsRearSight")]),
+    dict(defName="HDG_AR15_RearSight_KAC_Up", slot="rear_sight", shared=True, massKg=0.05,
+         label="KAC folding rear sight, raised",
+         description="Rail-mounted rear sight with its aperture standing up. A drum on its side sets the range. It needs a front sight to aim with.",
+         layers=[L("HDG_AR15_SightRearKacUp", "rear_sight")],
+         parents=[P("picatinny_receiver_rear", RAIL_REAR, True, screws=[(806, 135)], clamp=(794, 818), body=(770, 842))],
+         conflicts=[dict(part="HDG_AR15_ScopeMount_30Low", reasonKey="HDG_Conflict_LowRingsRearSight")]),
+    dict(defName="HDG_AR15_FrontSight_KAC", slot="front_sight", shared=True, massKg=0.05,
+         label="KAC folding front sight",
+         description="Rail-mounted front sight with its post folded down flat, so that it does not show in a scope. It has to be raised before it can be used.",
+         layers=[L("HDG_AR15_SightFrontKac", "front_sight")],
+         parents=[P("picatinny_handguard_top", TOP_RAIL, True, screws=[(1680, 131)], clamp=(1660, 1697), body=(1576, 1697))]),
+    dict(defName="HDG_AR15_FrontSight_KAC_Up", slot="front_sight", shared=True, massKg=0.05,
+         label="KAC folding front sight, raised",
+         description="Rail-mounted front sight with its post standing up at the end of the handguard. It needs a rear sight to aim with.",
+         layers=[L("HDG_AR15_SightFrontKacUp", "front_sight")],
+         parents=[P("picatinny_handguard_top", TOP_RAIL, True, screws=[(1680, 131)], clamp=(1660, 1697), body=(1578, 1697))]),
+    dict(defName="HDG_AR15_FrontSight_HK416", slot="front_sight", massKg=0.09,
+         label="HK416 front sight",
+         description="Tall front sight that folds on a steel collar around the barrel, ahead of the handguard. The long barrel of the M27 has a seat for it. It needs a rear sight to aim with.",
+         layers=[L("HDG_AR15_SightFrontHk416", "front_sight")],
+         parents=[P("hk416_front_sight_seat", HK416_SIGHT_COLLAR, True)]),
 
     # ---- bolt, carrier and charging handle: the carrier is carried by the upper receiver and the buffer tube together
     dict(defName="HDG_AR15_Carrier_M4A1", slot="bolt_carrier", required=True, massKg=0.22,
@@ -681,6 +746,13 @@ PARTS = [
          layers=[L("HDG_AR15_MK18_TDVG", "foregrip")],
          parents=[P("picatinny_handguard_bottom", RIS_BOTTOM_RAIL, True, screws=[(1392, 264)], clamp=(1336, 1449), body=(1336, 1449))]),
 
+    dict(defName="HDG_AR15_BipodAdapter_KAC", slot=RAIL_BOTTOM, shared=True, massKg=0.07,
+         label="KAC bipod adapter",
+         description="Steel block that clamps under a handguard rail and carries a sling stud, so that a bipod made for hunting rifles fits a rail.",
+         layers=[L("HDG_AR15_BipodAdapter", "rail_bottom")],
+         parents=[P("picatinny_handguard_bottom", RIS_BOTTOM_RAIL, True, screws=[(1632, 262), (1680, 262)], clamp=(1586, 1714), body=(1586, 1714))],
+         sockets=[S("bipod_stud", (1657, 288))]),
+
     # ---- muzzle devices
     dict(defName="HDG_AR15_Muzzle_A2", slot="muzzle", massKg=0.05,
          label="A2 flash hider",
@@ -723,6 +795,12 @@ PARTS = [
          layers=[L("HDG_AR15_M16A1_USGIA1FlashHider", "muzzle")],
          parents=[P("ar15_muzzle_thread", RIFLE_MUZZLE, True)], muzzle=(2446, 206),
          muzzleDevice=dict(flashSuppression=0.5, coneSpread=8, blastGainDb=-0.5, jets=[(72, 0.45), (-72, 0.45)])),
+    dict(defName="HDG_AR15_Muzzle_3Prong", slot="muzzle", massKg=0.05,
+         label="three-prong flash hider",
+         description="Early flash hider with three long open prongs. It breaks up the flash well, but the open prongs catch on brush.",
+         layers=[L("HDG_AR15_Muzzle3prong", "muzzle")],
+         parents=[P("ar15_muzzle_thread", RIFLE_MUZZLE, True)], muzzle=(2446, 205),
+         muzzleDevice=dict(flashSuppression=0.6, coneSpread=9, blastGainDb=-0.5, jets=[(60, 0.4), (-60, 0.4)])),
     dict(defName="HDG_AR15_Muzzle_556_CharlieASR", slot="muzzle", massKg=0.10,
          label="Charlie ASR muzzle brake (5.56mm)",
          description="Three-chamber 5.56mm muzzle brake with an external ASR taper mount for the Hybrid 46M sound suppressor.",
@@ -782,6 +860,29 @@ PARTS = [
          description="High-capacity SureFire MAG5-60 anodized aluminium quad-stack casket magazine holding sixty 5.56x45mm rounds in a wider lower body that tapers into a standard AR-15 magwell.",
          layers=[L("HDG_AR15_M4A1_SurefireMag60", "magazine")],
          parents=[P("ar15_magwell", MAGWELL, True)]),
+
+    dict(defName="HDG_AR15_Magazine_PMAG40", slot="magazine", massKg=0.15, capacity=40, capacity458=13,
+         label="40-round polymer magazine",
+         description="Tan polymer box magazine, longer than the usual one, with a waffle pattern pressed into its sides. Holds forty 5.56mm rounds.",
+         layers=[L("HDG_AR15_MagPmag40", "magazine")],
+         magazineStack=dict(bodyTop=40, bodyBottom=525, followerY=478),
+         parents=[P("ar15_magwell", MAGWELL, True)]),
+    dict(defName="HDG_AR15_Magazine_D60", slot="magazine", massKg=0.3, capacity=60,
+         cartridge=dict(boreMm=5.56),
+         label="60-round polymer drum",
+         description="Polymer drum magazine that hangs no lower than a box magazine half its size. A lever on its side takes the spring's load off while it is filled. Holds sixty 5.56mm rounds.",
+         layers=[L("HDG_AR15_MagD60", "magazine")],
+         parents=[P("ar15_magwell", MAGWELL, True)]),
+    dict(defName="HDG_AR15_Grip_SIG", slot="pistol_grip", massKg=0.08,
+         label="SIG pistol grip",
+         description="Tan polymer pistol grip with a steep angle, a high beavertail and roughened side panels.",
+         layers=[L("HDG_AR15_GripSig", "grip")],
+         parents=[P("ar15_grip_mount", GRIP_MOUNT, True)]),
+    dict(defName="HDG_AR15_Stock_SLK", slot="stock", massKg=0.24,
+         label="SL-K compact stock",
+         description="Short tan collapsible stock with a sloping cheek rest and a rubber butt pad. A shroud keeps its release lever from catching on gear.",
+         layers=[L("HDG_AR15_StockSlk", "stock")],
+         parents=[P("ar15_stock_carbine", CARBINE_STOCK, True)]),
 
     # ---- CMMG Banshee 9x19mm Radial Delayed Blowback conversion suite (MkGs + Mk4)
     dict(defName="HDG_AR15_Lower_BansheeMkGs", slot="lower_receiver", required=True, massKg=0.24,
@@ -941,7 +1042,8 @@ PARTS = [
          description="Cold hammer-forged 16.5-inch free-floating heavy 5.56x45mm barrel for the M27 IAR, fitted with an integral bayonet lug and heavy HK barrel nut.",
          layers=[L("HDG_AR15_M27_Barrel165", "barrel")],
          parents=[P("hk416_barrel_seat", BARREL_SEAT, True)],
-         sockets=[S("ar15_muzzle_thread", (2151, 205)), S("hk416_gas_journal", (1660, 185)), S("hk416_handguard_mount", BARREL_SEAT)]),
+         sockets=[S("ar15_muzzle_thread", (2151, 205)), S("hk416_gas_journal", (1660, 185)), S("hk416_handguard_mount", BARREL_SEAT),
+                  S("hk416_front_sight_seat", HK416_SIGHT_COLLAR)]),
     dict(defName="HDG_AR15_GasBlock_M27", slot="gas_block", required=True, massKg=0.14, adjustableGas=True,
          label="HK416 / M27 piston gas block",
          description="Pinned steel short-stroke piston gas block with a forward gas cylinder regulator and integrated side sling loop.",
@@ -1010,6 +1112,8 @@ SETUP = {
     "HDG_AR15_Magazine_EPM30": dict(magazineGrip=(1060, 470)),
     "HDG_AR15_Magazine_PMAG30": dict(magazineGrip=(1055, 460)),
     "HDG_AR15_Magazine_Surefire60": dict(magazineGrip=(1080, 500)),
+    "HDG_AR15_Magazine_PMAG40": dict(magazineGrip=(1060, 470)),
+    "HDG_AR15_Magazine_D60": dict(magazineGrip=(1085, 480)),
     "HDG_AR15_Magazine_Glock33": dict(magazineGrip=(990, 470)),
     "HDG_AR15_Magazine_Glock17": dict(magazineGrip=(1005, 400)),
     "HDG_AR15_Magazine_9mm_ARC33": dict(magazineGrip=(1070, 470)),
@@ -1019,6 +1123,7 @@ SETUP = {
     "HDG_AR15_Stock_B5": dict(stockSupport=(390, 440)),
     "HDG_AR15_Stock_RipStock": dict(stockSupport=(390, 420)),
     "HDG_AR15_Stock_HKE1": dict(stockSupport=(370, 430)),
+    "HDG_AR15_Stock_SLK": dict(stockSupport=(310, 365)),
     "HDG_AR15_Light_M600": dict(thumbSwitch=(1442, 204)),
     "HDG_AR15_Light_M600_Top": dict(thumbSwitch=(1442, 131)),
     "HDG_AR15_Light_M600_Bottom": dict(thumbSwitch=(1466, 261)),
@@ -1067,6 +1172,27 @@ PART_STATS = {
     "HDG_AR15_Optic_Vudu": dict(stats=ST(aimSpeed=-2.6, momentOfInertia=0.002), sight="LowPowerVariableOptic"),
     "HDG_AR15_OpticMount_TA51": dict(stats=ST(aimSpeed=-0.325)),
     "HDG_AR15_Optic_TA11": dict(stats=ST(aimSpeed=-1.95), sight="Scope"),
+    "HDG_AR15_Optic_RMR_RM35": dict(stats=ST(aimSpeed=-0.3), sight="Reflex"),
+    "HDG_AR15_Optic_Razor": dict(stats=ST(aimSpeed=-2.6, momentOfInertia=0.002), sight="LowPowerVariableOptic"),
+    "HDG_AR15_Optic_Tango6T": dict(stats=ST(aimSpeed=-2.7, momentOfInertia=0.002), sight="LowPowerVariableOptic"),
+    "HDG_AR15_ScopeMount_Geissele": dict(stats=ST(aimSpeed=-0.3)),
+    "HDG_AR15_ScopeMount_SIG": dict(stats=ST(aimSpeed=-0.3)),
+    # A folded sight has no sight line; it only weighs a little.
+    "HDG_AR15_RearSight_KAC": dict(stats=ST(aimSpeed=-0.05)),
+    "HDG_AR15_RearSight_KAC_Up": dict(stats=ST(aimSpeed=-0.15), sight="IronRear"),
+    "HDG_AR15_FrontSight_KAC": dict(stats=ST(aimSpeed=-0.05, massPositionMeters=0.3)),
+    "HDG_AR15_FrontSight_KAC_Up": dict(stats=ST(aimSpeed=-0.15, massPositionMeters=0.3), sight="IronFront"),
+    "HDG_AR15_FrontSight_HK416": dict(stats=ST(aimSpeed=-0.15, massPositionMeters=0.38), sight="IronFront"),
+    "HDG_AR15_BipodAdapter_KAC": dict(stats=ST(massPositionMeters=0.28)),
+    "HDG_AR15_Muzzle_3Prong": dict(stats=ST(recoilImpulse=-0.4, muzzleRise=-0.4, aimSpeed=-0.325, massPositionMeters=0.48,
+                                            lengthExtensionMeters=0.04)),
+    "HDG_AR15_Magazine_PMAG40": dict(stats=ST(aimSpeed=-0.9, momentOfInertia=0.003, massPositionMeters=-0.04)),
+    "HDG_AR15_Magazine_D60": dict(stats=ST(aimSpeed=-1.45, momentOfInertia=0.005, massPositionMeters=-0.03)),
+    "HDG_AR15_Grip_SIG": dict(stats=ST(aimSpeed=2.8, aimStability=3, massPositionMeters=-0.05)),
+    "HDG_AR15_Stock_SLK": dict(stats=ST(aimSpeed=3.1, momentOfInertia=0.002, massPositionMeters=-0.12),
+                               stock=dict(adjustable=True, retractedOffset=0, extendedOffset=-5,
+                                          retractedSupport=0.85, extendedSupport=0.93,
+                                          retractedLengthMeters=0.18, extendedLengthMeters=0.26)),
     # Barrels: a longer barrel adds velocity and range and settles the muzzle, but swings slower.
     "HDG_AR15_Barrel_145": dict(stats=ST(mechanicalPrecision=1, momentOfInertia=0.008, massPositionMeters=0.18415)),
     "HDG_AR15_Barrel_103": dict(stats=ST(mechanicalPrecision=-2, momentOfInertia=0.004, rangeAdjustmentPercent=-12,
@@ -1193,12 +1319,13 @@ def part_research(def_name):
     if any(k in def_name for k in (
         "_M16A4", "_Grip_MOE", "_RIS2", "_M5RAS", "_M4RAS", "_RailPanel_", "_Light_",
         "_Foregrip_", "_Barrel_103", "_Stock_B5", "_Buffer_HK",
-        "_GasBlock_LowProfile", "_GasBlock_SLRSentry", "_Mag_PMAG",
+        "_GasBlock_LowProfile", "_GasBlock_SLRSentry", "_Mag_PMAG", "_Magazine_PMAG40", "_Magazine_D60",
+        "_Grip_SIG", "_Stock_SLK", "RearSight_KAC", "FrontSight_KAC", "_BipodAdapter_",
     )):
         return ["HelodHighAutomaticRifle"]
     if any(k in def_name for k in (
         "_M16A1", "_AutoA1", "_Grip_A1", "_Stock_A1", "_20Pencil",
-        "_Handguard_A1", "_Muzzle_A1", "_Mag_20", "_ActionBuffer_Rifle",
+        "_Handguard_A1", "_Muzzle_A1", "_Muzzle_3Prong", "_Mag_20", "_ActionBuffer_Rifle",
         "_Buffer_Rifle", "_GasTube_Rifle", "_FrontSightBlock",
     )):
         return ["HelodLowAutomaticRifle"]
@@ -1216,6 +1343,10 @@ def build():
         boxes.setdefault(entry["texture"], (entry["x"], entry["y"], entry["width"], entry["height"]))
         if entry["variant"] in ("chamber", "magazine"):
             rounds.setdefault(entry["variant"], (entry["x"], entry["y"]))
+    # Accessories traced from other models have their own manifest, on a canvas that stands lower (extra_art.py).
+    with open(os.path.join(TEX_DIR, "manifest.json"), encoding="utf-8") as f:
+        for entry in json.load(f)["parts"].values():
+            boxes[entry["file"][:-4]] = (entry["x"], entry["y"] - DOWN, entry["w"], entry["h"])
     # Where a cartridge's image sits (top-left) when chambered, and at the top of a magazine.
     by_name = {part["defName"]: part for part in PARTS}
     assert not set(SETUP) - set(by_name), set(SETUP) - set(by_name)

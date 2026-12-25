@@ -10,4 +10,8 @@
   <HDG_Socket_mlok_bottom>M-LOK slots under the handguard</HDG_Socket_mlok_bottom>
   <HDG_Socket_ar15_stock_fixed>receiver extension for a fixed stock</HDG_Socket_ar15_stock_fixed>
   <HDG_Socket_m870_long_barrel>barrel as long as the magazine tube</HDG_Socket_m870_long_barrel>
+  <HDG_Slot_backup_optic>Backup optic</HDG_Slot_backup_optic>
+  <HDG_Socket_ta11_eyepiece>eyepiece of a TA11 scope</HDG_Socket_ta11_eyepiece>
+  <HDG_Socket_hk416_front_sight_seat>front sight collar of an HK416 barrel</HDG_Socket_hk416_front_sight_seat>
+  <HDG_Conflict_LowRingsRearSight>Conflicts with {1}: in rings this low, the eyepiece of a scope lies where the rear sight is.</HDG_Conflict_LowRingsRearSight>
 </LanguageData>

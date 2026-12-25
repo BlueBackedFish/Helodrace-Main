@@ -13,7 +13,7 @@ public sealed partial class Checks
         List<GraphWeaponPartDef> Scopes(string size) => all.Where(p => p.parents.Any(l => l.type == size)).ToList();
         List<GraphWeaponPartDef> Mounts(string size) => all.Where(p => p.sockets.Any(s => s.type == size)).ToList();
         string Names(IEnumerable<GraphWeaponPartDef> parts) => string.Join(", ", parts.Select(p => p.defName));
-        Check(Scopes(wide).Count == 3 && Mounts(wide).Count == 3 && Scopes(narrow).Count == 1 && Mounts(narrow).Count == 1
+        Check(Scopes(wide).Count == 5 && Mounts(wide).Count == 5 && Scopes(narrow).Count == 1 && Mounts(narrow).Count == 1
               && Scopes(wide).Concat(Scopes(narrow)).All(p => p.shared && p.slot == "optic" && p.PositionLink?.body != null),
             $"30 mm: {Names(Scopes(wide))} on {Names(Mounts(wide))}; 1 inch: {Names(Scopes(narrow))} on {Names(Mounts(narrow))}");
 

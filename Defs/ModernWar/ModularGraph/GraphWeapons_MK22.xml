@@ -168,9 +168,13 @@
           <li>optic_mount</li>
           <li>optic</li>
           <li>magnifier</li>
+          <li>backup_optic</li>
+          <li>front_sight</li>
+          <li>rear_sight</li>
           <li>rail_handguard_top</li>
           <li>underbarrel</li>
           <li>rail_handguard_bottom</li>
+          <li>bipod</li>
         </slots>
       </li>
       <li>

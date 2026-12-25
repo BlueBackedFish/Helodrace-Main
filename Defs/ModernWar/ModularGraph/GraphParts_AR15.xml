@@ -1030,6 +1030,321 @@
         <anchor>960,122</anchor>
       </li>
     </parents>
+    <sockets>
+      <li><type>ta11_eyepiece</type><point>735,24</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Optic_RMR_RM35</defName>
+    <label>Lumicon RMR on RM35 saddle</label>
+    <description>Tiny reflex sight on a saddle that straps around the eyepiece of a TA11 scope. The shooter lifts their head a little and uses the dot up close, then drops back to the scope for a longer shot.</description>
+    <family>AR15</family>
+    <slot>backup_optic</slot>
+    <requiredResearch><li>HelodAdvancedWeaponOptics</li></requiredResearch>
+    <massKg>0.06</massKg>
+    <shared>true</shared>
+    <internalStats><aimSpeed>-0.3</aimSpeed></internalStats>
+    <sight><kind>Reflex</kind></sight>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_OpticRmrRm35</texPath>
+        <offset>710,-85</offset>
+        <size>114,109</size>
+        <layer>19.7</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ta11_eyepiece</type>
+        <positions>true</positions>
+        <anchor>735,24</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Optic_Razor</defName>
+    <label>Razor 1-6x scope</label>
+    <description>Variable-power scope in a bronze-coloured 30 mm tube, from true 1x to 6x, with a bright dot at the centre of its reticle. The wide eyepiece is forgiving of where the shooter's head is.</description>
+    <family>AR15</family>
+    <slot>optic</slot>
+    <requiredResearch><li>HelodAdvancedWeaponOptics</li></requiredResearch>
+    <massKg>0.61</massKg>
+    <shared>true</shared>
+    <internalStats><aimSpeed>-2.6</aimSpeed><momentOfInertia>0.002</momentOfInertia></internalStats>
+    <sight><kind>LowPowerVariableOptic</kind></sight>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_ScopeRazor</texPath>
+        <offset>709,-46</offset>
+        <size>618,140</size>
+        <layer>1.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>scope_tube_30mm</type>
+        <positions>true</positions>
+        <anchor>1085.5,34.5</anchor>
+        <body>709~1327</body>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Optic_Tango6T</defName>
+    <label>Tango6T 1-6x scope</label>
+    <description>Rugged variable-power scope in a tan 30 mm tube, from 1x to 6x. A ribbed ring in front of the eyepiece changes the power, and its reticle carries marks for bullet drop.</description>
+    <family>AR15</family>
+    <slot>optic</slot>
+    <requiredResearch><li>HelodAdvancedWeaponOptics</li></requiredResearch>
+    <massKg>0.63</massKg>
+    <shared>true</shared>
+    <internalStats><aimSpeed>-2.7</aimSpeed><momentOfInertia>0.002</momentOfInertia></internalStats>
+    <sight><kind>LowPowerVariableOptic</kind></sight>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_ScopeTango6t</texPath>
+        <offset>634,-38</offset>
+        <size>659,133</size>
+        <layer>1.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>scope_tube_30mm</type>
+        <positions>true</positions>
+        <anchor>1072,36</anchor>
+        <body>634~1293</body>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_ScopeMount_Geissele</defName>
+    <label>Geissele 30 mm scope mount</label>
+    <description>One-piece aluminium mount that holds a 30 mm tube in two rings over a bridge. The front ring reaches ahead of the clamp, so the scope sits forward and high enough for an upright head.</description>
+    <family>AR15</family>
+    <slot>optic_mount</slot>
+    <requiredResearch><li>HelodAdvancedWeaponOptics</li></requiredResearch>
+    <massKg>0.2</massKg>
+    <shared>true</shared>
+    <internalStats><aimSpeed>-0.3</aimSpeed></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_ScopeMountGeissele</texPath>
+        <offset>883,-11</offset>
+        <size>342,161</size>
+        <layer>19.6</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>picatinny_receiver_front</type>
+        <positions>true</positions>
+        <anchor>1070,135</anchor>
+        <screws><li>902,135</li><li>1094,135</li></screws>
+        <clamp>883~1112</clamp>
+        <body>883~1225</body>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>scope_tube_30mm</type><point>1085.5,34.5</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_ScopeMount_SIG</defName>
+    <label>SIG Alpha4 30 mm scope mount</label>
+    <description>One-piece tan mount with two rings for a 30 mm tube and windows cut through its bridge to save weight. It holds the scope at the height of a head-up stance.</description>
+    <family>AR15</family>
+    <slot>optic_mount</slot>
+    <requiredResearch><li>HelodAdvancedWeaponOptics</li></requiredResearch>
+    <massKg>0.21</massKg>
+    <shared>true</shared>
+    <internalStats><aimSpeed>-0.3</aimSpeed></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_ScopeMountSig</texPath>
+        <offset>927,-9</offset>
+        <size>290,155</size>
+        <layer>19.6</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>picatinny_receiver_front</type>
+        <positions>true</positions>
+        <anchor>1070,135</anchor>
+        <screws><li>950,135</li><li>1070,135</li></screws>
+        <clamp>927~1100</clamp>
+        <body>927~1217</body>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>scope_tube_30mm</type><point>1072,36</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_RearSight_KAC</defName>
+    <label>KAC folding rear sight</label>
+    <description>Rail-mounted rear sight with its aperture folded down flat, out of the way of a scope. It has to be raised before it can be used.</description>
+    <family>AR15</family>
+    <slot>rear_sight</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.05</massKg>
+    <shared>true</shared>
+    <internalStats><aimSpeed>-0.05</aimSpeed></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_SightRearKac</texPath>
+        <offset>708,99</offset>
+        <size>134,49</size>
+        <layer>18</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>picatinny_receiver_rear</type>
+        <positions>true</positions>
+        <anchor>830,135</anchor>
+        <screws><li>806,135</li></screws>
+        <clamp>794~818</clamp>
+      </li>
+    </parents>
+    <conflicts>
+      <li>
+        <part>HDG_AR15_ScopeMount_30Low</part>
+        <reasonKey>HDG_Conflict_LowRingsRearSight</reasonKey>
+      </li>
+    </conflicts>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_RearSight_KAC_Up</defName>
+    <label>KAC folding rear sight, raised</label>
+    <description>Rail-mounted rear sight with its aperture standing up. A drum on its side sets the range. It needs a front sight to aim with.</description>
+    <family>AR15</family>
+    <slot>rear_sight</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.05</massKg>
+    <shared>true</shared>
+    <internalStats><aimSpeed>-0.15</aimSpeed></internalStats>
+    <sight><kind>IronRear</kind></sight>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_SightRearKacUp</texPath>
+        <offset>770,38</offset>
+        <size>72,110</size>
+        <layer>18</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>picatinny_receiver_rear</type>
+        <positions>true</positions>
+        <anchor>830,135</anchor>
+        <screws><li>806,135</li></screws>
+        <clamp>794~818</clamp>
+        <body>770~842</body>
+      </li>
+    </parents>
+    <conflicts>
+      <li>
+        <part>HDG_AR15_ScopeMount_30Low</part>
+        <reasonKey>HDG_Conflict_LowRingsRearSight</reasonKey>
+      </li>
+    </conflicts>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_FrontSight_KAC</defName>
+    <label>KAC folding front sight</label>
+    <description>Rail-mounted front sight with its post folded down flat, so that it does not show in a scope. It has to be raised before it can be used.</description>
+    <family>AR15</family>
+    <slot>front_sight</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.05</massKg>
+    <shared>true</shared>
+    <internalStats><aimSpeed>-0.05</aimSpeed><massPositionMeters>0.3</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_SightFrontKac</texPath>
+        <offset>1576,107</offset>
+        <size>120,42</size>
+        <layer>18</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>picatinny_handguard_top</type>
+        <positions>true</positions>
+        <anchor>1560,130</anchor>
+        <screws><li>1680,131</li></screws>
+        <clamp>1660~1697</clamp>
+        <body>1576~1697</body>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_FrontSight_KAC_Up</defName>
+    <label>KAC folding front sight, raised</label>
+    <description>Rail-mounted front sight with its post standing up at the end of the handguard. It needs a rear sight to aim with.</description>
+    <family>AR15</family>
+    <slot>front_sight</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.05</massKg>
+    <shared>true</shared>
+    <internalStats><aimSpeed>-0.15</aimSpeed><massPositionMeters>0.3</massPositionMeters></internalStats>
+    <sight><kind>IronFront</kind></sight>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_SightFrontKacUp</texPath>
+        <offset>1578,49</offset>
+        <size>118,100</size>
+        <layer>18</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>picatinny_handguard_top</type>
+        <positions>true</positions>
+        <anchor>1560,130</anchor>
+        <screws><li>1680,131</li></screws>
+        <clamp>1660~1697</clamp>
+        <body>1578~1697</body>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_FrontSight_HK416</defName>
+    <label>HK416 front sight</label>
+    <description>Tall front sight that folds on a steel collar around the barrel, ahead of the handguard. The long barrel of the M27 has a seat for it. It needs a rear sight to aim with.</description>
+    <family>AR15</family>
+    <slot>front_sight</slot>
+    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
+    <massKg>0.09</massKg>
+    <internalStats><aimSpeed>-0.15</aimSpeed><massPositionMeters>0.38</massPositionMeters></internalStats>
+    <sight><kind>IronFront</kind></sight>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_SightFrontHk416</texPath>
+        <offset>1919,26</offset>
+        <size>46,206</size>
+        <layer>18</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>hk416_front_sight_seat</type>
+        <positions>true</positions>
+        <anchor>1941,205</anchor>
+      </li>
+    </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -2777,6 +3092,39 @@
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_BipodAdapter_KAC</defName>
+    <label>KAC bipod adapter</label>
+    <description>Steel block that clamps under a handguard rail and carries a sling stud, so that a bipod made for hunting rifles fits a rail.</description>
+    <family>AR15</family>
+    <slot>rail_handguard_bottom</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.07</massKg>
+    <shared>true</shared>
+    <internalStats><massPositionMeters>0.28</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_BipodAdapter</texPath>
+        <offset>1586,257</offset>
+        <size>128,69</size>
+        <layer>16.3</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>picatinny_handguard_bottom</type>
+        <positions>true</positions>
+        <anchor>1392,262</anchor>
+        <screws><li>1632,262</li><li>1680,262</li></screws>
+        <clamp>1586~1714</clamp>
+        <body>1586~1714</body>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>bipod_stud</type><point>1657,288</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Muzzle_A2</defName>
     <label>A2 flash hider</label>
     <description>Birdcage flash hider closed on the underside to keep dust down when firing prone.</description>
@@ -2985,6 +3333,42 @@
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_M16A1_USGIA1FlashHider</texPath>
         <offset>2337,179</offset>
         <size>109,54</size>
+        <layer>16</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_muzzle_thread</type>
+        <positions>true</positions>
+        <anchor>2377,205</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Muzzle_3Prong</defName>
+    <label>three-prong flash hider</label>
+    <description>Early flash hider with three long open prongs. It breaks up the flash well, but the open prongs catch on brush.</description>
+    <family>AR15</family>
+    <slot>muzzle</slot>
+    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
+    <massKg>0.05</massKg>
+    <muzzle>2446,205</muzzle>
+    <muzzleDevice>
+      <flashSuppression>0.6</flashSuppression>
+      <coneSpread>9</coneSpread>
+      <blastGainDb>-0.5</blastGainDb>
+      <jets>
+        <li><angle>60</angle><strength>0.4</strength></li>
+        <li><angle>-60</angle><strength>0.4</strength></li>
+      </jets>
+    </muzzleDevice>
+    <internalStats><recoilImpulse>-0.4</recoilImpulse><muzzleRise>-0.4</muzzleRise><aimSpeed>-0.325</aimSpeed><lengthExtensionMeters>0.04</lengthExtensionMeters><massPositionMeters>0.48</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_Muzzle3prong</texPath>
+        <offset>2336,177</offset>
+        <size>110,55</size>
         <layer>16</layer>
       </li>
     </layers>
@@ -3340,6 +3724,188 @@
         <type>ar15_magwell</type>
         <positions>true</positions>
         <anchor>1000,250</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Magazine_PMAG40</defName>
+    <label>40-round polymer magazine</label>
+    <description>Tan polymer box magazine, longer than the usual one, with a waffle pattern pressed into its sides. Holds forty 5.56mm rounds.</description>
+    <family>AR15</family>
+    <slot>magazine</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.15</massKg>
+    <capacity>40</capacity>
+    <capacity458>13</capacity458>
+    <magazineRound>961,214</magazineRound>
+    <magazineGrip>1060,470</magazineGrip>
+    <magazineStack>
+      <roundSize>142,24</roundSize>
+      <rounds>
+        <li>1032.0,226.0,0.0</li>
+        <li>1032.0,238.2,0.0</li>
+        <li>1032.0,250.3,0.0</li>
+        <li>1031.5,262.4,0.0</li>
+        <li>1031.0,274.5,0.0</li>
+        <li>1030.6,286.6,0.0</li>
+        <li>1030.3,298.7,0.0</li>
+        <li>1030.2,310.8,-0.0</li>
+        <li>1030.2,322.0,-0.7</li>
+        <li>1030.3,333.3,-1.4</li>
+        <li>1030.5,344.4,-2.1</li>
+        <li>1030.8,355.7,-2.8</li>
+        <li>1031.3,367.0,-3.5</li>
+        <li>1031.9,378.3,-4.1</li>
+        <li>1032.6,389.6,-4.8</li>
+        <li>1033.4,400.9,-5.4</li>
+        <li>1034.3,412.1,-6.1</li>
+        <li>1035.4,423.4,-6.7</li>
+        <li>1036.6,434.7,-7.3</li>
+        <li>1037.9,446.1,-7.9</li>
+        <li>1039.3,457.3,-8.5</li>
+        <li>1040.8,468.6,-9.0</li>
+        <li>1042.4,479.9,-9.6</li>
+        <li>1044.1,491.2,-10.2</li>
+        <li>1046.0,502.5,-10.7</li>
+        <li>1048.0,513.7,-11.3</li>
+        <li>1050.1,525.0,-11.8</li>
+        <li>1052.3,536.3,-12.3</li>
+        <li>1054.6,547.6,-12.8</li>
+        <li>1057.0,558.8,-13.3</li>
+        <li>1059.5,570.0,-13.7</li>
+        <li>1062.1,581.3,-14.2</li>
+        <li>1064.9,592.5,-14.7</li>
+        <li>1067.7,603.7,-15.1</li>
+        <li>1070.6,614.9,-15.6</li>
+        <li>1073.7,626.0,-16.0</li>
+        <li>1076.8,637.2,-16.4</li>
+        <li>1080.1,648.4,-16.8</li>
+        <li>1083.4,659.5,-17.2</li>
+        <li>1086.8,670.5,-17.6</li>
+      </rounds>
+    </magazineStack>
+    <magazineStack458>
+      <singleStack>true</singleStack>
+      <roundSize>145,35</roundSize>
+      <rounds>
+        <li>1033.5,231.5,0.0</li>
+        <li>1032.7,270.4,0.0</li>
+        <li>1031.7,309.3,0.0</li>
+        <li>1032.0,345.4,-2.2</li>
+        <li>1033.6,381.6,-4.4</li>
+        <li>1036.4,417.8,-6.4</li>
+        <li>1040.3,454.0,-8.3</li>
+        <li>1045.5,490.3,-10.1</li>
+        <li>1051.9,526.4,-11.9</li>
+        <li>1059.3,562.5,-13.5</li>
+        <li>1067.9,598.5,-15.0</li>
+        <li>1077.6,634.4,-16.3</li>
+        <li>1088.2,670.1,-17.6</li>
+      </rounds>
+    </magazineStack458>
+    <internalStats><aimSpeed>-0.9</aimSpeed><momentOfInertia>0.003</momentOfInertia><massPositionMeters>-0.04</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_MagPmag40</texPath>
+        <offset>950,214</offset>
+        <size>249,585</size>
+        <layer>5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_magwell</type>
+        <positions>true</positions>
+        <anchor>1000,250</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Magazine_D60</defName>
+    <label>60-round polymer drum</label>
+    <description>Polymer drum magazine that hangs no lower than a box magazine half its size. A lever on its side takes the spring's load off while it is filled. Holds sixty 5.56mm rounds.</description>
+    <family>AR15</family>
+    <slot>magazine</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.3</massKg>
+    <capacity>60</capacity>
+    <cartridge>
+      <boreMm>5.56</boreMm>
+    </cartridge>
+    <magazineRound>961,214</magazineRound>
+    <magazineGrip>1085,480</magazineGrip>
+    <internalStats><aimSpeed>-1.45</aimSpeed><momentOfInertia>0.005</momentOfInertia><massPositionMeters>-0.03</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_MagD60</texPath>
+        <offset>946,213</offset>
+        <size>275,463</size>
+        <layer>5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_magwell</type>
+        <positions>true</positions>
+        <anchor>1000,250</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Grip_SIG</defName>
+    <label>SIG pistol grip</label>
+    <description>Tan polymer pistol grip with a steep angle, a high beavertail and roughened side panels.</description>
+    <family>AR15</family>
+    <slot>pistol_grip</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.08</massKg>
+    <shared>true</shared>
+    <internalStats><aimSpeed>2.8</aimSpeed><aimStability>3</aimStability><massPositionMeters>-0.05</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_GripSig</texPath>
+        <offset>629,270</offset>
+        <size>182,301</size>
+        <layer>15.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_grip_mount</type>
+        <positions>true</positions>
+        <anchor>700,330</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Stock_SLK</defName>
+    <label>SL-K compact stock</label>
+    <description>Short tan collapsible stock with a sloping cheek rest and a rubber butt pad. A shroud keeps its release lever from catching on gear.</description>
+    <family>AR15</family>
+    <slot>stock</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.24</massKg>
+    <shared>true</shared>
+    <stockSupport>310,365</stockSupport>
+    <internalStats><aimSpeed>3.1</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>-0.12</massPositionMeters></internalStats>
+    <stock><adjustable>true</adjustable><retractedOffset>0</retractedOffset><extendedOffset>-5</extendedOffset><retractedSupport>0.85</retractedSupport><extendedSupport>0.93</extendedSupport><retractedLengthMeters>0.18</retractedLengthMeters><extendedLengthMeters>0.26</extendedLengthMeters></stock>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_StockSlk</texPath>
+        <offset>208,158</offset>
+        <size>399,261</size>
+        <layer>9</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_stock_carbine</type>
+        <positions>true</positions>
+        <anchor>430,210</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -4131,6 +4697,7 @@
       <li><type>ar15_muzzle_thread</type><point>2151,205</point></li>
       <li><type>hk416_gas_journal</type><point>1660,185</point></li>
       <li><type>hk416_handguard_mount</type><point>1170,205</point></li>
+      <li><type>hk416_front_sight_seat</type><point>1941,205</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 

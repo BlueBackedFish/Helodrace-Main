@@ -35,7 +35,7 @@ public sealed partial class Checks
             }
         foreach (string grip in grips)
             if (Fit(factory, "HDG_M870_StockAdapter_LEO", grip) == null || Fit(factory, "HDG_M870_StockAdapter_AGR", grip) != null) wrong.Add(grip);
-        Check(wrong.Count == 0 && stocks.Length == 6 && grips.Length == 6, $"Both M870 adapters take the {stocks.Length} AR-15 stocks, and the one without a grip takes the {grips.Length} AR-15 grips ({string.Join("; ", wrong)})");
+        Check(wrong.Count == 0 && stocks.Length == 7 && grips.Length == 7, $"Both M870 adapters take the {stocks.Length} AR-15 stocks, and the one without a grip takes the {grips.Length} AR-15 grips ({string.Join("; ", wrong)})");
         List<GraphWeaponPartDef> back = Fit(factory, "HDG_M870_StockAdapter_LEO", "HDG_AR15_Stock_PRS", "HDG_AR15_Grip_Hogue", "HDG_M870_Stock_Walnut");
         Check(back != null && back.Count == factory.Count && back.All(factory.Contains), "The walnut stock pushes the adapter off with all it carries");
         Check(Fit(factory, "HDG_M870_Magazine_10") == null && Fit(factory, "HDG_M870_Barrel_26", "HDG_M870_Magazine_10") != null, "The ten-round tube needs the 26-inch barrel");

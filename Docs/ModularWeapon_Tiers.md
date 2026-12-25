@@ -130,3 +130,10 @@ M1014는 신축식 개머리판과 고정식 개머리판이 저마다 권총손
 - M870 총몸은 M500처럼 윗면, 옆면, 아랫면을 나누어 칠한다.
 - 어댑터는 총몸과 만나는 모서리의 높이와 면 경계(지붕·옆면·배)를 총몸에 맞춘다. 면 경계는 `marks`에 `"drawn": true`를 주어 우리 그림 좌표로 이어 그린다.
 - M700 섀시 3종은 볼트 손잡이 홈을 우리 볼트 위치(x 946~971)에 맞춘다. `warp`로 홈 부근만 옮기고, 홈 자체는 `marks`(`drawn`)로 손잡이보다 조금 넓게 그린다.
+- AR-15 부속 16종(KAC 접이식 가늠쇠·가늠자의 접힌 것과 세운 것, HK416 가늠쇠, KAC 양각대 어댑터, PMAG 40, D-60, Razor, Tango6T, 가이슬리와 SIG 마운트, RM35에 올린 RMR, SL-K, SIG 손잡이, 세 갈래 소염기)은 탈콥 모델에서 땄다(`ArtSource/AR15Vector/gltf_map.json`, `traced.json`). AR-15 그림은 원래 `manifest.json`에서 나오지만, 이 부속은 `extra_art.py`가 그려 `ArtSource/FullTextures/Weapons/ModularGraph/AR15/manifest.json`에 적고 `build_defs.py`가 둘을 합친다. 높은 조준경이 잘리지 않게 300px 낮춰 그리고(`DOWN`) 부품 정의에서 되돌린다.
+- `gltf_map.json`의 `turn`은 물체를 경첩(앞뒤 cm, 위아래 cm)을 축으로 돌린다. 접힌 가늠자를 90° 세울 때 쓴다.
+- 접힌 가늠자는 `sight`가 없어 조준에 쓰이지 않고, 세운 것만 쓰인다. 세운 가늠자는 `body`가 있어 조준경 접안부 밑에 들어가지 않는다. 저상형 링은 접힌 가늠자와도 함께 달지 못한다(`HDG_Conflict_LowRingsRearSight`).
+- 보조 조준경은 칸이 따로다(`backup_optic`). TA11이 소켓 `ta11_eyepiece`를 낸다. 배율 조준경과 반사식 조준경이 함께 있으면 거리마다 둘 중 나은 값을 쓴다(`GraphWeaponStats.Sight`).
+- 양각대 어댑터는 총열덮개 아래 레일에 물려 소켓 `bipod_stud`를 내므로, M700의 해리스 양각대가 아래 레일이 있는 총에 달린다.
+- HK416 가늠쇠는 M27 총열의 가스 블록 앞 고리(`hk416_front_sight_seat`)에 달린다. 탈콥 모델에서도 그 자리다.
+- AR-15 부속 추가 뒤 게임 전체 검사: 통과 1809, 실패 4(전부터 있던 M1A1·M2 카빈 탄창 그림 2, 총성 설정 1, SAA 총성 1).

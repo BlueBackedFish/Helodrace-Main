@@ -10,4 +10,8 @@
   <HDG_Socket_mlok_bottom>총열덮개 아래 M-LOK 홈</HDG_Socket_mlok_bottom>
   <HDG_Socket_ar15_stock_fixed>고정식 개머리판용 버퍼 튜브</HDG_Socket_ar15_stock_fixed>
   <HDG_Socket_m870_long_barrel>탄창관만큼 긴 총열</HDG_Socket_m870_long_barrel>
+  <HDG_Slot_backup_optic>보조 조준경</HDG_Slot_backup_optic>
+  <HDG_Socket_ta11_eyepiece>TA11 조준경 접안부</HDG_Socket_ta11_eyepiece>
+  <HDG_Socket_hk416_front_sight_seat>HK416 총열의 가늠쇠 고리 자리</HDG_Socket_hk416_front_sight_seat>
+  <HDG_Conflict_LowRingsRearSight>{1}와(과) 함께 달 수 없음: 링이 낮아 조준경 접안부가 가늠자 자리에 놓입니다.</HDG_Conflict_LowRingsRearSight>
 </LanguageData>

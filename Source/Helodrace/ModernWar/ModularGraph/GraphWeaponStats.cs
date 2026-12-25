@@ -127,7 +127,7 @@ namespace Helodrace.ModernWar.ModularGraph
             if (grip?.stats != null) input.Add(new ModularStatPart { stats = grip.stats });
             if (thumbSwitch && grip?.thumbSwitchStats != null) input.Add(new ModularStatPart { stats = grip.thumbSwitchStats });
             bool magnifier = false, ironFront = false, ironRear = false;
-            ModularSightKind? optic = null;
+            ModularSightKind? optic = null, window = null;
             foreach (GraphPartNode node in nodes)
             {
                 GraphWeaponPartDef part = node.def;
@@ -148,6 +148,7 @@ namespace Helodrace.ModernWar.ModularGraph
                     if (part.sight.ironPair) ironRear = true;
                 }
                 else if (kind == ModularSightKind.IronRear) ironRear = true;
+                else if (kind == ModularSightKind.Holographic || kind == ModularSightKind.Reflex) window = kind;
                 else if (kind != null) optic = kind;
             }
             // The eye looks through the magnifier into the sight: one clamped ahead of the sight shows nothing.
@@ -161,21 +162,22 @@ namespace Helodrace.ModernWar.ModularGraph
                     ammunition = true,
                 });
             return ModularWeaponStatConverter.Resolve(frame.internalStats, input, gasFlow,
-                Sight(optic, magnifier, ironFront && ironRear));
+                Sight(optic, window, magnifier, ironFront && ironRear));
         }
 
         /// <summary>
-        /// The rifle's sight line: the optic if one is fitted, a magnifier behind a reflex or
-        /// holographic sight, and iron sights seen through an unmagnified window.
+        /// The rifle's sight line: the scope if one is fitted, with a small reflex sight on it for close targets; else
+        /// a reflex or holographic sight, with a magnifier behind it or iron sights seen through its window.
         /// </summary>
-        private static ModularWeaponSightPerformance Sight(ModularSightKind? optic, bool magnifier, bool irons)
+        private static ModularWeaponSightPerformance Sight(ModularSightKind? optic, ModularSightKind? window, bool magnifier, bool irons)
         {
-            if (optic == null)
+            if (optic == null && window == null)
                 return irons ? ModularWeaponSightPerformance.For(ModularSightKind.IronRear, false)
                     : new ModularWeaponSightPerformance();
-            bool window = optic == ModularSightKind.Holographic || optic == ModularSightKind.Reflex;
-            ModularWeaponSightPerformance result = ModularWeaponSightPerformance.For(optic.Value, window && magnifier);
-            if (window && !magnifier && irons)
+            ModularWeaponSightPerformance result = ModularWeaponSightPerformance.For(optic ?? window.Value, optic == null && magnifier);
+            if (optic != null && window != null)
+                result.TakeBest(ModularWeaponSightPerformance.For(window.Value, false));
+            if (optic == null && !magnifier && irons)
                 result.TakeBest(ModularWeaponSightPerformance.For(ModularSightKind.IronRear, false));
             return result;
         }

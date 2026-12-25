@@ -1528,6 +1528,7 @@ public sealed partial class Checks : GameComponent
         foreach (int wait in BipodChecks(map, spot)) yield return wait;
         foreach (int wait in SupportChecks(map, spot)) yield return wait;
         foreach (int wait in PumpChecks(map, spot)) yield return wait;
+        foreach (int wait in AccessoryChecks(map, spot)) yield return wait;
         foreach (int wait in LanceChecks(map, spot)) yield return wait;
         // Slings, sleepers' guns, rain and shimmer.
         foreach (int wait in CarryChecks(map, spot)) yield return wait;

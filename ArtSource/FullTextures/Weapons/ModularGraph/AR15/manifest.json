@@ -1,0 +1,121 @@
+{
+  "canvas_px": [
+    2600,
+    1300
+  ],
+  "parts": {
+    "g_ar15_bipod_adapter": {
+      "file": "HDG_AR15_BipodAdapter.png",
+      "x": 1586,
+      "y": 557,
+      "w": 128,
+      "h": 69
+    },
+    "g_ar15_grip_sig": {
+      "file": "HDG_AR15_GripSig.png",
+      "x": 629,
+      "y": 570,
+      "w": 182,
+      "h": 301
+    },
+    "g_ar15_mag_d60": {
+      "file": "HDG_AR15_MagD60.png",
+      "x": 946,
+      "y": 513,
+      "w": 275,
+      "h": 463
+    },
+    "g_ar15_mag_pmag40": {
+      "file": "HDG_AR15_MagPmag40.png",
+      "x": 950,
+      "y": 514,
+      "w": 249,
+      "h": 585
+    },
+    "g_ar15_muzzle_3prong": {
+      "file": "HDG_AR15_Muzzle3prong.png",
+      "x": 2336,
+      "y": 477,
+      "w": 110,
+      "h": 55
+    },
+    "g_ar15_optic_rmr_rm35": {
+      "file": "HDG_AR15_OpticRmrRm35.png",
+      "x": 710,
+      "y": 215,
+      "w": 114,
+      "h": 109
+    },
+    "g_ar15_scope_mount_geissele": {
+      "file": "HDG_AR15_ScopeMountGeissele.png",
+      "x": 883,
+      "y": 289,
+      "w": 342,
+      "h": 161
+    },
+    "g_ar15_scope_mount_sig": {
+      "file": "HDG_AR15_ScopeMountSig.png",
+      "x": 927,
+      "y": 291,
+      "w": 290,
+      "h": 155
+    },
+    "g_ar15_scope_razor": {
+      "file": "HDG_AR15_ScopeRazor.png",
+      "x": 709,
+      "y": 254,
+      "w": 618,
+      "h": 140
+    },
+    "g_ar15_scope_tango6t": {
+      "file": "HDG_AR15_ScopeTango6t.png",
+      "x": 634,
+      "y": 262,
+      "w": 659,
+      "h": 133
+    },
+    "g_ar15_sight_front_hk416": {
+      "file": "HDG_AR15_SightFrontHk416.png",
+      "x": 1919,
+      "y": 326,
+      "w": 46,
+      "h": 206
+    },
+    "g_ar15_sight_front_kac": {
+      "file": "HDG_AR15_SightFrontKac.png",
+      "x": 1576,
+      "y": 407,
+      "w": 120,
+      "h": 42
+    },
+    "g_ar15_sight_front_kac_up": {
+      "file": "HDG_AR15_SightFrontKacUp.png",
+      "x": 1578,
+      "y": 349,
+      "w": 118,
+      "h": 100
+    },
+    "g_ar15_sight_rear_kac": {
+      "file": "HDG_AR15_SightRearKac.png",
+      "x": 708,
+      "y": 399,
+      "w": 134,
+      "h": 49
+    },
+    "g_ar15_sight_rear_kac_up": {
+      "file": "HDG_AR15_SightRearKacUp.png",
+      "x": 770,
+      "y": 338,
+      "w": 72,
+      "h": 110
+    },
+    "g_ar15_stock_slk": {
+      "file": "HDG_AR15_StockSlk.png",
+      "x": 208,
+      "y": 458,
+      "w": 399,
+      "h": 261
+    }
+  },
+  "extra": "ArtSource/AR15Vector/extra.svg"
+}

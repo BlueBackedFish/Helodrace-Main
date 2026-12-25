@@ -148,7 +148,7 @@
       </li>
       <li>
         <key>rail</key>
-        <slots><li>top_rail</li><li>optic_mount</li><li>optic</li><li>magnifier</li><li>side_rail</li><li>rail_handguard_side</li><li>rail_handguard_bottom</li></slots>
+        <slots><li>top_rail</li><li>optic_mount</li><li>optic</li><li>magnifier</li><li>backup_optic</li><li>front_sight</li><li>rear_sight</li><li>side_rail</li><li>rail_handguard_side</li><li>rail_handguard_bottom</li><li>bipod</li></slots>
       </li>
       <li>
         <key>ammo</key>
