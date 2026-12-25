@@ -262,22 +262,26 @@
       <g id="hipower_slide__slide_z_0_7__1_1" inkscape:label="slide z 0.7..1.1">
         <path id="hipower_slide__slide_z_0_7__1_1_0" d="M579.00,116.50 L580.00,117.50 L580.00,155.50 L579.00,156.50 L484.75,156.50 A3.28,3.28 0 0 1 483.76,159.71 A3.28,3.28 0 0 1 481.25,162.00 L143.25,162.00 L142.25,161.00 L142.25,154.00 L143.25,153.25 L143.25,149.25 L142.00,148.25 L142.00,142.50 A40.99,40.99 0 0 1 156.50,111.00 L250.25,112.25 L261.50,112.50 L262.50,113.00 L264.75,112.50 L305.75,113.00 L307.25,114.50 L305.50,115.75 A21.40,21.40 0 0 0 301.25,130.25 L300.25,131.25 L234.50,128.50 L233.50,132.25 L233.50,133.50 L234.00,133.75 L300.25,136.50 L301.25,137.50 A4.58,4.58 0 0 0 301.75,141.44 A4.58,4.58 0 0 0 305.00,143.75 L356.25,143.75 L361.00,142.25 L362.00,141.25 L362.75,139.25 L362.75,125.75 L361.00,118.25 L358.00,115.00 L359.00,113.75 L448.75,115.25 L579.00,116.50 Z M239.37,143.24 A1.73,1.73 0 1 0 235.90,143.24 A1.73,1.73 0 1 0 239.37,143.24 Z M465.75,163.00 L481.75,163.00 L482.75,164.00 L483.25,169.50 L489.00,182.00 L488.00,183.00 L465.75,183.00 L464.75,182.00 L464.75,164.00 Z" style="fill:#3e4249;fill-rule:evenodd;stroke:none" />
       </g>
+      <g id="hipower_slide__drawn" inkscape:label="drawn">
+        <path id="hipower_slide__front" d="M475,120 H576 V154 H484 Q475.5,154.5 474,163.2 H474 Z" style="fill:#34373d;stroke:none" />
+        <path id="hipower_slide__front_bevel" d="M475,111.6 L576,113.9 V120 H475 Z" style="fill:#2a2d32;stroke:none" />
+        <path id="hipower_slide__nose" d="M576,117.5 H578.7 V156.5 H576 Z" style="fill:#2a2d32;stroke:none" />
+        <path id="hipower_slide__front_lower" d="M466.5,163.2 H474 Q475.5,154.5 484,154 H576 V187.5 H466.5 Z" style="fill:#2a2d32;stroke:none" />
+        <path id="hipower_slide__front_lower_edge" d="M466.5,187.5 H576 V191 H466.5 Z" style="fill:#212428;stroke:none" />
+        <path id="hipower_slide__groove_0" d="M189.20,161 h3.4 L200.87,124 h-3.4 Z" style="fill:#2a2d32;stroke:none" />
+        <path id="hipower_slide__groove_1" d="M197.50,161 h3.4 L209.17,124 h-3.4 Z" style="fill:#2a2d32;stroke:none" />
+        <path id="hipower_slide__groove_2" d="M205.80,161 h3.4 L217.47,124 h-3.4 Z" style="fill:#2a2d32;stroke:none" />
+        <path id="hipower_slide__groove_3" d="M214.10,161 h3.4 L225.77,124 h-3.4 Z" style="fill:#2a2d32;stroke:none" />
+        <path id="hipower_slide__groove_4" d="M222.40,161 h3.4 L234.07,124 h-3.4 Z" style="fill:#2a2d32;stroke:none" />
+        <path id="hipower_slide__groove_5" d="M230.70,161 h3.4 L242.37,124 h-3.4 Z" style="fill:#2a2d32;stroke:none" />
+        <path id="hipower_slide__groove_6" d="M239.00,161 h3.4 L250.67,124 h-3.4 Z" style="fill:#2a2d32;stroke:none" />
+        <path id="hipower_slide__groove_7" d="M247.30,161 h3.4 L258.97,124 h-3.4 Z" style="fill:#2a2d32;stroke:none" />
+        <path id="hipower_slide__groove_8" d="M255.60,161 h3.4 L267.27,124 h-3.4 Z" style="fill:#2a2d32;stroke:none" />
+        <path id="hipower_slide__groove_9" d="M263.90,161 h3.4 L275.57,124 h-3.4 Z" style="fill:#2a2d32;stroke:none" />
+        <circle id="hipower_slide__pin_hole" cx="237.7" cy="145.1" r="2.9" style="fill:#212428;stroke:none" />
+      </g>
       <g id="hipower_slide__extractor" inkscape:label="extractor">
         <path id="hipower_slide__extractor_0" d="M233.75,126.50 L298.25,129.25 L299.25,130.25 L299.00,137.50 L298.00,138.50 L296.75,138.50 L233.75,135.75 L232.25,134.25 L232.00,133.25 L232.25,128.50 Z" style="fill:#4b5057;fill-rule:evenodd;stroke:none" />
-      </g>
-      <g id="hipower_slide__drawn" inkscape:label="drawn">
-        <path id="hipower_slide__lug" d="M467,160 H577 V183 H467 Z" style="fill:#3e4249;stroke:none" />
-        <path id="hipower_slide__groove_0" d="M163,113 H165.6 V157 H163 Z" style="fill:#2a2d32;stroke:none" />
-        <path id="hipower_slide__groove_1" d="M168.5,113 H171.1 V157 H168.5 Z" style="fill:#2a2d32;stroke:none" />
-        <path id="hipower_slide__groove_2" d="M174,113 H176.6 V157 H174 Z" style="fill:#2a2d32;stroke:none" />
-        <path id="hipower_slide__groove_3" d="M179.5,113 H182.1 V157 H179.5 Z" style="fill:#2a2d32;stroke:none" />
-        <path id="hipower_slide__groove_4" d="M185,113 H187.6 V157 H185 Z" style="fill:#2a2d32;stroke:none" />
-        <path id="hipower_slide__groove_5" d="M190.5,113 H193.1 V157 H190.5 Z" style="fill:#2a2d32;stroke:none" />
-        <path id="hipower_slide__groove_6" d="M196,113 H198.6 V157 H196 Z" style="fill:#2a2d32;stroke:none" />
-        <path id="hipower_slide__groove_7" d="M201.5,113 H204.1 V157 H201.5 Z" style="fill:#2a2d32;stroke:none" />
-        <path id="hipower_slide__groove_8" d="M207,113 H209.6 V157 H207 Z" style="fill:#2a2d32;stroke:none" />
-        <path id="hipower_slide__groove_9" d="M212.5,113 H215.1 V157 H212.5 Z" style="fill:#2a2d32;stroke:none" />
-        <path id="hipower_slide__groove_10" d="M218,113 H220.6 V157 H218 Z" style="fill:#2a2d32;stroke:none" />
       </g>
     </g>
     <g id="g_hipower_safety" inkscape:label="g_hipower_safety">

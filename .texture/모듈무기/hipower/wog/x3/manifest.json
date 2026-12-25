@@ -1,0 +1,55 @@
+{
+  "weapon": "HiPower",
+  "source": "ArtSource/HiPowerVector/hipower.svg",
+  "canvas_px": [
+    680,
+    506
+  ],
+  "scale_px_per_cm": 24.04592,
+  "picatinny_pitch_px": 24.0,
+  "reference": {
+    "overall_length": {
+      "cm": 19.92
+    },
+    "source": "WOG model browning_hp scaled to the published size of the gun (197 mm long without the hammer spur, 127 mm high)"
+  },
+  "legacyScale": null,
+  "parts": {
+    "g_hipower_safety": {
+      "file": "HDG_HiPower_Safety.png",
+      "x": 147,
+      "y": 151,
+      "w": 59,
+      "h": 38,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_hipower_slide": {
+      "file": "HDG_HiPower_Slide.png",
+      "x": 141,
+      "y": 98,
+      "w": 439,
+      "h": 94,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_hipower_slide_inner": {
+      "file": "HDG_HiPower_SlideInner.png",
+      "x": 141,
+      "y": 98,
+      "w": 439,
+      "h": 95,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_hipower_slide_stop": {
+      "file": "HDG_HiPower_SlideStop.png",
+      "x": 251,
+      "y": 145,
+      "w": 132,
+      "h": 33,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    }
+  }
+}

@@ -1,8 +1,10 @@
 """What the World of Guns model leaves out of ArtSource/HiPowerVector/hipower.svg. Safe to run again.
 
 Run after the trace (wog_auto.py dims and derive, wog_trace.py; map in wog_map.json). Canvas px, 24.04592 px/cm.
-* the grasping grooves at the rear of the slide, which the model keeps in its normal map only;
-* the front of the slide below the frame line in the tone of the slide, so that it parts from the frame's dust cover;
+* the grasping grooves of the slide, too shallow (0.8 mm) for a depth step of the trace: every other one of the model's
+  nineteen slanted cuts (all of them blur into a check pattern at the game's 0.4 scale), under the extractor;
+* the front of the slide, which the model sets back twice: 1.06 cm from the centre line at the rear, 0.89 above and 0.62
+  below. One tone darker for each, the bevels along its top and bottom edges one more;
 * the rounds go: the game draws the chambered round and those in the magazine itself.
 
     python -I ArtSource/HiPowerVector/shade_parts.py
@@ -18,13 +20,34 @@ UNUSED = ("g_hipower_chamber_round", "g_hipower_magazine_rounds", "g_hipower_bar
 # Open air on the gun too: the notch between the hammer spur and the slide, and the tip of the trigger over its guard.
 OPEN = [["g_hipower_hammer", "g_hipower_slide"], ["g_hipower_hammer", "g_hipower_slide_inner"],
         ["g_hipower_trigger", "g_hipower_receiver"], ["g_hipower_trigger", "g_hipower_receiver_inner"]]
-SLIDE, GROOVE = "#3e4249", "#2a2d32"
-GROOVES = dict(first=163, count=11, pitch=5.5, width=2.6, top=113, bottom=157)
-LUG = (467, 160, 577, 183)
+GROOVE, FRONT, LOWER, EDGE = "#2a2d32", "#34373d", "#2a2d32", "#212428"
+# Deep side of the first groove at the slide's lower edge, x step to the next, lean (px right per px up), width, y range.
+GROOVES = dict(first=189.2, count=10, pitch=8.3, lean=0.2235, width=3.4, top=124, bottom=161)
+STEP = 475  # where the front is set back
+TOP = [(475, 111.6), (576, 113.9)]  # the slide's upper edge
 
 
-def rect(name, x0, y0, x1, y1, tone):
-    return '<path id="hipower_%s" d="M%g,%g H%g V%g H%g Z" style="fill:%s;stroke:none" />' % (name, x0, y0, x1, y1, x0, tone)
+def shape(name, d, tone):
+    return '<path id="hipower_slide__%s" d="%s" style="fill:%s;stroke:none" />' % (name, d, tone)
+
+
+def drawn():
+    (x0, y0), (x1, y1) = TOP
+    shapes = [
+        shape("front", "M%g,120 H%g V154 H484 Q475.5,154.5 474,163.2 H%g Z" % (STEP, x1, STEP - 1), FRONT),
+        shape("front_bevel", "M%g,%g L%g,%g V120 H%g Z" % (x0, y0, x1, y1, x0), LOWER),
+        shape("nose", "M576,117.5 H578.7 V156.5 H576 Z", LOWER),
+        shape("front_lower", "M466.5,163.2 H474 Q475.5,154.5 484,154 H576 V187.5 H466.5 Z", LOWER),
+        shape("front_lower_edge", "M466.5,187.5 H576 V191 H466.5 Z", EDGE),
+    ]
+    g = GROOVES
+    lean = lambda y: (g["bottom"] - y) * g["lean"]
+    for i in range(g["count"]):
+        x = g["first"] + i * g["pitch"]
+        shapes.append(shape("groove_%d" % i, "M%.2f,%g h%g L%.2f,%g h%g Z" % (
+            x, g["bottom"], g["width"], x + g["width"] + lean(g["top"]), g["top"], -g["width"]), GROOVE))
+    shapes.append('<circle id="hipower_slide__pin_hole" cx="237.7" cy="145.1" r="2.9" style="fill:%s;stroke:none" />' % EDGE)
+    return shapes
 
 
 def main():
@@ -40,16 +63,11 @@ def main():
     dims["allowGaps"] = OPEN
     with open(DIMENSIONS, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(dims, indent=2, ensure_ascii=False) + "\n")
-    shapes = [rect("slide__lug", *LUG, SLIDE)]
-    g = GROOVES
-    for i in range(g["count"]):
-        x = g["first"] + i * g["pitch"]
-        shapes.append(rect("slide__groove_%d" % i, x, g["top"], x + g["width"], g["bottom"], GROOVE))
+    shapes = drawn()
     block = '\n      <g id="hipower_slide__drawn" inkscape:label="drawn">\n        ' + "\n        ".join(shapes) + "\n      </g>"
-    head, tail = text.split('<g id="g_hipower_slide" ', 1)
-    end = re.search(r"\n    </g>", tail).start()  # last child: drawn over the traced shapes
+    head, tail = text.split('\n      <g id="hipower_slide__extractor" ', 1)  # drawn over the slide, under the extractor
     with open(SVG, "w", encoding="utf-8", newline="\n") as f:
-        f.write(head + '<g id="g_hipower_slide" ' + tail[:end] + block + tail[end:])
+        f.write(head + block + '\n      <g id="hipower_slide__extractor" ' + tail)
 
 
 if __name__ == "__main__":
