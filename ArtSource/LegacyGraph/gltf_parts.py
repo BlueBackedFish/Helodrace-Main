@@ -12,6 +12,8 @@ Nothing is drawn by hand on top of it. The result goes to
   "parts": {name: {"file": "build1", "objects": ["regex", ...], "ramp": [far color, ..., near color],
                    "range_cm": [far, near] (depth from the middle of the gun), "flat": step, "faces": degrees, "contrast": share of the ramp between faces that meet,
                    "paint": [[x0, y0, x1, y1, ramp], ...] (faces of another material: those centred in the canvas box),
+                   "relief": {...} (faces from the normal maps instead of the mesh, see gltf_relief.py; bare steel takes "steel_ramp"), "open": supersampled px
+                   (faces thinner than twice this join a neighbour),
                    "join": [[x, y, x, y], ...] (two canvas points on faces that the mesh splits but the real part does not), "clip_cm": [rear, front], "from_cm": depth (what lies further in is left out: the far wall seen through a port),
                    "panel": [[x0, y0, x1, y1, far cm, near cm], ...] (a sunk panel whose edge is too soft to split the face: what lies between the two depths in the box is a face of its own),
                    "solid": [[x0, y0, x1, y1], ...] (everything in the box is one face),
@@ -53,6 +55,7 @@ sys.path.insert(0, HERE)
 
 from dimensions import SCALE_PX_PER_CM  # noqa: E402
 from extra_parts import path  # noqa: E402
+from gltf_relief import RES, relief  # noqa: E402
 from PIL import Image, ImageDraw  # noqa: E402
 from wog_trace import BASE_GROW, SS, STEP_MIN_AREA, boundary_loops, clean, grow, loops_d, raster, shrink, trace_mask  # noqa: E402
 
@@ -154,6 +157,15 @@ def fill_from_neighbours(label, where):
             return
         flat[todo] = found
         todo = todo[found < 0]
+
+
+def fill_apart(label, where, steel):
+    """``fill_from_neighbours``, but steel takes the labels of steel and the rest those of the rest, as far as there are any."""
+    for part in (steel, ~steel):
+        own = np.where(part, label, -1)
+        fill_from_neighbours(own, where & part)
+        label[part] = own[part]
+    fill_from_neighbours(label, where)
 
 
 def round_open(mask, steps):
@@ -285,8 +297,8 @@ def straightened(label, reach, smooth=True):
     return out
 
 
-def face_shapes(face, z, base, offset, spec):
-    """One flat shape per face of the model, far ones first."""
+def face_shapes(face, z, base, offset, spec, steel=()):
+    """One flat shape per face of the model, far ones first. Faces listed in ``steel`` take the ramp "steel_ramp"."""
     spot = lambda x, y: (round((y - offset[1]) * SS), round((x - offset[0]) * SS))
     window = lambda x0, y0, x1, y1: tuple(slice(max(a, 0), max(b, 0)) for a, b in zip(spot(x0, y0), spot(x1, y1)))
     for x0, y0, x1, y1, far, near in spec.get("panel", ()):
@@ -304,6 +316,7 @@ def face_shapes(face, z, base, offset, spec):
     for x0, y0, x1, y1 in spec.get("join", ()):
         face[face == face[spot(x1, y1)]] = face[spot(x0, y0)]
     label = np.full(face.shape, -1)
+    fill = (lambda label: fill_apart(label, base, np.isin(face, list(steel)))) if len(steel) else (lambda label: fill_from_neighbours(label, base))
     ys, xs = np.nonzero(face >= 0)
     order = np.argsort(face[ys, xs], kind="stable")
     ys, xs = ys[order], xs[order]
@@ -312,11 +325,11 @@ def face_shapes(face, z, base, offset, spec):
         if len(fy) < FACE_MIN_AREA * SS * SS:
             continue
         window = slice(fy.min(), fy.max() + 1), slice(fx.min(), fx.max() + 1)
-        own = round_open(face[window] == i, FACE_OPEN)
+        own = round_open(face[window] == i, spec.get("open", FACE_OPEN))
         if own.sum() >= FACE_MIN_AREA * SS * SS:
             label[window][own] = i
     if "line" in spec:
-        fill_from_neighbours(label, base)
+        fill(label)
         while "small" in spec:
             # The smallest piece goes first, so that small ones side by side can still make one that stays.
             piece = np.where(np.isin(label, wheels), -1, islands(label))
@@ -326,7 +339,7 @@ def face_shapes(face, z, base, offset, spec):
             if size[k] >= min(spec["small"] * SS * SS, label.size):
                 break
             label[piece == k] = -1
-            fill_from_neighbours(label, base)
+            fill(label)
         label = np.where(base, straightened(label, spec["line"][1] * SS), -1)
         fill_from_neighbours(label, base)
         # What was filled has no depth of its own.
@@ -337,6 +350,7 @@ def face_shapes(face, z, base, offset, spec):
     wheels = [np.unique(label[known]).tolist().index(w) for w in wheels]
     number, at = np.unique(label[known], return_inverse=True)
     depth = np.bincount(at, z[known]) / np.bincount(at)
+    metal = np.isin(number, list(steel))
     label[known] = at
     fill_from_neighbours(label, base)
 
@@ -351,12 +365,12 @@ def face_shapes(face, z, base, offset, spec):
     # Two faces that meet must differ: the large ones keep the tone of their depth, a smaller one goes darker or lighter than those it touches.
     contrast, done = spec.get("contrast", FACE_CONTRAST), set()
     for i in np.argsort(-np.bincount(label[label >= 0])):
-        met = [a if b == i else b for (a, b), n in border.items() if i in (a, b) and n >= FACE_BORDER]
+        met = [a if b == i else b for (a, b), n in border.items() if i in (a, b) and n >= FACE_BORDER and metal[a] == metal[b]]
         above = [tone[k] + contrast for k in met if k in done and depth[k] <= depth[i]]
         below = [tone[k] - contrast for k in met if k in done and depth[k] > depth[i]]
         tone[i] = np.clip(min([max([tone[i], *above]), *below]), 0, 1)
         done.add(i)
-    ramps = [spec["ramp"]] * len(number)
+    ramps = [spec["steel_ramp" if m else "ramp"] for m in metal]
     ys, xs = np.nonzero(label >= 0)
     size = np.bincount(label[ys, xs])
     cx, cy = (o + np.bincount(label[ys, xs], at) / size / SS for o, at in zip(offset, (xs, ys)))
@@ -452,7 +466,7 @@ def above_bore(here, offset, canvas):
     return clean(out, 2)
 
 
-def shapes(objects, spec, canvas):
+def shapes(objects, spec, canvas, folder=None):
     """SVG shapes of one part, far steps first."""
     moved = place(spec, canvas)
     tris, faces = [], 0
@@ -512,6 +526,13 @@ def shapes(objects, spec, canvas):
         if "above_bore" in spec:
             out.append(path(loops_d(trace_mask(above_bore(here, offset, canvas), offset, 4)), blend(ramp, spec["above_bore"])))
         return out + marks
+    if "relief" in spec:
+        seen, high, steel, corner = relief(folder, spec["objects"], moved, canvas, spec["relief"], spec.get("clip_cm", (-1e9, 1e9)))
+        rows, columns = (np.clip(((np.arange(n) + 0.5) / SS + o - c) * RES, 0, m - 1).astype(int)
+                         for n, o, c, m in zip(here.shape, offset[::-1], corner[::-1], seen.shape))
+        number, z = np.where(here, seen[np.ix_(rows, columns)], -1), np.where(here, high[np.ix_(rows, columns)], z)
+        share = np.bincount(seen[seen >= 0], steel[seen >= 0]) / np.maximum(np.bincount(seen[seen >= 0]), 1)
+        return under + face_shapes(number, z, base, offset, spec, np.flatnonzero(share > 0.5)) + marks
     if "faces" in spec:
         return under + face_shapes(number, z, base, offset, spec) + marks
     lo, hi = spec["range_cm"]
@@ -539,7 +560,7 @@ def trace_part(job):
                     v = np.c_[v[:, 0], (v[:, 1:] - [up, forward]) @ [[c, s], [-s, c]] + [up, forward]]
             found.append((v + [0, 0, sum(d for p, d in spec.get("move_cm", {}).items() if re.search(p, own))], f))
     assert found, "%s: no object matches %s" % (name, spec["objects"])
-    return shapes(found, spec, canvas)
+    return shapes(found, spec, canvas, os.path.join(models, spec["file"]))
 
 
 def main():
