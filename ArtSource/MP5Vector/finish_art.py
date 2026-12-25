@@ -131,7 +131,7 @@ class Drawing:
 def selector(d):
     """The ambidextrous selector with its engraved bullet marks; the model has a lever on the left side only.
 
-    Places and colours follow a photograph of that housing: a long box of seven red bullets above the hub (automatic), one
+    Places and colours follow a photograph of that housing: a long box of seven red bullets, outlines only, above the hub (automatic), one
     red bullet ahead of it (single shots), one white bullet crossed out below it (safe). The lever has the outline of the
     model's own (50 px/cm from forward -4, up 19), raised so that the white line on its hub points at single shots.
     """
@@ -141,7 +141,7 @@ def selector(d):
     housing.remove(lever)
     housing.append(lever)                                # over the housing: the traced axle end showed through a hole in it
 
-    def box(f0, f1, u, count, colour, crossed=False):
+    def box(f0, f1, u, count, colour, crossed=False, hollow=False):
         h = 0.36                                         # half height of the box
         d.path(lever, rect(f0, f1, u - h, u + h), P[0])
         d.path(lever, rect(f0, f1, u - h, u + h), colour, 0.09)
@@ -150,13 +150,13 @@ def selector(d):
             a, r = f0 + 0.1 + step * i + 0.06, 0.17
             b = a + step - 0.12
             d.path(lever, "M%.2f,%.2f H%.2f Q%.2f,%.2f %.2f,%.2f Q%.2f,%.2f %.2f,%.2f H%.2f Z" % (
-                X(a), Y(u + r), X(b - 0.3), X(b - 0.08), Y(u + r), X(b), Y(u), X(b - 0.08), Y(u - r), X(b - 0.3), Y(u - r), X(a)), colour)
+                X(a), Y(u + r), X(b - 0.3), X(b - 0.08), Y(u + r), X(b), Y(u), X(b - 0.08), Y(u - r), X(b - 0.3), Y(u - r), X(a)), colour, *([0.07] if hollow else []))
         if crossed:
             for tone, width in ((P[0], 0.2), (colour, 0.08)):    # a dark edge keeps the cross clear of the bullet
                 for s in (1, -1):
                     d.path(lever, "M%.2f,%.2f L%.2f,%.2f" % (X(f0 + 0.1), Y(u - s * (h - 0.1)), X(f1 - 0.1), Y(u + s * (h - 0.1))), tone, width)
 
-    box(2.45, 9.05, 16.42, 7, RED)
+    box(2.45, 9.05, 16.42, 7, RED, hollow=True)
     box(6.25, 7.45, 14.35, 1, RED)
     box(4.05, 5.25, 13.15, 1, WHITE, crossed=True)
 

@@ -346,13 +346,13 @@
       <ns0:g id="mp5_trigger_group__fire_selector_lever" ns2:label="fire_selector_lever">
         <ns0:path id="mp5_hand_19" d="M918.28,452.18 H1076.99 V469.49 H918.28 Z" style="fill:#19191a;fill-rule:evenodd;stroke:none" />
         <ns0:path id="mp5_hand_20" d="M918.28,452.18 H1076.99 V469.49 H918.28 Z" style="fill:none;stroke:#b23a2e;stroke-width:2.16;stroke-linecap:round;stroke-linejoin:round" />
-        <ns0:path id="mp5_hand_21" d="M922.13,456.75 H934.02 Q939.31,456.75 941.23,460.84 Q939.31,464.92 934.02,464.92 H922.13 Z" style="fill:#b23a2e;fill-rule:evenodd;stroke:none" />
-        <ns0:path id="mp5_hand_22" d="M944.11,456.75 H956.00 Q961.29,456.75 963.21,460.84 Q961.29,464.92 956.00,464.92 H944.11 Z" style="fill:#b23a2e;fill-rule:evenodd;stroke:none" />
-        <ns0:path id="mp5_hand_23" d="M966.10,456.75 H977.99 Q983.28,456.75 985.20,460.84 Q983.28,464.92 977.99,464.92 H966.10 Z" style="fill:#b23a2e;fill-rule:evenodd;stroke:none" />
-        <ns0:path id="mp5_hand_24" d="M988.08,456.75 H999.97 Q1005.26,456.75 1007.18,460.84 Q1005.26,464.92 999.97,464.92 H988.08 Z" style="fill:#b23a2e;fill-rule:evenodd;stroke:none" />
-        <ns0:path id="mp5_hand_25" d="M1010.07,456.75 H1021.95 Q1027.25,456.75 1029.17,460.84 Q1027.25,464.92 1021.95,464.92 H1010.07 Z" style="fill:#b23a2e;fill-rule:evenodd;stroke:none" />
-        <ns0:path id="mp5_hand_26" d="M1032.05,456.75 H1043.94 Q1049.23,456.75 1051.15,460.84 Q1049.23,464.92 1043.94,464.92 H1032.05 Z" style="fill:#b23a2e;fill-rule:evenodd;stroke:none" />
-        <ns0:path id="mp5_hand_27" d="M1054.04,456.75 H1065.92 Q1071.21,456.75 1073.14,460.84 Q1071.21,464.92 1065.92,464.92 H1054.04 Z" style="fill:#b23a2e;fill-rule:evenodd;stroke:none" />
+        <ns0:path id="mp5_hand_21" d="M922.13,456.75 H934.02 Q939.31,456.75 941.23,460.84 Q939.31,464.92 934.02,464.92 H922.13 Z" style="fill:none;stroke:#b23a2e;stroke-width:1.68;stroke-linecap:round;stroke-linejoin:round" />
+        <ns0:path id="mp5_hand_22" d="M944.11,456.75 H956.00 Q961.29,456.75 963.21,460.84 Q961.29,464.92 956.00,464.92 H944.11 Z" style="fill:none;stroke:#b23a2e;stroke-width:1.68;stroke-linecap:round;stroke-linejoin:round" />
+        <ns0:path id="mp5_hand_23" d="M966.10,456.75 H977.99 Q983.28,456.75 985.20,460.84 Q983.28,464.92 977.99,464.92 H966.10 Z" style="fill:none;stroke:#b23a2e;stroke-width:1.68;stroke-linecap:round;stroke-linejoin:round" />
+        <ns0:path id="mp5_hand_24" d="M988.08,456.75 H999.97 Q1005.26,456.75 1007.18,460.84 Q1005.26,464.92 999.97,464.92 H988.08 Z" style="fill:none;stroke:#b23a2e;stroke-width:1.68;stroke-linecap:round;stroke-linejoin:round" />
+        <ns0:path id="mp5_hand_25" d="M1010.07,456.75 H1021.95 Q1027.25,456.75 1029.17,460.84 Q1027.25,464.92 1021.95,464.92 H1010.07 Z" style="fill:none;stroke:#b23a2e;stroke-width:1.68;stroke-linecap:round;stroke-linejoin:round" />
+        <ns0:path id="mp5_hand_26" d="M1032.05,456.75 H1043.94 Q1049.23,456.75 1051.15,460.84 Q1049.23,464.92 1043.94,464.92 H1032.05 Z" style="fill:none;stroke:#b23a2e;stroke-width:1.68;stroke-linecap:round;stroke-linejoin:round" />
+        <ns0:path id="mp5_hand_27" d="M1054.04,456.75 H1065.92 Q1071.21,456.75 1073.14,460.84 Q1071.21,464.92 1065.92,464.92 H1054.04 Z" style="fill:none;stroke:#b23a2e;stroke-width:1.68;stroke-linecap:round;stroke-linejoin:round" />
         <ns0:path id="mp5_hand_28" d="M1009.66,501.95 H1038.51 V519.27 H1009.66 Z" style="fill:#19191a;fill-rule:evenodd;stroke:none" />
         <ns0:path id="mp5_hand_29" d="M1009.66,501.95 H1038.51 V519.27 H1009.66 Z" style="fill:none;stroke:#b23a2e;stroke-width:2.16;stroke-linecap:round;stroke-linejoin:round" />
         <ns0:path id="mp5_hand_30" d="M1013.50,506.52 H1027.45 Q1032.74,506.52 1034.66,510.61 Q1032.74,514.70 1027.45,514.70 H1013.50 Z" style="fill:#b23a2e;fill-rule:evenodd;stroke:none" />
