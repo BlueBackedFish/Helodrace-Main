@@ -56,6 +56,27 @@ def dot(f, u, r, fill):
     return '<circle cx="%.2f" cy="%.2f" r="%.2f" style="fill:%s"/>' % (X(f), Y(u), r * K, fill)
 
 
+# Accessory rails, painted as on the mod's other guns: square teeth a tone lighter than the body, a dark foot; seen face on, light
+# teeth and dark slots over the full height. Teeth stand where the model has them.
+PITCH, TOOTH = .995, .46
+
+
+def teeth(first, n, u0, u1, fill, f0=-99, f1=99):
+    spans = [(max(first + PITCH * k, f0), min(first + PITCH * k + TOOTH, f1)) for k in range(n)]
+    return poly([[(a, u1), (b, u1), (b, u0), (a, u0)] for a, b in spans], fill)
+
+
+def rail_edge(f0, f1, first, n, tip, root, foot):
+    """A rail seen from the side; the teeth point from ``foot`` to ``tip``, up or down."""
+    middle = root + (foot - root) * .45
+    return [box(f0, f1, *sorted((middle, foot)), M[1]), box(f0, f1, *sorted((root, middle)), M[2]),
+            teeth(first, n, *sorted((root, tip)), M[4], f0, f1)]
+
+
+def rail_face(f0, f1, first, n, u0, u1):
+    return [box(f0, f1, u0, u1, B[1]), teeth(first, n, u0, u1, B[5], f0, f1)]
+
+
 # The hollows between the chambers seen from the side, as heights above and below the axis: with a chamber on top (as the gun is
 # closed), and with the cylinder half a chamber further round.
 FLUTES = {"a": (6.5, [(-1.3, 1.3), (4.3, 5.6), (-5.6, -4.3)]), "b": (6.15, [(1.75, 4.1), (-4.1, -1.75)])}
@@ -94,13 +115,14 @@ def rear(state=""):
 
 
 PARTS = {
-    "frame": [shape("cap", M[1]), box(-18.98, -18.3, 18.9, 21.74, M[1]), shape("hook", M[4], None, 3), shape("barrel", M[2]), shape("frame", F[2]), box(-.05, .95, 17.7, 20.6, F[3]), dot(-1.32, 20.1, .5, F[0]), shape("tube", F[1]), shape("tube_rail", M[2]), shape("latch", M[2]),
-              box(7.9, 17.0, 13.6, 14.6, M[0]), shape("low", M[1]), shape("rail_low", M[2]), shape("shroud", F[3]), shape("rail_top", M[2]), shape("rail_side", M[0]),
-              shape("rail_side_teeth", M[3]), box(8.8, 12.4, 11.5, 12.5, M[0]), shape("fgrip", F[2]),
+    "frame": [shape("cap", M[1]), box(-18.98, -18.3, 18.9, 21.74, M[1]), shape("hook", M[4], None, 3), shape("barrel", M[2]), shape("frame", F[2]), box(-.05, .95, 17.7, 20.6, F[3]), dot(-1.32, 20.1, .5, F[0]), shape("tube", F[1]), shape("tube_rail", M[1]), *rail_edge(-12.35, -3.9, -10.82, 6, 22.68, 22.38, 21.7), box(-12.35, -11.36, 22.38, 22.68, M[4]), box(-4.88, -3.9, 22.38, 22.68, M[4]), shape("latch", M[2]),
+              box(7.9, 17.0, 13.6, 14.6, M[0]), shape("low", M[2]), *rail_edge(7.72, 17.13, 7.72, 10, 12.43, 12.73, 13.2), shape("shroud", F[3]),
+              *rail_edge(2.75, 15.15, 2.75, 13, 20.15, 19.85, 19.35), *rail_face(3.75, 16.13, 3.75, 13, 15.3, 17.35), box(8.8, 12.4, 11.5, 12.5, M[0]), shape("fgrip", F[2]),
               box(8.95, 11.95, 9.75, 10.05, F[0]), box(8.95, 11.95, 8.05, 8.35, F[0]), box(8.95, 11.95, 6.35, 6.65, F[0])],
     "cylinder_turn": cylinder("b", .05),
     "cylinder": cylinder("a"),
-    "sight": [shape("eyepiece", M[1]), shape("sight_foot", M[1]), shape("sight", M[2]), shape("mount", M[3]), shape("sight_teeth", M[4]), shape("sight_lever", M[1]),
+    "sight": [shape("eyepiece", M[1]), shape("sight_foot", M[1]), shape("sight", M[2]), shape("mount", M[3]), *rail_face(-13.2, -2.1, -13.335, 12, 26.74, 28.56),
+              box(-13.2, -2.1, 29.75, 30.16, M[1]), teeth(-13.335, 12, 30.15, 30.45, M[4], -13.2, -2.1), shape("sight_lever", M[1]),
               shape("mount_clamp", M[1])],
     "trigger": [shape("trigger", M[4])],
     "rear": rear(),
