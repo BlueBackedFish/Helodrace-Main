@@ -111,6 +111,14 @@
     {
       "name": "metal_0",
       "hex": "#8b959b"
+    },
+    {
+      "name": "metal_0",
+      "hex": "#b23a2e"
+    },
+    {
+      "name": "metal_0",
+      "hex": "#c8c8c3"
     }
   ],
   "note": "per material, depth step 0 (farthest, darkest) to 5 (nearest)",

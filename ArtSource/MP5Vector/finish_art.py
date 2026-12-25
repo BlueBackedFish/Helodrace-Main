@@ -25,6 +25,7 @@ M = ["#1e1f21", "#27282a", "#313335", "#3c3e41", "#484a4e", "#57595d"]     # par
 P = ["#19191a", "#202022", "#28282a", "#313133", "#3a3a3c", "#444447"]     # black plastic
 S = ["#66686b", "#717377", "#7e8083"]                                     # bare steel: bolt, muzzle lugs
 GLASS = "#8b959b"
+RED, WHITE = "#b23a2e", "#c8c8c3"                                        # paint in the engraved selector marks
 
 
 def q(tag):
@@ -127,6 +128,53 @@ class Drawing:
         self.tree.write(SVG, xml_declaration=True, encoding="utf-8")
 
 
+def selector(d):
+    """The ambidextrous selector with its engraved bullet marks; the model has a lever on the left side only.
+
+    Places and colours follow a photograph of that housing: a long box of seven red bullets above the hub (automatic), one
+    red bullet ahead of it (single shots), one white bullet crossed out below it (safe). The lever has the outline of the
+    model's own (50 px/cm from forward -4, up 19), raised so that the white line on its hub points at single shots.
+    """
+    housing, lever = d.group("trigger_group"), d.object("trigger_group", "fire_selector_lever")
+    for c in list(lever):
+        lever.remove(c)
+    housing.remove(lever)
+    housing.append(lever)                                # over the housing: the traced axle end showed through a hole in it
+
+    def box(f0, f1, u, count, colour, crossed=False):
+        h = 0.36                                         # half height of the box
+        d.path(lever, rect(f0, f1, u - h, u + h), P[0])
+        d.path(lever, rect(f0, f1, u - h, u + h), colour, 0.09)
+        step = (f1 - f0 - 0.2) / count
+        for i in range(count):                           # bullets, nose toward the muzzle
+            a, r = f0 + 0.1 + step * i + 0.06, 0.17
+            b = a + step - 0.12
+            d.path(lever, "M%.2f,%.2f H%.2f Q%.2f,%.2f %.2f,%.2f Q%.2f,%.2f %.2f,%.2f H%.2f Z" % (
+                X(a), Y(u + r), X(b - 0.3), X(b - 0.08), Y(u + r), X(b), Y(u), X(b - 0.08), Y(u - r), X(b - 0.3), Y(u - r), X(a)), colour)
+        if crossed:
+            for tone, width in ((P[0], 0.2), (colour, 0.08)):    # a dark edge keeps the cross clear of the bullet
+                for s in (1, -1):
+                    d.path(lever, "M%.2f,%.2f L%.2f,%.2f" % (X(f0 + 0.1), Y(u - s * (h - 0.1)), X(f1 - 0.1), Y(u + s * (h - 0.1))), tone, width)
+
+    box(2.45, 9.05, 16.42, 7, RED)
+    box(6.25, 7.45, 14.35, 1, RED)
+    box(4.05, 5.25, 13.15, 1, WHITE, crossed=True)
+
+    turn = math.radians(16)
+
+    def F(*pts):
+        out = []
+        for x, y in pts:                                 # turned about the hub, thumb piece up
+            dx, dy = (x - 432) / 50, (207 - y) / 50
+            out.append((4.64 + dx * math.cos(turn) + dy * math.sin(turn), 14.86 - dx * math.sin(turn) + dy * math.cos(turn)))
+        return out
+
+    thumb = [(313, 230), (290, 234), (275, 232), (268, 220), (272, 200), (293, 183), (320, 177), (363, 169)]
+    d.path(lever, poly(*F(*thumb, (435, 161), (467, 177), (477, 210), (463, 240), (430, 251), (386, 243), (350, 237))), M[5])
+    d.path(lever, poly(*F(*thumb, (350, 237))), M[4])
+    d.path(lever, poly(*F((432, 203), (475, 203), (475, 210), (432, 210))), WHITE)
+
+
 def furniture(d):
     # slim handguard: two collars and three flutes narrowing toward the muzzle
     flute = lambda r, f, h: poly((20.45, A(0, r)[1]), (31.95, A(0, f)[1]), (31.95, A(0, f + h * 0.7)[1]), (20.45, A(0, r + h)[1]))
@@ -147,27 +195,11 @@ def furniture(d):
         (poly(B(842, 1350), B(860, 1350), B(860, 1490), B(842, 1490)), GLASS)])
     d.path(d.object("handguard_light", "custom_forearm"), ring(33.4, 20.21, 0.33), M[5])
 
-    # trigger housing: grip and guard a step darker, the raised cover round the selector a step lighter
+    # trigger housing: grip and guard a step darker; the side is flat, as on the housing with bullet marks
     grip = poly(A(330, 700), A(430, 380), A(470, 425), A(520, 455), A(642, 466), A(632, 520), A(640, 545), A(560, 800), A(300, 800))
     guard = poly(A(628, 500), A(642, 466), A(690, 459), A(832, 459), A(842, 466), A(870, 466), A(880, 459), A(870, 640), A(640, 640), A(605, 552))
-    cx, cy = A(655, 388)
-    r = 54 / 32
-    cover = "M%.2f,%.2f L%.2f,%.2f V%.2f H%.2f A%.2f,%.2f 0 0 1 %.2f,%.2f Z" % (
-        X(cx), Y(cy + r), X(A(856, 0)[0]), Y(A(0, 413)[1]), Y(cy - r), X(cx), r * K, r * K, X(cx), Y(cy + r))
-    d.flat("trigger_group", "grip_housing", P[3], [(grip, P[2]), (guard, P[1]), (cover, P[4]), (poly(A(400, 316), A(548, 316), A(548, 387), A(400, 387)), P[4])])
-    # Selector: the model has its lever on the left only and shows a bare axle end here. Drawn as the ambidextrous housing has it,
-    # with the outline of the model's own lever (50 px/cm from forward -4, up 19): lever, thumb piece a step darker, slot in the hub.
-    F = lambda *pts: poly(*((x / 50 - 4, 19 - y / 50) for x, y in pts))
-    lever = d.object("trigger_group", "fire_selector_lever")
-    for c in list(lever):
-        lever.remove(c)
-    housing = d.group("trigger_group")
-    housing.remove(lever)
-    housing.append(lever)                                # over the housing: the traced axle end showed through a hole in it
-    d.path(lever, F((268, 220), (272, 200), (293, 183), (320, 177), (363, 169), (435, 161), (467, 177), (477, 210), (463, 240), (430, 251),
-                    (386, 243), (350, 237), (313, 230), (290, 234), (275, 232)), M[5])
-    d.path(lever, F((268, 220), (272, 200), (293, 183), (320, 177), (363, 169), (350, 237), (313, 230), (290, 234), (275, 232)), M[4])
-    d.path(lever, F((406, 208), (411, 195), (452, 198), (457, 209), (453, 218), (408, 216)), M[1])
+    d.flat("trigger_group", "grip_housing", P[3], [(grip, P[2]), (guard, P[1]), (poly(A(400, 316), A(548, 316), A(548, 387), A(400, 387)), P[4])])
+    selector(d)
 
     # fixed stock (40 px/cm from forward -32.37, up 24)
     C = lambda x, y: (x / 40 - 32.37, 24 - y / 40)
@@ -292,7 +324,7 @@ def main():
     with open(path, encoding="utf-8") as f:
         palette = json.load(f)
     known = {c["hex"].lower() for c in palette["colors"]}
-    palette["colors"] += [dict(palette["colors"][0], hex=c) for c in S + [GLASS] if c not in known]
+    palette["colors"] += [dict(palette["colors"][0], hex=c) for c in S + [GLASS, RED, WHITE] if c not in known]
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(palette, f, indent=2)
         f.write("\n")
