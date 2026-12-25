@@ -105,13 +105,13 @@
       <li>HD_HelodFrame</li>
     </exclusionTags>
     <customEffectDescriptions>
-      <li>Body size x90%</li>
+      <li>Body size x95%</li>
       <li>Ear and tail size x85%</li>
     </customEffectDescriptions>
     <modExtensions>
       <li Class="Helodrace.HelodBodyScaleExtension">
-        <bodySizeFactor>0.9</bodySizeFactor>
-        <drawScaleFactor>0.95</drawScaleFactor>
+        <bodySizeFactor>0.95</bodySizeFactor>
+        <drawScaleFactor>0.97</drawScaleFactor>
         <appendageScaleFactor>0.85</appendageScaleFactor>
       </li>
     </modExtensions>
@@ -119,7 +119,7 @@
   <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
     <defName>HD_Gene_PlainsBuild</defName>
     <label>plains build</label>
-    <description>Carriers are light and lean, with long ears and a full tail that shed heat. The build is common among Helods from hot, open plains.</description>
+    <description>Carriers are tall and rangy, with long ears and a full tail that shed heat. The build is common among Helods from hot, open plains.</description>
     <geneClass>Helodrace.Gene_HelodBodyScale</geneClass>
     <iconPath>Icons/HD_Helod</iconPath>
     <displayCategory>Miscellaneous</displayCategory>
@@ -129,13 +129,13 @@
       <li>HD_HelodFrame</li>
     </exclusionTags>
     <customEffectDescriptions>
-      <li>Body size x92%</li>
+      <li>Body size x105%</li>
       <li>Ear and tail size x108%</li>
     </customEffectDescriptions>
     <modExtensions>
       <li Class="Helodrace.HelodBodyScaleExtension">
-        <bodySizeFactor>0.92</bodySizeFactor>
-        <drawScaleFactor>0.96</drawScaleFactor>
+        <bodySizeFactor>1.05</bodySizeFactor>
+        <drawScaleFactor>1.02</drawScaleFactor>
         <appendageScaleFactor>1.08</appendageScaleFactor>
       </li>
     </modExtensions>
@@ -153,14 +153,36 @@
       <li>HD_HelodFrame</li>
     </exclusionTags>
     <customEffectDescriptions>
-      <li>Body size x86%</li>
+      <li>Body size x92%</li>
       <li>Ear and tail size x115%</li>
     </customEffectDescriptions>
     <modExtensions>
       <li Class="Helodrace.HelodBodyScaleExtension">
-        <bodySizeFactor>0.86</bodySizeFactor>
-        <drawScaleFactor>0.93</drawScaleFactor>
+        <bodySizeFactor>0.92</bodySizeFactor>
+        <drawScaleFactor>0.96</drawScaleFactor>
         <appendageScaleFactor>1.15</appendageScaleFactor>
+      </li>
+    </modExtensions>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>HD_Gene_WoodlandBuild</defName>
+    <label>woodland build</label>
+    <description>Carriers are the smallest of the Helods, slight and narrow-framed. The build comes from families of the eastern forests, who lived on small game among close-standing trees.</description>
+    <geneClass>Helodrace.Gene_HelodBodyScale</geneClass>
+    <iconPath>Icons/HD_Helod</iconPath>
+    <displayCategory>Miscellaneous</displayCategory>
+    <biostatCpx>0</biostatCpx>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <exclusionTags>
+      <li>HD_HelodFrame</li>
+    </exclusionTags>
+    <customEffectDescriptions>
+      <li>Body size x84%</li>
+    </customEffectDescriptions>
+    <modExtensions>
+      <li Class="Helodrace.HelodBodyScaleExtension">
+        <bodySizeFactor>0.84</bodySizeFactor>
+        <drawScaleFactor>0.92</drawScaleFactor>
       </li>
     </modExtensions>
   </GeneDef>
