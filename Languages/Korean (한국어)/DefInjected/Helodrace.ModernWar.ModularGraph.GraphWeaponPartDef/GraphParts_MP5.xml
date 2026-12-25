@@ -1,21 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HDG_MP5_Receiver.label>MP5 총몸</HDG_MP5_Receiver.label>
-  <HDG_MP5_Receiver.description>강판을 찍어 내 용접한 총몸입니다. 얇은 벽을 버티도록 옆면에 긴 골이 눌려 있습니다. 탄창 삽입구가 한 몸으로 붙어 있고, 윗면의 돌기에는 집게식 마운트를 물립니다.</HDG_MP5_Receiver.description>
-  <HDG_MP5_Bolt.label>MP5 노리쇠 뭉치</HDG_MP5_Bolt.label>
-  <HDG_MP5_Bolt.description>머리에 롤러 한 쌍이 든 2단 노리쇠입니다. 롤러가 약실 뒤 홈에서 밀려 나와야 무거운 몸통이 뒤로 달릴 수 있어, 압력이 떨어질 때까지 약실이 닫혀 있습니다. 탄창이 비어도 다시 앞으로 닫힙니다.</HDG_MP5_Bolt.description>
-  <HDG_MP5_RecoilSpring.label>MP5 복좌용수철</HDG_MP5_RecoilSpring.label>
-  <HDG_MP5_RecoilSpring.description>유도봉에 끼운 복좌용수철입니다. 노리쇠 몸통 위쪽에 들어가고 뒤끝은 개머리판 앞판에 받쳐집니다.</HDG_MP5_RecoilSpring.description>
+  <HDG_MP5_Receiver.description>강판을 눌러 만들고 탄창 삽입구를 용접해 붙인 총몸입니다. 안에서는 롤러 두 개가 달린 노리쇠가 압력이 떨어질 때까지 버티다가 뒤로 물러나고, 안내봉에 끼운 용수철이 다시 닫아 줍니다. 뒤쪽에는 구멍 네 개를 돌려 고르는 원통형 가늠자가 있습니다.</HDG_MP5_Receiver.description>
   <HDG_MP5_TriggerGroup.label>MP5 방아쇠 뭉치</HDG_MP5_TriggerGroup.label>
   <HDG_MP5_TriggerGroup.description>방아쇠와 공이치기, 차개, 조정간을 한 덩어리로 담은 플라스틱 손잡이 몸체입니다. 핀 두 개로 총몸 아래에 고정합니다.</HDG_MP5_TriggerGroup.description>
   <HDG_MP5_Barrel.label>MP5 8.9인치 총열</HDG_MP5_Barrel.label>
-  <HDG_MP5_Barrel.description>냉간 단조로 만들어 총몸에 압입한 225mm 총열입니다. 약실에 세로 홈이 있어 가스가 탄피를 띄워 주고, 총구 뒤의 돌기 세 개에는 소음기를 빠르게 끼울 수 있습니다.</HDG_MP5_Barrel.description>
+  <HDG_MP5_Barrel.description>총몸에 눌러 끼운 8.9인치 총열입니다. 위로는 장전관이 지나고 끝에는 둥근 테를 두른 가늠쇠가 붙어 있습니다. 총구 뒤의 돌기 세 개에는 소음기를 빠르게 끼울 수 있습니다.</HDG_MP5_Barrel.description>
   <HDG_MP5_Barrel_SD.label>MP5SD 배기공 총열</HDG_MP5_Barrel_SD.label>
-  <HDG_MP5_Barrel_SD.description>약실 바로 앞에 작은 구멍을 여러 줄 뚫은 146mm 총열입니다. 가스를 둘레의 소음기로 빼내, 보통 탄도 음속보다 느리게 총구를 떠납니다.</HDG_MP5_Barrel_SD.description>
-  <HDG_MP5_CockingTube.label>MP5 장전손잡이 관</HDG_MP5_CockingTube.label>
-  <HDG_MP5_CockingTube.description>총열 위에서 장전손잡이를 이끄는 강철 관입니다. 뒤끝의 홈이 손잡이를 붙잡아 두고, 앞끝은 총열을 받치면서 가늠쇠를 얹습니다.</HDG_MP5_CockingTube.description>
-  <HDG_MP5_CockingTube_SD.label>MP5SD 장전손잡이 관</HDG_MP5_CockingTube_SD.label>
-  <HDG_MP5_CockingTube_SD.description>앞끝의 총열 받침을 없앤 장전손잡이 관입니다. 덕분에 아래로 굵은 일체형 소음기가 지나갑니다.</HDG_MP5_CockingTube_SD.description>
+  <HDG_MP5_Barrel_SD.description>작은 구멍을 여러 줄로 뚫어 가스를 소음기로 흘려보내는 5.7인치 총열입니다. 보통 9mm탄도 음속보다 느리게 나갑니다. 전용 장전관과 가늠쇠가 함께 붙어 있습니다.</HDG_MP5_Barrel_SD.description>
   <HDG_MP5_CockingHandle.label>MP5 장전손잡이</HDG_MP5_CockingHandle.label>
   <HDG_MP5_CockingHandle.description>장전손잡이 관 왼쪽에 달린 접이식 손잡이입니다. 당기면 노리쇠를 뒤로 밀고, 쏘는 동안에는 움직이지 않습니다. 뒤쪽 홈으로 돌려 올리면 노리쇠가 열린 채 멈춥니다.</HDG_MP5_CockingHandle.description>
   <HDG_MP5_Handguard_Slim.label>MP5 슬림 총열덮개</HDG_MP5_Handguard_Slim.label>
@@ -24,12 +16,6 @@
   <HDG_MP5_Handguard_Light.description>아래쪽에 전술 조명을 품은 총열덮개입니다. 받치는 손의 손가락이 닿는 곳에 있는 압력 스위치로 불을 켭니다.</HDG_MP5_Handguard_Light.description>
   <HDG_MP5_Handguard_SD.label>MP5SD 총열덮개</HDG_MP5_Handguard_SD.label>
   <HDG_MP5_Handguard_SD.description>일체형 소음기 뒤쪽을 감싸는 굵은 홈무늬 총열덮개입니다. 소음기의 열이 받치는 손에 닿지 않게 막습니다.</HDG_MP5_Handguard_SD.description>
-  <HDG_MP5_FrontSight.label>MP5 가늠쇠</HDG_MP5_FrontSight.label>
-  <HDG_MP5_FrontSight.description>둥근 보호테 안에 선 가늠쇠입니다. 받침대가 장전손잡이 관의 앞끝과 총열을 함께 붙잡습니다.</HDG_MP5_FrontSight.description>
-  <HDG_MP5_FrontSight_SD.label>MP5SD 가늠쇠</HDG_MP5_FrontSight_SD.label>
-  <HDG_MP5_FrontSight_SD.description>장전손잡이 관에서 끝나는 짧은 받침대에 올린 가늠쇠입니다. 아래의 소음기에 닿지 않습니다.</HDG_MP5_FrontSight_SD.description>
-  <HDG_MP5_RearSight.label>MP5 가늠자</HDG_MP5_RearSight.label>
-  <HDG_MP5_RearSight.description>비스듬히 누운 원통형 가늠자입니다. 원통을 돌리면 크기가 다른 구멍 네 개 가운데 하나가 올라와, 가까운 사격과 정밀한 조준에 맞춰 고를 수 있습니다.</HDG_MP5_RearSight.description>
   <HDG_MP5_Stock_A2.label>MP5A2 고정 개머리판</HDG_MP5_Stock_A2.label>
   <HDG_MP5_Stock_A2.description>고무판을 댄 플라스틱 고정 개머리판입니다. 총몸 뒤를 막고 뺨을 안정되게 받쳐 줍니다.</HDG_MP5_Stock_A2.description>
   <HDG_MP5_Stock_A3.label>MP5A3 신축 개머리판</HDG_MP5_Stock_A3.label>

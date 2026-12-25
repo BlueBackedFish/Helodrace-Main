@@ -1204,7 +1204,7 @@ public sealed partial class Checks : GameComponent
             string[] singleShots = { "HDG_Frame_SprMOne", "HDG_Frame_SprMThreeHigh", "HDG_Frame_M1874", "HDG_Frame_M79" };
             Check(legacyFrames.SequenceEqual(new[] { "HDG_Frame_M1918A2HAR", "HDG_Frame_M1919A6LMG", "HDG_Frame_M1A1Carbine", "HDG_Frame_M1A1SMG",
                     "HDG_Frame_M2Carbine", "HDG_Frame_M3A1SMG", "HDG_Frame_M1903Pedersen", "HDG_Frame_M1Rifle", "HDG_Frame_M1D",
-                    "HDG_Frame_M1941", "HDG_Frame_Auto5", "HDG_Frame_M32" }.Concat(manualFrames).OrderBy(n => n)),
+                    "HDG_Frame_M1941", "HDG_Frame_Auto5", "HDG_Frame_M32", "HDG_Frame_M60E3" }.Concat(manualFrames).OrderBy(n => n)),
                 "Animation-only legacy guns: " + string.Join(", ", legacyFrames));
             foreach (string legacy in legacyFrames)
             {

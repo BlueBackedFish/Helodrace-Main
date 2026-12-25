@@ -25,10 +25,10 @@
     <defaultAmmo>HD_Ammunition_556M855A1_Ammo</defaultAmmo>
     <!-- A fired case lies over the belt and the bolt and behind the receiver wall. -->
     <chamberLayer>9</chamberLayer>
-    <ammoCutaway><li>receiver</li><li>feed_tray</li><li>top_cover</li><li>charging_handle</li><li>magazine</li></ammoCutaway>
+    <ammoCutaway><li>receiver</li><li>top_cover</li><li>magazine</li></ammoCutaway>
     <slotGroups>
-      <li><key>action</key><slots><li>receiver</li><li>top_cover</li><li>feed_tray</li><li>bolt</li><li>buffer</li><li>charging_handle</li><li>trigger_group</li><li>magazine</li><li>belt</li></slots></li>
-      <li><key>barrel</key><slots><li>barrel</li><li>muzzle</li><li>gas_system</li></slots></li>
+      <li><key>action</key><slots><li>receiver</li><li>top_cover</li><li>magazine</li><li>belt</li></slots></li>
+      <li><key>barrel</key><slots><li>barrel</li></slots></li>
       <li><key>furniture</key><slots><li>handguard</li><li>stock_adapter</li><li>stock</li><li>bipod</li></slots></li>
       <li><key>rail</key><slots><li>optic_mount</li><li>optic</li><li>magnifier</li><li>rail_handguard_side</li><li>rail_handguard_bottom</li></slots></li>
       <li><key>ammo</key><slots><li>ammunition</li></slots></li>
@@ -45,14 +45,8 @@
       <li><ammo>HD_Ammunition_556M856A1_Ammo</ammo><roundTexPath>Weapons/ModularGraph/AR15/HDG_AR15_Round_M856A1</roundTexPath></li>
     </ammunition>
     <inspectPoses>
-      <li><slot>bolt</slot><fades><li>receiver</li><li>top_cover</li><li>feed_tray</li><li>handguard</li><li>magazine</li><li>belt</li><li>charging_handle</li></fades><demo>CarrierHold</demo><keepWhileFiring>true</keepWhileFiring></li>
-      <li><slot>buffer</slot><fades><li>receiver</li><li>top_cover</li><li>stock</li><li>stock_adapter</li></fades><demo>CarrierHold</demo><keepWhileFiring>true</keepWhileFiring></li>
-      <li><slot>charging_handle</slot><demo>CarrierHold</demo><keepWhileFiring>true</keepWhileFiring></li>
-      <li><slot>trigger_group</slot><fades><li>receiver</li></fades><demo>TriggerPull</demo><keepWhileFiring>true</keepWhileFiring></li>
-      <li><slot>feed_tray</slot><fades><li>top_cover</li><li>receiver</li><li>charging_handle</li></fades><keepWhileFiring>true</keepWhileFiring></li>
       <li><slot>barrel</slot><fades><li>handguard</li><li>receiver</li><li>top_cover</li></fades><keepWhileFiring>true</keepWhileFiring></li>
-      <li><slot>gas_system</slot><fades><li>handguard</li><li>receiver</li></fades><keepWhileFiring>true</keepWhileFiring></li>
-      <li><slot>belt</slot><fades><li>receiver</li><li>top_cover</li><li>feed_tray</li><li>magazine</li><li>charging_handle</li></fades><keepWhileFiring>true</keepWhileFiring></li>
+      <li><slot>belt</slot><fades><li>receiver</li><li>top_cover</li><li>magazine</li></fades><keepWhileFiring>true</keepWhileFiring></li>
       <li><slot>magazine</slot><moves><li><slot>magazine</slot><direction>0,1</direction><fraction>0.5</fraction></li></moves></li>
       <li><slot>stock_adapter</slot><moves><li><slot>stock</slot><direction>-1,0</direction></li></moves></li>
     </inspectPoses>
@@ -61,15 +55,8 @@
     <cartridge><boreMm>5.56</boreMm><energy>1</energy><velocityMs>930</velocityMs><bulletLengthMm>23</bulletLengthMm></cartridge>
     <defaultParts>
       <li>HDG_M249_Receiver</li>
-      <li>HDG_M249_FeedTray</li>
       <li>HDG_M249_TopCover_E2</li>
-      <li>HDG_M249_Bolt</li>
-      <li>HDG_M249_Buffer</li>
-      <li>HDG_M249_ChargingHandle</li>
-      <li>HDG_M249_TriggerGroup</li>
-      <li>HDG_M249_GasSystem</li>
       <li>HDG_M249_Barrel_E2</li>
-      <li>HDG_M249_Muzzle_E2</li>
       <li>HDG_M249_Handguard_E2</li>
       <li>HDG_M249_Stock_E2</li>
       <li>HDG_M249_Bipod</li>

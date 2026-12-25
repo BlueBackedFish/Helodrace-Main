@@ -104,8 +104,8 @@
     </cartridge>
     <ammoCutaway><li>receiver</li><li>magazine</li></ammoCutaway>
     <slotGroups>
-      <li><key>receiver</key><slots><li>receiver</li><li>bolt</li><li>recoil_spring</li><li>charging_handle</li><li>trigger_group</li><li>magazine</li></slots></li>
-      <li><key>barrel</key><slots><li>barrel</li><li>gas_system</li><li>muzzle</li><li>suppressor</li></slots></li>
+      <li><key>receiver</key><slots><li>receiver</li><li>magazine</li></slots></li>
+      <li><key>barrel</key><slots><li>muzzle</li><li>suppressor</li></slots></li>
       <li><key>furniture</key><slots><li>stock</li><li>underbarrel</li></slots></li>
       <li><key>rail</key><slots><li>top_rail</li><li>front_sight</li><li>rear_sight</li><li>optic_mount</li><li>optic</li><li>magnifier</li><li>side_rail</li><li>rail_handguard_side</li></slots></li>
       <li><key>ammo</key><slots><li>ammunition</li></slots></li>
@@ -117,40 +117,6 @@
       <li><ammo>HD_Ammunition_4630Subsonic_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_4630Subsonic</roundTexPath><boreMm>4.65</boreMm><roundRotation>90</roundRotation><roundSize>24,97.3</roundSize><roundSourceRect>117,83,22,89</roundSourceRect></li>
     </ammunition>
     <inspectPoses>
-      <li>
-        <slot>bolt</slot>
-        <fades><li>receiver</li></fades>
-        <demo>CarrierHold</demo>
-        <keepWhileFiring>true</keepWhileFiring>
-      </li>
-      <li>
-        <slot>recoil_spring</slot>
-        <fades><li>receiver</li><li>stock</li></fades>
-        <demo>CarrierHold</demo>
-        <keepWhileFiring>true</keepWhileFiring>
-      </li>
-      <li>
-        <slot>charging_handle</slot>
-        <fades><li>receiver</li></fades>
-        <demo>CarrierHold</demo>
-        <keepWhileFiring>true</keepWhileFiring>
-      </li>
-      <li>
-        <slot>trigger_group</slot>
-        <fades><li>receiver</li></fades>
-        <demo>TriggerPull</demo>
-        <keepWhileFiring>true</keepWhileFiring>
-      </li>
-      <li>
-        <slot>barrel</slot>
-        <fades><li>receiver</li><li>side_rail</li><li>rail_handguard_side</li><li>muzzle</li><li>suppressor</li></fades>
-        <keepWhileFiring>true</keepWhileFiring>
-      </li>
-      <li>
-        <slot>gas_system</slot>
-        <fades><li>receiver</li><li>side_rail</li><li>rail_handguard_side</li></fades>
-        <keepWhileFiring>true</keepWhileFiring>
-      </li>
       <li>
         <slot>magazine</slot>
         <moves>
@@ -164,13 +130,7 @@
     </inspectPoses>
     <defaultParts>
       <li>HDG_MP7_Receiver</li>
-      <li>HDG_MP7_Barrel</li>
-      <li>HDG_MP7_GasSystem</li>
       <li>HDG_MP7_FlashHider</li>
-      <li>HDG_MP7_BoltCarrier</li>
-      <li>HDG_MP7_RecoilSpring</li>
-      <li>HDG_MP7_ChargingHandle</li>
-      <li>HDG_MP7_TriggerGroup</li>
       <li>HDG_MP7_Stock</li>
       <li>HDG_MP7_Foregrip</li>
       <li>HDG_MP7_TopRail</li>

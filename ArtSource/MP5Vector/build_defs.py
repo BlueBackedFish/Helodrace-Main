@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "ArtSource", "LegacyGraph"))
 
-from graph_defs_common import L, P, S, write_parts_xml  # noqa: E402
+from graph_defs_common import L, P, S, fold, write_parts_xml  # noqa: E402
 
 OUT = os.path.join(REPO, "Defs", "ModernWar", "ModularGraph", "GraphParts_MP5.xml")
 TEX = "Weapons/ModularGraph/MP5/"
@@ -275,6 +275,17 @@ PARTS = [
          internalStats=dict(recoilImpulse=-0.5, muzzleRise=-0.6, aimSpeed=-0.8, momentOfInertia=0.008, lengthExtensionMeters=0.18),
          parents=[P("mp5_suppressor_sd", SD_THREAD, True)]),
 ]
+PARTS = fold(PARTS, "HDG_MP5_", {
+    "Receiver": (["Bolt", "RecoilSpring", "RearSight"], dict(
+        description="Pressed steel receiver with the magazine well welded on. Inside, a bolt with two rollers waits for the pressure to drop before it "
+                    "moves back, and a spring on a guide rod closes it again. A drum with four apertures at the rear serves as the sight.")),
+    "Barrel": (["CockingTube", "FrontSight"], dict(
+        description="8.9-inch barrel pressed into the receiver, with the cocking tube above it and a hooded front sight at the end. "
+                    "Three lugs behind the muzzle take a quick-detach suppressor.")),
+    "Barrel_SD": (["CockingTube_SD", "FrontSight_SD"], dict(
+        description="5.7-inch barrel with rows of small ports that bleed gas into the suppressor and hold ordinary 9mm bullets below the speed of sound. "
+                    "It comes with its own cocking tube and front sight.")),
+})
 
 
 def compose_icon(parts, canvas):
@@ -295,7 +306,7 @@ def compose_icon(parts, canvas):
 
 SWAPS = {
     "a3_light": {"Stock_A2": "Stock_A3", "Handguard_Slim": "Handguard_Light", "Suppressor": "Suppressor", "Optic_ClawScope": "Optic_ClawScope"},
-    "sd": {"Barrel": "Barrel_SD", "CockingTube": "CockingTube_SD", "Handguard_Slim": "Handguard_SD", "FrontSight": "FrontSight_SD",
+    "sd": {"Barrel": "Barrel_SD", "Handguard_Slim": "Handguard_SD",
            "Suppressor_SD": "Suppressor_SD", "Stock_A2": "Stock_A3", "Magazine_30": "Magazine_15", "ClawRail": "ClawRail"},
 }
 

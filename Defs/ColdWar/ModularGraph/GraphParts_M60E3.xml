@@ -3,16 +3,32 @@
 <Defs>
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M60E3_Receiver</defName>
-    <label>M60E3 receiver</label>
-    <description>Stamped sheet-steel receiver of the M60E3 general-purpose machine gun with machined trunnion, feed tray, ejection port cover, and folding ladder rear sight.</description>
+    <label>M60E3 machine gun</label>
+    <description>The complete M60E3 with a lightened barrel, a pistol grip under the handguard for firing from the hip or shoulder, and a stock in line with the bore. It fires from an open bolt.</description>
     <family>M60E3</family>
     <slot>receiver</slot>
+    <actsAs><li>barrel</li><li>bolt</li><li>trigger_group</li><li>handguard</li><li>stock</li></actsAs>
     <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>2.45</massKg>
+    <massKg>8.2</massKg>
+    <barrelLengthInches>22</barrelLengthInches>
+    <gasDrive>1</gasDrive>
+    <bufferMass>1</bufferMass>
+    <gasSystem>true</gasSystem>
+    <openBolt>true</openBolt>
+    <burst>0</burst>
     <required>true</required>
     <ejectionPort>1005,348</ejectionPort>
     <chamberRound>1005,369</chamberRound>
-    <sight><kind>IronRear</kind></sight>
+    <muzzle>2758,369</muzzle>
+    <sight><kind>IronFront</kind><ironPair>true</ironPair></sight>
+    <firingHand>855,650</firingHand>
+    <muzzleDevice>
+      <flashSuppression>0.6</flashSuppression>
+      <coneSpread>7</coneSpread>
+      <blastGainDb>-0.5</blastGainDb>
+    </muzzleDevice>
+    <stock><adjustable>false</adjustable><retractedSupport>0.9</retractedSupport><extendedSupport>0.9</extendedSupport><retractedLengthMeters>0.3</retractedLengthMeters><extendedLengthMeters>0.3</extendedLengthMeters></stock>
+    <internalStats><mechanicalPrecision>1</mechanicalPrecision><aimStability>4</aimStability><aimSpeed>2</aimSpeed><massPositionMeters>0.1409</massPositionMeters><momentOfInertia>0.0106</momentOfInertia></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M60E3/HDG_M60E3_ReceiverInner</texPath>
@@ -26,60 +42,12 @@
         <size>1654,272</size>
         <layer>10</layer>
       </li>
-    </layers>
-    <sockets>
-      <li><type>m60e3_top_cover</type><point>1110,290</point></li>
-      <li><type>m60e3_barrel</type><point>1180,369</point></li>
-      <li><type>m60e3_bolt</type><point>1060,369</point></li>
-      <li><type>m60e3_charging_handle</type><point>1060,452</point></li>
-      <li><type>m60e3_trigger_group</type><point>960,495</point></li>
-      <li><type>m60e3_handguard</type><point>1200,420</point></li>
-      <li><type>m60e3_buffer</type><point>440,450</point></li>
-      <li><type>m60e3_stock</type><point>445,420</point></li>
-      <li><type>m60e3_magwell</type><point>1000,360</point></li>
-    </sockets>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M60E3_TopCover</defName>
-    <label>M60E3 feed cover</label>
-    <description>Hinged stamped-steel top cover housing the belt-feed cam, feed pawls, and spring-loaded latch.</description>
-    <family>M60E3</family>
-    <slot>top_cover</slot>
-    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>0.45</massKg>
-    <required>true</required>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M60E3/HDG_M60E3_TopCover</texPath>
         <offset>289,249</offset>
         <size>843,95</size>
         <layer>15</layer>
       </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m60e3_top_cover</type>
-        <positions>true</positions>
-        <anchor>1110,290</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M60E3_Barrel</defName>
-    <label>M60E3 22-inch barrel</label>
-    <description>Chrome-lined 22-inch quick-change 7.62x51mm machine gun barrel with locking socket, gas cylinder bracket, and tall hooded front sight blade.</description>
-    <family>M60E3</family>
-    <slot>barrel</slot>
-    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>2.15</massKg>
-    <barrelLengthInches>22</barrelLengthInches>
-    <required>true</required>
-    <muzzle>2550,369</muzzle>
-    <sight><kind>IronFront</kind></sight>
-    <internalStats><mechanicalPrecision>1</mechanicalPrecision></internalStats>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M60E3/HDG_M60E3_BarrelInner</texPath>
         <offset>1164,148</offset>
@@ -92,90 +60,18 @@
         <size>1442,189</size>
         <layer>8</layer>
       </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m60e3_barrel</type>
-        <positions>true</positions>
-        <anchor>1180,369</anchor>
-      </li>
-    </parents>
-    <sockets>
-      <li><type>m60e3_gas_system</type><point>1860,445</point></li>
-      <li><type>m60e3_muzzle</type><point>2550,369</point></li>
-    </sockets>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M60E3_Muzzle</defName>
-    <label>M60E3 flash suppressor</label>
-    <description>Six-slot open-cage flash suppressor threaded onto the M60E3 muzzle to cut nighttime muzzle signature.</description>
-    <family>M60E3</family>
-    <slot>muzzle</slot>
-    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>0.15</massKg>
-    <muzzle>2758,369</muzzle>
-    <muzzleDevice>
-      <flashSuppression>0.6</flashSuppression>
-      <coneSpread>7</coneSpread>
-      <blastGainDb>-0.5</blastGainDb>
-    </muzzleDevice>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M60E3/HDG_M60E3_Muzzle</texPath>
         <offset>2533,334</offset>
         <size>227,71</size>
         <layer>9</layer>
       </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m60e3_muzzle</type>
-        <positions>true</positions>
-        <anchor>2550,369</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M60E3_GasSystem</defName>
-    <label>M60E3 gas cylinder</label>
-    <description>Self-regulating white-expansion gas cylinder and hollow tappet piston slung beneath the barrel to drive the operating rod.</description>
-    <family>M60E3</family>
-    <slot>gas_system</slot>
-    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>0.45</massKg>
-    <gasDrive>1</gasDrive>
-    <gasSystem>true</gasSystem>
-    <required>true</required>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M60E3/HDG_M60E3_GasSystem</texPath>
         <offset>1852,412</offset>
         <size>566,120</size>
         <layer>7</layer>
       </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m60e3_gas_system</type>
-        <positions>true</positions>
-        <anchor>1860,445</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M60E3_Bolt</defName>
-    <label>M60E3 bolt and operating rod</label>
-    <description>Two-lug rotating bolt, cam actuator, firing pin, and full-length operating rod firing from an open bolt for sustained automatic fire.</description>
-    <family>M60E3</family>
-    <slot>bolt</slot>
-    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>0.62</massKg>
-    <openBolt>true</openBolt>
-    <required>true</required>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M60E3/HDG_M60E3_Bolt</texPath>
         <offset>780,316</offset>
@@ -183,26 +79,6 @@
         <layer>6</layer>
         <motion>BoltCarrier</motion>
       </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m60e3_bolt</type>
-        <positions>true</positions>
-        <anchor>1060,369</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M60E3_ChargingHandle</defName>
-    <label>M60E3 cocking handle</label>
-    <description>Right-side folding cocking handle running in a stamped channel along the receiver to draw the bolt and operating rod to the rear.</description>
-    <family>M60E3</family>
-    <slot>charging_handle</slot>
-    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>0.1</massKg>
-    <required>true</required>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M60E3/HDG_M60E3_ChargingHandle</texPath>
         <offset>564,431</offset>
@@ -210,28 +86,6 @@
         <layer>11</layer>
         <motion>ChargingHandle</motion>
       </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m60e3_charging_handle</type>
-        <positions>true</positions>
-        <anchor>1060,452</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M60E3_TriggerGroup</defName>
-    <label>M60E3 trigger group</label>
-    <description>Detachable pistol-grip trigger housing with full-auto sear, ambidextrous safety lever, and curved trigger.</description>
-    <family>M60E3</family>
-    <slot>trigger_group</slot>
-    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>0.48</massKg>
-    <burst>0</burst>
-    <required>true</required>
-    <firingHand>855,650</firingHand>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M60E3/HDG_M60E3_TriggerGroupInner</texPath>
         <offset>754,470</offset>
@@ -252,109 +106,24 @@
         <size>382,296</size>
         <layer>17</layer>
       </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m60e3_trigger_group</type>
-        <positions>true</positions>
-        <anchor>960,495</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M60E3_Handguard</defName>
-    <label>M60E3 handguard</label>
-    <description>Vented ribbed polymer forearm shielding the support hand from barrel heat and carrying the forward vertical grip mount.</description>
-    <family>M60E3</family>
-    <slot>handguard</slot>
-    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>0.38</massKg>
-    <internalStats><aimStability>1</aimStability></internalStats>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M60E3/HDG_M60E3_Handguard</texPath>
         <offset>1169,302</offset>
         <size>673,236</size>
         <layer>12</layer>
       </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m60e3_handguard</type>
-        <positions>true</positions>
-        <anchor>1200,420</anchor>
-      </li>
-    </parents>
-    <sockets>
-      <li><type>m60e3_foregrip</type><point>1760,530</point></li>
-    </sockets>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M60E3_Foregrip</defName>
-    <label>M60E3 vertical foregrip</label>
-    <description>Angled forward pistol grip clamped beneath the M60E3 forearm for offhand control and rapid point fire.</description>
-    <family>M60E3</family>
-    <slot>underbarrel</slot>
-    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>0.22</massKg>
-    <internalStats><aimStability>2</aimStability><aimSpeed>2</aimSpeed></internalStats>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M60E3/HDG_M60E3_Foregrip</texPath>
         <offset>1533,488</offset>
         <size>310,321</size>
         <layer>18</layer>
       </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m60e3_foregrip</type>
-        <positions>true</positions>
-        <anchor>1760,530</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M60E3_Buffer</defName>
-    <label>M60E3 drive spring and buffer</label>
-    <description>Full-length operating-rod drive spring, guide rod, and rear recoil buffer seated inside the receiver and buttstock.</description>
-    <family>M60E3</family>
-    <slot>buffer</slot>
-    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>0.25</massKg>
-    <bufferMass>1</bufferMass>
-    <required>true</required>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M60E3/HDG_M60E3_Buffer</texPath>
         <offset>140,417</offset>
         <size>1620,71</size>
         <layer>3</layer>
       </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m60e3_buffer</type>
-        <positions>true</positions>
-        <anchor>440,450</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M60E3_Stock</defName>
-    <label>M60E3 buttstock</label>
-    <description>Fixed molded polymer buttstock housing the rear of the buffer tube, fitted with a steel buttplate and hinged folding shoulder rest.</description>
-    <family>M60E3</family>
-    <slot>stock</slot>
-    <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>
-    <massKg>0.5</massKg>
-    <stock><adjustable>false</adjustable><retractedSupport>0.9</retractedSupport><extendedSupport>0.9</extendedSupport><retractedLengthMeters>0.3</retractedLengthMeters><extendedLengthMeters>0.3</extendedLengthMeters></stock>
-    <internalStats><aimStability>1</aimStability></internalStats>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M60E3/HDG_M60E3_StockInner</texPath>
         <offset>100,257</offset>
@@ -368,13 +137,9 @@
         <layer>14</layer>
       </li>
     </layers>
-    <parents>
-      <li>
-        <type>m60e3_stock</type>
-        <positions>true</positions>
-        <anchor>445,420</anchor>
-      </li>
-    </parents>
+    <sockets>
+      <li><type>m60e3_magwell</type><point>1000,360</point></li>
+    </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

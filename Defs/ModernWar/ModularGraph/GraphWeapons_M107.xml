@@ -80,8 +80,8 @@
     <family>M107</family>
     <roundsPerMinute>200</roundsPerMinute>
     <internalStats>
-      <recoilImpulse>14</recoilImpulse>
-      <muzzleRise>7</muzzleRise>
+      <recoilImpulse>11</recoilImpulse>
+      <muzzleRise>5</muzzleRise>
       <aimSpeed>30</aimSpeed>
       <aimStability>60</aimStability>
       <mechanicalPrecision>66</mechanicalPrecision>
@@ -119,35 +119,11 @@
       <bulletLengthMm>58</bulletLengthMm>
     </cartridge>
     <slotGroups>
-      <li><key>lower</key><slots><li>lower_receiver</li><li>trigger_group</li><li>pistol_grip</li><li>magazine</li></slots></li>
-      <li><key>upper</key><slots><li>upper_receiver</li><li>bolt</li><li>recoil_spring</li></slots></li>
-      <li><key>barrel</key><slots><li>barrel</li><li>muzzle</li></slots></li>
-      <li><key>furniture</key><slots><li>stock</li><li>monopod</li><li>bipod</li><li>carry_handle</li></slots></li>
-      <li><key>rail</key><slots><li>top_rail</li><li>rear_sight</li><li>optic</li><li>magnifier</li></slots></li>
+      <li><key>lower</key><slots><li>lower_receiver</li><li>pistol_grip</li><li>magazine</li></slots></li>
+      <li><key>furniture</key><slots><li>bipod</li></slots></li>
+      <li><key>rail</key><slots><li>optic</li><li>magnifier</li></slots></li>
     </slotGroups>
     <inspectPoses>
-      <li>
-        <slot>bolt</slot>
-        <fades><li>upper_receiver</li><li>top_rail</li></fades>
-        <demo>CarrierHold</demo>
-        <keepWhileFiring>true</keepWhileFiring>
-      </li>
-      <li>
-        <slot>recoil_spring</slot>
-        <fades><li>upper_receiver</li><li>lower_receiver</li></fades>
-        <keepWhileFiring>true</keepWhileFiring>
-      </li>
-      <li>
-        <slot>trigger_group</slot>
-        <fades><li>lower_receiver</li></fades>
-        <demo>TriggerPull</demo>
-        <keepWhileFiring>true</keepWhileFiring>
-      </li>
-      <li>
-        <slot>barrel</slot>
-        <fades><li>upper_receiver</li><li>lower_receiver</li><li>top_rail</li><li>bipod</li></fades>
-        <keepWhileFiring>true</keepWhileFiring>
-      </li>
       <li>
         <slot>magazine</slot>
         <moves><li><slot>magazine</slot><direction>0,1</direction><fraction>0.7</fraction></li></moves>
@@ -155,20 +131,9 @@
     </inspectPoses>
     <defaultParts>
       <li>HDG_M107_LowerReceiver</li>
-      <li>HDG_M107_UpperReceiver</li>
-      <li>HDG_M107_TopRail</li>
-      <li>HDG_M107_RearSight</li>
-      <li>HDG_M107_Barrel</li>
-      <li>HDG_M107_MuzzleBrake</li>
-      <li>HDG_M107_BoltCarrier</li>
-      <li>HDG_M107_MainSpring</li>
-      <li>HDG_M107_TriggerGroup</li>
       <li>HDG_AR15_Grip_A2</li>
-      <li>HDG_M107_Butt</li>
-      <li>HDG_M107_Monopod</li>
       <li>HDG_M107_Bipod</li>
       <li>HDG_M107_Magazine_10</li>
-      <li>HDG_M107_CarryHandle</li>
       <li>HDG_M107_Optic_Scope</li>
     </defaultParts>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>

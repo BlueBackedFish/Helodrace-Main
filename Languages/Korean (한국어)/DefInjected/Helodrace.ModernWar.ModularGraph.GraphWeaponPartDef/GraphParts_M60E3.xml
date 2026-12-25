@@ -1,40 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <HDG_M60E3_Receiver.label>M60E3 총몸</HDG_M60E3_Receiver.label>
-  <HDG_M60E3_Receiver.description>가공 트러니언, 급탄판, 탄피배출구 덮개, 접이식 사다리 가늠자가 달린 M60E3 다목적 기관총의 프레스 강판 총몸입니다.</HDG_M60E3_Receiver.description>
+  <HDG_M60E3_Receiver.label>M60E3 기관총 본체</HDG_M60E3_Receiver.label>
+  <HDG_M60E3_Receiver.description>무게를 줄인 총열과 앞쪽 권총손잡이, 총열과 일직선인 개머리판을 갖춘 M60E3 몸체입니다. 앞손잡이 덕에 허리나 어깨에 대고 쏘기 쉽습니다. 노리쇠가 열린 채 대기하다가 발사합니다.</HDG_M60E3_Receiver.description>
 
-  <HDG_M60E3_TopCover.label>M60E3 상부 급탄 덮개</HDG_M60E3_TopCover.label>
-  <HDG_M60E3_TopCover.description>탄띠 이송 캠과 급탄 폴, 스프링 걸쇠를 품은 경첩식 프레스 강철 상부 덮개입니다.</HDG_M60E3_TopCover.description>
 
-  <HDG_M60E3_Barrel.label>M60E3 22인치 총열</HDG_M60E3_Barrel.label>
-  <HDG_M60E3_Barrel.description>잠금 소켓과 가스 실린더 거치부, 높은 가늠쇠 보호대가 달린 크롬 도금 22인치 7.62×51mm 신속교환식 기관총 총열입니다.</HDG_M60E3_Barrel.description>
 
-  <HDG_M60E3_Muzzle.label>M60E3 소염기</HDG_M60E3_Muzzle.label>
-  <HDG_M60E3_Muzzle.description>야간 총구 화염을 줄이기 위해 M60E3 총구에 나사 결합하는 6슬롯 개방형 소염기입니다.</HDG_M60E3_Muzzle.description>
 
-  <HDG_M60E3_GasSystem.label>M60E3 가스 실린더</HDG_M60E3_GasSystem.label>
-  <HDG_M60E3_GasSystem.description>총열 아래에 달려 작동봉을 밀어내는 자가 조절식 화이트 팽창 가스 실린더와 중공 태핏 피스톤입니다.</HDG_M60E3_GasSystem.description>
 
-  <HDG_M60E3_Bolt.label>M60E3 노리쇠와 작동봉</HDG_M60E3_Bolt.label>
-  <HDG_M60E3_Bolt.description>지속적인 자동 사격을 위해 오픈 볼트 방식으로 작동하는 2러그 회전 노리쇠, 캠 액추에이터, 공이, 전장 작동봉 결합체입니다.</HDG_M60E3_Bolt.description>
 
-  <HDG_M60E3_ChargingHandle.label>M60E3 장전 손잡이</HDG_M60E3_ChargingHandle.label>
-  <HDG_M60E3_ChargingHandle.description>총몸 오른쪽 프레스 홈을 따라 움직이며 노리쇠와 작동봉을 뒤로 당기는 접이식 장전 손잡이입니다.</HDG_M60E3_ChargingHandle.description>
 
-  <HDG_M60E3_TriggerGroup.label>M60E3 방아쇠 뭉치</HDG_M60E3_TriggerGroup.label>
-  <HDG_M60E3_TriggerGroup.description>자동 시어와 양손 안전 레버, 곡선 방아쇠가 들어 있는 분리형 권총손잡이 방아쇠 하우징입니다.</HDG_M60E3_TriggerGroup.description>
 
-  <HDG_M60E3_Handguard.label>M60E3 총열덮개</HDG_M60E3_Handguard.label>
-  <HDG_M60E3_Handguard.description>총열 열기로부터 보조 손을 보호하고 전방 수직 손잡이를 고정할 수 있는 통풍 리브 폴리머 총열덮개입니다.</HDG_M60E3_Handguard.description>
 
-  <HDG_M60E3_Foregrip.label>M60E3 전방 수직 손잡이</HDG_M60E3_Foregrip.label>
-  <HDG_M60E3_Foregrip.description>지향 사격과 입사 제어를 위해 M60E3 총열덮개 아래에 고정하는 경사형 전방 손잡이입니다.</HDG_M60E3_Foregrip.description>
 
-  <HDG_M60E3_Buffer.label>M60E3 복좌 스프링과 버퍼</HDG_M60E3_Buffer.label>
-  <HDG_M60E3_Buffer.description>총몸과 개머리판 내부에 안착하는 전장 작동봉 복좌 스프링, 가이드 봉, 후방 유압 버퍼입니다.</HDG_M60E3_Buffer.description>
 
-  <HDG_M60E3_Stock.label>M60E3 개머리판</HDG_M60E3_Stock.label>
-  <HDG_M60E3_Stock.description>버퍼 튜브 후단을 감싸며 강철 개머리판 바닥과 접이식 어깨받이가 달린 성형 폴리머 고정 개머리판입니다.</HDG_M60E3_Stock.description>
 
   <HDG_M60E3_Magazine_100.label>M60E3 100발 탄띠 파우치</HDG_M60E3_Magazine_100.label>
   <HDG_M60E3_Magazine_100.description>총몸 왼쪽에 매달아 링크로 연결된 7.62×51mm 탄약 100발을 급탄하는 국방색 천 탄띠 파우치입니다.</HDG_M60E3_Magazine_100.description>

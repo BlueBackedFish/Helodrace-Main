@@ -6,15 +6,8 @@
     <weaponDef>HD_Gun_M249_Weapon</weaponDef>
     <graphParts>
       <li>HDG_M249_Receiver</li>
-      <li>HDG_M249_FeedTray</li>
       <li>HDG_M249_TopCover_E3</li>
-      <li>HDG_M249_Bolt</li>
-      <li>HDG_M249_Buffer</li>
-      <li>HDG_M249_ChargingHandle</li>
-      <li>HDG_M249_TriggerGroup</li>
-      <li>HDG_M249_GasSystem</li>
       <li>HDG_M249_Barrel_E3</li>
-      <li>HDG_M249_Muzzle_E3</li>
       <li>HDG_M249_Handguard_E3</li>
       <li>HDG_M249_StockAdapter_E3</li>
       <li>HDG_M249_Stock_E3</li>

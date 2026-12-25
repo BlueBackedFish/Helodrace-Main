@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path[:0] = [HERE, os.path.join(REPO, "ArtSource", "LegacyGraph")]
 
-from graph_defs_common import L, P, S, write_parts_xml  # noqa: E402
+from graph_defs_common import L, P, S, fold, write_parts_xml  # noqa: E402
 from make_map import (E3_MUZZLE, HG_F0, HG_F1, HG_SLOTS, PX, RAIL_F0, RAIL_SLOTS, RAIL_TOP, SIGHT_BACK, STEP,  # noqa: E402
                       STOCK_STEP, STOCK_STEPS, TOOTH, X, Y)
 
@@ -246,8 +246,20 @@ PARTS = [
         layers=[layer("links")], parents=[P("m249_belt", BOX_SEAT, True)], extraXml=[STACK],
     ),
 ]
-DEFAULT = ["Receiver", "FeedTray", "TopCover_E2", "Bolt", "Buffer", "ChargingHandle", "TriggerGroup", "GasSystem", "Barrel_E2", "Muzzle_E2",
-           "Handguard_E2", "Stock_E2", "Bipod", "Magazine_200", "Belt"]
+PARTS = fold(PARTS, "HDG_M249_", {
+    "Receiver": (["FeedTray", "Bolt", "Buffer", "ChargingHandle", "TriggerGroup", "GasSystem"], dict(
+        description="Receiver of folded steel sheet, riveted and welded to a steel trunnion. It holds the feed tray, the bolt and its long operating rod, the return spring and the trigger group with its grip; the gas cylinder below the barrel carries the bipod. The bolt waits at the rear, so air passes through the barrel between bursts.",
+        ko=("M249 총몸", "강판을 접어 강철 약실 받침에 리벳과 용접으로 이어 붙인 총몸입니다. 급탄판과 노리쇠, 긴 작동봉, 복좌용수철, 손잡이가 달린 방아쇠 뭉치가 들어 있고, 총열 아래 가스 실린더에는 양각대가 매달립니다. 쏘지 않을 때는 노리쇠가 뒤에 걸려 있어 점사 사이에 총열 속으로 바람이 통합니다."))),
+    "Barrel_E2": (["Muzzle_E2"], dict(
+        muzzle=(2596, BORE),
+        description="18-inch heavy barrel, chrome-lined, with its gas block, front sight, cage flash hider and folding handle. The handle keeps the hand off hot steel, so a gunner can twist a hot barrel out and lock in a cool one without gloves. The underside of the flash hider is closed to kick up less dust when firing prone.",
+        ko=("M249 E2 18인치 총열", "가스 블록과 가늠쇠, 새장형 소염기, 접이식 손잡이가 달린 18인치 크롬 도금 중총열입니다. 달아오른 총열도 손잡이를 잡고 비틀어 빼면 장갑 없이 식은 총열로 바꿀 수 있습니다. 소염기 아래쪽은 막혀 있어 엎드려 쏠 때 흙먼지가 덜 일어납니다."))),
+    "Barrel_E3": (["Muzzle_E3"], dict(
+        muzzle=(2344.7, BORE),
+        description="Barrel cut to just under 14 inches for airborne troops and fighting indoors, with a long flash hider slotted all around to tame the bigger flash. The gun swings faster, but the bullets leave slower.",
+        ko=("M249 E3 14인치 총열", "공수부대와 실내 전투를 위해 14인치가 조금 안 되게 줄인 총열입니다. 짧은 총열에서 커지는 화염을 잡으려고 사방에 홈을 낸 긴 소염기를 달았습니다. 총을 돌리기는 쉬워지지만 탄속은 떨어집니다."))),
+})
+DEFAULT = ["Receiver", "TopCover_E2", "Barrel_E2", "Handguard_E2", "Stock_E2", "Bipod", "Magazine_200", "Belt"]
 
 
 def compose_icon(man):

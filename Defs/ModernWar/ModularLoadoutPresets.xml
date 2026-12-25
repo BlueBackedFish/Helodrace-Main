@@ -58,15 +58,10 @@
     <weaponDef>HD_Gun_MP5_Weapon</weaponDef>
     <graphParts>
       <li>HDG_MP5_Receiver</li>
-      <li>HDG_MP5_Bolt</li>
-      <li>HDG_MP5_RecoilSpring</li>
       <li>HDG_MP5_TriggerGroup</li>
       <li>HDG_MP5_Barrel</li>
-      <li>HDG_MP5_CockingTube</li>
       <li>HDG_MP5_CockingHandle</li>
       <li>HDG_MP5_Handguard_Slim</li>
-      <li>HDG_MP5_FrontSight</li>
-      <li>HDG_MP5_RearSight</li>
       <li>HDG_MP5_Stock_A3</li>
       <li>HDG_MP5_Magazine_30</li>
     </graphParts>

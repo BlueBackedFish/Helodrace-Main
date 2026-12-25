@@ -35,10 +35,10 @@
       <bulletLengthMm>15</bulletLengthMm>
     </cartridge>
     <slotGroups>
-      <li><key>receiver</key><slots><li>receiver</li><li>bolt</li><li>recoil_spring</li><li>trigger_group</li><li>cocking_tube</li><li>charging_handle</li><li>magazine</li></slots></li>
+      <li><key>receiver</key><slots><li>receiver</li><li>trigger_group</li><li>charging_handle</li><li>magazine</li></slots></li>
       <li><key>barrel</key><slots><li>barrel</li><li>suppressor</li></slots></li>
       <li><key>furniture</key><slots><li>handguard</li><li>stock</li></slots></li>
-      <li><key>rail</key><slots><li>front_sight</li><li>rear_sight</li><li>optic_mount</li><li>optic</li><li>magnifier</li></slots></li>
+      <li><key>rail</key><slots><li>optic_mount</li><li>optic</li><li>magnifier</li></slots></li>
       <li><key>ammo</key><slots><li>ammunition</li></slots></li>
     </slotGroups>
     <defaultAmmo>HD_ModularPart_Ammunition_919M882_P320_Part</defaultAmmo>
@@ -53,18 +53,6 @@
     </ammunition>
     <inspectPoses>
       <li>
-        <slot>bolt</slot>
-        <fades><li>receiver</li></fades>
-        <demo>CarrierHold</demo>
-        <keepWhileFiring>true</keepWhileFiring>
-      </li>
-      <li>
-        <slot>recoil_spring</slot>
-        <fades><li>receiver</li><li>stock</li></fades>
-        <demo>CarrierHold</demo>
-        <keepWhileFiring>true</keepWhileFiring>
-      </li>
-      <li>
         <slot>trigger_group</slot>
         <fades><li>receiver</li></fades>
         <demo>TriggerPull</demo>
@@ -72,12 +60,12 @@
       </li>
       <li>
         <slot>barrel</slot>
-        <fades><li>receiver</li><li>handguard</li><li>cocking_tube</li><li>front_sight</li><li>suppressor</li></fades>
+        <fades><li>receiver</li><li>handguard</li><li>suppressor</li></fades>
         <keepWhileFiring>true</keepWhileFiring>
       </li>
       <li>
         <slot>charging_handle</slot>
-        <fades><li>cocking_tube</li><li>receiver</li></fades>
+        <fades><li>receiver</li></fades>
         <demo>CarrierHold</demo>
         <keepWhileFiring>true</keepWhileFiring>
       </li>
@@ -89,15 +77,10 @@
     </inspectPoses>
     <defaultParts>
       <li>HDG_MP5_Receiver</li>
-      <li>HDG_MP5_Bolt</li>
-      <li>HDG_MP5_RecoilSpring</li>
       <li>HDG_MP5_TriggerGroup</li>
       <li>HDG_MP5_Barrel</li>
-      <li>HDG_MP5_CockingTube</li>
       <li>HDG_MP5_CockingHandle</li>
       <li>HDG_MP5_Handguard_Slim</li>
-      <li>HDG_MP5_FrontSight</li>
-      <li>HDG_MP5_RearSight</li>
       <li>HDG_MP5_Stock_A2</li>
       <li>HDG_MP5_Magazine_30</li>
     </defaultParts>

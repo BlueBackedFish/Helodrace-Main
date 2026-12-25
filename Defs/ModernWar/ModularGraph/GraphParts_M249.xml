@@ -4,14 +4,21 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M249_Receiver</defName>
     <label>M249 receiver</label>
-    <description>Receiver of folded sheet steel, riveted and welded around a steel trunnion. The bolt group runs on rails welded inside it, and spent cases drop out of a covered port low on the right side.</description>
+    <description>Receiver of folded steel sheet, riveted and welded to a steel trunnion. It holds the feed tray, the bolt and its long operating rod, the return spring and the trigger group with its grip; the gas cylinder below the barrel carries the bipod. The bolt waits at the rear, so air passes through the barrel between bursts.</description>
     <family>M249</family>
     <slot>receiver</slot>
+    <actsAs><li>bolt</li><li>pistol_grip</li><li>trigger_group</li></actsAs>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
-    <massKg>1.65</massKg>
+    <massKg>3.98</massKg>
+    <gasDrive>1</gasDrive>
+    <bufferMass>1</bufferMass>
+    <gasSystem>true</gasSystem>
+    <openBolt>true</openBolt>
+    <burst>0</burst>
     <required>true</required>
     <ejectionPort>1286.7,308.9</ejectionPort>
     <chamberRound>1426.1,244</chamberRound>
+    <firingHand>920,520</firingHand>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M249/HDG_M249_ReceiverInner</texPath>
@@ -31,47 +38,74 @@
         <size>1305,258</size>
         <layer>10</layer>
       </li>
-    </layers>
-    <sockets>
-      <li><type>m249_barrel</type><point>1426.1,256</point></li>
-      <li><type>m249_bolt</type><point>1233.8,256</point></li>
-      <li><type>m249_buffer</type><point>849,292.1</point></li>
-      <li><type>m249_charging_handle</type><point>1317.9,258.4</point></li>
-      <li><type>m249_trigger_group</type><point>1041.4,361.8</point></li>
-      <li><type>m249_feed_tray</type><point>1382.8,183.9</point></li>
-      <li><type>m249_top_cover</type><point>1382.8,183.9</point></li>
-      <li><type>m249_gas_system</type><point>1810.9,320.9</point></li>
-      <li><type>m249_handguard</type><point>1428.5,320.9</point></li>
-      <li><type>m249_stock</type><point>752.8,308.9</point></li>
-      <li><type>m249_bipod</type><point>1871,345</point></li>
-      <li><type>m249_magazine</type><point>1283.1,361.8</point></li>
-    </sockets>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M249_FeedTray</defName>
-    <label>M249 feed tray</label>
-    <description>Steel tray the belt lies on, hinged on the same pin as the top cover. A slot through its middle lets the bolt push each round down out of its link.</description>
-    <family>M249</family>
-    <slot>feed_tray</slot>
-    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
-    <massKg>0.2</massKg>
-    <required>true</required>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M249/HDG_M249_FeedTray</texPath>
         <offset>1180,171</offset>
         <size>215,90</size>
         <layer>7</layer>
       </li>
-    </layers>
-    <parents>
       <li>
-        <type>m249_feed_tray</type>
-        <positions>true</positions>
-        <anchor>1382.8,183.9</anchor>
+        <texPath>Weapons/ModularGraph/M249/HDG_M249_Bolt</texPath>
+        <offset>1156,204</offset>
+        <size>873,150</size>
+        <layer>4</layer>
+        <motion>BoltCarrier</motion>
       </li>
-    </parents>
+      <li>
+        <texPath>Weapons/ModularGraph/M249/HDG_M249_Buffer</texPath>
+        <offset>763,294</offset>
+        <size>606,66</size>
+        <layer>4.2</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M249/HDG_M249_Spring</texPath>
+        <offset>843,313</offset>
+        <size>379,29</size>
+        <layer>4.3</layer>
+        <motion>Spring</motion>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M249/HDG_M249_ChargingHandle</texPath>
+        <offset>1182,214</offset>
+        <size>216,69</size>
+        <layer>14</layer>
+        <motion>ChargingHandle</motion>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M249/HDG_M249_Trigger</texPath>
+        <offset>1047,385</offset>
+        <size>78,108</size>
+        <layer>8</layer>
+        <motion>Trigger</motion>
+        <pivot>1085.9,396.7</pivot>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M249/HDG_M249_TriggerGroupInner</texPath>
+        <offset>771,354</offset>
+        <size>404,312</size>
+        <layer>8.1</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M249/HDG_M249_TriggerGroup</texPath>
+        <offset>771,354</offset>
+        <size>404,313</size>
+        <layer>8.5</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M249/HDG_M249_GasSystem</texPath>
+        <offset>1421,289</offset>
+        <size>622,78</size>
+        <layer>4.5</layer>
+      </li>
+    </layers>
+    <sockets>
+      <li><type>m249_barrel</type><point>1426.1,256</point></li>
+      <li><type>m249_top_cover</type><point>1382.8,183.9</point></li>
+      <li><type>m249_handguard</type><point>1428.5,320.9</point></li>
+      <li><type>m249_stock</type><point>752.8,308.9</point></li>
+      <li><type>m249_bipod</type><point>1871,345</point></li>
+      <li><type>m249_magazine</type><point>1283.1,361.8</point></li>
+    </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -152,178 +186,27 @@
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M249_Bolt</defName>
-    <label>M249 bolt and operating rod</label>
-    <description>Rotating bolt in a carrier pinned to the operating rod, with the gas piston at its front end. The group waits at the rear on the sear, so air can flow through the barrel between bursts.</description>
-    <family>M249</family>
-    <slot>bolt</slot>
-    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
-    <massKg>0.95</massKg>
-    <openBolt>true</openBolt>
-    <required>true</required>
-    <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/M249/HDG_M249_Bolt</texPath>
-        <offset>1156,204</offset>
-        <size>873,150</size>
-        <layer>4</layer>
-        <motion>BoltCarrier</motion>
-      </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m249_bolt</type>
-        <positions>true</positions>
-        <anchor>1233.8,256</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M249_Buffer</defName>
-    <label>M249 main spring and buffer</label>
-    <description>Operating spring on its guide rod, seated against a buffer at the back of the receiver.</description>
-    <family>M249</family>
-    <slot>buffer</slot>
-    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
-    <massKg>0.3</massKg>
-    <bufferMass>1</bufferMass>
-    <required>true</required>
-    <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/M249/HDG_M249_Buffer</texPath>
-        <offset>763,294</offset>
-        <size>606,66</size>
-        <layer>4.2</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M249/HDG_M249_Spring</texPath>
-        <offset>843,313</offset>
-        <size>379,29</size>
-        <layer>4.3</layer>
-        <motion>Spring</motion>
-      </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m249_buffer</type>
-        <positions>true</positions>
-        <anchor>849,292.1</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M249_ChargingHandle</defName>
-    <label>M249 charging handle</label>
-    <description>Handle sliding in a slot on the right of the receiver. It draws the bolt back to the sear and is pushed forward again by hand; it stays still while the gun fires.</description>
-    <family>M249</family>
-    <slot>charging_handle</slot>
-    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
-    <massKg>0.08</massKg>
-    <required>true</required>
-    <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/M249/HDG_M249_ChargingHandle</texPath>
-        <offset>1182,214</offset>
-        <size>216,69</size>
-        <layer>14</layer>
-        <motion>ChargingHandle</motion>
-      </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m249_charging_handle</type>
-        <positions>true</positions>
-        <anchor>1317.9,258.4</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M249_TriggerGroup</defName>
-    <label>M249 trigger group</label>
-    <description>Trigger housing with a ribbed pistol grip and a cross-bolt safety, held in the receiver by a single pin. It has no single-shot setting.</description>
-    <family>M249</family>
-    <slot>trigger_group</slot>
-    <actsAs><li>pistol_grip</li></actsAs>
-    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
-    <massKg>0.45</massKg>
-    <burst>0</burst>
-    <required>true</required>
-    <firingHand>920,520</firingHand>
-    <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/M249/HDG_M249_Trigger</texPath>
-        <offset>1047,385</offset>
-        <size>78,108</size>
-        <layer>8</layer>
-        <motion>Trigger</motion>
-        <pivot>1085.9,396.7</pivot>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M249/HDG_M249_TriggerGroupInner</texPath>
-        <offset>771,354</offset>
-        <size>404,312</size>
-        <layer>8.1</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M249/HDG_M249_TriggerGroup</texPath>
-        <offset>771,354</offset>
-        <size>404,313</size>
-        <layer>8.5</layer>
-      </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m249_trigger_group</type>
-        <positions>true</positions>
-        <anchor>1041.4,361.8</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M249_GasSystem</defName>
-    <label>M249 gas cylinder</label>
-    <description>Steel tube under the barrel that guides the gas piston. The bipod hangs from its front end.</description>
-    <family>M249</family>
-    <slot>gas_system</slot>
-    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
-    <massKg>0.35</massKg>
-    <gasDrive>1</gasDrive>
-    <gasSystem>true</gasSystem>
-    <required>true</required>
-    <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/M249/HDG_M249_GasSystem</texPath>
-        <offset>1421,289</offset>
-        <size>622,78</size>
-        <layer>4.5</layer>
-      </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m249_gas_system</type>
-        <positions>true</positions>
-        <anchor>1810.9,320.9</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M249_Barrel_E2</defName>
     <label>M249 E2 18-inch barrel</label>
-    <description>Heavy chrome-lined 18-inch barrel with the gas block, the front sight and a folding handle. The handle lets a gunner twist a hot barrel out and lock a cool one in without gloves.</description>
+    <description>18-inch heavy barrel, chrome-lined, with its gas block, front sight, cage flash hider and folding handle. The handle keeps the hand off hot steel, so a gunner can twist a hot barrel out and lock in a cool one without gloves. The underside of the flash hider is closed to kick up less dust when firing prone.</description>
     <family>M249</family>
     <slot>barrel</slot>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
-    <massKg>1.75</massKg>
+    <massKg>1.81</massKg>
     <barrelLengthInches>18.3</barrelLengthInches>
     <required>true</required>
-    <muzzle>2520.2,256</muzzle>
+    <muzzle>2596,256</muzzle>
     <sight><kind>IronFront</kind></sight>
-    <internalStats><mechanicalPrecision>2</mechanicalPrecision><aimSpeed>-1.5</aimSpeed><momentOfInertia>0.016</momentOfInertia><massPositionMeters>0.24</massPositionMeters><lengthExtensionMeters>0.465</lengthExtensionMeters></internalStats>
+    <muzzleDevice>
+      <flashSuppression>0.62</flashSuppression>
+      <coneSpread>7</coneSpread>
+      <blastGainDb>-0.5</blastGainDb>
+      <jets>
+        <li><angle>78</angle><strength>0.55</strength></li>
+        <li><angle>60</angle><strength>0.3</strength></li>
+      </jets>
+    </muzzleDevice>
+    <internalStats><mechanicalPrecision>2</mechanicalPrecision><aimSpeed>-1.8</aimSpeed><momentOfInertia>0.0193</momentOfInertia><massPositionMeters>0.248</massPositionMeters><lengthExtensionMeters>0.497</lengthExtensionMeters><recoilImpulse>-0.8</recoilImpulse><muzzleRise>-1.2</muzzleRise></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M249/HDG_M249_Barrel</texPath>
@@ -343,6 +226,12 @@
         <size>233,96</size>
         <layer>13.5</layer>
       </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M249/HDG_M249_MuzzleE2</texPath>
+        <offset>2482,229</offset>
+        <size>115,54</size>
+        <layer>5</layer>
+      </li>
     </layers>
     <parents>
       <li>
@@ -351,24 +240,30 @@
         <anchor>1426.1,256</anchor>
       </li>
     </parents>
-    <sockets>
-      <li><type>m249_muzzle</type><point>2520.2,256</point></li>
-    </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M249_Barrel_E3</defName>
     <label>M249 E3 14-inch barrel</label>
-    <description>Short barrel of just under 14 inches for paratroopers and for fighting inside buildings. It handles faster and flashes brighter, and the bullets leave it slower.</description>
+    <description>Barrel cut to just under 14 inches for airborne troops and fighting indoors, with a long flash hider slotted all around to tame the bigger flash. The gun swings faster, but the bullets leave slower.</description>
     <family>M249</family>
     <slot>barrel</slot>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>1.45</massKg>
+    <massKg>1.53</massKg>
     <barrelLengthInches>13.7</barrelLengthInches>
     <required>true</required>
-    <muzzle>2241.3,256</muzzle>
+    <muzzle>2344.7,256</muzzle>
     <sight><kind>IronFront</kind></sight>
-    <internalStats><mechanicalPrecision>0.5</mechanicalPrecision><aimSpeed>0.8</aimSpeed><momentOfInertia>0.008</momentOfInertia><massPositionMeters>0.18</massPositionMeters><lengthExtensionMeters>0.349</lengthExtensionMeters></internalStats>
+    <muzzleDevice>
+      <flashSuppression>0.66</flashSuppression>
+      <coneSpread>8</coneSpread>
+      <blastGainDb>-0.5</blastGainDb>
+      <jets>
+        <li><angle>72</angle><strength>0.45</strength></li>
+        <li><angle>-72</angle><strength>0.45</strength></li>
+      </jets>
+    </muzzleDevice>
+    <internalStats><mechanicalPrecision>0.5</mechanicalPrecision><aimSpeed>0.5</aimSpeed><momentOfInertia>0.0117</momentOfInertia><massPositionMeters>0.1915</massPositionMeters><lengthExtensionMeters>0.392</lengthExtensionMeters><recoilImpulse>-0.6</recoilImpulse><muzzleRise>-0.6</muzzleRise></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M249/HDG_M249_BarrelE3</texPath>
@@ -388,75 +283,6 @@
         <size>233,96</size>
         <layer>13.5</layer>
       </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m249_barrel</type>
-        <positions>true</positions>
-        <anchor>1426.1,256</anchor>
-      </li>
-    </parents>
-    <sockets>
-      <li><type>m249_muzzle</type><point>2241.3,256</point></li>
-    </sockets>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M249_Muzzle_E2</defName>
-    <label>M249 E2 flash hider</label>
-    <description>Slotted birdcage flash hider, closed underneath to keep dust down when firing prone.</description>
-    <family>M249</family>
-    <slot>muzzle</slot>
-    <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
-    <massKg>0.06</massKg>
-    <muzzle>2596,256</muzzle>
-    <muzzleDevice>
-      <flashSuppression>0.62</flashSuppression>
-      <coneSpread>7</coneSpread>
-      <blastGainDb>-0.5</blastGainDb>
-      <jets>
-        <li><angle>78</angle><strength>0.55</strength></li>
-        <li><angle>60</angle><strength>0.3</strength></li>
-      </jets>
-    </muzzleDevice>
-    <internalStats><recoilImpulse>-0.8</recoilImpulse><muzzleRise>-1.2</muzzleRise><aimSpeed>-0.3</aimSpeed><lengthExtensionMeters>0.032</lengthExtensionMeters><massPositionMeters>0.48</massPositionMeters></internalStats>
-    <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/M249/HDG_M249_MuzzleE2</texPath>
-        <offset>2482,229</offset>
-        <size>115,54</size>
-        <layer>5</layer>
-      </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m249_muzzle</type>
-        <positions>true</positions>
-        <anchor>2520.2,256</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M249_Muzzle_E3</defName>
-    <label>M249 E3 flash hider</label>
-    <description>Longer flash hider with slots all round, made for the brighter flash of the short barrel.</description>
-    <family>M249</family>
-    <slot>muzzle</slot>
-    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>0.08</massKg>
-    <muzzle>2344.7,256</muzzle>
-    <muzzleDevice>
-      <flashSuppression>0.66</flashSuppression>
-      <coneSpread>8</coneSpread>
-      <blastGainDb>-0.5</blastGainDb>
-      <jets>
-        <li><angle>72</angle><strength>0.45</strength></li>
-        <li><angle>-72</angle><strength>0.45</strength></li>
-      </jets>
-    </muzzleDevice>
-    <internalStats><recoilImpulse>-0.6</recoilImpulse><muzzleRise>-0.6</muzzleRise><aimSpeed>-0.3</aimSpeed><lengthExtensionMeters>0.043</lengthExtensionMeters><massPositionMeters>0.4</massPositionMeters></internalStats>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M249/HDG_M249_MuzzleE3</texPath>
         <offset>2207,229</offset>
@@ -466,9 +292,9 @@
     </layers>
     <parents>
       <li>
-        <type>m249_muzzle</type>
+        <type>m249_barrel</type>
         <positions>true</positions>
-        <anchor>2241.3,256</anchor>
+        <anchor>1426.1,256</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

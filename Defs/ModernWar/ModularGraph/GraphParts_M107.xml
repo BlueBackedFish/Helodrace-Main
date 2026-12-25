@@ -3,14 +3,35 @@
 <Defs>
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M107_LowerReceiver</defName>
-    <label>M107 lower receiver</label>
-    <description>Welded sheet steel lower receiver that carries the magazine well, the trigger housing and the frame of the butt. Two pins join it to the upper receiver, so the rifle breaks down for carrying.</description>
+    <label>M107 rifle</label>
+    <description>Sheet steel receivers joined by two pins, with the 29-inch barrel, two-chamber muzzle brake, bolt carrier and butt fitted. The barrel slides back a short way with every shot and spreads the kick over time. A long top rail takes the telescope, and folding iron sights stand by in case it breaks.</description>
     <family>M107</family>
     <slot>lower_receiver</slot>
+    <actsAs><li>barrel</li><li>bolt</li><li>trigger_group</li><li>stock</li></actsAs>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>2.3</massKg>
+    <massKg>10.68</massKg>
+    <barrelLengthInches>29</barrelLengthInches>
+    <blowback>true</blowback>
+    <burst>1</burst>
     <required>true</required>
+    <ejectionPort>1400,385</ejectionPort>
+    <chamberRound>1560.6,380.2</chamberRound>
+    <muzzle>3568,404</muzzle>
+    <sight><kind>IronFront</kind><ironPair>true</ironPair></sight>
+    <muzzleDevice>
+      <flashSuppression>0.35</flashSuppression>
+      <coneSpread>16</coneSpread>
+      <blastGainDb>4</blastGainDb>
+      <brake>true</brake>
+      <jets>
+        <li><angle>125</angle><strength>0.9</strength></li>
+        <li><angle>-125</angle><strength>0.9</strength></li>
+      </jets>
+    </muzzleDevice>
+    <stock><adjustable>false</adjustable><extendedSupport>0.95</extendedSupport><extendedLengthMeters>0.3</extendedLengthMeters></stock>
+    <internalStats><aimStability>5</aimStability><massPositionMeters>0.143</massPositionMeters><momentOfInertia>0.0107</momentOfInertia></internalStats>
     <magwellGrip>1505,535</magwellGrip>
+    <stockSupport>420,650</stockSupport>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M107/HDG_M107_ReceiverInner</texPath>
@@ -24,30 +45,6 @@
         <size>2197,325</size>
         <layer>15</layer>
       </li>
-    </layers>
-    <sockets>
-      <li><type>m107_upper</type><point>560,420</point></li>
-      <li><type>m107_trigger_group</type><point>960,480</point></li>
-      <li><type>ar15_grip_mount</type><point>849,552</point></li>
-      <li><type>m107_stock</type><point>186,500</point></li>
-      <li><type>m107_bipod</type><point>2103,480</point></li>
-      <li><type>m107_magwell</type><point>1300,440</point></li>
-    </sockets>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M107_UpperReceiver</defName>
-    <label>M107 upper receiver</label>
-    <description>Sheet steel upper receiver with a row of cooling slots over the barrel and a long ejection port on the right side. A folding front sight stands on its rail.</description>
-    <family>M107</family>
-    <slot>upper_receiver</slot>
-    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>1.85</massKg>
-    <required>true</required>
-    <ejectionPort>1400,385</ejectionPort>
-    <chamberRound>1560.6,380.2</chamberRound>
-    <sight><kind>IronFront</kind></sight>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M107/HDG_M107_UpperReceiverInner</texPath>
         <offset>184,282</offset>
@@ -60,158 +57,30 @@
         <size>2194,153</size>
         <layer>17</layer>
       </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m107_upper</type>
-        <positions>true</positions>
-        <anchor>560,420</anchor>
-      </li>
-    </parents>
-    <sockets>
-      <li><type>m107_barrel</type><point>1660,404</point></li>
-      <li><type>m107_bolt</type><point>1262,404</point></li>
-      <li><type>m107_recoil_spring</type><point>600,410</point></li>
-      <li><type>m107_top_rail</type><point>1650,338</point></li>
-      <li><type>m107_rear_sight</type><point>916,322</point></li>
-    </sockets>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M107_RearSight</defName>
-    <label>M107 rear sight</label>
-    <description>Folding aperture sight with a range scale and a windage knob, pinned between two ears at the rear of the upper receiver. It serves as a spare when the telescope fails.</description>
-    <family>M107</family>
-    <slot>rear_sight</slot>
-    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>0.1</massKg>
-    <sight><kind>IronRear</kind></sight>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M107/HDG_M107_RearSight</texPath>
         <offset>896,277</offset>
         <size>147,46</size>
         <layer>16</layer>
       </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m107_rear_sight</type>
-        <positions>true</positions>
-        <anchor>916,322</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M107_TopRail</defName>
-    <label>M107 top rail</label>
-    <description>MIL-STD-1913 rail screwed along the top of the upper receiver, long enough for a telescope and a night sight in front of it.</description>
-    <family>M107</family>
-    <slot>top_rail</slot>
-    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>0.25</massKg>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M107/HDG_M107_TopRail</texPath>
         <offset>930,314</offset>
         <size>1444,31</size>
         <layer>9</layer>
       </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m107_top_rail</type>
-        <positions>true</positions>
-        <anchor>1650,338</anchor>
-      </li>
-    </parents>
-    <sockets>
-      <li><type>picatinny_receiver_front</type><point>1422,320</point><stepPixels>24</stepPixels><minStep>-14</minStep><maxStep>9</maxStep><railTrack>m107_top</railTrack><trackOriginStep>20</trackOriginStep></li>
-      <li><type>picatinny_receiver_rear</type><point>1134,320</point><stepPixels>24</stepPixels><minStep>-4</minStep><maxStep>20</maxStep><railTrack>m107_top</railTrack><trackOriginStep>8</trackOriginStep></li>
-      <li><type>m107_carry_handle</type><point>1833,320</point></li>
-    </sockets>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M107_Barrel</defName>
-    <label>M107 29-inch barrel</label>
-    <description>Fluted 29-inch barrel held in the receiver by two springs. It slides back a short way with the bolt on every shot, which spreads the recoil of the 12.7mm cartridge over a longer time.</description>
-    <family>M107</family>
-    <slot>barrel</slot>
-    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>3.03</massKg>
-    <barrelLengthInches>29</barrelLengthInches>
-    <required>true</required>
-    <muzzle>3380,404</muzzle>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M107/HDG_M107_Barrel</texPath>
         <offset>1479,342</offset>
         <size>1903,123</size>
         <layer>11</layer>
       </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m107_barrel</type>
-        <positions>true</positions>
-        <anchor>1660,404</anchor>
-      </li>
-    </parents>
-    <sockets>
-      <li><type>m107_muzzle</type><point>3340,404</point></li>
-    </sockets>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M107_MuzzleBrake</defName>
-    <label>M107 muzzle brake</label>
-    <description>Two-chamber arrowhead muzzle brake that turns the powder gas out and back to both sides. It takes up much of the recoil and raises a cloud of dust around the firing position.</description>
-    <family>M107</family>
-    <slot>muzzle</slot>
-    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>0.55</massKg>
-    <muzzle>3568,404</muzzle>
-    <muzzleDevice>
-      <flashSuppression>0.35</flashSuppression>
-      <coneSpread>16</coneSpread>
-      <blastGainDb>4</blastGainDb>
-      <brake>true</brake>
-      <jets>
-        <li><angle>125</angle><strength>0.9</strength></li>
-        <li><angle>-125</angle><strength>0.9</strength></li>
-      </jets>
-    </muzzleDevice>
-    <internalStats><recoilImpulse>-3</recoilImpulse><muzzleRise>-2</muzzleRise></internalStats>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M107/HDG_M107_Muzzle</texPath>
         <offset>3337,358</offset>
         <size>232,92</size>
         <layer>12</layer>
       </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m107_muzzle</type>
-        <positions>true</positions>
-        <anchor>3340,404</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M107_BoltCarrier</defName>
-    <label>M107 bolt carrier</label>
-    <description>Heavy bolt carrier with a three-lug rotating bolt, the cocking lever and the sear. The charging handle on the right side is fixed to it and moves with it on every shot. The bolt closes again on an empty magazine.</description>
-    <family>M107</family>
-    <slot>bolt</slot>
-    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>1.35</massKg>
-    <blowback>true</blowback>
-    <required>true</required>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M107/HDG_M107_Bolt</texPath>
         <offset>994,345</offset>
@@ -226,26 +95,6 @@
         <layer>21</layer>
         <motion>BoltCarrier</motion>
       </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m107_bolt</type>
-        <positions>true</positions>
-        <anchor>1262,404</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M107_MainSpring</defName>
-    <label>M107 main spring</label>
-    <description>Main spring and its rubber buffer in the rear of the receiver. The spring stops the bolt carrier and sends it forward again.</description>
-    <family>M107</family>
-    <slot>recoil_spring</slot>
-    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>0.25</massKg>
-    <required>true</required>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M107/HDG_M107_RecoilSpring</texPath>
         <offset>218,357</offset>
@@ -253,27 +102,6 @@
         <layer>7</layer>
         <motion>Spring</motion>
       </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m107_recoil_spring</type>
-        <positions>true</positions>
-        <anchor>600,410</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M107_TriggerGroup</defName>
-    <label>M107 trigger group</label>
-    <description>Semi-automatic trigger with its disconnector and the transfer bar that trips the sear in the bolt carrier.</description>
-    <family>M107</family>
-    <slot>trigger_group</slot>
-    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>0.2</massKg>
-    <burst>1</burst>
-    <required>true</required>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M107/HDG_M107_Trigger</texPath>
         <offset>926,493</offset>
@@ -288,71 +116,32 @@
         <size>176,111</size>
         <layer>6</layer>
       </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m107_trigger_group</type>
-        <positions>true</positions>
-        <anchor>960,480</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M107_Butt</defName>
-    <label>M107 butt</label>
-    <description>Thick rubber recoil pad with a rear hand grip under the receiver, where the free hand steadies the butt while the rifle rests on its bipod.</description>
-    <family>M107</family>
-    <slot>stock</slot>
-    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>0.5</massKg>
-    <stock><adjustable>false</adjustable><extendedSupport>0.95</extendedSupport><extendedLengthMeters>0.3</extendedLengthMeters></stock>
-    <internalStats><recoilImpulse>-0.5</recoilImpulse><aimStability>3</aimStability></internalStats>
-    <stockSupport>420,650</stockSupport>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M107/HDG_M107_Stock</texPath>
         <offset>100,346</offset>
         <size>456,321</size>
         <layer>18</layer>
       </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m107_stock</type>
-        <positions>true</positions>
-        <anchor>186,500</anchor>
-      </li>
-    </parents>
-    <sockets>
-      <li><type>m107_monopod</type><point>209,660</point></li>
-    </sockets>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M107_Monopod</defName>
-    <label>M107 rear monopod</label>
-    <description>Screw-adjusted foot under the butt that holds the rifle on a distant target for long watches.</description>
-    <family>M107</family>
-    <slot>monopod</slot>
-    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>0.2</massKg>
-    <internalStats><aimStability>2</aimStability></internalStats>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/M107/HDG_M107_Monopod</texPath>
         <offset>156,469</offset>
         <size>107,397</size>
         <layer>8</layer>
       </li>
-    </layers>
-    <parents>
       <li>
-        <type>m107_monopod</type>
-        <positions>true</positions>
-        <anchor>209,660</anchor>
+        <texPath>Weapons/ModularGraph/M107/HDG_M107_CarryHandle</texPath>
+        <offset>1760,278</offset>
+        <size>125,55</size>
+        <layer>14</layer>
       </li>
-    </parents>
+    </layers>
+    <sockets>
+      <li><type>ar15_grip_mount</type><point>849,552</point></li>
+      <li><type>m107_bipod</type><point>2103,480</point></li>
+      <li><type>m107_magwell</type><point>1300,440</point></li>
+      <li><type>picatinny_receiver_front</type><point>1422,320</point><stepPixels>24</stepPixels><minStep>-14</minStep><maxStep>9</maxStep><railTrack>m107_top</railTrack><trackOriginStep>20</trackOriginStep></li>
+      <li><type>picatinny_receiver_rear</type><point>1134,320</point><stepPixels>24</stepPixels><minStep>-4</minStep><maxStep>20</maxStep><railTrack>m107_top</railTrack><trackOriginStep>8</trackOriginStep></li>
+    </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -443,31 +232,6 @@
         <type>m107_magwell</type>
         <positions>true</positions>
         <anchor>1300,440</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M107_CarryHandle</defName>
-    <label>M107 carrying handle</label>
-    <description>Swinging carrying handle clamped to the rail near the balance point. It hangs on the left side when it is let go.</description>
-    <family>M107</family>
-    <slot>carry_handle</slot>
-    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>0.1</massKg>
-    <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/M107/HDG_M107_CarryHandle</texPath>
-        <offset>1760,278</offset>
-        <size>125,55</size>
-        <layer>14</layer>
-      </li>
-    </layers>
-    <parents>
-      <li>
-        <type>m107_carry_handle</type>
-        <positions>true</positions>
-        <anchor>1833,320</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

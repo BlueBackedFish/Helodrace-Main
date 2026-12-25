@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path[:0] = [HERE, os.path.join(REPO, "ArtSource", "LegacyGraph")]
 
-from graph_defs_common import L, P, S, ar15_grip, write_parts_xml  # noqa: E402
+from graph_defs_common import L, P, S, ar15_grip, fold, write_parts_xml  # noqa: E402
 from make_map import X, Y  # noqa: E402
 
 DEFS = os.path.join(REPO, "Defs", "ModernWar", "ModularGraph")
@@ -231,6 +231,11 @@ PARTS += [
             description="Polymer magazine first made for the longer .338 Lapua Magnum case. It also feeds ten .338 Norma Magnum rounds, but not the .300. Only the molded letter A sets it apart from the type D outside.",
             extraXml=[key_xml(KEY_338), "<magazineGrip>1215,560</magazineGrip>", stack_xml(STACK, RECT)]),
 ]
+PARTS = fold(PARTS, "HDG_MK22_", {
+    "LowerReceiver": (["UpperReceiver", "TriggerGroup", "Stock_Folding"], dict(
+        label="MK22 chassis",
+        description="Upper and lower receivers milled from aluminum, with the handguard, trigger group and right-folding stock already fitted. One clamp screw at the side holds the barrel, so barrel and caliber can be changed in the field. The top rail slopes 20 minutes of angle forward, which leaves the scope room to adjust at long range.")),
+})
 OPTIONAL = {"HDG_MK22_Barrel_24", "HDG_MK22_Barrel_338_27", "HDG_MK22_Barrel_762_20", "HDG_MK22_Bolt_762", "HDG_MK22_Magazine_762_10", "HDG_MK22_Magazine_A_10"}
 DEFAULT = [p["defName"] for p in PARTS if p["defName"] not in OPTIONAL]
 

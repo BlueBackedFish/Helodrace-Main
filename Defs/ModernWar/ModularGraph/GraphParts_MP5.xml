@@ -4,14 +4,17 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_MP5_Receiver</defName>
     <label>MP5 receiver</label>
-    <description>Receiver stamped and welded from sheet steel, with long ribs that stiffen its thin walls. The magazine well is part of it, and the lugs on top take a claw mount.</description>
+    <description>Pressed steel receiver with the magazine well welded on. Inside, a bolt with two rollers waits for the pressure to drop before it moves back, and a spring on a guide rod closes it again. A drum with four apertures at the rear serves as the sight.</description>
     <family>MP5</family>
     <slot>receiver</slot>
+    <actsAs><li>bolt</li></actsAs>
     <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
-    <massKg>0.6</massKg>
+    <massKg>1.13</massKg>
+    <blowback>true</blowback>
     <required>true</required>
     <ejectionPort>1146,357</ejectionPort>
     <chamberRound>1279.5,364.5</chamberRound>
+    <sight><kind>IronRear</kind></sight>
     <magwellGrip>1254,490</magwellGrip>
     <layers>
       <li>
@@ -26,30 +29,6 @@
         <size>624,304</size>
         <layer>17</layer>
       </li>
-    </layers>
-    <sockets>
-      <li><type>mp5_barrel</type><point>1290,400</point></li>
-      <li><type>mp5_bolt</type><point>1160,400</point></li>
-      <li><type>mp5_recoil_spring</type><point>820,340</point></li>
-      <li><type>mp5_trigger_group</type><point>1140,555</point></li>
-      <li><type>mp5_stock</type><point>766,472</point></li>
-      <li><type>mp5_rear_sight</type><point>870,305</point></li>
-      <li><type>mp5_claw</type><point>1100,310</point></li>
-      <li><type>mp5_magwell</type><point>1205,480</point></li>
-    </sockets>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_MP5_Bolt</defName>
-    <label>MP5 bolt group</label>
-    <description>Two-piece bolt with a pair of rollers in its head. The rollers must be squeezed out of the barrel extension before the heavy carrier can run back, which holds the breech shut until the pressure falls. It closes again on an empty magazine.</description>
-    <family>MP5</family>
-    <slot>bolt</slot>
-    <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
-    <massKg>0.45</massKg>
-    <blowback>true</blowback>
-    <required>true</required>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/MP5/HDG_MP5_Bolt</texPath>
         <offset>1046,317</offset>
@@ -57,26 +36,6 @@
         <layer>7</layer>
         <motion>BoltCarrier</motion>
       </li>
-    </layers>
-    <parents>
-      <li>
-        <type>mp5_bolt</type>
-        <positions>true</positions>
-        <anchor>1160,400</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_MP5_RecoilSpring</defName>
-    <label>MP5 recoil spring</label>
-    <description>Recoil spring on a guide rod that sits in the top of the bolt carrier and rests against the back plate of the stock.</description>
-    <family>MP5</family>
-    <slot>recoil_spring</slot>
-    <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
-    <massKg>0.05</massKg>
-    <required>true</required>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/MP5/HDG_MP5_RecoilSpring</texPath>
         <offset>813,324</offset>
@@ -84,14 +43,20 @@
         <layer>6</layer>
         <motion>Spring</motion>
       </li>
-    </layers>
-    <parents>
       <li>
-        <type>mp5_recoil_spring</type>
-        <positions>true</positions>
-        <anchor>820,340</anchor>
+        <texPath>Weapons/ModularGraph/MP5/HDG_MP5_RearSight</texPath>
+        <offset>828,255</offset>
+        <size>87,54</size>
+        <layer>18.5</layer>
       </li>
-    </parents>
+    </layers>
+    <sockets>
+      <li><type>mp5_barrel</type><point>1290,400</point></li>
+      <li><type>mp5_trigger_group</type><point>1140,555</point></li>
+      <li><type>mp5_stock</type><point>766,472</point></li>
+      <li><type>mp5_claw</type><point>1100,310</point></li>
+      <li><type>mp5_magwell</type><point>1205,480</point></li>
+    </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -153,14 +118,15 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_MP5_Barrel</defName>
     <label>MP5 8.9-inch barrel</label>
-    <description>Cold-forged 225mm barrel pressed into the receiver. Its chamber is fluted so that gas floats the case free, and three lugs behind the muzzle take a quick-detach suppressor.</description>
+    <description>8.9-inch barrel pressed into the receiver, with the cocking tube above it and a hooded front sight at the end. Three lugs behind the muzzle take a quick-detach suppressor.</description>
     <family>MP5</family>
     <slot>barrel</slot>
     <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
-    <massKg>0.32</massKg>
+    <massKg>0.48</massKg>
     <barrelLengthInches>8.9</barrelLengthInches>
     <required>true</required>
     <muzzle>1803,400</muzzle>
+    <sight><kind>IronFront</kind></sight>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/MP5/HDG_MP5_Barrel</texPath>
@@ -168,6 +134,18 @@
         <size>550,57</size>
         <layer>11</layer>
       </li>
+      <li>
+        <texPath>Weapons/ModularGraph/MP5/HDG_MP5_CockingTube</texPath>
+        <offset>1282,311</offset>
+        <size>447,74</size>
+        <layer>13</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/MP5/HDG_MP5_FrontSight</texPath>
+        <offset>1684,250</offset>
+        <size>38,183</size>
+        <layer>15</layer>
+      </li>
     </layers>
     <parents>
       <li>
@@ -177,23 +155,24 @@
       </li>
     </parents>
     <sockets>
-      <li><type>mp5_cocking_tube</type><point>1300,342</point></li>
       <li><type>mp5_handguard</type><point>1330,400</point></li>
       <li><type>ar15_9mm_suppressor_mount</type><point>1719,400</point></li>
+      <li><type>mp5_cocking_handle</type><point>1562,342</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_MP5_Barrel_SD</defName>
     <label>MP5SD ported barrel</label>
-    <description>146mm barrel with rows of small ports just ahead of the chamber. They bleed gas into the surrounding suppressor, so ordinary ammunition leaves the muzzle below the speed of sound.</description>
+    <description>5.7-inch barrel with rows of small ports that bleed gas into the suppressor and hold ordinary 9mm bullets below the speed of sound. It comes with its own cocking tube and front sight.</description>
     <family>MP5</family>
     <slot>barrel</slot>
     <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
-    <massKg>0.28</massKg>
+    <massKg>0.43</massKg>
     <barrelLengthInches>5.7</barrelLengthInches>
     <required>true</required>
     <muzzle>1608,400</muzzle>
+    <sight><kind>IronFront</kind></sight>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/MP5/HDG_MP5_BarrelSd</texPath>
@@ -201,6 +180,18 @@
         <size>352,54</size>
         <layer>11</layer>
       </li>
+      <li>
+        <texPath>Weapons/ModularGraph/MP5/HDG_MP5_CockingTubeSd</texPath>
+        <offset>1282,311</offset>
+        <size>446,56</size>
+        <layer>13</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/MP5/HDG_MP5_FrontSightSd</texPath>
+        <offset>1684,250</offset>
+        <size>38,118</size>
+        <layer>15</layer>
+      </li>
     </layers>
     <parents>
       <li>
@@ -210,69 +201,9 @@
       </li>
     </parents>
     <sockets>
-      <li><type>mp5_cocking_tube_sd</type><point>1300,342</point></li>
       <li><type>mp5_handguard_sd</type><point>1330,400</point></li>
       <li><type>mp5_suppressor_sd</type><point>1330,400</point></li>
-    </sockets>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_MP5_CockingTube</defName>
-    <label>MP5 cocking tube</label>
-    <description>Steel tube over the barrel that guides the cocking handle. The notch at its rear end holds the handle back, and its front end steadies the barrel and carries the front sight.</description>
-    <family>MP5</family>
-    <slot>cocking_tube</slot>
-    <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
-    <massKg>0.12</massKg>
-    <required>true</required>
-    <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/MP5/HDG_MP5_CockingTube</texPath>
-        <offset>1282,311</offset>
-        <size>447,74</size>
-        <layer>13</layer>
-      </li>
-    </layers>
-    <parents>
-      <li>
-        <type>mp5_cocking_tube</type>
-        <positions>true</positions>
-        <anchor>1300,342</anchor>
-      </li>
-    </parents>
-    <sockets>
       <li><type>mp5_cocking_handle</type><point>1562,342</point></li>
-      <li><type>mp5_front_sight</type><point>1703,340</point></li>
-    </sockets>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_MP5_CockingTube_SD</defName>
-    <label>MP5SD cocking tube</label>
-    <description>Cocking tube without the barrel support at its front end, which leaves room under it for the thick integral suppressor.</description>
-    <family>MP5</family>
-    <slot>cocking_tube</slot>
-    <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
-    <massKg>0.12</massKg>
-    <required>true</required>
-    <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/MP5/HDG_MP5_CockingTubeSd</texPath>
-        <offset>1282,311</offset>
-        <size>446,56</size>
-        <layer>13</layer>
-      </li>
-    </layers>
-    <parents>
-      <li>
-        <type>mp5_cocking_tube_sd</type>
-        <positions>true</positions>
-        <anchor>1300,342</anchor>
-      </li>
-    </parents>
-    <sockets>
-      <li><type>mp5_cocking_handle</type><point>1562,342</point></li>
-      <li><type>mp5_front_sight_sd</type><point>1703,340</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -384,84 +315,6 @@
         <type>mp5_handguard_sd</type>
         <positions>true</positions>
         <anchor>1330,400</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_MP5_FrontSight</defName>
-    <label>MP5 front sight</label>
-    <description>Front sight post inside a round hood, on a tower that clamps the end of the cocking tube to the barrel.</description>
-    <family>MP5</family>
-    <slot>front_sight</slot>
-    <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
-    <massKg>0.04</massKg>
-    <sight><kind>IronFront</kind></sight>
-    <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/MP5/HDG_MP5_FrontSight</texPath>
-        <offset>1684,250</offset>
-        <size>38,183</size>
-        <layer>15</layer>
-      </li>
-    </layers>
-    <parents>
-      <li>
-        <type>mp5_front_sight</type>
-        <positions>true</positions>
-        <anchor>1703,340</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_MP5_FrontSight_SD</defName>
-    <label>MP5SD front sight</label>
-    <description>Hooded front sight on a short tower that ends at the cocking tube, clear of the suppressor below it.</description>
-    <family>MP5</family>
-    <slot>front_sight</slot>
-    <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
-    <massKg>0.03</massKg>
-    <sight><kind>IronFront</kind></sight>
-    <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/MP5/HDG_MP5_FrontSightSd</texPath>
-        <offset>1684,250</offset>
-        <size>38,118</size>
-        <layer>15</layer>
-      </li>
-    </layers>
-    <parents>
-      <li>
-        <type>mp5_front_sight_sd</type>
-        <positions>true</positions>
-        <anchor>1703,340</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_MP5_RearSight</defName>
-    <label>MP5 rear sight</label>
-    <description>Rear sight with a slanted drum. Turning the drum brings up one of four apertures of different width for near or careful aiming.</description>
-    <family>MP5</family>
-    <slot>rear_sight</slot>
-    <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
-    <massKg>0.03</massKg>
-    <sight><kind>IronRear</kind></sight>
-    <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/MP5/HDG_MP5_RearSight</texPath>
-        <offset>828,255</offset>
-        <size>87,54</size>
-        <layer>18.5</layer>
-      </li>
-    </layers>
-    <parents>
-      <li>
-        <type>mp5_rear_sight</type>
-        <positions>true</positions>
-        <anchor>870,305</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

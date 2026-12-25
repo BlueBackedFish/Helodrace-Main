@@ -3,14 +3,24 @@
 <Defs>
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_MK22_LowerReceiver</defName>
-    <label>MK22 lower receiver</label>
-    <description>Machined aluminum lower with the magazine well, trigger guard and a thumb safety that turns 45 degrees. Two pins join it to the upper, so the trigger lifts out for cleaning without tools.</description>
+    <label>MK22 chassis</label>
+    <description>Upper and lower receivers milled from aluminum, with the handguard, trigger group and right-folding stock already fitted. One clamp screw at the side holds the barrel, so barrel and caliber can be changed in the field. The top rail slopes 20 minutes of angle forward, which leaves the scope room to adjust at long range.</description>
     <family>MK22</family>
     <slot>lower_receiver</slot>
+    <actsAs><li>handguard</li><li>trigger_group</li><li>stock</li></actsAs>
     <requiredResearch><li>HelodSniperRifle</li><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>0.75</massKg>
+    <massKg>3.27</massKg>
+    <burst>1</burst>
     <required>true</required>
+    <ejectionPort>1200,355</ejectionPort>
+    <chamberRound>1471.3,257.6</chamberRound>
+    <stock><adjustable>false</adjustable><retractedSupport>0.95</retractedSupport><extendedSupport>0.95</extendedSupport><retractedLengthMeters>0.22</retractedLengthMeters><extendedLengthMeters>0.22</extendedLengthMeters></stock>
+    <internalStats><aimStability>4</aimStability><massPositionMeters>0.0747</massPositionMeters><momentOfInertia>0.0086</momentOfInertia></internalStats>
     <magwellGrip>1335,470</magwellGrip>
+    <supportHand>1590~1930</supportHand>
+    <supportHandHeight>330~428</supportHandHeight>
+    <handSurface>Smooth</handSurface>
+    <stockSupport>300,575</stockSupport>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/MK22/HDG_MK22_LowerInner</texPath>
@@ -36,32 +46,6 @@
         <size>11,11</size>
         <layer>12.2</layer>
       </li>
-    </layers>
-    <sockets>
-      <li><type>mk22_upper</type><point>1000,425</point></li>
-      <li><type>mk22_trigger_group</type><point>960,480</point></li>
-      <li><type>mk22_magwell</type><point>1208,430</point></li>
-      <li><type>ar15_grip_mount</type><point>768,521</point></li>
-      <li><type>mk22_stock</type><point>619,400</point></li>
-    </sockets>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_MK22_UpperReceiver</defName>
-    <label>MK22 upper receiver</label>
-    <description>One-piece aluminum upper and handguard. A single clamp screwed down from the side holds the barrel, so a soldier can change caliber in the field. The rail along its top slopes 20 minutes of angle to leave the telescope room for long-range adjustment.</description>
-    <family>MK22</family>
-    <slot>upper_receiver</slot>
-    <actsAs><li>handguard</li></actsAs>
-    <requiredResearch><li>HelodSniperRifle</li><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>1.35</massKg>
-    <required>true</required>
-    <ejectionPort>1200,355</ejectionPort>
-    <chamberRound>1471.3,257.6</chamberRound>
-    <supportHand>1590~1930</supportHand>
-    <supportHandHeight>330~428</supportHandHeight>
-    <handSurface>Smooth</handSurface>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/MK22/HDG_MK22_UpperInner</texPath>
         <offset>631,286</offset>
@@ -80,15 +64,36 @@
         <size>1724,54</size>
         <layer>10.2</layer>
       </li>
-    </layers>
-    <parents>
       <li>
-        <type>mk22_upper</type>
-        <positions>true</positions>
-        <anchor>1000,425</anchor>
+        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_TriggerGroup</texPath>
+        <offset>833,412</offset>
+        <size>182,95</size>
+        <layer>6</layer>
       </li>
-    </parents>
+      <li>
+        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_Trigger</texPath>
+        <offset>847,444</offset>
+        <size>122,151</size>
+        <layer>7</layer>
+        <motion>Trigger</motion>
+        <pivot>955.8,494.3</pivot>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_StockInner</texPath>
+        <offset>98,329</offset>
+        <size>492,325</size>
+        <layer>13</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_Stock</texPath>
+        <offset>98,328</offset>
+        <size>521,326</size>
+        <layer>14</layer>
+      </li>
+    </layers>
     <sockets>
+      <li><type>mk22_magwell</type><point>1208,430</point></li>
+      <li><type>ar15_grip_mount</type><point>768,521</point></li>
       <li><type>mk22_barrel</type><point>1333,370</point></li>
       <li><type>mk22_bolt</type><point>1200,370</point></li>
       <li><type>mk22_mlok_bottom</type><point>2040,428</point></li>
@@ -349,41 +354,6 @@
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_MK22_TriggerGroup</defName>
-    <label>MK22 trigger module</label>
-    <description>Self-contained trigger module, adjustable for weight and travel, that drops out of the lower receiver in one piece.</description>
-    <family>MK22</family>
-    <slot>trigger_group</slot>
-    <requiredResearch><li>HelodSniperRifle</li><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>0.12</massKg>
-    <burst>1</burst>
-    <required>true</required>
-    <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_TriggerGroup</texPath>
-        <offset>833,412</offset>
-        <size>182,95</size>
-        <layer>6</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_Trigger</texPath>
-        <offset>847,444</offset>
-        <size>122,151</size>
-        <layer>7</layer>
-        <motion>Trigger</motion>
-        <pivot>955.8,494.3</pivot>
-      </li>
-    </layers>
-    <parents>
-      <li>
-        <type>mk22_trigger_group</type>
-        <positions>true</positions>
-        <anchor>960,480</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_MK22_Magazine_10</defName>
     <label>10-round MK22 magazine, type D (Norma Magnum)</label>
     <description>Polymer box magazine shaped for the short shoulder of the .300 and .338 Norma Magnum, holding ten rounds in two columns. The letter D is molded low on its side, and six ribs down the front give the hand a grip.</description>
@@ -412,40 +382,6 @@
       </li>
       <li>
         <type>mk22_feed_norma</type>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_MK22_Stock_Folding</defName>
-    <label>MK22 folding stock</label>
-    <description>Aluminum stock that folds to the right and latches around the bolt handle. The butt pad and cheek rest set to the shooter without tools, and a short rail under the toe takes a rear monopod.</description>
-    <family>MK22</family>
-    <slot>stock</slot>
-    <requiredResearch><li>HelodSniperRifle</li><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>1.05</massKg>
-    <stock><adjustable>false</adjustable><retractedSupport>0.95</retractedSupport><extendedSupport>0.95</extendedSupport><retractedLengthMeters>0.22</retractedLengthMeters><extendedLengthMeters>0.22</extendedLengthMeters></stock>
-    <internalStats><recoilImpulse>-0.8</recoilImpulse><muzzleRise>-0.6</muzzleRise><aimStability>4</aimStability></internalStats>
-    <stockSupport>300,575</stockSupport>
-    <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_StockInner</texPath>
-        <offset>98,329</offset>
-        <size>492,325</size>
-        <layer>13</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_Stock</texPath>
-        <offset>98,328</offset>
-        <size>521,326</size>
-        <layer>14</layer>
-      </li>
-    </layers>
-    <parents>
-      <li>
-        <type>mk22_stock</type>
-        <positions>true</positions>
-        <anchor>619,400</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

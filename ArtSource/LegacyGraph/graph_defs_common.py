@@ -48,6 +48,78 @@ def P(type_, anchor=None, positions=False, loose=(), penalty=0.03, defaultStep=N
     }
 
 
+# Roles the game asks a part for by name (GraphWeaponPartDef.Fills); a folded part hands them to the part it joins.
+FILLS = ("bolt", "trigger_group", "barrel", "stock", "pistol_grip", "handguard")
+
+
+def _balance(part):
+    """Mass and centre of mass as ModularWeaponStatConverter sees them: a stock lies half its length behind its mount."""
+    stock = part.get("stock")
+    length = stock.get("retractedLengthMeters", stock["extendedLengthMeters"]) if stock else 0
+    return part.get("massKg") or 0, part.get("internalStats", {}).get("massPositionMeters", 0) - length / 2
+
+
+def fold(parts, prefix, into):
+    """Join parts nobody sells a replacement for to the part that carries them (Docs/ModularWeapon_Tiers.md).
+
+    ``into`` maps the carrying part's name to ``(folded names, changed fields)``; names go without ``prefix``. Layers, mass
+    and stats add up so that the gun handles as before; sockets nothing fits any more go away."""
+    named = {p["defName"][len(prefix):]: p for p in parts}
+    gone = {n for names, _ in into.values() for n in names}
+    out = {}
+    for name, part in named.items():
+        if name in gone:
+            continue
+        names, changes = into.get(name, ((), {}))
+        if names:
+            group = [part] + [named[n] for n in names]
+            part = dict(part, layers=[lay for q in group for lay in q["layers"]])
+            for field in ("sockets", "extraXml", "liftedLayers"):
+                part[field] = [x for q in group for x in q.get(field, ())]
+            tags = [x[1:].split(">")[0] for x in part["extraXml"]]
+            assert len(set(tags)) == len(tags), (name, tags)
+            acts = [r for q in group for r in [*q.get("actsAs", ()), q["slot"]] if r in FILLS and r != part["slot"]]
+            part["actsAs"] = list(dict.fromkeys(acts))
+            for q in group[1:]:
+                for field, value in q.items():
+                    if field in ("defName", "slot", "label", "description", "ko", "layers", "liftedLayers", "sockets", "parents", "extraXml",
+                                 "actsAs", "massKg", "internalStats", "required", "requiredResearch", "default"):
+                        continue
+                    if field == "sight" and {part.get("sight"), value} == {"IronFront", "IronRear"}:
+                        part.update(sight="IronFront", ironPair=True)
+                    elif field in changes:
+                        continue
+                    else:
+                        assert part.get(field) in (None, value), (name, q["defName"], field)
+                        part[field] = value
+            stats = {}
+            for q in group:
+                for key, value in q.get("internalStats", {}).items():
+                    if not (q.get("stock") and key in ("recoilImpulse", "muzzleRise")):  # the game leaves a stock's out
+                        stats[key] = stats.get(key, 0) + value
+            assert not (part.get("stock") and {"recoilImpulse", "muzzleRise"} & set(stats)), (name, "a stock hides the recoil stats")
+            balance = [_balance(q) for q in group]
+            mass = sum(m for m, _ in balance)
+            centre = sum(m * x for m, x in balance) / mass
+            stats["massPositionMeters"] = centre - _balance(dict(stock=part.get("stock"), massKg=0))[1]
+            stats["momentOfInertia"] = stats.get("momentOfInertia", 0) + sum(m * (x - centre) ** 2 for m, x in balance)
+            part["massKg"] = round(mass, 3)
+            part["internalStats"] = {k: round(v, 4) for k, v in stats.items() if round(v, 4)}
+            assert not (part.get("liftedLayers") and "bolt" not in [part["slot"], *part["actsAs"]])
+        out[name] = dict(part, **changes)
+    dropped, wanted = ({link["type"] for p in group.values() for link in p.get("parents", ())} for group in (named, out))
+    dropped -= wanted
+    for part in out.values():
+        if part.get("sockets"):
+            part["sockets"] = [s for s in part["sockets"] if s["type"] not in dropped]
+    return list(out.values())
+
+
+def variant(parts, base, name, **changes):
+    """Another version of the part ``base``: the same but for ``changes``."""
+    return dict(next(p for p in parts if p["defName"] == base), defName=name, **changes)
+
+
 def ar15_grip(texture, seat):
     """An AR-15 pistol grip fitted to another family's rifle: its image file and top-left corner on that rifle's canvas, with
     the grip mount (700,330 on the AR-15 canvas) at ``seat``."""

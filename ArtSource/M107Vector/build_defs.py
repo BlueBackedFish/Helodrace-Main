@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "ArtSource", "LegacyGraph"))
 
-from graph_defs_common import L, P, S, ar15_grip, write_parts_xml  # noqa: E402
+from graph_defs_common import L, P, S, ar15_grip, fold, write_parts_xml  # noqa: E402
 
 OUT = os.path.join(REPO, "Defs", "ModernWar", "ModularGraph", "GraphParts_M107.xml")
 TEX = "Weapons/ModularGraph/M107/"
@@ -134,8 +134,7 @@ PARTS = [
          [L("g_m107_muzzle", "muzzle")], 0.55,
          parents=[P("m107_muzzle", MUZZLE_SEAT, True)],
          muzzle=MUZZLE,
-         muzzleDevice=dict(flashSuppression=0.35, coneSpread=16, blastGainDb=4, brake=True, jets=[(125, 0.9), (-125, 0.9)]),
-         internalStats=dict(recoilImpulse=-3.0, muzzleRise=-2.0)),
+         muzzleDevice=dict(flashSuppression=0.35, coneSpread=16, blastGainDb=4, brake=True, jets=[(125, 0.9), (-125, 0.9)])),
     part("BoltCarrier", "bolt", "M107 bolt carrier",
          "Heavy bolt carrier with a three-lug rotating bolt, the cocking lever and the sear. The charging handle on the right side "
          "is fixed to it and moves with it on every shot. The bolt closes again on an empty magazine.",
@@ -195,6 +194,15 @@ PARTS = [
          parents=[P("picatinny_receiver_front", RAIL_FRONT, True, screws=SCOPE_SCREWS, clamp=(1181, 1453), body=(895, 1736))],
          internalStats=dict(aimSpeed=-2.6, momentOfInertia=0.002)),
 ]
+# The brake cannot come off, so its cut in recoil is in the frame's recoilImpulse and muzzleRise.
+PARTS = fold(PARTS, "HDG_M107_", {
+    "LowerReceiver": (["UpperReceiver", "RearSight", "TopRail", "Barrel", "MuzzleBrake", "BoltCarrier", "MainSpring", "TriggerGroup", "Butt",
+                       "Monopod", "CarryHandle"], dict(
+        muzzle=MUZZLE, label="M107 rifle",
+        description="Sheet steel receivers joined by two pins, with the 29-inch barrel, two-chamber muzzle brake, bolt carrier and butt fitted. "
+                    "The barrel slides back a short way with every shot and spreads the kick over time. A long top rail takes the "
+                    "telescope, and folding iron sights stand by in case it breaks.")),
+})
 
 
 def compose_icon(parts, canvas):

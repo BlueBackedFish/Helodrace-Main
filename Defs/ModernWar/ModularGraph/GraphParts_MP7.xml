@@ -4,14 +4,21 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_MP7_Receiver</defName>
     <label>MP7 receiver</label>
-    <description>One-piece polymer receiver with the pistol grip, the magazine well and the trigger guard moulded into it. Steel inserts guide the bolt carrier, and the selector, the magazine catch and the bolt catch can be worked from either side.</description>
+    <description>One-piece polymer receiver with the pistol grip, the magazine well and the trigger guard moulded into it. The 180mm barrel, the short-stroke gas piston, the rotating bolt and the trigger group are fitted inside, and the T-shaped charging handle sits at the rear. The selector, the magazine catch and the bolt catch can be worked from either side.</description>
     <family>MP7</family>
     <slot>receiver</slot>
+    <actsAs><li>barrel</li><li>bolt</li><li>trigger_group</li></actsAs>
     <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
-    <massKg>0.53</massKg>
+    <massKg>1.43</massKg>
+    <barrelLengthInches>7.1</barrelLengthInches>
+    <gasDrive>1</gasDrive>
+    <bufferMass>1</bufferMass>
+    <gasSystem>true</gasSystem>
+    <burst>0</burst>
     <required>true</required>
     <ejectionPort>997.4,259.5</ejectionPort>
     <chamberRound>1130.9,211.3</chamberRound>
+    <muzzle>1541,260</muzzle>
     <firingHand>1015,385</firingHand>
     <supportHand>1245~1500</supportHand>
     <supportHandHeight>180~301</supportHandHeight>
@@ -34,79 +41,70 @@
         <size>392,66</size>
         <layer>18</layer>
       </li>
-    </layers>
-    <sockets>
-      <li><type>mp7_barrel</type><point>1206.6,260</point></li>
-      <li><type>mp7_bolt</type><point>1002.2,240.3</point></li>
-      <li><type>mp7_recoil_spring</type><point>761.7,224.2</point></li>
-      <li><type>mp7_charging_handle</type><point>737.7,180.2</point></li>
-      <li><type>mp7_trigger_group</type><point>1026.2,300.4</point></li>
-      <li><type>mp7_stock</type><point>727.6,228.3</point><stepPixels>268</stepPixels><minStep>0</minStep><maxStep>2</maxStep><isStockTube>true</isStockTube></li>
-      <li><type>mp7_foregrip</type><point>1434.3,338.1</point></li>
-      <li><type>mp7_side_rail</type><point>1375.2,264.4</point></li>
-      <li><type>mp7_top_rail</type><point>1084,157.3</point></li>
-      <li><type>mp7_magwell</type><point>1021.4,324.4</point></li>
-    </sockets>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_MP7_Barrel</defName>
-    <label>MP7 7.1-inch barrel</label>
-    <description>Cold-forged 180mm barrel with a tight rifling twist for the long, slender 4.6mm bullet. A nut holds it in the receiver, and the port near its middle feeds the gas system.</description>
-    <family>MP7</family>
-    <slot>barrel</slot>
-    <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
-    <massKg>0.3</massKg>
-    <barrelLengthInches>7.1</barrelLengthInches>
-    <gasDrive>1</gasDrive>
-    <required>true</required>
-    <muzzle>1541,260</muzzle>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/MP7/HDG_MP7_Barrel</texPath>
         <offset>1101,228</offset>
         <size>442,64</size>
         <layer>11</layer>
       </li>
-    </layers>
-    <parents>
-      <li>
-        <type>mp7_barrel</type>
-        <positions>true</positions>
-        <anchor>1206.6,260</anchor>
-      </li>
-    </parents>
-    <sockets>
-      <li><type>mp7_gas_port</type><point>1411,240.3</point></li>
-      <li><type>mp7_muzzle</type><point>1528.8,260</point></li>
-    </sockets>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_MP7_GasSystem</defName>
-    <label>MP7 gas system</label>
-    <description>Short-stroke gas piston above the barrel. It taps the bolt carrier back and stops after a few millimetres, so the powder gas and its soot stay out of the receiver.</description>
-    <family>MP7</family>
-    <slot>gas_system</slot>
-    <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
-    <massKg>0.08</massKg>
-    <gasSystem>true</gasSystem>
-    <required>true</required>
-    <layers>
       <li>
         <texPath>Weapons/ModularGraph/MP7/HDG_MP7_GasSystem</texPath>
         <offset>1338,173</offset>
         <size>127,118</size>
         <layer>9.2</layer>
       </li>
-    </layers>
-    <parents>
       <li>
-        <type>mp7_gas_port</type>
-        <positions>true</positions>
-        <anchor>1411,240.3</anchor>
+        <texPath>Weapons/ModularGraph/MP7/HDG_MP7_Bolt</texPath>
+        <offset>916,182</offset>
+        <size>455,104</size>
+        <layer>10</layer>
+        <motion>BoltCarrier</motion>
       </li>
-    </parents>
+      <li>
+        <texPath>Weapons/ModularGraph/MP7/HDG_MP7_RecoilSpring</texPath>
+        <offset>727,209</offset>
+        <size>336,30</size>
+        <layer>8</layer>
+        <motion>Spring</motion>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/MP7/HDG_MP7_ChargingHandle</texPath>
+        <offset>683,148</offset>
+        <size>323,48</size>
+        <layer>9</layer>
+        <motion>ChargingHandle</motion>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/MP7/HDG_MP7_TriggerGroup</texPath>
+        <offset>734,263</offset>
+        <size>406,80</size>
+        <layer>5</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/MP7/HDG_MP7_Trigger</texPath>
+        <offset>1082,264</offset>
+        <size>73,101</size>
+        <layer>6</layer>
+        <motion>Trigger</motion>
+        <pivot>1116.2,297.5</pivot>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/MP7/HDG_MP7_Hammer</texPath>
+        <offset>869,240</offset>
+        <size>76,84</size>
+        <layer>7</layer>
+        <motion>Hammer</motion>
+        <pivot>921.6,309.8</pivot>
+      </li>
+    </layers>
+    <sockets>
+      <li><type>mp7_stock</type><point>727.6,228.3</point><stepPixels>268</stepPixels><minStep>0</minStep><maxStep>2</maxStep><isStockTube>true</isStockTube></li>
+      <li><type>mp7_foregrip</type><point>1434.3,338.1</point></li>
+      <li><type>mp7_side_rail</type><point>1375.2,264.4</point></li>
+      <li><type>mp7_top_rail</type><point>1084,157.3</point></li>
+      <li><type>mp7_magwell</type><point>1021.4,324.4</point></li>
+      <li><type>mp7_muzzle</type><point>1528.8,260</point></li>
+    </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -172,131 +170,6 @@
         <type>mp7_suppressor</type>
         <positions>true</positions>
         <anchor>1569.7,260</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_MP7_BoltCarrier</defName>
-    <label>MP7 bolt carrier group</label>
-    <description>Steel carrier with a rotating bolt whose lugs lock into the barrel. Its long front arm reaches over the barrel to the gas piston. The bolt catch holds the group back after the last round.</description>
-    <family>MP7</family>
-    <slot>bolt</slot>
-    <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
-    <massKg>0.33</massKg>
-    <bufferMass>1</bufferMass>
-    <required>true</required>
-    <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/MP7/HDG_MP7_Bolt</texPath>
-        <offset>916,182</offset>
-        <size>455,104</size>
-        <layer>10</layer>
-        <motion>BoltCarrier</motion>
-      </li>
-    </layers>
-    <parents>
-      <li>
-        <type>mp7_bolt</type>
-        <positions>true</positions>
-        <anchor>1002.2,240.3</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_MP7_RecoilSpring</defName>
-    <label>MP7 recoil spring</label>
-    <description>Recoil spring on a guide rod between the bolt carrier and the back plate of the receiver.</description>
-    <family>MP7</family>
-    <slot>recoil_spring</slot>
-    <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
-    <massKg>0.05</massKg>
-    <required>true</required>
-    <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/MP7/HDG_MP7_RecoilSpring</texPath>
-        <offset>727,209</offset>
-        <size>336,30</size>
-        <layer>8</layer>
-        <motion>Spring</motion>
-      </li>
-    </layers>
-    <parents>
-      <li>
-        <type>mp7_recoil_spring</type>
-        <positions>true</positions>
-        <anchor>761.7,224.2</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_MP7_ChargingHandle</defName>
-    <label>MP7 charging handle</label>
-    <description>T-shaped charging handle at the rear of the receiver, above the stock. It can be drawn with either hand and stays still while the gun fires.</description>
-    <family>MP7</family>
-    <slot>charging_handle</slot>
-    <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
-    <massKg>0.04</massKg>
-    <required>true</required>
-    <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/MP7/HDG_MP7_ChargingHandle</texPath>
-        <offset>683,148</offset>
-        <size>323,48</size>
-        <layer>9</layer>
-        <motion>ChargingHandle</motion>
-      </li>
-    </layers>
-    <parents>
-      <li>
-        <type>mp7_charging_handle</type>
-        <positions>true</positions>
-        <anchor>737.7,180.2</anchor>
-      </li>
-    </parents>
-  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-
-  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_MP7_TriggerGroup</defName>
-    <label>MP7 trigger group</label>
-    <description>Trigger, hammer and sears for single shots and automatic fire. A small lever in the face of the trigger blocks it until a finger rests on it.</description>
-    <family>MP7</family>
-    <slot>trigger_group</slot>
-    <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
-    <massKg>0.1</massKg>
-    <burst>0</burst>
-    <required>true</required>
-    <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/MP7/HDG_MP7_TriggerGroup</texPath>
-        <offset>734,263</offset>
-        <size>406,80</size>
-        <layer>5</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/MP7/HDG_MP7_Trigger</texPath>
-        <offset>1082,264</offset>
-        <size>73,101</size>
-        <layer>6</layer>
-        <motion>Trigger</motion>
-        <pivot>1116.2,297.5</pivot>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/MP7/HDG_MP7_Hammer</texPath>
-        <offset>869,240</offset>
-        <size>76,84</size>
-        <layer>7</layer>
-        <motion>Hammer</motion>
-        <pivot>921.6,309.8</pivot>
-      </li>
-    </layers>
-    <parents>
-      <li>
-        <type>mp7_trigger_group</type>
-        <positions>true</positions>
-        <anchor>1026.2,300.4</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

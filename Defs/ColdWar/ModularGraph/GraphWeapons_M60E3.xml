@@ -80,6 +80,7 @@
     <label>M60E3 general-purpose machine gun</label>
     <weapon>HD_Gun_M60E3_Weapon</weapon>
     <family>M60E3</family>
+    <moddable>false</moddable>
     <roundsPerMinute>550</roundsPerMinute>
     <internalStats>
       <recoilImpulse>6</recoilImpulse>
@@ -97,116 +98,6 @@
     <carrierTravel>192</carrierTravel>
     <automaticBurstShots>6</automaticBurstShots>
     <defaultAmmo>HD_ModularPart_Ammunition_762M80_Part</defaultAmmo>
-    <ammoCutaway>
-      <li>receiver</li>
-      <li>top_cover</li>
-      <li>magazine</li>
-    </ammoCutaway>
-    <slotGroups>
-      <li>
-        <key>action</key>
-        <slots>
-          <li>receiver</li>
-          <li>top_cover</li>
-          <li>bolt</li>
-          <li>charging_handle</li>
-          <li>trigger_group</li>
-          <li>buffer</li>
-          <li>magazine</li>
-        </slots>
-      </li>
-      <li>
-        <key>barrel</key>
-        <slots>
-          <li>barrel</li>
-          <li>gas_system</li>
-          <li>muzzle</li>
-        </slots>
-      </li>
-      <li>
-        <key>furniture</key>
-        <slots>
-          <li>handguard</li>
-          <li>underbarrel</li>
-          <li>stock</li>
-        </slots>
-      </li>
-      <li>
-        <key>ammo</key>
-        <slots>
-          <li>ammunition</li>
-        </slots>
-      </li>
-    </slotGroups>
-    <ammunition>
-      <li><ammo>HD_ModularPart_Ammunition_762M80_Part</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M80</roundTexPath><boreMm>7.82</boreMm><roundRotation>90</roundRotation><roundSize>28,166</roundSize><roundSourceRect>115,46,26,143</roundSourceRect></li>
-      <li><ammo>HD_Ammunition_76251M80A1_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M80A1</roundTexPath><boreMm>7.82</boreMm><roundRotation>90</roundRotation><roundSize>28,166</roundSize><roundSourceRect>115,46,26,143</roundSourceRect></li>
-      <li><ammo>HD_Ammunition_76251M198_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M198</roundTexPath><boreMm>7.82</boreMm><roundRotation>90</roundRotation><roundSize>28,166</roundSize><roundSourceRect>115,46,26,143</roundSourceRect></li>
-      <li><ammo>HD_Ammunition_76251M948_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M948</roundTexPath><boreMm>7.82</boreMm><roundRotation>90</roundRotation><roundSize>28,166</roundSize><roundSourceRect>115,46,26,143</roundSourceRect></li>
-      <li><ammo>HD_Ammunition_76251M993_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M993</roundTexPath><boreMm>7.82</boreMm><roundRotation>90</roundRotation><roundSize>28,166</roundSize><roundSourceRect>115,46,26,143</roundSourceRect></li>
-      <li><ammo>HD_Ammunition_76251M1158_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M1158</roundTexPath><boreMm>7.82</boreMm><roundRotation>90</roundRotation><roundSize>28,166</roundSize><roundSourceRect>115,46,26,143</roundSourceRect></li>
-      <li><ammo>HD_Ammunition_76251MK316_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251MK316</roundTexPath><boreMm>7.82</boreMm><roundRotation>90</roundRotation><roundSize>28,166</roundSize><roundSourceRect>115,46,26,143</roundSourceRect></li>
-      <li><ammo>HD_Ammunition_76251MK319_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251MK319</roundTexPath><boreMm>7.82</boreMm><roundRotation>90</roundRotation><roundSize>28,166</roundSize><roundSourceRect>115,46,26,143</roundSourceRect></li>
-      <li><ammo>HD_Ammunition_76251M62_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M62</roundTexPath><boreMm>7.82</boreMm><roundRotation>90</roundRotation><roundSize>28,166</roundSize><roundSourceRect>115,46,26,143</roundSourceRect></li>
-      <li><ammo>HD_Ammunition_76251M62A1_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M62A1</roundTexPath><boreMm>7.82</boreMm><roundRotation>90</roundRotation><roundSize>28,166</roundSize><roundSourceRect>115,46,26,143</roundSourceRect></li>
-      <li><ammo>HD_Ammunition_76251M959_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M959</roundTexPath><boreMm>7.82</boreMm><roundRotation>90</roundRotation><roundSize>28,166</roundSize><roundSourceRect>115,46,26,143</roundSourceRect></li>
-    </ammunition>
-    <inspectPoses>
-      <li>
-        <slot>bolt</slot>
-        <fades>
-          <li>receiver</li>
-          <li>top_cover</li>
-          <li>handguard</li>
-        </fades>
-        <demo>CarrierHold</demo>
-        <keepWhileFiring>true</keepWhileFiring>
-      </li>
-      <li>
-        <slot>charging_handle</slot>
-        <demo>CarrierHold</demo>
-        <keepWhileFiring>true</keepWhileFiring>
-      </li>
-      <li>
-        <slot>trigger_group</slot>
-        <fades>
-          <li>receiver</li>
-        </fades>
-        <demo>TriggerPull</demo>
-        <keepWhileFiring>true</keepWhileFiring>
-      </li>
-      <li>
-        <slot>buffer</slot>
-        <fades>
-          <li>receiver</li>
-          <li>stock</li>
-          <li>handguard</li>
-        </fades>
-        <keepWhileFiring>true</keepWhileFiring>
-      </li>
-      <li>
-        <slot>barrel</slot>
-        <fades>
-          <li>handguard</li>
-        </fades>
-        <keepWhileFiring>true</keepWhileFiring>
-      </li>
-      <li>
-        <slot>gas_system</slot>
-        <fades>
-          <li>handguard</li>
-        </fades>
-        <keepWhileFiring>true</keepWhileFiring>
-      </li>
-      <li>
-        <slot>magazine</slot>
-        <fades>
-          <li>receiver</li>
-          <li>trigger_group</li>
-        </fades>
-        <keepWhileFiring>true</keepWhileFiring>
-      </li>
-    </inspectPoses>
     <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_76251</casingTexPath>
     <casingRotation>90</casingRotation>
     <casingSize>29,123</casingSize>
@@ -220,17 +111,6 @@
     </cartridge>
     <defaultParts>
       <li>HDG_M60E3_Receiver</li>
-      <li>HDG_M60E3_TopCover</li>
-      <li>HDG_M60E3_Barrel</li>
-      <li>HDG_M60E3_Muzzle</li>
-      <li>HDG_M60E3_GasSystem</li>
-      <li>HDG_M60E3_Bolt</li>
-      <li>HDG_M60E3_ChargingHandle</li>
-      <li>HDG_M60E3_TriggerGroup</li>
-      <li>HDG_M60E3_Handguard</li>
-      <li>HDG_M60E3_Foregrip</li>
-      <li>HDG_M60E3_Buffer</li>
-      <li>HDG_M60E3_Stock</li>
       <li>HDG_M60E3_Magazine_100</li>
     </defaultParts>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>

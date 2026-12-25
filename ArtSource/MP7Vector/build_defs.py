@@ -18,7 +18,7 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "ArtSource", "LegacyGraph"))
 sys.path.insert(0, HERE)
 
-from graph_defs_common import L, P, S, write_parts_xml  # noqa: E402
+from graph_defs_common import L, P, S, fold, write_parts_xml  # noqa: E402
 from shade_parts import p as cm  # noqa: E402
 
 OUT = os.path.join(REPO, "Defs", "ModernWar", "ModularGraph", "GraphParts_MP7.xml")
@@ -245,6 +245,12 @@ PARTS = [
          extraXml=[stack_xml(STACK_40)],
          parents=[P("mp7_magwell", MAGWELL, True)]),
 ]
+PARTS = fold(PARTS, "HDG_MP7_", {
+    "Receiver": (["Barrel", "GasSystem", "BoltCarrier", "RecoilSpring", "ChargingHandle", "TriggerGroup"], dict(
+        description="One-piece polymer receiver with the pistol grip, the magazine well and the trigger guard moulded into it. The 180mm barrel, "
+                    "the short-stroke gas piston, the rotating bolt and the trigger group are fitted inside, and the T-shaped charging handle sits "
+                    "at the rear. The selector, the magazine catch and the bolt catch can be worked from either side.")),
+})
 
 
 def compose_icon(parts, canvas):

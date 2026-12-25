@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "ArtSource", "LegacyGraph"))
 
-from graph_defs_common import L, P, S, write_parts_xml  # noqa: E402
+from graph_defs_common import L, P, S, fold, write_parts_xml  # noqa: E402
 
 OUT = os.path.join(REPO, "Defs", "ColdWar", "ModularGraph", "GraphParts_M60E3.xml")
 TEX = "Weapons/ModularGraph/M60E3/"
@@ -68,8 +68,6 @@ CHAMBER_ROUND = (1005, 369)
 MAGAZINE_ROUND = (970, 325)
 TRIGGER_PIVOT = (994.5, 506.9)   # trigger_pin in WOG m60
 FIRING_HAND = (855, 650)
-HANDGUARD_HAND = (1500, 470)
-FOREGRIP_HAND = (1655, 665)
 
 
 PARTS = [
@@ -241,7 +239,6 @@ PARTS = [
         sockets=[
             S("m60e3_foregrip", FOREGRIP_SEAT),
         ],
-        supportHand=HANDGUARD_HAND,
         internalStats=dict(aimStability=1.0),
     ),
 
@@ -258,7 +255,6 @@ PARTS = [
             L("g_m60e3_foregrip", "foregrip"),
         ],
         parents=[P("m60e3_foregrip", FOREGRIP_SEAT, True)],
-        supportHand=FOREGRIP_HAND,
         internalStats=dict(aimStability=2.0, aimSpeed=2.0),
     ),
 
@@ -319,6 +315,11 @@ PARTS = [
         magazineRound=MAGAZINE_ROUND,
     ),
 ]
+PARTS = fold(PARTS, "HDG_M60E3_", {
+    "Receiver": (["TopCover", "Barrel", "Muzzle", "GasSystem", "Bolt", "ChargingHandle", "TriggerGroup", "Handguard", "Foregrip", "Buffer", "Stock"], dict(
+        muzzle=MUZZLE_TIP, label="M60E3 machine gun",
+        description="The complete M60E3 with a lightened barrel, a pistol grip under the handguard for firing from the hip or shoulder, and a stock in line with the bore. It fires from an open bolt.")),
+})
 
 
 def compose_icon(manifest_parts: dict, canvas_px: list) -> None:
