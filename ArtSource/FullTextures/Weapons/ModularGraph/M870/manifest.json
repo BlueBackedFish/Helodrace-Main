@@ -242,16 +242,16 @@
     "g_m870_stock_adapter_agr": {
       "file": "HDG_M870_StockAdapterAgr.png",
       "x": 444,
-      "y": 154,
+      "y": 159,
       "w": 570,
-      "h": 380
+      "h": 375
     },
     "g_m870_stock_adapter_leo": {
       "file": "HDG_M870_StockAdapterLeo.png",
       "x": 364,
-      "y": 154,
+      "y": 158,
       "w": 651,
-      "h": 213
+      "h": 209
     },
     "g_m870_stock_gl_core": {
       "file": "HDG_M870_StockGlCore.png",

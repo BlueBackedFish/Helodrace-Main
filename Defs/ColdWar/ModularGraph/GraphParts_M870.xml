@@ -786,8 +786,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M870/HDG_M870_StockAdapterLeo</texPath>
-        <offset>364,154</offset>
-        <size>651,213</size>
+        <offset>364,158</offset>
+        <size>651,209</size>
         <layer>8.5</layer>
       </li>
     </layers>
@@ -819,8 +819,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M870/HDG_M870_StockAdapterAgr</texPath>
-        <offset>444,154</offset>
-        <size>570,380</size>
+        <offset>444,159</offset>
+        <size>570,375</size>
         <layer>8.5</layer>
       </li>
     </layers>
