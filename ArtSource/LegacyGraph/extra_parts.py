@@ -38,18 +38,6 @@ def dot(fill, x, y, r):
     return '<circle cx="%.2f" cy="%.2f" r="%.2f" style="fill:%s"/>' % (x, y, r, fill)
 
 
-def inside(name, outline, faces):
-    """``outline`` (one path) with ``faces`` drawn on it; whatever a face draws beyond the outline is cut off."""
-    d = re.search(r' d="([^"]*)"', outline).group(1)
-    return ['<clipPath id="in_%s"><path clip-rule="evenodd" d="%s"/></clipPath>' % (name, d), outline, '<g clip-path="url(#in_%s)">' % name, *faces, "</g>"]
-
-
-def line(fill, points, width):
-    """A seam or a wire: an open line of points, drawn ``width`` wide."""
-    d = "M" + "L".join("%.2f,%.2f" % tuple(map(float, p.split(","))) for p in points.split())
-    return '<path style="fill:none;stroke:%s;stroke-width:%g;stroke-linejoin:round;stroke-linecap:round" d="%s"/>' % (fill, width, d)
-
-
 def rail(first, count, top, base, tooth, body, down=False):
     """Picatinny rail of ``count`` teeth, the first one starting at ``first``; ``top`` is the outer face, ``base`` the seat."""
     sign = -1 if down else 1

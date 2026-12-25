@@ -116,6 +116,9 @@ public sealed partial class Checks
         // Cases left by earlier checks fade first, so that only this reload's are counted.
         for (int f = 0; f < 6000 && effects.ActiveCasings > 0; f++) yield return 0;
         Check(effects.ActiveCasings == 0, $"{tag}: no earlier cases are left on the ground");
+        // The random map may have rock between the shooter and the wall.
+        for (int x = 1; x <= 12; x++)
+            for (int z = -1; z <= 1; z++) (spot + new IntVec3(x, 0, z)).GetEdifice(map)?.Destroy();
         Thing wall = GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Wall, ThingDefOf.BlocksGranite), spot + new IntVec3(12, 0, 0), map);
         Verb shot = pawn.equipment.PrimaryEq.PrimaryVerb;
         string aim = $"available {shot.Available()}, sees the wall {GenSight.LineOfSight(pawn.Position, wall.Position, map, true)}, can hit it {shot.CanHitTarget(wall)}, range {shot.EffectiveRange:0.0}, mental {pawn.MentalStateDef?.defName}, at {pawn.Position - spot}";

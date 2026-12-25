@@ -2,14 +2,17 @@
 
 For guns whose parts come from a second model than the family's own (the M700's aftermarket parts): the side view of each listed
 object is cut into depth steps, near faces light and far faces dark, and traced like wog_trace.py does. That suits flat
-plates and pressed ribs; on round and sloped bodies the steps look like stairs, so those are traced as one outline ("flat") and
-extra_art.py draws their seams, grooves and panels on it. The result goes to
+plates and pressed ribs. On round and sloped bodies the steps look like stairs, so those are cut along the model's own faces
+("faces"): triangles that meet at less than that angle are one face, and each face gets one tone, darker the further in it lies.
+Nothing is drawn by hand on top of it. The result goes to
 ``ArtSource/<Family>Vector/traced.json``, which extra_art.py draws; the models themselves stay outside the repository.
 
 ``ArtSource/<Family>Vector/gltf_map.json``:
   "canvas": {"bore_y_cm", "bore_y", "x0", "warp": [[model cm, shift px], ...]}   model forward cm * 24.0459 + x0 + shift
   "parts": {name: {"file": "build1", "objects": ["regex", ...], "ramp": [far color, ..., near color],
-                   "range_cm": [far, near] (depth from the middle of the gun), "flat": step, "clip_cm": [rear, front], "warp": [...] in place of the canvas's,
+                   "range_cm": [far, near] (depth from the middle of the gun), "flat": step, "faces": degrees, "contrast": share of the ramp between faces that meet,
+                   "paint": [[x0, y0, x1, y1, ramp], ...] (faces of another material: those centred in the canvas box),
+                   "join": [[x, y, x, y], ...] (two canvas points on faces that the mesh splits but the real part does not), "clip_cm": [rear, front], "only": [[x, y], ...] (draw just the faces under these canvas points, for a layer that covers a moving part), "warp": [...] in place of the canvas's,
                    "move_cm": {"regex": forward shift of an object the export left out of place},
                    "draw_px": shift that keeps a long part on the canvas (build_defs.py moves it back with offsetAdjust),
                    "close_px": widest gap between two pieces that is painted over}}
@@ -34,6 +37,12 @@ from extra_parts import path  # noqa: E402
 from wog_trace import BASE_GROW, SS, STEP_MIN_AREA, clean, grow, loops_d, raster, shrink, trace_mask  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+FACE_OPEN = 9         # supersampled px: a face thinner than twice this would read as a line, so it joins its neighbours
+FACE_CORNER = 12      # ... and how far the corners that rounds off are filled again
+FACE_MIN_AREA = 40    # smallest face, canvas px²
+FACE_GROW = 2         # supersampled px a face reaches under the nearer ones, so that no gap shows
+FACE_BORDER = 10      # canvas px: faces that touch along less than this need no contrast
+FACE_CONTRAST = 0.13  # share of the ramp between two faces that meet
 KINDS = {5126: "<f4", 5123: "<u2", 5125: "<u4", 5121: "u1"}
 
 
@@ -83,19 +92,149 @@ def load(folder):
     return [(name, lambda prim=prim, m=m: mesh(prim, m)) for name, prim, m in out]
 
 
+def smooth_faces(v, f, degrees):
+    """Face number of each triangle: neighbours that meet at less than ``degrees`` belong to one face."""
+    corner = np.unique(np.round(v, 3), axis=0, return_inverse=True)[1].reshape(-1)[f]
+    normal = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
+    normal /= np.maximum(np.linalg.norm(normal, axis=1), 1e-12)[:, None]
+    parent = list(range(len(f)))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    edges = {}
+    for i, t in enumerate(corner):
+        for a, b in ((0, 1), (1, 2), (2, 0)):
+            edges.setdefault((min(t[a], t[b]), max(t[a], t[b])), []).append(i)
+    for first, *others in edges.values():
+        for i in others:
+            if abs(normal[first] @ normal[i]) > np.cos(np.radians(degrees)):
+                parent[root(first)] = root(i)
+    return np.array([root(i) for i in range(len(f))])
+
+
+def fill_from_neighbours(label, where):
+    """Give every unlabelled (-1) pixel of ``where`` the label of the nearest labelled one."""
+    flat = label.reshape(-1)                                # the picture has an empty border, so no neighbour lies outside it
+    todo = np.flatnonzero(where & (label < 0))
+    while len(todo):
+        found = np.full(len(todo), -1)
+        for step in (1, -1, label.shape[1], -label.shape[1]):
+            found = np.where(found < 0, flat[todo + step], found)
+        if (found < 0).all():
+            return
+        flat[todo] = found
+        todo = todo[found < 0]
+
+
+def round_open(mask, steps):
+    """Like ``clean``, but round things stay round: every other step also takes the diagonal neighbours."""
+    def wider(m, square):
+        m = grow(m, 1)
+        if square:
+            up, down = m[1:].copy(), m[:-1].copy()
+            m[:-1] |= up
+            m[1:] |= down
+            left, right = m[:, :-1].copy(), m[:, 1:].copy()
+            m[:, 1:] |= left
+            m[:, :-1] |= right
+        return m
+
+    whole, mask = mask, np.pad(mask, steps + 2)
+    for sign in (True, False):
+        mask = mask ^ sign
+        for k in range(steps):
+            mask = wider(mask, k % 2)
+        mask = mask ^ sign
+    mask = mask[steps + 2:-steps - 2, steps + 2:-steps - 2]
+    for k in range(FACE_CORNER):
+        mask = wider(mask, k % 2) & whole
+    return mask
+
+
+def face_shapes(face, z, base, offset, spec):
+    """One flat shape per face of the model, far ones first."""
+    spot = lambda x, y: (round((y - offset[1]) * SS), round((x - offset[0]) * SS))
+    for x0, y0, x1, y1 in spec.get("join", ()):
+        face[face == face[spot(x1, y1)]] = face[spot(x0, y0)]
+    label = np.full(face.shape, -1)
+    ys, xs = np.nonzero(face >= 0)
+    order = np.argsort(face[ys, xs], kind="stable")
+    ys, xs = ys[order], xs[order]
+    ids, start = np.unique(face[ys, xs], return_index=True)
+    for i, fy, fx in zip(ids, np.split(ys, start[1:]), np.split(xs, start[1:])):
+        if len(fy) < FACE_MIN_AREA * SS * SS:
+            continue
+        window = slice(fy.min(), fy.max() + 1), slice(fx.min(), fx.max() + 1)
+        own = round_open(face[window] == i, FACE_OPEN)
+        if own.sum() >= FACE_MIN_AREA * SS * SS:
+            label[window][own] = i
+    known = label >= 0
+    number, at = np.unique(label[known], return_inverse=True)
+    depth = np.bincount(at, z[known]) / np.bincount(at)
+    label[known] = at
+    fill_from_neighbours(label, base)
+
+    # Lengths of the borders between faces, in canvas px.
+    border = {}
+    for a, b in ((label[1:], label[:-1]), (label[:, 1:], label[:, :-1])):
+        both = (a != b) & (a >= 0) & (b >= 0)
+        for pair, n in zip(*np.unique(np.sort(np.c_[a[both], b[both]], axis=1), axis=0, return_counts=True)):
+            border[tuple(pair)] = border.get(tuple(pair), 0) + n / SS
+    lo, hi = spec["range_cm"]
+    tone = np.clip((depth - lo) / (hi - lo), 0, 1)
+    # Two faces that meet must differ: the large ones keep the tone of their depth, a smaller one goes darker or lighter than those it touches.
+    contrast, done = spec.get("contrast", FACE_CONTRAST), set()
+    for i in np.argsort(-np.bincount(label[label >= 0])):
+        met = [a if b == i else b for (a, b), n in border.items() if i in (a, b) and n >= FACE_BORDER]
+        above = [tone[k] + contrast for k in met if k in done and depth[k] <= depth[i]]
+        below = [tone[k] - contrast for k in met if k in done and depth[k] > depth[i]]
+        tone[i] = np.clip(min([max([tone[i], *above]), *below]), 0, 1)
+        done.add(i)
+    ramps = [spec["ramp"]] * len(number)
+    ys, xs = np.nonzero(label >= 0)
+    size = np.bincount(label[ys, xs])
+    cx, cy = (o + np.bincount(label[ys, xs], at) / size / SS for o, at in zip(offset, (xs, ys)))
+    for x0, y0, x1, y1, ramp in spec.get("paint", ()):
+        for i in np.nonzero((cx > x0) & (cx < x1) & (cy > y0) & (cy < y1))[0]:
+            ramps[i] = ramp
+    # The whole outline lies under the faces, for the crumbs too small to trace.
+    main = np.argmax(size)
+    if "only" in spec:
+        base &= np.isin(label, [label[spot(x, y)] for x, y in spec["only"]])
+    out = [path(loops_d(trace_mask(base, offset)), blend(ramps[main], tone[main]))]
+    for i in np.argsort(depth):
+        loops = trace_mask(grow(label == i, FACE_GROW) & base, offset, FACE_MIN_AREA) if (base & (label == i)).any() else None
+        if loops:
+            out.append(path(loops_d(loops), blend(ramps[i], tone[i])))
+    return out
+
+
+def blend(ramp, tone):
+    """Color at ``tone`` (0 far, 1 near) along a ramp of colors."""
+    rgb = np.array([[int(c[k:k + 2], 16) for k in (1, 3, 5)] for c in ramp], float)
+    at = np.linspace(0, 1, len(ramp))
+    return "#%02x%02x%02x" % tuple(int(round(np.interp(tone, at, rgb[:, k]))) for k in range(3))
+
+
 def shapes(objects, spec, canvas):
     """SVG shapes of one part, far steps first."""
     at, shift = zip(*spec.get("warp", canvas["warp"]))
-    tris = []
+    tris, faces = [], 0
     for v, f in objects:
+        face = faces + (smooth_faces(v, f, spec["faces"]) if "faces" in spec else np.zeros(len(f), int))
+        faces += len(f)
         x = canvas["x0"] + spec.get("draw_px", 0) + SCALE_PX_PER_CM * v[:, 2] + np.interp(v[:, 2], at, shift)
         y = canvas["bore_y"] - SCALE_PX_PER_CM * (v[:, 1] - canvas["bore_y_cm"])
         near = canvas["middle_cm"] - v[:, 0]           # the right side faces the viewer
         lo, hi = spec.get("clip_cm", (-1e9, 1e9))
-        for t in f:
+        for t, i in zip(f, face):
             if lo <= v[t, 2].mean() <= hi:
-                tris.append((0, "m", list(zip(x[t], y[t])), near[t], 0))
-    mat, z, _, offset = raster(tris, ["m"])
+                tris.append((0, "m", list(zip(x[t], y[t])), near[t], i))
+    mat, z, number, offset = raster(tris, ["m"])
     here, ramp = mat > 0, spec["ramp"]
     base = grow(here, BASE_GROW)
     gap = round(spec.get("close_px", 0) * SS / 2)
@@ -103,6 +242,8 @@ def shapes(objects, spec, canvas):
         base |= shrink(grow(np.pad(base, gap), gap), gap)[gap:-gap, gap:-gap]
     if "flat" in spec:
         return [path(loops_d(trace_mask(base, offset)), ramp[spec["flat"]])]
+    if "faces" in spec:
+        return face_shapes(number, z, base, offset, spec)
     lo, hi = spec["range_cm"]
     level = np.clip(np.floor((z - lo) / (hi - lo) * len(ramp)), 0, len(ramp) - 1).astype(int)
     floor = int(level[here].min())

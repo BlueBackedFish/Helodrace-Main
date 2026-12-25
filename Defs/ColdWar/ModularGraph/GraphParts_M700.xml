@@ -940,8 +940,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M700/HDG_M700_FlashHider</texPath>
-        <offset>2494,207</offset>
-        <size>184,79</size>
+        <offset>2494,211</offset>
+        <size>184,72</size>
         <layer>2.5</layer>
       </li>
     </layers>
@@ -976,8 +976,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M700/HDG_M700_Suppressor</texPath>
-        <offset>2514,196</offset>
-        <size>560,106</size>
+        <offset>2514,195</offset>
+        <size>561,108</size>
         <layer>2.55</layer>
       </li>
     </layers>
@@ -1060,8 +1060,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M700/HDG_M700_Scope6520</texPath>
-        <offset>748,17</offset>
-        <size>943,189</size>
+        <offset>747,15</offset>
+        <size>945,193</size>
         <layer>1.5</layer>
       </li>
     </layers>
@@ -1115,14 +1115,14 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M700/HDG_M700_BipodFar</texPath>
-        <offset>1682,362</offset>
-        <size>196,136</size>
-        <layer>4.1</layer>
+        <offset>1616,360</offset>
+        <size>274,160</size>
+        <layer>2.58</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M700/HDG_M700_BipodLeg</texPath>
-        <offset>1694,414</offset>
-        <size>390,89</size>
+        <offset>1684,412</offset>
+        <size>401,93</size>
         <layer>4.2</layer>
         <motion>BipodLeg</motion>
         <pivot>1706.5,446.5</pivot>
@@ -1130,14 +1130,14 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M700/HDG_M700_BipodPlate</texPath>
-        <offset>1618,394</offset>
-        <size>146,126</size>
+        <offset>1645,416</offset>
+        <size>123,92</size>
         <layer>4.3</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M700/HDG_M700_BipodSpring</texPath>
-        <offset>1618,389</offset>
-        <size>266,48</size>
+        <offset>1618,391</offset>
+        <size>269,50</size>
         <layer>4.4</layer>
         <motion>BipodLeg</motion>
         <pivot>1627.5,398.5</pivot>

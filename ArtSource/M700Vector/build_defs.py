@@ -27,8 +27,8 @@ with open(os.path.join(TEX_DIR, "manifest.json"), encoding="utf-8") as _f:
 
 # Draw order, bottom first. A round pushed in by hand is drawn at 5.4 and a fired case at 5.7 (GraphWeapons_M700.xml).
 LAYER = {
-    "magazine": 1, "scope": 1.5, "stock_far": 2, "follower": 2.2, "barrel": 2.4, "muzzle": 2.5, "suppressor": 2.55, "sling_studs": 2.6,
-    "sling_loop_front": 3, "sling_loop_rear": 4, "bipod_far": 4.1, "bipod_leg": 4.2, "bipod_plate": 4.3, "bipod_spring": 4.4, "receiver_far": 5, "bolt": 6, "bolt_lifted": 7, "bolt_knob_lifted": 7.1, "safety": 8,
+    "magazine": 1, "scope": 1.5, "stock_far": 2, "follower": 2.2, "barrel": 2.4, "muzzle": 2.5, "suppressor": 2.55, "bipod_far": 2.58, "sling_studs": 2.6,
+    "sling_loop_front": 3, "sling_loop_rear": 4, "bipod_leg": 4.2, "bipod_plate": 4.3, "bipod_spring": 4.4, "receiver_far": 5, "bolt": 6, "bolt_lifted": 7, "bolt_knob_lifted": 7.1, "safety": 8,
     "bolt_stop_release": 8.1, "bottom_metal_far": 8.2, "trigger_housing": 8.3, "scope_mount": 8.5, "scope_base": 8.5, "top_rail": 8.5, "trigger": 9,
     "bottom_metal": 9.5, "magazine_well": 9.6, "body": 10, "stock": 10.5, "inline_mount": 10.6, "bolt_handle": 11, "bolt_knob": 11.1,
 }
