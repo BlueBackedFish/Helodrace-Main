@@ -141,13 +141,14 @@
   <Helodrace.ModernWar.ModularGraph.GraphFireModeDef>
     <defName>HDG_FireMode_Sniper</defName>
     <label>aimed fire</label>
-    <description>The shooter settles into position, takes up the slack and fires single, deliberate shots, waiting for the sight picture to settle each time.</description>
+    <description>The shooter lies down, or rests the gun on cover, takes up the slack and fires single, deliberate shots, waiting for the sight picture to settle each time.</description>
     <burstShots>1</burstShots>
     <warmupFactor>1.15</warmupFactor>
     <cooldownFactor>1.3</cooldownFactor>
     <rangeFactor>1.15</rangeFactor>
     <accuracyFactor>1.25</accuracyFactor>
     <preparationTicks>120</preparationTicks>
+    <supportedFire>true</supportedFire>
     <aiModeTags><li>Defensive</li></aiModeTags>
   </Helodrace.ModernWar.ModularGraph.GraphFireModeDef>
   <Helodrace.ModernWar.ModularGraph.GraphFireModeDef>
@@ -177,6 +178,7 @@
     <accuracyFactor>0.7</accuracyFactor>
     <bipodPreparationTicks>60</bipodPreparationTicks>
     <bipodAccuracyFactor>0.9</bipodAccuracyFactor>
+    <supportedFire>true</supportedFire>
     <aiModeTags><li>Defensive</li></aiModeTags>
   </Helodrace.ModernWar.ModularGraph.GraphFireModeDef>
 </Defs>

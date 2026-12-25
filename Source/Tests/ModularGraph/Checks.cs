@@ -30,7 +30,11 @@ public sealed partial class Checks : GameComponent
     public Checks(Game game) { }
 
     void Write(string line) => File.AppendAllText(Path.Combine(output, "checks.txt"), line + "\n");
-    void Check(bool ok, string message) { if (!ok) throw new Exception(message); Write("PASS: " + message); }
+    void Check(bool ok, string message)
+    {
+        if (!ok && !GenCommandLine.TryGetCommandLineArg("hdModularGraphKeepGoing", out _)) throw new Exception(message);
+        Write((ok ? "PASS: " : "FAIL: ") + message);
+    }
     static T Def<T>(string name) where T : Verse.Def => DefDatabase<T>.GetNamed(name);
     static GraphWeaponPartDef Part(string name) => Def<GraphWeaponPartDef>(name);
     static bool HasHangul(string text) => text != null && text.Any(c => c >= '가' && c <= '힣');
@@ -55,7 +59,8 @@ public sealed partial class Checks : GameComponent
             Directory.CreateDirectory(output);
             File.WriteAllText(Path.Combine(output, "checks.txt"), "Actual 1.7 experimental graph modding checks\n");
             steps = (GenCommandLine.TryGetCommandLineArg("hdModularGraphOnly", out string only) && only == "carry"
-                ? CarryChecks(Find.CurrentMap, Find.CurrentMap.Center) : Run()).GetEnumerator();
+                ? CarryChecks(Find.CurrentMap, Find.CurrentMap.Center)
+                : only == "support" ? SupportChecks(Find.CurrentMap, Find.CurrentMap.Center) : Run()).GetEnumerator();
         }
         catch (Exception e) { Fail(e); }
     }
@@ -138,10 +143,10 @@ public sealed partial class Checks : GameComponent
                     if (layer.sourceRect.x < 0 || layer.sourceRect.y < 0
                         || layer.sourceRect.x + layer.sourceRect.w > texture.width
                         || layer.sourceRect.y + layer.sourceRect.h > texture.height)
-                        throw new Exception($"{layer.texPath} sourceRect ({layer.sourceRect.x},{layer.sourceRect.y},{layer.sourceRect.w},{layer.sourceRect.h}) exceeds {texture.width}x{texture.height}");
+                        Check(false, $"{layer.texPath} sourceRect ({layer.sourceRect.x},{layer.sourceRect.y},{layer.sourceRect.w},{layer.sourceRect.h}) exceeds {texture.width}x{texture.height}");
                 }
                 else if (!AtGameScale(texture, layer.size))
-                    throw new Exception($"{layer.texPath} is {texture.width}x{texture.height}, not the Def's {layer.size.x}x{layer.size.y} at the game's scale");
+                    Check(false, $"{layer.texPath} is {texture.width}x{texture.height}, not the Def's {layer.size.x}x{layer.size.y} at the game's scale");
                 layers++;
             }
         Write($"PASS: All {layers} part layers load at the game's scale of their Def size");
@@ -1518,6 +1523,7 @@ public sealed partial class Checks : GameComponent
         // The LANCE LRA-7, a future weapon with its own lore-based shot.
         foreach (int wait in LauncherChecks(map, spot)) yield return wait;
         foreach (int wait in BipodChecks(map, spot)) yield return wait;
+        foreach (int wait in SupportChecks(map, spot)) yield return wait;
         foreach (int wait in PumpChecks(map, spot)) yield return wait;
         foreach (int wait in LanceChecks(map, spot)) yield return wait;
         // Slings, sleepers' guns, rain and shimmer.

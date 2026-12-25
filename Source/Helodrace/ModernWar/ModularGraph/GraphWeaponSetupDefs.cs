@@ -181,6 +181,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public float bipodAccuracyFactor;
         /// <summary>Fired without the sights: the rifle is drawn at the hip instead of the shoulder.</summary>
         public bool fromHip;
+        /// <summary>Shot from a rest once the shooter settles: lying down, or with the rifle laid on cover (<see cref="SupportedFire"/>).</summary>
+        public bool supportedFire;
         /// <summary>"Defensive": the squad AI turns the mode on at a held post.</summary>
         public List<string> aiModeTags = new List<string>();
 
@@ -200,6 +202,7 @@ namespace Helodrace.ModernWar.ModularGraph
             if (burstShots < 0 || burstShotsFactor <= 0f || minBurstShots < 1) yield return "bad burst settings";
             if (burstIntervalFactor <= 0f || warmupFactor <= 0f || cooldownFactor <= 0f || rangeFactor <= 0f || accuracyFactor <= 0f)
                 yield return "factors must be positive";
+            if (supportedFire && (fromHip || PreparationTicks(true) <= 0)) yield return "supportedFire needs a preparation time and the sights";
             if (preparationTicks < 0 || bipodPreparationTicks < 0 || bipodAccuracyFactor < 0f) yield return "negative bipod or preparation value";
         }
     }

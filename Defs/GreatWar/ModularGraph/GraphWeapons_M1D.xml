@@ -37,6 +37,7 @@
       <li Class="Helodrace.CompProperties_SharpshooterWeapon">
         <aiModeTags><li>Defensive</li></aiModeTags>
         <stationaryPreparationTicks>120</stationaryPreparationTicks>
+        <altModeSupported>true</altModeSupported>
         <altVerbIndex>1</altVerbIndex>
         <altCooldownMultiplier>1.0</altCooldownMultiplier>
         <altAccuracyMultiplier>1.3</altAccuracyMultiplier>

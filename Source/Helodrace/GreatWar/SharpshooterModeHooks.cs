@@ -10,8 +10,13 @@ namespace Helodrace
     [HarmonyPatch(typeof(Pawn_EquipmentTracker), nameof(Pawn_EquipmentTracker.EquipmentTrackerTick))]
     public static class Patch_SharpshooterEquippedTick
     {
-        public static void Postfix(Pawn_EquipmentTracker __instance) => __instance.Primary?
-            .TryGetComp<CompSharpshooterWeapon>()?.TickEquipped(__instance.pawn, GenTicks.TicksGame);
+        public static void Postfix(Pawn_EquipmentTracker __instance)
+        {
+            CompSharpshooterWeapon comp = __instance.Primary?.TryGetComp<CompSharpshooterWeapon>();
+            if (comp == null) return;
+            comp.TickEquipped(__instance.pawn, GenTicks.TicksGame);
+            comp.Supported.Tick(__instance.pawn, comp, GenTicks.TicksGame);
+        }
     }
     [HarmonyPatch(typeof(Pawn_PathFollower), nameof(Pawn_PathFollower.StartPath))]
     public static class Patch_SharpshooterMovementStart

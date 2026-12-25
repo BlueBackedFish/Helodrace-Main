@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HDG_FireMode_Sniper.label>저격</HDG_FireMode_Sniper.label>
-  <HDG_FireMode_Sniper.description>사수가 자세를 잡고 방아쇠 유격을 당겨 둔 채, 매번 조준선이 가라앉기를 기다려 한 발씩 신중하게 쏜다.</HDG_FireMode_Sniper.description>
+  <HDG_FireMode_Sniper.description>사수가 엎드리거나 엄폐물에 총을 얹고 방아쇠 유격을 당겨 둔 채, 매번 조준선이 가라앉기를 기다려 한 발씩 신중하게 쏜다.</HDG_FireMode_Sniper.description>
   <HDG_FireMode_DoubleTap.label>더블탭</HDG_FireMode_DoubleTap.label>
   <HDG_FireMode_DoubleTap.description>한 표적에 빠르게 조준한 두 발을 쏜다. 첫 발의 반동에서 조준선이 돌아오자마자 두 번째 발을 쏜다.</HDG_FireMode_DoubleTap.description>
   <HDG_FireMode_PointShooting.label>지향사격</HDG_FireMode_PointShooting.label>

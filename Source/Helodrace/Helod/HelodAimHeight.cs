@@ -34,8 +34,15 @@ namespace Helodrace
             return pawn.stances?.curStance is Stance_Busy busy && TacticalSuddenFireUtility.IsActive(busy.verb);
         }
 
-        /// <summary>What to add to the game's own position of an aimed gun; nothing for anyone but a Helod.</summary>
+        /// <summary>What to add to the game's own position of an aimed gun: the height a Helod holds it at, and a rest under it.</summary>
         public static Vector3 Offset(Pawn pawn, Thing weapon, float aimAngle)
+        {
+            Vector3 standing = StandingOffset(pawn, weapon, aimAngle);
+            SupportedFire rest = weapon != null && pawn?.equipment?.Primary == weapon ? SupportedFire.For(pawn) : null;
+            return rest == null ? standing : rest.GunOffset(pawn, aimAngle, standing);
+        }
+
+        private static Vector3 StandingOffset(Pawn pawn, Thing weapon, float aimAngle)
         {
             if (pawn == null || !(weapon is ThingWithComps gun) || !gun.def.IsRangedWeapon || !HelodRace.IsHelod(pawn)) return Vector3.Zero;
             float east = MathF.Sin(aimAngle * (MathF.PI / 180f)), north = MathF.Cos(aimAngle * (MathF.PI / 180f));
@@ -58,10 +65,23 @@ namespace Helodrace
     public static class Patch_DrawEquipmentAiming_HelodAimHeight
     {
         [HarmonyPrefix, HarmonyPriority(Priority.HigherThanNormal)]
-        public static void Prefix(Thing eq, ref UnityEngine.Vector3 drawLoc, float aimAngle)
+        public static void Prefix(Thing eq, ref UnityEngine.Vector3 drawLoc, ref float aimAngle)
         {
             Pawn pawn = (eq?.ParentHolder as Pawn_EquipmentTracker)?.pawn;
-            if (pawn == null || !HelodAimHeight.Aiming(pawn)) return;
+            if (pawn == null) return;
+            bool aiming = HelodAimHeight.Aiming(pawn);
+            SupportedFire rest = pawn.equipment.Primary == eq ? SupportedFire.For(pawn) : null;
+            if (rest == null && !aiming) return;
+            if (rest != null)
+            {
+                // Settled with nothing in the sights yet, the gun already points ahead instead of across the body.
+                if (!aiming) aimAngle = rest.Angle;
+                // The game's position follows the drawn body; the rest places the gun from where the pawn stands.
+                float reach = (0.4f + eq.def.equippedDistanceOffset) * (pawn.ageTracker?.CurLifeStage?.equipmentDrawDistanceFactor ?? 1f);
+                Vector3 aimed = pawn.DrawPos.ToNative() + SpatialMath.RotateAroundY(new Vector3(0f, 0f, reach), aimAngle);
+                aimed.Y = drawLoc.y;
+                drawLoc = aimed.ToGame();
+            }
             drawLoc = (drawLoc.ToNative() + HelodAimHeight.Offset(pawn, eq, aimAngle)).ToGame();
         }
     }

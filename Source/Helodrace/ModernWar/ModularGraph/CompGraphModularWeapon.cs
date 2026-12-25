@@ -387,6 +387,9 @@ namespace Helodrace.ModernWar.ModularGraph
 
         public bool DefensiveAI => FireMode?.DefensiveAI == true;
 
+        /// <summary>Only a mode that waits for the shooter to settle is shot from a rest: suppressive bursts without a bipod are not.</summary>
+        public bool UsesSupportedFire => FireMode?.supportedFire == true && PreparationTicks > 0;
+
         public string ModeLabel => FireMode?.LabelCap ?? "";
 
         public string ModeDescription

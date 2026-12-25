@@ -15,13 +15,14 @@ namespace Helodrace
     public static class Patch_PawnRenderer_GetDrawParms_HelodBody
     {
         /// <summary>From the middle of an adult's drawing to its feet, in cells.</summary>
-        private const float Feet = 0.55f;
+        internal const float Feet = 0.55f;
         private const PawnRenderFlags StillPictures = PawnRenderFlags.Portrait | PawnRenderFlags.Cache | PawnRenderFlags.Statue;
 
         public static void Postfix(Pawn ___pawn, ref PawnDrawParms __result)
         {
             if ((__result.flags & StillPictures) != 0 || __result.posture != PawnPosture.Standing || __result.swimming
-                || !___pawn.Spawned || !HelodRace.IsHelod(___pawn) || TacticalHighSpeedMovementUtility.IsSliding(___pawn)) return;
+                || !___pawn.Spawned || !HelodRace.IsHelod(___pawn) || TacticalHighSpeedMovementUtility.IsSliding(___pawn)
+                || SupportedFire.For(___pawn) != null) return;
             BodyPose pose = HelodAppendageAnimation.BodyPoseFor(___pawn, __result.facing);
             if (pose.IsStill) return;
 

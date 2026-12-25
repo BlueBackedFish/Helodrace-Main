@@ -40,6 +40,8 @@ namespace Helodrace
         float StatMultiplier(StatDef stat);
         float AccuracyMultiplier { get; }
         bool DefensiveAI { get; }
+        /// <summary>The mode is shot from a rest: lying down, or with the gun laid on cover (<see cref="SupportedFire"/>).</summary>
+        bool UsesSupportedFire { get; }
         string ModeLabel { get; }
         string ModeDescription { get; }
     }
@@ -60,6 +62,8 @@ namespace Helodrace
         public bool traitOnlyMode;
         // The mode fires without the sights: the weapon is drawn at the hip instead of the shoulder.
         public bool altModeFromHip;
+        // The mode is shot from a rest: lying down, or with the weapon laid on cover.
+        public bool altModeSupported;
         public List<string> aiModeTags;
         public bool DefensiveAI { get; private set; }
         public override void ResolveReferences(ThingDef parentDef)
@@ -95,8 +99,7 @@ namespace Helodrace
                     // Weapons that explicitly define a dedicated alternate verb in XML (e.g. revolver Fanning)
                     // keep their own mode instead of being overwritten by the graph role system.
                     CompEquippable eq = parent.GetComp<CompEquippable>();
-                    bool hasExplicitAltVerb = !Props.ExternallyOwned && Props.altVerbIndex >= 0
-                        && eq != null && eq.AllVerbs.Count > Props.altVerbIndex;
+                    bool hasExplicitAltVerb = !Props.ExternallyOwned && ExplicitAltVerb(eq) != null;
                     if (!hasExplicitAltVerb)
                     {
                         foreach (ThingComp comp in parent.AllComps)
@@ -106,6 +109,18 @@ namespace Helodrace
                 return source;
             }
         }
+        /// <summary>
+        /// The second firing verb the def gives this weapon. The list also holds the blows of its stock and an underbarrel
+        /// launcher, which are no way of firing the weapon itself.
+        /// </summary>
+        private Verb ExplicitAltVerb(CompEquippable eq)
+        {
+            if (eq == null || Props.altVerbIndex < 0 || eq.AllVerbs.Count <= Props.altVerbIndex) return null;
+            Verb verb = eq.AllVerbs[Props.altVerbIndex];
+            return verb.IsMeleeAttack || verb is ModernWar.Verb_ShootModularUnderbarrel ? null : verb;
+        }
+        public readonly SupportedFire Supported = new SupportedFire();
+        public bool UsesSupportedFire => Source != null ? Source.UsesSupportedFire : Props.altModeSupported;
         public int PreparationTicks => Source != null ? Source.PreparationTicks : Props.stationaryPreparationTicks;
         public float AccuracyMultiplier => Source != null ? Source.AccuracyMultiplier : Props.altAccuracyMultiplier;
         public bool DefensiveAI => Source != null ? Source.DefensiveAI : Props.DefensiveAI;
@@ -150,9 +165,7 @@ namespace Helodrace
             get
             {
                 if (Props.ExternallyOwned || Source != null) return null;
-                var eq = parent.GetComp<CompEquippable>();
-                return eq != null && Props.altVerbIndex >= 0 && eq.AllVerbs.Count > Props.altVerbIndex
-                    ? eq.AllVerbs[Props.altVerbIndex] : null;
+                return ExplicitAltVerb(parent.GetComp<CompEquippable>());
             }
         }
         public bool HasAlternateMode => Props.ExternallyOwned || (Source != null ? Source.HasMode : AltVerb != null);
@@ -242,7 +255,7 @@ namespace Helodrace
         }
         public override void Notify_Unequipped(Pawn pawn)
         {
-            Preparation.Reset(); ReleaseAIMode();
+            Preparation.Reset(); Supported.Reset(); ReleaseAIMode();
             base.Notify_Unequipped(pawn);
             NotifyModeChanged();
         }
