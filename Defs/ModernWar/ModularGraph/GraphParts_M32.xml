@@ -149,7 +149,7 @@
       <li>
         <texPath>Weapons/ModularGraph/M32/HDG_M32_RearHalf</texPath>
         <offset>62,202</offset>
-        <size>1072,451</size>
+        <size>878,451</size>
         <layer>15</layer>
         <motion>BoltCarrier</motion>
       </li>

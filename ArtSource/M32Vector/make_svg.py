@@ -36,6 +36,10 @@ O = {k: [[tuple(float(v) for v in p.split(",")) for p in ring.split()] for ring 
      for k, rings in json.load(open(os.path.join(HERE, "outlines.json"), encoding="utf-8")).items()}
 
 
+# Half open, the strap that closes under the cylinder stands in front of it and reads as a stray flute: left out.
+O["housing_half"][0] = [(f, u) for f, u in O["housing_half"][0] if not (f > -15.05 and u < 9)]
+
+
 def poly(rings, fill, widen=0):
     """``widen`` px of the same colour around the shape: straps a pixel thin in the game, and slits between touching pieces."""
     d = "".join("M" + "L".join("%.2f,%.2f" % (X(f), Y(u)) for f, u in r) + "Z" for r in rings)
