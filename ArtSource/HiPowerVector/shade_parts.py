@@ -2,7 +2,8 @@
 
 Run after the trace (wog_auto.py dims and derive, wog_trace.py; map in wog_map.json). Canvas px, 24.04592 px/cm.
 * the grasping grooves of the slide, too shallow (0.8 mm) for a depth step of the trace: every other one of the model's
-  nineteen slanted cuts (all of them blur into a check pattern at the game's 0.4 scale), under the extractor;
+  nineteen slanted cuts (all of them blur into a check pattern at the game's 0.4 scale), under the extractor and drawn on
+  up to the top bevel, half a centimetre higher than the model's;
 * the front of the slide, which the model sets back twice: 1.06 cm from the centre line at the rear, 0.89 above and 0.62
   below. One tone darker for each, the bevels along its top and bottom edges one more;
 * the rounds go: the game draws the chambered round and those in the magazine itself.
@@ -22,7 +23,7 @@ OPEN = [["g_hipower_hammer", "g_hipower_slide"], ["g_hipower_hammer", "g_hipower
         ["g_hipower_trigger", "g_hipower_receiver"], ["g_hipower_trigger", "g_hipower_receiver_inner"]]
 GROOVE, FRONT, LOWER, EDGE = "#2a2d32", "#34373d", "#2a2d32", "#212428"
 # Deep side of the first groove at the slide's lower edge, x step to the next, lean (px right per px up), width, y range.
-GROOVES = dict(first=189.2, count=10, pitch=8.3, lean=0.2235, width=3.4, top=124, bottom=161)
+GROOVES = dict(first=189.2, count=10, pitch=8.3, lean=0.2235, width=3.4, top=113, bottom=161)
 STEP = 475  # where the front is set back
 TOP = [(475, 111.6), (576, 113.9)]  # the slide's upper edge
 
