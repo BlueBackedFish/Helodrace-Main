@@ -155,7 +155,19 @@ def furniture(d):
     cover = "M%.2f,%.2f L%.2f,%.2f V%.2f H%.2f A%.2f,%.2f 0 0 1 %.2f,%.2f Z" % (
         X(cx), Y(cy + r), X(A(856, 0)[0]), Y(A(0, 413)[1]), Y(cy - r), X(cx), r * K, r * K, X(cx), Y(cy + r))
     d.flat("trigger_group", "grip_housing", P[3], [(grip, P[2]), (guard, P[1]), (cover, P[4]), (poly(A(400, 316), A(548, 316), A(548, 387), A(400, 387)), P[4])])
-    d.path(d.object("trigger_group", "fire_selector_lever"), ring(*A(660, 388), 0.62), M[5])
+    # Selector: the model has its lever on the left only and shows a bare axle end here. Drawn as the ambidextrous housing has it,
+    # with the outline of the model's own lever (50 px/cm from forward -4, up 19): lever, thumb piece a step darker, slot in the hub.
+    F = lambda *pts: poly(*((x / 50 - 4, 19 - y / 50) for x, y in pts))
+    lever = d.object("trigger_group", "fire_selector_lever")
+    for c in list(lever):
+        lever.remove(c)
+    housing = d.group("trigger_group")
+    housing.remove(lever)
+    housing.append(lever)                                # over the housing: the traced axle end showed through a hole in it
+    d.path(lever, F((268, 220), (272, 200), (293, 183), (320, 177), (363, 169), (435, 161), (467, 177), (477, 210), (463, 240), (430, 251),
+                    (386, 243), (350, 237), (313, 230), (290, 234), (275, 232)), M[5])
+    d.path(lever, F((268, 220), (272, 200), (293, 183), (320, 177), (363, 169), (350, 237), (313, 230), (290, 234), (275, 232)), M[4])
+    d.path(lever, F((406, 208), (411, 195), (452, 198), (457, 209), (453, 218), (408, 216)), M[1])
 
     # fixed stock (40 px/cm from forward -32.37, up 24)
     C = lambda x, y: (x / 40 - 32.37, 24 - y / 40)
