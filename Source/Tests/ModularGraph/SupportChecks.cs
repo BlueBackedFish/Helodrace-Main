@@ -17,7 +17,9 @@ public sealed partial class Checks
         foreach (IntVec3 cell in CellRect.CenteredOn(spot, 9))
         {
             foreach (Thing thing in cell.GetThingList(map).ToList())
-                if (!(thing is Pawn)) thing.Destroy();
+                if (thing is Pawn) continue;
+                else if (thing.def.destroyable) thing.Destroy();
+                else thing.DeSpawn();
             map.terrainGrid.SetTerrain(cell, TerrainDefOf.Concrete);
         }
         // Every modular gun whose def has one firing verb takes its mode from its role, stock blows or not.
@@ -67,6 +69,7 @@ public sealed partial class Checks
         Check(pawns.All(p => Mode(p).TrySetMode(true)) && first.CurrentModeLabel.Contains(Def<GraphFireModeDef>("HDG_FireMode_Sniper").LabelCap.ToString())
               && first.SelectedVerb is Verb_Shoot, "It switches to " + first.CurrentModeLabel);
         Ticks(12);
+        Check(pawns.All(p => !p.Downed && p.equipment.Primary != null), "The shooters are fit: " + string.Join(", ", pawns.Where(p => p.Downed || p.equipment.Primary == null).Select(p => p.LabelShort + " " + string.Join("/", p.health.hediffSet.hediffs.Select(h => h.def.defName)))));
         Check(pawns.All(p => SupportedFire.For(p) is SupportedFire fire && fire.Amount > 0f && fire.Amount < 1f), "They go down while the mode is getting ready");
         for (int i = 0; i < pawns.Count; i++) Aim(pawns[i], ways[i % 4]);
         Ticks(130);
@@ -113,6 +116,15 @@ public sealed partial class Checks
             Shot($"support-{row}.png");
             yield return 5;
         }
+        // Raised aims to either side, half way to the diagonal.
+        IntVec3[] slants = { new IntVec3(2, 0, 1), new IntVec3(-2, 0, 1), new IntVec3(2, 0, -1), new IntVec3(-2, 0, -1) };
+        for (int i = 0; i < 4; i++) { pawns[i].stances.CancelBusyStanceHard(); Aim(pawns[i], slants[i]); }
+        Ticks(40);
+        Find.TickManager.Pause();
+        Look(0, 4.6f);
+        yield return 60;
+        Shot("support-slant.png");
+        yield return 5;
         // No target: they wait where they are, gun forward.
         foreach (Pawn pawn in pawns) pawn.stances.CancelBusyStanceHard();
         Ticks(30);

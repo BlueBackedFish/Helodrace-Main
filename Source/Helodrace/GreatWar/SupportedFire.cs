@@ -25,6 +25,7 @@ namespace Helodrace
     /// </summary>
     public sealed class SupportedFire
     {
+        internal const PawnRenderFlags StillPictures = PawnRenderFlags.Portrait | PawnRenderFlags.Cache | PawnRenderFlags.Statue;
         private const int SettleTicks = 24, RiseTicks = 10;
         /// <summary>An undrafted shooter keeps the position this long after the last shot.</summary>
         private const int HoldTicks = 180;
@@ -39,6 +40,12 @@ namespace Helodrace
 
         // Cells, on an adult.
         private const float ProneBack = 0.2f, ProneShoulder = 0.55f, WallSide = 0.62f, WallBack = 0.38f;
+        /// <summary>Lying seen from the side: the head is raised off the ground, and the gun lies in the shoulder under the eye.</summary>
+        private const float SideHeadLift = 0.19f, SideShoulder = 0.3f, SideGunHeight = -0.07f;
+        /// <summary>The body lies at an angle to the gun, turned about the shoulders or, from the back, the head over the gun: degrees seen from the side and from the back.</summary>
+        private const float SideSkew = 20f, BackSkew = 22f, SidePivot = 0.25f, BackPivot = 0.45f;
+        /// <summary>How far past the diagonal the aim turns before the body is shown from another side.</summary>
+        private const float ViewSlack = 5f;
         private const float CoverLean = 0.14f, CoverReach = 0.08f, CoverDrop = 0.06f;
         private const float CrouchHeight = 0.9f;
 
@@ -49,6 +56,8 @@ namespace Helodrace
         public float Angle { get; private set; }
         /// <summary>From a wall the shooter lies to the open side of it: which way, in cells.</summary>
         private Vector3 side;
+        /// <summary>The side a shooter lying down is seen from: their own side aiming east or west, else their back.</summary>
+        private Rot4 view = Rot4.North;
         private int lastAimTick = -HoldTicks - 1;
 
         public bool Settled => Kind != SupportedFireKind.None && Amount >= 1f;
@@ -75,7 +84,7 @@ namespace Helodrace
                 && TryAim(pawn, weapon, tick, ref angle))
                 wanted = Choose(pawn, angle, out open);
 
-            if (Kind == SupportedFireKind.None && wanted != SupportedFireKind.None) { Kind = wanted; Angle = angle; side = open; }
+            if (Kind == SupportedFireKind.None && wanted != SupportedFireKind.None) { Kind = wanted; Angle = angle; side = open; view = Rot4.FromAngleFlat(angle); }
             if (Kind == SupportedFireKind.None) return;
             // From one position to the other the shooter gets up first.
             if (wanted == Kind && (side == open || Amount <= 0f))
@@ -84,6 +93,7 @@ namespace Helodrace
                 Amount = Math.Min(1f, Amount + 1f / SettleTicks);
                 float turn = Mathf.DeltaAngle(Angle, angle);
                 Angle = Mathf.Repeat(Angle + Math.Clamp(turn, -TurnPerTick, TurnPerTick), 360f);
+                if (Math.Abs(Mathf.DeltaAngle(view.AsAngle, Angle)) > 45f + ViewSlack) view = Rot4.FromAngleFlat(Angle);
                 return;
             }
             Amount = Math.Max(0f, Amount - 1f / RiseTicks);
@@ -156,13 +166,35 @@ namespace Helodrace
             return shift * Size(pawn) + side * WallSide;
         }
 
+        /// <summary>Turn of the body from the line of the gun, clockwise: the legs lie toward the viewer, or to the left of the gun.</summary>
+        private float Skew => view == Rot4.East ? -SideSkew : view == Rot4.West ? SideSkew : BackSkew;
+
         /// <summary>What to add to the game's own position of the aimed gun; <paramref name="standing"/> is that for a shooter on their feet.</summary>
         public Vector3 GunOffset(Pawn pawn, float aimAngle, Vector3 standing)
         {
             Vector3 settled = Kind == SupportedFireKind.Cover
                 ? standing + BodyShift(pawn) + Toward(aimAngle) * CoverReach - new Vector3(0f, 0f, CoverDrop)
-                : BodyShift(pawn) + Toward(aimAngle) * (ProneShoulder * Size(pawn));
+                : view.IsHorizontal
+                    ? BodyShift(pawn) + (Toward(aimAngle) * SideShoulder + new Vector3(0f, 0f, SideGunHeight)) * Size(pawn)
+                    : BodyShift(pawn) + Toward(aimAngle) * (ProneShoulder * Size(pawn));
             return Vector3.Lerp(standing, settled, Eased);
+        }
+
+        /// <summary>
+        /// Lying down, the head looks along the gun, held up when seen from the side: its turn against the body, and its move
+        /// in the body's own plane.
+        /// </summary>
+        public bool TryTurnHead(Pawn pawn, out float turn, out Vector3 move)
+        {
+            turn = 0f;
+            move = Vector3.Zero;
+            if (Kind != SupportedFireKind.Prone) return false;
+            turn = -Skew * Eased;
+            if (!view.IsHorizontal) return true;
+            float back = view == Rot4.East ? -1f : 1f;
+            move = Vector3.Transform(new Vector3(back * SideHeadLift * Size(pawn) * Eased, 0f, 0f), HelodAppendageAnimation.RotationAboutUp(turn));
+            turn += 90f * back * Eased;
+            return true;
         }
 
         /// <summary>Lays the standing body down, or leans it on the cover.</summary>
@@ -175,9 +207,12 @@ namespace Helodrace
             Vector3 pivot = at;
             if (Kind == SupportedFireKind.Prone)
             {
-                turned = Mathf.DeltaAngle(0f, Angle) * eased;
-                // Face down, seen from the back, once they are nearly down.
-                if (Amount >= 0.5f) parms.facing = Rot4.North;
+                turned = (Mathf.DeltaAngle(0f, Angle) + Skew) * eased;
+                shift += (Toward(Angle) - Toward(Angle + Skew)) 
+                    * ((view.IsHorizontal ? SidePivot : BackPivot) * Size(pawn) * eased);
+                // On the belly: seen from the side, or from the back once they are nearly down.
+                if (view.IsHorizontal) parms.facing = view;
+                else if (Amount >= 0.5f) parms.facing = Rot4.North;
             }
             else
             {
@@ -188,6 +223,32 @@ namespace Helodrace
             Vector3 move = pivot + shift - Vector3.Transform(pivot * scale, turn);
             // Engine contract: PawnDrawParms.matrix is a game matrix.
             parms.matrix = SpatialMath.CreateTransform(move, turn, scale).ToGame() * parms.matrix;
+        }
+    }
+
+    /// <summary>Hair, ears, face and headgear hang off the head and follow it.</summary>
+    [HarmonyPatch(typeof(PawnRenderNodeWorker_Head))]
+    public static class Patch_PawnRenderNodeWorker_Head_SupportedFire
+    {
+        private static bool TryTurn(PawnDrawParms parms, out float turn, out Vector3 move)
+        {
+            turn = 0f;
+            move = Vector3.Zero;
+            return (parms.flags & SupportedFire.StillPictures) == 0 && parms.posture == PawnPosture.Standing && !parms.swimming
+                && SupportedFire.For(parms.pawn)?.TryTurnHead(parms.pawn, out turn, out move) == true;
+        }
+
+        // Engine contract: the worker returns the game's vector and quaternion.
+        [HarmonyPostfix, HarmonyPatch(nameof(PawnRenderNodeWorker_Head.OffsetFor))]
+        public static void Offset(PawnDrawParms parms, ref UnityEngine.Vector3 __result)
+        {
+            if (TryTurn(parms, out _, out Vector3 move)) __result = (__result.ToNative() + move).ToGame();
+        }
+
+        [HarmonyPostfix, HarmonyPatch(nameof(PawnRenderNodeWorker_Head.RotationFor))]
+        public static void Rotation(PawnDrawParms parms, ref UnityEngine.Quaternion __result)
+        {
+            if (TryTurn(parms, out float turn, out _)) __result *= HelodAppendageAnimation.RotationAboutUp(turn).ToGame();
         }
     }
 
@@ -219,11 +280,9 @@ namespace Helodrace
     [HarmonyPatch(typeof(PawnRenderer), "GetDrawParms")]
     public static class Patch_PawnRenderer_GetDrawParms_SupportedFire
     {
-        private const PawnRenderFlags StillPictures = PawnRenderFlags.Portrait | PawnRenderFlags.Cache | PawnRenderFlags.Statue;
-
         public static void Postfix(Pawn ___pawn, ref PawnDrawParms __result)
         {
-            if ((__result.flags & StillPictures) != 0 || __result.posture != PawnPosture.Standing || __result.swimming) return;
+            if ((__result.flags & SupportedFire.StillPictures) != 0 || __result.posture != PawnPosture.Standing || __result.swimming) return;
             SupportedFire.For(___pawn)?.Apply(___pawn, ref __result);
         }
     }

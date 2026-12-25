@@ -96,7 +96,10 @@ public sealed partial class Checks : GameComponent
         Thing rifle = smith.equipment.Primary;
         GenSpawn.Spawn(smith, bench.InteractionCell + new IntVec3(0, 0, -3), map);
         var owners = (List<Pawn>)typeof(CompModularWeaponWorkbench).GetMethod("AvailableWeaponOwners", Internal).Invoke(benchComp, null);
-        Check(owners.Contains(smith), "The weapon bench lists the colonist carrying the graph rifle");
+        Check(owners.Contains(smith), "The weapon bench lists the colonist carrying the graph rifle"
+            + (owners.Contains(smith) ? "" : $" (at {smith.Position}, standable {smith.Position.Standable(map)}, {string.Join("/", smith.Position.GetThingList(map).Select(t => t.def.defName))}; spot {bench.InteractionCell} {string.Join("/", bench.InteractionCell.GetThingList(map).Select(t => t.def.defName))}; "
+            + $"downed {smith.Downed}, moving {smith.health.capacities.CapableOf(PawnCapacityDefOf.Moving)}, hands {smith.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation)}, weapon {smith.equipment.Primary?.def.defName}, forbidden {bench.IsForbidden(smith)}, "
+            + $"reach {smith.CanReach(bench, PathEndMode.InteractionCell, Danger.Deadly)}/{smith.CanReach(bench, PathEndMode.InteractionCell, Danger.Some)}, reserve {smith.CanReserve(bench)}, hediffs {string.Join("/", smith.health.hediffSet.hediffs.Select(h => h.def.defName))})"));
         Command_Action benchCommand = benchComp.CompGetGizmosExtra().OfType<Command_Action>().First();
         Check(!benchCommand.Disabled, "The bench's modify-weapon command is available");
         Check((bool)typeof(CompModularWeaponWorkbench).GetMethod("QueueModificationJob", Internal).Invoke(benchComp, new object[] { smith }),
