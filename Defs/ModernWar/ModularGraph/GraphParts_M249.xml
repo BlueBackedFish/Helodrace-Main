@@ -701,8 +701,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M249/HDG_M249_Magazine</texPath>
-        <offset>1174,362</offset>
-        <size>216,418</size>
+        <offset>1175,362</offset>
+        <size>214,418</size>
         <layer>6</layer>
       </li>
     </layers>

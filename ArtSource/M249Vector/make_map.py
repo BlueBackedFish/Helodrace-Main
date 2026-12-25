@@ -56,7 +56,17 @@ STOCK_BELLY = path("M", (-44.3, 21.6), "L", (-35.4, 22.0), "C", (-33.8, 22.1), (
                    "C", (-32.0, 19.3), (-32.5, 19.1), (-33.0, 19.08), "L", (-44.3, 18.6))
 PAD = path("M", (-44.25, 31.0), "L", (-45.0, 31.05), "L", (-46.3, 31.8), "L", (-47.15, 30.2), "C", (-46.5, 29.2), (-46.35, 28.4), (-46.3, 27.4), "L", (-45.95, 19.4),
            "C", (-45.9, 18.8), (-45.6, 18.55), (-45.1, 18.52), "L", (-44.25, 18.52))
+def rounded(x0, x1, y0, y1, r):
+    """A rectangle with round corners, canvas px."""
+    return ("M%g,%g L%g,%g A%g,%g 0 0 1 %g,%g L%g,%g A%g,%g 0 0 1 %g,%g L%g,%g A%g,%g 0 0 1 %g,%g L%g,%g A%g,%g 0 0 1 %g,%g Z"
+            % (x0 + r, y0, x1 - r, y0, r, r, x1, y0 + r, x1, y1 - r, r, r, x1 - r, y1, x0 + r, y1, r, r, x0, y1 - r, x0, y0 + r, r, r, x0 + r, y0))
+
+
 REDRAW = {
+    # the belt box: the traced corners were bent lines inside a rim 22 px wide, with a step halfway down each side
+    "magazine_cap": [("green", 2, rounded(1175, 1389, 364.25, 779.5, 34))],
+    "magazine1": [("green", 3, px(1221, 1343, 362.5, 380))],
+    "magazine": [("green", 4, rounded(1184, 1380, 373.25, 770.5, 25)), ("green", 5, rounded(1184, 1380, 463, 770.5, 25))],
     # the strap from the handle down to the barrel; the traced one left specks where the receiver cuts through its ring
     "carry_handle_ring": [("steel_out", 0, px(1472.5, 1501.25, 157.5, 242.25))],
     "buttstock": [("polymer", 3, STOCK), ("polymer", 2, STOCK_BELLY)],

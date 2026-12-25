@@ -182,9 +182,9 @@
     },
     "g_m249_magazine": {
       "file": "HDG_M249_Magazine.png",
-      "x": 1174,
+      "x": 1175,
       "y": 362,
-      "w": 216,
+      "w": 214,
       "h": 418,
       "method": "W",
       "notes": "traced from the WOG model"
