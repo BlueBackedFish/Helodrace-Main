@@ -135,9 +135,9 @@ def rear(state=""):
 
 PARTS = {
     "frame": [shape("cap", M[1]), box(-18.98, -18.3, 18.9, 21.74, M[1]), shape("hook", M[4], None, 3), shape("barrel", M[2]), shape("frame", F[2]), box(-.05, .95, 17.7, 20.6, F[3]), dot(-1.32, 20.1, .5, F[0]), shape("tube", F[1]), shape("tube_rail", M[1]), *rail_edge(-12.35, -3.9, -10.82, 6, 22.68, 22.38, 21.7), box(-12.35, -11.36, 22.38, 22.68, M[4]), box(-4.88, -3.9, 22.38, 22.68, M[4]), shape("latch", M[2]),
-              box(7.9, 17.0, 13.6, 14.6, M[0]), shape("low", M[3]), face("low", 0, 14.86, M[1]), *rail_edge(7.72, 17.13, 7.72, 10, 12.43, 12.73, 13.2, M[0]),
-              # the forend's faces on the model: 45 degrees up to the top rail, upright behind the side rail, turned in below it
-              box(3.0, 16.4, 16.5, 18.2, M[1]), shape("shroud", F[3]), face("shroud", 17.8, 99, F[5]), face("shroud", 0, 15.43, F[1]),
+              box(7.9, 17.0, 13.6, 14.6, M[0]), shape("low", M[3]), face("low", 0, 14.86, M[2]), face("low", 0, 14.0, M[1]), *rail_edge(7.72, 17.13, 7.72, 10, 12.43, 12.73, 13.2, M[0]),
+              # darker the further a face lies from the viewer: 3.1 cm out at the side rail, the 45 degree slope runs in to 1.4 cm at the top rail
+              box(3.0, 16.4, 16.5, 18.2, M[1]), shape("shroud", F[4]), face("shroud", 17.8, 99, F[3]), face("shroud", 18.32, 99, F[2]), face("shroud", 18.84, 99, F[1]), face("shroud", 0, 15.43, F[3]),
               *rail_edge(2.75, 15.15, 2.75, 13, 20.15, 19.85, 19.35), *rail_face(3.75, 16.13, 3.75, 13, 15.3, 17.35), box(8.8, 12.4, 11.5, 12.5, M[0]), shape("fgrip", F[2]),
               box(8.95, 11.95, 9.75, 10.05, F[0]), box(8.95, 11.95, 8.05, 8.35, F[0]), box(8.95, 11.95, 6.35, 6.65, F[0])],
     "cylinder_turn": cylinder("b", .05),
