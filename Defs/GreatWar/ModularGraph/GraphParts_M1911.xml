@@ -873,8 +873,8 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_SightsNovak</texPath>
-        <offset>177,40</offset>
-        <size>465,29</size>
+        <offset>176,40</offset>
+        <size>466,29</size>
         <layer>17.1</layer>
         <motion>BoltCarrier</motion>
       </li>
@@ -900,8 +900,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_GripsPachmayr</texPath>
-        <offset>119,127</offset>
-        <size>191,257</size>
+        <offset>119,126</offset>
+        <size>191,258</size>
         <layer>16</layer>
       </li>
     </layers>
@@ -940,8 +940,8 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_Magazine11</texPath>
-        <offset>103,86</offset>
-        <size>212,403</size>
+        <offset>103,85</offset>
+        <size>212,404</size>
         <layer>6</layer>
       </li>
     </layers>

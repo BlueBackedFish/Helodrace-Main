@@ -18,7 +18,7 @@ Nothing is drawn by hand on top of it. The result goes to
                    "wheel": [[x0, y0, x1, y1], ...] (a thumbwheel in the box: one tone, with lines across it for the grip),
                    "fit_y": [{"rows": [[canvas y, shift px], ...], "at": [[model cm, share of the shift], ...]}, ...] (up and down, one after another: brings a
                             part onto a gun whose receiver is a little higher or lower than the model's; without "at" it holds along the whole part),
-                   "marks": [{"box": [x0, y0, x1, y1] | "poly": [[x, y], ...] | "disc": [x, y, r], "round": corner px, "repeat": [count, step px], "tone": 0..1 of the ramp}, ...]
+                   "marks": [{"box": [x0, y0, x1, y1] | "poly": [[x, y], ...] | "disc": [x, y, r], "round": corner px (of a "poly": how much of each side its corners take), "repeat": [count, step px], "tone": 0..1 of the ramp}, ...]
                             (relief that the model has only in its texture: grooves, grip panels; placed where the texture shows it, before "warp" and "fit_y"; with "drawn": true where it is drawn, to meet a part of our own),
                    "above_bore": tone (what stands above the barrel's own round, such as a rib or a sight),
                    "behind": true (openings show the dark inside of the part, not what lies behind the gun),
@@ -27,6 +27,10 @@ Nothing is drawn by hand on top of it. The result goes to
                    "move_cm": {"regex": forward shift of an object the export left out of place},
                    "turn": {"regex": [cm forward, cm up, degrees]} (an object turned about a hinge, rear end up, such as a folded sight that is to stand),
                    "draw_px": shift that keeps a long part on the canvas (build_defs.py moves it back with offsetAdjust),
+                   "line": [outline px, inner px] (outlines and borders between faces are drawn as straight sides and smooth bends that stay this close to the
+                            model: takes out the ripple of small relief and the corners of a coarse round),
+                   "fill": [[[x, y], ...], ...] (areas where it is drawn that count as part of the outline: holes and teeth too fine to show),
+                   "small": canvas px² (a face smaller than this joins its neighbours),
                    "close_px": widest gap between two pieces that is painted over}}
 
 Usage:
@@ -36,8 +40,8 @@ import glob
 import json
 import os
 import re
-import struct
 import sys
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
@@ -47,7 +51,7 @@ sys.path.insert(0, HERE)
 from dimensions import SCALE_PX_PER_CM  # noqa: E402
 from extra_parts import path  # noqa: E402
 from PIL import Image, ImageDraw  # noqa: E402
-from wog_trace import BASE_GROW, SS, STEP_MIN_AREA, clean, grow, loops_d, raster, shrink, trace_mask  # noqa: E402
+from wog_trace import BASE_GROW, SS, STEP_MIN_AREA, boundary_loops, clean, grow, loops_d, raster, shrink, trace_mask  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 FACE_OPEN = 9         # supersampled px: a face thinner than twice this would read as a line, so it joins its neighbours
@@ -59,6 +63,9 @@ FACE_CONTRAST = 0.13  # share of the ramp between two faces that meet
 WHEEL_LINE, WHEEL_LINE_TONE = 4, 0.45           # width of a thumbwheel's ribs, and how much darker they are
 WHEEL_RIM = 3                                   # canvas px between the ribs' ends and the wheel's edge
 WHEEL_LINES = (-50, -25, 0, 25, 50)             # where they stand around the rim, degrees
+WORKERS = 4           # parts traced at a time
+BEND = 40             # degrees: a gentler corner of a straightened line is a bend and gets rounded
+BEND_REACH = 10       # canvas px of each side that the rounding may take
 KINDS = {5126: "<f4", 5123: "<u2", 5125: "<u4", 5121: "u1"}
 
 
@@ -75,7 +82,7 @@ def load(folder):
         kind = np.dtype(KINDS[a["componentType"]])
         step = view.get("byteStride") or kind.itemsize * width
         start = view.get("byteOffset", 0) + a.get("byteOffset", 0)
-        return np.array([struct.unpack_from("<%d%s" % (width, kind.char), data[view["buffer"]], start + step * k) for k in range(a["count"])])
+        return np.ndarray((a["count"], width), kind, data[view["buffer"]], start, (step, kind.itemsize)).copy()
 
     def matrix(n):
         if "matrix" in n:
@@ -171,6 +178,110 @@ def round_open(mask, steps):
     return mask
 
 
+def islands(label):
+    """Number of the connected piece that each pixel belongs to: touching pixels of one label (-1 outside)."""
+    change = np.ones(label.shape, bool)
+    change[:, 1:] = label[:, 1:] != label[:, :-1]
+    run = np.cumsum(change).reshape(label.shape) - 1                # runs along the rows, joined where they touch up and down
+    parent = np.arange(run[-1, -1] + 1)
+    same = label[1:] == label[:-1]
+    pairs = np.unique(run[1:][same] * run.size + run[:-1][same])
+    pairs = np.c_[pairs // run.size, pairs % run.size]
+    while True:
+        a, b = parent[pairs[:, 0]], parent[pairs[:, 1]]
+        if (a == b).all():
+            break
+        np.minimum.at(parent, np.maximum(a, b), np.minimum(a, b))
+        while (parent != parent[parent]).any():
+            parent = parent[parent]
+    return np.where(label >= 0, parent[run], -1)
+
+
+def straight(points, reach):
+    """The corners of an open line that stays within ``reach`` of ``points``."""
+    keep, todo = {0, len(points) - 1}, [(0, len(points) - 1)]
+    while todo:
+        a, b = todo.pop()
+        if b - a < 2:
+            continue
+        side, at = points[b] - points[a], points[a + 1:b] - points[a]
+        share = np.clip(at @ side / max(side @ side, 1e-9), 0, 1)
+        off = np.hypot(*(at - share[:, None] * side).T)
+        k = int(off.argmax())
+        if off[k] > reach:
+            keep.add(a + 1 + k)
+            todo += [(a, a + 1 + k), (a + 1 + k, b)]
+    return points[sorted(keep)]
+
+
+def bends(points, closed, limit=BEND, reach=BEND_REACH * SS):
+    """Round the corners of a line that turn less than ``limit`` degrees."""
+    out, last = [], len(points) - 1
+    for i, p in enumerate(points):
+        if not closed and i in (0, last):
+            out.append(p)
+            continue
+        back, on = points[i - 1] - p, points[(i + 1) % len(points)] - p
+        lb, lo = np.hypot(*back), np.hypot(*on)
+        if min(lb, lo) < 1e-9 or -(back @ on) / (lb * lo) < np.cos(np.radians(limit)):
+            out.append(p)
+            continue
+        a, b = p + back / lb * min(lb / 2, reach), p + on / lo * min(lo / 2, reach)
+        out += [(1 - s) ** 2 * a + 2 * s * (1 - s) * p + s * s * b for s in np.linspace(0, 1, 7)]
+    return np.array(out)
+
+
+def straightened(label, reach):
+    """``label`` (-1 outside) with every border between two labels redrawn as straight sides and smooth bends."""
+    wide = np.pad(label, 1, constant_values=-1)
+    corners = np.sort(np.stack([wide[:-1, :-1], wide[:-1, 1:], wide[1:, :-1], wide[1:, 1:]]), axis=0)
+    meet = (np.diff(corners, axis=0) != 0).sum(axis=0) > 1          # three faces or more: the line ends here
+    out = np.full(label.shape, -1)
+
+    def redraw(chain, closed):
+        # Both faces along a border must get the same line, whichever way round it is walked.
+        if closed:
+            first = min(range(len(chain) - 1), key=lambda k: tuple(chain[k]))
+            chain = np.concatenate([chain[first:-1], chain[:first + 1]])
+        turned = tuple(chain[1 if closed else 0]) > tuple(chain[-2 if closed else -1])
+        chain = chain[::-1] if turned else chain
+        if closed:
+            far = int(np.hypot(*(chain - chain[0]).T).argmax())
+            far = int(np.hypot(*(chain[:-1] - chain[far]).T).argmax())       # a corner, not a point in the middle of a side
+            chain = np.concatenate([chain[far:-1], chain[:far + 1]])
+            other = int(np.hypot(*(chain - chain[0]).T).argmax())
+            line = np.concatenate([straight(chain[:other + 1], reach), straight(chain[other:], reach)[1:-1]])
+        else:
+            line = straight(chain, reach)
+        line = bends(line, closed)
+        return line[::-1] if turned else line
+
+    for i in np.unique(label[label >= 0]):
+        loops = []
+        for loop in boundary_loops(label == i):
+            loop = np.array(loop, int)
+            steps = np.abs(np.diff(np.r_[loop, loop[:1]], axis=0)).max(axis=1)
+            loop = np.concatenate([np.linspace(a, b, n, endpoint=False) for a, b, n in zip(loop, np.roll(loop, -1, axis=0), steps) if n]).round().astype(int)
+            ends = np.flatnonzero(meet[loop[:, 1], loop[:, 0]])
+            if len(ends):
+                loop = np.roll(loop, -ends[0], axis=0)
+                ends = np.r_[ends - ends[0], len(loop)]
+                loop = np.r_[loop, loop[:1]]
+                line = np.concatenate([redraw(loop[a:b + 1], False)[:-1] for a, b in zip(ends, ends[1:])])
+            else:
+                line = redraw(np.r_[loop, loop[:1]], True)
+            if len(line) > 2:
+                loops.append(line)
+        size = lambda q: abs(np.dot(q[:, 0], np.roll(q[:, 1], -1)) - np.dot(q[:, 1], np.roll(q[:, 0], -1)))
+        mask = np.zeros(label.shape, bool)
+        for line in sorted(loops, key=size, reverse=True):
+            area = Image.new("1", label.shape[::-1])
+            ImageDraw.Draw(area).polygon([tuple(q) for q in line - 0.5], fill=1)
+            mask ^= np.array(area)
+        out[mask] = i
+    return out
+
+
 def face_shapes(face, z, base, offset, spec):
     """One flat shape per face of the model, far ones first."""
     spot = lambda x, y: (round((y - offset[1]) * SS), round((x - offset[0]) * SS))
@@ -201,6 +312,24 @@ def face_shapes(face, z, base, offset, spec):
         own = round_open(face[window] == i, FACE_OPEN)
         if own.sum() >= FACE_MIN_AREA * SS * SS:
             label[window][own] = i
+    if "line" in spec:
+        fill_from_neighbours(label, base)
+        while "small" in spec:
+            # The smallest piece goes first, so that small ones side by side can still make one that stays.
+            piece = np.where(np.isin(label, wheels), -1, islands(label))
+            size = np.bincount(piece[piece >= 0])
+            size[size == 0] = label.size
+            k = size.argmin()
+            if size[k] >= min(spec["small"] * SS * SS, label.size):
+                break
+            label[piece == k] = -1
+            fill_from_neighbours(label, base)
+        label = np.where(base, straightened(label, spec["line"][1] * SS), -1)
+        fill_from_neighbours(label, base)
+        # What was filled has no depth of its own.
+        z = np.where(face >= 0, z, np.nan)
+        for i in np.unique(label[label >= 0]):
+            z[(label == i) & np.isnan(z)] = np.nanmean(np.where(face == i, z, np.nan)) if (face == i).any() else 0
     known = label >= 0
     wheels = [np.unique(label[known]).tolist().index(w) for w in wheels]
     number, at = np.unique(label[known], return_inverse=True)
@@ -292,6 +421,8 @@ def mark_shapes(base, offset, spec, moved):
         for k in range(count):
             if "poly" in mark:
                 pts = np.array(mark["poly"], float) + [k * step, 0]
+                if "round" in mark:
+                    pts = bends(pts, True, 180, mark["round"])
             else:
                 x0, y0, x1, y1 = mark["box"] if "box" in mark else [mark["disc"][0] - mark["disc"][2], mark["disc"][1] - mark["disc"][2], mark["disc"][0] + mark["disc"][2], mark["disc"][1] + mark["disc"][2]]
                 r = mark["disc"][2] if "disc" in mark else mark.get("round", 0)
@@ -348,6 +479,12 @@ def shapes(objects, spec, canvas):
     gap = round(spec.get("close_px", 0) * SS / 2)
     if gap:
         base |= shrink(grow(np.pad(base, gap), gap), gap)[gap:-gap, gap:-gap]
+    for area in spec.get("fill", ()):
+        whole = Image.fromarray(base)
+        ImageDraw.Draw(whole).polygon([((x - offset[0]) * SS, (y - offset[1]) * SS) for x, y in area], fill=1)
+        base = np.array(whole)
+    if "line" in spec:
+        base = straightened(np.where(base, 0, -1), spec["line"][0] * SS) == 0
     outline, under = base.copy(), []
     if spec.get("behind"):
         whole = Image.fromarray(np.pad(~base, 1, constant_values=True).astype(np.uint8)).copy()
@@ -374,6 +511,22 @@ def shapes(objects, spec, canvas):
     return out
 
 
+def trace_part(job):
+    name, spec, canvas, models = job
+    found = []
+    for full, get in load(os.path.join(models, spec["file"])):
+        own = full.rsplit("/", 1)[1]
+        if any(re.search(p, own) for p in spec["objects"]):
+            v, f = get()
+            for p, (forward, up, degrees) in spec.get("turn", {}).items():
+                if re.search(p, own):
+                    c, s = np.cos(np.radians(degrees)), np.sin(np.radians(degrees))
+                    v = np.c_[v[:, 0], (v[:, 1:] - [up, forward]) @ [[c, s], [-s, c]] + [up, forward]]
+            found.append((v + [0, 0, sum(d for p, d in spec.get("move_cm", {}).items() if re.search(p, own))], f))
+    assert found, "%s: no object matches %s" % (name, spec["objects"])
+    return shapes(found, spec, canvas)
+
+
 def main():
     family, models, only = sys.argv[1], sys.argv[2], sys.argv[3:]
     here = os.path.join(REPO, "ArtSource", family + "Vector")
@@ -381,24 +534,11 @@ def main():
         cfg = json.load(f)
     target = os.path.join(here, "traced.json")
     traced = json.load(open(target, encoding="utf-8")) if only else {}
-    files = {}
-    for name, spec in cfg["parts"].items():
-        if only and name not in only:
-            continue
-        meshes = files.setdefault(spec["file"], load(os.path.join(models, spec["file"])))
-        found = []
-        for full, get in meshes:
-            own = full.rsplit("/", 1)[1]
-            if any(re.search(p, own) for p in spec["objects"]):
-                v, f = get()
-                for p, (forward, up, degrees) in spec.get("turn", {}).items():
-                    if re.search(p, own):
-                        c, s = np.cos(np.radians(degrees)), np.sin(np.radians(degrees))
-                        v = np.c_[v[:, 0], (v[:, 1:] - [up, forward]) @ [[c, s], [-s, c]] + [up, forward]]
-                found.append((v + [0, 0, sum(d for p, d in spec.get("move_cm", {}).items() if re.search(p, own))], f))
-        assert found, "%s: no object matches %s" % (name, spec["objects"])
-        traced[name] = shapes(found, spec, cfg["canvas"])
-        print(name, len(found), "object(s),", len(traced[name]), "step(s)")
+    jobs = {name: (name, spec, cfg["canvas"], models) for name, spec in cfg["parts"].items() if not only or name in only}
+    with ProcessPoolExecutor(WORKERS) as pool:
+        for name, drawn in zip(jobs, pool.map(trace_part, jobs.values())):
+            traced[name] = drawn
+            print(name, len(drawn), "step(s)")
     with open(target, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(traced, indent=1) + "\n")
 

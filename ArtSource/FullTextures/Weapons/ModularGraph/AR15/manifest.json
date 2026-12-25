@@ -7,9 +7,9 @@
     "g_ar15_bipod_adapter": {
       "file": "HDG_AR15_BipodAdapter.png",
       "x": 1586,
-      "y": 557,
+      "y": 556,
       "w": 128,
-      "h": 69
+      "h": 70
     },
     "g_ar15_grip_sig": {
       "file": "HDG_AR15_GripSig.png",
@@ -27,10 +27,10 @@
     },
     "g_ar15_mag_pmag40": {
       "file": "HDG_AR15_MagPmag40.png",
-      "x": 950,
+      "x": 949,
       "y": 514,
-      "w": 249,
-      "h": 585
+      "w": 250,
+      "h": 584
     },
     "g_ar15_muzzle_3prong": {
       "file": "HDG_AR15_Muzzle3prong.png",
@@ -48,9 +48,9 @@
     },
     "g_ar15_scope_mount_geissele": {
       "file": "HDG_AR15_ScopeMountGeissele.png",
-      "x": 883,
+      "x": 882,
       "y": 289,
-      "w": 342,
+      "w": 343,
       "h": 161
     },
     "g_ar15_scope_mount_sig": {
@@ -63,9 +63,9 @@
     "g_ar15_scope_razor": {
       "file": "HDG_AR15_ScopeRazor.png",
       "x": 709,
-      "y": 254,
+      "y": 253,
       "w": 618,
-      "h": 140
+      "h": 141
     },
     "g_ar15_scope_tango6t": {
       "file": "HDG_AR15_ScopeTango6t.png",
@@ -98,9 +98,9 @@
     "g_ar15_sight_rear_kac": {
       "file": "HDG_AR15_SightRearKac.png",
       "x": 708,
-      "y": 399,
+      "y": 398,
       "w": 134,
-      "h": 49
+      "h": 50
     },
     "g_ar15_sight_rear_kac_up": {
       "file": "HDG_AR15_SightRearKacUp.png",
@@ -111,9 +111,9 @@
     },
     "g_ar15_stock_slk": {
       "file": "HDG_AR15_StockSlk.png",
-      "x": 208,
+      "x": 207,
       "y": 458,
-      "w": 399,
+      "w": 400,
       "h": 261
     }
   },
