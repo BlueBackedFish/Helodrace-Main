@@ -15,7 +15,9 @@ namespace Helodrace
     public static class HelodAimHeight
     {
         // Cells on an adult Helod.
-        private const float Shoulder = 0.2f;
+        private const float Shoulder = 0.13f;
+        /// <summary>The head is lowered to the stock.</summary>
+        private const float HeadDrop = 0.05f;
         /// <summary>Level: aiming east or west. Upright: aiming north or south, where the gun runs along the body.</summary>
         private const float HipLevel = -0.14f, HipUpright = -0.06f;
         /// <summary>From the hip the gun is held in against the body.</summary>
@@ -40,6 +42,16 @@ namespace Helodrace
             Vector3 standing = StandingOffset(pawn, weapon, aimAngle);
             SupportedFire rest = weapon != null && pawn?.equipment?.Primary == weapon ? SupportedFire.For(pawn) : null;
             return rest == null ? standing : rest.GunOffset(pawn, aimAngle, standing);
+        }
+
+        /// <summary>How far the head of a Helod on their feet is lowered to look along the gun, in cells.</summary>
+        public static float HeadDropFor(Pawn pawn)
+        {
+            ThingWithComps gun = pawn.equipment?.Primary;
+            if (gun == null || !gun.def.IsRangedWeapon || !pawn.Spawned || !HelodRace.IsHelod(pawn)) return 0f;
+            float lowered = Aiming(pawn) && !FromHip(pawn, gun) ? 1f : 0f;
+            lowered = SupportedFire.For(pawn)?.HeadDrop(lowered) ?? lowered;
+            return lowered == 0f ? 0f : HeadDrop * lowered * Frame(pawn);
         }
 
         private static Vector3 StandingOffset(Pawn pawn, Thing weapon, float aimAngle)

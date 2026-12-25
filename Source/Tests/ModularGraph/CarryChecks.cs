@@ -343,7 +343,7 @@ public sealed partial class Checks
             var drawn = ((GraphAimPose)HarmonyLib.AccessTools.Field(typeof(CompGraphModularWeapon), "lastAim").GetValue(pawns[i].equipment.Primary.TryGetComp<CompGraphModularWeapon>())).origin;
             float raised = drawn.Z - (pawns[i].DrawPos.z + 0.4f * (float)Math.Cos(angle * Math.PI / 180) + 0.05f);
             bool hip = rows[i / directions.Length].special;
-            Check(HelodAimHeight.FromHip(pawns[i], pawns[i].equipment.Primary) == hip && (hip ? raised < 0.05f : raised > 0.15f),
+            Check(HelodAimHeight.FromHip(pawns[i], pawns[i].equipment.Primary) == hip && (hip ? raised < 0.05f : raised > 0.09f),
                 $"{rows[i / directions.Length].gun} aimed at {angle:0} from the {(hip ? "hip" : "shoulder")} is drawn {raised:0.00} above the game's height");
         }
         Shot("carry-aim.png");

@@ -148,6 +148,29 @@ public sealed partial class Checks
         Check(on && SupportedFire.For(quick) == null, "A pistol's mode is fired standing: " + Mode(quick).CurrentModeLabel);
         quick.Destroy();
         foreach (Pawn pawn in pawns) pawn.Destroy();
+        // Without hair, to see the head sit on the neck: lying, resting on sandbags and standing.
+        var bald = new List<Pawn>();
+        int[] lines = { 7, 0, -8 };
+        for (int row = 0; row < 3; row++)
+            for (int i = 0; i < 4; i++)
+            {
+                Pawn pawn = Shooter(spot + new IntVec3(i * 4 - 6, 0, lines[row]), "HD_Gun_M700_Weapon");
+                pawn.story.hairDef = HairDefOf.Bald;
+                pawn.Drawer.renderer.SetAllGraphicsDirty();
+                if (row < 2) Mode(pawn).TrySetMode(true);
+                Aim(pawn, ways[i]);
+                bald.Add(pawn);
+            }
+        Ticks(130);
+        for (int row = 0; row < 3; row++)
+        {
+            Find.TickManager.Pause();
+            Find.CameraDriver.SetRootPosAndSize((spot + new IntVec3(0, 0, lines[row])).ToVector3Shifted(), 4.6f);
+            yield return 60;
+            Shot($"support-bald-{row}.png");
+            yield return 5;
+        }
+        foreach (Pawn pawn in bald) pawn.Destroy();
         foreach (Thing thing in built) thing.Destroy();
         yield return 2;
     }

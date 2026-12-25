@@ -40,15 +40,15 @@ namespace Helodrace
 
         // Cells, on an adult.
         private const float ProneBack = 0.2f, ProneShoulder = 0.55f, WallSide = 0.62f, WallBack = 0.38f;
-        /// <summary>Lying seen from the side: the head is raised off the ground, and the gun lies in the shoulder under the eye.</summary>
-        private const float SideHeadLift = 0.19f, SideShoulder = 0.3f, SideGunHeight = -0.07f;
+        /// <summary>Lying seen from the side: the head is held up on the neck, and the gun lies in the shoulder under the eye.</summary>
+        private const float SideHeadLift = 0.1f, SideHeadDraw = 0.07f, SideShoulder = 0.3f, SideGunHeight = -0.13f;
         /// <summary>The body lies at an angle to the gun, turned about the shoulders or, from the back, the head over the gun: degrees seen from the side and from the back.</summary>
-        private const float SideSkew = 26f, BackSkew = 10f, SidePivot = 0.25f, BackPivot = 0.45f;
+        private const float SideSkew = 36f, BackSkew = 10f, SidePivot = 0.25f, BackPivot = 0.45f;
         /// <summary>Seen from the back, the head is drawn in toward the shoulders.</summary>
         private const float BackHeadDraw = 0.08f;
         /// <summary>How far past the diagonal the aim turns before the body is shown from another side.</summary>
         private const float ViewSlack = 5f;
-        private const float CoverLean = 0.14f, CoverReach = 0.08f, CoverDrop = 0.06f;
+        private const float CoverLean = 0.14f, CoverReach = 0.08f, CoverDrop = 0.02f;
         private const float CrouchHeight = 0.9f;
 
         public SupportedFireKind Kind { get; private set; }
@@ -198,10 +198,14 @@ namespace Helodrace
                 return true;
             }
             float back = view == Rot4.East ? -1f : 1f;
-            move = Vector3.Transform(new Vector3(back * SideHeadLift * Size(pawn) * Eased, 0f, 0f), HelodAppendageAnimation.RotationAboutUp(turn));
+            move = Vector3.Transform(new Vector3(back * SideHeadLift * Size(pawn) * Eased, 0f, 0f), HelodAppendageAnimation.RotationAboutUp(turn))
+                - new Vector3(0f, 0f, SideHeadDraw * Size(pawn) * Eased);
             turn += 90f * back * Eased;
             return true;
         }
+
+        /// <summary>How much of the standing shooter's lowered head shows, <paramref name="standing"/> being that without a rest.</summary>
+        public float HeadDrop(float standing) => Kind == SupportedFireKind.Cover ? Math.Max(standing, Eased) : standing * (1f - Eased);
 
         /// <summary>Lays the standing body down, or leans it on the cover.</summary>
         public void Apply(Pawn pawn, ref PawnDrawParms parms)
@@ -240,8 +244,11 @@ namespace Helodrace
         {
             turn = 0f;
             move = Vector3.Zero;
-            return (parms.flags & SupportedFire.StillPictures) == 0 && parms.posture == PawnPosture.Standing && !parms.swimming
-                && SupportedFire.For(parms.pawn)?.TryTurnHead(parms.pawn, out turn, out move) == true;
+            if ((parms.flags & SupportedFire.StillPictures) != 0 || parms.posture != PawnPosture.Standing || parms.swimming || parms.pawn == null) return false;
+            float drop = HelodAimHeight.HeadDropFor(parms.pawn);
+            bool turned = SupportedFire.For(parms.pawn)?.TryTurnHead(parms.pawn, out turn, out move) == true;
+            move.Z -= drop;
+            return turned || drop != 0f;
         }
 
         // Engine contract: the worker returns the game's vector and quaternion.
@@ -254,7 +261,7 @@ namespace Helodrace
         [HarmonyPostfix, HarmonyPatch(nameof(PawnRenderNodeWorker_Head.RotationFor))]
         public static void Rotation(PawnDrawParms parms, ref UnityEngine.Quaternion __result)
         {
-            if (TryTurn(parms, out float turn, out _)) __result *= HelodAppendageAnimation.RotationAboutUp(turn).ToGame();
+            if (TryTurn(parms, out float turn, out _) && turn != 0f) __result *= HelodAppendageAnimation.RotationAboutUp(turn).ToGame();
         }
     }
 
