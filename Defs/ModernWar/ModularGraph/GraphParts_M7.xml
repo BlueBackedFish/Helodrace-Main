@@ -37,14 +37,14 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M7/HDG_M7_DustCover</texPath>
-        <offset>1097,308</offset>
-        <size>238,70</size>
+        <offset>1104,306</offset>
+        <size>218,63</size>
         <layer>15.1</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M7/HDG_M7_Controls</texPath>
-        <offset>947,345</offset>
-        <size>180,82</size>
+        <offset>947,363</offset>
+        <size>180,64</size>
         <layer>15.2</layer>
       </li>
       <li>

@@ -34,16 +34,16 @@
     "g_m7_controls": {
       "file": "HDG_M7_Controls.png",
       "x": 947,
-      "y": 345,
+      "y": 363,
       "w": 180,
-      "h": 82
+      "h": 64
     },
     "g_m7_dust_cover": {
       "file": "HDG_M7_DustCover.png",
-      "x": 1097,
-      "y": 308,
-      "w": 238,
-      "h": 70
+      "x": 1104,
+      "y": 306,
+      "w": 218,
+      "h": 63
     },
     "g_m7_gas_block": {
       "file": "HDG_M7_GasBlock.png",
