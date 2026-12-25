@@ -148,6 +148,9 @@ namespace Helodrace.ModernWar.ModularGraph
                         case GraphPartMotion.GripSafety:
                             angle = pose.gripSafety * layer.swing;
                             break;
+                        case GraphPartMotion.FoldingSight:
+                            angle = pose.sightRaise * layer.swing;
+                            break;
                         case GraphPartMotion.TiltingBarrel:
                         {
                             float tiltT = Mathf.Clamp01(pose.carrierTravel / 0.25f);
@@ -175,6 +178,15 @@ namespace Helodrace.ModernWar.ModularGraph
                     }
                     if (angle != 0f && layer.pivot != null)
                         center = RotateScreenClockwise(center, layer.pivot.Value + pivotShift, angle);
+                    if (layer.motion == GraphPartMotion.FoldingSight && pose.leverThrow != 0f)
+                        foreach (GraphPartLayer carrier in node.def.layers)
+                        {
+                            if (carrier.motion != GraphPartMotion.Lever) continue;
+                            float swung = pose.leverThrow * carrier.swing;
+                            center = RotateScreenClockwise(center, carrier.pivot.Value + node.shift, swung);
+                            angle += swung;
+                            break;
+                        }
                     if (sample != null && !GraphWeaponAnimPose.Apply(sample, comp, node, ref center, ref angle)) continue;
                     GraphPartLayer drawnLayer = layer;
                     // On an en-bloc clip rifle (M1 Garand), show the exact remaining 1..7 rounds in the clip while firing or recovering a partial clip.
@@ -512,6 +524,7 @@ namespace Helodrace.ModernWar.ModularGraph
             GraphAnimSample sample = GraphWeaponAnimPlayer.Sample(comp, equipment);
             comp.RecordAnimSample(sample);
             GraphWeaponPose parts = comp.CurrentPose();
+            parts.sightRaise = comp.SightRaise();
             if (sample != null) GraphWeaponAnimPose.Override(sample, ref parts);
             Draw(comp, pose.origin, pose.bodyAngle, pose.flipped, pose.flipped ? MeshPool.plane10Flip : MeshPool.plane10, parts, sample);
         }
@@ -771,6 +784,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public float leverThrow;
         /// <summary>Grip safety depressed, 0..1 of its swing (1 while held by a pawn or firing).</summary>
         public float gripSafety;
+        /// <summary>Folding sight raised, 0..1 of its swing (up while the wielder aims).</summary>
+        public float sightRaise;
 
         public static readonly GraphWeaponPose Rest = default;
 

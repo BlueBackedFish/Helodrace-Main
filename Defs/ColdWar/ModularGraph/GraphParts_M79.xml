@@ -47,7 +47,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M79_Barrel</defName>
     <label>M79 barrel and fore-end</label>
-    <description>Short, wide aluminum barrel for 40×46mm grenades, joined to a walnut fore-end. Both tip down together on the fulcrum pin at the front of the receiver. A leaf sight folds forward along the top of the barrel.</description>
+    <description>Short, wide aluminum barrel for 40×46mm grenades, joined to a walnut fore-end. Both tip down together on the fulcrum pin at the front of the receiver. A ladder leaf sight lies folded along the top of the barrel and is raised to aim.</description>
     <family>M79</family>
     <slot>barrel</slot>
     <actsAs><li>handguard</li></actsAs>
@@ -71,9 +71,18 @@
         <swing>35</swing>
       </li>
       <li>
+        <texPath>Weapons/ModularGraph/M79/HDG_M79_Sight</texPath>
+        <offset>1497,132</offset>
+        <size>340,74</size>
+        <layer>2.8</layer>
+        <motion>FoldingSight</motion>
+        <pivot>1508.1,154.5</pivot>
+        <swing>-90</swing>
+      </li>
+      <li>
         <texPath>Weapons/ModularGraph/M79/HDG_M79_Barrel</texPath>
-        <offset>1011,132</offset>
-        <size>860,227</size>
+        <offset>1011,143</offset>
+        <size>860,216</size>
         <layer>3</layer>
         <motion>Lever</motion>
         <pivot>1253.2,340.4</pivot>

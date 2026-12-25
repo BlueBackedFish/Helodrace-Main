@@ -17,7 +17,7 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path[:0] = [HERE, os.path.join(REPO, "ArtSource", "LegacyGraph")]
 
 from graph_defs_common import L, P, S, write_parts_xml  # noqa: E402
-from make_svg import BORE_U, BREECH, FULCRUM, K, MUZZLE, OPEN_DEG, TRIGGER_PIN, X, Y  # noqa: E402
+from make_svg import BORE_U, BREECH, FULCRUM, K, MUZZLE, OPEN_DEG, SIGHT_DEG, SIGHT_PIN, TRIGGER_PIN, X, Y  # noqa: E402
 
 DEFS = os.path.join(REPO, "Defs", "ColdWar", "ModularGraph")
 TEX = "Weapons/ModularGraph/M79/"
@@ -27,7 +27,7 @@ NS = "Helodrace.ModernWar.ModularGraph."
 
 # Draw order, bottom first. A grenade or case (ROUND_LAYER) lies over the lugs and inside the tube, so it shows only
 # behind the opened breech.
-LAYER = {"trigger": 1, "barrel_lugs": 2, "barrel": 3, "body": 4, "latch": 5}
+LAYER = {"trigger": 1, "barrel_lugs": 2, "sight": 2.8, "barrel": 3, "body": 4, "latch": 5}
 ROUND_LAYER = 2.5
 LATCH_PUSH = 9          # px: the thumb piece swings toward the viewer and looks this much shorter
 
@@ -58,17 +58,18 @@ PARTS = [
     dict(
         defName="HDG_M79_Barrel", slot="barrel", actsAs=["handguard"], required=True, massKg=1.18, barrelLengthInches=14, capacity=1,
         label="M79 barrel and fore-end",
-        description="Short, wide aluminum barrel for 40×46mm grenades, joined to a walnut fore-end. Both tip down together on the fulcrum pin at the front of the receiver. A leaf sight folds forward along the top of the barrel.",
+        description="Short, wide aluminum barrel for 40×46mm grenades, joined to a walnut fore-end. Both tip down together on the fulcrum pin at the front of the receiver. A ladder leaf sight lies folded along the top of the barrel and is raised to aim.",
         muzzle=at(MUZZLE, BORE_U), sight="IronFront", ironPair=True,
         extraXml=["<supportHand>%g~%g</supportHand>" % (round(X(15)), round(X(26))), "<supportHandHeight>%g~%g</supportHandHeight>" % (round(Y(6.67)), round(Y(3.9))),
                   "<handSurface>Smooth</handSurface>"],
-        layers=[L("g_m79_barrel_lugs", "barrel_lugs", "Lever", PIN, swing=OPEN_DEG), L("g_m79_barrel", "barrel", "Lever", PIN, swing=OPEN_DEG)],
+        layers=[L("g_m79_barrel_lugs", "barrel_lugs", "Lever", PIN, swing=OPEN_DEG), L("g_m79_sight", "sight", "FoldingSight", at(*SIGHT_PIN), swing=-SIGHT_DEG),
+                L("g_m79_barrel", "barrel", "Lever", PIN, swing=OPEN_DEG)],
         parents=[P("m79_fulcrum", PIN, True)],
     ),
 ]
 KO_PARTS = {
     "HDG_M79_Body": ("M79 총몸과 개머리판", "약실 뒤를 평평하게 막는 강철 총몸을 두꺼운 고무판을 댄 일체형 호두나무 개머리판에 끼웠습니다. 위쪽의 엄지 걸쇠가 총열을 잠그며, 총열을 꺾으면 안쪽의 공이치기가 젖혀집니다."),
-    "HDG_M79_Barrel": ("M79 총열과 앞총대", "40×46mm 유탄을 쏘는 짧고 굵은 알루미늄 총열에 호두나무 앞총대를 붙였습니다. 총몸 앞쪽의 축을 중심으로 둘이 함께 꺾입니다. 총열 위에는 앞으로 접히는 가늠자가 있습니다."),
+    "HDG_M79_Barrel": ("M79 총열과 앞총대", "40×46mm 유탄을 쏘는 짧고 굵은 알루미늄 총열에 호두나무 앞총대를 붙였습니다. 총몸 앞쪽의 축을 중심으로 둘이 함께 꺾입니다. 총열 위에 접어 둔 사다리형 가늠자는 조준할 때 세웁니다."),
 }
 
 # The M203's grenade pictures (graph scale, lying tip forward): projectile, picture, length in canvas px.

@@ -22,6 +22,7 @@
     "default": [
       "g_m79_trigger",
       "g_m79_barrel_lugs",
+      "g_m79_sight",
       "g_m79_barrel",
       "g_m79_body",
       "g_m79_latch"
@@ -39,7 +40,11 @@
     },
     "g_m79_barrel": {
       "method": "W",
-      "notes": "model outline; tube one tone breech to muzzle, sling swivels left out, sight leaf folded as in the model"
+      "notes": "model outline; tube one tone breech to muzzle, sling swivels left out"
+    },
+    "g_m79_sight": {
+      "method": "W",
+      "notes": "ladder leaf with its scale, aperture and elevation screw, drawn folded forward as in the model"
     },
     "g_m79_body": {
       "method": "W",
@@ -65,10 +70,25 @@
           1253.2,
           340.4
         ],
+        "g_m79_sight": [
+          -35,
+          1253.2,
+          340.4
+        ],
         "g_m79_barrel": [
           -35,
           1253.2,
           340.4
+        ]
+      }
+    },
+    {
+      "name": "sight_raised",
+      "rotate": {
+        "g_m79_sight": [
+          90,
+          1508.1,
+          154.5
         ]
       }
     },

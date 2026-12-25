@@ -121,6 +121,7 @@ public sealed partial class Checks
         Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
         for (int f = 0; f < 6000 && !flash; f++) { yield return 0; if (effects.ActiveFlashes > 0) { flash = true; Shot($"launcher-{tag}-flash.png"); } }
         Check(started && flash && launcher.Rounds == capacity - 1, $"{tag}: a shot flashes at the drawn muzzle and uses one round ({launcher.Rounds} left, started {started}, flash {flash}, stance {pawn.stances.curStance?.GetType().Name}, job {pawn.CurJobDef?.defName})");
+        Check(graph.SightRaise() == 1f, $"{tag}: a folding sight stands up while its wielder aims");
         pawn.stances.CancelBusyStanceHard();
         while (launcher.Loaded) launcher.NotifyShotFired(pawn.equipment.PrimaryEq.PrimaryVerb);
         int cases = 0, taken = 0;
@@ -138,6 +139,9 @@ public sealed partial class Checks
         Find.TickManager.Pause();
         Check(played && launcher.Rounds == capacity && cases == capacity,
             $"{tag}: the clip follows the reload, {launcher.Rounds} loaded, {cases} empties out");
+        pawn.stances.CancelBusyStanceHard();
+        for (int i = 0; i < 310; i++) Find.TickManager.DoSingleTick();
+        Check(graph.SightRaise() == 0f, $"{tag}: the sight folds a while after the last aim");
         if (!wall.Destroyed) wall.Destroy();
         pawn.Destroy();
         yield return 5;

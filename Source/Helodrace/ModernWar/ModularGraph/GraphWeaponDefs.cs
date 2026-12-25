@@ -113,6 +113,11 @@ namespace Helodrace.ModernWar.ModularGraph
         GripSafety,
         /// <summary>A Browning short-recoil tilting pistol barrel: unlocks rearward by <see cref="GraphPartLayer.travel"/> and tilts around <see cref="GraphPartLayer.pivot"/> by <see cref="GraphPartLayer.swing"/> as the slide retracts.</summary>
         TiltingBarrel,
+        /// <summary>
+        /// A folding sight, drawn folded: turns around <see cref="GraphPartLayer.pivot"/> by <see cref="GraphPartLayer.swing"/> while its
+        /// wielder aims, and swings along with the part's <see cref="Lever"/> layers (the tipping barrel it stands on).
+        /// </summary>
+        FoldingSight,
     }
 
     /// <summary>One image of a part, cut from the vector source at its assembled position.</summary>
@@ -128,7 +133,8 @@ namespace Helodrace.ModernWar.ModularGraph
         public GraphPoint pivot;
         /// <summary>
         /// Degrees turned clockwise on screen: full lift/throw for <see cref="GraphPartMotion.BoltHandle"/> or
-        /// <see cref="GraphPartMotion.Lever"/>, depressed turn for <see cref="GraphPartMotion.GripSafety"/>, or
+        /// <see cref="GraphPartMotion.Lever"/>, depressed turn for <see cref="GraphPartMotion.GripSafety"/>,
+        /// raising turn for <see cref="GraphPartMotion.FoldingSight"/>, or
         /// fallen-to-cocked arc for <see cref="GraphPartMotion.Hammer"/> (0 defaults to 90 degrees).
         /// </summary>
         public float swing;
@@ -599,10 +605,10 @@ namespace Helodrace.ModernWar.ModularGraph
                     yield return "layer needs texPath, offset and size";
                 if (((layer.motion == GraphPartMotion.Trigger && layer.travel == 0f) || layer.motion == GraphPartMotion.Hammer || layer.motion == GraphPartMotion.SlingSwivel
                      || layer.motion == GraphPartMotion.BoltHandle || layer.motion == GraphPartMotion.Lever || layer.motion == GraphPartMotion.GripSafety
-                     || layer.motion == GraphPartMotion.TiltingBarrel) && layer.pivot == null)
+                     || layer.motion == GraphPartMotion.TiltingBarrel || layer.motion == GraphPartMotion.FoldingSight) && layer.pivot == null)
                     yield return layer.texPath + ": " + layer.motion + " layer needs a pivot";
                 if ((layer.motion == GraphPartMotion.BoltHandle || layer.motion == GraphPartMotion.Lever || layer.motion == GraphPartMotion.GripSafety
-                     || layer.motion == GraphPartMotion.TiltingBarrel) && layer.swing == 0f)
+                     || layer.motion == GraphPartMotion.TiltingBarrel || layer.motion == GraphPartMotion.FoldingSight) && layer.swing == 0f)
                     yield return layer.texPath + ": " + layer.motion + " layer needs a swing";
                 if (layer.motion == GraphPartMotion.LauncherBarrel && launcherTravel <= 0f)
                     yield return layer.texPath + ": a launcher barrel layer needs launcherTravel";

@@ -821,6 +821,28 @@ namespace Helodrace.ModernWar.ModularGraph
             return null;
         }
 
+        private const int SightTurnTicks = 20, SightHoldTicks = 300;
+        private float sightRaise;
+        private int sightTick = -1, sightAimTick = -SightHoldTicks - 1;
+
+        /// <summary>
+        /// How far a folding sight stands up now, 0..1: it rises as the wielder starts to aim this weapon, stays up through the
+        /// cooldown and a reload, and folds a while after the last aim. Asked for each time the weapon is drawn in the hands.
+        /// </summary>
+        public float SightRaise()
+        {
+            int now = Find.TickManager.TicksGame;
+            Pawn pawn = (parent.ParentHolder as Pawn_EquipmentTracker)?.pawn;
+            if (pawn?.stances?.curStance is Stance_Busy busy && busy.verb?.EquipmentSource == parent) sightAimTick = now;
+            float target = pawn != null && now - sightAimTick <= SightHoldTicks ? 1f : 0f;
+            // Out of sight for long: it was folded meanwhile, and rises from there.
+            if (sightTick < 0 || now - sightTick > SightHoldTicks) { sightRaise = 0f; sightTick = now; }
+            float step = (now - sightTick) / (float)SightTurnTicks;
+            sightTick = now;
+            sightRaise = target > sightRaise ? Math.Min(target, sightRaise + step) : Math.Max(target, sightRaise - step);
+            return sightRaise;
+        }
+
         /// <summary>Moving-part pose for the equipped rifle, following the last shot.</summary>
         public GraphWeaponPose CurrentPose()
         {
