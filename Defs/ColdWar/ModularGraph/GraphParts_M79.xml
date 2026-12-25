@@ -72,12 +72,21 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M79/HDG_M79_Sight</texPath>
-        <offset>1497,132</offset>
-        <size>340,74</size>
-        <layer>2.8</layer>
+        <offset>1466,132</offset>
+        <size>371,74</size>
+        <layer>3.2</layer>
         <motion>FoldingSight</motion>
-        <pivot>1508.1,154.5</pivot>
+        <pivot>1504.3,179.3</pivot>
         <swing>-97.1</swing>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M79/HDG_M79_SightKnob</texPath>
+        <offset>1474,149</offset>
+        <size>61,61</size>
+        <layer>3.4</layer>
+        <motion>Lever</motion>
+        <pivot>1253.2,340.4</pivot>
+        <swing>35</swing>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M79/HDG_M79_Barrel</texPath>

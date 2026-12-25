@@ -22,8 +22,9 @@
     "default": [
       "g_m79_trigger",
       "g_m79_barrel_lugs",
-      "g_m79_sight",
       "g_m79_barrel",
+      "g_m79_sight",
+      "g_m79_sight_knob",
       "g_m79_body",
       "g_m79_latch"
     ],
@@ -44,7 +45,11 @@
     },
     "g_m79_sight": {
       "method": "W",
-      "notes": "ladder leaf with its scale, aperture and elevation screw, drawn folded forward as in the model"
+      "notes": "ladder leaf and the base it is fixed to, with the scale, aperture and elevation screw, drawn folded forward as in the model"
+    },
+    "g_m79_sight_knob": {
+      "method": "W",
+      "notes": "outline measured on the WOG model"
     },
     "g_m79_body": {
       "method": "W",
@@ -70,12 +75,17 @@
           1253.2,
           340.4
         ],
+        "g_m79_barrel": [
+          -35,
+          1253.2,
+          340.4
+        ],
         "g_m79_sight": [
           -35,
           1253.2,
           340.4
         ],
-        "g_m79_barrel": [
+        "g_m79_sight_knob": [
           -35,
           1253.2,
           340.4
@@ -87,8 +97,8 @@
       "rotate": {
         "g_m79_sight": [
           97.1,
-          1508.1,
-          154.5
+          1504.3,
+          179.3
         ]
       }
     },

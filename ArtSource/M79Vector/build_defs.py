@@ -27,7 +27,7 @@ NS = "Helodrace.ModernWar.ModularGraph."
 
 # Draw order, bottom first. A grenade or case (ROUND_LAYER) lies over the lugs and inside the tube, so it shows only
 # behind the opened breech.
-LAYER = {"trigger": 1, "barrel_lugs": 2, "sight": 2.8, "barrel": 3, "body": 4, "latch": 5}
+LAYER = {"trigger": 1, "barrel_lugs": 2, "barrel": 3, "sight": 3.2, "sight_knob": 3.4, "body": 4, "latch": 5}
 ROUND_LAYER = 2.5
 LATCH_PUSH = 9          # px: the thumb piece swings toward the viewer and looks this much shorter
 
@@ -63,7 +63,7 @@ PARTS = [
         extraXml=["<supportHand>%g~%g</supportHand>" % (round(X(15)), round(X(26))), "<supportHandHeight>%g~%g</supportHandHeight>" % (round(Y(6.67)), round(Y(3.9))),
                   "<handSurface>Smooth</handSurface>"],
         layers=[L("g_m79_barrel_lugs", "barrel_lugs", "Lever", PIN, swing=OPEN_DEG), L("g_m79_sight", "sight", "FoldingSight", at(*SIGHT_PIN), swing=-SIGHT_DEG),
-                L("g_m79_barrel", "barrel", "Lever", PIN, swing=OPEN_DEG)],
+                L("g_m79_sight_knob", "sight_knob", "Lever", PIN, swing=OPEN_DEG), L("g_m79_barrel", "barrel", "Lever", PIN, swing=OPEN_DEG)],
         parents=[P("m79_fulcrum", PIN, True)],
     ),
 ]

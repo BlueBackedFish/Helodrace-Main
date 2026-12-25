@@ -19,7 +19,9 @@ BORE_U, BORE_Y = 8.18, 256
 BUTT, BREECH, MUZZLE = -36.46, 1.46, 37.16
 FULCRUM, OPEN_DEG = (11.5, 4.67), 35    # pin; no published angle: the bore's lower edge then clears the latch by over 1 cm
 TRIGGER_PIN = (-0.64, 4.61)
-SIGHT_PIN, SIGHT_DEG = (22.1, 12.4), 97.1  # the leaf's knuckle in its base; folded, the leaf slopes 7.1 degrees down, raised it stands square to the bore
+# The windage screw through the clamp's two posts carries the sight frame's base by its ears, so base and leaf turn together
+# about it. Folded, the leaf slopes 7.1 degrees down; raised, it stands square to the bore.
+SIGHT_PIN, SIGHT_DEG = (21.94, 11.37), 97.1
 
 
 def X(f):
@@ -94,12 +96,12 @@ PARTS = {
                dot(2.92, 11.11, .27, M[2]), dot(5.16, 11.11, .27, M[2]),
                box(35.65, MUZZLE, 5.83, 10.55, M[3]),
                poly(BRACKET, M[3]), poly(FOREND, W[4]), poly(below(FOREND, [(13, 5.04), (30, 5.04)]), W[1]),
-               box(21.37, 22.53, 6.58, 11.3, M[4]),
-               box(21.7, 22.65, 12.1, 12.78, M[3]), box(22.4, 22.88, 12.2, 12.56, M[3]),
-               poly(O["sight_hinge"], M[3]), poly(O["sight_knob"], M[5]),
+               box(21.37, 22.53, 6.58, 11.75, M[4]),
                box(35.95, 36.87, 10.5, 10.83, M[3]), poly(O["front_sight"], M[4])],
-    # under the barrel picture, whose sight base and windage knob cover the knuckle
-    "sight": [poly(O["sight_leaf"], M[3]), poly(O["sight_scale"], M[5]), poly(O["elevation_lock"], M[4]), poly(O["aperture"], M[4])],
+    # the frame base's near ear lies outside the clamp's post, the knob outside the ear
+    "sight": [poly(O["sight_leaf"], M[3]), poly(O["sight_scale"], M[5]), poly(O["elevation_lock"], M[4]), poly(O["aperture"], M[4]),
+              box(21.7, 22.65, 12.1, 12.78, M[3]), box(22.4, 22.88, 12.2, 12.56, M[3]), poly(O["sight_hinge"], M[3])],
+    "sight_knob": [poly(O["sight_knob"], M[5])],
     "body": [poly([(min(f, 3.3), u) for f, u in O["guard"]], M[3]), box(-1.1, 1.57, 3.6, 4.1, M[3]), box(1.02, 1.57, 2.12, 3.7, M[3]),
              box(1.5, 2.1, 2.41, 3.26, M[3]), box(1.98, 3.48, 2.28, 3.39, M[2]),
              poly(RECEIVER, M[4]), box(-0.82, 1.5, 10.2, 11.54, M[3]),
@@ -108,9 +110,9 @@ PARTS = {
     "latch": [poly([(f, 10.45 if -1.9 < f and u < 10.65 else u) for f, u in O["latch"] if f < 0], M[5]), dot(-1.17, 10.82, .15, M[2])],
 }
 # Drawing order, bottom first (build_defs.py LAYER).
-DEFAULT = ["trigger", "barrel_lugs", "sight", "barrel", "body", "latch"]
+DEFAULT = ["trigger", "barrel_lugs", "barrel", "sight", "sight_knob", "body", "latch"]
 NOTES = {"barrel": "model outline; tube one tone breech to muzzle, sling swivels left out",
-         "sight": "ladder leaf with its scale, aperture and elevation screw, drawn folded forward as in the model",
+         "sight": "ladder leaf and the base it is fixed to, with the scale, aperture and elevation screw, drawn folded forward as in the model",
          "body": "stock, pad, receiver, trigger guard and safety measured on the WOG model; rear sling swivel left out"}
 
 
@@ -135,7 +137,7 @@ def write_dimensions(path):
         "assemblies": {"default": ["g_m79_" + n for n in DEFAULT], "note": "drawing order of build_defs.py LAYER, bottom first"},
         "parts": {"g_m79_" + n: {"method": "W", "notes": NOTES.get(n, "outline measured on the WOG model")} for n in PARTS},
         "dims": {"barrel_open_deg": {"px": OPEN_DEG, "source": "no published figure found: the bore's lower edge clears the latch by over 1 cm"}},
-        "poses": [{"name": "barrel_open", "rotate": {"g_m79_" + n: [-OPEN_DEG] + pivot for n in ("barrel_lugs", "sight", "barrel")}},
+        "poses": [{"name": "barrel_open", "rotate": {"g_m79_" + n: [-OPEN_DEG] + pivot for n in ("barrel_lugs", "barrel", "sight", "sight_knob")}},
                   {"name": "sight_raised", "rotate": {"g_m79_sight": [SIGHT_DEG, round(X(SIGHT_PIN[0]), 1), round(Y(SIGHT_PIN[1]), 1)]}},
                   {"name": "trigger_pulled", "rotate": {"g_m79_trigger": [-12, round(X(TRIGGER_PIN[0]), 1), round(Y(TRIGGER_PIN[1]), 1)]}}],
         "edges": [{"datum": "TUBE_TOP", "side": "top", "parts": ["g_m79_barrel"], "span": [round(X(9.2)), round(X(20))]},

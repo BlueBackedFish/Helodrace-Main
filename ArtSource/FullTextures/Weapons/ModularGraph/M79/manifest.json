@@ -53,12 +53,21 @@
     },
     "g_m79_sight": {
       "file": "HDG_M79_Sight.png",
-      "x": 1497,
+      "x": 1466,
       "y": 132,
-      "w": 340,
+      "w": 371,
       "h": 74,
       "method": "W",
-      "notes": "ladder leaf with its scale, aperture and elevation screw, drawn folded forward as in the model"
+      "notes": "ladder leaf and the base it is fixed to, with the scale, aperture and elevation screw, drawn folded forward as in the model"
+    },
+    "g_m79_sight_knob": {
+      "file": "HDG_M79_SightKnob.png",
+      "x": 1474,
+      "y": 149,
+      "w": 61,
+      "h": 61,
+      "method": "W",
+      "notes": "outline measured on the WOG model"
     },
     "g_m79_trigger": {
       "file": "HDG_M79_Trigger.png",
