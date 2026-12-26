@@ -1122,6 +1122,37 @@
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_AR15_Optic_M157</defName>
+    <label>M157 fire control sight</label>
+    <description>Variable-power scope from 1x to 8x that shares a housing with a laser rangefinder and a small computer. It measures the distance to the target and the air around the shooter, works out the bullet's drop and shows where to aim inside the view. Its mount is part of the housing, and marks etched in the glass still serve when the batteries run out.</description>
+    <family>AR15</family>
+    <slot>optic</slot>
+    <requiredResearch><li>HelodAdvancedWeaponOptics</li></requiredResearch>
+    <massKg>1.21</massKg>
+    <shared>true</shared>
+    <internalStats><aimSpeed>-3.6</aimSpeed><momentOfInertia>0.003</momentOfInertia></internalStats>
+    <sight><kind>FireControl</kind></sight>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/AR15/HDG_AR15_OpticM157</texPath>
+        <offset>670,-129</offset>
+        <size>641,279</size>
+        <layer>19.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>picatinny_receiver_front</type>
+        <positions>true</positions>
+        <anchor>1070,135</anchor>
+        <screws><li>853.6,135</li><li>1046,135</li></screws>
+        <clamp>818~1119</clamp>
+        <body>670~1311</body>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_ScopeMount_Geissele</defName>
     <label>Geissele 30 mm scope mount</label>
     <description>One-piece aluminium mount that holds a 30 mm tube in two rings over a bridge. The front ring reaches ahead of the clamp, so the scope sits forward and high enough for an upright head.</description>

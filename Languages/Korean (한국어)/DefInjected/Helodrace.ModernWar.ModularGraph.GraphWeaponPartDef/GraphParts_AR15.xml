@@ -250,6 +250,8 @@
   <HDG_AR15_Optic_Razor.description>청동빛 30mm 경통의 가변 배율 조준경. 등배에서 6배까지 바꿀 수 있고 십자선 한가운데에 밝은 점이 켜진다. 접안부가 넓어 머리 위치를 덜 가린다.</HDG_AR15_Optic_Razor.description>
   <HDG_AR15_Optic_Tango6T.label>Tango6T 1-6배 조준경</HDG_AR15_Optic_Tango6T.label>
   <HDG_AR15_Optic_Tango6T.description>황갈색 30mm 경통의 튼튼한 가변 배율 조준경. 1배에서 6배까지, 접안부 앞의 골진 고리를 돌려 배율을 바꾼다. 십자선에 탄 낙차 눈금이 있다.</HDG_AR15_Optic_Tango6T.description>
+  <HDG_AR15_Optic_M157.label>M157 사격통제 조준경</HDG_AR15_Optic_M157.label>
+  <HDG_AR15_Optic_M157.description>등배에서 8배까지 바꿀 수 있는 가변 배율 조준경에 레이저 거리측정기와 소형 계산기를 한 몸으로 묶었다. 표적까지의 거리와 주변 공기를 재고 탄이 떨어질 양을 계산해, 겨눌 곳을 시야 안에 표시한다. 마운트는 몸통과 하나이며, 전지가 떨어져도 유리에 새긴 눈금으로 조준할 수 있다.</HDG_AR15_Optic_M157.description>
   <HDG_AR15_ScopeMount_Geissele.label>가이슬리 30mm 조준경 마운트</HDG_AR15_ScopeMount_Geissele.label>
   <HDG_AR15_ScopeMount_Geissele.description>다리처럼 이어진 몸통 위의 링 두 개로 30mm 경통을 잡는 일체형 알루미늄 마운트. 앞쪽 링이 고정쇠보다 앞으로 뻗어, 고개를 세운 채 볼 수 있을 만큼 조준경을 앞쪽 높이 올려 준다.</HDG_AR15_ScopeMount_Geissele.description>
   <HDG_AR15_ScopeMount_SIG.label>SIG 알파4 30mm 조준경 마운트</HDG_AR15_ScopeMount_SIG.label>

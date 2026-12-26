@@ -629,6 +629,10 @@ namespace Helodrace.ModernWar.ModularGraph
                 if (existing.NodeKey == key) replaced = existing;
                 else next.Add(existing);
             }
+            // The rings of a scope come off with it when the new sight clamps to the rail by itself.
+            GraphWeaponPartDef emptied = replaced?.slot == "optic" ? next.Find(other => other.slot == "optic_mount" && HeldBy(other, replaced)
+                && !HeldBy(other, part) && !next.Any(held => HeldBy(other, held))) : null;
+            if (emptied != null) next.Remove(emptied);
             // Keep the new part where the old one was so its children resolve in the same order.
             int index = replaced == null ? next.Count : Math.Min(parts.IndexOf(replaced), next.Count);
             next.Insert(index, part);
@@ -702,10 +706,14 @@ namespace Helodrace.ModernWar.ModularGraph
                 return null;
             }
             foreach (GraphLinkState link in node.links) loose |= link.loose;
+            if (emptied != null) dropped.Insert(0, emptied);
             if (replaced != null) dropped.Insert(0, replaced);
             nextSteps = solved.ExtractSteps();
             return kept;
         }
+
+        static bool HeldBy(GraphWeaponPartDef mount, GraphWeaponPartDef part)
+            => part.PositionLink != null && mount.sockets.Any(socket => part.PositionLink.Accepts(socket.type, out _));
 
         public static List<GraphWeaponPartDef> Remove(List<GraphWeaponPartDef> parts, GraphWeaponPartDef part,
             out List<GraphWeaponPartDef> dropped, IReadOnlyDictionary<string, int> slotSteps = null)

@@ -78,6 +78,10 @@ public sealed partial class Checks
         Check(Fit(bare, M + "Magazine_25") == null, "The M7's magazine does not fit an AR-15");
         Check(Part(M + "Magazine_25").capacity == 25 && Part(M + "Magazine_25").magazineStack.rounds.Count == 25, "The M7's magazine holds and shows 25 rounds");
 
+        // The M157 clamps to the rail itself, so it takes the place of a scope and its mount.
+        List<GraphWeaponPartDef> guided = Fit(spear, A + "Optic_M157");
+        Check(guided != null && !guided.Contains(Part(A + "ScopeMount_SIG")) && !guided.Contains(Part(A + "Optic_Tango6T")) && Fit(bare, A + "Optic_M157") != null, "The M157 replaces the scope and its mount on the M7 and fits an AR-15");
+
         Pawn pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(Def<PawnKindDef>("HD_WW_HelodColonist"), Faction.OfPlayer, canGeneratePawnRelations: false,
             mustBeCapableOfViolence: true, fixedBiologicalAge: 25, fixedChronologicalAge: 25));
         GenSpawn.Spawn(pawn, spot, map, Rot4.East);
@@ -94,6 +98,7 @@ public sealed partial class Checks
             ("m45a1", "", marine),
             ("pachmayr", "", Fit(old, P + "Slide_M45A1", P + "Grips_Pachmayr", P + "Magazine_11")),
             ("m7", "HDG_Frame_M7", spear),
+            ("m157", "HDG_Frame_M7", guided),
             ("m7irons", "HDG_Frame_M7", irons),
         })
         {

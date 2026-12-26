@@ -361,6 +361,11 @@ PARTS = [
          description="Rugged variable-power scope in a tan 30 mm tube, from 1x to 6x. A ribbed ring in front of the eyepiece changes the power, and its reticle carries marks for bullet drop.",
          layers=[L("HDG_AR15_ScopeTango6t", "scope")],
          parents=[P("scope_tube_30mm", SIG_RINGS, True, body=(634, 1293))]),
+    dict(defName="HDG_AR15_Optic_M157", slot="optic", shared=True, massKg=1.21,
+         label="M157 fire control sight",
+         description="Variable-power scope from 1x to 8x that shares a housing with a laser rangefinder and a small computer. It measures the distance to the target and the air around the shooter, works out the bullet's drop and shows where to aim inside the view. Its mount is part of the housing, and marks etched in the glass still serve when the batteries run out.",
+         layers=[L("HDG_AR15_OpticM157", "optic")],
+         parents=[P("picatinny_receiver_front", RAIL_FRONT, True, screws=[(853.6, 135), (1046, 135)], clamp=(818, 1119), body=(670, 1311))]),
     dict(defName="HDG_AR15_ScopeMount_Geissele", slot="optic_mount", shared=True, massKg=0.2,
          label="Geissele 30 mm scope mount",
          description="One-piece aluminium mount that holds a 30 mm tube in two rings over a bridge. The front ring reaches ahead of the clamp, so the scope sits forward and high enough for an upright head.",
@@ -1175,6 +1180,8 @@ PART_STATS = {
     "HDG_AR15_Optic_RMR_RM35": dict(stats=ST(aimSpeed=-0.3), sight="Reflex"),
     "HDG_AR15_Optic_Razor": dict(stats=ST(aimSpeed=-2.6, momentOfInertia=0.002), sight="LowPowerVariableOptic"),
     "HDG_AR15_Optic_Tango6T": dict(stats=ST(aimSpeed=-2.7, momentOfInertia=0.002), sight="LowPowerVariableOptic"),
+    # Heavier than a scope with its mount, and set higher.
+    "HDG_AR15_Optic_M157": dict(stats=ST(aimSpeed=-3.6, momentOfInertia=0.003), sight="FireControl"),
     "HDG_AR15_ScopeMount_Geissele": dict(stats=ST(aimSpeed=-0.3)),
     "HDG_AR15_ScopeMount_SIG": dict(stats=ST(aimSpeed=-0.3)),
     # A folded sight has no sight line; it only weighs a little.

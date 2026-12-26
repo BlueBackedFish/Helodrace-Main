@@ -4,6 +4,13 @@
     1300
   ],
   "parts": {
+    "g_ar15_OpticM157": {
+      "file": "HDG_AR15_OpticM157.png",
+      "x": 670,
+      "y": 171,
+      "w": 641,
+      "h": 279
+    },
     "g_ar15_bipod_adapter": {
       "file": "HDG_AR15_BipodAdapter.png",
       "x": 1586,
