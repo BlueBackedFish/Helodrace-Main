@@ -156,8 +156,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M7/HDG_M7_Handguard</texPath>
-        <offset>1323,185</offset>
-        <size>734,193</size>
+        <offset>1375,185</offset>
+        <size>682,192</size>
         <layer>16</layer>
       </li>
     </layers>

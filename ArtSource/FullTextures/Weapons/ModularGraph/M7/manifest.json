@@ -61,10 +61,10 @@
     },
     "g_m7_handguard": {
       "file": "HDG_M7_Handguard.png",
-      "x": 1323,
+      "x": 1375,
       "y": 185,
-      "w": 734,
-      "h": 193
+      "w": 682,
+      "h": 192
     },
     "g_m7_magazine_25": {
       "file": "HDG_M7_Magazine25.png",
