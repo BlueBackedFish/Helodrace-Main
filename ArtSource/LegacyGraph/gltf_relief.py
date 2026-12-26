@@ -12,6 +12,7 @@ gltf_parts.py calls ``relief`` for parts with "relief": {...} in gltf_map.json:
                            of the mesh it is made of, each named by a canvas point on it, and its one tone. Surfaces that are not listed join the feature they
                            border on most. With "from": "piece" a point names a whole loose piece of the mesh (a pin, a screw), with "from": "bumps"
                            a face of the normal map, for what the mesh does not have.
+                           "area": [[[x, y], ...], ...] are canvas polygons that the feature takes over last, to straighten a border by hand.
                            ("range_cm" is then [0, 1] and "contrast" 0)
     "steel": saturation    a piece is steel if most of its colors are duller than this (left out: the part is of one material)
 """
@@ -22,7 +23,7 @@ import os
 import re
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from dimensions import SCALE_PX_PER_CM
 
@@ -341,6 +342,11 @@ def features(wanted, facet, piece, bumps, inside, corner):
         if "from" in feature:
             whole = {"piece": piece, "bumps": bumps}[feature["from"]]
             out[np.isin(whole, [whole[spot(x, y)] for x, y in feature["at"]]) & inside] = i
+    for i, feature in enumerate(wanted, 1):
+        for polygon in feature.get("area", ()):
+            mask = Image.new("1", inside.shape[::-1])
+            ImageDraw.Draw(mask).polygon([((x - corner[0]) * RES - 0.5, (y - corner[1]) * RES - 0.5) for x, y in polygon], fill=1)
+            out[np.array(mask) & inside] = i
     return out, np.array([0] + [f["tone"] for f in wanted], float)[out]
 
 
