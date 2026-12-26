@@ -13,5 +13,14 @@
   <HDG_Slot_backup_optic>보조 조준경</HDG_Slot_backup_optic>
   <HDG_Socket_ta11_eyepiece>TA11 조준경 접안부</HDG_Socket_ta11_eyepiece>
   <HDG_Socket_hk416_front_sight_seat>HK416 총열의 가늠쇠 고리 자리</HDG_Socket_hk416_front_sight_seat>
+  <HDG_Socket_m7_barrel>M7 총열 결합부</HDG_Socket_m7_barrel>
+  <HDG_Socket_m7_handguard>M7 총열덮개 결합부</HDG_Socket_m7_handguard>
+  <HDG_Socket_m7_stock_rail>M7 총몸 뒤쪽 레일</HDG_Socket_m7_stock_rail>
+  <HDG_Socket_m7_magwell>M7 탄창 삽입구</HDG_Socket_m7_magwell>
+  <HDG_Socket_m7_muzzle>6.8mm 총구 나사산</HDG_Socket_m7_muzzle>
+  <HDG_Socket_m7_muzzle_762>7.62mm 총구 나사산</HDG_Socket_m7_muzzle_762>
+  <HDG_Socket_m7_suppressor>6.8mm 소염기 결합 돌기</HDG_Socket_m7_suppressor>
+  <HDG_Socket_m7_suppressor_762>7.62mm 소염기 결합 돌기</HDG_Socket_m7_suppressor_762>
+  <HDG_FireControl_Desc>사격통제: {0}칸보다 먼 표적은 사수 명중률이 {1}에서 시작하고 사수의 실력이 더해진다.</HDG_FireControl_Desc>
   <HDG_Conflict_LowRingsRearSight>{1}와(과) 함께 달 수 없음: 링이 낮아 조준경 접안부가 가늠자 자리에 놓입니다.</HDG_Conflict_LowRingsRearSight>
 </LanguageData>

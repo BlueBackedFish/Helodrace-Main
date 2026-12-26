@@ -79,6 +79,7 @@ namespace Helodrace.ModernWar.ModularGraph
             float barrelBoreMm = frameBoreMm;
             bool boltPresent = false;
             float boltBoreMm = frameBoreMm;
+            List<float> boltAlsoFits = null;
             GraphWeaponPartDef magazinePart = null;
             foreach (GraphPartNode node in assembly.Supported)
             {
@@ -96,6 +97,7 @@ namespace Helodrace.ModernWar.ModularGraph
                 {
                     boltPresent = true;
                     boltBoreMm = part.cartridge != null ? part.cartridge.boreMm : frameBoreMm;
+                    boltAlsoFits = part.boltAlsoFitsMm;
                 }
                 quality *= part.reliability;
                 foreach (GraphLinkState link in node.links)
@@ -113,7 +115,8 @@ namespace Helodrace.ModernWar.ModularGraph
                 else if (frameBoreMm < 6.5f && barrelBoreMm > 6.5f && barrelBoreMm < 10.5f)
                     magMismatch = true; // 9mm barrel cannot feed from a standard 5.56/.458 STANAG/PMAG
             }
-            if ((boltPresent && Mathf.Abs(boltBoreMm - barrelBoreMm) > 0.5f) || magMismatch)
+            bool boltFits = Mathf.Abs(boltBoreMm - barrelBoreMm) <= 0.5f || boltAlsoFits?.Exists(bore => Mathf.Abs(bore - barrelBoreMm) <= 0.5f) == true;
+            if ((boltPresent && !boltFits) || magMismatch)
             {
                 result.CaliberMismatch = true;
                 result.Add("HDG_Reliability_CaliberMismatch".Translate(), 0f);

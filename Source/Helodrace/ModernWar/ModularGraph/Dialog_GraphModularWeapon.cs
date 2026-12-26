@@ -1646,7 +1646,7 @@ namespace Helodrace.ModernWar.ModularGraph
 
         private static string PartTooltip(GraphPartNode node)
         {
-            string text = node.def.LabelCap + "\n" + node.def.description;
+            string text = node.def.LabelCap + "\n" + node.def.DescriptionWithEffects;
             if (node.links.Count > 0)
             {
                 text += "\n\n" + "HDG_Tooltip_Parents".Translate();

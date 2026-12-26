@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
+using Helodrace;
+using HarmonyLib;
 using Helodrace.ModernWar.ModularGraph;
 using RimWorld;
 using UnityEngine;
@@ -82,11 +85,50 @@ public sealed partial class Checks
         List<GraphWeaponPartDef> guided = Fit(spear, A + "Optic_M157");
         Check(guided != null && !guided.Contains(Part(A + "ScopeMount_SIG")) && !guided.Contains(Part(A + "Optic_Tango6T")) && Fit(bare, A + "Optic_M157") != null, "The M157 replaces the scope and its mount on the M7 and fits an AR-15");
 
+        // The M8's short barrel goes with its short handguard: under the long one the bare muzzle would end inside it.
+        GraphWeaponFrameDef spearFrame = Def<GraphWeaponFrameDef>("HDG_Frame_M7");
+        GraphWeaponPerformance Works(List<GraphWeaponPartDef> parts) => GraphWeaponPerformance.Evaluate(spearFrame, GraphWeaponAssembly.Solve(parts), 1f);
+        List<GraphWeaponPartDef> carbine = Fit(spear, M + "Handguard_M8", M + "Barrel_M8", A + "Optic_M157");
+        Check(carbine != null && carbine.Contains(Part(M + "Suppressor")) && Works(carbine).CanFire && Works(carbine).GasState == GraphGasState.Nominal, "The M8 barrel and handguard go on the M7");
+        Check(Fit(spear.Where(p => p.slot != "suppressor").ToList(), M + "Barrel_M8") == null && Fit(spear.Where(p => p.slot != "suppressor").ToList(), M + "Handguard_M8", M + "Barrel_M8") != null,
+            "Without a suppressor the M8 barrel needs the short handguard");
+
+        // 7.62x51mm: the bolt and magazine stay, the muzzle devices change with the bore.
+        List<GraphWeaponPartDef> nato = Fit(spear, M + "Barrel_762_13"), natoLong = Fit(spear, M + "Barrel_762_16", M + "FlashHider_762", M + "Suppressor_762");
+        Check(nato != null && !nato.Contains(Part(M + "FlashHider")) && !nato.Contains(Part(M + "Suppressor")) && nato.Contains(Part(M + "Magazine_25")) && Works(nato).CanFire && Works(nato).GasState == GraphGasState.Nominal,
+            "A 7.62mm barrel drops the 6.8mm muzzle devices and keeps the bolt and the magazine");
+        Check(natoLong != null && Works(natoLong).CanFire && Fit(nato, M + "FlashHider") == null && Fit(spear, M + "FlashHider_762") == null, "Muzzle devices fit barrels of their own bore only");
+        GraphWeaponAssembly natoSolved = GraphWeaponAssembly.Solve(natoLong), spearSolved = GraphWeaponAssembly.Solve(spear);
+        List<GraphAmmoOption> wide = spearFrame.ammunition.Where(o => GraphAmmo.MatchesCaliber(spearFrame, natoSolved, o)).ToList();
+        Check(wide.Count == 11 && wide.All(o => o.ammo.defName.Contains("762")) && spearFrame.ammunition.Count(o => GraphAmmo.MatchesCaliber(spearFrame, spearSolved, o)) == 3
+              && GraphAmmo.DefaultForCaliber(spearFrame, natoSolved).defName == "HD_ModularPart_Ammunition_762M80_Part" && GraphAmmo.DefaultForCaliber(spearFrame, spearSolved) == spearFrame.defaultAmmo,
+            $"Each barrel loads its own cartridges only ({wide.Count} of 7.62mm)");
+
         Pawn pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(Def<PawnKindDef>("HD_WW_HelodColonist"), Faction.OfPlayer, canGeneratePawnRelations: false,
             mustBeCapableOfViolence: true, fixedBiologicalAge: 25, fixedChronologicalAge: 25));
         GenSpawn.Spawn(pawn, spot, map, Rot4.East);
         pawn.drafter.Drafted = true;
         pawn.drafter.FireAtWill = false;
+        // The fire control raises the shooter's part of the report beyond ten cells, and nothing at ten or closer.
+        {
+            var gun = (ThingWithComps)ThingMaker.MakeThing(spearFrame.weapon);
+            pawn.equipment.DestroyAllEquipment();
+            pawn.equipment.AddEquipment(gun);
+            var graph = gun.GetComp<CompGraphModularWeapon>();
+            FieldInfo factor = AccessTools.Field(typeof(ShotReport), "factorFromShooterAndDist");
+            float Shooter(List<GraphWeaponPartDef> parts, int cells)
+            {
+                graph.SetParts(parts);
+                object report = ShotReport.HitReportFor(pawn, pawn.equipment.PrimaryEq.PrimaryVerb, new LocalTargetInfo(pawn.Position + IntVec3.East * cells));
+                return (float)factor.GetValue(report);
+            }
+            foreach (int cells in new[] { 3, 10, 11, 25 })
+            {
+                float plainScope = Shooter(spear, cells), control = Shooter(guided, cells), expected = cells <= 10 ? plainScope : 0.5f + plainScope * 0.5f;
+                Check(Math.Abs(control - expected) < 0.001f, $"M157 at {cells} cells: shooter factor {plainScope:0.000} to {control:0.000}");
+            }
+            Check(Part(A + "Optic_M157").DescriptionWithEffects.Contains("10") && Part(A + "Optic_Tango6T").DescriptionWithEffects == Part(A + "Optic_Tango6T").description, "The M157 says what it does: " + Part(A + "Optic_M157").fireControl.Description);
+        }
         foreach ((string name, string frame, List<GraphWeaponPartDef> parts) in new[]
         {
             ("razor", "MK18", Fit(bare, A + "ScopeMount_Geissele", A + "Optic_Razor", A + "RearSight_KAC", A + "FrontSight_KAC", A + "Magazine_D60", A + "BipodAdapter_KAC", "HDG_M700_Bipod_Harris")),
@@ -99,6 +141,9 @@ public sealed partial class Checks
             ("pachmayr", "", Fit(old, P + "Slide_M45A1", P + "Grips_Pachmayr", P + "Magazine_11")),
             ("m7", "HDG_Frame_M7", spear),
             ("m157", "HDG_Frame_M7", guided),
+            ("m8", "HDG_Frame_M7", carbine),
+            ("m7nato", "HDG_Frame_M7", nato),
+            ("m7nato16", "HDG_Frame_M7", natoLong),
             ("m7irons", "HDG_Frame_M7", irons),
         })
         {

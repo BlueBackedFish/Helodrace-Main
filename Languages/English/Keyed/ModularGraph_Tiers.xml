@@ -13,5 +13,14 @@
   <HDG_Slot_backup_optic>Backup optic</HDG_Slot_backup_optic>
   <HDG_Socket_ta11_eyepiece>eyepiece of a TA11 scope</HDG_Socket_ta11_eyepiece>
   <HDG_Socket_hk416_front_sight_seat>front sight collar of an HK416 barrel</HDG_Socket_hk416_front_sight_seat>
+  <HDG_Socket_m7_barrel>M7 barrel seat</HDG_Socket_m7_barrel>
+  <HDG_Socket_m7_handguard>M7 handguard seat</HDG_Socket_m7_handguard>
+  <HDG_Socket_m7_stock_rail>M7 rear stock rail</HDG_Socket_m7_stock_rail>
+  <HDG_Socket_m7_magwell>M7 magazine well</HDG_Socket_m7_magwell>
+  <HDG_Socket_m7_muzzle>6.8mm muzzle thread</HDG_Socket_m7_muzzle>
+  <HDG_Socket_m7_muzzle_762>7.62mm muzzle thread</HDG_Socket_m7_muzzle_762>
+  <HDG_Socket_m7_suppressor>6.8mm flash hider lugs</HDG_Socket_m7_suppressor>
+  <HDG_Socket_m7_suppressor_762>7.62mm flash hider lugs</HDG_Socket_m7_suppressor_762>
+  <HDG_FireControl_Desc>Fire control: beyond {0} cells the shooter's accuracy starts from {1} and their own skill adds to it.</HDG_FireControl_Desc>
   <HDG_Conflict_LowRingsRearSight>Conflicts with {1}: in rings this low, the eyepiece of a scope lies where the rear sight is.</HDG_Conflict_LowRingsRearSight>
 </LanguageData>

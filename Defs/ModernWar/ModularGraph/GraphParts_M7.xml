@@ -16,6 +16,7 @@
     <ejectionPort>1213,286</ejectionPort>
     <chamberRound>1450.4,187.6</chamberRound>
     <magwellGrip>1290,425</magwellGrip>
+    <boltAlsoFitsMm><li>7.82</li></boltAlsoFitsMm>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M7/HDG_M7_ReceiverInner</texPath>
@@ -143,6 +144,128 @@
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M7_Barrel_M8</defName>
+    <label>M8 10.4-inch barrel</label>
+    <description>Short 264mm barrel of the M8, the carbine made from this rifle for soldiers who found the first one too long and heavy. It is slimmer toward the muzzle, and the bullet leaves it a little slower. The gas block sits farther back, so it goes with the short handguard.</description>
+    <family>M7</family>
+    <slot>barrel</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.62</massKg>
+    <barrelLengthInches>10.4</barrelLengthInches>
+    <gasDrive>1.14</gasDrive>
+    <gasSystem>true</gasSystem>
+    <required>true</required>
+    <muzzle>1976,300</muzzle>
+    <internalStats><massPositionMeters>0.18</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M7/HDG_M7_BarrelShort</texPath>
+        <offset>1318,261</offset>
+        <size>659,78</size>
+        <layer>11</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M7/HDG_M7_GasBlockShort</texPath>
+        <offset>1671,216</offset>
+        <size>262,115</size>
+        <layer>11.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m7_barrel</type>
+        <positions>true</positions>
+        <anchor>1339.9,300</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>m7_muzzle</type><point>1956.4,300</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M7_Barrel_762_13</defName>
+    <label>M7 13-inch barrel (7.62x51mm)</label>
+    <description>Barrel with its gas block for 7.62mm cartridges, for those who have more of the old ammunition than of the new. The bolt and the magazine stay, since both cartridges share the same case head and length, but the muzzle needs a device bored for the wider bullet.</description>
+    <family>M7</family>
+    <slot>barrel</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.83</massKg>
+    <barrelLengthInches>13</barrelLengthInches>
+    <gasDrive>1.1</gasDrive>
+    <gasSystem>true</gasSystem>
+    <required>true</required>
+    <muzzle>2134,300</muzzle>
+    <internalStats><massPositionMeters>0.22</massPositionMeters><recoilImpulse>-0.4</recoilImpulse><muzzleRise>-0.3</muzzleRise><rangeAdjustmentPercent>-4</rangeAdjustmentPercent></internalStats>
+    <cartridge><boreMm>7.82</boreMm><energy>1.52</energy><velocityMs>830</velocityMs><bulletLengthMm>28.5</bulletLengthMm></cartridge>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M7/HDG_M7_Barrel</texPath>
+        <offset>1318,261</offset>
+        <size>818,78</size>
+        <layer>11</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M7/HDG_M7_GasBlock</texPath>
+        <offset>1830,216</offset>
+        <size>262,115</size>
+        <layer>11.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m7_barrel</type>
+        <positions>true</positions>
+        <anchor>1339.9,300</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>m7_muzzle_762</type><point>2115.2,300</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M7_Barrel_762_16</defName>
+    <label>M7 16-inch barrel (7.62x51mm)</label>
+    <description>Long 406mm barrel with its gas block for 7.62mm cartridges. It gets more out of the older cartridge and steadies the rifle, but reaches well past the handguard and makes the muzzle heavy.</description>
+    <family>M7</family>
+    <slot>barrel</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.98</massKg>
+    <barrelLengthInches>16</barrelLengthInches>
+    <gasDrive>1.08</gasDrive>
+    <gasSystem>true</gasSystem>
+    <required>true</required>
+    <muzzle>2318,300</muzzle>
+    <internalStats><massPositionMeters>0.26</massPositionMeters><recoilImpulse>-0.4</recoilImpulse><muzzleRise>-0.3</muzzleRise><rangeAdjustmentPercent>-4</rangeAdjustmentPercent></internalStats>
+    <cartridge><boreMm>7.82</boreMm><energy>1.64</energy><velocityMs>830</velocityMs><bulletLengthMm>28.5</bulletLengthMm></cartridge>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M7/HDG_M7_Barrel16</texPath>
+        <offset>1318,261</offset>
+        <size>1001,78</size>
+        <layer>11</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M7/HDG_M7_GasBlock</texPath>
+        <offset>1830,216</offset>
+        <size>262,115</size>
+        <layer>11.5</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m7_barrel</type>
+        <positions>true</positions>
+        <anchor>1339.9,300</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>m7_muzzle_762</type><point>2298.4,300</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M7_Handguard</defName>
     <label>M7 M-LOK handguard</label>
     <description>Light aluminum handguard that does not touch the barrel. Slanted cuts keep it cool, a rail on top carries on from the receiver, and M-LOK slots run along the sides and the bottom.</description>
@@ -153,6 +276,7 @@
     <internalStats><aimStability>0.5</aimStability><massPositionMeters>0.2</massPositionMeters></internalStats>
     <supportHand>1560~2000</supportHand>
     <supportHandHeight>205~357</supportHandHeight>
+    <freeFloatFront>2057</freeFloatFront>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M7/HDG_M7_Handguard</texPath>
@@ -171,6 +295,39 @@
     <sockets>
       <li><type>picatinny_handguard_top</type><point>1831.7,190</point><stepPixels>24.05</stepPixels><minStep>-4</minStep><maxStep>8</maxStep><railTrack>hg_top</railTrack><trackOriginStep>4</trackOriginStep></li>
       <li><type>mlok_bottom</type><point>1930,356.5</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M7_Handguard_M8</defName>
+    <label>M8 M-LOK handguard</label>
+    <description>Short handguard of the M8, with the slanted cuts and M-LOK slots of the longer one. It leaves the muzzle of the 10.4-inch barrel free.</description>
+    <family>M7</family>
+    <slot>handguard</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.32</massKg>
+    <internalStats><aimStability>0.3</aimStability><massPositionMeters>0.17</massPositionMeters></internalStats>
+    <supportHand>1560~1870</supportHand>
+    <supportHandHeight>205~357</supportHandHeight>
+    <freeFloatFront>1912.7</freeFloatFront>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M7/HDG_M7_HandguardShort</texPath>
+        <offset>1375,185</offset>
+        <size>538,192</size>
+        <layer>16</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m7_handguard</type>
+        <positions>true</positions>
+        <anchor>1339.9,361.1</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>picatinny_handguard_top</type><point>1807.7,190</point><stepPixels>24.05</stepPixels><minStep>-3</minStep><maxStep>3</maxStep><railTrack>hg_top</railTrack><trackOriginStep>3</trackOriginStep></li>
+      <li><type>mlok_bottom</type><point>1860,356.5</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -210,6 +367,41 @@
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M7_FlashHider_762</defName>
+    <label>7.62mm quick-detach flash hider</label>
+    <description>Three-pronged flash hider bored for 7.62mm bullets, with the same tapered shoulder and lugs as the 6.8mm one.</description>
+    <family>M7</family>
+    <slot>muzzle</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.09</massKg>
+    <muzzle>2218,300</muzzle>
+    <muzzleDevice>
+      <flashSuppression>0.75</flashSuppression>
+      <coneSpread>14</coneSpread>
+      <blastGainDb>1</blastGainDb>
+    </muzzleDevice>
+    <internalStats><massPositionMeters>0.38</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M7/HDG_M7_Muzzle</texPath>
+        <offset>2099,267</offset>
+        <size>121,66</size>
+        <layer>15.6</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m7_muzzle_762</type>
+        <positions>true</positions>
+        <anchor>2115.2,300</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>m7_suppressor_762</type><point>2109.2,300</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M7_Suppressor</defName>
     <label>6.8mm quick-detach suppressor</label>
     <description>Printed metal suppressor that locks over the flash hider with a steel collar. It leads the powder gas out at the front instead of back into the receiver, so the shooter breathes less of it. The rifle is issued with it, for its loud cartridge would give a squad away.</description>
@@ -236,6 +428,39 @@
     <parents>
       <li>
         <type>m7_suppressor</type>
+        <positions>true</positions>
+        <anchor>2109.2,300</anchor>
+      </li>
+    </parents>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M7_Suppressor_762</defName>
+    <label>7.62mm quick-detach suppressor</label>
+    <description>The printed suppressor of the 6.8mm rifle with a wider bore for 7.62mm bullets. It locks over the matching flash hider with a steel collar and likewise leads the powder gas out at the front.</description>
+    <family>M7</family>
+    <slot>suppressor</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.65</massKg>
+    <muzzle>2533,300</muzzle>
+    <muzzleDevice>
+      <flashSuppression>0.95</flashSuppression>
+      <coneSpread>8</coneSpread>
+      <blastGainDb>-25</blastGainDb>
+      <baffled>true</baffled>
+    </muzzleDevice>
+    <internalStats><recoilImpulse>-0.6</recoilImpulse><muzzleRise>-0.7</muzzleRise><aimSpeed>-2</aimSpeed><momentOfInertia>0.015</momentOfInertia><lengthExtensionMeters>0.13</lengthExtensionMeters><massPositionMeters>0.46</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M7/HDG_M7_Suppressor</texPath>
+        <offset>2107,245</offset>
+        <size>427,109</size>
+        <layer>15.8</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m7_suppressor_762</type>
         <positions>true</positions>
         <anchor>2109.2,300</anchor>
       </li>

@@ -586,6 +586,9 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Magazines: single-stack round positions when loaded with .458 SOCOM.</summary>
         public GraphMagazineStack magazineStack458;
 
+        /// <summary>Description, and what the part does in numbers.</summary>
+        public string DescriptionWithEffects => fireControl == null ? description : description + "\n\n" + fireControl.Description;
+
         public int CapacityFor(bool bigBore) => bigBore && capacity458 > 0 ? capacity458 : capacity;
 
         public GraphMagazineStack StackFor(bool bigBore) => bigBore && magazineStack458 != null ? magazineStack458 : magazineStack;
@@ -599,6 +602,10 @@ namespace Helodrace.ModernWar.ModularGraph
         public ModularWeaponStockProperties stock;
         /// <summary>Sight parts: the kind of sight the part is or carries.</summary>
         public GraphSight sight;
+        /// <summary>Sights with a rangefinder and a ballistic computer: what they add to the shooter's aim.</summary>
+        public GraphFireControl fireControl;
+        /// <summary>Bolts, or receivers with one inside: bores of the other cartridges whose case heads fit the bolt face.</summary>
+        public List<float> boltAlsoFitsMm = new List<float>();
         /// <summary>Laser emitter point on the source canvas (e.g. front lens of an aiming laser).</summary>
         public GraphPoint laserEmitter;
         /// <summary>Aiming laser beam settings; projects a beam and target dot while aiming.</summary>

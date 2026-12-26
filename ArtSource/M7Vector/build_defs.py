@@ -14,9 +14,10 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
-sys.path.insert(0, os.path.join(REPO, "ArtSource", "LegacyGraph"))
+sys.path[:0] = [os.path.join(REPO, "ArtSource", "LegacyGraph"), HERE]
 
 from graph_defs_common import L, P, S, fold, write_parts_xml  # noqa: E402
+from variants import HANDGUARD_SHORT, LONG, SHORT  # noqa: E402
 
 OUT = os.path.join(REPO, "Defs", "ModernWar", "ModularGraph", "GraphParts_M7.xml")
 TEX = "Weapons/ModularGraph/M7/"
@@ -102,6 +103,18 @@ def stack_xml(line):
             + "".join("<li>%g,%g,%g</li>" % r for r in line) + "</rounds></magazineStack>")
 
 
+def moved(point, by):
+    return round(point[0] + by, 1), point[1]
+
+
+# 7.62x51mm: 2.74 kJ from 13 inches and 2.97 kJ from 16, against 1806 J; velocity from a 20-inch barrel.
+def nato(energy):
+    return "<cartridge><boreMm>7.82</boreMm><energy>%g</energy><velocityMs>830</velocityMs><bulletLengthMm>28.5</bulletLengthMm></cartridge>" % energy
+
+
+HANDGUARD_FRONT = 2057
+
+
 def part(name, slot_, label, description, layers, mass, **fields):
     fields.setdefault("requiredResearch", RESEARCH)
     return dict(defName="HDG_M7_" + name, slot=slot_, label=label, description=description, massKg=mass, layers=layers, **fields)
@@ -119,7 +132,8 @@ PARTS = [
                     railTrack="m7_top", trackOriginStep=RAIL_FRONT),
                   S("picatinny_receiver_rear", slot(RAIL_REAR), stepPixels=PITCH, minStep=-RAIL_REAR, maxStep=RECEIVER_SLOTS - 1 - RAIL_REAR,
                     railTrack="m7_top", trackOriginStep=RAIL_REAR)],
-         extraXml=["<magwellGrip>1290,425</magwellGrip>"]),
+         # 6.8x51mm and 7.62x51mm cases have the same head, so one bolt serves both.
+         extraXml=["<magwellGrip>1290,425</magwellGrip>", "<boltAlsoFitsMm><li>7.82</li></boltAlsoFitsMm>"]),
     part("BoltCarrier", "bolt", "M7 bolt carrier group", "",
          [L("g_m7_bolt", "bolt", "BoltCarrier")], 0.45,
          required=True, bufferMass=1,
@@ -145,6 +159,32 @@ PARTS = [
          internalStats=dict(massPositionMeters=0.22),
          parents=[P("m7_barrel", BARREL_SEAT, True)],
          sockets=[S("m7_muzzle", MUZZLE_SEAT)]),
+    part("Barrel_M8", "barrel", "M8 10.4-inch barrel",
+         "Short 264mm barrel of the M8, the carbine made from this rifle for soldiers who found the first one too long and heavy. It is slimmer "
+         "toward the muzzle, and the bullet leaves it a little slower. The gas block sits farther back, so it goes with the short handguard.",
+         [L("g_m7_barrel_short", "barrel"), L("g_m7_gas_block_short", "gas_block")], 0.62, default=False,
+         required=True, barrelLengthInches=10.4, gasDrive=1.14, gasSystem=True, muzzle=(round(at(74.5, 0)[0] - SHORT), BORE),
+         internalStats=dict(massPositionMeters=0.18),
+         parents=[P("m7_barrel", BARREL_SEAT, True)],
+         sockets=[S("m7_muzzle", moved(MUZZLE_SEAT, -SHORT))]),
+    part("Barrel_762_13", "barrel", "M7 13-inch barrel (7.62x51mm)",
+         "Barrel with its gas block for 7.62mm cartridges, for those who have more of the old ammunition than of the new. The bolt and the magazine "
+         "stay, since both cartridges share the same case head and length, but the muzzle needs a device bored for the wider bullet.",
+         [L("g_m7_barrel", "barrel"), L("g_m7_gas_block", "gas_block")], 0.83, default=False,
+         required=True, barrelLengthInches=13, gasDrive=1.1, gasSystem=True, muzzle=(round(at(74.5, 0)[0]), BORE),
+         internalStats=dict(massPositionMeters=0.22, recoilImpulse=-0.4, muzzleRise=-0.3, rangeAdjustmentPercent=-4),
+         extraXml=[nato(1.52)],
+         parents=[P("m7_barrel", BARREL_SEAT, True)],
+         sockets=[S("m7_muzzle_762", MUZZLE_SEAT)]),
+    part("Barrel_762_16", "barrel", "M7 16-inch barrel (7.62x51mm)",
+         "Long 406mm barrel with its gas block for 7.62mm cartridges. It gets more out of the older cartridge and steadies the rifle, but reaches "
+         "well past the handguard and makes the muzzle heavy.",
+         [L("g_m7_barrel_16", "barrel"), L("g_m7_gas_block", "gas_block")], 0.98, default=False,
+         required=True, barrelLengthInches=16, gasDrive=1.08, gasSystem=True, muzzle=(round(at(74.5, 0)[0] + LONG), BORE),
+         internalStats=dict(massPositionMeters=0.26, recoilImpulse=-0.4, muzzleRise=-0.3, rangeAdjustmentPercent=-4),
+         extraXml=[nato(1.64)],
+         parents=[P("m7_barrel", BARREL_SEAT, True)],
+         sockets=[S("m7_muzzle_762", moved(MUZZLE_SEAT, LONG))]),
     part("Handguard", "handguard", "M7 M-LOK handguard",
          "Light aluminum handguard that does not touch the barrel. Slanted cuts keep it cool, a rail on top carries on from the receiver, and "
          "M-LOK slots run along the sides and the bottom.",
@@ -154,7 +194,18 @@ PARTS = [
          sockets=[S("picatinny_handguard_top", slot(RAIL_TOP, 1735.5), stepPixels=PITCH, minStep=-RAIL_TOP, maxStep=HANDGUARD_SLOTS - 1 - RAIL_TOP,
                     railTrack="hg_top", trackOriginStep=RAIL_TOP),
                   S("mlok_bottom", MLOK_SEAT)],
-         extraXml=["<supportHand>1560~2000</supportHand>", "<supportHandHeight>205~357</supportHandHeight>"]),
+         extraXml=["<supportHand>1560~2000</supportHand>", "<supportHandHeight>205~357</supportHandHeight>",
+                   "<freeFloatFront>%g</freeFloatFront>" % HANDGUARD_FRONT]),
+    part("Handguard_M8", "handguard", "M8 M-LOK handguard",
+         "Short handguard of the M8, with the slanted cuts and M-LOK slots of the longer one. It leaves the muzzle of the 10.4-inch barrel free.",
+         [L("g_m7_handguard_short", "handguard")], 0.32, default=False,
+         internalStats=dict(aimStability=0.3, massPositionMeters=0.17),
+         parents=[P("m7_handguard", HANDGUARD_SEAT, True)],
+         sockets=[S("picatinny_handguard_top", slot(RAIL_TOP - 1, 1735.5), stepPixels=PITCH, minStep=1 - RAIL_TOP, maxStep=HANDGUARD_SLOTS - 6 - RAIL_TOP,
+                    railTrack="hg_top", trackOriginStep=RAIL_TOP - 1),
+                  S("mlok_bottom", (1860, MLOK_SEAT[1]))],
+         extraXml=["<supportHand>1560~1870</supportHand>", "<supportHandHeight>205~357</supportHandHeight>",
+                   "<freeFloatFront>%g</freeFloatFront>" % (HANDGUARD_FRONT - HANDGUARD_SHORT)]),
     part("FlashHider", "muzzle", "M7 quick-detach flash hider",
          "Three-pronged flash hider with a tapered shoulder and lugs where a suppressor locks on.",
          [L("g_m7_muzzle", "muzzle")], 0.09,
@@ -162,6 +213,13 @@ PARTS = [
          internalStats=dict(massPositionMeters=0.38),
          parents=[P("m7_muzzle", MUZZLE_SEAT, True)],
          sockets=[S("m7_suppressor", SUPPRESSOR_SEAT)]),
+    part("FlashHider_762", "muzzle", "7.62mm quick-detach flash hider",
+         "Three-pronged flash hider bored for 7.62mm bullets, with the same tapered shoulder and lugs as the 6.8mm one.",
+         [L("g_m7_muzzle", "muzzle")], 0.09, default=False,
+         muzzle=MUZZLE, muzzleDevice=dict(flashSuppression=0.75, coneSpread=14, blastGainDb=1),
+         internalStats=dict(massPositionMeters=0.38),
+         parents=[P("m7_muzzle_762", MUZZLE_SEAT, True)],
+         sockets=[S("m7_suppressor_762", SUPPRESSOR_SEAT)]),
     part("Suppressor", "suppressor", "6.8mm quick-detach suppressor",
          "Printed metal suppressor that locks over the flash hider with a steel collar. It leads the powder gas out at the front instead of back "
          "into the receiver, so the shooter breathes less of it. The rifle is issued with it, for its loud cartridge would give a squad away.",
@@ -171,6 +229,15 @@ PARTS = [
          internalStats=dict(recoilImpulse=-0.6, muzzleRise=-0.7, aimSpeed=-2, momentOfInertia=0.015, lengthExtensionMeters=0.13,
                             massPositionMeters=0.46),
          parents=[P("m7_suppressor", SUPPRESSOR_SEAT, True)]),
+    part("Suppressor_762", "suppressor", "7.62mm quick-detach suppressor",
+         "The printed suppressor of the 6.8mm rifle with a wider bore for 7.62mm bullets. It locks over the matching flash hider with a steel collar "
+         "and likewise leads the powder gas out at the front.",
+         [L("g_m7_suppressor", "suppressor")], 0.65, default=False,
+         muzzle=SUPPRESSOR_MUZZLE,
+         muzzleDevice=dict(flashSuppression=0.95, coneSpread=8, blastGainDb=-25, baffled=True),
+         internalStats=dict(recoilImpulse=-0.6, muzzleRise=-0.7, aimSpeed=-2, momentOfInertia=0.015, lengthExtensionMeters=0.13,
+                            massPositionMeters=0.46),
+         parents=[P("m7_suppressor_762", SUPPRESSOR_SEAT, True)]),
     part("StockTube", "buffer_tube", "M7 folding stock tube",
          "Steel hinge on the rail at the back of the receiver, with a tube for sliding carbine stocks. The recoil springs lie above the bolt, so "
          "the tube is empty and the rifle can fire with the stock folded.",

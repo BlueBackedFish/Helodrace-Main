@@ -1181,7 +1181,7 @@ PART_STATS = {
     "HDG_AR15_Optic_Razor": dict(stats=ST(aimSpeed=-2.6, momentOfInertia=0.002), sight="LowPowerVariableOptic"),
     "HDG_AR15_Optic_Tango6T": dict(stats=ST(aimSpeed=-2.7, momentOfInertia=0.002), sight="LowPowerVariableOptic"),
     # Heavier than a scope with its mount, and set higher.
-    "HDG_AR15_Optic_M157": dict(stats=ST(aimSpeed=-3.6, momentOfInertia=0.003), sight="FireControl"),
+    "HDG_AR15_Optic_M157": dict(stats=ST(aimSpeed=-3.6, momentOfInertia=0.003), sight="FireControl", fireControl=(0.5, 10)),
     "HDG_AR15_ScopeMount_Geissele": dict(stats=ST(aimSpeed=-0.3)),
     "HDG_AR15_ScopeMount_SIG": dict(stats=ST(aimSpeed=-0.3)),
     # A folded sight has no sight line; it only weighs a little.
@@ -1517,6 +1517,8 @@ def build():
                            % (stock["support"], stock["support"], stock["lengthMeters"], stock["lengthMeters"]))
         if extra.get("sight"):
             out.append("    <sight><kind>%s</kind></sight>" % extra["sight"])
+        if extra.get("fireControl"):
+            out.append("    <fireControl><baseAccuracy>%g</baseAccuracy><minDistance>%g</minDistance></fireControl>" % extra["fireControl"])
         out.append("    <layers>")
         for layer in part["layers"]:
             x, y, w, h = boxes[layer["texture"]]

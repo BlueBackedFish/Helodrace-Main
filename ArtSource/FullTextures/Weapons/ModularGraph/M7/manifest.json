@@ -17,6 +17,20 @@
       "w": 818,
       "h": 78
     },
+    "g_m7_barrel_16": {
+      "file": "HDG_M7_Barrel16.png",
+      "x": 1318,
+      "y": 261,
+      "w": 1001,
+      "h": 78
+    },
+    "g_m7_barrel_short": {
+      "file": "HDG_M7_BarrelShort.png",
+      "x": 1318,
+      "y": 261,
+      "w": 659,
+      "h": 78
+    },
     "g_m7_bolt": {
       "file": "HDG_M7_Bolt.png",
       "x": 1079,
@@ -52,6 +66,13 @@
       "w": 262,
       "h": 115
     },
+    "g_m7_gas_block_short": {
+      "file": "HDG_M7_GasBlockShort.png",
+      "x": 1671,
+      "y": 216,
+      "w": 262,
+      "h": 115
+    },
     "g_m7_hammer": {
       "file": "HDG_M7_Hammer.png",
       "x": 1063,
@@ -64,6 +85,13 @@
       "x": 1375,
       "y": 185,
       "w": 682,
+      "h": 192
+    },
+    "g_m7_handguard_short": {
+      "file": "HDG_M7_HandguardShort.png",
+      "x": 1375,
+      "y": 185,
+      "w": 538,
       "h": 192
     },
     "g_m7_magazine_25": {

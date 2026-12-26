@@ -14,4 +14,16 @@
   <HDG_M7_StockTube.description>총몸 뒤쪽 레일에 끼우는 강철 경첩과, 카빈용 신축식 개머리판을 끼우는 튜브입니다. 복좌 용수철이 노리쇠 위에 있어 튜브 속은 비어 있고, 개머리판을 접은 채로도 쏠 수 있습니다.</HDG_M7_StockTube.description>
   <HDG_M7_Magazine_25.label>M7 25발 탄창</HDG_M7_Magazine_25.label>
   <HDG_M7_Magazine_25.description>6.8mm 탄약 스물다섯 발이 들어가는 폴리머 탄창입니다. 탄창 입구는 강철이고 옆면에는 격자 모양 돌기가 있습니다. 탄약 길이가 7.62mm와 같아서 옛 소총 탄창과 몸통이 같습니다.</HDG_M7_Magazine_25.description>
+  <HDG_M7_Barrel_M8.label>M8 10.4인치 총열</HDG_M7_Barrel_M8.label>
+  <HDG_M7_Barrel_M8.description>길이 264mm의 짧은 M8용 총열입니다. M8은 처음 지급된 소총이 길고 무겁다는 병사들의 의견에 따라 이 총을 줄여 만든 카빈입니다. 총구 쪽으로 갈수록 가늘고 탄이 조금 느리게 나갑니다. 가스 블록이 더 뒤에 있어 짧은 총열덮개와 함께 씁니다.</HDG_M7_Barrel_M8.description>
+  <HDG_M7_Barrel_762_13.label>M7 13인치 총열 (7.62x51mm)</HDG_M7_Barrel_762_13.label>
+  <HDG_M7_Barrel_762_13.description>7.62mm 탄약용 총열과 가스 블록입니다. 새 탄약보다 예전 탄약을 더 많이 가진 이들이 씁니다. 두 탄약은 탄피 바닥과 길이가 같아 노리쇠와 탄창은 그대로 쓰지만, 총구에는 더 굵은 탄자에 맞춰 뚫은 장치를 달아야 합니다.</HDG_M7_Barrel_762_13.description>
+  <HDG_M7_Barrel_762_16.label>M7 16인치 총열 (7.62x51mm)</HDG_M7_Barrel_762_16.label>
+  <HDG_M7_Barrel_762_16.description>길이 406mm의 긴 7.62mm 탄약용 총열과 가스 블록입니다. 예전 탄약의 힘을 더 끌어내고 총을 안정시키지만, 총열덮개 앞으로 길게 나와 총구 쪽이 무겁습니다.</HDG_M7_Barrel_762_16.description>
+  <HDG_M7_Handguard_M8.label>M8 M-LOK 총열덮개</HDG_M7_Handguard_M8.label>
+  <HDG_M7_Handguard_M8.description>M8용 짧은 총열덮개입니다. 비스듬한 구멍과 M-LOK 홈은 긴 것과 같습니다. 10.4인치 총열의 총구를 가리지 않습니다.</HDG_M7_Handguard_M8.description>
+  <HDG_M7_FlashHider_762.label>7.62mm 신속 분리식 소염기</HDG_M7_FlashHider_762.label>
+  <HDG_M7_FlashHider_762.description>7.62mm 탄자에 맞춰 뚫은 세 갈래 소염기입니다. 소음기를 거는 경사진 턱과 돌기는 6.8mm용과 같습니다.</HDG_M7_FlashHider_762.description>
+  <HDG_M7_Suppressor_762.label>7.62mm 신속 분리식 소음기</HDG_M7_Suppressor_762.label>
+  <HDG_M7_Suppressor_762.description>6.8mm 소총의 적층 제조 소음기와 같지만 구멍을 7.62mm 탄자에 맞게 넓혔습니다. 강철 고리로 짝이 맞는 소염기에 잠그며, 화약 가스는 마찬가지로 앞으로 내보냅니다.</HDG_M7_Suppressor_762.description>
 </LanguageData>

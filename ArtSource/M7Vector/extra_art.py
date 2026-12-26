@@ -8,14 +8,16 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "LegacyGraph"))
+sys.path[:0] = [os.path.join(HERE, "..", "LegacyGraph"), HERE]
 from svg_extract import extract_family  # noqa: E402
+from variants import variants  # noqa: E402
 
 CANVAS = (2620, 860)
 
 if __name__ == "__main__":
     with open(os.path.join(HERE, "traced.json"), encoding="utf-8") as f:
         parts = json.load(f)
+    parts.update(variants(parts))
     # The dark inside of the receiver, seen through the open ejection port.
     parts["receiver_inner"] = ['<path d="M1090,240 H1350 V345 H1090 Z" fill="#211c16"/>']
     only = {"g_m7_" + n for n in sys.argv[1:]}

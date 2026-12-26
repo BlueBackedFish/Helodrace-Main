@@ -672,7 +672,7 @@ namespace Helodrace.ModernWar.ModularGraph
             if (entry.part == null)
                 return entry.removes == null ? "HDG_Remove_Nothing".Translate().ToString()
                     : "HDG_Remove_Desc".Translate(entry.removes.LabelCap) + DroppedText(entry.dropped, entry.removes) + entry.setupChange;
-            string tip = entry.part.LabelCap + "\n" + entry.part.description;
+            string tip = entry.part.LabelCap + "\n" + entry.part.DescriptionWithEffects;
             if (entry.status == GraphTileStatus.Conflict && !entry.conflictReason.NullOrEmpty())
                 tip += "\n\n" + entry.conflictReason;
             if (entry.status == GraphTileStatus.NoMount) tip += "\n\n" + "HDG_Candidate_NoMountDesc".Translate(entry.missing);

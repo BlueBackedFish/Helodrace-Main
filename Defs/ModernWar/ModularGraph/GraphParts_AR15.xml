@@ -1132,6 +1132,7 @@
     <shared>true</shared>
     <internalStats><aimSpeed>-3.6</aimSpeed><momentOfInertia>0.003</momentOfInertia></internalStats>
     <sight><kind>FireControl</kind></sight>
+    <fireControl><baseAccuracy>0.5</baseAccuracy><minDistance>10</minDistance></fireControl>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_OpticM157</texPath>
