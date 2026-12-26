@@ -49,8 +49,8 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M7/HDG_M7_Bolt</texPath>
-        <offset>1078,213</offset>
-        <size>755,118</size>
+        <offset>1079,215</offset>
+        <size>753,115</size>
         <layer>10</layer>
         <motion>BoltCarrier</motion>
       </li>

@@ -19,10 +19,10 @@
     },
     "g_m7_bolt": {
       "file": "HDG_M7_Bolt.png",
-      "x": 1078,
-      "y": 213,
-      "w": 755,
-      "h": 118
+      "x": 1079,
+      "y": 215,
+      "w": 753,
+      "h": 115
     },
     "g_m7_charging_handle": {
       "file": "HDG_M7_ChargingHandle.png",
