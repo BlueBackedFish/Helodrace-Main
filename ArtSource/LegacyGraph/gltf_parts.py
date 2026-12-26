@@ -21,7 +21,9 @@ Nothing is drawn by hand on top of it. The result goes to
                    "fit_y": [{"rows": [[canvas y, shift px], ...], "at": [[model cm, share of the shift], ...]}, ...] (up and down, one after another: brings a
                             part onto a gun whose receiver is a little higher or lower than the model's; without "at" it holds along the whole part),
                    "marks": [{"box": [x0, y0, x1, y1] | "poly": [[x, y], ...] | "disc": [x, y, r], "round": corner px (of a "poly": how much of each side its corners take), "repeat": [count, step px], "tone": 0..1 of the ramp | "color": "#rrggbb"}, ...]
-                            (relief that the model has only in its texture: grooves, grip panels; placed where the texture shows it, before "warp" and "fit_y"; with "drawn": true where it is drawn, to meet a part of our own),
+                            (relief that the model has only in its texture: grooves, grip panels; placed where the texture shows it, before "warp" and "fit_y"; with "drawn": true where it is drawn, to meet a part of our own;
+                            with "path": "M x,y L x,y C x,y x,y x,y Z" it is a true curve where it is drawn, for what is round on the real part but cornered in the coarse
+                            mesh; "steel": true takes the tone from "steel_ramp"),
                    "above_bore": tone (what stands above the barrel's own round, such as a rib or a sight),
                    "behind": true (openings show the dark inside of the part, not what lies behind the gun),
                    "from_px": x (nothing is drawn behind this canvas x: the rear of a barrel that lies inside the receiver),
@@ -35,6 +37,7 @@ Nothing is drawn by hand on top of it. The result goes to
                    "within": [[x, y], ...] (only what lies inside this area where it is drawn), "cut": [[[x, y], ...], ...] (... and what does not belong to the part:
                             a piece that the model joins to it but that moves by itself),
                    "fill": [[[x, y], ...], ...] (areas where it is drawn that count as part of the outline: holes and teeth too fine to show),
+                   "carve": ["M x,y ... Z", ...] (true curves where they are drawn, cut out of the finished outline: a rounded opening or edge),
                    "small": canvas px² (a face smaller than this joins its neighbours),
                    "close_px": widest gap between two pieces that is painted over}}
 
@@ -428,10 +431,27 @@ def place(spec, canvas):
     return moved
 
 
+def curve(text):
+    """Points of an absolute SVG path of M, L, C and Z, a sixteenth of each curve apart."""
+    out = []
+    for kind, numbers in re.findall(r"([MLC])([^MLCZ]*)", text):
+        p = np.array(re.findall(r"-?[0-9.]+", numbers), float).reshape(-1, 2)
+        if kind != "C":
+            out += list(p)
+            continue
+        for b, c, d in p.reshape(-1, 3, 2):
+            a = out[-1]
+            out += [(1 - s) ** 3 * a + 3 * s * (1 - s) ** 2 * b + 3 * s * s * (1 - s) * c + s ** 3 * d for s in np.linspace(0, 1, 17)[1:]]
+    return np.array(out)
+
+
 def mark_shapes(base, offset, spec, moved):
     """The relief that only the texture shows, cut to the part's outline."""
     out = []
     for mark in spec.get("marks", ()):
+        if "path" in mark:
+            out.append(path(mark["path"], mark.get("color") or blend(spec["steel_ramp" if mark.get("steel") else "ramp"], mark["tone"])))
+            continue
         count, step = mark.get("repeat", (1, 0))
         area = Image.new("1", base.shape[::-1])
         draw = ImageDraw.Draw(area)
@@ -514,6 +534,8 @@ def shapes(objects, spec, canvas, folder=None):
         base |= area(points)
     if "line" in spec:
         base = straightened(np.where(base, 0, -1), spec["line"][0] * SS, not spec.get("crisp")) == 0
+    for text in spec.get("carve", ()):
+        base &= ~area(curve(text))
     outline, under = base.copy(), []
     if spec.get("behind"):
         whole = Image.fromarray(np.pad(~base, 1, constant_values=True).astype(np.uint8)).copy()
