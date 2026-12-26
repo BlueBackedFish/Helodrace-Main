@@ -1136,7 +1136,7 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/AR15/HDG_AR15_OpticM157</texPath>
-        <offset>670,-129</offset>
+        <offset>670,-118</offset>
         <size>641,279</size>
         <layer>19.5</layer>
       </li>

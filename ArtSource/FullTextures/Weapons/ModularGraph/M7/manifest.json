@@ -28,7 +28,7 @@
       "file": "HDG_M7_BarrelShort.png",
       "x": 1318,
       "y": 261,
-      "w": 659,
+      "w": 671,
       "h": 78
     },
     "g_m7_bolt": {
@@ -68,10 +68,10 @@
     },
     "g_m7_gas_block_short": {
       "file": "HDG_M7_GasBlockShort.png",
-      "x": 1671,
-      "y": 216,
-      "w": 262,
-      "h": 115
+      "x": 1768,
+      "y": 213,
+      "w": 225,
+      "h": 118
     },
     "g_m7_hammer": {
       "file": "HDG_M7_Hammer.png",
@@ -91,8 +91,8 @@
       "file": "HDG_M7_HandguardShort.png",
       "x": 1375,
       "y": 185,
-      "w": 538,
-      "h": 192
+      "w": 579,
+      "h": 185
     },
     "g_m7_magazine_25": {
       "file": "HDG_M7_Magazine25.png",

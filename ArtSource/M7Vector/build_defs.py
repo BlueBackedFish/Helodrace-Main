@@ -17,7 +17,7 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path[:0] = [os.path.join(REPO, "ArtSource", "LegacyGraph"), HERE]
 
 from graph_defs_common import L, P, S, fold, write_parts_xml  # noqa: E402
-from variants import HANDGUARD_SHORT, LONG, SHORT  # noqa: E402
+from variants import LONG, SHORT  # noqa: E402
 
 OUT = os.path.join(REPO, "Defs", "ModernWar", "ModularGraph", "GraphParts_M7.xml")
 TEX = "Weapons/ModularGraph/M7/"
@@ -197,15 +197,15 @@ PARTS = [
          extraXml=["<supportHand>1560~2000</supportHand>", "<supportHandHeight>205~357</supportHandHeight>",
                    "<freeFloatFront>%g</freeFloatFront>" % HANDGUARD_FRONT]),
     part("Handguard_M8", "handguard", "M8 M-LOK handguard",
-         "Short handguard of the M8, with the slanted cuts and M-LOK slots of the longer one. It leaves the muzzle of the 10.4-inch barrel free.",
+         "Short handguard of the M8. Slanted cuts let the heat out behind, M-LOK slots line the sides, and the front end is stepped back so that the gas valve can be reached. It leaves the muzzle of the 10.4-inch barrel free.",
          [L("g_m7_handguard_short", "handguard")], 0.32, default=False,
          internalStats=dict(aimStability=0.3, massPositionMeters=0.17),
          parents=[P("m7_handguard", HANDGUARD_SEAT, True)],
          sockets=[S("picatinny_handguard_top", slot(RAIL_TOP - 1, 1735.5), stepPixels=PITCH, minStep=1 - RAIL_TOP, maxStep=HANDGUARD_SLOTS - 6 - RAIL_TOP,
                     railTrack="hg_top", trackOriginStep=RAIL_TOP - 1),
-                  S("mlok_bottom", (1860, MLOK_SEAT[1]))],
-         extraXml=["<supportHand>1560~1870</supportHand>", "<supportHandHeight>205~357</supportHandHeight>",
-                   "<freeFloatFront>%g</freeFloatFront>" % (HANDGUARD_FRONT - HANDGUARD_SHORT)]),
+                  S("mlok_bottom", (1860, 350))],
+         extraXml=["<supportHand>1560~1910</supportHand>", "<supportHandHeight>205~357</supportHandHeight>",
+                   "<freeFloatFront>1954</freeFloatFront>"]),
     part("FlashHider", "muzzle", "M7 quick-detach flash hider",
          "Three-pronged flash hider with a tapered shoulder and lugs where a suppressor locks on.",
          [L("g_m7_muzzle", "muzzle")], 0.09,

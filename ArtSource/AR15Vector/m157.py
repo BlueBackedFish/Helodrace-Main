@@ -12,11 +12,11 @@ from gltf_parts import blend
 from extra_parts import dot, path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LEFT, RIGHT, SEAT = 36.6, 360.9, 237.0       # the ends of the tube and the seat on top of the rail, in points
+LEFT, RIGHT = 36.6, 360.9                     # the ends of the tube, in points
 SCALE = 10.5 * 2.54 * 24.0459 / (RIGHT - LEFT)
-REAR_BOLT = 129.5
+REAR_BOLT, BOLT_Y = 129.5, 233.4
 BOLT_X = 1070 - 9 * 24.05                    # the rear bolt lies in a rail slot; the front one eight slots ahead
-RAIL_TOP = 130
+RAIL_SLOT = 134                              # half way down the teeth: the bolts pass through the slots
 BODY = ["#473a2a", "#6b5b42", "#87755a", "#9f8c6c", "#b8a581"]      # sand of the housing, a little greener than the rifle
 TAN = ["#4a3527", "#7c5a42", "#90694c", "#a87d5a", "#ba906c"]       # the copper of the rifle's grip: focus ring and mount
 STEEL = ["#17191c", "#26292c", "#33363b", "#3f4348", "#4d5157"]
@@ -32,7 +32,7 @@ def x_px(x):
 
 
 def y_px(y):
-    return RAIL_TOP + (y - SEAT) * SCALE
+    return RAIL_SLOT + (y - BOLT_Y) * SCALE
 
 
 def shapes(down):
@@ -72,5 +72,5 @@ def shapes(down):
     front = REAR_BOLT + 8 * 24.05 / SCALE
     for x in (REAR_BOLT, front):                                                                        # clamp bolts
         out += [face(STEEL, .45, "M %g 226.2 L %g 226.2 L %g 233.4 L %g 240.6 L %g 240.6 L %g 233.4 Z" % (x - 4.2, x + 4.2, x + 8.4, x + 4.2, x - 4.2, x - 8.4)),
-                circle(STEEL, .95, x, 233.4, 4.2)]
+                circle(STEEL, .95, x, BOLT_Y, 4.2)]
     return out

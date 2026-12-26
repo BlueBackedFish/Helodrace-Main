@@ -21,7 +21,7 @@
   <HDG_M7_Barrel_762_16.label>M7 16인치 총열 (7.62x51mm)</HDG_M7_Barrel_762_16.label>
   <HDG_M7_Barrel_762_16.description>길이 406mm의 긴 7.62mm 탄약용 총열과 가스 블록입니다. 예전 탄약의 힘을 더 끌어내고 총을 안정시키지만, 총열덮개 앞으로 길게 나와 총구 쪽이 무겁습니다.</HDG_M7_Barrel_762_16.description>
   <HDG_M7_Handguard_M8.label>M8 M-LOK 총열덮개</HDG_M7_Handguard_M8.label>
-  <HDG_M7_Handguard_M8.description>M8용 짧은 총열덮개입니다. 비스듬한 구멍과 M-LOK 홈은 긴 것과 같습니다. 10.4인치 총열의 총구를 가리지 않습니다.</HDG_M7_Handguard_M8.description>
+  <HDG_M7_Handguard_M8.description>M8용 짧은 총열덮개입니다. 뒤쪽의 비스듬한 구멍이 열을 식히고 옆면에 M-LOK 홈이 나 있으며, 앞 끝 위쪽이 뒤로 물러나 있어 가스 조절기에 손이 닿습니다. 10.4인치 총열의 총구를 가리지 않습니다.</HDG_M7_Handguard_M8.description>
   <HDG_M7_FlashHider_762.label>7.62mm 신속 분리식 소염기</HDG_M7_FlashHider_762.label>
   <HDG_M7_FlashHider_762.description>7.62mm 탄자에 맞춰 뚫은 세 갈래 소염기입니다. 소음기를 거는 경사진 턱과 돌기는 6.8mm용과 같습니다.</HDG_M7_FlashHider_762.description>
   <HDG_M7_Suppressor_762.label>7.62mm 신속 분리식 소음기</HDG_M7_Suppressor_762.label>

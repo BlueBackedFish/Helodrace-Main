@@ -155,19 +155,19 @@
     <gasDrive>1.14</gasDrive>
     <gasSystem>true</gasSystem>
     <required>true</required>
-    <muzzle>1976,300</muzzle>
+    <muzzle>1988,300</muzzle>
     <internalStats><massPositionMeters>0.18</massPositionMeters></internalStats>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M7/HDG_M7_BarrelShort</texPath>
         <offset>1318,261</offset>
-        <size>659,78</size>
+        <size>671,78</size>
         <layer>11</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M7/HDG_M7_GasBlockShort</texPath>
-        <offset>1671,216</offset>
-        <size>262,115</size>
+        <offset>1768,213</offset>
+        <size>225,118</size>
         <layer>11.5</layer>
       </li>
     </layers>
@@ -179,7 +179,7 @@
       </li>
     </parents>
     <sockets>
-      <li><type>m7_muzzle</type><point>1956.4,300</point></li>
+      <li><type>m7_muzzle</type><point>1968.6,300</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
@@ -301,20 +301,20 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M7_Handguard_M8</defName>
     <label>M8 M-LOK handguard</label>
-    <description>Short handguard of the M8, with the slanted cuts and M-LOK slots of the longer one. It leaves the muzzle of the 10.4-inch barrel free.</description>
+    <description>Short handguard of the M8. Slanted cuts let the heat out behind, M-LOK slots line the sides, and the front end is stepped back so that the gas valve can be reached. It leaves the muzzle of the 10.4-inch barrel free.</description>
     <family>M7</family>
     <slot>handguard</slot>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.32</massKg>
     <internalStats><aimStability>0.3</aimStability><massPositionMeters>0.17</massPositionMeters></internalStats>
-    <supportHand>1560~1870</supportHand>
+    <supportHand>1560~1910</supportHand>
     <supportHandHeight>205~357</supportHandHeight>
-    <freeFloatFront>1912.7</freeFloatFront>
+    <freeFloatFront>1954</freeFloatFront>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M7/HDG_M7_HandguardShort</texPath>
         <offset>1375,185</offset>
-        <size>538,192</size>
+        <size>579,185</size>
         <layer>16</layer>
       </li>
     </layers>
@@ -327,7 +327,7 @@
     </parents>
     <sockets>
       <li><type>picatinny_handguard_top</type><point>1807.7,190</point><stepPixels>24.05</stepPixels><minStep>-3</minStep><maxStep>3</maxStep><railTrack>hg_top</railTrack><trackOriginStep>3</trackOriginStep></li>
-      <li><type>mlok_bottom</type><point>1860,356.5</point></li>
+      <li><type>mlok_bottom</type><point>1860,350</point></li>
     </sockets>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
