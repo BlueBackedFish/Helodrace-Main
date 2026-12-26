@@ -103,20 +103,17 @@ def m8_handguard(parts):
         # the receiver behind the rearmost windows
         shape("#503e2c", "M1406,294 L1430,294 L1430,309.6 L1406,309.6 Z M1402,249 L1438,249 L1438,278 L1402,278 Z"),
         # the flat side, down to the bevel
-        shape("#b59574", "M1375.25,275.6 L%g,275.6 L%g,%g L1499,%g L1474,344 L1456,358.6 L1384,358.6 L1390.6,341 L1390.6,326 L1375.25,303.5 Z" % (front, front, bevel + 1, bevel + 1),
+        shape("#b59574", "M1375.25,278 L1700,278 L1745,283.4 L%g,283.4 L%g,%g L1499,%g L1474,344 L1456,358.6 L1384,358.6 L1390.6,341 L1390.6,326 L1375.25,303.5 Z" % (front, front, bevel + 1, bevel + 1),
               side + low),
-        # the slanted top behind the raised front
-        shape("#a28464", "M1375.25,278.2 L1375.25,235 C1375.25,233.4 1376.2,232.5 1378,232.5 L1398.6,232.5 C1400.4,232.5 1400.6,234.1 1403,234.1 "
-                         "L1752,234.1 L1735,278.2 Z", slanted),
-        shape("#907456", "M1401,234.1 L1748,234.1 L1748,242.9 L1401,242.9 Z"),
-        # the raised front, stepped back at the muzzle for the gas valve
-        shape("#997d5d", "M1712,234.1 L1716,234.1 C1723,234.1 1727,233.4 1730,230.6 L1735,225.6 C1736.6,224 1737,222.6 1737,220.6 L1737,207 "
-                         "L%g,207 L%g,%g Q%g,%g %g,%g L%g,%g L1731,%g L1750.5,234.1 Z"
-              % (top_front, top_front, py(325), top_front, py(345), px(2150), py(354), front, crease, crease), hump),
+        # the slanted top, one face from the rear screw to the muzzle, stepped back there for the gas valve
+        shape("#997d5d", "M1375.25,278.4 L1375.25,235 C1375.25,233.4 1376.2,232.5 1378,232.5 L1398.6,232.5 C1400.4,232.5 1400.6,234.1 1403,234.1 "
+                         "L1729,234.1 Q1731.4,234.1 1732.4,231.9 L1738.6,217.5 L1738.6,207 "
+                         "L%g,207 L%g,%g Q%g,%g %g,%g L%g,%g L1745,%g L1700,278.4 Z"
+              % (top_front, top_front, py(325), top_front, py(345), px(2150), py(354), front, crease, crease), slanted + hump),
         # the bevel along the bottom
         shape("#80674b", "M1384,357.6 L1456,357.6 C1467,349 1474,322.6 1499,%g L%g,%g L%g,%g L1494,%g C1481,%g 1472,358 1455.6,369.8 L1388.7,369.8 Z"
               % (bevel, front, bevel, px(2230), py(672), py(672), py(672)), under),
-        shape("#82684c", "M1703.75,193 L1912.8,193 L%g,203 L%g,207.6 L1745,207.6 C1740,207.6 1737,211 1737,217 C1736.4,216 1735,215.5 1732.6,215.5 "
+        shape("#82684c", "M1703.75,193 L1912.8,193 L%g,203 L%g,207.6 L1743,207.6 L1739.6,215.5 "
                          "L1706,215.5 C1704.5,215.5 1703.75,214.7 1703.75,213.2 Z" % (top_front, top_front)),
         shape("#80674b", teeth),
         shape("#53412e", "M1703.75,194.3 L1914.2,194.3 L1921.2,200.8 L1703.75,200.8 Z"),
