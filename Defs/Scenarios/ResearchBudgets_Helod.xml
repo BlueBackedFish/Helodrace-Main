@@ -10,19 +10,19 @@
     <baseCosts>
       <AirConditioning>700</AirConditioning>
       <BlowbackOperation>1700</BlowbackOperation>
-      <DeepDrilling>1700</DeepDrilling>
-      <Electricity>8200</Electricity>
-      <FlakArmor>7900</FlakArmor>
+      <DeepDrilling>1400</DeepDrilling>
+      <Electricity>7200</Electricity>
+      <FlakArmor>20800</FlakArmor>
       <GasOperation>2100</GasOperation>
-      <Gunsmithing>3200</Gunsmithing>
+      <Gunsmithing>2700</Gunsmithing>
       <Machining>1800</Machining>
-      <MedicineProduction>4000</MedicineProduction>
+      <MedicineProduction>3700</MedicineProduction>
       <MicroelectronicsBasics>3200</MicroelectronicsBasics>
-      <Mortars>7700</Mortars>
-      <MultibarrelWeapons>17000</MultibarrelWeapons>
-      <PrecisionRifling>9700</PrecisionRifling>
-      <SterileMaterials>5100</SterileMaterials>
-      <ToxGas MayRequire="Ludeon.RimWorld.Biotech">5200</ToxGas>
+      <Mortars>7400</Mortars>
+      <MultibarrelWeapons>16200</MultibarrelWeapons>
+      <PrecisionRifling>9400</PrecisionRifling>
+      <SterileMaterials>4300</SterileMaterials>
+      <ToxGas MayRequire="Ludeon.RimWorld.Biotech">4400</ToxGas>
     </baseCosts>
   </Helodrace.HelodScenarioResearchBudgetDef>
 </Defs>

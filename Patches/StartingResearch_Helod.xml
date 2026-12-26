@@ -52,4 +52,63 @@
     </value>
   </Operation>
 
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/ResearchProjectDef[defName="Stonecutting"]/tags</xpath>
+    <value>
+      <li>HD_HelodWildWestScenarioStart</li>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/ResearchProjectDef[defName="PassiveCooler"]/tags</xpath>
+    <value>
+      <li>HD_HelodWildWestScenarioStart</li>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/ResearchProjectDef[defName="Pemmican"]/tags</xpath>
+    <value>
+      <li>HD_HelodWildWestScenarioStart</li>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/ResearchProjectDef[defName="TreeSowing"]/tags</xpath>
+    <value>
+      <li>HD_HelodWildWestScenarioStart</li>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/ResearchProjectDef[defName="Brewing"]</xpath>
+    <value>
+      <tags>
+        <li>HD_HelodWildWestScenarioStart</li>
+      </tags>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/ResearchProjectDef[defName="HelodIngredientExtraction"]</xpath>
+    <value>
+      <tags>
+        <li>HD_HelodWildWestScenarioStart</li>
+      </tags>
+    </value>
+  </Operation>
+
+  <!-- Fishing exists only with Odyssey. -->
+  <Operation Class="PatchOperationFindMod">
+    <mods>
+      <li>Odyssey</li>
+    </mods>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/ResearchProjectDef[defName="Fishing"]/tags</xpath>
+      <value>
+        <li>HD_HelodWildWestScenarioStart</li>
+      </value>
+    </match>
+  </Operation>
+
 </Patch>

@@ -30,7 +30,7 @@ public sealed partial class Checks
         foreach(var row in policy.GetProperty("restored_vanilla").EnumerateArray())
             Check(Def<ResearchProjectDef>(row.GetProperty("name").GetString()).baseCost==row.GetProperty("base").GetSingle(),
                 "Unlinked base-game research keeps its base-game cost: "+row.GetProperty("name").GetString());
-        Check(electricity.Cost==8200 && electricity.CostApparent==12300, "UI apparent cost includes tech penalty exactly once");
+        Check(electricity.Cost==7200 && electricity.CostApparent==10800, "UI apparent cost includes tech penalty exactly once");
         Check(Def<ResearchProjectDef>("HelodHighElectronics").Cost==1500 && Def<ResearchProjectDef>("HelodHighElectronics").CostApparent==2250, "Helod milestone has its own budget and the same medieval factor");
         var manager=Find.ResearchManager;
         manager.ResetAllProgress(); DebugSettings.fastResearch=false; Find.Storyteller.difficulty.researchSpeedFactor=1;

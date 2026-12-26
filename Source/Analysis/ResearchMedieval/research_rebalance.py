@@ -16,17 +16,20 @@ import argparse, json, math, re, xml.etree.ElementTree as E
 from pathlib import Path
 
 FACTOR = 1.5        # CostFactor(Medieval) for Industrial and later research.
-OLD_FACTOR = 2.0    # CostFactor(Neolithic) used before this change.
+OLD_FACTOR = 1.5    # The costs being replaced already use the medieval factor.
 DAY = 495           # Research points per 24 h at speed 1 (Docs/I_Research_Balance.md).
 
 # Era tiers. Start-completed foundations keep their values.
 values = {
     # Start (completed by the scenario through its vanilla links).
     'HelodFrontierSpirit': 100, 'HelodMechanicalEngineering': 500, 'HelodExperimentalAnalysis': 500,
-    # Frontier: first power, metal, cells, oil and breech-loading arms.
-    'HelodIronMaking': 600, 'HelodSteamEngine': 700, 'HelodBasicMachineTool': 500, 'HelodPrimaryCell': 400,
-    'HelodIngredientExtraction': 500, 'HelodTelegraph': 500, 'HelodLineShaft': 600,
-    'HelodBreechLoadingGun': 500, 'HelodBasicOilDevelopment': 700,
+    'HelodIngredientExtraction': 500,
+    # Gateways: everything up to the oil well and the telegraph together costs
+    # vanilla Electricity (1600), the same first hurdle as a medieval colony.
+    'HelodIronMaking': 300, 'HelodSteamEngine': 400, 'HelodBasicOilDevelopment': 400,
+    'HelodPrimaryCell': 200, 'HelodTelegraph': 300,
+    # Frontier: machine tools, shafts and breech-loading arms.
+    'HelodBasicMachineTool': 500, 'HelodLineShaft': 600, 'HelodBreechLoadingGun': 500,
     # Late frontier industry.
     'HelodMetalCuttingMachine': 800, 'HelodMetalFormingMachine': 800, 'HelodLeverAction': 600,
     'HelodHeatPump': 700, 'HelodLargeSteamEngine': 900, 'HelodBasicEngine': 1100,
@@ -46,6 +49,7 @@ values = {
     'HelodSpecialOperationsWeapons': 1500, 'HelodFlakJacket': 1200, 'HelodLowHeadSet': 1000,
     'HelodLowVelocityGrenades': 1100, 'HelodIndustrialAutomation': 2500,
     # Modern.
+    'HelodModernTech': 2400,
     'HelodHighAutomaticRifle': 1800, 'HelodPASGT': 1800, 'HelodModernDiversionaryGrenades': 1400,
     'HelodModernOffensiveGrenades': 1500, 'HelodAdvancedWeaponOptics': 2000,
     'HelodLaserTargetDesignators': 2400, 'HelodAdvancedAmmunition': 2000,
@@ -98,8 +102,9 @@ def close(known):
         if known == before: return known
 
 
-# Start tags are added by Patches/StartingResearch_Helod.xml, so read them from the loaded snapshot.
-free = close({n for n, x in snapshot.items() if 'HD_HelodWildWestScenarioStart' in x['tags']})
+# Projects that Patches/StartingResearch_Helod.xml completes at the start.
+free = close(set(re.findall(r'ResearchProjectDef\[defName="(\w+)"\]',
+                            Path('Patches/StartingResearch_Helod.xml').read_text(encoding='utf-8'))))
 
 
 def spend(targets, cost, known=None):
@@ -138,6 +143,10 @@ for left, right in links:
     assert a == b, (left, a, b)
 
 
+gateway, _ = spend(['HelodBasicOilDevelopment', 'HelodTelegraph'], base)
+assert gateway == native['Electricity']['baseCost'], gateway
+
+
 def report():
     print('Helod base total', int(sum(h['cost'] for h in helod.values())), '->', sum(values.values()))
     print('\nMilestone work (start completed excluded), normalized 24 h days at speed 1')
@@ -172,7 +181,7 @@ def write():
         return f'      <{n} MayRequire="{dlc}">{c}</{n}>\n' if dlc else f'      <{n}>{c}</{n}>\n'
     body = ''.join(entry(n, c) for n, c in sorted(budgets.items()))
     text = re.sub(r'(<baseCosts>\n).*?(\s*</baseCosts>)', lambda m: m.group(1) + body.rstrip('\n') + m.group(2), text, flags=re.S)
-    p.write_bytes(text.encode('utf-8'))
+    p.write_text(text, encoding='utf-8', newline='\r\n')
     # Policy read by the actual-game checks (Source/Tests/StageI/ResearchChecks.cs).
     changes = [dict(name=n, source=native[n]['source'], base_before=native[n]['baseCost'], base_after=c)
                for n, c in sorted(budgets.items())]

@@ -17,19 +17,19 @@
       "name": "DeepDrilling",
       "source": "ludeon.rimworld",
       "base_before": 1000,
-      "base_after": 1700
+      "base_after": 1400
     },
     {
       "name": "Electricity",
       "source": "ludeon.rimworld",
       "base_before": 1600,
-      "base_after": 8200
+      "base_after": 7200
     },
     {
       "name": "FlakArmor",
       "source": "ludeon.rimworld",
       "base_before": 1200,
-      "base_after": 7900
+      "base_after": 20800
     },
     {
       "name": "GasOperation",
@@ -41,7 +41,7 @@
       "name": "Gunsmithing",
       "source": "ludeon.rimworld",
       "base_before": 500,
-      "base_after": 3200
+      "base_after": 2700
     },
     {
       "name": "Machining",
@@ -53,7 +53,7 @@
       "name": "MedicineProduction",
       "source": "ludeon.rimworld",
       "base_before": 1500,
-      "base_after": 4000
+      "base_after": 3700
     },
     {
       "name": "MicroelectronicsBasics",
@@ -65,31 +65,31 @@
       "name": "Mortars",
       "source": "ludeon.rimworld",
       "base_before": 2000,
-      "base_after": 7700
+      "base_after": 7400
     },
     {
       "name": "MultibarrelWeapons",
       "source": "ludeon.rimworld",
       "base_before": 2600,
-      "base_after": 17000
+      "base_after": 16200
     },
     {
       "name": "PrecisionRifling",
       "source": "ludeon.rimworld",
       "base_before": 1400,
-      "base_after": 9700
+      "base_after": 9400
     },
     {
       "name": "SterileMaterials",
       "source": "ludeon.rimworld",
       "base_before": 600,
-      "base_after": 5100
+      "base_after": 4300
     },
     {
       "name": "ToxGas",
       "source": "ludeon.rimworld.biotech",
       "base_before": 600,
-      "base_after": 5200
+      "base_after": 4400
     },
     {
       "name": "HelodAdvancedAmmunition",
@@ -149,7 +149,7 @@
       "name": "HelodBasicOilDevelopment",
       "source": "bluebackedfish.helodrace.main",
       "base_before": 700.0,
-      "base_after": 700
+      "base_after": 400
     },
     {
       "name": "HelodBasicPetrochemistry",
@@ -275,7 +275,7 @@
       "name": "HelodIronMaking",
       "source": "bluebackedfish.helodrace.main",
       "base_before": 600.0,
-      "base_after": 600
+      "base_after": 300
     },
     {
       "name": "HelodLargeSteamEngine",
@@ -392,6 +392,12 @@
       "base_after": 1500
     },
     {
+      "name": "HelodModernTech",
+      "source": "bluebackedfish.helodrace.main",
+      "base_before": 2400.0,
+      "base_after": 2400
+    },
+    {
       "name": "HelodMultiTaskMachining",
       "source": "bluebackedfish.helodrace.main",
       "base_before": 3200.0,
@@ -413,7 +419,7 @@
       "name": "HelodPrimaryCell",
       "source": "bluebackedfish.helodrace.main",
       "base_before": 400.0,
-      "base_after": 400
+      "base_after": 200
     },
     {
       "name": "HelodRemoteWeaponControl",
@@ -455,13 +461,13 @@
       "name": "HelodSteamEngine",
       "source": "bluebackedfish.helodrace.main",
       "base_before": 700.0,
-      "base_after": 700
+      "base_after": 400
     },
     {
       "name": "HelodTelegraph",
       "source": "bluebackedfish.helodrace.main",
       "base_before": 500.0,
-      "base_after": 500
+      "base_after": 300
     },
     {
       "name": "HelodTotalSynthesisMedicine",

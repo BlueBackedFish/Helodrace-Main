@@ -95,7 +95,9 @@ internal static class Program
                 foreach (string excluded in new[] { "Fabrication", "AdvancedFabrication", "ShipBasics", "PoweredArmor",
                     "HelodIndustrialAutomation", "HelodMultiTaskMachining", "HelodHighAutomaticRifle", "HelodWireGuidedMissile", "HelodPASGT",
                     "HelodLowVelocityGrenades", "HelodAdvancedAmmunition", "HelodRemoteWeaponControl" })
-                    Check(!projects[excluded].IsFinished, id + " does not grant unrelated later research " + excluded);
+                    // Vanilla flak armor is linked to PASGT itself.
+                    if (id != "HD_Link_FlakArmor" || excluded != "HelodPASGT")
+                        Check(!projects[excluded].IsFinished, id + " does not grant unrelated later research " + excluded);
                 int calls = Find.ResearchManager.FinishCalls;
                 LinkedResearchUtility.Synchronize(Find.ResearchManager);
                 Check(Find.ResearchManager.FinishCalls == calls, "Repeated synchronization is idempotent: " + id);
@@ -204,10 +206,14 @@ internal static class Program
         new LinkedResearchGameComponent(new Game()).StartedNewGame();
         Check(projects["AirConditioning"].IsFinished, "New games synchronize the complete Helod path");
         Reset();
-        foreach (string id in new[] { "ComplexFurniture", "ComplexClothing", "Smithing", "HelodFrontierSpirit",
-            "HelodMechanicalEngineering", "HelodExperimentalAnalysis" }) projects[id].IsFinished = true;
+        // Fishing needs Odyssey, which these definitions leave out.
+        var starting = XDocument.Load("Patches/StartingResearch_Helod.xml").Descendants("xpath")
+            .Select(path => path.Value.Split('"')[1]).Where(id => id != "Fishing").ToList();
+        Check(starting.Count == 12, "Wild West starts with twelve Core and Helod projects");
+        foreach (string id in starting) projects[id].IsFinished = true;
         new LinkedResearchGameComponent(new Game()).StartedNewGame();
-        Check(projects.Values.Count(project => project.IsFinished) == 6, "Wild West starting research grants no additional tiers");
+        Check(projects["DrugProduction"].IsFinished && projects.Values.Count(project => project.IsFinished) == 13,
+            "Wild West starting research adds only drug production, linked to ingredient extraction");
     }
 
     private static void PrerequisitePropagation()

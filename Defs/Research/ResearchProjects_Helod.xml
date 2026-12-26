@@ -48,7 +48,7 @@
         <defName>HelodSteamEngine</defName>
         <label>Harnessing the fire</label>
         <description>Develops steam engines that supply rotary power to industrial machinery.</description>
-        <baseCost>700</baseCost>
+        <baseCost>400</baseCost>
         <techLevel>Industrial</techLevel>
         <prerequisites>
             <li>HelodIronMaking</li>
@@ -94,7 +94,7 @@
         <defName>HelodPrimaryCell</defName>
         <label>Lightning in a bottle</label>
         <description>Develops disposable cells that convert chemical energy into electrical power.</description>
-        <baseCost>400</baseCost>
+        <baseCost>200</baseCost>
         <techLevel>Industrial</techLevel>
         <prerequisites>
             <li>HelodExperimentalAnalysis</li>
@@ -108,7 +108,7 @@
         <defName>HelodBasicOilDevelopment</defName>
         <label>Blood of the Iron Age</label>
         <description>Develops early oilfield prospecting, drilling and well equipment for extracting crude oil.</description>
-        <baseCost>700</baseCost>
+        <baseCost>400</baseCost>
         <techLevel>Industrial</techLevel>
         <prerequisites>
             <li>HelodSteamEngine</li>
@@ -141,7 +141,7 @@
         <defName>HelodTelegraph</defName>
         <label>The Victorian internet</label>
         <description>Carries coded messages over wires using Morse signals.</description>
-        <baseCost>500</baseCost>
+        <baseCost>300</baseCost>
         <techLevel>Industrial</techLevel>
         <prerequisites>
             <li>HelodPrimaryCell</li>
@@ -201,7 +201,7 @@
         <defName>HelodIronMaking</defName>
         <label>The Bones of the Machine</label>
         <description>Unlocks the basic processes needed to smelt and refine iron for frontier industry.</description>
-        <baseCost>600</baseCost>
+        <baseCost>300</baseCost>
         <techLevel>Industrial</techLevel>
         <prerequisites>
             <li>HelodMechanicalEngineering</li>

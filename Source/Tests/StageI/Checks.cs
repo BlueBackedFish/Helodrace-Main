@@ -47,8 +47,8 @@ public sealed partial class Checks : GameComponent
                 Check(notes.Spawned && notes.stackCount == 600 && notes.MarketValue == 5, "Native save/load preserves cash quantity and purchasing value");
                 Check(Math.Abs(Wealth() - baseline - 750) < .1, "Cash wealth discount remains correct after save/load");
                 Check(Find.Scenario.AllParts.OfType<ScenPart_ResearchTechBaseline>().Count() == 1
-                    && Def<ResearchProjectDef>("Electricity").baseCost == 8200
-                    && Def<ResearchProjectDef>("Electricity").CostApparent == 12300,
+                    && Def<ResearchProjectDef>("Electricity").baseCost == 7200
+                    && Def<ResearchProjectDef>("Electricity").CostApparent == 10800,
                     "Medieval research baseline and Helod base-game budgets survive native scenario save/load exactly once");
                 Finish(); return;
             }
@@ -90,7 +90,7 @@ public sealed partial class Checks : GameComponent
                 bench=p.requiredResearchBuilding?.defName, tags=p.tags?.Select(x => x.defName).ToArray() ?? Array.Empty<string>()
             }).OrderBy(x => x.name).ToArray();
             File.WriteAllText(Path.Combine(output, "research-current.json"), JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented=true }));
-            Check(data.Count(p => p.name.StartsWith("Helod")) == 66, "Export all 66 Helod projects alongside effective vanilla costs and tech penalties");
+            Check(data.Count(p => p.name.StartsWith("Helod")) == 67, "Export all 67 Helod projects alongside effective vanilla costs and tech penalties");
             Check(Def<ResearchProjectDef>("Electricity").CostApparent == Def<ResearchProjectDef>("Electricity").baseCost * 1.5f, "Scenario electricity uses native medieval penalty 1.5 times, with raw completion cost preserved");
         }
         finally { Current.Game.Scenario = old; }
