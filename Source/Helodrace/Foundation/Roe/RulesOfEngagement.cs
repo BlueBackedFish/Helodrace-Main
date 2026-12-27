@@ -32,7 +32,8 @@ namespace Helodrace.Foundation.Roe
                 id = operationId ?? "",
                 label = operationLabel.NullOrEmpty() ? map.Parent?.LabelCap ?? "" : operationLabel,
                 rules = rules,
-                startTick = GenTicks.TicksGame
+                startTick = GenTicks.TicksGame,
+                realTime = FocusMap.ActiveMap == map
             });
             if (announce)
                 Find.LetterStack.ReceiveLetter("HD_Roe_BeginLabel".Translate(rules.LabelCap),

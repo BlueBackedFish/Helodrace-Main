@@ -148,6 +148,7 @@
     <defName>HD_Letterbox_Helicopter</defName>
     <sustain>true</sustain>
     <maxSimultaneous>1</maxSimultaneous>
+    <priorityMode>PrioritizeNearest</priorityMode>
     <subSounds>
       <li>
         <onCamera>true</onCamera>

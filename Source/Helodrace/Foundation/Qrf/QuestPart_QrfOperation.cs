@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Helodrace.Foundation.Letterbox;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
@@ -125,7 +126,7 @@ namespace Helodrace.Foundation.Qrf
             }
         }
 
-        /// <summary>Sends the team off. The map is generated behind the loading screen.</summary>
+        /// <summary>Sends the team off: the flight scene first, then the map is generated behind the loading screen.</summary>
         public bool TryDeploy(IEnumerable<Pawn> chosen)
         {
             List<Pawn> boarding = chosen.Where(QrfTeam.CanBoard).Distinct().Take(maxTeam).ToList();
@@ -142,13 +143,30 @@ namespace Helodrace.Foundation.Qrf
 
             departing = true;
             QrfEvents.RaiseDeparting(quest, boarding);
+            LetterboxScenes.Open(new LetterboxRequest(LetterboxSceneDefOf.HD_Letterbox_Helicopter)
+            {
+                PauseGame = true,
+                OnFinished = _ => QueueLanding(boarding, tile)
+            }.Cast("passenger", boarding));
+            return true;
+        }
+
+        private void QueueLanding(List<Pawn> boarding, PlanetTile tile)
+        {
+            // The scene also closes when the player leaves the game.
+            if (Verse.Current.ProgramState != ProgramState.Playing || !Find.QuestManager.QuestsListForReading.Contains(quest)
+                || quest.State != QuestState.Ongoing || phase != QrfPhase.Boarding)
+            {
+                departing = false;
+                return;
+            }
+
             LongEventHandler.QueueLongEvent(() => Land(boarding, tile), "GeneratingMapForNewEncounter", false, e =>
             {
                 Log.Error("[Helodrace] QRF operation could not be set up: " + e);
                 departing = false;
                 Finish(QrfOutcome.Cancelled);
             });
-            return true;
         }
 
         private void Land(List<Pawn> boarding, PlanetTile tile)

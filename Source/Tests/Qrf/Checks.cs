@@ -5,7 +5,10 @@ using System.IO;
 using System.Linq;
 using HarmonyLib;
 using Helodrace.Foundation;
+using Helodrace.Foundation.Letterbox;
 using Helodrace.Foundation.Qrf;
+using Helodrace.Foundation.Roe;
+using Helodrace.Foundation.Suspects;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
@@ -19,7 +22,7 @@ public sealed class Checks : GameComponent
 {
     static IEnumerator run;
     static bool finished, loading;
-    static int failures;
+    static int failures, flights, sceneFrames;
     static string output;
     static readonly List<string> events = new List<string>();
     public Checks(Game game) { }
@@ -34,6 +37,15 @@ public sealed class Checks : GameComponent
         if (finished || Current.ProgramState != ProgramState.Playing || Find.CurrentMap == null || LongEventHandler.AnyEventNowOrWaiting
             || !GenCommandLine.TryGetCommandLineArg("hdQrf", out output)) return;
         loading = false;
+        // The flight scene comes before every landing: looked at once, then closed.
+        if (LetterboxScenes.IsOpen)
+        {
+            if (sceneFrames++ == 0) flights++;
+            if (flights == 1 && sceneFrames == 150) UnityEngine.ScreenCapture.CaptureScreenshot(Path.Combine(output, "flight.png"));
+            if (flights > 1 || sceneFrames > 170) LetterboxScenes.Close();
+            return;
+        }
+        sceneFrames = 0;
         try
         {
             if (run == null)
@@ -60,6 +72,12 @@ public sealed class Checks : GameComponent
     static Map Home => Find.Maps.First(m => m.IsPlayerHome);
     static List<Pawn> Enemies(QuestPart_QrfOperation op) => op.Map.mapPawns.SpawnedPawnsInFaction(op.attacker).ToList();
     static void KillEnemies(QuestPart_QrfOperation op) { foreach (Pawn p in Enemies(op)) p.Kill(null); }
+
+    static void GiveUp(Pawn suspect)
+    {
+        var record = (SuspectRecord)AccessTools.Method(typeof(GameComponent_Suspects), "RecordOf").Invoke(Current.Game.GetComponent<GameComponent_Suspects>(), new object[] { suspect });
+        record.Status.State = SuspectState.Surrendered;
+    }
 
     static List<Pawn> Recruit(int count)
     {
@@ -134,13 +152,23 @@ public sealed class Checks : GameComponent
         List<Pawn> team = Recruit(3);
         Pawn resident = Home.mapPawns.FreeColonistsSpawned.First(p => !team.Contains(p));
         Check(op.TryDeploy(team), "The team departs");
+        Check(LetterboxScenes.IsOpen && op.Map == null, "The flight is shown before the map is generated");
         yield return null;
+        Check(flights == 1, "The landing waits for the flight scene");
 
         // ---- Landing ----
         Map field = op.Map;
         Check(field != null && op.Phase == QrfPhase.Engaged && FocusMap.ActiveMap == field && Find.CurrentMap == field, "The focused engagement runs on the new map");
         Check(team.All(p => p.Spawned && p.Map == field && p.Drafted && p.Position.InHorDistOf(op.LandingZone, 11.9f)), "The team stands drafted at the landing zone");
         Check(op.Detachment.Count == 3 && op.Detachment.All(p => p.Spawned && p.Faction == high && !p.HostileTo(Faction.OfPlayer)), "The detachment is there: " + op.Detachment.Count + " " + op.Detachment[0].kindDef.defName);
+        string operationId = "qrf-" + quest.id;
+        Check(RulesOfEngagement.OperationOn(field)?.id == operationId, "Rules of engagement apply on the battlefield");
+        Pawn suspect = Enemies(op)[0];
+        SuspectRegistry.Designate(suspect);
+        Check(RoePeople.StatusOf(suspect) == RoePersonStatus.Combatant, "An armed suspect may be engaged");
+        GiveUp(suspect);
+        Check(SuspectRegistry.HasSurrendered(suspect) && RoePeople.StatusOf(suspect) == RoePersonStatus.Protected, "A suspect who gave up is protected by the rules");
+        SuspectRegistry.Clear(suspect);
         IntVec3 middle = op.Detachment[0].Position;
         List<Pawn> enemies = Enemies(op);
         Check(enemies.Count > 0 && enemies.All(p => p.GetLord()?.LordJob is LordJob_AssaultColony), "The attackers are there: " + enemies.Count);
@@ -178,6 +206,7 @@ public sealed class Checks : GameComponent
         quest = Find.QuestManager.QuestsListForReading.First(q => q.id == questId);
         op = Part(quest); field = op.Map;
         Check(op.Phase == QrfPhase.Engaged && FocusMap.ActiveMap == field && op.Team.Count == 3, "The operation survives a save and load");
+        Check(RulesOfEngagement.OperationOn(field)?.id == operationId, "So do the rules of engagement");
 
         // ---- Held ----
         if (!op.Detachment.Any(p => !p.Dead)) Write("  the detachment fell before the load");
@@ -196,6 +225,13 @@ public sealed class Checks : GameComponent
         Check(alert.GetReport().active, "The alert offers the flight home: " + alert.GetLabel());
         op.Extract();
         Check(!FocusMap.Active && Find.CurrentMap == home, "The flight home ends the focus");
+        RoeReport report = RulesOfEngagement.ReportFor(operationId);
+        Check(report != null && report.realTime && !RulesOfEngagement.IsActive(field) && Find.WindowStack.IsOpen<Dialog_RoeReport>(), "The damage report opens, timed in minutes and seconds");
+        if (report != null) Write("  report: " + report.assessment.grade + ", cost " + report.assessment.TotalCost + ", violations " + report.violations.Count + ", casualties " + report.casualties.Count);
+        for (int i = 0; i < 20; i++) yield return null;
+        UnityEngine.ScreenCapture.CaptureScreenshot(Path.Combine(output, "report.png"));
+        for (int i = 0; i < 20; i++) yield return null;
+        Find.WindowStack.TryRemove(typeof(Dialog_RoeReport));
         Check(op.Team.All(p => p.Dead || p.Spawned && p.Map == home) && downed.Map == home, "Everyone is home, the downed included");
         Check(quest.State == (alive ? QuestState.EndedSuccess : QuestState.EndedFailed), "The quest ends: " + quest.State);
         Ticks(300);

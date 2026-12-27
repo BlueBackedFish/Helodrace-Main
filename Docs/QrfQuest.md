@@ -39,9 +39,9 @@
 
 `Helodrace.Foundation.Qrf.QrfEvents`의 정적 이벤트를 쓴다. 게임을 새로 불러와도 등록이 유지되므로 한 번만 등록한다.
 
-- `TeamDeparting(quest, team)`: 인원은 아직 집에 있고 맵은 없다. 투입 장면(레터박스)을 붙일 곳이다.
-- `TeamLanded(quest, map, landingZone, team)`: 집중이 시작된 직후다. 교전수칙 작전을 시작할 곳이다.
-- `Finished(quest, map, outcome, team)`: 귀환까지 끝난 뒤다. 맵은 제거됐을 수 있고, 그때는 null이다. 교전수칙 평가를 마칠 곳이다.
+- `TeamDeparting(quest, team)`: 인원은 아직 집에 있고 맵은 없다. 이어서 헬기 레터박스 장면이 나오고, 장면이 끝나거나 건너뛰면 맵을 만든다(`TryDeploy`).
+- `TeamLanded(quest, map, landingZone, team)`: 집중이 시작된 직후다. `FoundationLinks`가 여기서 표준 교전수칙(`HD_ROE_Standard`)을 켠다.
+- `Finished(quest, map, outcome, team)`: 귀환까지 끝난 뒤다. 맵은 제거됐을 수 있고, 그때는 null이다. `FoundationLinks`가 교전수칙을 끝내고 손해 평가서를 보여 준다. 평가 결과는 보상과 우호도에 반영하지 않는다.
 
 `QuestPart_QrfOperation.Current`로 진행 중인 작전을, `TryDeploy`·`OrderExtraction`·`Extract`로 출동과 철수를 다룬다.
 

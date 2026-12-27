@@ -20,6 +20,7 @@ namespace Helodrace.Foundation.Roe
         public string label = "";
         public RulesOfEngagementDef rules;
         public int startTick;
+        public bool realTime;
         public List<RoeViolation> violations = new List<RoeViolation>();
         public List<RoeCasualty> casualties = new List<RoeCasualty>();
         public List<RoePropertyLoss> property = new List<RoePropertyLoss>();
@@ -41,6 +42,7 @@ namespace Helodrace.Foundation.Roe
             Scribe_Values.Look(ref label, "label", "");
             Scribe_Defs.Look(ref rules, "rules");
             Scribe_Values.Look(ref startTick, "startTick");
+            Scribe_Values.Look(ref realTime, "realTime");
             Scribe_Collections.Look(ref violations, "violations", LookMode.Deep);
             Scribe_Collections.Look(ref casualties, "casualties", LookMode.Deep);
             Scribe_Collections.Look(ref property, "property", LookMode.Deep);
@@ -283,7 +285,7 @@ namespace Helodrace.Foundation.Roe
             return new RoeReport
             {
                 operationId = id, operationLabel = label, rules = rules, mapLabel = map?.Parent?.LabelCap ?? "",
-                startTick = startTick, endTick = GenTicks.TicksGame, violations = violations, casualties = casualties, property = property,
+                startTick = startTick, realTime = realTime, endTick = GenTicks.TicksGame, violations = violations, casualties = casualties, property = property,
                 assessment = RoeAssessor.Assess(violations, casualties, property, rules.tariff)
             };
         }

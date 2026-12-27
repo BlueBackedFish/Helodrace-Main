@@ -107,6 +107,7 @@ namespace Helodrace.Foundation.Roe
 
         private string Elapsed(int tick)
         {
+            if (report.realTime) return FocusTime.ToClock(tick - report.startTick);
             int minutes = Math.Max(0, tick - report.startTick) * 60 / 2500;
             return (minutes / 60) + ":" + (minutes % 60).ToString("00");
         }
@@ -126,7 +127,7 @@ namespace Helodrace.Foundation.Roe
             ContractPaper.Label(new Rect(x, y, width - 180f, 34f), "HD_Roe_Title".Translate(), ContractPaper.Ink);
             Text.Font = GameFont.Small;
             string header = "HD_Roe_Header".Translate(report.operationLabel, report.rules?.LabelCap ?? "", report.mapLabel,
-                (report.endTick - report.startTick).ToStringTicksToPeriod());
+                report.realTime ? FocusTime.ToText(report.endTick - report.startTick) : (report.endTick - report.startTick).ToStringTicksToPeriod());
             float headerHeight = Text.CalcHeight(header, width - 180f);
             ContractPaper.Label(new Rect(x, y + 38f, width - 180f, headerHeight), header, ContractPaper.Faded);
             RoeAssessment result = report.assessment;

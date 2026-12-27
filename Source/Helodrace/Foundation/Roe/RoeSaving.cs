@@ -80,6 +80,8 @@ namespace Helodrace.Foundation.Roe
         public string mapLabel = "";
         public int startTick;
         public int endTick;
+        /// <summary>Fought on a focus map: times are minutes and seconds at normal speed, not hours of the calendar.</summary>
+        public bool realTime;
         public List<RoeViolation> violations = new List<RoeViolation>();
         /// <summary>Everyone harmed, including those only others harmed (<see cref="RoeCasualty.harm"/> is None for them).</summary>
         public List<RoeCasualty> casualties = new List<RoeCasualty>();
@@ -94,6 +96,7 @@ namespace Helodrace.Foundation.Roe
             Scribe_Values.Look(ref mapLabel, "mapLabel", "");
             Scribe_Values.Look(ref startTick, "startTick");
             Scribe_Values.Look(ref endTick, "endTick");
+            Scribe_Values.Look(ref realTime, "realTime");
             Scribe_Collections.Look(ref violations, "violations", LookMode.Deep);
             Scribe_Collections.Look(ref casualties, "casualties", LookMode.Deep);
             Scribe_Collections.Look(ref property, "property", LookMode.Deep);
