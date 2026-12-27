@@ -5,51 +5,30 @@
   <ThingDef ParentName="ApparelNoQualityBase">
     <defName>HD_Apparel_ACM_TargetDenial</defName>
     <label>ACM target denial unit</label>
-    <description>A back-carried Archotech Counter Measure built like a radio jammer, with a bulky transmitter housing and exposed cabling. Observers still see the wearer, but cannot deliberately settle on them as a mark. Reflexive fire is unaffected.</description>
-    <!-- Placeholder art: borrows the SCR-300 pack until the unit has its own graphics. -->
+    <description>An Archotech Counter Measure in the shape of a pocket radio jammer: a flat finned box with three stub antennas, worn at the waist. Observers still see the wearer, but cannot deliberately settle on them as a mark. Reflexive fire is unaffected.</description>
     <graphicData>
-      <texPath>Helod/Apparel/HD_SCR300/HD_SCR300_south</texPath>
+      <texPath>Helod/Apparel/HD_ACM_TargetDenial/HD_ACM_TargetDenial</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <shaderType>Cutout</shaderType>
-      <drawSize>(1.1,1.1)</drawSize>
+      <drawSize>(0.8,0.8)</drawSize>
     </graphicData>
     <techLevel>Industrial</techLevel>
     <tradeability>None</tradeability>
     <statBases>
-      <MaxHitPoints>140</MaxHitPoints>
-      <Mass>15</Mass>
+      <MaxHitPoints>80</MaxHitPoints>
+      <Mass>0.8</Mass>
       <MarketValue>2400</MarketValue>
       <Flammability>0.35</Flammability>
-      <EquipDelay>2.5</EquipDelay>
+      <EquipDelay>1.5</EquipDelay>
     </statBases>
-    <equippedStatOffsets>
-      <MoveSpeed>-0.12</MoveSpeed>
-    </equippedStatOffsets>
     <thingCategories>
       <li>HD_ApparelTactical</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
-        <li>Torso</li>
-        <li>Shoulders</li>
+        <li>Waist</li>
       </bodyPartGroups>
-      <wornGraphicPath>Helod/Apparel/HD_SCR300/HD_SCR300</wornGraphicPath>
-      <useWornGraphicMask>false</useWornGraphicMask>
-      <parentTagDef>ApparelBody</parentTagDef>
-      <drawData>
-        <defaultData>
-          <layer>93</layer>
-        </defaultData>
-        <dataEast>
-          <layer>-1</layer>
-        </dataEast>
-        <dataWest>
-          <layer>-1</layer>
-        </dataWest>
-        <dataSouth>
-          <layer>-3</layer>
-        </dataSouth>
-      </drawData>
+      <!-- No worn graphic: small enough not to show on the pawn. -->
       <layers>
         <li>Belt</li>
       </layers>

@@ -172,6 +172,8 @@ public sealed class Checks : GameComponent
         // The device comes on: the order and the queued one are dropped, and automatic fire takes over.
         CompTargetDenial comp = Wear(enemy);
         Check(comp.Running && TargetDenial.IsProtected(enemy), "The device runs once worn");
+        Check(!ApparelGraphicRecordGetter.TryGetGraphicApparel((Apparel)comp.parent, enemy.story.bodyType, false, out _), "The worn device draws nothing on the pawn");
+        GenSpawn.Spawn(ThingMaker.MakeThing(comp.parent.def), enemyCell + new IntVec3(2, 0, 0), map);
         yield return 16;
         Check(shooter.CurJobDef != JobDefOf.AttackStatic && !shooter.jobs.jobQueue.Any(q => q.job.playerForced),
             "The forced attack and the queued melee order are released: now " + shooter.CurJobDef);
