@@ -2,7 +2,7 @@
 <Defs>
 
   <!-- Test raid only: its weight is always 0, so storytellers never pick it. The debug action "ACM stage raid (test)"
-       starts it as a raid of the Foundation. -->
+       starts it as a raid of the Foundation's contractors. -->
   <RaidStrategyDef>
     <defName>HD_AcmStageTest</defName>
     <label>ACM staged assault (test)</label>
@@ -21,12 +21,11 @@
       <li>EdgeWalkIn</li>
     </arriveModes>
     <letterLabelEnemy>ACM raid (test)</letterLabelEnemy>
-    <arrivalTextEnemy>They will prepare for a while, then attack.\n\nThey bring Archotech Counter Measures. Once a blackout emitter stands on the ground, nothing around it can be seen until it is destroyed or its batteries run down.</arrivalTextEnemy>
+    <arrivalTextEnemy>They will prepare for a while, then attack. Contractors go in front while their supervisors stay behind.\n\nThey bring Archotech Counter Measures. Once a blackout emitter stands on the ground, nothing around it can be seen until it is destroyed or its batteries run down.</arrivalTextEnemy>
     <modExtensions>
       <li Class="Helodrace.Foundation.AcmRaidExtension">
-        <wornDevice>HD_Apparel_ACM_TargetDenial</wornDevice>
-        <raidersPerWornDevice>12</raidersPerWornDevice>
-        <maxWornDevices>2</maxWornDevices>
+        <leaderKind>HD_FoundationContractorSupervisor</leaderKind>
+        <leaderDevice>HD_Apparel_ACM_TargetDenial</leaderDevice>
         <jammer>HD_ACM_BlackoutEmitter</jammer>
         <jammers>2</jammers>
       </li>

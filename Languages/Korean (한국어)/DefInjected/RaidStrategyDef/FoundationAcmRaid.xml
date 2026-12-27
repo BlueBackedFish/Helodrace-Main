@@ -2,5 +2,5 @@
 <LanguageData>
   <HD_AcmStageTest.label>ACM 대기 습격(테스트)</HD_AcmStageTest.label>
   <HD_AcmStageTest.letterLabelEnemy>ACM 습격(테스트)</HD_AcmStageTest.letterLabelEnemy>
-  <HD_AcmStageTest.arrivalTextEnemy>잠시 준비한 뒤 공격할 것입니다.\n\nACM 장비를 가져왔습니다. 암막 발생기가 바닥에 설치되면, 부수거나 전지가 다할 때까지 그 주변을 볼 수 없습니다.</HD_AcmStageTest.arrivalTextEnemy>
+  <HD_AcmStageTest.arrivalTextEnemy>잠시 준비한 뒤 공격할 것입니다. 용역이 앞장서고 관리자는 뒤에 남습니다.\n\nACM 장비를 가져왔습니다. 암막 발생기가 바닥에 설치되면, 부수거나 전지가 다할 때까지 그 주변을 볼 수 없습니다.</HD_AcmStageTest.arrivalTextEnemy>
 </LanguageData>

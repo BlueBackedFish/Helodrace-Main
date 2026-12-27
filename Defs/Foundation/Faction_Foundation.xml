@@ -69,12 +69,9 @@
           <HD_FoundationOperative>100</HD_FoundationOperative>
         </options>
       </li>
-      <!-- Contractors led by one or two supervisors. They carry no ACM, so the ACM raid never uses this group. -->
+      <!-- Contractors led by one or two supervisors. The ACM raid needs a supervisor, so it always uses this group. -->
       <li>
         <kindDef>Combat</kindDef>
-        <disallowedStrategies>
-          <li>HD_AcmStageTest</li>
-        </disallowedStrategies>
         <options>
           <HD_FoundationContractor>100</HD_FoundationContractor>
           <HD_FoundationContractorSupervisor>25</HD_FoundationContractorSupervisor>

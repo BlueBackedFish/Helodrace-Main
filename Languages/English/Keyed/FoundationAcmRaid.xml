@@ -4,4 +4,6 @@
   <HD_AcmJammer_Running>Blacking out its surroundings.</HD_AcmJammer_Running>
   <HD_AcmJammer_RunningFor>Blacking out its surroundings. Batteries last another {0}.</HD_AcmJammer_RunningFor>
   <HD_AcmJammer_Spent>Batteries spent.</HD_AcmJammer_Spent>
+  <HD_AcmRaid_LeadersRetreat>The supervisors sent by {0} are retreating. The contractors keep attacking.</HD_AcmRaid_LeadersRetreat>
+  <HD_AcmRaid_ContractorsKilled>No supervisor is left. The charges on the contractors have gone off.</HD_AcmRaid_ContractorsKilled>
 </LanguageData>

@@ -4,4 +4,6 @@
   <HD_AcmJammer_Running>주변을 가리는 중.</HD_AcmJammer_Running>
   <HD_AcmJammer_RunningFor>주변을 가리는 중. 남은 전지: {0}.</HD_AcmJammer_RunningFor>
   <HD_AcmJammer_Spent>전지가 다 떨어졌음.</HD_AcmJammer_Spent>
+  <HD_AcmRaid_LeadersRetreat>{0}에서 보낸 관리자들이 후퇴합니다. 용역들은 공격을 계속합니다.</HD_AcmRaid_LeadersRetreat>
+  <HD_AcmRaid_ContractorsKilled>관리자가 모두 사라졌습니다. 용역들에게 달려 있던 폭약이 터졌습니다.</HD_AcmRaid_ContractorsKilled>
 </LanguageData>

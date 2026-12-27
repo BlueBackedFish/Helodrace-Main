@@ -19,6 +19,7 @@ namespace Helodrace.Foundation
 
         internal readonly List<CompAcmJammer> Jammers = new List<CompAcmJammer>();
 
+        private List<AcmRaidCrew> crews = new List<AcmRaidCrew>();
         private bool feedOn;
         /// <summary>The switching-on effect waits until the player looks at this map.</summary>
         private bool powerOnPending;
@@ -28,6 +29,13 @@ namespace Helodrace.Foundation
         public override void MapComponentTick()
         {
             if (GenTicks.TicksGame % CheckInterval != 0) return;
+            for (int i = crews.Count - 1; i >= 0; i--)
+            {
+                if (crews[i].AnyLeaderActive(map)) continue;
+                AcmRaidCrew crew = crews[i];
+                crews.RemoveAt(i);
+                crew.KillContractors(map);
+            }
             bool raid = RaidPresent();
             if (!raid && !feedOn) return;
             if (feedOn == (feedOn && raid || AcmRunning())) return;
@@ -35,6 +43,8 @@ namespace Helodrace.Foundation
             powerOnPending = feedOn;
             if (!feedOn && map == Find.CurrentMap) AcmScreen.StopFeed();
         }
+
+        internal void AddCrew(AcmRaidCrew crew) => crews.Add(crew);
 
         public override void MapComponentUpdate()
         {
@@ -71,6 +81,8 @@ namespace Helodrace.Foundation
 
         public override void ExposeData()
         {
+            Scribe_Collections.Look(ref crews, "acmCrews", LookMode.Deep);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit) crews ??= new List<AcmRaidCrew>();
             Scribe_Values.Look(ref feedOn, "acmFeedOn");
             Scribe_Values.Look(ref powerOnPending, "acmPowerOnPending");
         }
