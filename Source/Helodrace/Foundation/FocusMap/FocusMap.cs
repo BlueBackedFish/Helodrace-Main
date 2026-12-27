@@ -51,8 +51,7 @@ namespace Helodrace.Foundation
             typeof(GameComponent_HighContact), typeof(GameComponent_VesenicaCompanies),
             typeof(Economy.GameComponent_CommercialUnionProtection), typeof(Economy.GameComponent_CompanyRelations),
             typeof(Economy.GameComponent_Loans), typeof(Economy.GameComponent_StarterSupplyCaravan),
-            typeof(GameComponent_HDLongRangeFire), typeof(Questlines.GameComponent_FrontierProgram),
-            typeof(Questlines.GameComponent_Questlines), typeof(ResearchUI.ResearchQueue)
+            typeof(GameComponent_HDLongRangeFire), typeof(Questlines.GameComponent_Questlines), typeof(ResearchUI.ResearchQueue)
         };
 
         private static GameComponent_FocusMap Component => Current.Game?.GetComponent<GameComponent_FocusMap>();
@@ -102,6 +101,16 @@ namespace Helodrace.Foundation
 
             Raise(() => Ended?.Invoke(map, reason));
             return true;
+        }
+
+        static FocusMap()
+        {
+            // Not in every checkout yet, so it is found by name.
+            Type frontier = GenTypes.GetTypeInAnyAssembly("Helodrace.Questlines.GameComponent_FrontierProgram");
+            if (frontier != null)
+            {
+                pausedComponents.Add(frontier);
+            }
         }
 
         /// <summary>Makes a game component wait during engagements.</summary>
