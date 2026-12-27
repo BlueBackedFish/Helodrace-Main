@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Bullet_12gaControl_Proj.label>12게이지 ACM 조종불능 탄두</HD_Bullet_12gaControl_Proj.label>
+  <HD_Ammunition_12gaControl_Ammo.label>12게이지 ACM 조종불능 탄</HD_Ammunition_12gaControl_Ammo.label>
+  <HD_Ammunition_12gaControl_Ammo.description>무선 전기충격탄에 전파 수신기를 넣고 라임색으로 칠한 뒤 채찍 안테나를 단 탄입니다. 미늘 달린 전극이 표적에 꽂혀 신경에 거친 신호를 밀어 넣습니다. 전지가 다 닳거나 누군가 탄을 뽑을 때까지 몸은 어떤 명령도 듣지 않고 혼자 싸웁니다.</HD_Ammunition_12gaControl_Ammo.description>
+</LanguageData>

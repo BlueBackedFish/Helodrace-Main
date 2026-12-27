@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_ControlRoundImpact.label>조종불능 탄 충격</HD_ControlRoundImpact.label>
+  <HD_ControlRoundImpact.deathMessage>{0}이(가) 탄에 맞은 충격으로 사망했습니다.</HD_ControlRoundImpact.deathMessage>
+</LanguageData>

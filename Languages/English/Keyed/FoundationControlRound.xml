@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_ControlRound_Started>An ACM dart is overriding {PAWN_labelShort}'s movements. No orders will get through until the dart is pulled out or its battery runs out.</HD_ControlRound_Started>
+  <HD_ControlRound_Ended>{PAWN_labelShort} is back in control of {PAWN_possessive} body.</HD_ControlRound_Ended>
+  <HD_ControlRound_PullOut>Pull the ACM dart out of {PAWN_labelShort}</HD_ControlRound_PullOut>
+</LanguageData>

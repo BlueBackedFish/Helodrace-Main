@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- ACM control round: an X12 dart with a radio receiver. While it is stuck in a pawn the player cannot
+       give that pawn orders and the pawn guards the spot where it was hit (Source/Helodrace/Foundation/ControlRound).
+       The research gate is the X12's until the quest that unlocks ACM equipment exists. -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Bullet_12gaControl_Proj</defName>
+    <thingClass>Helodrace.Projectile_ShotgunPellet</thingClass>
+    <modExtensions>
+      <li Class="Helodrace.ShotgunProjectileExtension">
+        <pelletCountOverride>1</pelletCountOverride>
+        <spreadMultiplier>0.28</spreadMultiplier>
+        <energyHalfDistance>50</energyHalfDistance>
+        <internalPenetrationChance>0.0</internalPenetrationChance>
+        <manualCycle>true</manualCycle>
+      </li>
+    </modExtensions>
+    <label>12-gauge ACM override dart</label>
+    <graphicData>
+      <texPath>Weapons/Modular/Ammunition/HD_Proj_12gaControl</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.4,0.4)</drawSize>
+    </graphicData>
+    <projectile>
+      <damageDef>HD_ControlRoundImpact</damageDef>
+      <damageAmountBase>4</damageAmountBase>
+      <armorPenetrationBase>0.10</armorPenetrationBase>
+      <stoppingPower>1.5</stoppingPower>
+      <speed>42</speed>
+    </projectile>
+  </ThingDef>
+
+  <ThingDef ParentName="HD_RifleAmmunitionBase">
+    <defName>HD_Ammunition_12gaControl_Ammo</defName>
+    <label>12-gauge ACM override shell</label>
+    <description>A self-contained shock dart rebuilt around a radio receiver, painted lime and fitted with whip antennas. Its barbed probes hook into the target and drive a crude signal into the nerves. Until the battery dies or someone pulls the dart out, the body fights on by itself and ignores every order.</description>
+    <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12gaControl</texPath></graphicData>
+    <statBases><Mass>0.046</Mass><MarketValue>60</MarketValue></statBases>
+    <comps>
+      <li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
+        <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
+        <ammunitionType>12ga ACM Override</ammunitionType>
+        <ammunitionCaliber>12ga</ammunitionCaliber>
+        <projectileOverride>HD_Bullet_12gaControl_Proj</projectileOverride>
+        <feedingRoundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaControl</feedingRoundTexPath>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <DamageDef ParentName="BluntBase">
+    <defName>HD_ControlRoundImpact</defName>
+    <label>override dart impact</label>
+    <workerClass>Helodrace.Foundation.ControlRound.DamageWorker_ControlRound</workerClass>
+    <deathMessage>{0} has been killed by a dart impact.</deathMessage>
+    <isRanged>true</isRanged>
+    <modExtensions>
+      <li Class="Helodrace.Foundation.ControlRound.ControlRoundDamageExtension">
+        <hediff>HD_ControlRoundEmbedded</hediff>
+      </li>
+    </modExtensions>
+  </DamageDef>
+
+  <HediffDef>
+    <defName>HD_ControlRoundEmbedded</defName>
+    <label>ACM override dart</label>
+    <description>A lime dart with antennas is stuck in the body and overrides its movements. The pawn holds the area where it was hit, fights its own enemies there and cannot be given orders. The effect ends when the battery runs out. Another person can pull the dart out sooner.</description>
+    <hediffClass>Helodrace.Foundation.ControlRound.Hediff_ControlRound</hediffClass>
+    <defaultLabelColor>(0.72, 1, 0.18)</defaultLabelColor>
+    <inspectString>Movements overridden by an ACM dart.</inspectString>
+    <isBad>true</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <keepOnBodyPartRestoration>false</keepOnBodyPartRestoration>
+    <forceRenderTreeRecache>true</forceRenderTreeRecache>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <!-- Duration in ticks (60 = 1 second). A second hit starts it again. -->
+        <disappearsAfterTicks>900~1200</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="Helodrace.Foundation.ControlRound.ControlRoundExtension">
+        <guardRadius>12</guardRadius>
+        <removeTicks>150</removeTicks>
+      </li>
+    </modExtensions>
+    <renderNodeProperties>
+      <li>
+        <debugLabel>ACM override dart</debugLabel>
+        <workerClass>PawnRenderNodeWorker_AttachmentBody</workerClass>
+        <texPath>Foundation/ControlRound/HD_EmbeddedControlRound</texPath>
+        <parentTagDef>Body</parentTagDef>
+        <pawnType>HumanlikeOnly</pawnType>
+        <rotDrawMode>Fresh, Rotting</rotDrawMode>
+        <drawSize>(0.5,0.5)</drawSize>
+        <drawData>
+          <!-- Over body apparel, under the head. -->
+          <defaultData><layer>45</layer></defaultData>
+          <dataSouth><offset>(0.12,0,-0.02)</offset></dataSouth>
+          <dataNorth><offset>(-0.12,0,-0.02)</offset></dataNorth>
+          <dataEast><offset>(0.14,0,-0.04)</offset></dataEast>
+          <dataWest><offset>(-0.14,0,-0.04)</offset></dataWest>
+        </drawData>
+      </li>
+    </renderNodeProperties>
+  </HediffDef>
+
+  <JobDef>
+    <defName>HD_RemoveControlRound</defName>
+    <driverClass>Helodrace.Foundation.ControlRound.JobDriver_RemoveControlRound</driverClass>
+    <reportString>pulling an ACM dart out of TargetA.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
+
+  <ThinkTreeDef>
+    <defName>HD_ControlRoundGuard</defName>
+    <insertTag>Humanlike_PostMentalState</insertTag>
+    <insertPriority>1000</insertPriority>
+    <thinkRoot Class="Helodrace.Foundation.ControlRound.ThinkNode_ConditionalControlRound">
+      <subNodes>
+        <li Class="Helodrace.Foundation.ControlRound.JobGiver_ControlRoundDefend">
+          <targetAcquireRadius>56</targetAcquireRadius>
+          <targetKeepRadius>65</targetKeepRadius>
+        </li>
+        <li Class="Helodrace.Foundation.ControlRound.JobGiver_ControlRoundHold" />
+      </subNodes>
+    </thinkRoot>
+  </ThinkTreeDef>
+</Defs>

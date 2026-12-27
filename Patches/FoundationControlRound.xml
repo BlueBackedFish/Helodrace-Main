@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lets the graph shotguns that take the X12 XREP also take the ACM override shell. -->
+<Patch>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef[defName="HDG_Frame_M500" or defName="HDG_Frame_M870" or defName="HDG_Frame_M1014"]/loadRounds</xpath>
+    <value>
+      <li><projectile>HD_Bullet_12gaControl_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_12gaControl</texPath><size>53.7,167.8</size><sourceRect>104,53,48,150</sourceRect></li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef[defName="HDG_Frame_M500" or defName="HDG_Frame_M870" or defName="HDG_Frame_M1014"]/ammunition</xpath>
+    <value>
+      <li><ammo>HD_Ammunition_12gaControl_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaControl</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_12ga_Control</casingTexPath><boreMm>18.5</boreMm><roundRotation>90</roundRotation><roundSize>54,168</roundSize><roundSourceRect>104,53,48,150</roundSourceRect></li>
+    </value>
+  </Operation>
+</Patch>
