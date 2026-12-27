@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Weapons of the Foundation: large calibres for its own operatives, cheap service rifles for contractors,
+       fully fitted carbines for the supervisors who lead them. -->
+  <Helodrace.ModernWar.ModularWeaponPresetDef>
+    <defName>HD_WeaponPreset_Foundation_458</defName>
+    <label>Foundation .458 carbine</label>
+    <weaponDef>HD_Gun_M4A1_Weapon</weaponDef>
+    <graphParts>
+      <li>HDG_AR15_Lower_M4A1</li>
+      <li>HDG_AR15_Trigger_Auto</li>
+      <li>HDG_AR15_Grip_MOE</li>
+      <li>HDG_AR15_Buffer_Carbine</li>
+      <li>HDG_AR15_ActionBuffer_Carbine</li>
+      <li>HDG_AR15_Stock_B5</li>
+      <li>HDG_AR15_Upper_M4A1_458</li>
+      <li>HDG_AR15_Optic_EXPS3</li>
+      <li>HDG_AR15_Magnifier_G33</li>
+      <li>HDG_AR15_Carrier_M4A1</li>
+      <li>HDG_AR15_Bolt_458</li>
+      <li>HDG_AR15_ChargingHandle_M4A1</li>
+      <li>HDG_AR15_Barrel_458_16</li>
+      <li>HDG_AR15_GasBlock_SLRSentry8</li>
+      <li>HDG_AR15_GasTube_Carbine875</li>
+      <li>HDG_AR15_Handguard_RIS2</li>
+      <li>HDG_AR15_HandguardLower_RIS2</li>
+      <li>HDG_AR15_Laser_ANPEQ15</li>
+      <li>HDG_AR15_Foregrip_TDVG</li>
+      <li>HDG_AR15_Muzzle_458_CharlieASR</li>
+      <li>HDG_AR15_Suppressor_Hybrid46M</li>
+      <li>HDG_AR15_Magazine_PMAG40</li>
+    </graphParts>
+  </Helodrace.ModernWar.ModularWeaponPresetDef>
+
+  <Helodrace.ModernWar.ModularWeaponPresetDef>
+    <defName>HD_WeaponPreset_Foundation_M7_762</defName>
+    <label>Foundation 7.62x51mm M7</label>
+    <weaponDef>HD_Gun_M7_Weapon</weaponDef>
+    <graphParts>
+      <li>HDG_M7_Receiver</li>
+      <li>HDG_AR15_Grip_SIG</li>
+      <li>HDG_M7_Magazine_25</li>
+      <li>HDG_M7_Barrel_762_16</li>
+      <li>HDG_M7_FlashHider_762</li>
+      <li>HDG_M7_Suppressor_762</li>
+      <li>HDG_M7_Handguard</li>
+      <li>HDG_M7_StockTube</li>
+      <li>HDG_AR15_Stock_SLK</li>
+      <li>HDG_AR15_ScopeMount_SIG</li>
+      <li>HDG_AR15_Optic_Tango6T</li>
+    </graphParts>
+  </Helodrace.ModernWar.ModularWeaponPresetDef>
+
+  <Helodrace.ModernWar.ModularWeaponPresetDef>
+    <defName>HD_WeaponPreset_Foundation_MK14</defName>
+    <label>Foundation MK14 with telescopic sight</label>
+    <weaponDef>HD_Gun_MK14EBR_Weapon</weaponDef>
+    <graphParts>
+      <li>HDG_M14_Receiver</li>
+      <li>HDG_M14_TriggerGroup</li>
+      <li>HDG_M14_Barrel_18</li>
+      <li>HDG_M14_GasSystem_EBR</li>
+      <li>HDG_M14_Muzzle_762_ASRBrake</li>
+      <li>HDG_M14_Chassis_EBR</li>
+      <li>HDG_M14_EBR_ButtstockAdapter</li>
+      <li>HDG_M14_EBR_Grip</li>
+      <li>HDG_M14_EBR_Stock</li>
+      <li>HDG_M14_EBR_TopRail</li>
+      <li>HDG_AR15_ScopeMount_Geissele</li>
+      <li>HDG_AR15_Optic_Vudu</li>
+      <li>HDG_AR15_Suppressor_Hybrid46M</li>
+      <li>HDG_M14_Magazine_30</li>
+    </graphParts>
+  </Helodrace.ModernWar.ModularWeaponPresetDef>
+
+  <Helodrace.ModernWar.ModularWeaponPresetDef>
+    <defName>HD_WeaponPreset_Contractor_M16A1</defName>
+    <label>M16A1 with 30-round magazine</label>
+    <weaponDef>HD_Gun_M16A1_Weapon</weaponDef>
+    <graphParts>
+      <li>HDG_AR15_Lower_M16A1</li>
+      <li>HDG_AR15_Trigger_AutoA1</li>
+      <li>HDG_AR15_Grip_A1</li>
+      <li>HDG_AR15_Buffer_Rifle</li>
+      <li>HDG_AR15_ActionBuffer_Rifle</li>
+      <li>HDG_AR15_Stock_A1</li>
+      <li>HDG_AR15_Upper_M16A1</li>
+      <li>HDG_AR15_Carrier_M16A1</li>
+      <li>HDG_AR15_Bolt_M16A1</li>
+      <li>HDG_AR15_ChargingHandle_M16A1</li>
+      <li>HDG_AR15_Barrel_20Pencil</li>
+      <li>HDG_AR15_FrontSightBlock</li>
+      <li>HDG_AR15_GasTube_Rifle</li>
+      <li>HDG_AR15_Handguard_A1</li>
+      <li>HDG_AR15_Muzzle_A1</li>
+      <li>HDG_AR15_Magazine_30</li>
+    </graphParts>
+  </Helodrace.ModernWar.ModularWeaponPresetDef>
+
+  <Helodrace.ModernWar.ModularWeaponPresetDef>
+    <defName>HD_WeaponPreset_Contractor_M14</defName>
+    <label>M14 with 30-round magazine</label>
+    <weaponDef>HD_Gun_M14_Weapon</weaponDef>
+    <graphParts>
+      <li>HDG_M14_Receiver</li>
+      <li>HDG_M14_TriggerGroup</li>
+      <li>HDG_M14_Barrel_22</li>
+      <li>HDG_M14_GasSystem_Standard</li>
+      <li>HDG_M14_Muzzle_FlashHider</li>
+      <li>HDG_M14_Stock_Wood</li>
+      <li>HDG_M14_Handguard_Wood</li>
+      <li>HDG_M14_Magazine_30</li>
+    </graphParts>
+  </Helodrace.ModernWar.ModularWeaponPresetDef>
+
+  <Helodrace.ModernWar.ModularWeaponPresetDef>
+    <defName>HD_WeaponPreset_Supervisor_M4A1_Razor</defName>
+    <label>Contractor supervisor M4A1 with variable sight</label>
+    <weaponDef>HD_Gun_M4A1_Weapon</weaponDef>
+    <graphParts>
+      <li>HDG_AR15_Lower_M4A1</li>
+      <li>HDG_AR15_Trigger_Auto</li>
+      <li>HDG_AR15_Grip_MOE</li>
+      <li>HDG_AR15_Buffer_Carbine</li>
+      <li>HDG_AR15_ActionBuffer_Carbine</li>
+      <li>HDG_AR15_Stock_B5</li>
+      <li>HDG_AR15_Upper_M4A1</li>
+      <li>HDG_AR15_ScopeMount_Geissele</li>
+      <li>HDG_AR15_Optic_Razor</li>
+      <li>HDG_AR15_Carrier_M4A1</li>
+      <li>HDG_AR15_Bolt_Standard</li>
+      <li>HDG_AR15_ChargingHandle_M4A1</li>
+      <li>HDG_AR15_Barrel_145</li>
+      <li>HDG_AR15_GasBlock_SLRSentry</li>
+      <li>HDG_AR15_GasTube_Carbine</li>
+      <li>HDG_AR15_Handguard_RIS2</li>
+      <li>HDG_AR15_HandguardLower_RIS2</li>
+      <li>HDG_AR15_Laser_ANPEQ15</li>
+      <li>HDG_AR15_Light_M600</li>
+      <li>HDG_AR15_Foregrip_TDVG</li>
+      <li>HDG_AR15_Muzzle_SF4F</li>
+      <li>HDG_AR15_Suppressor_RC2</li>
+      <li>HDG_AR15_Magazine_PMAG40</li>
+    </graphParts>
+  </Helodrace.ModernWar.ModularWeaponPresetDef>
+
+  <Helodrace.ModernWar.ModularWeaponPresetDef>
+    <defName>HD_WeaponPreset_Supervisor_M4A1_TA11</defName>
+    <label>Contractor supervisor M4A1 with 60-round magazine</label>
+    <weaponDef>HD_Gun_M4A1_Weapon</weaponDef>
+    <graphParts>
+      <li>HDG_AR15_Lower_M4A1</li>
+      <li>HDG_AR15_Trigger_Auto</li>
+      <li>HDG_AR15_Grip_MOE</li>
+      <li>HDG_AR15_Buffer_Carbine</li>
+      <li>HDG_AR15_ActionBuffer_Carbine</li>
+      <li>HDG_AR15_Stock_B5</li>
+      <li>HDG_AR15_Upper_M4A1</li>
+      <li>HDG_AR15_OpticMount_TA51</li>
+      <li>HDG_AR15_Optic_TA11</li>
+      <li>HDG_AR15_Optic_RMR_RM35</li>
+      <li>HDG_AR15_Carrier_M4A1</li>
+      <li>HDG_AR15_Bolt_Standard</li>
+      <li>HDG_AR15_ChargingHandle_M4A1</li>
+      <li>HDG_AR15_Barrel_145</li>
+      <li>HDG_AR15_GasBlock_SLRSentry</li>
+      <li>HDG_AR15_GasTube_Carbine</li>
+      <li>HDG_AR15_Handguard_RIS2</li>
+      <li>HDG_AR15_HandguardLower_RIS2</li>
+      <li>HDG_AR15_Laser_ANPEQ15</li>
+      <li>HDG_AR15_Light_M600</li>
+      <li>HDG_AR15_Foregrip_TDVG</li>
+      <li>HDG_AR15_Muzzle_NT4</li>
+      <li>HDG_AR15_Suppressor_NT4</li>
+      <li>HDG_AR15_Magazine_Surefire60</li>
+    </graphParts>
+  </Helodrace.ModernWar.ModularWeaponPresetDef>
+
+</Defs>

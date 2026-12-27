@@ -55,7 +55,7 @@
         <li>Cloth</li>
       </thingDefs>
     </apparelStuffFilter>
-    <!-- The operative costs 155 points. -->
+    <!-- The operative, the most expensive kind, costs 155 points. -->
     <maxPawnCostPerTotalPointsCurve>
       <points>
         <li>(0, 155)</li>
@@ -67,6 +67,17 @@
         <kindDef>Combat</kindDef>
         <options>
           <HD_FoundationOperative>100</HD_FoundationOperative>
+        </options>
+      </li>
+      <!-- Contractors led by one or two supervisors. They carry no ACM, so the ACM raid never uses this group. -->
+      <li>
+        <kindDef>Combat</kindDef>
+        <disallowedStrategies>
+          <li>HD_AcmStageTest</li>
+        </disallowedStrategies>
+        <options>
+          <HD_FoundationContractor>100</HD_FoundationContractor>
+          <HD_FoundationContractorSupervisor>25</HD_FoundationContractorSupervisor>
         </options>
       </li>
     </pawnGroupMakers>
@@ -98,14 +109,148 @@
         <loadouts>
           <li>
             <weight>2</weight>
-            <weaponPreset>HD_WeaponPreset_MK18Mod1_Suppressed</weaponPreset>
+            <weaponPreset>HD_WeaponPreset_Foundation_458</weaponPreset>
+            <armorPresets>
+              <li>HD_ArmorPreset_IBTV_Rifleman</li>
+            </armorPresets>
+          </li>
+          <li>
+            <weight>2</weight>
+            <weaponPreset>HD_WeaponPreset_Foundation_M7_762</weaponPreset>
             <armorPresets>
               <li>HD_ArmorPreset_IBTV_Rifleman</li>
             </armorPresets>
           </li>
           <li>
             <weight>1</weight>
-            <weaponPreset>HD_WeaponPreset_ModularM4_Default</weaponPreset>
+            <weaponPreset>HD_WeaponPreset_Foundation_MK14</weaponPreset>
+            <armorPresets>
+              <li>HD_ArmorPreset_IBTV_Rifleman</li>
+            </armorPresets>
+          </li>
+        </loadouts>
+      </li>
+    </modExtensions>
+  </PawnKindDef>
+
+  <!-- Hired hands. No budget for clothing, so nothing beyond the listed clothes, armor included, is ever added. -->
+  <PawnKindDef ParentName="HD_HelodBasePawnKind">
+    <defName>HD_FoundationContractor</defName>
+    <label>contractor</label>
+    <defaultFactionDef>HD_FoundationFaction</defaultFactionDef>
+    <combatPower>65</combatPower>
+    <isFighter>true</isFighter>
+    <minGenerationAge>18</minGenerationAge>
+    <maxGenerationAge>45</maxGenerationAge>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>4~8</range>
+      </li>
+    </skills>
+    <backstoryFiltersOverride>
+      <li>
+        <categories>
+          <li>HD_Helod_Low</li>
+        </categories>
+        <commonality>0.6</commonality>
+      </li>
+      <li>
+        <categories>
+          <li>HD_Helod_Common</li>
+        </categories>
+        <commonality>0.4</commonality>
+      </li>
+    </backstoryFiltersOverride>
+    <initialWillRange>0~0</initialWillRange>
+    <initialResistanceRange>8~14</initialResistanceRange>
+    <weaponMoney>500~900</weaponMoney>
+    <weaponTags>
+      <li>IndustrialGunAdvanced</li>
+    </weaponTags>
+    <apparelMoney>0~0</apparelMoney>
+    <apparelTags>
+      <li>HD_Apparel_Casual</li>
+    </apparelTags>
+    <apparelRequired>
+      <li>HD_Apparel_Hoodie</li>
+      <li>HD_Apparel_UCPPants</li>
+      <li>HD_Apparel_BaseballCap</li>
+    </apparelRequired>
+    <modExtensions>
+      <li Class="Helodrace.ModernWar.PawnKindModularLoadoutExtension">
+        <loadouts>
+          <li>
+            <weight>3</weight>
+            <weaponPreset>HD_WeaponPreset_Contractor_M16A1</weaponPreset>
+          </li>
+          <li>
+            <weight>2</weight>
+            <weaponPreset>HD_WeaponPreset_Contractor_M14</weaponPreset>
+          </li>
+        </loadouts>
+      </li>
+    </modExtensions>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="HD_HelodBasePawnKind">
+    <defName>HD_FoundationContractorSupervisor</defName>
+    <label>contractor supervisor</label>
+    <defaultFactionDef>HD_FoundationFaction</defaultFactionDef>
+    <combatPower>150</combatPower>
+    <maxPerGroup>2</maxPerGroup>
+    <isFighter>true</isFighter>
+    <minGenerationAge>18</minGenerationAge>
+    <maxGenerationAge>45</maxGenerationAge>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>9~13</range>
+      </li>
+    </skills>
+    <backstoryFiltersOverride>
+      <li>
+        <categories>
+          <li>HD_Helod_Low</li>
+        </categories>
+        <commonality>0.3</commonality>
+      </li>
+      <li>
+        <categories>
+          <li>HD_Helod_Common</li>
+        </categories>
+        <commonality>0.7</commonality>
+      </li>
+    </backstoryFiltersOverride>
+    <initialWillRange>0~0</initialWillRange>
+    <initialResistanceRange>15~22</initialResistanceRange>
+    <weaponMoney>900~1600</weaponMoney>
+    <weaponTags>
+      <li>IndustrialGunAdvanced</li>
+    </weaponTags>
+    <apparelMoney>0~0</apparelMoney>
+    <apparelTags>
+      <li>HD_Apparel_Casual</li>
+    </apparelTags>
+    <apparelRequired>
+      <li>HD_Apparel_Hoodie</li>
+      <li>HD_Apparel_UCPPants</li>
+      <li>HD_Apparel_IBTVAssault</li>
+      <li>HD_Apparel_BaseballCap</li>
+    </apparelRequired>
+    <modExtensions>
+      <li Class="Helodrace.ModernWar.PawnKindModularLoadoutExtension">
+        <loadouts>
+          <li>
+            <weight>1</weight>
+            <weaponPreset>HD_WeaponPreset_Supervisor_M4A1_Razor</weaponPreset>
+            <armorPresets>
+              <li>HD_ArmorPreset_IBTV_Rifleman</li>
+            </armorPresets>
+          </li>
+          <li>
+            <weight>1</weight>
+            <weaponPreset>HD_WeaponPreset_Supervisor_M4A1_TA11</weaponPreset>
             <armorPresets>
               <li>HD_ArmorPreset_IBTV_Rifleman</li>
             </armorPresets>

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HD_FoundationOperative.label>재단 요원</HD_FoundationOperative.label>
+  <HD_FoundationContractor.label>용역</HD_FoundationContractor.label>
+  <HD_FoundationContractorSupervisor.label>용역 관리자</HD_FoundationContractorSupervisor.label>
 </LanguageData>
