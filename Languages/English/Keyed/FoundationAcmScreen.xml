@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_AcmScreen_Rec>REC</HD_AcmScreen_Rec>
+  <HD_AcmScreen_Signal>SIGNAL</HD_AcmScreen_Signal>
+  <HD_AcmScreen_NoSignal>NO SIGNAL</HD_AcmScreen_NoSignal>
+  <HD_AcmScreen_DebugStrength>ACM jamming strength: {0}</HD_AcmScreen_DebugStrength>
+  <HD_AcmScreen_DebugPickWindow>Window to jam</HD_AcmScreen_DebugPickWindow>
+</LanguageData>
