@@ -1,4 +1,4 @@
-"""blender -b --factory-startup -P build_model.py [-- out_dir]   Writes model/mh60m.{glb,obj,blend,png} and report.json"""
+"""blender -b --factory-startup -P build_model.py [-- out_dir]   Writes model/mh60m*.glb (one per loadout), .obj, .blend, .png and report.json"""
 import json, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
@@ -7,6 +7,7 @@ import numpy as np
 from mathutils import Vector
 import geom, style
 import parts as P
+import arms
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 OUT = args[0] if args else os.path.join(HERE, 'model'); os.makedirs(OUT, exist_ok=True)
@@ -67,7 +68,14 @@ def local(part, v):
     return tuple(np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]]) @ d * S) if a else tuple(d * S)
 
 
-byf = {(c['p'], c['f']): c for c in charts}; tris = 0; rep = {}; warn = []
+colls = {}
+for w in [None, *arms.WEAPONS]:
+    colls[w] = bpy.data.collections.new(w or 'airframe'); col.children.link(colls[w])
+for sd, k in ((1, 'r'), (-1, 'l')):
+    for n, p in arms.MOUNTS:                  # empty rails of the M299: where a Hellfire goes, nose +Y
+        e = bpy.data.objects.new(f'{n}_{k}', None); e.location = Vector((sd * p[0], p[1] - arms.RACK[0], p[2] - arms.RACK[1])) * S
+        e.rotation_euler = (math.radians(2), 0, 0); e.parent = node['hp_inner_' + k]; e.empty_display_size = .1; colls['m299'].objects.link(e)
+byf = {(c['p'], c['f']): c for c in charts}; tris = 0; rep = {None: 0}; warn = []
 for pi, part in enumerate(P.PARTS):
     m = part['mesh']
     me = bpy.data.meshes.new(part['name']); me.from_pydata([local(part, v) for v in m.V], [], [f for f, _ in m.F]); me.uv_layers.new(name='UVMap')
@@ -79,8 +87,8 @@ for pi, part in enumerate(P.PARTS):
             me.uv_layers[0].data[li].uv = (u / W, v / W)
         if poly.area < 1e-6: warn.append(f"{part['name']}: zero-area face {poly.index}")
     me.materials.append(mat); me.shade_flat()
-    o = bpy.data.objects.new(part['name'], me); o.parent = node[part['node']]; col.objects.link(o)
-    t = sum(len(f) - 2 for f, _ in m.F); tris += t; rep[part['name']] = t
+    o = bpy.data.objects.new(part['name'], me); o.parent = node[part['node']]; colls[part.get('weapon')].objects.link(o)
+    t = sum(len(f) - 2 for f, _ in m.F); tris += t; rep[part.get('weapon')] = rep.get(part.get('weapon'), 0) + t
     e = {}
     for f, _ in m.F:
         for a, b in zip(f, f[1:] + f[:1]): e[a, b] = e.get((a, b), 0) + 1
@@ -88,9 +96,21 @@ for pi, part in enumerate(P.PARTS):
     if bad: warn.append(f"{part['name']}: {bad} open or badly wound edges")
 bpy.context.view_layer.update()
 V = np.array([(o.matrix_world @ v.co)[:] for o in bpy.data.objects if o.type == 'MESH' for v in o.data.vertices])
-json.dump(dict(triangles=tris, parts=len(P.PARTS), texture=W, colours=len({q for c in charts for r in c['img'] for q in r}), bounds_units=[V.min(0).round(3).tolist(), V.max(0).round(3).tolist()], pivots_m=P.PIVOT, warnings=warn, triangles_by_part=dict(sorted(rep.items(), key=lambda k: -k[1]))), open(os.path.join(OUT, 'report.json'), 'w'), indent=1)
-bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'mh60m.glb'), export_format='GLB', export_yup=True)
-bpy.ops.wm.obj_export(filepath=os.path.join(OUT, 'mh60m.obj'), export_materials=True, path_mode='RELATIVE', forward_axis='NEGATIVE_Z', up_axis='Y', export_triangulated_mesh=False)
+loads = {k: rep[None] + sum(rep[w] for w in ws) for k, ws in arms.LOADOUTS.items()}
+json.dump(dict(triangles_by_loadout=loads, triangles_by_weapon_pair={w: rep[w] for w in arms.WEAPONS}, parts=len(P.PARTS), texture=W, colours=len({q for c in charts for r in c['img'] for q in r}),
+               bounds_units=[V.min(0).round(3).tolist(), V.max(0).round(3).tolist()], pivots_m=P.PIVOT, warnings=warn), open(os.path.join(OUT, 'report.json'), 'w'), indent=1)
+
+
+def choose(ws):
+    for o in bpy.data.objects: o.select_set(False)
+    for o in [root, *node.values(), *colls[None].objects, *(o for w in ws for o in colls[w].objects)]: o.select_set(True)
+
+
+for k, ws in arms.LOADOUTS.items():
+    choose(ws); bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'mh60m.glb' if k == 'clean' else f'mh60m_{k}.glb'), export_format='GLB', export_yup=True, use_selection=True)
+choose(()); bpy.ops.wm.obj_export(filepath=os.path.join(OUT, 'mh60m.obj'), export_selected_objects=True, export_materials=True, path_mode='RELATIVE', forward_axis='NEGATIVE_Z', up_axis='Y', export_triangulated_mesh=False)
+for w in arms.WEAPONS: colls[w].hide_viewport = colls[w].hide_render = w not in arms.LOADOUTS['cannon']
 bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'mh60m.blend'), compress=True)
-print('BUILT tris', tris, 'parts', len(P.PARTS), 'tex', W, 'warnings', warn)
+assert not [o.name for o in bpy.data.objects if '.0' in o.name], 'two parts share a name'
+print('BUILT', loads, 'parts', len(P.PARTS), 'tex', W, 'warnings', warn)

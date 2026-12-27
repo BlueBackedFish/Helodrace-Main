@@ -11,7 +11,7 @@ PALETTE = {
     'mast': [(104, 86, 58)],
 }
 TAG = {'glass': 'glass:1', 'wall': 'dark:1', 'hole': 'dark:2', 'black': 'dark:0', 'cabin': 'dark:5', 'floor': 'dark:4', 'jamb': 'paint:0', 'vane': 'dark:4',
-       'tire': 'dark:2', 'rim': 'paint:4', 'hubcap': 'dark:7', 'body': 'dark:5', 'barrel': 'dark:3', 'neck': 'dark:5', 'tab': 'dark:4'}
+       'tire': 'dark:2', 'rim': 'paint:4', 'hubcap': 'dark:7', 'body': 'dark:5', 'barrel': 'dark:3', 'neck': 'dark:5', 'face': 'dark:4', 'seal': 'dark:3'}
 
 
 def cell(v): return math.floor(v / PX + 1e-4)
@@ -87,6 +87,20 @@ def paint(part, tag, p, n):
         if y < 3.42: i = 3
     elif base == 'flare_dispenser' and side and abs(x) > .5:
         if inside(y, -4.80, -4.52) and inside(z, 1.24, 1.46): return PALETTE['dark'][2 if (cell(y) + cell(z)) % 2 else 5]
+    elif base in ('m260', 'm261') and tag == '':
+        if on(y, .46) or on(y, 1.18): i = 3
+        if y > 1.52: i = 3
+    elif base == 'm230_chute':
+        i = 6 if cell(x + y) % 2 else 4
+    elif base.endswith('_canister') and tag == '':
+        if on(y, .30) or on(y, .74): i = 2
+    elif base.endswith('_head') and side:
+        k = frame(y, z, 1.18, 1.50, 1.13, 1.29) or frame(y, z, 1.18, 1.50, .78, .93)
+        if k == 2: i = 3
+    elif base.endswith('_rockets'):
+        if y > 1.86: i = 3
+    elif base == 'atas_tubes' and on(y, .56): i = 5
+    elif base == 'm230_magazine' and (on(z, .80) or on(z, 1.08)): i = 2
     elif base == 'wing_spar' and top:
         if on(x if x > 0 else -x, 2.34): i = 2
     elif base == 'step_fairing' and top:
