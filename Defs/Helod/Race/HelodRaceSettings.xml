@@ -370,6 +370,7 @@
       <li MayRequire="Ludeon.RimWorld.Anomaly">Apparel_DeadlifePack</li>
       <li MayRequire="Ludeon.RimWorld.Odyssey">Apparel_PackHunter</li>
       <li MayRequire="Ludeon.RimWorld.Odyssey">Apparel_CerebrexNode</li>
+      <li>HD_Apparel_ACM_TargetDenial</li>
     </whiteApparelList>
     <blackGeneList MayRequire="Ludeon.RimWorld.Biotech">
       <li MayRequire="Ludeon.RimWorld.Biotech">Furskin</li>

@@ -93,7 +93,8 @@
     <weaponTags>
       <li>IndustrialGunAdvanced</li>
     </weaponTags>
-    <apparelMoney>1200~2400</apparelMoney>
+    <!-- No budget: only the listed clothes and what a raid hands out. Without apparel tags any gear could be bought. -->
+    <apparelMoney>0~0</apparelMoney>
     <apparelRequired>
       <li>HD_Apparel_UCPBlouse</li>
       <li>HD_Apparel_UCPPants</li>

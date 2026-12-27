@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HD_ControlRoundEmbedded.label>ACM 조종불능 탄</HD_ControlRoundEmbedded.label>
-  <HD_ControlRoundEmbedded.description>안테나 달린 탄이 몸에 박혀 움직임을 빼앗고 있습니다. 맞은 자리 주변을 지키며 원래의 적과 싸우고, 명령을 내릴 수 없습니다. 전지가 다 닳으면 효과가 끝나며, 다른 사람이 탄을 뽑아 더 일찍 끝낼 수 있습니다.</HD_ControlRoundEmbedded.description>
-  <HD_ControlRoundEmbedded.inspectString>ACM 탄에 움직임을 빼앗겼습니다.</HD_ControlRoundEmbedded.inspectString>
+  <HD_ControlRoundEmbedded.description>안테나 달린 탄이 몸에 박혀 밖에서 오는 명령을 끊고 있습니다. 맞은 자리 주변을 지키며 원래의 적과 싸우고, 명령을 내릴 수 없습니다. 전지가 다 닳으면 효과가 끝나며, 다른 사람이 탄을 뽑아 더 일찍 끝낼 수 있습니다.</HD_ControlRoundEmbedded.description>
+  <HD_ControlRoundEmbedded.inspectString>ACM 탄이 명령을 끊고 있습니다.</HD_ControlRoundEmbedded.inspectString>
 </LanguageData>
