@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_FocusMap_Alert>Focused engagement</HD_FocusMap_Alert>
+  <HD_FocusMap_AlertDesc>All other maps and the world are stopped until this engagement ends. Game speed stays at normal.</HD_FocusMap_AlertDesc>
+  <HD_FocusMap_ViewLocked>The view stays on this map until the engagement ends.</HD_FocusMap_ViewLocked>
+  <HD_FocusMap_NoPause>The game cannot be paused during this engagement.</HD_FocusMap_NoPause>
+</LanguageData>

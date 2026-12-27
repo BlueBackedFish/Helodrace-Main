@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_FocusMap_Alert>집중 교전</HD_FocusMap_Alert>
+  <HD_FocusMap_AlertDesc>이 교전이 끝날 때까지 다른 모든 지도와 세계가 멈춥니다. 게임 속도는 1배속으로 고정됩니다.</HD_FocusMap_AlertDesc>
+  <HD_FocusMap_ViewLocked>교전이 끝날 때까지 다른 화면으로 옮길 수 없습니다.</HD_FocusMap_ViewLocked>
+  <HD_FocusMap_NoPause>이 교전 중에는 일시정지할 수 없습니다.</HD_FocusMap_NoPause>
+</LanguageData>
