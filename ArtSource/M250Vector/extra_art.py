@@ -158,6 +158,9 @@ def receiver_faces():
         shape(sand(0.56), box(1262, 362, 1626, 388, 13)),
         shape(STEEL[1], *(disc(x, y, 5) for x, y in ((611, 424), (643, 441), (619, 461), (675, 459), (695, 418))), disc(799, 428, 7), disc(769, 462, 6.5)),
         shape(sand(0.7), ring([(1081, 428), (1085, 418, 3), (1151, 418, 3), (1155, 428)])),
+        # the faces around the ejection port reach its rounded corners
+        shape(sand(0.8), "M948,302 L1207,302 L1207,327 L1205,327 L1205,312 Q1205,304 1197,304 L958,304 Q950,304 950,312 L950,327 L948,327 Z"),
+        shape(sand(0.56), "M948,327 L950,327 L950,342 Q950,350 958,350 L958,351 L948,351 Z"), shape(sand(0.62), "M1207,327 L1205,327 L1205,342 Q1205,350 1197,350 L1197,351 L1207,351 Z"),
         # brass deflector
         shape(STEEL[4], ring([(914, 321), (921, 315), (932, 315), (932, 349), (914, 349)])), shape(STEEL[2], ring([(931, 315), (943, 315), (943, 338), (931, 349)])),
     ]
@@ -213,7 +216,7 @@ def bolt():
         round_part(862, 906, 27, STEEL[4]), round_part(905, 941, 17, STEEL[2]),
         shape(STEEL[3], box(940, 274, 986, 326, 3)), shape(STEEL[5], box(940, 286, 986, 314)), round_part(985, 1014, 17, STEEL[2]),
         # the bolt's body in two sections; its underside lies further in
-        shape(STEEL[1], box(1013, 276, 1210, 328, 3)), shape(STEEL[4], box(1013, 274, 1086, 313), box(1089, 274, 1210, 313)),
+        shape(STEEL[1], box(1007, 276, 1210, 328)), shape(STEEL[4], box(1013, 274, 1086, 313), box(1089, 274, 1210, 313)),
         # the cam slot, with the pin that turns the bolt
         shape(INSIDE, "M1101,313 L1106,306 L1130,305 L1152,296 L1163,281 L1177,287 C1168,301 1140,307 1126,320 L1101,320 Z"), shape(STEEL[5], disc(1168, 286, 6)),
         # the pin of the extractor, the neck and the lugs
@@ -226,11 +229,14 @@ def bolt():
 
 
 def barrel_extension():
-    """The tube behind the barrel, in which the bolt slides, with the window that lets the cases out. The window's lower lip is worn bright."""
-    return [shape(INSIDE, box(950, 310, 1006, 332)), shape(STEEL[4], box(950, 274, 983, 317)), shape(STEEL[2], ring([(977, 274), (1012, 274), (1006, 318), (1004, 328), (996, 319, 6), (981, 317)])),
-            shape(INSIDE, box(950, 331, 1205, 350)),
-            shape(STEEL[4], ring([(1006, 319), (1012, 319), (1021, 327), (1021, 334), (1012, 331), (1006, 325)]), ring([(1175, 327), (1192, 327), (1201, 316), (1204, 316), (1204, 324), (1194, 334), (1175, 334)])),
-            shape("#878d95", box(1020, 327, 1175, 334)), shape(STEEL[3], box(1204, 274, 1246, 334))]
+    """The tube behind the barrel, in which the bolt slides, with the window that lets the cases out. A rim runs round the window
+    without a break; its lower edge is worn bright."""
+    window = "M1007,274 L1007,315 Q1007,330.5 1022,330.5 L1187,330.5 Q1202,330.5 1202,315 L1202,274"
+    return [shape(STEEL[1], box(950, 274, 1246, 350), window + " Z"),
+            # the raised rear end and the hollow between it and the window
+            shape(STEEL[4], box(950, 274, 983, 317)), shape(STEEL[2], ring([(977, 274), (1008, 274), (1008, 326), (996, 319, 8), (981, 317)])),
+            shape(STEEL[3], box(1201, 274, 1246, 334)),
+            line(STEEL[4], 7, window), line("#878d95", 7, "M1022,330.5 L1187,330.5")]
 
 
 # ---------------------------------------------------------------- feed cover
@@ -268,17 +274,17 @@ def feed_tray():
     """What the window in the feed cover shows: above the belt's way the feed slide on its rod, below it the tray with the pawls that hold the belt."""
     pawls = (1013, 248.5), (1040, 251.5), (1067, 252)
     return [shape(INSIDE, box(960, 205, 1115, 284), FEED_WAY),
-            # the feed slide in the cover
-            shape(STEEL[1], box(976, 221, 1092, 227.5), ring([(986, 233), (1090, 233), (1090, 238), (1080, 241.5), (1070, 241), (1070, 243.5), (1064, 243.5), (1064, 240), (1055, 240), (1054, 241.5), (1028, 241.5),
-                                                      (1027, 238.5), (1014, 238.5), (1013, 240), (1006, 240), (1005, 243.5), (995, 243.5), (994, 238), (986, 238)])),
-            shape(STEEL[3], box(1028, 218, 1056, 238, 2)), shape(STEEL[0], box(1034, 225, 1050, 238)), shape("#878d95", box(1030, 221, 1035, 224), box(1048, 221.5, 1053, 224.5)),
-            shape(STEEL[2], box(1004, 218.5, 1010, 230, 1), box(1070, 218.5, 1080, 230, 1)),
-            # the tray: its turned-up rear end, its floor and the lip toward the viewer
-            shape(STEEL[5], ring([(989, 242), (995, 242), (995, 260), (989, 259)])), shape("#878d95", ring([(995, 252.5), (1082, 257), (1082, 264.5), (995, 260)])),
-            shape(STEEL[5], ring([(1002, 262.5), (1080, 266.5), (1079, 271), (1002, 267)])),
+            # the feed slide in the cover hangs on a rod that runs through from wall to wall
+            shape(STEEL[2], box(1000, 219, 1011, 236), box(1068, 219, 1082, 236)), shape(STEEL[1], box(960, 221, 1096, 227.5)),
+            shape(STEEL[1], ring([(960, 233), (1092, 233), (1092, 239.5), (1082, 247), (1080, 241.5), (1070, 241), (1070, 243.5), (1064, 243.5), (1064, 240), (1055, 240), (1054, 241.5), (1028, 241.5),
+                                  (1027, 238.5), (1014, 238.5), (1013, 240), (1006, 240), (1005, 243.5), (995, 243.5), (994, 238), (990, 243), (960, 243)])),
+            shape(STEEL[3], box(1028, 218, 1056, 241.5)), shape(STEEL[0], box(1034, 225, 1050, 236)), shape("#878d95", box(1030, 221, 1035, 224), box(1048, 221.5, 1053, 224.5)),
+            # the tray, one plate from wall to wall: its sides, its floor and the lip toward the viewer
+            shape(STEEL[2], ring([(960, 250), (990, 250), (990, 253), (1082, 258), (1082, 243), (1115, 243), (1115, 284), (960, 284)])),
+            shape(STEEL[5], box(988, 243, 995, 262)), shape("#878d95", ring([(995, 252.5), (1082, 257), (1082, 264.5), (995, 260)])),
+            shape(STEEL[5], ring([(960, 264), (1115, 268.5), (1115, 284), (960, 284)])),
             # the pawls with their pins
-            shape(STEEL[0], *(box(x, y, x + 11, y + 13, 2) for x, y in pawls), *(box(x + 11, y + 5.5, x + 14, y + 8.5) for x, y in pawls)),
-            shape(STEEL[2], ring([(1085, 243), (1100, 243), (1100, 268), (1085, 268)]))]
+            shape(STEEL[0], *(box(x, y, x + 11, y + 13, 2) for x, y in pawls), *(box(x + 11, y + 5.5, x + 14, y + 8.5) for x, y in pawls))]
 
 
 # ---------------------------------------------------------------- upper forearm
