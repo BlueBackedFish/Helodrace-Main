@@ -105,7 +105,7 @@ GUARD = "M655,481 L710,481 C728,481 739,497 739,513 C739,530 726,556 714,559 L65
 JOINT = ("M493,215 L493,288 Q493,293 498,296 L556,331 Q562,335 570,335 L667,335 Q675,335 675,343 L675,383 Q675,388 679,391 L690,399 Q694,402 700,402 "
          "L805,402 L815,407.5 L836,407.5")
 PIN, PIN_BOSS = (845, 427), 21      # the pin that joins them, in a round boss of the lower part
-LEDGE, UNDER = 11, 14       # how much of the ledge shows, and how far it runs on under both parts
+LEDGE, UNDER = 4, 14       # how much of the ledge shows, and how far it runs on under both parts
 LOWER = JOINT + " L845,427 L845,470 L845,600 L380,600 L380,215 Z"
 BACK = 448                  # the back of the receiver, over the frame; the stock's plate or hinge closes it
 
@@ -173,9 +173,9 @@ def receiver_upper():
     x, y = PIN
     return ['<clipPath id="outline"><path d="%s"/></clipPath>' % RECEIVER,
             '<mask id="upper" maskUnits="userSpaceOnUse" x="0" y="0" width="{0}" height="{1}"><rect width="{0}" height="{1}" fill="#fff"/>'.format(*CANVAS),
-            '<path d="%s"/><path d="%s"/>' % (LOWER.replace("M493,215", "M493,222").replace("L380,215", "L380,222"), disc(x, y, PIN_BOSS + 6)),
+            '<path d="%s"/><path d="%s"/>' % (LOWER.replace("M493,215", "M493,222").replace("L380,215", "L380,222"), disc(x, y, PIN_BOSS + LEDGE)),
             line("#000", 2 * LEDGE, JOINT), "</mask>",
-            '<g clip-path="url(#outline)">', line(sand(0.3), 2 * UNDER, JOINT), shape(sand(0.3), disc(x, y, PIN_BOSS + 9)), "</g>",
+            '<g clip-path="url(#outline)">', line(sand(0.2), 2 * UNDER, JOINT), shape(sand(0.2), disc(x, y, PIN_BOSS + 9)), "</g>",
             '<g mask="url(#upper)">', *receiver_faces(), "</g>", slot_strip(),
             *rivets(*((477 + 72.4 * k, 205) for k in range(6)), *((878 + 96.6 * k, 414) for k in range(9)), (1650, 341))]
 
