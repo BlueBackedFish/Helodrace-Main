@@ -4124,6 +4124,12 @@ namespace Helodrace
                 center.Y + rotatedRadius.Y);
         }
 
+        // The engine's SmoothStep takes two edges and x and answers 0 to 1, not a value between the first two.
+        private static float SmoothScale(float from, float to, float progress)
+        {
+            return Mathf.Lerp(from, to, Mathf.SmoothStep(0f, 1f, progress));
+        }
+
         public float AircraftDrawScale(int now)
         {
             if (runState != HelodCasRunState.Attacking)
@@ -4133,25 +4139,23 @@ namespace Helodrace
             if (aircraftPhase == HelodCasAircraftPhase.Dive)
             {
                 float progress = Mathf.InverseLerp(phaseStartTick, phaseEndTick, now);
-                return Mathf.SmoothStep(1.15f, 0.92f, progress);
+                return SmoothScale(1.15f, 0.92f, progress);
             }
             if (aircraftPhase == HelodCasAircraftPhase.Recovery)
             {
                 float progress = Mathf.InverseLerp(phaseStartTick, phaseEndTick, now);
-                return Mathf.SmoothStep(recoveryStartScale, 1.15f, progress);
+                return SmoothScale(recoveryStartScale, 1.15f, progress);
             }
             if (aircraftPhase == HelodCasAircraftPhase.Strafing)
             {
                 float progress = Mathf.InverseLerp(phaseStartTick, phaseEndTick, now);
-                return Mathf.SmoothStep(1.15f,
-                    HelodCasSupportUtility.StrafeMinimumScale,
-                    progress);
+                return SmoothScale(1.15f, HelodCasSupportUtility.StrafeMinimumScale, progress);
             }
             if (aircraftPhase == HelodCasAircraftPhase.StrafeExit)
             {
                 float progress = Mathf.InverseLerp(phaseStartTick,
                     phaseStartTick + Mathf.Max(1, strafeExitTurnTicks), now);
-                return Mathf.SmoothStep(strafeExitStartScale, 1.15f, progress);
+                return SmoothScale(strafeExitStartScale, 1.15f, progress);
             }
             return 1.15f;
         }
