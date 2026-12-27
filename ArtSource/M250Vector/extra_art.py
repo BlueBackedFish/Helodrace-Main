@@ -338,12 +338,12 @@ def links():
 
 
 def pouch(bottom):
-    """The clip that hangs it on the receiver, the black plate it is bolted to and the padded cloth case, whose side has a panel
-    with a strap of webbing down its middle (commons.wikimedia.org/wiki/File:XM250_with_XM157.jpg and File:XM250.jpg)."""
+    """The clip that hangs it on the receiver, the black plate it is bolted to and the padded cloth case, whose side has
+    a strap of webbing down its middle (commons.wikimedia.org/wiki/File:XM250_with_XM157.jpg and File:XM250.jpg)."""
     top, strap = 507, 1096
     out = [shape(STEEL[2], ring([(1000, 497, 4), (1192, 497, 4), (1192, top + 14), (1000, top + 14)])),
-           shape(CLOTH[1], box(991, top, 1201, bottom, 20)), shape(CLOTH[2], box(1000, top + 9, 1192, bottom - 9, 14)),
-           shape(CLOTH[3], box(strap - 25, top + 4, strap + 25, bottom - 4, 2))]
+           shape(CLOTH[2], box(991, top, 1201, bottom, 20)),
+           shape(CLOTH[3], box(strap - 25, top, strap + 25, bottom))]
     tacks = 3 if bottom - top < 250 else 5
     out += [shape(CLOTH[0], *(box(strap - 25, y - 1.5, strap + 25, y + 1.5) for y in (top + (bottom - top) * (k + 0.5) / tacks for k in range(tacks))))]
     # the clip: a block that flares toward the pouch, with its sliding latch
