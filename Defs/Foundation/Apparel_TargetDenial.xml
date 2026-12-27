@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- No recipe, research or trader yet: how the player unlocks ACM equipment is not decided. -->
+  <ThingDef ParentName="ApparelNoQualityBase">
+    <defName>HD_Apparel_ACM_TargetDenial</defName>
+    <label>ACM target denial unit</label>
+    <description>A back-carried Archotech Counter Measure built like a radio jammer, with a bulky transmitter housing and exposed cabling. Observers still see the wearer, but cannot deliberately settle on them as a mark. Reflexive fire is unaffected.</description>
+    <!-- Placeholder art: borrows the SCR-300 pack until the unit has its own graphics. -->
+    <graphicData>
+      <texPath>Helod/Apparel/HD_SCR300/HD_SCR300_south</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>Cutout</shaderType>
+      <drawSize>(1.1,1.1)</drawSize>
+    </graphicData>
+    <techLevel>Industrial</techLevel>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MaxHitPoints>140</MaxHitPoints>
+      <Mass>15</Mass>
+      <MarketValue>2400</MarketValue>
+      <Flammability>0.35</Flammability>
+      <EquipDelay>2.5</EquipDelay>
+    </statBases>
+    <equippedStatOffsets>
+      <MoveSpeed>-0.12</MoveSpeed>
+    </equippedStatOffsets>
+    <thingCategories>
+      <li>HD_ApparelTactical</li>
+    </thingCategories>
+    <apparel>
+      <bodyPartGroups>
+        <li>Torso</li>
+        <li>Shoulders</li>
+      </bodyPartGroups>
+      <wornGraphicPath>Helod/Apparel/HD_SCR300/HD_SCR300</wornGraphicPath>
+      <useWornGraphicMask>false</useWornGraphicMask>
+      <parentTagDef>ApparelBody</parentTagDef>
+      <drawData>
+        <defaultData>
+          <layer>93</layer>
+        </defaultData>
+        <dataEast>
+          <layer>-1</layer>
+        </dataEast>
+        <dataWest>
+          <layer>-1</layer>
+        </dataWest>
+        <dataSouth>
+          <layer>-3</layer>
+        </dataSouth>
+      </drawData>
+      <layers>
+        <li>Belt</li>
+      </layers>
+      <!-- Own tag only, so no existing pawn kind generates with it. -->
+      <tags>
+        <li>HD_ACM_TargetDenial</li>
+      </tags>
+    </apparel>
+    <comps>
+      <li Class="Helodrace.Foundation.CompProperties_TargetDenial">
+        <!-- Both above 0: works for activeTicks, then is off for rechargeTicks, repeating. Otherwise always on. -->
+        <activeTicks>0</activeTicks>
+        <rechargeTicks>0</rechargeTicks>
+        <worksWhenDowned>false</worksWhenDowned>
+        <worksForPlayer>true</worksForPlayer>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- Jobs outside the game's own attack, verb and ability jobs that aim at one chosen pawn. -->
+  <Helodrace.Foundation.TargetDenialRulesDef>
+    <defName>HD_TargetDenialRules</defName>
+    <attackJobs>
+      <li>HD_TacticalTakedown</li>
+      <li>HD_TacticalSubdue</li>
+      <li>HD_ZaperX26Fire</li>
+      <li>HD_ZaperX26Contact</li>
+      <li>HD_LaserDesignate</li>
+    </attackJobs>
+  </Helodrace.Foundation.TargetDenialRulesDef>
+
+</Defs>

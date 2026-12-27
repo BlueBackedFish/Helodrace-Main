@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_TargetDenial_Blocked>{0} cannot be singled out as a target.</HD_TargetDenial_Blocked>
+  <HD_TargetDenial_FailReason>cannot be singled out</HD_TargetDenial_FailReason>
+  <HD_TargetDenial_Released>Orders to attack {0} were lost. Automatic fire continues.</HD_TargetDenial_Released>
+  <HD_TargetDenial_Toggle>Target denial</HD_TargetDenial_Toggle>
+  <HD_TargetDenial_ToggleDesc>While on, you cannot order attacks, psycasts or abilities on this wearer. Turn it off to use helpful abilities on them. Enemies and automatic fire can still target the wearer.</HD_TargetDenial_ToggleDesc>
+</LanguageData>
