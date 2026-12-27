@@ -81,6 +81,7 @@ DefenTech IIIA는 플라스틸 30을 아라미드 30으로, IronHide IV는 플�
 | `HD_Make_Gun_M32_Weapon` | `HD_GeneralMachinePart` 12 + `HD_CarbonSteel` 120 + `HD_PressComponent` 2 |
 | `HD_Make_Gun_MP7_Weapon` | `HD_GeneralMachinePart` 8 + `HD_CarbonSteel` 35 |
 | `HD_Make_Gun_M7_Weapon` | `HD_GeneralMachinePart` 13 + `HD_CarbonSteel` 75 |
+| `HD_Make_Gun_M250_Weapon` | `HD_GeneralMachinePart` 15 + `HD_CarbonSteel` 75 |
 | `HD_Make_Gun_HiPower_Weapon` | `HD_CarbonSteel` 30 + `HD_GeneralMachinePart` 4 + `HD_PressComponent` 2 |
 | `HD_Make_Gun_WinM1873_Weapon` | `HD_GeneralMachinePart` 5 + `HD_CarbonSteel` 80 + `WoodLog` 20 |
 | `HD_Make_Gun_M1874_Weapon` | `HD_GeneralMachinePart` 3 + `HD_CarbonSteel` 75 + `WoodLog` 20 |

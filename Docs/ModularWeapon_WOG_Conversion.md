@@ -68,6 +68,7 @@
 | `HD_Gun_M32_Weapon` | M32 | 그래프(애니메이션 전용, W, 2026-12-24) | `m32` | 일치 | 새 총. 뒷부분을 옆으로 젖혀 한 발씩 장전 |
 | `HD_Gun_MP7_Weapon` | MP7 | 그래프(개조 가능, W, 2026-12-24) | `hk_mp7` | 일치 | 새 총. 4.6×30mm 탄약 함께 추가 |
 | `HD_Gun_M7_Weapon` | M7 | 그래프(개조 가능, 2026-12-25) | 없음 (스피어 glTF 모델) | 일치 | 새 총. 6.8×51mm 탄약 함께 추가. `ModularWeapon_Tiers.md`의 M7 항목 참고 |
+| `HD_Gun_M250_Weapon` | M250 | 그래프(개조 가능, 2026-12-27) | 없음 (미 육군 옆모습 사진) | 일치 | 새 총. `ModularWeapon_Tiers.md`의 M250 항목 참고 |
 | `HD_Gun_HiPower_Weapon` | 하트먼 하이파워 | 그래프(애니메이션 전용, W, 2026-12-25) | `browning_hp` | 일치 | 새 총. 9×19mm 13발 |
 | `HD_Gun_ColtArmyModel1860_Weapon` | Ironfang M1860 Army | 구형 | 없음 (`colt_walker`는 1847) | 없음 | 형상 참고만 |
 | `HD_Gun_KragJorgensen_Weapon` | Graylock M1892 | 애니메이션 전용(K) | 없음 | 없음 | K 유지 |

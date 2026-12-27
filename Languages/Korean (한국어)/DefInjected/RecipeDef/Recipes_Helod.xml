@@ -199,6 +199,9 @@
   <HD_Make_Gun_M7_Weapon.label>M7 제작</HD_Make_Gun_M7_Weapon.label>
   <HD_Make_Gun_M7_Weapon.description>M7을 제작합니다.</HD_Make_Gun_M7_Weapon.description>
   <HD_Make_Gun_M7_Weapon.jobString>M7 제작 중.</HD_Make_Gun_M7_Weapon.jobString>
+  <HD_Make_Gun_M250_Weapon.label>M250 제작</HD_Make_Gun_M250_Weapon.label>
+  <HD_Make_Gun_M250_Weapon.description>M250을 제작합니다.</HD_Make_Gun_M250_Weapon.description>
+  <HD_Make_Gun_M250_Weapon.jobString>M250 제작 중.</HD_Make_Gun_M250_Weapon.jobString>
   <HD_Make_Gun_WinM1873_Weapon.label>프론티어 암즈 M1873 제작</HD_Make_Gun_WinM1873_Weapon.label>
   <HD_Make_Gun_WinM1873_Weapon.description>프론티어 암즈 M1873을 제작합니다.</HD_Make_Gun_WinM1873_Weapon.description>
   <HD_Make_Gun_WinM1873_Weapon.jobString>프론티어 암즈 M1873 제작 중.</HD_Make_Gun_WinM1873_Weapon.jobString>

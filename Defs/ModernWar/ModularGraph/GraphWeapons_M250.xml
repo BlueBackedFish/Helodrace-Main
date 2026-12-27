@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M250 light machine gun: graph gun assembled from GraphParts_M250.xml (written by ArtSource/M250Vector/build_defs.py). Its muzzle
+     devices are the M7's; its pistol grip, stock and sight are AR-15 parts. -->
+<Defs>
+  <ThingDef ParentName="BaseHumanMakeableGun">
+    <defName>HD_Gun_M250_Weapon</defName>
+    <label>M250 light machine gun</label>
+    <description>The belt-fed gun of the infantry squad, meant to follow the M249 and firing the same 6.8mm cartridge as the M7 rifle. Although the cartridge is far stronger, the gun is lighter than the one before it, and a barrel that slides back inside the receiver takes the edge off the recoil. The belt hangs in a cloth pouch and is much shorter than the old 200-round one, and the barrel is not made to be changed in the field.</description>
+    <graphicData>
+      <!-- The texPath image is the item icon; on the map the gun is drawn from its parts. -->
+      <texPath>Weapons/ModularGraph/M250/HDG_M250_Assembled</texPath>
+      <graphicClass>Helodrace.ModernWar.ModularGraph.Graphic_GraphModularWeapon</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <soundInteract>Interact_Rifle</soundInteract>
+    <weaponClasses><li>RangedHeavy</li></weaponClasses>
+    <weaponTags><li>HD_ModernWarWeapon</li><li>IndustrialGunAdvanced</li></weaponTags>
+    <statBases>
+      <WorkToMake>68000</WorkToMake>
+      <!-- 5.9 kg bare and 6.6 kg with the suppressor (en.wikipedia.org/wiki/M250_light_machine_gun), and the sight and an empty pouch. -->
+      <Mass>8.4</Mass>
+      <MarketValue>2150</MarketValue><MaxHitPoints>110</MaxHitPoints>
+      <!-- Above the M249 (0.40, 0.52, 0.45, 0.35): flatter flight and a softer push; the fire control sight adds its own part. -->
+      <AccuracyTouch>0.42</AccuracyTouch><AccuracyShort>0.56</AccuracyShort><AccuracyMedium>0.54</AccuracyMedium><AccuracyLong>0.46</AccuracyLong>
+      <RangedWeapon_Cooldown>1.6</RangedWeapon_Cooldown>
+    </statBases>
+    <costList>
+      <Steel>75</Steel>
+      <HD_GeneralMachinePart>15</HD_GeneralMachinePart>
+    </costList>
+    <recipeMaker Inherit="False" IsNull="True" />
+    <comps>
+      <li Class="Helodrace.ModernWar.ModularGraph.CompProperties_GraphModularWeapon" />
+      <!-- The mode comes from the gun's role (CompGraphModularWeapon), not a second verb. -->
+      <li Class="Helodrace.CompProperties_SharpshooterWeapon" />
+    </comps>
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>HD_Bullet_6851GP_Proj</defaultProjectile>
+        <warmupTime>1.15</warmupTime>
+        <range>35.9</range>
+        <burstShotCount>6</burstShotCount>
+        <ticksBetweenBurstShots>4</ticksBetweenBurstShots>
+        <muzzleFlashScale>0</muzzleFlashScale>
+      </li>
+    </verbs>
+    <tools><li><label>stock</label><capacities><li>Blunt</li></capacities><power>10</power><cooldownTime>2</cooldownTime></li></tools>
+    <modExtensions>
+      <li Class="Helodrace.FacilityRequirementExtension"><requirements><HD_Turning>3</HD_Turning><HD_Milling>3</HD_Milling></requirements></li>
+      <!-- Fired from an open bolt. The pouch is changed with the cover shut: its belt is pushed in from the side. -->
+      <li Class="Helodrace.PersonalMagazineExtension"><capacity>100</capacity><chamber>None</chamber><reloadSeconds>5</reloadSeconds><cycleSeconds>0.8</cycleSeconds><altCycleSeconds>0.8</altCycleSeconds><warmupFactor>1.2</warmupFactor></li>
+    </modExtensions>
+  </ThingDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+    <defName>HDG_Frame_M250</defName>
+    <label>M250 light machine gun</label>
+    <weapon>HD_Gun_M250_Weapon</weapon>
+    <family>M250</family>
+    <!-- 700 to 950 in the operator's manual, as Wikipedia cites it. -->
+    <roundsPerMinute>825</roundsPerMinute>
+    <internalStats>
+      <recoilImpulse>5.2</recoilImpulse>
+      <muzzleRise>3.8</muzzleRise>
+      <aimSpeed>50</aimSpeed>
+      <aimStability>65</aimStability>
+      <mechanicalPrecision>58</mechanicalPrecision>
+      <momentOfInertia>0.06</momentOfInertia>
+      <identificationDistanceMeters>320</identificationDistanceMeters>
+      <receiverLengthMeters>0.35</receiverLengthMeters>
+      <naturalSupport>0.15</naturalSupport>
+      <massPositionMeters>-0.03</massPositionMeters>
+    </internalStats>
+    <!-- 10.6 cm, estimated: the bolt's face stops just behind the rim of the round in the belt. -->
+    <carrierTravel>255</carrierTravel>
+    <automaticBurstShots>6</automaticBurstShots>
+    <casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_6851</casingTexPath>
+    <casingRotation>90</casingRotation>
+    <casingSize>36.1,125</casingSize>
+    <casingSourceRect>113,86,30,104</casingSourceRect>
+    <!-- Over the belt and under the bolt (6.5) and the barrel (6.6): seen only through the open port. -->
+    <chamberLayer>6.4</chamberLayer>
+    <!-- As the M7's frame gives the 6.8x51mm cartridge; the fitted barrel sets the muzzle velocity. -->
+    <cartridge><boreMm>7.06</boreMm><energy>1.81</energy><velocityMs>1020</velocityMs><bulletLengthMm>30</bulletLengthMm></cartridge>
+    <ammoCutaway><li>receiver</li><li>top_cover</li><li>magazine</li></ammoCutaway>
+    <slotGroups>
+      <li><key>action</key><slots><li>receiver</li><li>top_cover</li><li>magazine</li></slots></li>
+      <li><key>barrel</key><slots><li>barrel</li><li>muzzle</li><li>suppressor</li></slots></li>
+      <li><key>furniture</key><slots><li>handguard</li><li>pistol_grip</li><li>stock</li><li>bipod</li></slots></li>
+      <li><key>rail</key><slots><li>optic_mount</li><li>optic</li><li>magnifier</li><li>backup_optic</li><li>front_sight</li><li>rear_sight</li><li>rail_handguard_top</li><li>side_rail</li><li>rail_handguard_side</li></slots></li>
+      <li><key>ammo</key><slots><li>ammunition</li></slots></li>
+    </slotGroups>
+    <defaultAmmo>HD_Ammunition_6851GP_Ammo</defaultAmmo>
+    <ammunition>
+      <li><ammo>HD_Ammunition_6851GP_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_6851GP</roundTexPath><boreMm>7.06</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,2,30,187</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_6851SP_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_6851SP</roundTexPath><boreMm>7.06</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,2,30,187</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_6851RR_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_6851RR</roundTexPath><boreMm>7.06</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,2,30,187</roundSourceRect></li>
+      <!-- With a 7.62x51mm barrel. -->
+      <li><ammo>HD_ModularPart_Ammunition_762M80_Part</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M80</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_76251</casingTexPath><boreMm>7.82</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,2,30,187</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_76251M80A1_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M80A1</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_76251</casingTexPath><boreMm>7.82</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,2,30,187</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_76251M198_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M198</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_76251</casingTexPath><boreMm>7.82</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,2,30,187</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_76251M948_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M948</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_76251</casingTexPath><boreMm>7.82</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,2,30,187</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_76251M993_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M993</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_76251</casingTexPath><boreMm>7.82</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,2,30,187</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_76251M1158_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M1158</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_76251</casingTexPath><boreMm>7.82</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,2,30,187</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_76251MK316_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251MK316</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_76251</casingTexPath><boreMm>7.82</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,2,30,187</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_76251MK319_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251MK319</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_76251</casingTexPath><boreMm>7.82</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,2,30,187</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_76251M62_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M62</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_76251</casingTexPath><boreMm>7.82</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,2,30,187</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_76251M62A1_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M62A1</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_76251</casingTexPath><boreMm>7.82</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,2,30,187</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_76251M959_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_76251M959</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_76251</casingTexPath><boreMm>7.82</boreMm><roundRotation>90</roundRotation><roundSize>36.1,224.8</roundSize><roundSourceRect>113,2,30,187</roundSourceRect></li>
+    </ammunition>
+    <inspectPoses>
+      <li><slot>barrel</slot><fades><li>handguard</li><li>receiver</li><li>top_cover</li></fades><keepWhileFiring>true</keepWhileFiring></li>
+      <li><slot>magazine</slot><moves><li><slot>magazine</slot><direction>0,1</direction><fraction>0.5</fraction></li></moves></li>
+    </inspectPoses>
+    <defaultParts>
+      <li>HDG_M250_Receiver</li>
+      <li>HDG_M250_TopCover</li>
+      <li>HDG_M250_Barrel_16</li>
+      <li>HDG_M7_FlashHider</li>
+      <li>HDG_M7_Suppressor</li>
+      <li>HDG_M250_Handguard</li>
+      <li>HDG_M250_Bipod</li>
+      <li>HDG_M250_Pouch_100</li>
+      <li>HDG_AR15_Grip_SIG</li>
+      <li>HDG_AR15_Stock_SLK</li>
+      <li>HDG_AR15_Optic_M157</li>
+    </defaultParts>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef>
+</Defs>

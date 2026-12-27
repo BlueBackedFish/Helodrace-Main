@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HDG_M250_Receiver.label>M250 총몸</HDG_M250_Receiver.label>
+  <HDG_M250_Receiver.description>강철 레일을 따라 리벳으로 이은 알루미늄 총몸으로, 총열덮개 아래쪽 절반과 한 덩어리입니다. 쏠 때마다 총열과 노리쇠가 함께 전용 용수철을 누르며 뒤로 밀려 6.8mm 탄약의 반동을 누그러뜨립니다. 점사 사이에는 노리쇠가 뒤에 걸려 있어 총열 속으로 바람이 통하고, 왼쪽의 장전 손잡이는 쏘는 동안 움직이지 않습니다.</HDG_M250_Receiver.description>
+  <HDG_M250_TopCover.label>M250 높임 레일 급탄 덮개</HDG_M250_TopCover.label>
+  <HDG_M250_TopCover.description>오른쪽 모서리의 경첩으로 옆으로 열려, 위에 얹은 조준경에 걸리지 않는 급탄 덮개입니다. 총몸 뒤쪽까지 걸친 높은 레일이 조준경을 눈높이에 맞춥니다. 옆면의 창으로 급탄판에 탄띠가 걸려 있는지 볼 수 있습니다.</HDG_M250_TopCover.description>
+  <HDG_M250_TopCover_Low.label>M250 낮은 레일 급탄 덮개</HDG_M250_TopCover_Low.label>
+  <HDG_M250_TopCover_Low.description>제조사가 처음 내놓은 형태의 급탄 덮개로, 윗면 레일의 높이가 총몸 레일과 같습니다. 조준경이 총열에 더 가까이 놓이고, 짧은 조준경을 쓰면 총몸 레일이 비어 접이식 가늠자를 달 수 있습니다.</HDG_M250_TopCover_Low.description>
+  <HDG_M250_Barrel_16.label>M250 16인치 총열</HDG_M250_Barrel_16.label>
+  <HDG_M250_Barrel_16.description>가스 블록과 고리 모양 가스 조절기가 달린 406mm 중총열입니다. 예전 기관총과 달리 총몸에 고정되어 있어, 사수는 짧게 끊어 쏘며 식을 틈을 줍니다.</HDG_M250_Barrel_16.description>
+  <HDG_M250_Barrel_13.label>M250A1 13인치 총열</HDG_M250_Barrel_13.label>
+  <HDG_M250_Barrel_13.description>가늘고 짧은 330mm M250A1용 총열입니다. 문이나 차량을 드나들기 쉬운 총을 바란 사수들의 의견으로 만들었습니다. 탄이 조금 느려지고 더 빨리 달아오릅니다.</HDG_M250_Barrel_13.description>
+  <HDG_M250_Barrel_762_16.label>M250 16인치 총열 (7.62x51mm)</HDG_M250_Barrel_762_16.label>
+  <HDG_M250_Barrel_762_16.description>7.62mm 탄약용 총열과 가스 블록입니다. 두 탄약은 탄피 바닥과 길이가 같아 노리쇠와 급탄판은 그대로 쓰지만, 총구에는 더 굵은 탄자에 맞춰 뚫은 장치를 달아야 합니다.</HDG_M250_Barrel_762_16.description>
+  <HDG_M250_Handguard.label>M250 총열덮개 윗판</HDG_M250_Handguard.label>
+  <HDG_M250_Handguard.description>총열 위로 총몸에 나사로 고정하는 총열덮개 위쪽 절반입니다. 비스듬한 창으로 열이 빠져나가고, 윗면 레일은 총몸 레일과 높이가 같습니다.</HDG_M250_Handguard.description>
+  <HDG_M250_SideRail.label>M250 측면 레일</HDG_M250_SideRail.label>
+  <HDG_M250_SideRail.description>총열덮개 옆면의 M-LOK 홈에 나사로 고정하는 알루미늄 MIL-STD-1913 레일입니다. 조명이나 조준 레이저를 답니다.</HDG_M250_SideRail.description>
+  <HDG_M250_Bipod.label>M250 양각대</HDG_M250_Bipod.label>
+  <HDG_M250_Bipod.description>가스관을 감싼 강철 축에 황갈색 알루미늄 다리를 단 가벼운 양각대입니다. 다리는 총열덮개를 따라 뒤로 접히고, 다리마다 달린 누름쇠로 길이를 맞춥니다.</HDG_M250_Bipod.description>
+  <HDG_M250_Pouch_100.label>M250 100발 탄띠 주머니</HDG_M250_Pouch_100.label>
+  <HDG_M250_Pouch_100.description>딱딱한 검은 급탄 상자를 천으로 감싼 주머니로, 링크로 이은 6.8mm 탄약 백 발이 들어갑니다. 총몸 아래 걸쇠에 매달며, 금속 상자처럼 달그락거리지 않습니다.</HDG_M250_Pouch_100.description>
+  <HDG_M250_Pouch_50.label>M250 50발 탄띠 주머니</HDG_M250_Pouch_50.label>
+  <HDG_M250_Pouch_50.description>링크로 이은 6.8mm 탄약 쉰 발이 들어가는 짧은 천 주머니입니다. 정찰할 때 총이 가볍고, 엎드려 쏠 때 땅에 닿지 않습니다.</HDG_M250_Pouch_50.description>
+</LanguageData>

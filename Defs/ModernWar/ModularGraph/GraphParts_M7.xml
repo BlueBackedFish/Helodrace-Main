@@ -336,6 +336,7 @@
     <label>M7 quick-detach flash hider</label>
     <description>Three-pronged flash hider with a tapered shoulder and lugs where a suppressor locks on.</description>
     <family>M7</family>
+    <shared>true</shared>
     <slot>muzzle</slot>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.09</massKg>
@@ -371,6 +372,7 @@
     <label>7.62mm quick-detach flash hider</label>
     <description>Three-pronged flash hider bored for 7.62mm bullets, with the same tapered shoulder and lugs as the 6.8mm one.</description>
     <family>M7</family>
+    <shared>true</shared>
     <slot>muzzle</slot>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.09</massKg>
@@ -406,6 +408,7 @@
     <label>6.8mm quick-detach suppressor</label>
     <description>Printed metal suppressor that locks over the flash hider with a steel collar. It leads the powder gas out at the front instead of back into the receiver, so the shooter breathes less of it. The rifle is issued with it, for its loud cartridge would give a squad away.</description>
     <family>M7</family>
+    <shared>true</shared>
     <slot>suppressor</slot>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.66</massKg>
@@ -439,6 +442,7 @@
     <label>7.62mm quick-detach suppressor</label>
     <description>The printed suppressor of the 6.8mm rifle with a wider bore for 7.62mm bullets. It locks over the matching flash hider with a steel collar and likewise leads the powder gas out at the front.</description>
     <family>M7</family>
+    <shared>true</shared>
     <slot>suppressor</slot>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.65</massKg>

@@ -60,7 +60,8 @@ public sealed partial class Checks : GameComponent
             File.WriteAllText(Path.Combine(output, "checks.txt"), "Actual 1.7 experimental graph modding checks\n");
             steps = (GenCommandLine.TryGetCommandLineArg("hdModularGraphOnly", out string only) && only == "carry"
                 ? CarryChecks(Find.CurrentMap, Find.CurrentMap.Center)
-                : only == "support" ? SupportChecks(Find.CurrentMap, Find.CurrentMap.Center) : Run()).GetEnumerator();
+                : only == "support" ? SupportChecks(Find.CurrentMap, Find.CurrentMap.Center)
+                : only == "belt" ? BeltGunChecks(Find.CurrentMap, Find.CurrentMap.Center) : Run()).GetEnumerator();
         }
         catch (Exception e) { Fail(e); }
     }
@@ -1529,6 +1530,7 @@ public sealed partial class Checks : GameComponent
         foreach (int wait in SupportChecks(map, spot)) yield return wait;
         foreach (int wait in PumpChecks(map, spot)) yield return wait;
         foreach (int wait in AccessoryChecks(map, spot)) yield return wait;
+        foreach (int wait in BeltGunChecks(map, spot)) yield return wait;
         foreach (int wait in LanceChecks(map, spot)) yield return wait;
         // Slings, sleepers' guns, rain and shimmer.
         foreach (int wait in CarryChecks(map, spot)) yield return wait;

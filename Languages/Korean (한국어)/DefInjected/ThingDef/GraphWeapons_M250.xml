@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Gun_M250_Weapon.label>M250 경기관총</HD_Gun_M250_Weapon.label>
+  <HD_Gun_M250_Weapon.description>M249의 뒤를 잇도록 만든 보병 분대의 탄띠 급탄식 기관총으로, M7 소총과 같은 6.8mm 탄약을 씁니다. 탄약은 훨씬 강하지만 총은 앞선 기관총보다 가볍고, 총몸 안에서 뒤로 밀리는 총열이 반동을 덜어 줍니다. 천 주머니에 담아 매다는 탄띠는 예전의 200발짜리보다 훨씬 짧고, 총열은 야전에서 갈아 끼우도록 만들지 않았습니다.</HD_Gun_M250_Weapon.description>
+  <HD_Gun_M250_Weapon.tools.0.label>개머리판</HD_Gun_M250_Weapon.tools.0.label>
+</LanguageData>

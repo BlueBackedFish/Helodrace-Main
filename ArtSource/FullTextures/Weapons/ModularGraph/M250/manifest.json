@@ -1,0 +1,175 @@
+{
+  "weapon": "M250",
+  "source": "ArtSource/M250Vector/m250.svg",
+  "canvas_px": [
+    2880,
+    1000
+  ],
+  "scale_px_per_cm": 24.04592,
+  "picatinny_pitch_px": 24.0,
+  "reference": {},
+  "legacyScale": null,
+  "parts": {
+    "g_m250_barrel_13": {
+      "file": "HDG_M250_Barrel13.png",
+      "x": 1409,
+      "y": 219,
+      "w": 794,
+      "h": 120
+    },
+    "g_m250_barrel_16": {
+      "file": "HDG_M250_Barrel16.png",
+      "x": 1409,
+      "y": 219,
+      "w": 977,
+      "h": 120
+    },
+    "g_m250_bipod_leg": {
+      "file": "HDG_M250_BipodLeg.png",
+      "x": 1470,
+      "y": 434,
+      "w": 486,
+      "h": 42
+    },
+    "g_m250_bipod_leg_far": {
+      "file": "HDG_M250_BipodLegFar.png",
+      "x": 1470,
+      "y": 434,
+      "w": 486,
+      "h": 42
+    },
+    "g_m250_bipod_mount": {
+      "file": "HDG_M250_BipodMount.png",
+      "x": 1874,
+      "y": 344,
+      "w": 106,
+      "h": 162
+    },
+    "g_m250_bolt": {
+      "file": "HDG_M250_Bolt.png",
+      "x": 1122,
+      "y": 278,
+      "w": 287,
+      "h": 58
+    },
+    "g_m250_cover_rail": {
+      "file": "HDG_M250_CoverRail.png",
+      "x": 1064,
+      "y": 173,
+      "w": 350,
+      "h": 16
+    },
+    "g_m250_cover_riser": {
+      "file": "HDG_M250_CoverRiser.png",
+      "x": 917,
+      "y": 142,
+      "w": 501,
+      "h": 46
+    },
+    "g_m250_dust_cover": {
+      "file": "HDG_M250_DustCover.png",
+      "x": 1104,
+      "y": 339,
+      "w": 282,
+      "h": 45
+    },
+    "g_m250_feed_tray": {
+      "file": "HDG_M250_FeedTray.png",
+      "x": 1120,
+      "y": 205,
+      "w": 155,
+      "h": 79
+    },
+    "g_m250_forearm_inner": {
+      "file": "HDG_M250_ForearmInner.png",
+      "x": 1460,
+      "y": 203,
+      "w": 430,
+      "h": 149
+    },
+    "g_m250_gas_block": {
+      "file": "HDG_M250_GasBlock.png",
+      "x": 1930,
+      "y": 267,
+      "w": 325,
+      "h": 135
+    },
+    "g_m250_handguard": {
+      "file": "HDG_M250_Handguard.png",
+      "x": 1432,
+      "y": 173,
+      "w": 508,
+      "h": 101
+    },
+    "g_m250_links": {
+      "file": "HDG_M250_Links.png",
+      "x": 1227,
+      "y": 229,
+      "w": 70,
+      "h": 271
+    },
+    "g_m250_pouch_100": {
+      "file": "HDG_M250_Pouch100.png",
+      "x": 1142,
+      "y": 427,
+      "w": 232,
+      "h": 419
+    },
+    "g_m250_pouch_50": {
+      "file": "HDG_M250_Pouch50.png",
+      "x": 1142,
+      "y": 427,
+      "w": 232,
+      "h": 273
+    },
+    "g_m250_receiver": {
+      "file": "HDG_M250_Receiver.png",
+      "x": 573,
+      "y": 173,
+      "w": 1367,
+      "h": 389
+    },
+    "g_m250_receiver_inner": {
+      "file": "HDG_M250_ReceiverInner.png",
+      "x": 1105,
+      "y": 296,
+      "w": 267,
+      "h": 56
+    },
+    "g_m250_selector": {
+      "file": "HDG_M250_Selector.png",
+      "x": 708,
+      "y": 430,
+      "w": 50,
+      "h": 26
+    },
+    "g_m250_side_rail": {
+      "file": "HDG_M250_SideRail.png",
+      "x": 1690,
+      "y": 272,
+      "w": 183,
+      "h": 50
+    },
+    "g_m250_stock_tube": {
+      "file": "HDG_M250_StockTube.png",
+      "x": 356,
+      "y": 236,
+      "w": 220,
+      "h": 57
+    },
+    "g_m250_top_cover": {
+      "file": "HDG_M250_TopCover.png",
+      "x": 1062,
+      "y": 180,
+      "w": 352,
+      "h": 107
+    },
+    "g_m250_trigger": {
+      "file": "HDG_M250_Trigger.png",
+      "x": 838,
+      "y": 468,
+      "w": 25,
+      "h": 90
+    }
+  }
+}
