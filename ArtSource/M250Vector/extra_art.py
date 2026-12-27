@@ -203,19 +203,16 @@ def trigger():
 
 
 def bolt():
-    """The carrier with the bolt's head: a thin rear end, a neck and the body, whose helical cut turns the head."""
-    return [shape(STEEL[1], ring([(1005, 284), (1206, 284), (1206, 328), (1013, 328, 8), (1005, 316)], 3)),
-            shape(STEEL[4], box(950, 284, 983, 317)), shape(STEEL[2], ring([(979, 284), (1012, 284), (1006, 318), (1004, 328), (996, 319, 6), (981, 317)])),
-            shape(STEEL[4], box(1013, 284, 1086, 313), box(1089, 284, 1206, 313)),
+    """The carrier, and through the opening in its side the bolt, whose curved cut turns the head. The bright lip is the lower edge of
+    that opening, so it moves with the carrier."""
+    return [shape(STEEL[4], box(950, 284, 983, 317)), shape(STEEL[2], ring([(977, 284), (1012, 284), (1006, 318), (1004, 328), (996, 319, 6), (981, 317)])),
+            shape(INSIDE, ring([(1005, 284), (1206, 284), (1206, 332), (1018, 332), (1005, 322)])),
+            shape(STEEL[1], ring([(1009, 284), (1204, 284), (1204, 328), (1013, 328, 8), (1009, 316)], 3)),
+            shape(STEEL[4], box(1013, 284, 1086, 313), box(1089, 284, 1200, 313)),
             shape(INSIDE, "M1101,313 L1106,306 L1130,305 L1152,296 L1160,303 C1146,304 1136,309 1126,320 L1101,320 Z"),
-            shape(STEEL[5], box(1205, 280, 1249, 320, 3)), shape(STEEL[3], box(1232, 278, 1244, 322))]
-
-
-def port_rail():
-    """The bright lower lip of the opening inside the port; the carrier slides behind it."""
-    return [shape(INSIDE, box(950, 331, 1205, 350)), shape(STEEL[4], ring([(1006, 319), (1012, 319), (1021, 327), (1021, 334), (1012, 331), (1006, 325)]),
-                                                         ring([(1175, 327), (1192, 327), (1201, 316), (1204, 316), (1204, 324), (1194, 334), (1175, 334)])),
-            shape("#878d95", box(1020, 327, 1175, 334))]
+            shape(STEEL[4], ring([(1006, 319), (1012, 319), (1021, 327), (1021, 334), (1012, 331), (1006, 325)]), ring([(1175, 327), (1192, 327), (1201, 316), (1204, 316), (1204, 324), (1194, 334), (1175, 334)])),
+            shape("#878d95", box(1020, 327, 1175, 334)),
+            shape(STEEL[4], box(1204, 282, 1227, 332, 2)), shape(STEEL[2], box(1226, 288, 1234, 324)), shape(STEEL[5], box(1233, 280, 1249, 320, 3))]
 
 
 # ---------------------------------------------------------------- feed cover
@@ -243,10 +240,13 @@ def cover_riser():
             *(s for x in (922, 995, 1165, 1238) for s in screw(x, 177, 6.5))]
 
 
+FEED_WAY = ring([(990, 241), (1081, 241), (1081, 257), (990, 252)])
+
+
 def feed_tray():
-    """The tray seen through the window, with the stops that hold the belt."""
-    return [shape(INSIDE, box(960, 205, 1115, 284)), shape("#878d95", ring([(988, 238), (1084, 238), (1084, 266), (988, 262)])),
-            shape(STEEL[1], *(box(x, 248, x + 9, 258, 2) for x in (1013, 1040, 1067)))]
+    """The way of the belt, seen through the window: it is open to the far side of the gun. Below it the tray, and the stops that hold the belt."""
+    return [shape(INSIDE, box(960, 205, 1115, 284), FEED_WAY), shape("#878d95", ring([(990, 251.5), (1081, 256.5), (1081, 268), (1002, 265), (990, 260)])),
+            shape(STEEL[0], *(box(x, y, x + 11, y + 12, 2) for x, y in ((1013, 249), (1040, 251), (1067, 252))))]
 
 
 # ---------------------------------------------------------------- upper forearm
@@ -364,7 +364,7 @@ def pouch(bottom):
 
 PARTS = {
     "receiver_inner": lambda: [shape(INSIDE, box(945, 296, 1212, 352))],
-    "forearm_inner": forearm_inner, "receiver_upper": receiver_upper, "receiver_lower": receiver_lower, "dust_cover": dust_cover, "selector": selector, "trigger": trigger, "bolt": bolt, "port_rail": port_rail,
+    "forearm_inner": forearm_inner, "receiver_upper": receiver_upper, "receiver_lower": receiver_lower, "dust_cover": dust_cover, "selector": selector, "trigger": trigger, "bolt": bolt,
     "feed_tray": feed_tray, "top_cover": top_cover, "cover_rail": cover_rail, "cover_riser": cover_riser, "handguard": handguard, "side_rail": side_rail,
     "barrel_16": barrel, "barrel_13": lambda: barrel(True), "gas_block": gas_block, "stock_tube": stock_tube,
     "stock_plate": stock_plate, "stock": stock, "stock_rail": stock_rail,
