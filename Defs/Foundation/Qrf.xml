@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Urgent request from Vanguard Expeditionary Group (Docs/QrfQuest.md). Offered by the storyteller once the colony
+       has the state's intranet; the root checks that. -->
+  <QuestScriptDef>
+    <defName>HD_Quest_Qrf</defName>
+    <rootSelectionWeight>0.7</rootSelectionWeight>
+    <rootMinPoints>400</rootMinPoints>
+    <minRefireDays>12</minRefireDays>
+    <expireDaysRange>0.5</expireDaysRange>
+    <defaultChallengeRating>2</defaultChallengeRating>
+    <questAvailableLetterDef>NewQuest_ThreatBig</questAvailableLetterDef>
+    <questNameRules><rulesStrings><li>questName->Short Notice</li></rulesStrings></questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->A detachment of [company], [highFaction_name], is under attack by [enemyFaction_name]. Its own reserve cannot reach it in time. The company asks the colony for up to [teamMax] people and will fly them there and back.
+
+The aircraft waits [deployHours] hours after acceptance.
+
+Objective: defeat the attackers, including their reinforcements, while at least one member of the detachment is alive.
+Withdrawal: the aircraft can be called back to the landing zone at any time. It takes only those inside the zone.
+
+No team sent: goodwill with [highFaction_name] -[notSentLoss].
+Withdrawal before the area is secure: goodwill with [highFaction_name] -[withdrawnLoss].</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Foundation.Qrf.QuestNode_Root_Qrf">
+      <sitePart>HD_Qrf_Position</sitePart>
+      <maxTeam>8</maxTeam>
+      <deployTicks>5000</deployTicks>
+      <tileDistance>4~12</tileDistance>
+      <enemyPoints>500~3500</enemyPoints>
+      <pointsPerDefender>300</pointsPerDefender>
+      <defenders>3~6</defenders>
+      <reinforcementShare>0.4</reinforcementShare>
+      <notSentGoodwill>-10</notSentGoodwill>
+      <withdrawnGoodwill>-5</withdrawnGoodwill>
+    </root>
+  </QuestScriptDef>
+
+  <!-- The map is generated when the team lands, and the quest part places everything on it. -->
+  <SitePartDef>
+    <defName>HD_Qrf_Position</defName>
+    <label>defensive position</label>
+    <description>A sandbagged position held by a detachment of Vanguard Expeditionary Group.</description>
+    <workerClass>SitePartWorker</workerClass>
+    <siteTexture>World/WorldObjects/Sites/GenericSite</siteTexture>
+    <expandingIconTexture>World/WorldObjects/Expanding/Sites/Outpost</expandingIconTexture>
+    <requiresFaction>false</requiresFaction>
+    <disallowsAutomaticDetectionTimerStart>true</disallowsAutomaticDetectionTimerStart>
+    <handlesWorldObjectTimeoutInspectString>true</handlesWorldObjectTimeoutInspectString>
+  </SitePartDef>
+</Defs>

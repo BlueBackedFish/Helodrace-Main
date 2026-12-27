@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Quest_Qrf.questNameRules.rulesStrings.0>questName->급전</HD_Quest_Qrf.questNameRules.rulesStrings.0>
+  <HD_Quest_Qrf.questDescriptionRules.rulesStrings.0>questDescription->[highFaction_name] [company]의 분견대가 [enemyFaction_name]의 공격을 받고 있습니다. 자체 예비대는 제때 도착할 수 없습니다. 회사는 정착지에 최대 [teamMax]명의 지원을 요청하며, 오가는 항공편을 제공합니다.\n\n항공기는 수락한 뒤 [deployHours]시간 동안 기다립니다.\n\n목표: 분견대가 한 명이라도 살아 있는 동안 공격 측과 그 증원을 물리칠 것.\n철수: 언제든 착륙지점으로 항공기를 다시 부를 수 있습니다. 지점 안에 있는 인원만 태웁니다.\n\n인원을 보내지 않음: [highFaction_name] 우호도 -[notSentLoss].\n지역 확보 전 철수: [highFaction_name] 우호도 -[withdrawnLoss].</HD_Quest_Qrf.questDescriptionRules.rulesStrings.0>
+</LanguageData>

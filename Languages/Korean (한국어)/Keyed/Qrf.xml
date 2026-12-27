@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Qrf_NoTeam>전투에 나설 수 있는 정착민이 집에 없습니다.</HD_Qrf_NoTeam>
+  <HD_Qrf_Unarmed>비무장</HD_Qrf_Unarmed>
+  <HD_Qrf_DialogTitle>출동 인원 선택</HD_Qrf_DialogTitle>
+  <HD_Qrf_DialogCount>선택: {0} / {1}. 항공기 출발까지 {2}.</HD_Qrf_DialogCount>
+  <HD_Qrf_DialogRow>{0}  (사격 {1} / 격투 {2})  [{3}]</HD_Qrf_DialogRow>
+  <HD_Qrf_Later>나중에 결정</HD_Qrf_Later>
+  <HD_Qrf_Send>출동</HD_Qrf_Send>
+  <HD_Qrf_StatusBoarding>현황: 출동 인원 대기 중. 항공기 출발까지 {0}.</HD_Qrf_StatusBoarding>
+  <HD_Qrf_StatusEngaged>현황: 현장에서 교전 중.</HD_Qrf_StatusEngaged>
+  <HD_Qrf_StatusSecured>현황: 지역 확보. 철수 대기 중.</HD_Qrf_StatusSecured>
+  <HD_Qrf_AlertBoarding>지원 요청: {0} 남음</HD_Qrf_AlertBoarding>
+  <HD_Qrf_AlertBoardingDesc>항공기가 출동 인원을 기다리고 있습니다.\n\n클릭하면 인원을 선택합니다.</HD_Qrf_AlertBoardingDesc>
+  <HD_Qrf_AlertEngaged>지원 작전</HD_Qrf_AlertEngaged>
+  <HD_Qrf_AlertEngagedDesc>분견대가 한 명이라도 살아 있는 동안 공격 측과 증원을 물리쳐야 합니다.\n\n클릭하면 항공기를 부릅니다. 지역을 확보하기 전에는 착륙지점 안의 인원만 태웁니다.</HD_Qrf_AlertEngagedDesc>
+  <HD_Qrf_AlertSecured>지역 확보: 철수 가능</HD_Qrf_AlertSecured>
+  <HD_Qrf_LandedLabel>현장 도착</HD_Qrf_LandedLabel>
+  <HD_Qrf_LandedText>출동 인원이 착륙했습니다. {0}이(가) 반대편에서 {1}의 진지를 공격하고 있으며 증원도 오고 있습니다.\n\n교전이 끝날 때까지 다른 지도는 멈춥니다. 원으로 표시된 곳이 철수용 착륙지점입니다.</HD_Qrf_LandedText>
+  <HD_Qrf_ReinforcementsLabel>적 증원</HD_Qrf_ReinforcementsLabel>
+  <HD_Qrf_ReinforcementsText>{0}의 증원이 지역에 도착했습니다.</HD_Qrf_ReinforcementsText>
+  <HD_Qrf_DetachmentLostLabel>분견대 전멸</HD_Qrf_DetachmentLostLabel>
+  <HD_Qrf_DetachmentLostText>분견대가 한 명도 남지 않았습니다. 작전은 더 이상 성공할 수 없습니다. 착륙지점에서 철수하거나 남은 적을 물리쳐야 합니다.</HD_Qrf_DetachmentLostText>
+  <HD_Qrf_SecuredLabel>지역 확보</HD_Qrf_SecuredLabel>
+  <HD_Qrf_SecuredText>공격 측을 물리쳤습니다. 부상자를 치료하고 장비를 챙긴 뒤 항공기를 부르십시오. 쓰러진 인원과 전사자의 시신까지 지역 안의 모두를 태웁니다.</HD_Qrf_SecuredText>
+  <HD_Qrf_Extract>항공기 호출</HD_Qrf_Extract>
+  <HD_Qrf_ExtractDesc>착륙지점 안의 인원을 철수시킵니다. 밖에 있는 인원은 남습니다.</HD_Qrf_ExtractDesc>
+  <HD_Qrf_ExtractSecuredDesc>쓰러진 인원과 전사자의 시신을 포함해 모두 집으로 돌아갑니다. 바닥에 놓인 물건은 남습니다.\n\n클릭하면 항공기를 부릅니다.</HD_Qrf_ExtractSecuredDesc>
+  <HD_Qrf_ExtractSecured>모두 집으로 돌아갑니까? 바닥에 놓인 물건은 남습니다.</HD_Qrf_ExtractSecured>
+  <HD_Qrf_ExtractEarly>아직 지역을 확보하지 못했습니다. 지금 떠나면 작전은 실패합니다. 분견대가 아직 살아 있으면 {1}와(과)의 우호도가 {0} 감소합니다.\n\n철수합니까?</HD_Qrf_ExtractEarly>
+  <HD_Qrf_ExtractLeaves>착륙지점 밖에 남는 인원:</HD_Qrf_ExtractLeaves>
+  <HD_Qrf_NobodyAtZone>착륙지점에 아무도 없습니다.</HD_Qrf_NobodyAtZone>
+  <HD_Qrf_ResultLabel>작전 종료: {0}</HD_Qrf_ResultLabel>
+  <HD_Qrf_Result_Held>공격 측을 물리쳤고 {0} 분견대는 진지를 지켜냈습니다.</HD_Qrf_Result_Held>
+  <HD_Qrf_Result_DetachmentLost>{0} 분견대가 전멸했습니다.</HD_Qrf_Result_DetachmentLost>
+  <HD_Qrf_Result_TeamLost>싸울 수 있는 인원이 남지 않았습니다. 작전은 실패했습니다.</HD_Qrf_Result_TeamLost>
+  <HD_Qrf_Result_Withdrawn>지역을 확보하기 전에 철수했습니다. {0} 분견대는 홀로 싸움을 이어 갑니다.</HD_Qrf_Result_Withdrawn>
+  <HD_Qrf_Result_NotSent>제때 탑승한 인원이 없어 {0}의 항공기가 떠났습니다.</HD_Qrf_Result_NotSent>
+  <HD_Qrf_Result_Cancelled>{0}의 항공기가 착륙할 곳을 찾지 못해 돌아갔습니다. 요청은 취소되었습니다.</HD_Qrf_Result_Cancelled>
+  <HD_Qrf_ResultLeft>현장에 남은 인원:</HD_Qrf_ResultLeft>
+  <HD_Qrf_ResultDead>전사:</HD_Qrf_ResultDead>
+</LanguageData>

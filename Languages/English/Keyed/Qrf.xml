@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Qrf_NoTeam>No colonist at home is fit to fight.</HD_Qrf_NoTeam>
+  <HD_Qrf_Unarmed>unarmed</HD_Qrf_Unarmed>
+  <HD_Qrf_DialogTitle>Select the team</HD_Qrf_DialogTitle>
+  <HD_Qrf_DialogCount>Selected: {0} / {1}. The aircraft leaves in {2}.</HD_Qrf_DialogCount>
+  <HD_Qrf_DialogRow>{0}  (Shooting {1} / Melee {2})  [{3}]</HD_Qrf_DialogRow>
+  <HD_Qrf_Later>Decide later</HD_Qrf_Later>
+  <HD_Qrf_Send>Send team</HD_Qrf_Send>
+  <HD_Qrf_StatusBoarding>Status: waiting for the team. The aircraft leaves in {0}.</HD_Qrf_StatusBoarding>
+  <HD_Qrf_StatusEngaged>Status: the team is on site.</HD_Qrf_StatusEngaged>
+  <HD_Qrf_StatusSecured>Status: the area is secure. The team awaits extraction.</HD_Qrf_StatusSecured>
+  <HD_Qrf_AlertBoarding>Support request: {0} left</HD_Qrf_AlertBoarding>
+  <HD_Qrf_AlertBoardingDesc>The aircraft is waiting for the team.\n\nClick to select who goes.</HD_Qrf_AlertBoardingDesc>
+  <HD_Qrf_AlertEngaged>Support operation</HD_Qrf_AlertEngaged>
+  <HD_Qrf_AlertEngagedDesc>Defeat the attackers and their reinforcements while at least one member of the detachment is alive.\n\nClick to call the aircraft. Before the area is secure it takes only those at the landing zone.</HD_Qrf_AlertEngagedDesc>
+  <HD_Qrf_AlertSecured>Area secure: extract</HD_Qrf_AlertSecured>
+  <HD_Qrf_LandedLabel>Team on site</HD_Qrf_LandedLabel>
+  <HD_Qrf_LandedText>The team has landed. {0} is attacking the position of {1} from the far side, and more of them are on the way.\n\nOther maps are stopped until the engagement ends. The ring marks the landing zone for withdrawal.</HD_Qrf_LandedText>
+  <HD_Qrf_ReinforcementsLabel>Enemy reinforcements</HD_Qrf_ReinforcementsLabel>
+  <HD_Qrf_ReinforcementsText>Reinforcements of {0} have reached the area.</HD_Qrf_ReinforcementsText>
+  <HD_Qrf_DetachmentLostLabel>Detachment lost</HD_Qrf_DetachmentLostLabel>
+  <HD_Qrf_DetachmentLostText>No member of the detachment is left. The operation can no longer succeed. Withdraw from the landing zone or defeat the remaining attackers.</HD_Qrf_DetachmentLostText>
+  <HD_Qrf_SecuredLabel>Area secure</HD_Qrf_SecuredLabel>
+  <HD_Qrf_SecuredText>The attackers are defeated. Treat the wounded and collect equipment, then call the aircraft. It takes everyone in the area, including the downed and the bodies of the team.</HD_Qrf_SecuredText>
+  <HD_Qrf_Extract>Call aircraft</HD_Qrf_Extract>
+  <HD_Qrf_ExtractDesc>Withdraw everyone at the landing zone. Anyone outside it stays behind.</HD_Qrf_ExtractDesc>
+  <HD_Qrf_ExtractSecuredDesc>Fly the whole team home, including the downed and the bodies of the team. Items lying on the ground stay behind.\n\nClick to call the aircraft.</HD_Qrf_ExtractSecuredDesc>
+  <HD_Qrf_ExtractSecured>Fly the whole team home? Items lying on the ground stay behind.</HD_Qrf_ExtractSecured>
+  <HD_Qrf_ExtractEarly>The area is not secure. Leaving now fails the operation. If the detachment is still alive, goodwill with {1} falls by {0}.\n\nWithdraw?</HD_Qrf_ExtractEarly>
+  <HD_Qrf_ExtractLeaves>Left behind, outside the landing zone:</HD_Qrf_ExtractLeaves>
+  <HD_Qrf_NobodyAtZone>No one is at the landing zone.</HD_Qrf_NobodyAtZone>
+  <HD_Qrf_ResultLabel>Operation over: {0}</HD_Qrf_ResultLabel>
+  <HD_Qrf_Result_Held>The attackers are defeated and the detachment of {0} held its position.</HD_Qrf_Result_Held>
+  <HD_Qrf_Result_DetachmentLost>The detachment of {0} was lost.</HD_Qrf_Result_DetachmentLost>
+  <HD_Qrf_Result_TeamLost>No one is left to fight. The operation has failed.</HD_Qrf_Result_TeamLost>
+  <HD_Qrf_Result_Withdrawn>The team withdrew before the area was secure. The detachment of {0} fights on alone.</HD_Qrf_Result_Withdrawn>
+  <HD_Qrf_Result_NotSent>No team boarded in time, and the aircraft of {0} has left.</HD_Qrf_Result_NotSent>
+  <HD_Qrf_Result_Cancelled>The aircraft of {0} found no place to land and turned back. The request is withdrawn.</HD_Qrf_Result_Cancelled>
+  <HD_Qrf_ResultLeft>Left in the area:</HD_Qrf_ResultLeft>
+  <HD_Qrf_ResultDead>Killed:</HD_Qrf_ResultDead>
+</LanguageData>
