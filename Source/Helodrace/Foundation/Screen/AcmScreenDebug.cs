@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using LudeonTK;
 using RimWorld;
 using Verse;
-using Waylith.Math;
+using Vector2 = System.Numerics.Vector2;
 
 namespace Helodrace.Foundation
 {
@@ -10,7 +10,7 @@ namespace Helodrace.Foundation
     {
         private const string Category = "Helodrace/Foundation ACM";
         private static float strength = 0.25f;
-        private static int regionJam, blockingJam, inspectJam;
+        private static int screenJam, blockingJam, inspectJam;
 
         [DebugAction(Category, "Toggle ACM feed", allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void ToggleFeed()
@@ -24,19 +24,23 @@ namespace Helodrace.Foundation
         {
             strength = strength >= 1f ? 0f : strength + 0.25f;
             AcmScreen.SetFeedStrength(strength);
-            AcmScreen.SetJamStrength(regionJam, strength);
+            AcmScreen.SetJamStrength(screenJam, strength);
             AcmScreen.SetJamStrength(blockingJam, strength);
             AcmScreen.SetJamStrength(inspectJam, strength);
             Messages.Message("HD_AcmScreen_DebugStrength".Translate(strength.ToStringPercent()), MessageTypeDefOf.SilentInput, false);
         }
 
-        [DebugAction(Category, "Toggle screen jam", allowedGameStates = AllowedGameStates.PlayingOnMap)]
-        private static void ToggleRegion() => Toggle(ref regionJam,
-            () => AcmScreen.JamScreenPart(Find.CurrentMap, new Rect(0.55f, 0.2f, 0.3f, 0.4f)));
+        [DebugAction(Category, "Jam map circle (radius 8, 20 s)", actionType = DebugActionType.ToolMap,
+            allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void JamMapCircle() => AcmScreen.JamMapCircle(Find.CurrentMap, UI.MouseCell(), 8f, durationTicks: 20 * GenTicks.TicksPerRealSecond);
 
-        [DebugAction(Category, "Toggle screen jam (blocks clicks)", allowedGameStates = AllowedGameStates.PlayingOnMap)]
-        private static void ToggleBlockingRegion() => Toggle(ref blockingJam,
-            () => AcmScreen.JamScreenPart(Find.CurrentMap, new Rect(0.15f, 0.2f, 0.3f, 0.4f), blockInput: true));
+        [DebugAction(Category, "Toggle screen circle jam", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void ToggleScreenCircle() => Toggle(ref screenJam,
+            () => AcmScreen.JamScreenCircle(Find.CurrentMap, new Vector2(0.68f, 0.45f), 0.22f));
+
+        [DebugAction(Category, "Toggle screen circle jam (blocks clicks)", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void ToggleBlockingCircle() => Toggle(ref blockingJam,
+            () => AcmScreen.JamScreenCircle(Find.CurrentMap, new Vector2(0.32f, 0.45f), 0.22f, blockInput: true));
 
         [DebugAction(Category, "Toggle inspect pane jam", allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void ToggleInspectPane() => Toggle(ref inspectJam,

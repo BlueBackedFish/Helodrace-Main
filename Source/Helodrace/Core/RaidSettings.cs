@@ -18,6 +18,8 @@ namespace Helodrace
         public bool appendageAnimation = true;
         // Procedural Helod body motion from illness and drugs; applies immediately.
         public bool bodyAnimation = true;
+        // CRT picture (scanlines, dark corners) of the ACM camera feed; the viewfinder marks stay without it. Applies immediately.
+        public bool acmCrtEffect = true;
         public bool personalReload;
         public bool unifiedBallistics = true;
         public bool ballisticImpactDebug;
@@ -28,6 +30,7 @@ namespace Helodrace
         public ModernWar.ModularGraph.GraphModdingLayout graphModdingLayout = new ModernWar.ModularGraph.GraphModdingLayout();
         public static bool AppendageAnimation => HelodraceBase.Instance?.RaidOptions?.appendageAnimation ?? true;
         public static bool BodyAnimation => HelodraceBase.Instance?.RaidOptions?.bodyAnimation ?? true;
+        public static bool AcmCrtEffect => HelodraceBase.Instance?.RaidOptions?.acmCrtEffect ?? true;
         public static bool BodyVariants => HelodraceBase.Instance?.RaidOptions?.bodyVariants ?? false;
         public static bool LimitToOnePlatoon => HelodraceBase.Instance?.RaidOptions?.limitToOnePlatoon ?? true;
         /// <summary>Lobos Arsenal vehicles depend on the unified ballistic pipeline, so it cannot be turned off there.</summary>
@@ -49,6 +52,7 @@ namespace Helodrace
             Scribe_Values.Look(ref bodyVariants, "bodyVariants", false);
             Scribe_Values.Look(ref appendageAnimation, "appendageAnimation", true);
             Scribe_Values.Look(ref bodyAnimation, "bodyAnimation", true);
+            Scribe_Values.Look(ref acmCrtEffect, "acmCrtEffect", true);
             Scribe_Values.Look(ref personalReload, "personalReload", false);
             Scribe_Values.Look(ref unifiedBallistics, "unifiedBallistics", true);
             Scribe_Values.Look(ref ballisticImpactDebug, "ballisticImpactDebug", false);

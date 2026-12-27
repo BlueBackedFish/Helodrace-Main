@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HD_AcmScreen_Rec>REC</HD_AcmScreen_Rec>
-  <HD_AcmScreen_Signal>통신 감도</HD_AcmScreen_Signal>
   <HD_AcmScreen_NoSignal>신호 없음</HD_AcmScreen_NoSignal>
   <HD_AcmScreen_DebugStrength>ACM 재밍 강도: {0}</HD_AcmScreen_DebugStrength>
   <HD_AcmScreen_DebugPickWindow>재밍할 창</HD_AcmScreen_DebugPickWindow>
+  <HD_Settings_AcmCrtEffect>ACM 녹화 화면: CRT 효과</HD_Settings_AcmCrtEffect>
+  <HD_Settings_AcmCrtEffect_Desc>ACM 녹화 화면이 켜진 동안 지도에 주사선과 어두운 가장자리를 그립니다. 녹화 시간, 시각, 신호 강도는 꺼도 그대로 표시됩니다.</HD_Settings_AcmCrtEffect_Desc>
 </LanguageData>

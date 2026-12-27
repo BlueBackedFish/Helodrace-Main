@@ -1,13 +1,15 @@
 using System;
 using System.Collections.Generic;
 using Verse;
-using Waylith.Math;
+using Rect = Waylith.Math.Rect;
+using Vector2 = System.Numerics.Vector2;
 
 namespace Helodrace.Foundation
 {
     /// <summary>
-    /// Screen effects of a running Archotech Counter Measure. The feed puts a CRT picture, a recording mark and a signal
-    /// meter over the map screen; a jam hides part of the screen, or a window, behind a broken black grid.
+    /// Screen effects of a running Archotech Counter Measure. The feed turns the map screen into a camera viewfinder with a
+    /// recording mark, clock and signal meter; a jam hides a circle of the map or screen, or a window, behind overlapping
+    /// black rectangles.
     /// <para>Effects belong to the map they were started on. They end when their time is up, when another map is shown and
     /// when a game is started, loaded or left, and they are not saved: a lasting source calls the start method again, which
     /// only refreshes a running feed. Durations are game ticks, so they stand still while paused; 0 lasts until stopped.</para>
@@ -21,17 +23,34 @@ namespace Helodrace.Foundation
             public int UntilTick;
             public float Strength;
             public bool BlocksInput;
-            public Rect Area;
-            /// <summary>Whether <see cref="Area"/> is in fractions of the screen instead of UI units.</summary>
-            public bool Fraction;
+            /// <summary>Centre in fractions of the screen, or <see cref="Cell"/> on the map.</summary>
+            public Vector2 Center;
+            public IntVec3 Cell;
+            public bool OnMap;
+            /// <summary>In map cells, or a fraction of the screen height.</summary>
+            public float Radius;
             public Window Window;
             public Type WindowType;
 
             public bool OnWindow => Window != null || WindowType != null;
 
-            public Rect ScreenArea => Fraction
-                ? new Rect(Area.x * UI.screenWidth, Area.y * UI.screenHeight, Area.width * UI.screenWidth, Area.height * UI.screenHeight)
-                : Area;
+            /// <summary>The square around the circle, in UI units.</summary>
+            public Rect Bounds
+            {
+                get
+                {
+                    Vector2 center = OnMap ? Cell.ToVector3Shifted().MapToUIPosition().ToNative()
+                        : new Vector2(Center.X * UI.screenWidth, Center.Y * UI.screenHeight);
+                    float radius = Radius * (OnMap ? UI.CurUICellSize() : UI.screenHeight);
+                    return new Rect(center.X - radius, center.Y - radius, radius * 2f, radius * 2f);
+                }
+            }
+
+            public bool Contains(Vector2 point)
+            {
+                Rect bounds = Bounds;
+                return Vector2.Distance(point, bounds.center) <= bounds.width * 0.5f;
+            }
 
             public bool Covers(Window window) => Window != null ? Window == window : WindowType != null && WindowType.IsInstanceOfType(window);
         }
@@ -82,16 +101,19 @@ namespace Helodrace.Foundation
         }
 
         /// <summary>
-        /// Hides an area given in UI units from the top left of the screen, above every window. Strength is the share of the
-        /// grid that is broken; 1 hides the area completely. Returns a handle for <see cref="StopJam"/>, or 0 when the map is
-        /// not the one on screen.
+        /// Hides a circle on the map, which moves and scales with the camera and lies below the game's controls. Strength is
+        /// the share of rectangles drawn; 1 hides the circle completely. Returns a handle for <see cref="StopJam"/>, or 0 when
+        /// the map is not the one on screen.
         /// </summary>
-        public static int JamRegion(Map onMap, Rect area, float strength = 1f, int durationTicks = 0, bool blockInput = false)
-            => Add(onMap, new Jam { Area = area }, strength, durationTicks, blockInput);
+        public static int JamMapCircle(Map onMap, IntVec3 center, float radiusCells, float strength = 1f, int durationTicks = 0, bool blockInput = false)
+            => Add(onMap, new Jam { Cell = center, OnMap = true, Radius = radiusCells }, strength, durationTicks, blockInput);
 
-        /// <summary>As <see cref="JamRegion"/>, with the area in fractions of the screen (0 to 1), so it follows its size.</summary>
-        public static int JamScreenPart(Map onMap, Rect fraction, float strength = 1f, int durationTicks = 0, bool blockInput = false)
-            => Add(onMap, new Jam { Area = fraction, Fraction = true }, strength, durationTicks, blockInput);
+        /// <summary>
+        /// Hides a circle of the screen above every window. The centre is in fractions of the screen from the top left, the
+        /// radius a fraction of its height. Otherwise as <see cref="JamMapCircle"/>.
+        /// </summary>
+        public static int JamScreenCircle(Map onMap, Vector2 center, float radius, float strength = 1f, int durationTicks = 0, bool blockInput = false)
+            => Add(onMap, new Jam { Center = center, Radius = radius }, strength, durationTicks, blockInput);
 
         /// <summary>Hides one open window; windows above it stay visible. The jam ends when the window closes.</summary>
         public static int JamWindow(Map onMap, Window window, float strength = 1f, int durationTicks = 0, bool blockInput = false)
