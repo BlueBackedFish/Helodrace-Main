@@ -220,6 +220,36 @@ public sealed class Checks : GameComponent
         Check(!TargetDenial.BlocksJob(shooter, JobMaker.MakeJob(JobDefOf.Goto, enemy)), "Other jobs with the wearer as target are not blocked");
         Check(!TargetDenial.Blocks(enemy, enemy), "The wearer can act on themself");
 
+        // The broken picture of a refused attempt, from a click and from a right click, alone and over the ACM feed.
+        Find.CameraDriver.SetRootPosAndSize(enemy.DrawPos, 14f);
+        Find.WindowStack.TryRemove(typeof(LudeonTK.EditWindow_Log));
+        for (int i = 0; i < 30 || i < 600 && Glitching; i++) yield return 0;
+        foreach (string name in new[] { "click", "feed" })
+        {
+            if (name == "feed") { AcmScreen.StartFeed(map); AcmScreen.JamAround(map, enemy, 7f); for (int i = 0; i < 5; i++) yield return 0; }
+            Check(!Glitching, "Nothing plays before the attempt");
+            Click(name == "click" ? 0 : 1, () =>
+            {
+                if (name == "feed") { Menu(shooter, second); return; }
+                Find.Targeter.BeginTargeting(TargetingParameters.ForAttackAny(), _ => { });
+                Find.Targeter.ProcessInputEvents();
+                Find.Targeter.StopTargeting();
+            });
+            Check(Glitching, "The picture breaks on the attempt: " + name);
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            foreach (int at in new[] { 70, 200, 380, 580 })
+            {
+                while (clock.ElapsedMilliseconds < at) yield return 0;
+                UnityEngine.ScreenCapture.CaptureScreenshot(Path.Combine(output, name + "-" + at + ".png"));
+                yield return 0;
+            }
+            while (clock.ElapsedMilliseconds < 1100) yield return 0;
+            Check(!Glitching, "The picture is whole again");
+        }
+        AcmScreen.StopAll();
+        Menu(shooter);
+        Check(!Glitching, "Asking for the menu without a click plays nothing");
+
         // Turrets.
         var turret = (Building_TurretGun)ThingMaker.MakeThing(ThingDef.Named("Turret_MiniTurret"), ThingDefOf.Steel);
         turret.SetFactionDirect(Faction.OfPlayer);
@@ -261,6 +291,15 @@ public sealed class Checks : GameComponent
         List<string> own = Errors.Where(e => e.Contains("TargetDenial") || e.Contains("Foundation")).ToList();
         Write("Errors logged in total: " + Errors.Count + (Errors.Count > 0 ? "; first: " + Errors[0].Split('\n')[0] : ""));
         Check(own.Count == 0, "No errors from the device: " + string.Join(" | ", own));
+    }
+
+    private static bool Glitching => (bool)AccessTools.Property(typeof(TargetDenialGlitch), "Running").GetValue(null);
+
+    private static void Click(int button, Action action)
+    {
+        UnityEngine.Event previous = UnityEngine.Event.current;
+        UnityEngine.Event.current = new UnityEngine.Event { type = UnityEngine.EventType.MouseDown, button = button };
+        try { action(); } finally { UnityEngine.Event.current = previous; }
     }
 
     private static Job ForcedMelee(Pawn target) { Job job = JobMaker.MakeJob(JobDefOf.AttackMelee, target); job.playerForced = true; return job; }

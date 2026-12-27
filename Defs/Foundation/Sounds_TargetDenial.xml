@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- A refused attempt to single out a wearer of the target denial device. -->
+  <SoundDef>
+    <defName>HD_ACM_SignalBreak</defName>
+    <context>MapOnly</context>
+    <maxSimultaneous>1</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>true</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Foundation/HD_ACM_SignalBreak</clipPath>
+          </li>
+        </grains>
+        <volumeRange>16~20</volumeRange>
+        <pitchRange>0.94~1.06</pitchRange>
+      </li>
+    </subSounds>
+  </SoundDef>
+
+</Defs>

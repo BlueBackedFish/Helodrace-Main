@@ -5,5 +5,5 @@
   <HD_AcmScreen_DebugStrength>ACM jamming strength: {0}</HD_AcmScreen_DebugStrength>
   <HD_AcmScreen_DebugPickWindow>Window to jam</HD_AcmScreen_DebugPickWindow>
   <HD_Settings_AcmCrtEffect>ACM camera feed: CRT effect</HD_Settings_AcmCrtEffect>
-  <HD_Settings_AcmCrtEffect_Desc>Draws scanlines and dark corners over the map while an ACM camera feed is running. The recording time, clock and signal meter are shown either way.</HD_Settings_AcmCrtEffect_Desc>
+  <HD_Settings_AcmCrtEffect_Desc>Draws scanlines and dark corners over the map while an ACM camera feed is running, and breaks up the picture when an order singles out someone an ACM protects. The recording time, clock and signal meter are shown either way.</HD_Settings_AcmCrtEffect_Desc>
 </LanguageData>

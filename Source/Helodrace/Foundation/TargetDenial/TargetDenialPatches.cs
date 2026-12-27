@@ -98,6 +98,22 @@ namespace Helodrace.Foundation
         }
     }
 
+    /// <summary>
+    /// The menu only greys the attack out, so the right click that opens it counts as the attempt. The open menu asks for
+    /// the same actions again every few frames, which does not.
+    /// </summary>
+    internal static class TargetDenialRightClick
+    {
+        internal static void Notice(Thing target)
+        {
+            Event current = Event.current;
+            if (current != null && current.type == EventType.MouseDown && current.button == 1)
+            {
+                TargetDenialGlitch.Play(target);
+            }
+        }
+    }
+
     /// <summary>Drafted right-click attacks, the squad and melee attack commands and ordered animal attacks.</summary>
     [HarmonyPatch(typeof(FloatMenuUtility), nameof(FloatMenuUtility.GetRangedAttackAction))]
     public static class Patch_FloatMenuUtility_GetRangedAttackAction_TargetDenial
@@ -108,6 +124,7 @@ namespace Helodrace.Foundation
             {
                 __result = null;
                 failStr = "HD_TargetDenial_FailReason".Translate().ToString();
+                TargetDenialRightClick.Notice(target.Thing);
             }
         }
     }
@@ -121,6 +138,7 @@ namespace Helodrace.Foundation
             {
                 __result = null;
                 failStr = "HD_TargetDenial_FailReason".Translate().ToString();
+                TargetDenialRightClick.Notice(target.Thing);
             }
         }
     }

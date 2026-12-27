@@ -97,6 +97,7 @@ namespace Helodrace.Foundation
         {
             Messages.Message("HD_TargetDenial_Blocked".Translate(target.LabelShort, target), target,
                 MessageTypeDefOf.RejectInput, false);
+            TargetDenialGlitch.Play(target);
         }
     }
 }

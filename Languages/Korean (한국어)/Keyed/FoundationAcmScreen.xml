@@ -5,5 +5,5 @@
   <HD_AcmScreen_DebugStrength>ACM 재밍 강도: {0}</HD_AcmScreen_DebugStrength>
   <HD_AcmScreen_DebugPickWindow>재밍할 창</HD_AcmScreen_DebugPickWindow>
   <HD_Settings_AcmCrtEffect>ACM 녹화 화면: CRT 효과</HD_Settings_AcmCrtEffect>
-  <HD_Settings_AcmCrtEffect_Desc>ACM 녹화 화면이 켜진 동안 지도에 주사선과 어두운 가장자리를 그립니다. 녹화 시간, 시각, 신호 강도는 꺼도 그대로 표시됩니다.</HD_Settings_AcmCrtEffect_Desc>
+  <HD_Settings_AcmCrtEffect_Desc>ACM 녹화 화면이 켜진 동안 지도에 주사선과 어두운 가장자리를 그리고, ACM이 보호하는 폰을 직접 지정하려 하면 화면이 깨집니다. 녹화 시간, 시각, 신호 강도는 꺼도 그대로 표시됩니다.</HD_Settings_AcmCrtEffect_Desc>
 </LanguageData>
