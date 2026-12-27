@@ -5,7 +5,7 @@ import numpy as np
 RATE = 44100
 root = pathlib.Path(__file__).resolve().parents[2]
 rng = np.random.default_rng(12)
-t = np.arange(int(RATE * 0.62)) / RATE
+t = np.arange(int(RATE * 0.17)) / RATE
 
 # Hiss limited to the band of a small speaker.
 spectrum = np.fft.rfft(rng.standard_normal(t.size))
@@ -17,10 +17,10 @@ hiss /= np.abs(hiss).max()
 phase = 2 * np.pi * np.cumsum(60 - 14 * t / t[-1]) / RATE
 buzz = np.tanh(5 * np.sin(phase)) * 0.5 + np.sin(7 * phase) * 0.25
 # The signal comes and goes in steps.
-steps = np.repeat(rng.choice([0.25, 0.7, 1.0], 40), t.size // 40 + 1)[:t.size]
+steps = np.repeat(rng.choice([0.25, 0.7, 1.0], 12), t.size // 12 + 1)[:t.size]
 steps = np.convolve(steps, np.ones(90) / 90, "same")
 
-tail = np.minimum(t / 0.004, 1) * np.exp(-t * 4.2) * np.minimum((t[-1] - t) / 0.05, 1)
+tail = np.minimum(t / 0.004, 1) * np.exp(-t * 14) * np.minimum((t[-1] - t) / 0.03, 1)
 sound = (hiss * 0.75 * steps + buzz * 0.32) * tail
 sound *= 0.7 / np.abs(sound).max()
 

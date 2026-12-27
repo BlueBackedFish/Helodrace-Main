@@ -14,7 +14,7 @@
             <clipPath>Foundation/HD_ACM_SignalBreak</clipPath>
           </li>
         </grains>
-        <volumeRange>16~20</volumeRange>
+        <volumeRange>6~8</volumeRange>
         <pitchRange>0.94~1.06</pitchRange>
       </li>
     </subSounds>

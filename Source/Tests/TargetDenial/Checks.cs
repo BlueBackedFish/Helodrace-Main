@@ -228,6 +228,8 @@ public sealed class Checks : GameComponent
         {
             if (name == "feed") { AcmScreen.StartFeed(map); AcmScreen.JamAround(map, enemy, 7f); for (int i = 0; i < 5; i++) yield return 0; }
             Check(!Glitching, "Nothing plays before the attempt");
+            UnityEngine.ScreenCapture.CaptureScreenshot(Path.Combine(output, name + "-idle.png"));
+            for (int i = 0; i < 3; i++) yield return 0;
             Click(name == "click" ? 0 : 1, () =>
             {
                 if (name == "feed") { Menu(shooter, second); return; }
@@ -237,13 +239,13 @@ public sealed class Checks : GameComponent
             });
             Check(Glitching, "The picture breaks on the attempt: " + name);
             var clock = System.Diagnostics.Stopwatch.StartNew();
-            foreach (int at in new[] { 70, 200, 380, 580 })
+            foreach (int at in new[] { 15, 90, 170 })
             {
                 while (clock.ElapsedMilliseconds < at) yield return 0;
                 UnityEngine.ScreenCapture.CaptureScreenshot(Path.Combine(output, name + "-" + at + ".png"));
                 yield return 0;
             }
-            while (clock.ElapsedMilliseconds < 1100) yield return 0;
+            while (clock.ElapsedMilliseconds < 700) yield return 0;
             Check(!Glitching, "The picture is whole again");
         }
         AcmScreen.StopAll();
