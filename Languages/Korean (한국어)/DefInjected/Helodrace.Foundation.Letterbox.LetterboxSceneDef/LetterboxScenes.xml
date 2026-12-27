@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <HD_Letterbox_Sample.label>예시 장면</HD_Letterbox_Sample.label>
-  <HD_Letterbox_Sample.lines.0.text>무기 내려놓고 손 보이게 들어!</HD_Letterbox_Sample.lines.0.text>
-  <HD_Letterbox_Sample.lines.1.text>물러서! 한 발짝도 더 오지 마!</HD_Letterbox_Sample.lines.1.text>
+  <HD_Letterbox_Helicopter.label>헬기 비행</HD_Letterbox_Helicopter.label>
+  <HD_Letterbox_Helicopter.lines.0.text>2분 남았다! 장비 확인해!</HD_Letterbox_Helicopter.lines.0.text>
+  <HD_Letterbox_Helicopter.lines.1.text>뒤쪽은 준비됐습니다.</HD_Letterbox_Helicopter.lines.1.text>
+  <HD_Letterbox_Helicopter.lines.2.text>바퀴가 땅에 닿을 때까지 자리에서 일어나지 마.</HD_Letterbox_Helicopter.lines.2.text>
+
+  <HD_Letterbox_Vehicle.label>차량 이동</HD_Letterbox_Vehicle.label>
+  <HD_Letterbox_Vehicle.lines.0.text>앞길이 험해. 아무거나 꽉 잡아.</HD_Letterbox_Vehicle.lines.0.text>
+  <HD_Letterbox_Vehicle.lines.1.text>얼마나 더 가야 해?</HD_Letterbox_Vehicle.lines.1.text>
+  <HD_Letterbox_Vehicle.lines.2.text>거의 다 왔어. 나무숲 쪽을 잘 봐.</HD_Letterbox_Vehicle.lines.2.text>
+
+  <HD_Letterbox_Standoff.label>바리케이드 대치</HD_Letterbox_Standoff.label>
+  <HD_Letterbox_Standoff.lines.0.text>무기 내려놓고 손 보이게 들어!</HD_Letterbox_Standoff.lines.0.text>
+  <HD_Letterbox_Standoff.lines.1.text>물러서! 한 발짝도 더 오지 마!</HD_Letterbox_Standoff.lines.1.text>
+  <HD_Letterbox_Standoff.lines.2.text>여기서 다칠 사람은 없어. 내려놔.</HD_Letterbox_Standoff.lines.2.text>
 </LanguageData>

@@ -1,10 +1,18 @@
 # 레터박스 장면 기반
 
-위아래에 검은 띠를 넣고 그 사이에 실제 폰을 세워 자막과 선택지를 보여 주는 창이다. QRF에서 쓰려고 만든 기반이며, 완성된 배경 그림이나 헬기·차량 장면은 들어 있지 않다.
+위아래에 검은 띠를 넣고, 그 사이에 위에서 내려다본 지도 한 조각을 보여 주는 창이다. 배경을 따로 그리지 않고 게임의 지형·건물·식물과 실제 폰을 칸 단위로 늘어놓는다. 실제 지도에는 아무것도 만들지 않으며, 창 안에서만 그린다. QRF에서 쓰려고 만들었다.
 
 - 코드: `Source/Helodrace/Foundation/Letterbox/`
-- 예시 장면: `Defs/Foundation/LetterboxScenes.xml`의 `HD_Letterbox_Sample` (단색 벽과 바닥, 역할 `lead` 1·`squad` 2·`subject` 2)
-- 디버그 액션: `Helodrace scenes` 분류의 `Letterbox: sample`, `Letterbox: sample with choices`
+- 장면: `Defs/Foundation/LetterboxScenes.xml`
+- 디버그 액션: `Helodrace scenes` 분류의 `Letterbox: ...` 세 개
+
+| 장면 | 내용 | 역할 |
+|---|---|---|
+| `HD_Letterbox_Helicopter` | 숲 위를 나는 MH-60M과 땅의 그림자 | `crew` 1, `passenger` 4 (모두 탑승) |
+| `HD_Letterbox_Vehicle` | 흙먼지를 일으키며 도로를 달리는 M3A3 두 대 | `driver` 1, `front` 1, `rear` 3 (모두 탑승) |
+| `HD_Letterbox_Standoff` | 도로를 막은 바리케이드와 맞은편 모래주머니 | `lead` 1, `squad` 4, `subject` 4 |
+
+탑승한 폰은 지도에 그리지 않고, 말할 때 자막 옆에 얼굴이 나온다.
 
 ## 코드에서 열기
 
@@ -35,7 +43,7 @@ LetterboxScenes.Open(request);
 
 ## 장면 Def
 
-좌표는 2400 × 880 캔버스의 픽셀이다. 모든 화면에서 x 240~2160, y 40~840이 보이고, 나머지는 넓은 화면과 흔들림에 쓰인다.
+좌표의 단위는 칸이고 화면 가운데가 (0,0)이다. x는 동쪽, y는 북쪽이 양수다. 면은 `(서쪽 끝, 남쪽 끝, 너비, 높이)`로 쓴다. `cellSize`가 80이면 모든 화면에서 24 × 10칸이 보이고, 넓은 화면은 옆으로 29칸까지 보인다.
 
 | 필드 | 내용 |
 |---|---|
@@ -43,30 +51,39 @@ LetterboxScenes.Open(request);
 | `duration` | 최소 상영 시간. 자막이 먼저 끝나도 이만큼은 보인다 |
 | `pauseGame`, `skippable` | 기본값. 여는 쪽에서 바꿀 수 있다 |
 | `ambientSound` | 열려 있는 동안 나는 지속음 |
-| `shakes` | 계속되는 떨림 (`amplitude`, `period`) |
-| `jolts` | 불규칙한 덜컹임 (`amplitude`, `interval`, `seconds`) |
-| `layers` | 그림. `texPath`를 비우면 `color` 단색 면이다. `area`, `order`, `sway`, `scroll`·`tileWidth`(흐르는 풍경), `drift` |
-| `slots` | 폰 자리. `role`, `order`, `position`, `cellSize`, `facing`, `pose`, `hold`, `weaponOffset`, `weaponAngle`, `sway`, `color` |
+| `cellSize` | 한 칸의 크기. 키우면 가까이 본다 |
+| `travel` | 카메라가 동쪽으로 가는 속도(초당 칸). 0이면 멈춰 있다 |
+| `loopLength` | 이동할 때 같은 물체를 다시 만나는 거리 |
+| `shakes`, `jolts` | 계속되는 떨림과 불규칙한 덜컹임. `sway`를 준 물체에만 적용된다 |
+| `ground` | 바닥. `terrain`, `area`(생략하면 전체), `fade`(가장자리가 번지는 폭) |
+| `props` | 물체. `def`·`stuff` 또는 그림 `frames`, `at`, `size`, `facing`, `angle`, `flip`, `order` |
+| `puffs` | 한 곳에서 계속 이는 먼지나 연기 |
+| `slots` | 폰 자리. `role`, `at`, `facing`, `hold`(`Carried`·`Aimed`·`None`), `aboard`(탑승) |
 | `lines` | 기본 자막 (`speaker`, `text`, `seconds`, `choices`, `next`) |
 
-- 폰과 그림은 `order`가 낮은 것부터 그린다. 폰 앞을 가리는 물체는 폰보다 높은 `order`의 레이어로 둔다.
-- `pose`의 `Seated`는 허리 아래를 그리지 않는다. 무릎 앞과 엉덩이 뒤를 가릴 그림이 있어야 머리카락과 꼬리의 잘린 선이 보이지 않는다.
+- 물체를 여러 개 놓을 때는 `count`와 `step`으로 줄을 세우거나, `count`와 `scatter`로 면에 흩뿌린다. 줄 세운 바리케이드와 모래주머니는 게임처럼 이어진다.
+- 이동하는 장면에서 차량처럼 카메라와 함께 가는 것에는 `travels`를 켠다. 나머지는 뒤로 흘러간다.
+- `order`가 낮은 것부터 그리고, 같으면 북쪽부터 그린다. 물체는 10, 폰은 20이 기본값이다.
+- `frames`에 그림을 여러 장 넣으면 `frameSeconds`마다 바뀐다. 헬기 회전날개가 이 방식이다.
 - 흔들림은 게임의 화면 흔들림 설정을 따른다.
+- M3A3 그림은 `ArtSource/LetterboxScenes/make_vehicle.py`가 `ArtSource/M3A3Bradley/output`의 차체·포탑·포신을 합쳐 만든다.
 
 ## 확인 도구
 
 `Source/Tests/LetterboxPreview`는 빌드한 DLL의 창을 게임 밖에서 돌려 여러 화면 크기의 그림을 만들고 진행·선택·건너뛰기·대기열을 검사한다. 폰은 모드의 몸·옷·무기 그림을 겹친 대역이다.
 
 ```
-Helodrace.LetterboxPreview <저장소> <출력 폴더> [ko|en] [이름 일부]
+Helodrace.LetterboxPreview <저장소> <출력 폴더> [ko|en] [이름 일부 | motion]
 ```
+
+바닐라 텍스처는 게임 밖에서 읽을 수 없어, `Textures`와 같은 구조로 PNG를 풀어 둔 폴더를 환경 변수 `HELOD_VANILLA_ART`로 넘긴다. `motion`은 장면마다 연속 프레임을 뽑는다.
 
 ## Unity 타입을 쓰는 경계
 
 | 파일·심볼 | 요구 계약 |
 |---|---|
 | `LetterboxSceneDef.cs`의 `Vector2`·`Rect`·`Color` 필드 | `Verse.ParseHelper`가 XML에서 읽는 타입. 쓰는 곳에서 `ToNative`로 바꾼다 |
-| `LetterboxLayer.Texture` | `ContentFinder<Texture2D>` |
+| `LetterboxScenery`의 `Texture2D`, `GUI.color`, `GUI.DrawTexture` | `ContentFinder<Texture2D>`, `Widgets.DrawTextureFitted`, 게임의 즉시 모드 GUI |
 | `LetterboxPawnPainter`의 초상화·무기 그림 | `PortraitsCache.Get`(RenderTexture), `Widgets.GetIconFor` |
 | `Window_Letterbox.InitialSize`, `DoWindowContents` | `Verse.Window` override |
-| `Window_Letterbox`의 `Event`, `GUI.color`, `GUI.DrawTexture` | 게임의 즉시 모드 GUI |
+| `Window_Letterbox`의 `Event` | 게임의 즉시 모드 GUI |

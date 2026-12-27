@@ -16,47 +16,33 @@ namespace Helodrace.Foundation.Letterbox
     {
         // The portrait camera sees two cells each way at zoom 1, with the middle of the body in the centre.
         private const float FrameCells = 2f;
-        // From the middle of the body down, in cells.
-        private const float Feet = 0.55f, Knees = 0.42f, Hips = 0.27f;
         // The pictures come in few sizes: the game keeps every size it has ever made until the save is closed.
         private static readonly int[] PictureSizes = { 256, 512, 768, 1024 };
 
-        internal static void Draw(Pawn pawn, LetterboxPawnSlot slot, LetterboxStage stage, Vector2 shift)
+        internal static void Draw(Pawn pawn, LetterboxPawnSlot slot, LetterboxStage stage, Vector2 at)
         {
-            float cell = slot.cellSize * stage.Scale;
-            float below = slot.pose switch
-            {
-                LetterboxPose.Seated => Hips,
-                LetterboxPose.Kneeling => Knees,
-                LetterboxPose.Lying => 0f,
-                _ => Feet,
-            };
-            Vector2 middle = stage.Point(slot.position.ToNative() + shift) - new Vector2(0f, below * cell);
-            Color tint = slot.color.ToNative();
-
-            // Walking away, the pawn has the gun on the far side.
+            Vector2 middle = stage.Point(at);
+            // Facing away, the pawn has the gun on the far side.
             bool behind = slot.facing == Rot4.North;
-            if (behind) DrawWeapon(pawn, slot, middle, cell, tint);
-            DrawBody(pawn, slot, middle, cell, below, tint);
-            if (!behind) DrawWeapon(pawn, slot, middle, cell, tint);
+            if (behind) DrawWeapon(pawn, slot, middle, stage.Cell);
+            float side = FrameCells * stage.Cell;
+            GUI.color = Color.white.ToGame();
+            GUI.DrawTexture(stage.Square(at, FrameCells).ToGame(), Picture(pawn, side, slot.facing));
+            if (!behind) DrawWeapon(pawn, slot, middle, stage.Cell);
             GUI.color = Color.white.ToGame();
         }
 
-        private static void DrawBody(Pawn pawn, LetterboxPawnSlot slot, Vector2 middle, float cell, float below, Color tint)
+        /// <summary>Head and shoulders of whoever speaks.</summary>
+        internal static void DrawBust(Pawn pawn, Rect rect, float alpha)
         {
-            float side = FrameCells * cell;
-            UnityEngine.Texture picture = PortraitsCache.Get(pawn, new UnityEngine.Vector2(PictureSize(side), PictureSize(side)), slot.facing,
-                supersample: false, compensateForUIScale: false, healthStateOverride: PawnHealthState.Mobile);
-            var frame = new Rect(middle.X - side * 0.5f, middle.Y - side * 0.5f, side, side);
-            GUI.color = tint.ToGame();
-            if (slot.pose == LetterboxPose.Lying)
-            {
-                Widgets.DrawTextureRotated(frame.ToGame(), picture, slot.facing == Rot4.West ? -90f : 90f);
-                return;
-            }
-            float shown = slot.pose == LetterboxPose.Standing ? 1f : 0.5f + below / FrameCells;
-            GUI.DrawTextureWithTexCoords(new Rect(frame.x, frame.y, side, side * shown).ToGame(), picture, new Rect(0f, 1f - shown, 1f, shown).ToGame());
+            GUI.color = new Color(1f, 1f, 1f, alpha).ToGame();
+            GUI.DrawTextureWithTexCoords(rect.ToGame(), Picture(pawn, rect.width / 0.36f, Rot4.South), new Rect(0.32f, 0.44f, 0.36f, 0.36f).ToGame());
+            GUI.color = Color.white.ToGame();
         }
+
+        private static UnityEngine.Texture Picture(Pawn pawn, float side, Rot4 facing)
+            => PortraitsCache.Get(pawn, new UnityEngine.Vector2(PictureSize(side), PictureSize(side)), facing,
+                supersample: false, compensateForUIScale: false, healthStateOverride: PawnHealthState.Mobile);
 
         private static int PictureSize(float side)
         {
@@ -66,24 +52,17 @@ namespace Helodrace.Foundation.Letterbox
             return PictureSizes[PictureSizes.Length - 1];
         }
 
-        private static void DrawWeapon(Pawn pawn, LetterboxPawnSlot slot, Vector2 middle, float cell, Color tint)
+        private static void DrawWeapon(Pawn pawn, LetterboxPawnSlot slot, Vector2 middle, float cell)
         {
             ThingWithComps weapon = pawn.equipment?.Primary;
-            LetterboxHold hold = slot.hold != LetterboxHold.Default ? slot.hold
-                : slot.pose == LetterboxPose.Seated ? LetterboxHold.Upright
-                : slot.pose == LetterboxPose.Lying ? LetterboxHold.None : LetterboxHold.Carried;
-            if (weapon == null || hold == LetterboxHold.None) return;
-            if (hold == LetterboxHold.Upright && (!weapon.def.IsRangedWeapon || HandgunStanceExtension.For(weapon.def) != HandgunStance.None)) return;
+            if (weapon == null || slot.hold == LetterboxHold.None) return;
 
             // Toward the right; mirrored for a pawn facing left.
             bool left = slot.facing == Rot4.West, side = slot.facing.IsHorizontal;
-            (Vector2 at, float angle) = hold switch
-            {
-                LetterboxHold.Aimed => (new Vector2(side ? 0.4f : 0.12f, side ? -0.1f : -0.06f), 0f),
-                LetterboxHold.Upright => (new Vector2(side ? 0.24f : 0.2f, -0.02f), -78f),
-                // PawnRenderUtility.DrawCarriedWeapon.
-                _ => (slot.facing == Rot4.North ? new Vector2(0f, 0.11f) : new Vector2(side ? 0.22f : 0f, 0.22f), 53f),
-            };
+            // PawnRenderUtility: DrawEquipmentAiming puts the gun 0.4 cells ahead, DrawCarriedWeapon hangs it at the hip.
+            (Vector2 at, float angle) = slot.hold == LetterboxHold.Aimed
+                ? (side ? new Vector2(0.4f, 0f) : new Vector2(0f, slot.facing == Rot4.North ? -0.4f : 0.4f), side ? 0f : slot.facing == Rot4.North ? -90f : 90f)
+                : (slot.facing == Rot4.North ? new Vector2(0f, 0.11f) : new Vector2(side ? 0.22f : 0f, 0.22f), 53f);
             at += slot.weaponOffset.ToNative();
             angle += weapon.def.equippedAngleOffset + slot.weaponAngle;
             if (left)
@@ -98,7 +77,7 @@ namespace Helodrace.Foundation.Letterbox
             if (picture == null) return;
             Vector2 size = proportions.ToNative() * cell, centre = middle + at * cell;
             var rect = new Rect(centre.X - size.X * 0.5f, centre.Y - size.Y * 0.5f, size.X, size.Y);
-            GUI.color = (color.ToNative() * tint).ToGame();
+            GUI.color = color;
             Widgets.DrawTextureFitted(rect.ToGame(), picture, 1f, proportions,
                 (left ? new Rect(1f, 0f, -1f, 1f) : new Rect(0f, 0f, 1f, 1f)).ToGame(), angle, material);
         }

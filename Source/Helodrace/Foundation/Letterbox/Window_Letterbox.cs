@@ -21,7 +21,6 @@ namespace Helodrace.Foundation.Letterbox
         private const float BarsDone = 0.5f, DarkFrom = 0.12f, DarkDone = 0.55f;
         private const float LineFade = 0.25f;
         private const float ChoiceHeight = 34f, ChoiceGap = 6f;
-        private static readonly Vector2 Breath = new Vector2(0f, 1.6f);
 
         private static readonly Color Ink = new Color(0.93f, 0.93f, 0.9f), SpeakerInk = new Color(0.93f, 0.76f, 0.45f), DimInk = new Color(0.62f, 0.62f, 0.6f);
 
@@ -33,8 +32,7 @@ namespace Helodrace.Foundation.Letterbox
         private readonly List<LetterboxLine> lines;
         private readonly NamedArgument[] arguments;
         private readonly List<string> chosen = new List<string>();
-        /// <summary>Layers and slots in drawing order; a slot is its index, a layer the complement of its index.</summary>
-        private readonly int[] drawOrder;
+        private readonly LetterboxScenery scenery;
 
         private Phase phase;
         private LetterboxEnd end = LetterboxEnd.Closed;
@@ -53,8 +51,7 @@ namespace Helodrace.Foundation.Letterbox
             filled = request.FillSlots();
             arguments = Arguments();
             lines = (request.Lines ?? def.lines).Where(candidate => candidate.speaker == null || Playing(candidate.speaker) != null).ToList();
-            drawOrder = Enumerable.Range(0, def.layers.Count).Select(i => ~i).Concat(Enumerable.Range(0, def.slots.Count))
-                .OrderBy(i => i < 0 ? def.layers[~i].order : def.slots[i].order).ToArray();
+            scenery = new LetterboxScenery(def, filled);
 
             layer = WindowLayer.Super;
             forcePause = request.PauseGame ?? def.pauseGame;
@@ -258,7 +255,7 @@ namespace Helodrace.Foundation.Letterbox
         public override void DoWindowContents(UnityEngine.Rect gameRect)
         {
             Rect screen = gameRect.ToNative();
-            var stage = new LetterboxStage(screen.width, screen.height);
+            var stage = new LetterboxStage(screen.width, screen.height, def.cellSize);
             // 0 is the map as it was, 1 the full scene.
             float open = phase == Phase.Entering ? phaseTime / def.enterSeconds : phase == Phase.Leaving ? 1f - phaseTime / def.leaveSeconds : 1f;
 
@@ -267,7 +264,7 @@ namespace Helodrace.Foundation.Letterbox
                 if (open >= DarkDone)
                 {
                     Ui.Fill(screen, Color.black);
-                    DrawPicture(stage);
+                    scenery.Draw(stage, sceneTime);
                     Ui.Fill(stage.View, new Color(0f, 0f, 0f, 1f - LetterboxMotion.Between(open, DarkDone, 1f)));
                 }
                 else
@@ -289,48 +286,6 @@ namespace Helodrace.Foundation.Letterbox
             }
         }
 
-        private void DrawPicture(LetterboxStage stage)
-        {
-            Vector2 cabin = LetterboxMotion.Cabin(def, sceneTime) * Prefs.ScreenShakeIntensity;
-            Widgets.BeginGroup(stage.View.ToGame());
-            try
-            {
-                foreach (int index in drawOrder)
-                {
-                    if (index < 0) DrawLayer(def.layers[~index], ~index, stage, cabin);
-                    else if (filled[index] != null)
-                    {
-                        LetterboxPawnSlot slot = def.slots[index];
-                        LetterboxPawnPainter.Draw(filled[index], slot, stage,
-                            cabin * slot.sway + LetterboxMotion.Drift(Breath, 3.4f, sceneTime, index));
-                    }
-                }
-            }
-            finally
-            {
-                GUI.color = Color.white.ToGame();
-                Widgets.EndGroup();
-            }
-        }
-
-        private void DrawLayer(LetterboxLayer drawn, int index, LetterboxStage stage, Vector2 cabin)
-        {
-            Rect area = stage.Area(drawn.area.ToNative(), cabin * drawn.sway + LetterboxMotion.Drift(drawn.drift.ToNative(), drawn.driftPeriod, sceneTime, index));
-            GUI.color = drawn.color;
-            if (drawn.scroll == 0f)
-            {
-                GUI.DrawTexture(area.ToGame(), drawn.Texture);
-                return;
-            }
-            float tile = (drawn.tileWidth > 0f ? drawn.tileWidth : drawn.area.width) * stage.Scale;
-            float start = drawn.scroll * stage.Scale * sceneTime % tile;
-            if (start > 0f) start -= tile;
-            Widgets.BeginGroup(area.ToGame());
-            for (float x = start; x < area.width; x += tile)
-                GUI.DrawTexture(new Rect(x, 0f, tile, area.height).ToGame(), drawn.Texture);
-            Widgets.EndGroup();
-        }
-
         private void DrawCaption(Rect screen, LetterboxStage stage)
         {
             LetterboxLine current = CurrentLine;
@@ -347,6 +302,12 @@ namespace Helodrace.Foundation.Letterbox
             {
                 float edge = screen.height - stage.Bar;
                 if (top < edge) Ui.Fill(new Rect(left - 20f, top - 8f, width + 40f, edge - top + 8f), new Color(0f, 0f, 0f, 0.72f * alpha));
+                if (current.speakerLabel.NullOrEmpty() && Playing(current.speaker) is { } speaker)
+                {
+                    float face = Math.Min(stage.Bar - 8f, 128f);
+                    float text = Math.Min(width, Ui.Width(lineText, font));
+                    LetterboxPawnPainter.DrawBust(speaker, new Rect(Math.Max(0f, (screen.width - text) * 0.5f - 20f - face), screen.height - (stage.Bar + face) * 0.5f, face, face), alpha);
+                }
                 if (lineSpeaker != null) Ui.Label(new Rect(left, top, width, nameHeight), lineSpeaker, Fade(SpeakerInk, alpha), GameFont.Small, TextAnchor.UpperCenter);
                 Ui.Label(new Rect(left, top + nameHeight, width, textHeight + 2f), lineText, Fade(Ink, alpha), font, TextAnchor.UpperCenter);
             }

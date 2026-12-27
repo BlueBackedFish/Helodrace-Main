@@ -28,11 +28,14 @@ internal static class Entry
 // Runs the real letterbox window of the built DLL on the real scene defs outside the game: pictures at several screen sizes, and the
 // course of a scene (choices, skipping, queueing, game speed). Pawn portraits need the game's renderer, so stand-ins are put together
 // here from the mod's own body, clothing and weapon pictures, in the portrait camera's frame.
-//   Helodrace.LetterboxPreview <repository> <output folder> [ko|en] [name filter]
+// Terrain and things of the base game come from an unpacked copy of its art source (HELOD_VANILLA_ART: a folder of PNGs laid out like Textures).
+//   Helodrace.LetterboxPreview <repository> <output folder> [ko|en] [name filter, or "motion" for a run of frames of each scene]
 internal static class Program
 {
     const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
     static string repository, output, language, filter;
+    static readonly string vanilla = Environment.GetEnvironmentVariable("HELOD_VANILLA_ART");
+    static readonly Dictionary<string, XmlElement> gameDefs = new();
     static readonly Dictionary<string, string> words = new();
     static readonly Harmony harmony = new("helodrace.tests.letterboxpreview");
     static readonly Dictionary<string, Texture2D> textures = new();
@@ -97,10 +100,10 @@ internal static class Program
     static Texture2D Load(string path)
     {
         if (textures.TryGetValue(path, out var texture)) return texture;
-        string file = Path.Combine(repository, "Textures", path + ".png");
-        if (!File.Exists(file)) { Check(false, "texture " + path); return null; }
+        string file = new[] { Path.Combine(repository, "Textures"), vanilla }.Where(folder => folder != null).Select(folder => Path.Combine(folder, path + ".png")).FirstOrDefault(File.Exists);
+        Check(file != null, "texture " + path);
         textures[path] = texture = New<Texture2D>();
-        Canvas.Pictures[texture] = new Bitmap(file);
+        Canvas.Pictures[texture] = file == null ? new Bitmap(4, 4) : new Bitmap(file);
         return texture;
     }
 
@@ -156,6 +159,47 @@ internal static class Program
     }
 
     // ---- Real defs and texts
+    static XmlElement GameDef(string name)
+    {
+        if (gameDefs.Count == 0)
+            foreach (string file in Directory.GetFiles(Path.Combine(GameFolder, "Data/Core/Defs"), "*.xml", SearchOption.AllDirectories).Where(f => f.Contains("ThingDefs") || f.Contains("TerrainDefs")))
+            {
+                var xml = new XmlDocument();
+                xml.Load(file);
+                foreach (XmlElement e in xml.DocumentElement.ChildNodes.OfType<XmlElement>()) if (e["defName"] is { } n) gameDefs[n.InnerText] = e;
+            }
+        bool found = gameDefs.TryGetValue(name, out var def);
+        Check(found, "the base game has " + name);
+        return def;
+    }
+    static string GameFolder => Path.GetDirectoryName(typeof(Pawn).Assembly.Location);
+    static TerrainDef Terrain(string name)
+    {
+        XmlElement xml = GameDef(name);
+        var def = New<TerrainDef>();
+        def.defName = name; def.texturePath = xml["texturePath"].InnerText; def.color = xml["color"] is { } c ? ParseHelper.FromString<Color>(c.InnerText) : Color.white;
+        return def;
+    }
+    static ThingDef Thing(string name)
+    {
+        XmlElement xml = GameDef(name);
+        var def = New<ThingDef>();
+        def.defName = name;
+        if (xml["graphicData"] is { } g)
+        {
+            def.graphicData = new GraphicData { texPath = g["texPath"].InnerText, graphicClass = GenTypes.GetTypeInAnyAssembly("Verse." + (g["graphicClass"]?.InnerText ?? "Graphic_Random")) };
+            if (g["drawSize"] is { } size) def.graphicData.drawSize = ParseHelper.FromString<Vector2>(size.InnerText);
+            if (g["color"] is { } color) def.graphicData.color = ParseHelper.FromString<Color>(color.InnerText);
+            if (g["linkType"] is { } link) def.graphicData.linkType = Enum.Parse<LinkDrawerType>(link.InnerText);
+        }
+        if (xml["stuffProps"]?["color"] is { } stuff) { def.stuffProps = New<StuffProperties>(); def.stuffProps.color = ParseHelper.FromString<Color>(stuff.InnerText); }
+        if (xml["plant"] is { } plant)
+        {
+            def.plant = New<PlantProperties>();
+            def.plant.visualSizeRange = plant["visualSizeRange"] is { } range ? FloatRange.FromString(range.InnerText) : new FloatRange(0.9f, 1.1f);
+        }
+        return def;
+    }
     static Dictionary<string, LetterboxSceneDef> Scenes()
     {
         var xml = new XmlDocument();
@@ -164,10 +208,19 @@ internal static class Program
         korean.Load(Path.Combine(repository, "Languages/Korean (한국어)/DefInjected/Helodrace.Foundation.Letterbox.LetterboxSceneDef/LetterboxScenes.xml"));
         var injected = korean.DocumentElement.ChildNodes.OfType<XmlElement>().ToDictionary(e => e.Name, e => e.InnerText);
         var scenes = new Dictionary<string, LetterboxSceneDef>();
-        foreach (XmlElement node in xml.DocumentElement.ChildNodes.OfType<XmlElement>())
+        foreach (XmlElement node in xml.DocumentElement.ChildNodes.OfType<XmlElement>().Where(e => e.Name != "SoundDef"))
         {
             var def = DirectXmlToObject.ObjectFromXml<LetterboxSceneDef>(node, false);
             scenes[def.defName] = def;
+            // The game fills in references between defs only once all are loaded.
+            var ground = node["ground"].ChildNodes.OfType<XmlElement>().ToArray();
+            for (int i = 0; i < ground.Length; i++) def.ground[i].terrain = Terrain(ground[i]["terrain"].InnerText);
+            var props = node["props"].ChildNodes.OfType<XmlElement>().ToArray();
+            for (int i = 0; i < props.Length; i++)
+            {
+                if (props[i]["def"] is { } thing) def.props[i].def = Thing(thing.InnerText);
+                if (props[i]["stuff"] is { } stuff) def.props[i].stuff = Thing(stuff.InnerText);
+            }
             string[] errors = def.ConfigErrors().ToArray();
             Check(errors.Length == 0, def.defName + " has no config errors " + string.Join("; ", errors));
             Check(injected.Remove(def.defName + ".label"), def.defName + " label is translated");
@@ -248,7 +301,7 @@ internal static class Program
         Setup();
         Words();
         var scenes = Scenes();
-        LetterboxSceneDef sample = scenes["HD_Letterbox_Sample"];
+        LetterboxSceneDef heli = scenes["HD_Letterbox_Helicopter"], car = scenes["HD_Letterbox_Vehicle"], standoff = scenes["HD_Letterbox_Standoff"];
 
         string[] soldier = { "HD_UCPPants/HD_UCPPants_Female", "HD_UCPBlouse/HD_UCPBlouse_Female", "HD_IOTVGen4Assault/HD_IOTVGen4Assault_Female", "^HD_FASTMT/HD_FASTMT" };
         string[] light = { "HD_UCPPants/HD_UCPPants_Female", "HD_ACSUpper/HD_ACSUpper_Female", "HD_IOTVGen4Assault/HD_IOTVGen4Assault_Female" };
@@ -257,21 +310,33 @@ internal static class Program
         Pawn a = Person("한나", "Hanna", "Hair3", 0x8a5a3a, "AR15/HDG_AR15_M16A4_Assembled", soldier), b = Person("도리스", "Doris", "Hair5", 0xc9b28a, "AR15/HDG_AR15_M27IAR_Assembled", soldier),
             d = Person("세라", "Sera", "Hair2", 0xa8a29a, "AR15/HDG_AR15_M16A4_Assembled", light),
             f = Person("보르", "Bor", "Hair4", 0x4a3a30, "AR15/HDG_AR15_M16A1_Assembled", rancher), h = Person("이다", "Ida", "Hair6", 0xb07a4a, null, casual);
-        LetterboxRequest Plain() => new LetterboxRequest(sample).Cast("lead", a).Cast("squad", b, d).Cast("subject", f, h);
+        LetterboxRequest Heli() => new LetterboxRequest(heli).CastAnyone(new[] { a, b, d });
+        LetterboxRequest Car() => new LetterboxRequest(car).CastAnyone(new[] { d, a, b });
+        LetterboxRequest Plain() => new LetterboxRequest(standoff).Cast("lead", a).Cast("squad", b, d).Cast("subject", f, h);
         LetterboxRequest Asked() => Plain()
             .Say("lead", words["HD_Letterbox_Debug_Demand"], new LetterboxChoice { id = "talk", label = words["HD_Letterbox_Debug_Talk"] }, new LetterboxChoice { id = "warn", label = words["HD_Letterbox_Debug_Warn"] },
                 new LetterboxChoice { id = "leave", label = words["HD_Letterbox_Debug_Leave"], disabledReason = words["HD_Letterbox_Debug_LeaveBlocked"] })
             .Say("subject", words["HD_Letterbox_Debug_Answer"]);
 
-        Shot("sample_1920x1080", Plain(), 1920, 1080, 3f);
+        if (filter == "motion")
+        {
+            foreach (var (name, request) in new (string, Func<LetterboxRequest>)[] { ("helicopter", Heli), ("vehicle", Car), ("standoff", Asked) })
+                for (int i = 0; i < 40; i++) Shot($"motion_{name}_{i:00}", request(), 960, 540, 0.1f * i + 0.05f);
+            return failures == 0 ? 0 : 1;
+        }
+        Shot("helicopter_1920x1080", Heli(), 1920, 1080, 3f);
+        Shot("helicopter_later_1920x1080", Heli(), 1920, 1080, 3.6f);
+        Shot("vehicle_1920x1080", Car(), 1920, 1080, 3f);
+        Shot("vehicle_later_1920x1080", Car(), 1920, 1080, 4.2f);
+        Shot("standoff_1920x1080", Plain(), 1920, 1080, 3f);
         Shot("choices_1920x1080", Asked(), 1920, 1080, 3f, new Vector2(960, 860));
-        Shot("opening_1_1280x720", Plain(), 1280, 720, 0.35f);
-        Shot("opening_2_1280x720", Plain(), 1280, 720, 0.85f);
+        Shot("opening_1_1280x720", Heli(), 1280, 720, 0.35f);
+        Shot("opening_2_1280x720", Heli(), 1280, 720, 0.85f);
         // An ultrawide screen, 4:3, and 1920x1080 at interface scale 2.
-        Shot("wide_3440x1440", Plain(), 3440, 1440, 3f);
+        Shot("wide_3440x1440", Car(), 3440, 1440, 3f);
         Shot("old_1024x768", Plain(), 1024, 768, 3f);
         Shot("scale2_960x540", Asked(), 960, 540, 3f);
-        if (filter == null) Course(sample, Plain, Asked, a);
+        if (filter == null) Course(standoff, Plain, Asked, a);
         Console.WriteLine(failures == 0 ? "all passed" : failures + " failed");
         return failures == 0 ? 0 : 1;
     }
@@ -349,7 +414,10 @@ internal static class Program
     static void Setup()
     {
         Patch(typeof(Helodrace.HelodRace).Assembly.GetType("Helodrace.IntranetUi"), "Load", nameof(NoPicture));
-        Patch(AccessTools.PropertyGetter(typeof(LetterboxLayer), "Texture"), nameof(White));
+        // Not ContentFinder itself: the runtime inlines that generic method sooner or later, past the patch.
+        Type scenery = typeof(LetterboxScenes).Assembly.GetType("Helodrace.Foundation.Letterbox.LetterboxScenery");
+        Patch(scenery, "Picture", nameof(Picture));
+        Patch(scenery, "Folder", nameof(Pictures));
         Patch(typeof(Find), "WindowStack", nameof(Stack));
         Patch(typeof(Waylith.Time), "RealtimeSinceStartupAsDouble", nameof(Clock));
         Patch(typeof(Translator), "TryTranslate", nameof(Word), typeof(string), typeof(TaggedString).MakeByRefType());
@@ -379,15 +447,13 @@ internal static class Program
     }
 
     static bool NoPicture(ref Texture2D __result) { __result = null; return false; }
-    static bool White(ref Texture2D __result)
+    static bool Picture(string path, ref Texture2D __result) { __result = Load(path); return false; }
+    static bool Pictures(string path, ref Texture2D[] __result)
     {
-        if (!textures.TryGetValue("", out __result))
-        {
-            textures[""] = __result = New<Texture2D>();
-            var picture = Canvas.Pictures[__result] = new Bitmap(4, 4);
-            using var g = System.Drawing.Graphics.FromImage(picture);
-            g.Clear(System.Drawing.Color.White);
-        }
+        string folder = Path.Combine(vanilla ?? "", path);
+        string[] files = Directory.Exists(folder) ? Directory.GetFiles(folder, "*.png") : Array.Empty<string>();
+        Check(files.Length > 0, "pictures in " + path);
+        __result = files.Select(file => Load(path + "/" + Path.GetFileNameWithoutExtension(file))).ToArray();
         return false;
     }
 }

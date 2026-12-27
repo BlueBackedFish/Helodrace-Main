@@ -122,11 +122,13 @@ namespace Helodrace.Foundation.Letterbox
         public string LastChoice => Choices.Count == 0 ? null : Choices[Choices.Count - 1];
     }
 
-    /// <summary>The scene that comes with the frame. Its role names are listed in Defs/Foundation/LetterboxScenes.xml.</summary>
+    /// <summary>The scenes that come with the frame. Role names are listed in Defs/Foundation/LetterboxScenes.xml.</summary>
     [DefOf]
     public static class LetterboxSceneDefOf
     {
-        public static LetterboxSceneDef HD_Letterbox_Sample;
+        public static LetterboxSceneDef HD_Letterbox_Helicopter;
+        public static LetterboxSceneDef HD_Letterbox_Vehicle;
+        public static LetterboxSceneDef HD_Letterbox_Standoff;
 
         static LetterboxSceneDefOf() => DefOfHelper.EnsureInitializedInCtor(typeof(LetterboxSceneDefOf));
     }

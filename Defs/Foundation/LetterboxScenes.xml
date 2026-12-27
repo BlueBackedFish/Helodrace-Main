@@ -2,32 +2,166 @@
 <Defs>
 
   <!--
-    Letterboxed scenes. Usage from code and the fields of a scene: Docs/Letterbox_Scenes.md.
-    Positions, areas and cell sizes are pixels of a 2400 x 880 canvas. Every screen shows x 240..2160 and y 40..840 of it.
+    Letterboxed scenes: a patch of map seen from above, laid out with the game's own terrain and things.
+    Usage from code and the fields of a scene: Docs/Letterbox_Scenes.md.
+    Positions are cells from the middle of the picture, x to the east and y to the north; areas are (west, south, width, height).
   -->
 
-  <!-- Two sides facing each other before a plain wall, to try the frame out. Roles: lead, squad (two behind the lead), subject (two). -->
+  <!-- An MH-60M over the woods. Everyone is aboard. Roles: crew, passenger (four). -->
   <Helodrace.Foundation.Letterbox.LetterboxSceneDef>
-    <defName>HD_Letterbox_Sample</defName>
-    <label>sample scene</label>
+    <defName>HD_Letterbox_Helicopter</defName>
+    <label>helicopter flight</label>
+    <duration>8</duration>
+    <ambientSound>HD_Letterbox_Helicopter</ambientSound>
+    <travel>9</travel>
     <shakes>
-      <li><amplitude>(3,2)</amplitude><period>6.5</period></li>
+      <li><amplitude>(0.02,0.03)</amplitude><period>0.23</period></li>
+      <li><amplitude>(0.25,0.18)</amplitude><period>4.7</period></li>
     </shakes>
-    <layers>
-      <li><color>(0.23,0.25,0.27)</color><sway>0</sway></li>
-      <li><color>(0.15,0.16,0.17)</color><order>1</order><sway>0</sway><area>(0,690,2400,190)</area></li>
-    </layers>
+    <ground>
+      <li><terrain>Soil</terrain></li>
+      <li><terrain>SoilRich</terrain><area>(-60,2.5,120,30)</area><fade>1.5</fade></li>
+    </ground>
+    <props>
+      <li><def>Plant_Grass</def><count>70</count><scatter>(-20,-6,40,12)</scatter><order>10</order></li>
+      <li><def>Plant_Bush</def><count>24</count><scatter>(-20,-6,40,12)</scatter><order>11</order></li>
+      <li><def>Plant_TreePine</def><count>30</count><scatter>(-20,-7,40,13)</scatter><order>12</order></li>
+      <li><def>Plant_TreePoplar</def><count>22</count><scatter>(-20,-7,40,13)</scatter><order>12</order></li>
+      <!-- The shadow on the ground. -->
+      <li><frames><li>Effects/Aircraft/MH60M/HD_MH60M_Base</li></frames><order>25</order><at>(-1.2,-2.9)</at><size>16</size><angle>5</angle><travels>true</travels><sway>1</sway><color>(0,0,0,0.38)</color></li>
+      <li><frames><li>Effects/Aircraft/MH60M/HD_MH60M_DoorOutline</li></frames><order>40</order><at>(1.41,1.08)</at><size>16</size><angle>5</angle><travels>true</travels><sway>1</sway></li>
+      <li><frames><li>Effects/Aircraft/MH60M/HD_MH60M_Base</li></frames><order>41</order><at>(0,1.2)</at><size>16</size><angle>5</angle><travels>true</travels><sway>1</sway></li>
+      <li><frames><li>Effects/Aircraft/MH60M/HD_MH60M_DoorFront</li></frames><order>42</order><at>(1.41,1.08)</at><size>16</size><angle>5</angle><travels>true</travels><sway>1</sway></li>
+      <li><frames><li>Effects/Aircraft/MH60M/HD_MH60M_1Fly</li><li>Effects/Aircraft/MH60M/HD_MH60M_2Fly</li><li>Effects/Aircraft/MH60M/HD_MH60M_3Fly</li><li>Effects/Aircraft/MH60M/HD_MH60M_4Fly</li></frames><frameSeconds>0.035</frameSeconds><order>43</order><at>(0,1.2)</at><size>16</size><angle>5</angle><travels>true</travels><sway>1</sway></li>
+      <li><frames><li>Effects/Aircraft/MH60M/HD_MH60M_WingFly</li></frames><order>44</order><at>(0,1.2)</at><size>16</size><angle>5</angle><travels>true</travels><sway>1</sway></li>
+    </props>
     <slots>
-      <li><role>lead</role><order>23</order><position>(960,800)</position><cellSize>400</cellSize><facing>East</facing><hold>Aimed</hold></li>
-      <li><role>subject</role><order>23</order><position>(1500,800)</position><cellSize>400</cellSize><facing>West</facing></li>
-      <li><role>squad</role><order>21</order><position>(680,765)</position><cellSize>375</cellSize><facing>East</facing><color>(0.8,0.82,0.86)</color></li>
-      <li><role>squad</role><order>22</order><position>(425,800)</position><cellSize>400</cellSize><facing>East</facing><color>(0.8,0.82,0.86)</color></li>
-      <li><role>subject</role><order>21</order><position>(1770,765)</position><cellSize>375</cellSize><facing>West</facing><color>(0.8,0.82,0.86)</color></li>
+      <li><role>crew</role><aboard>true</aboard></li>
+      <li><role>passenger</role><aboard>true</aboard></li>
+      <li><role>passenger</role><aboard>true</aboard></li>
+      <li><role>passenger</role><aboard>true</aboard></li>
+      <li><role>passenger</role><aboard>true</aboard></li>
+    </slots>
+    <lines>
+      <li><speaker>crew</speaker><text>Two minutes! Check your gear!</text></li>
+      <li><speaker>passenger</speaker><text>We're ready back here.</text></li>
+      <li><speaker>crew</speaker><text>Stay in your seats until the wheels are down.</text></li>
+    </lines>
+  </Helodrace.Foundation.Letterbox.LetterboxSceneDef>
+
+  <!-- Two M3A3s on a broken road. Everyone is aboard. Roles: driver, front (beside the driver), rear (three). -->
+  <Helodrace.Foundation.Letterbox.LetterboxSceneDef>
+    <defName>HD_Letterbox_Vehicle</defName>
+    <label>vehicles on the road</label>
+    <duration>8</duration>
+    <travel>5</travel>
+    <shakes>
+      <li><amplitude>(0.012,0.02)</amplitude><period>0.29</period></li>
+      <li><amplitude>(0.12,0.04)</amplitude><period>5.3</period></li>
+    </shakes>
+    <jolts>
+      <li><amplitude>(0.03,0.09)</amplitude><interval>2.6</interval><seconds>0.55</seconds></li>
+    </jolts>
+    <ground>
+      <li><terrain>Soil</terrain></li>
+      <li><terrain>PackedDirt</terrain><area>(-60,-3,120,6)</area></li>
+      <li><terrain>BrokenAsphalt</terrain><area>(-60,-2.3,120,4.6)</area><fade>0.2</fade></li>
+    </ground>
+    <props>
+      <li><def>Plant_Grass</def><count>45</count><scatter>(-20,3.2,40,2.6)</scatter><order>10</order></li>
+      <li><def>Plant_Grass</def><count>45</count><scatter>(-20,-6,40,2.8)</scatter><order>10</order></li>
+      <li><def>Plant_Bush</def><count>10</count><scatter>(-20,3.4,40,2)</scatter><order>11</order></li>
+      <li><def>Plant_Bush</def><count>10</count><scatter>(-20,-5.6,40,2.2)</scatter><order>11</order></li>
+      <li><def>Plant_TreePine</def><count>12</count><scatter>(-20,3.6,40,2)</scatter><order>35</order></li>
+      <li><def>Plant_TreePoplar</def><count>10</count><scatter>(-20,-6.4,40,1.6)</scatter><order>35</order></li>
+      <li><def>AncientLamppost</def><order>12</order><at>(-12,3)</at><count>2</count><step>(20,0)</step></li>
+      <li><def>AncientRustedJeep</def><order>12</order><at>(3,-3.9)</at><facing>East</facing></li>
+      <li><def>AncientRustedTruck</def><order>12</order><at>(-16,3.9)</at><facing>West</facing></li>
+      <li><frames><li>UI/Letterbox/HD_M3A3_East</li></frames><order>30</order><at>(5.2,-0.1)</at><size>9.5</size><travels>true</travels><sway>1</sway></li>
+      <li><frames><li>UI/Letterbox/HD_M3A3_East</li></frames><order>30</order><at>(-5.6,-0.1)</at><size>9.5</size><travels>true</travels><sway>0.7</sway></li>
+    </props>
+    <puffs>
+      <li><texPath>Things/Mote/DustPuff</texPath><order>31</order><at>(2,0.9)</at><spread>(0.3,0.2)</spread><every>0.09</every><life>1.6</life><size>0.8</size><grownSize>3.2</grownSize><speed>(3.5,0.25)</speed><outward>0.3</outward></li>
+      <li><texPath>Things/Mote/DustPuff</texPath><order>31</order><at>(2,-1.3)</at><spread>(0.3,0.2)</spread><every>0.09</every><life>1.6</life><size>0.8</size><grownSize>3.2</grownSize><speed>(3.5,0.25)</speed><outward>0.3</outward></li>
+      <li><texPath>Things/Mote/DustPuff</texPath><order>31</order><at>(-8.8,0.9)</at><spread>(0.3,0.2)</spread><every>0.09</every><life>1.6</life><size>0.8</size><grownSize>3.2</grownSize><speed>(3.5,0.25)</speed><outward>0.3</outward></li>
+      <li><texPath>Things/Mote/DustPuff</texPath><order>31</order><at>(-8.8,-1.3)</at><spread>(0.3,0.2)</spread><every>0.09</every><life>1.6</life><size>0.8</size><grownSize>3.2</grownSize><speed>(3.5,0.25)</speed><outward>0.3</outward></li>
+    </puffs>
+    <slots>
+      <li><role>driver</role><aboard>true</aboard></li>
+      <li><role>front</role><aboard>true</aboard></li>
+      <li><role>rear</role><aboard>true</aboard></li>
+      <li><role>rear</role><aboard>true</aboard></li>
+      <li><role>rear</role><aboard>true</aboard></li>
+    </slots>
+    <lines>
+      <li><speaker>driver</speaker><text>Rough road ahead. Hold on to something.</text></li>
+      <li><speaker>front</speaker><text>How much farther?</text></li>
+      <li><speaker>driver</speaker><text>Not far. Keep your eyes on the tree line.</text></li>
+    </lines>
+  </Helodrace.Foundation.Letterbox.LetterboxSceneDef>
+
+  <!-- A road closed with barricades, and sandbags across from them. Roles: lead, squad (four), subject (four). -->
+  <Helodrace.Foundation.Letterbox.LetterboxSceneDef>
+    <defName>HD_Letterbox_Standoff</defName>
+    <label>barricade standoff</label>
+    <duration>8</duration>
+    <cellSize>100</cellSize>
+    <ground>
+      <li><terrain>Soil</terrain></li>
+      <li><terrain>PackedDirt</terrain><area>(-60,-3.2,120,6.4)</area></li>
+      <li><terrain>BrokenAsphalt</terrain><area>(-60,-2.5,120,5)</area><fade>0.2</fade></li>
+    </ground>
+    <props>
+      <li><def>Plant_Grass</def><count>30</count><scatter>(-14,3.2,28,1.6)</scatter><order>10</order></li>
+      <li><def>Plant_Grass</def><count>30</count><scatter>(-14,-4.8,28,1.6)</scatter><order>10</order></li>
+      <li><def>Plant_Bush</def><count>8</count><scatter>(-14,3.4,28,1)</scatter><order>11</order></li>
+      <li><def>Plant_TreePine</def><count>5</count><scatter>(-13,3.4,26,1)</scatter><order>12</order></li>
+      <li><def>Barricade</def><stuff>Steel</stuff><at>(-2,2)</at><count>5</count><step>(0,-1)</step></li>
+      <li><def>AncientTankTrap</def><at>(-1.5,3.6)</at></li>
+      <li><def>AncientTankTrap</def><at>(-1.5,-3.6)</at></li>
+      <li><def>Sandbags</def><stuff>Cloth</stuff><at>(3,1)</at><count>4</count><step>(0,-1)</step></li>
+      <li><def>AncientBarrel</def><at>(3,3)</at></li>
+      <li><def>AncientMilitaryCrate</def><at>(6,-2.9)</at></li>
+      <li><def>AncientRustedTruck</def><at>(7.4,1.6)</at><facing>West</facing></li>
+      <li><frames><li>UI/Letterbox/HD_M3A3_East</li></frames><order>12</order><at>(-7.6,0.3)</at><size>9.5</size></li>
+    </props>
+    <slots>
+      <li><role>lead</role><at>(-3,0)</at><facing>East</facing><hold>Aimed</hold></li>
+      <li><role>subject</role><at>(4,0)</at><facing>West</facing><hold>Aimed</hold></li>
+      <li><role>squad</role><at>(-3,2)</at><facing>East</facing><hold>Aimed</hold></li>
+      <li><role>squad</role><at>(-3,-2)</at><facing>East</facing><hold>Aimed</hold></li>
+      <li><role>subject</role><at>(4,-2)</at><facing>West</facing><hold>Aimed</hold></li>
+      <li><role>subject</role><at>(5,1)</at><facing>West</facing></li>
+      <li><role>squad</role><at>(-4,1)</at><facing>East</facing></li>
+      <li><role>squad</role><at>(-4,-3)</at><facing>East</facing></li>
+      <li><role>subject</role><at>(5,-1)</at><facing>West</facing></li>
     </slots>
     <lines>
       <li><speaker>lead</speaker><text>Put the weapon down and show me your hands!</text></li>
       <li><speaker>subject</speaker><text>Stay back! Not one more step!</text></li>
+      <li><speaker>lead</speaker><text>Nobody has to get hurt here. Put it down.</text></li>
     </lines>
   </Helodrace.Foundation.Letterbox.LetterboxSceneDef>
+
+  <!-- Heard while the game stands still, unlike HD_HelicopterLoop; the recording is the same. -->
+  <SoundDef>
+    <defName>HD_Letterbox_Helicopter</defName>
+    <sustain>true</sustain>
+    <maxSimultaneous>1</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>true</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Effects/HD_HelicopterLoop</clipPath>
+          </li>
+        </grains>
+        <volumeRange>16~16</volumeRange>
+        <pitchRange>1~1</pitchRange>
+        <sustainAttack>0.6</sustainAttack>
+        <sustainRelease>0.6</sustainRelease>
+      </li>
+    </subSounds>
+  </SoundDef>
 
 </Defs>

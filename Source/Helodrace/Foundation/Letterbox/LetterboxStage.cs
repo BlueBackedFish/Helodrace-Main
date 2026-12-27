@@ -4,10 +4,10 @@ using Vector2 = System.Numerics.Vector2;
 
 namespace Helodrace.Foundation.Letterbox
 {
-    /// <summary>How the art canvas lies on the screen. All results are in interface units, so the interface scale is already in them.</summary>
+    /// <summary>How the canvas lies on the screen. All results are in interface units, so the interface scale is already in them.</summary>
     internal readonly struct LetterboxStage
     {
-        /// <summary>Size of the art canvas.</summary>
+        /// <summary>Size of the canvas in pixels.</summary>
         internal const float ArtWidth = 2400f, ArtHeight = 880f;
         /// <summary>The middle of the canvas that every screen shows. The rest is for wide screens and for shaking.</summary>
         internal const float SafeWidth = 1920f, SafeHeight = 800f;
@@ -16,28 +16,31 @@ namespace Helodrace.Foundation.Letterbox
         /// <summary>Each bar takes at least this share of the screen height.</summary>
         private const float LeastBar = 0.1f;
 
-        internal readonly float Scale;
+        /// <summary>Interface units of one map cell.</summary>
+        internal readonly float Cell;
         /// <summary>The picture between the bars.</summary>
         internal readonly Rect View;
 
-        internal LetterboxStage(float width, float height)
+        internal LetterboxStage(float width, float height, float cellSize)
         {
-            Scale = Math.Min(width / SafeWidth, height * (1f - 2f * LeastBar) / SafeHeight);
-            float viewWidth = Math.Min(width, (ArtWidth - 2f * SwayMargin) * Scale), viewHeight = SafeHeight * Scale;
+            float scale = Math.Min(width / SafeWidth, height * (1f - 2f * LeastBar) / SafeHeight);
+            float viewWidth = Math.Min(width, (ArtWidth - 2f * SwayMargin) * scale), viewHeight = SafeHeight * scale;
+            Cell = cellSize * scale;
             View = new Rect((width - viewWidth) * 0.5f, (height - viewHeight) * 0.5f, viewWidth, viewHeight);
         }
 
         internal float Bar => View.y;
 
-        /// <summary>A canvas point inside the view.</summary>
-        internal Vector2 Point(Vector2 art) => new Vector2(
-            View.width * 0.5f + (art.X - ArtWidth * 0.5f) * Scale,
-            View.height * 0.5f + (art.Y - ArtHeight * 0.5f) * Scale);
+        /// <summary>A point in cells from the middle, y to the north, as a place inside the view.</summary>
+        internal Vector2 Point(Vector2 cells) => new Vector2(View.width * 0.5f + cells.X * Cell, View.height * 0.5f - cells.Y * Cell);
 
-        internal Rect Area(Rect art, Vector2 shift)
+        /// <summary>The square of the given width around a point.</summary>
+        internal Rect Square(Vector2 middle, float cells) => Box(middle, new Vector2(cells, cells));
+
+        internal Rect Box(Vector2 middle, Vector2 cells)
         {
-            Vector2 corner = Point(new Vector2(art.x, art.y) + shift);
-            return new Rect(corner.X, corner.Y, art.width * Scale, art.height * Scale);
+            Vector2 at = Point(middle), size = cells * Cell;
+            return new Rect(at.X - size.X * 0.5f, at.Y - size.Y * 0.5f, size.X, size.Y);
         }
     }
 
@@ -52,8 +55,8 @@ namespace Helodrace.Foundation.Letterbox
         /// <summary>Progress of the part of <paramref name="t"/> between two moments, eased.</summary>
         internal static float Between(float t, float from, float to) => Ease((t - from) / (to - from));
 
-        /// <summary>Displacement of the cabin in canvas pixels.</summary>
-        internal static Vector2 Cabin(LetterboxSceneDef def, float time)
+        /// <summary>Displacement of what shakes, in cells.</summary>
+        internal static Vector2 Shake(LetterboxSceneDef def, float time)
         {
             Vector2 sum = Vector2.Zero;
             for (int i = 0; i < def.shakes.Count; i++)
@@ -75,16 +78,12 @@ namespace Helodrace.Foundation.Letterbox
             return sum;
         }
 
-        /// <summary>Slow movement of one layer, or a pawn's breathing.</summary>
-        internal static Vector2 Drift(Vector2 amount, float period, float time, int seed)
-            => amount == Vector2.Zero || period <= 0f ? Vector2.Zero
-                : amount * new Vector2(MathF.Sin(MathF.Tau * time / period + seed), MathF.Sin(MathF.Tau * time / period * 0.83f + seed * 1.7f));
-
         // Two waves whose lengths never line up, so that the tremor does not visibly repeat.
         private static float Tremor(float turns, int seed)
             => 0.62f * MathF.Sin(MathF.Tau * turns + seed * 2.1f) + 0.38f * MathF.Sin(MathF.Tau * turns * 1.618f + seed * 4.3f);
 
-        private static float Scatter(float beat, int seed)
+        /// <summary>An even spread over 0..1 that is the same every time.</summary>
+        internal static float Scatter(float beat, int seed)
         {
             float value = MathF.Sin(beat * 12.9898f + seed * 78.233f) * 43758.547f;
             return value - MathF.Floor(value);
