@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Test raid only: its weight is always 0, so storytellers never pick it. The debug action "ACM stage raid (test)"
+       starts it, with any hostile human faction standing in until the Foundation has its own. -->
+  <RaidStrategyDef>
+    <defName>HD_AcmStageTest</defName>
+    <label>ACM staged assault (test)</label>
+    <workerClass>Helodrace.Foundation.RaidStrategyWorker_AcmStage</workerClass>
+    <selectionWeightPerPointsCurve>
+      <points>
+        <li>(0, 0)</li>
+      </points>
+    </selectionWeightPerPointsCurve>
+    <pointsFactorCurve>
+      <points>
+        <li>0, 1</li>
+      </points>
+    </pointsFactorCurve>
+    <arriveModes>
+      <li>EdgeWalkIn</li>
+    </arriveModes>
+    <letterLabelEnemy>ACM raid (test)</letterLabelEnemy>
+    <arrivalTextEnemy>They will prepare for a while, then attack.\n\nSome of them carry Archotech Counter Measures on their backs. Nothing around a carrier can be seen while the device runs.</arrivalTextEnemy>
+    <modExtensions>
+      <li Class="Helodrace.Foundation.AcmRaidExtension">
+        <device>HD_Apparel_ACM_TargetDenial</device>
+        <raidersPerDevice>12</raidersPerDevice>
+        <maxDevices>2</maxDevices>
+        <jamRadius>7</jamRadius>
+      </li>
+    </modExtensions>
+  </RaidStrategyDef>
+
+</Defs>

@@ -26,6 +26,8 @@ namespace Helodrace.Foundation
             /// <summary>Centre in fractions of the screen, or <see cref="Cell"/> on the map.</summary>
             public Vector2 Center;
             public IntVec3 Cell;
+            /// <summary>Carries the circle along; the jam ends when it leaves the map.</summary>
+            public Thing Anchor;
             public bool OnMap;
             /// <summary>In map cells, or a fraction of the screen height.</summary>
             public float Radius;
@@ -39,7 +41,7 @@ namespace Helodrace.Foundation
             {
                 get
                 {
-                    Vector2 center = OnMap ? Cell.ToVector3Shifted().MapToUIPosition().ToNative()
+                    Vector2 center = OnMap ? (Anchor?.DrawPos ?? Cell.ToVector3Shifted()).MapToUIPosition().ToNative()
                         : new Vector2(Center.X * UI.screenWidth, Center.Y * UI.screenHeight);
                     float radius = Radius * (OnMap ? UI.CurUICellSize() : UI.screenHeight);
                     return new Rect(center.X - radius, center.Y - radius, radius * 2f, radius * 2f);
@@ -117,6 +119,11 @@ namespace Helodrace.Foundation
         public static int JamMapCircle(Map onMap, IntVec3 center, float radiusCells, float strength = 1f, int durationTicks = 0, bool blockInput = false)
             => Add(onMap, new Jam { Cell = center, OnMap = true, Radius = radiusCells }, strength, durationTicks, blockInput);
 
+        /// <summary>As <see cref="JamMapCircle"/>, around a thing on the map that the circle follows.</summary>
+        public static int JamAround(Map onMap, Thing anchor, float radiusCells, float strength = 1f, int durationTicks = 0, bool blockInput = false)
+            => anchor?.Spawned != true || anchor.Map != onMap ? 0
+                : Add(onMap, new Jam { Anchor = anchor, OnMap = true, Radius = radiusCells }, strength, durationTicks, blockInput);
+
         /// <summary>
         /// Hides a circle of the screen above every window. The centre is in fractions of the screen from the top left, the
         /// radius a fraction of its height. Otherwise as <see cref="JamMapCircle"/>.
@@ -169,7 +176,8 @@ namespace Helodrace.Foundation
             for (int i = Jams.Count - 1; i >= 0; i--)
             {
                 Jam jam = Jams[i];
-                if (now >= jam.UntilTick || jam.Window != null && !jam.Window.IsOpen) Jams.RemoveAt(i);
+                if (now >= jam.UntilTick || jam.Window != null && !jam.Window.IsOpen
+                    || jam.Anchor != null && (!jam.Anchor.Spawned || jam.Anchor.Map != map)) Jams.RemoveAt(i);
             }
             Settle();
             return Any;

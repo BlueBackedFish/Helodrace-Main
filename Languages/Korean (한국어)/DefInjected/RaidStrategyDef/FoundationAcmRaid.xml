@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_AcmStageTest.label>ACM 대기 습격(테스트)</HD_AcmStageTest.label>
+  <HD_AcmStageTest.letterLabelEnemy>ACM 습격(테스트)</HD_AcmStageTest.letterLabelEnemy>
+  <HD_AcmStageTest.arrivalTextEnemy>잠시 준비한 뒤 공격할 것입니다.\n\n일부가 초월공학 대응 장비를 짊어지고 있습니다. 장비가 작동하는 동안에는 그 주변을 볼 수 없습니다.</HD_AcmStageTest.arrivalTextEnemy>
+</LanguageData>
