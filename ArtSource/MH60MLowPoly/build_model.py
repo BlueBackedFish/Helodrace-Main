@@ -76,9 +76,9 @@ KIT = ('wings', 'probe'); colls = {}
 for w in [None, *KIT, *arms.WEAPONS]:
     colls[w] = bpy.data.collections.new(w or 'airframe'); col.children.link(colls[w])
 for sd, k in ((1, 'r'), (-1, 'l')):
-    for n, p in arms.MOUNTS:                  # empty rails of the M299: where a Hellfire goes, nose +Y
+    for n, st, _, p in arms.MOUNTS:           # empty rails of the M299 / M310: where a Hellfire goes, nose +Y
         e = bpy.data.objects.new(f'{n}_{k}', None); e.location = Vector((sd * p[0], p[1] - arms.RACK[0], p[2] - arms.RACK[1])) * S
-        e.rotation_euler = (math.radians(2), 0, 0); e.parent = node['hp_inner_' + k]; e.empty_display_size = .1; colls['m299'].objects.link(e)
+        e.rotation_euler = (math.radians(2), 0, 0); e.parent = node[f'hp_{st}_{k}']; e.empty_display_size = .1; colls['m299' if st == 'inner' else 'm310'].objects.link(e)
 byf = {(c['p'], c['f']): c for c in charts}; tris = 0; rep = {None: 0}; warn = []
 for pi, part in enumerate(P.PARTS):
     m = part['mesh']

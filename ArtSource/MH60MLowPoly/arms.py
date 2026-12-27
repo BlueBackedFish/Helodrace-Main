@@ -70,23 +70,23 @@ RAILS = [(.186, 1.205), (-.186, 1.205), (.156, .850), (-.156, .850)]
 
 def launcher(name, four):
     """M299 with four rails, or the two-rail M310."""
-    yoke = M(); plate = [(-.05, 1.52), (-.245, 1.395), (-.245, 1.325), (.245, 1.325), (.245, 1.395), (.05, 1.52)]
+    yoke, web = M(), M(); plate = [(-.05, 1.52), (-.245, 1.395), (-.245, 1.325), (.245, 1.325), (.245, 1.395), (.05, 1.52)]
     for y0, y1 in ((.32, .42), (1.01, 1.11)):
         yoke.add(prism(plate, 'y', y0, y1))
         if four:
-            yoke.add(prism([(-.055, 1.33), (-.04, 1.10), (-.055, 1.02), (.055, 1.02), (.04, 1.10), (.055, 1.33)], 'y', y0, y1))
-            yoke.add(prism([(-.06, 1.035), (-.205, 1.02), (-.205, .965), (.205, .965), (.205, 1.02), (.06, 1.035)], 'y', y0, y1))
+            web.add(prism([(-.055, 1.33), (-.04, 1.10), (-.055, 1.02), (.055, 1.02), (.04, 1.10), (.055, 1.33)], 'y', y0, y1))
+            web.add(prism([(-.06, 1.035), (-.205, 1.02), (-.205, .965), (.205, .965), (.205, 1.02), (.06, 1.035)], 'y', y0, y1))
     body = loft([[(-.065, y, a), (.065, y, a), (.065, y, b), (-.065, y, b)] for y, a, b in ((.34, 1.385, 1.50), (1.16, 1.385, 1.50))])
     body.add(loft([[(-w, y, a), (w, y, a), (w, y, b), (-w, y, b)] for y, a, b, w in ((1.16, 1.39, 1.495, .06), (1.22, 1.39, 1.495, .06), (1.36, 1.42, 1.465, .035))]))
-    rails = M(); arms = RAILS if four else RAILS[:2]
-    for x, z in arms:
-        z += .113
-        rails.add(prism([(.07, z - .03), (.07, z + .03), (1.60, z + .03), (1.60, z + .012), (1.55, z - .03)], 'x', x - .045, x + .045)).add(box(x - .055, x + .055, .72, 1.12, z - .01, z + .035))
+    rails = M()
+    for x, z in RAILS if four else RAILS[:2]:
+        z += .113; rails.add(prism([(.07, z - .03), (.07, z + .03), (1.60, z + .03), (1.60, z + .012), (1.55, z - .03)], 'x', x - .045, x + .045)).add(box(x - .055, x + .055, .72, 1.12, z - .01, z + .035))
     wires = M()
     for s in (1, -1):
         wires.add(rod((s * .055, 1.21, 1.445), (s * .165, 1.20, 1.445), .015, 4)).add(rod((s * .165, 1.20, 1.45), (s * .186, 1.15, 1.35), .015, 4))
         if four: wires.add(rod((s * .055, 1.18, 1.40), (s * .056, 1.15, 1.03), .015, 4)).add(rod((s * .056, 1.15, 1.03), (s * .150, 1.15, .99), .015, 4))
-    return [(name + '_yoke', yoke, 'paint:4'), (name + '_electronics', body, 'paint:5'), (name + '_rails', rails, 'dark:7'), (name + '_wires', wires, 'dark:3'), (name + '_lugs', lugs(1.49, (.55, .94)), 'dark:6')]
+    return [(name + '_yoke', yoke, 'paint:4'), (name + '_electronics', body, 'paint:5'), (name + '_rails', rails, 'dark:7'), (name + '_wires', wires, 'dark:3'), (name + '_lugs', lugs(1.49, (.55, .94)), 'dark:6')] + (
+        [(name + '_web', web, 'paint:4')] if four else [])
 
 
 def dagr(x, z, k):
@@ -122,8 +122,10 @@ def atas():
 
 
 WEAPONS = {'m230': (m230, 'inner'), 'm261': (m261, 'inner'), 'm260': (m260, 'outer'), 'm299': (m299, 'inner'), 'm310': (m310, 'outer'), 'dagr_inner': (dagr_inner, 'inner'), 'dagr_outer': (dagr_outer, 'outer'), 'atas': (atas, 'outer')}
-LOADOUTS = {'clean': (), 'cannon': ('m230', 'm260'), 'rockets': ('m261', 'm260'), 'dagr': ('m299', 'dagr_inner', 'm310', 'dagr_outer'), 'atas': ('m299', 'atas')}
-MOUNTS = [(f'hellfire_mount_{i + 1}', M([(x, .75, z)]).rot('x', 2, (0, *RACK)).V[0]) for i, (x, z) in enumerate(RAILS)]
+LOADOUTS = {'clean': (), 'hellfire': ('m299', 'm310'), 'cannon': ('m230', 'm260'), 'rockets': ('m261', 'm260'), 'dagr': ('m299', 'dagr_inner', 'm310', 'dagr_outer'), 'atas': ('m299', 'atas')}
+# empty rails: (name, station, x and z of the missile axis on that station, missile centre in metres). Nose +Y, 2 degrees up.
+MOUNTS = [(f'hellfire_mount_{i + 1}', st, (x, z), M([(x, .755, z)]).rot('x', 2, (0, *RACK)).V[0])
+          for i, (st, (x, z)) in enumerate([('inner', q) for q in RAILS] + [('outer', q) for q in RAILS[:2]])]
 for w, (fn, st) in WEAPONS.items():
     for n, m, t in fn():
         a = len(P.PARTS); P.pair(n, m.move((INNER if st == 'inner' else OUTER, 0, 0)), t, 'hp_' + st)

@@ -19,6 +19,8 @@
 | `arms.py` | 무장과 배치(`WEAPONS`, `LOADOUTS`) |
 | `style.py` | 팔레트와 픽셀 채색 규칙(패널선, 점검창, 유리) |
 | `geom.py` | 모델링 도구 |
+| `sprite_render.py`, `sprite_compose.py` | 게임 시점 층 렌더, 헬파이어 배치표와 미리보기 |
+| `sprite/` | 헬파이어 배치 결과(아래) |
 | `model/` | `mh60m.glb`(날개·프로브 있음, 무장 없음), `mh60m_slick.glb`(날개·프로브 없음), `mh60m_<배치>.glb`, `.obj` / `.blend` / `.png`(512px), `report.json`, `preview.png`, `preview_loadouts.png`, `preview_game_view.png` |
 
 출력 파일이 잠겨 실패하면 명령 끝에 `-- <다른 폴더>`를 붙여 빌드한 뒤 복사한다.
@@ -44,14 +46,31 @@
 
 | 파일 | 안쪽 | 바깥쪽 | 삼각형 |
 |---|---|---|---|
+| `mh60m_hellfire.glb` | M299 (빈 레일) | M310 (빈 레일) | 9,282 |
 | `mh60m_cannon.glb` | M230 | M260 | 10,274 |
 | `mh60m_rockets.glb` | M261 | M260 | 10,850 |
 | `mh60m_dagr.glb` | M299 + DAGR 4통 | M310 + DAGR 2통 | 13,314 |
 | `mh60m_atas.glb` | M299 (빈 레일) | ATAS | 10,154 |
 
 무장은 `hp_inner_l/r`, `hp_outer_l/r` 노드 아래에 있다. `.blend`에는 전부 들어 있고 무장별 컬렉션을 켜고 끄면 된다(기본 표시: cannon).
-M299 레일에는 헬파이어를 달 자리로 빈 노드 `hellfire_mount_1~4_l/r`(기수 방향 +Y)를 두었다.
+M299·M310 레일에는 헬파이어를 달 자리로 빈 노드 `hellfire_mount_1~6_l/r`(기수 방향 +Y)를 두었다.
 cannon 배치의 바깥쪽 M260은 레퍼런스에 없는 조합이다(레퍼런스는 M230만 단다).
+
+## 헬파이어: 게임 텍스처를 따로 올린다
+
+2026-12-28 사용자 결정: 헬파이어는 모델로 만들지 않고 **게임에 있는 `HD_AGM114K/L_proj_off` 텍스처를 레일 위치에 한 발씩 그린다.** 쏜 미사일은 그리지 않으면 되므로 발사 뒤 빈 레일이 그대로 표현된다.
+
+- `sprite/hellfire_layout.json`: 레일 12개의 위치(`draw_offset`, 칸 단위, 기체 그림 중심 기준, 동쪽을 볼 때), 각도, 그리는 순서, 발사 순서 제안. 기체가 기울면 위치와 각도를 같이 돌린다.
+- 그리는 순서(아래→위): 남은 미사일의 외곽선 → `HD_MH60M_Hellfire_Bottom` → 남은 미사일 → `HD_MH60M_Hellfire_Body` → 로터.
+- 미사일 크기는 투사체 def의 `drawSize`(2.28)를 그대로 쓴다. 헬기 축척으로 1.58 m라 실물(1.63 m)에 가깝고, 발사 순간 크기가 바뀌지 않는다.
+- `HD_AGM114_RailOutline.png`: 미사일 한 발 몫의 굵은 검은 테두리. 미사일과 함께 사라져야 해서 기체 외곽선과 나눴다. 새 미사일 그림이 아니라 기존 텍스처의 윤곽을 넓힌 것이다.
+- 위에서 보면 실제로는 레일이 미사일 절반을 가리지만, 게임 크기에서 읽히도록 미사일을 레일 위에 그린다.
+- 아직 `Textures/`와 C#에는 넣지 않았다. 게임의 블랙호크에는 무장 기능이 없다.
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" -b --factory-startup -P ArtSource/MH60MLowPoly/sprite_render.py -- ArtSource/MH60MLowPoly/model/mh60m_hellfire.glb .temp/mh60m_layers
+python ArtSource/MH60MLowPoly/sprite_compose.py .temp/mh60m_layers
+```
 
 ## 움직이는 부분
 
@@ -65,6 +84,7 @@ cannon 배치의 바깥쪽 M260은 레퍼런스에 없는 조합이다(레퍼런
 - 무장만 떼어 잰 윤곽 일치도(옆/앞/위): M230 0.84/0.77/0.81, M261+M260 0.89/0.88/0.95, DAGR 0.80/0.87/0.93, M299+ATAS 0.87/0.87/0.87. 작은 부품이라 몇 cm 차이도 크게 잡힌다.
 - GLB를 Blender에서 다시 열어 계층, 문 열림, 두 로터 회전을 렌더로 확인했다.
 - FDE 채색 뒤 GLB 6개를 다시 열어 삼각형 수, 재질 1개, slick에 날개·프로브·`hp_*`가 없음을 확인했다. 형상은 바뀌지 않았다.
+- 헬파이어 배치: 레퍼런스 6번 배치의 헬파이어 12발과 중심 위치 차이가 1024px 그림에서 가로 1.5px, 세로 0.3px 이내. 한 발씩 빼면 그 미사일 둘레만 바뀌고, 다 빼면 빈 발사대 그림과 같다.
 - Blockbench에서 여는 것과 게임 안 표시는 확인하지 않았다.
 
 ## 단순화·차이

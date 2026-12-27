@@ -2,6 +2,7 @@
  "triangles_by_loadout": {
   "slick": 7634,
   "clean": 8114,
+  "hellfire": 9282,
   "cannon": 10274,
   "rockets": 10850,
   "dagr": 13314,
@@ -17,7 +18,7 @@
   "dagr_outer": 1344,
   "atas": 1272
  },
- "parts": 228,
+ "parts": 230,
  "texture": 512,
  "colours": 22,
  "bounds_units": [
