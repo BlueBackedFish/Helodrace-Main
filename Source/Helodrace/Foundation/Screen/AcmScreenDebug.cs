@@ -9,21 +9,20 @@ namespace Helodrace.Foundation
     internal static class AcmScreenDebug
     {
         private const string Category = "Helodrace/Foundation ACM";
-        private static float strength = 0.25f;
+        private static float strength = 1f;
         private static int screenJam, blockingJam, inspectJam;
 
         [DebugAction(Category, "Toggle ACM feed", allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void ToggleFeed()
         {
             if (AcmScreen.FeedActive) AcmScreen.StopFeed();
-            else AcmScreen.StartFeed(Find.CurrentMap, strength);
+            else AcmScreen.StartFeed(Find.CurrentMap);
         }
 
         [DebugAction(Category, "Next jamming strength", allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void NextStrength()
         {
-            strength = strength >= 1f ? 0f : strength + 0.25f;
-            AcmScreen.SetFeedStrength(strength);
+            strength = strength >= 1f ? 0.25f : strength + 0.25f;
             AcmScreen.SetJamStrength(screenJam, strength);
             AcmScreen.SetJamStrength(blockingJam, strength);
             AcmScreen.SetJamStrength(inspectJam, strength);

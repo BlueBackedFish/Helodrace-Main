@@ -31,7 +31,7 @@ namespace Helodrace.Foundation
             double now = Waylith.Time.RealtimeSinceStartupAsDouble;
             UnityEngine.Color before = GUI.color;
             if (RaidSettings.AcmCrtEffect) DrawCrt(now);
-            DrawViewfinder(AcmScreen.SignalFor(AcmScreen.FeedStrength), now);
+            DrawViewfinder(AcmScreen.Signal, now);
             GUI.color = before;
         }
 
@@ -159,8 +159,8 @@ namespace Helodrace.Foundation
                 AcmScreen.Jam jam = AcmScreen.Jams[i];
                 if (jam.OnWindow || jam.OnMap != onMap) continue;
                 Rect bounds = jam.Bounds;
-                // The outermost rectangles reach a little past the circle.
-                float reach = bounds.width * 0.15f;
+                // Torn lines and loose blocks reach past the circle.
+                float reach = bounds.width * 0.25f;
                 if (bounds.xMax + reach < 0f || bounds.yMax + reach < 0f || bounds.x - reach > UI.screenWidth || bounds.y - reach > UI.screenHeight) continue;
                 DrawJam(jam, bounds, true);
             }
@@ -181,49 +181,91 @@ namespace Helodrace.Foundation
         }
 
         /// <summary>
-        /// Lays rectangles of uneven size over a grid of points, out of order so that they overlap every way. Each one is large
-        /// enough to cover its own grid cell wherever it is shifted, so at full strength nothing shows through.
+        /// Fills the area line by line with whole pixel blocks of static. Lines are cut to the circle and only ever torn outwards,
+        /// so at full strength nothing inside shows through. The picture changes in steps, as a damaged digital signal does.
         /// </summary>
         private static void DrawJam(AcmScreen.Jam jam, Rect area, bool circle)
         {
             if (jam.Strength <= 0f || area.width <= 0f || area.height <= 0f) return;
-            int columns = 13, rows = 13;
-            if (!circle)
-            {
-                float side = MathF.Max(24f, MathF.Sqrt(area.width * area.height / 130f));
-                columns = Math.Clamp((int)MathF.Ceiling(area.width / side), 1, 40);
-                rows = Math.Clamp((int)MathF.Ceiling(area.height / side), 1, 40);
-            }
-            float cellWidth = area.width / columns, cellHeight = area.height / rows;
-            float centerX = area.x + area.width * 0.5f, centerY = area.y + area.height * 0.5f, radius = area.width * 0.5f;
             double now = Waylith.Time.RealtimeSinceStartupAsDouble;
-            int count = columns * rows;
-            for (int i = 0; i < count; i++)
+            int fast = (int)(now * 18.0 % 100000.0), slow = (int)(now * 6.0 % 100000.0);
+            float block = circle ? area.width / 26f : MathF.Max(12f, MathF.Max(area.height / 40f, area.width / 60f));
+            int columns = (int)MathF.Ceiling(area.width / block - 0.01f), rows = (int)MathF.Ceiling(area.height / block - 0.01f);
+            float radius = area.width * 0.5f;
+            for (int row = 0; row < rows; row++)
             {
-                // 7919 is a prime above any count, so this visits every cell once.
-                int index = (int)((long)i * 7919 % count);
-                float x = area.x + (index % columns + 0.5f) * cellWidth;
-                float y = area.y + (index / columns + 0.5f) * cellHeight;
+                float y = area.y + row * block;
+                int first = 0, last = columns;
                 if (circle)
                 {
-                    float dx = MathF.Max(MathF.Abs(x - centerX) - cellWidth * 0.5f, 0f);
-                    float dy = MathF.Max(MathF.Abs(y - centerY) - cellHeight * 0.5f, 0f);
-                    if (dx * dx + dy * dy >= radius * radius) continue;
+                    // The widest the circle gets within this line.
+                    float away = MathF.Max(MathF.Abs((row + 0.5f) * block - radius) - block * 0.5f, 0f);
+                    float half = MathF.Sqrt(MathF.Max(radius * radius - away * away, 0f));
+                    first = (int)MathF.Floor((radius - half) / block);
+                    last = (int)MathF.Ceiling((radius + half) / block);
+                    uint tear = AcmScreenArt.Hash(slow, row / 2, jam.Id + 61);
+                    if ((tear & 3) == 0) first -= 1 + (int)(tear >> 4 & 3);
+                    if ((tear >> 2 & 3) == 0) last += 1 + (int)(tear >> 6 & 3);
                 }
-                uint fixedHash = AcmScreenArt.Hash(index, jam.Id, 41);
-                if ((fixedHash & 1023) >= jam.Strength * 1024f) continue;
-                // Every rectangle keeps its shape for some seconds, each on its own beat, so the cover shifts without shimmering.
-                double period = 3.0 + (fixedHash >> 10 & 7);
-                uint hash = AcmScreenArt.Hash(index, (int)((now / period + (fixedHash >> 13 & 15) / 16.0) % 100000.0), jam.Id + 43);
-                float halfWidth = cellWidth * (0.8f + (hash & 15) * 0.05f);
-                float halfHeight = cellHeight * (0.8f + (hash >> 4 & 15) * 0.03f);
-                x += ((hash >> 8 & 15) / 15f - 0.5f) * 0.5f * cellWidth;
-                y += ((hash >> 12 & 15) / 15f - 0.5f) * 0.5f * cellHeight;
-                float tone = (hash >> 16 & 7) * 0.009f;
-                AcmScreenArt.Fill(new Rect(x - halfWidth, y - halfHeight, halfWidth * 2f, halfHeight * 2f), new Color(0.15f, 0.15f, 0.16f, 1f));
-                AcmScreenArt.Fill(new Rect(x - halfWidth + 1f, y - halfHeight + 1f, halfWidth * 2f - 2f, halfHeight * 2f - 2f),
-                    new Color(tone, tone, tone, 1f));
+                float height = circle ? block : MathF.Min(block, area.yMax - y);
+                if (jam.Strength >= 1f)
+                {
+                    DrawStatic(jam, area, circle, first, last, row, block, y, height, fast);
+                    continue;
+                }
+                int start = first;
+                for (int column = first; column <= last; column++)
+                {
+                    // Blocks drop out in pairs of lines and hold for a while.
+                    bool shown = column < last
+                        && (AcmScreenArt.Hash(column / 2, row / 2, slow / 3 + jam.Id * 131) & 1023) < jam.Strength * 1024f;
+                    if (shown) continue;
+                    if (column > start) DrawStatic(jam, area, circle, start, column, row, block, y, height, fast);
+                    start = column + 1;
+                }
             }
+
+            // Solid blocks on top keep the look of a censored picture; around a circle some lie loose outside it.
+            for (int i = 0; i < 22; i++)
+            {
+                uint hash = AcmScreenArt.Hash(slow / (1 + i % 3), i, jam.Id + 67);
+                float width = block * (1 + (hash & 3)), height = block * (1 + (hash >> 2 & 1));
+                float x, y;
+                if (circle)
+                {
+                    float angle = (hash >> 4 & 255) / 256f * MathF.PI * 2f;
+                    float distance = radius * (i < 10 ? 0.96f + (hash >> 12 & 7) * 0.025f : (hash >> 12 & 15) / 18f);
+                    x = area.x + MathF.Floor((radius + MathF.Cos(angle) * distance) / block) * block;
+                    y = area.y + MathF.Floor((radius + MathF.Sin(angle) * distance) / block) * block;
+                }
+                else
+                {
+                    x = area.x + (hash >> 4 & 255) % (uint)columns * block;
+                    y = area.y + (hash >> 12 & 255) % (uint)rows * block;
+                    width = MathF.Min(width, area.xMax - x);
+                    height = MathF.Min(height, area.yMax - y);
+                }
+                float tone = (hash >> 20 & 3) == 0 ? 0.09f : 0f;
+                AcmScreenArt.Fill(new Rect(x, y, width, height), new Color(tone, tone, tone, 1f));
+            }
+        }
+
+        /// <summary>One run of blocks in a line, showing a piece of the static that changes with every step.</summary>
+        private static void DrawStatic(AcmScreen.Jam jam, Rect area, bool circle, int from, int to, int row, float block, float y, float height, int step)
+        {
+            float x = area.x + from * block;
+            float width = (circle ? area.x + to * block : MathF.Min(area.x + to * block, area.xMax)) - x;
+            if (width <= 0f) return;
+            // Lines may round apart by a pixel; the backing reaches under the next one.
+            AcmScreenArt.Fill(new Rect(x, y, width, circle ? height + 1f : height), Color.black);
+            const float size = AcmScreenArt.DigitalSize;
+            const int lines = AcmScreenArt.DigitalSize / AcmScreenArt.Pixel;
+            // Lines change on their own beats, so the static crackles instead of blinking as a whole.
+            uint hash = AcmScreenArt.Hash((step + row * 7) / (1 + row % 3), row * 64 + from, jam.Id + 71);
+            float partWidth = MathF.Min(width / size, 1f), partHeight = MathF.Min(height / size, 1f);
+            float left = (hash & 1023) / 1023f * (1f - partWidth);
+            float top = MathF.Floor((hash >> 10 & 1023) / 1023f * (1f - partHeight) * lines) / lines;
+            AcmScreenArt.Draw(new Rect(x, y, width, height), AcmScreenArt.Digital, new Rect(left, top, partWidth, partHeight), Color.white);
         }
 
         // ---- Input ----------------------------------------------------------------------------------------------

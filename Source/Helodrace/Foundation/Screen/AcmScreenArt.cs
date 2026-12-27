@@ -14,10 +14,14 @@ namespace Helodrace.Foundation
     internal static class AcmScreenArt
     {
         internal const float ScanTile = 512f;
+        internal const int DigitalSize = 512;
+        /// <summary>Height of one line of the digital static, and length of its shortest dash.</summary>
+        internal const int Pixel = 4;
 
         private static Texture2D scanlines;
         private static Texture2D vignette;
         private static Texture2D ring;
+        private static Texture2D digital;
         private static Texture2D dot;
 
         internal static Texture2D Scanlines => scanlines ??= Make(1, (int)ScanTile,
@@ -54,6 +58,37 @@ namespace Helodrace.Foundation
             return new Color32(255, 255, 255, (byte)(Math.Clamp(15.5f - MathF.Sqrt(dx * dx + dy * dy), 0f, 1f) * 255f));
         });
 
+        /// <summary>
+        /// Digital static: lines of dashes, mostly black, some grey and a few bright. It has no transparent part, so it hides
+        /// what is below by itself.
+        /// </summary>
+        internal static Texture2D Digital => digital ??= MakeDigital();
+
+        private static Texture2D MakeDigital()
+        {
+            const int side = DigitalSize / Pixel;
+            var tones = new byte[side * side];
+            for (int row = 0; row < side; row++)
+            {
+                // Some lines are nearly quiet and others full of dashes, which reads as interference.
+                uint busy = Hash(row, 0, 53) % 100;
+                for (int column = 0; column < side;)
+                {
+                    uint hash = Hash(column, row, 59);
+                    int length = 1 + (int)(hash >> 8 & 7) * (busy < 25 ? 1 : 2);
+                    uint roll = hash % 100;
+                    byte tone = roll >= (busy < 25 ? 60u : 16u) ? (byte)(hash >> 16 & 7)
+                        : roll % 8 == 0 ? (byte)(105 + (hash >> 16 & 63)) : (byte)(22 + (hash >> 16 & 31));
+                    for (int end = Math.Min(side, column + length); column < end; column++) tones[row * side + column] = tone;
+                }
+            }
+            return Make(DigitalSize, DigitalSize, (x, y) =>
+            {
+                byte tone = tones[y / Pixel * side + x / Pixel];
+                return new Color32(tone, tone, tone, 255);
+            });
+        }
+
         private static Texture2D Make(int width, int height, Func<int, int, Color32> pixel)
         {
             var pixels = new Color32[width * height];
@@ -80,6 +115,13 @@ namespace Helodrace.Foundation
         {
             GUI.color = color.ToGame();
             GUI.DrawTexture(rect.ToGame(), texture);
+        }
+
+        /// <summary>Draws a part of a texture, given in fractions of it.</summary>
+        internal static void Draw(Rect rect, Texture2D texture, Rect part, Color color)
+        {
+            GUI.color = color.ToGame();
+            GUI.DrawTextureWithTexCoords(rect.ToGame(), texture, part.ToGame());
         }
     }
 }

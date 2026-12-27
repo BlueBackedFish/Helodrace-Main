@@ -8,8 +8,8 @@ namespace Helodrace.Foundation
 {
     /// <summary>
     /// Screen effects of a running Archotech Counter Measure. The feed turns the map screen into a camera viewfinder with a
-    /// recording mark, clock and signal meter; a jam hides a circle of the map or screen, or a window, behind overlapping
-    /// black rectangles.
+    /// recording mark, clock and signal meter; a jam hides a circle of the map or screen, or a window, like a
+    /// censored picture breaking up: black pixel blocks torn sideways by digital static.
     /// <para>Effects belong to the map they were started on. They end when their time is up, when another map is shown and
     /// when a game is started, loaded or left, and they are not saved: a lasting source calls the start method again, which
     /// only refreshes a running feed. Durations are game ticks, so they stand still while paused; 0 lasts until stopped.</para>
@@ -66,33 +66,42 @@ namespace Helodrace.Foundation
         private static Map map;
         private static bool feed;
         private static int feedUntilTick;
-        private static float feedStrength;
         private static int lastId;
 
         public static bool FeedActive => Any && Refresh() && feed;
 
-        /// <summary>Jamming strength of the feed from 0 to 1.</summary>
-        public static float FeedStrength => FeedActive ? feedStrength : 0f;
+        /// <summary>Share of the screen hidden by jams right now, from 0 to 1; a jam below full strength counts in part.</summary>
+        public static float HiddenShare
+        {
+            get
+            {
+                if (!Refresh() || Jams.Count == 0) return 0f;
+                const int columns = 24, rows = 14;
+                float sum = 0f;
+                for (int row = 0; row < rows; row++)
+                    for (int column = 0; column < columns; column++)
+                        sum += HiddenAt(new Vector2((column + 0.5f) / columns * UI.screenWidth, (row + 0.5f) / rows * UI.screenHeight));
+                return sum / (columns * rows);
+            }
+        }
 
-        /// <summary>Signal bars shown for a jamming strength, from <see cref="MaxSignal"/> down to 0.</summary>
-        public static int SignalFor(float strength)
-            => strength >= 0.9f ? 0 : strength >= 0.65f ? 1 : strength >= 0.4f ? 2 : strength >= 0.15f ? 3 : MaxSignal;
+        /// <summary>Signal bars of the feed: all of them on a clear screen, fewer the more of it is hidden.</summary>
+        public static int Signal => SignalFor(HiddenShare);
+
+        public static int SignalFor(float hiddenShare)
+            => hiddenShare >= 0.6f ? 0 : hiddenShare >= 0.35f ? 1 : hiddenShare >= 0.15f ? 2 : hiddenShare > 0f ? 3 : MaxSignal;
 
         /// <summary>
-        /// Starts the feed, or changes the strength and remaining time of the running one without resetting its recording time.
-        /// Returns false when the map is not the one on screen.
+        /// Starts the feed, or changes the remaining time of the running one without resetting its recording time. Returns false when the map is not the one on screen.
         /// </summary>
-        public static bool StartFeed(Map onMap, float strength, int durationTicks = 0)
+        public static bool StartFeed(Map onMap, int durationTicks = 0)
         {
             if (!Begin(onMap)) return false;
             if (!feed) FeedStartTick = GenTicks.TicksGame;
             feed = true;
-            feedStrength = Clamp01(strength);
             feedUntilTick = Until(durationTicks);
             return true;
         }
-
-        public static void SetFeedStrength(float strength) => feedStrength = Clamp01(strength);
 
         public static void StopFeed()
         {
@@ -102,7 +111,7 @@ namespace Helodrace.Foundation
 
         /// <summary>
         /// Hides a circle on the map, which moves and scales with the camera and lies below the game's controls. Strength is
-        /// the share of rectangles drawn; 1 hides the circle completely. Returns a handle for <see cref="StopJam"/>, or 0 when
+        /// the share of blocks drawn; 1 hides the circle completely. Returns a handle for <see cref="StopJam"/>, or 0 when
         /// the map is not the one on screen.
         /// </summary>
         public static int JamMapCircle(Map onMap, IntVec3 center, float radiusCells, float strength = 1f, int durationTicks = 0, bool blockInput = false)
@@ -191,6 +200,25 @@ namespace Helodrace.Foundation
         {
             Any = feed || Jams.Count > 0;
             if (!Any) map = null;
+        }
+
+        private static float HiddenAt(Vector2 point)
+        {
+            float hidden = 0f;
+            for (int i = 0; i < Jams.Count; i++)
+            {
+                Jam jam = Jams[i];
+                if (jam.Strength > hidden && (jam.OnWindow ? OverWindow(jam, point) : jam.Contains(point))) hidden = jam.Strength;
+            }
+            return hidden;
+        }
+
+        private static bool OverWindow(Jam jam, Vector2 point)
+        {
+            WindowStack windows = Verse.Find.WindowStack;
+            for (int i = 0; i < windows.Count; i++)
+                if (jam.Covers(windows[i]) && windows[i].windowRect.ToNative().Contains(point)) return true;
+            return false;
         }
 
         private static Jam Find(int handle)
