@@ -1,5 +1,6 @@
 {
  "triangles_by_loadout": {
+  "slick": 7634,
   "clean": 8114,
   "cannon": 10274,
   "rockets": 10850,
@@ -18,7 +19,7 @@
  },
  "parts": 228,
  "texture": 512,
- "colours": 24,
+ "colours": 22,
  "bounds_units": [
   [
    -7.026,

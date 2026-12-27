@@ -100,7 +100,7 @@ def dagr(x, z, k):
     for a in (-.045, .045):
         for b in (-.045, .045):
             rk.add(tube((x + a, 1.575, z + b), (x + a, 1.94, z + b), [(0, .036), (.88, .036), (.96, .026), (1, .010)], 8))
-    return [(f'dagr{k}_canister', can.add(shoe), 'paint:3'), (f'dagr{k}_head', head, 'paint:5'), (f'dagr{k}_rockets', rk, 'dark:8')]
+    return [(f'dagr{k}_canister', can.add(shoe), 'paint:3'), (f'dagr{k}_head', head, 'paint:5'), (f'dagr{k}_rockets', rk, 'paint:4')]
 
 
 def m299(): return pitch(launcher('m299', True))
