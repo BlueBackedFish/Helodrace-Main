@@ -55,7 +55,7 @@
         <li>Cloth</li>
       </thingDefs>
     </apparelStuffFilter>
-    <!-- The operative, the most expensive kind, costs 155 points. -->
+    <!-- The operative and the supervisor, the most expensive kinds, cost 155 points. -->
     <maxPawnCostPerTotalPointsCurve>
       <points>
         <li>(0, 155)</li>
@@ -84,7 +84,7 @@
   </FactionDef>
 
   <!-- Wears existing federal gear until the Foundation has its own. -->
-  <PawnKindDef ParentName="HD_HelodSoldierBase">
+  <PawnKindDef Name="HD_FoundationOperativeBase" ParentName="HD_HelodSoldierBase">
     <defName>HD_FoundationOperative</defName>
     <label>Foundation operative</label>
     <defaultFactionDef>HD_FoundationFaction</defaultFactionDef>
@@ -193,64 +193,24 @@
     </modExtensions>
   </PawnKindDef>
 
-  <PawnKindDef ParentName="HD_HelodBasePawnKind">
+  <!-- One of the Foundation's own operatives, sent to lead contractors. -->
+  <PawnKindDef ParentName="HD_FoundationOperativeBase">
     <defName>HD_FoundationContractorSupervisor</defName>
     <label>contractor supervisor</label>
-    <defaultFactionDef>HD_FoundationFaction</defaultFactionDef>
-    <combatPower>150</combatPower>
     <maxPerGroup>2</maxPerGroup>
-    <isFighter>true</isFighter>
-    <minGenerationAge>18</minGenerationAge>
-    <maxGenerationAge>45</maxGenerationAge>
-    <skills>
-      <li>
-        <skill>Shooting</skill>
-        <range>9~13</range>
-      </li>
-    </skills>
-    <backstoryFiltersOverride>
-      <li>
-        <categories>
-          <li>HD_Helod_Low</li>
-        </categories>
-        <commonality>0.3</commonality>
-      </li>
-      <li>
-        <categories>
-          <li>HD_Helod_Common</li>
-        </categories>
-        <commonality>0.7</commonality>
-      </li>
-    </backstoryFiltersOverride>
-    <initialWillRange>0~0</initialWillRange>
-    <initialResistanceRange>15~22</initialResistanceRange>
-    <weaponMoney>900~1600</weaponMoney>
-    <weaponTags>
-      <li>IndustrialGunAdvanced</li>
-    </weaponTags>
-    <apparelMoney>0~0</apparelMoney>
-    <apparelTags>
-      <li>HD_Apparel_Casual</li>
-    </apparelTags>
-    <apparelRequired>
-      <li>HD_Apparel_Hoodie</li>
-      <li>HD_Apparel_UCPPants</li>
-      <li>HD_Apparel_IBTVAssault</li>
-      <li>HD_Apparel_BaseballCap</li>
-    </apparelRequired>
-    <modExtensions>
+    <modExtensions Inherit="False">
       <li Class="Helodrace.ModernWar.PawnKindModularLoadoutExtension">
         <loadouts>
           <li>
             <weight>1</weight>
-            <weaponPreset>HD_WeaponPreset_Supervisor_M4A1_Razor</weaponPreset>
+            <weaponPreset>HD_WeaponPreset_Supervisor_458</weaponPreset>
             <armorPresets>
               <li>HD_ArmorPreset_IBTV_Rifleman</li>
             </armorPresets>
           </li>
           <li>
             <weight>1</weight>
-            <weaponPreset>HD_WeaponPreset_Supervisor_M4A1_TA11</weaponPreset>
+            <weaponPreset>HD_WeaponPreset_Supervisor_MK14</weaponPreset>
             <armorPresets>
               <li>HD_ArmorPreset_IBTV_Rifleman</li>
             </armorPresets>
