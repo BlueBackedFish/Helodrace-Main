@@ -142,6 +142,28 @@ public sealed class Checks : GameComponent
         foreach (string part in new[] { "UI", "Outline", "Body", "MissileOutline" })
             Check(ContentFinder<UnityEngine.Texture2D>.Get(HelodCasGunshipVisual.TextureRoot + part, false) != null, "Texture " + part + " loads");
 
+        // --- a dive broken off: the aeroplane flies on from the speed it had. The caller cannot do this today (a
+        // cancel is refused from the start of the dive), so the strike is told directly.
+        var low = (HelodForwardBase)WorldObjectMaker.MakeWorldObject(Def<WorldObjectDef>("HD_ForwardBase"));
+        low.Tile = map.Tile; low.SetFaction(Faction.OfPlayer);
+        low.SetContractServices(new[] { HelodForwardBaseService.CloseAirSupport }, new[] { 20 });
+        low.ConfigureContract(HelodForwardBaseCostKind.FFP, 30); Find.WorldObjects.Add(low);
+        foreach (var (place, kind, attack) in new[] { (from, HelodCasAircraftKind.A10C, HelodCasAttackKind.AGR20A), (low, HelodCasAircraftKind.P47, HelodCasAttackKind.Bombing) })
+        {
+            Check(cas.TryRequestFlight(place, kind, Now), "A " + kind + " flight comes");
+            HelodCasStrike dive = Call(place, caller, west, target, attack, 1, kind);
+            for (int i = 0; i < 2000 && dive.AircraftPhase != HelodCasAircraftPhase.Dive; i++) yield return 1;
+            yield return 15;
+            Check(dive.AircraftPhase == HelodCasAircraftPhase.Dive, kind + " is diving");
+            float before = Vector3.Distance(dive.AircraftDrawPosition(Now), dive.AircraftDrawPosition(Now + 1));
+            Check(!cas.CanCancelStrike(caller, out _) && dive.BeginAbort(Now, map) && dive.AircraftPhase == HelodCasAircraftPhase.Recovery, kind + " breaks off its dive");
+            float after = Vector3.Distance(dive.AircraftDrawPosition(Now), dive.AircraftDrawPosition(Now + 1)), most = 0f;
+            Vector3 was = dive.AircraftDrawPosition(Now);
+            while (Strike == dive) { Vector3 at = dive.AircraftDrawPosition(Now); most = Math.Max(most, Vector3.Distance(at, was)); was = at; yield return 1; }
+            Check(Math.Abs(after - before) < .02f && most < 1.02f, kind + " keeps its speed: " + before.ToString("0.00") + " before, " + after.ToString("0.00")
+                + " after, at most " + most.ToString("0.00") + " cells a tick");
+        }
+
         // --- a salvo of four, nobody around, so the flight does not come back by itself
         HelodCasStrike strike = Call(from, caller, west, target, Missiles, 4);
         var seen = new List<int>(); Vector3 last = strike.AircraftDrawPosition(Now); float fastest = 0f, nearest = 999f; int released = 0, shots = 0; bool fullShot = false, railsMatch = true;
@@ -190,8 +212,8 @@ public sealed class Checks : GameComponent
         Check(rounds >= 90 && rounds <= 200, "The door guns fire " + rounds + " rounds in a run");
 
         // --- the aeroplanes share the flight phases: a gun run and a dive by the A-10C
-        Check(cas.TryRequestFlight(from, HelodCasAircraftKind.A10C, Now), "An A-10C flight comes to the same base");
-        foreach (HelodCasAttackKind attack in new[] { HelodCasAttackKind.Strafing, HelodCasAttackKind.GBU54 })
+        if (!cas.HasPlaytime(from, HelodCasAircraftKind.A10C)) Check(cas.TryRequestFlight(from, HelodCasAircraftKind.A10C, Now), "An A-10C flight comes to the same base");
+        foreach (HelodCasAttackKind attack in new[] { HelodCasAttackKind.Strafing, HelodCasAttackKind.AGR20A })
         {
             while (Strike != null) yield return 1;
             strike = Call(from, caller, west, target, attack, 1, HelodCasAircraftKind.A10C);

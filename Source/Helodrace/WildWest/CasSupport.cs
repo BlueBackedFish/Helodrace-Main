@@ -3824,7 +3824,7 @@ namespace Helodrace
                 HelodCasSupportUtility.AircraftDiveMinimumSpeed, smoothProgress);
             float unscaledTotal = (HelodCasSupportUtility.AircraftAttackSpeed
                 + HelodCasSupportUtility.AircraftDiveMinimumSpeed) * 0.5f * duration;
-            return unscaledSpeed * totalDistance / unscaledTotal * duration;
+            return unscaledSpeed * totalDistance / unscaledTotal;
         }
 
         public bool BeginAbort(int now, Map map)
