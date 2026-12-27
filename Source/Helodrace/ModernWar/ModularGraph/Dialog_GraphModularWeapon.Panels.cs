@@ -450,6 +450,7 @@ namespace Helodrace.ModernWar.ModularGraph
                     });
                 foreach (GraphAmmoOption option in comp.Frame.ammunition)
                 {
+                    if (Foundation.RestrictedEquipment.HiddenFromPlayer(option.ammo)) continue;
                     // The magazine already holds this one.
                     if (secondary && option.ammo == comp.Ammo) continue;
                     if (!GraphAmmo.MatchesCaliber(comp.Frame, comp.Assembly, option))

@@ -32,6 +32,8 @@ namespace Helodrace
     public sealed class MixedRoundOption
     {
         public ThingDef projectile;
+        /// <summary>Cartridge this option was built from, or null.</summary>
+        public ThingDef ammo;
         /// <summary>Service designation printed on the slot (M8 API, HEI-T). Designations are not translated.</summary>
         public string code;
         /// <summary>Single round, tip up, centred on a square canvas.</summary>
@@ -92,6 +94,7 @@ namespace Helodrace
             return new MixedRoundOption
             {
                 projectile = props.projectileOverride,
+                ammo = ammo,
                 code = ShortCode(props.ammunitionType),
                 texPath = props.feedingRoundTexPath,
                 texFill = 0.5f,

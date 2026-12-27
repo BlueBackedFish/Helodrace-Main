@@ -2,7 +2,7 @@
 <Defs>
   <!-- ACM control round: an X12 dart with a radio receiver. While it is stuck in a pawn the player cannot
        give that pawn orders and the pawn guards the spot where it was hit (Source/Helodrace/Foundation/ControlRound).
-       The research gate is the X12's until the quest that unlocks ACM equipment exists. -->
+       The player cannot pick the shell (RestrictedEquipmentExtension) until the quest that unlocks ACM equipment exists. -->
   <ThingDef ParentName="BaseBullet">
     <defName>HD_Bullet_12gaControl_Proj</defName>
     <thingClass>Helodrace.Projectile_ShotgunPellet</thingClass>
@@ -42,7 +42,6 @@
     </modExtensions>
     <comps>
       <li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">
-        <requiredResearch><li>HelodSpecialOperationsWeapons</li></requiredResearch>
         <ammunitionType>12ga ACM Override</ammunitionType>
         <ammunitionCaliber>12ga</ammunitionCaliber>
         <projectileOverride>HD_Bullet_12gaControl_Proj</projectileOverride>

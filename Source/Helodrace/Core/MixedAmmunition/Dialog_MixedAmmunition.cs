@@ -45,6 +45,8 @@ namespace Helodrace
 
         private readonly IMixedAmmoHolder holder;
         private readonly List<ThingDef> sequence;
+        /// <summary>Rounds the player may load; <see cref="holder"/>'s options also name rounds already in the magazine.</summary>
+        private readonly List<MixedRoundOption> palette;
         private MixedRoundOption brush;
         private Vector2 paletteScroll;
 
@@ -52,8 +54,9 @@ namespace Helodrace
         {
             this.holder = holder;
             sequence = new List<ThingDef>(holder.CurrentSequence);
-            if (sequence.Count == 0 && holder.Options.Count > 0) sequence.Add(holder.Options[0].projectile);
-            brush = holder.Options.FirstOrDefault(o => o.MissingResearch == null);
+            palette = holder.Options.Where(o => !Foundation.RestrictedEquipment.HiddenFromPlayer(o.ammo)).ToList();
+            if (sequence.Count == 0 && palette.Count > 0) sequence.Add(palette[0].projectile);
+            brush = palette.FirstOrDefault(o => o.MissingResearch == null);
             doCloseX = true;
             forcePause = true;
             absorbInputAroundWindow = true;
@@ -95,12 +98,11 @@ namespace Helodrace
             Widgets.Label(new Rect(area.x, area.y, area.width, 20f).ToGame(), "HD_MixedAmmo_Rounds".Translate());
             Tint(Color.white);
             Rect outer = new Rect(area.x, area.y + 22f, area.width, area.height - 22f);
-            IReadOnlyList<MixedRoundOption> options = holder.Options;
-            Rect view = new Rect(0f, 0f, outer.width - 16f, options.Count * PaletteRow);
+            Rect view = new Rect(0f, 0f, outer.width - 16f, palette.Count * PaletteRow);
             UnityEngine.Vector2 scroll = paletteScroll.ToGame();
             Widgets.BeginScrollView(outer.ToGame(), ref scroll, view.ToGame());
-            for (int i = 0; i < options.Count; i++)
-                DrawPaletteRow(new Rect(0f, i * PaletteRow, view.width, PaletteRow - 4f), options[i]);
+            for (int i = 0; i < palette.Count; i++)
+                DrawPaletteRow(new Rect(0f, i * PaletteRow, view.width, PaletteRow - 4f), palette[i]);
             Widgets.EndScrollView();
             paletteScroll = scroll.ToNative();
         }
