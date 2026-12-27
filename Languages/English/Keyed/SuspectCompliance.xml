@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Suspect_OrderAimed>Order {0} to surrender at gunpoint</HD_Suspect_OrderAimed>
+  <HD_Suspect_OrderLowered>Order {0} to surrender with weapons lowered</HD_Suspect_OrderLowered>
+  <HD_Suspect_Assess>Assess {0}'s will to resist</HD_Suspect_Assess>
+  <HD_Suspect_AssessHeader>{0} facing {1}\nState: {2}\nPressure: {3}</HD_Suspect_AssessHeader>
+  <HD_Suspect_Total>Total: {0}</HD_Suspect_Total>
+  <HD_Suspect_Settles>Pressure if the order is kept up: {0}</HD_Suspect_Settles>
+  <HD_Suspect_Inspect>Suspect: {0}</HD_Suspect_Inspect>
+  <HD_Suspect_State_Unconfronted>not confronted</HD_Suspect_State_Unconfronted>
+  <HD_Suspect_State_Hesitating>hesitating</HD_Suspect_State_Hesitating>
+  <HD_Suspect_State_Refusing>refusing</HD_Suspect_State_Refusing>
+  <HD_Suspect_State_Complying>complying</HD_Suspect_State_Complying>
+  <HD_Suspect_State_Surrendered>surrendered</HD_Suspect_State_Surrendered>
+  <HD_Suspect_State_Fleeing>fleeing</HD_Suspect_State_Fleeing>
+  <HD_Suspect_State_Attacking>attacking</HD_Suspect_State_Attacking>
+  <HD_Suspect_State_Restrained>restrained</HD_Suspect_State_Restrained>
+  <HD_Suspect_Message_Surrendered>{0} has stopped resisting and surrendered.</HD_Suspect_Message_Surrendered>
+  <HD_Suspect_Message_Fleeing>{0} is making a run for it.</HD_Suspect_Message_Fleeing>
+  <HD_Suspect_Message_BrokeAndFled>{0} was left unwatched and is running away.</HD_Suspect_Message_BrokeAndFled>
+  <HD_Suspect_Message_Attacking>{0} has decided to fight.</HD_Suspect_Message_Attacking>
+  <HD_Suspect_Message_FalseSurrender>{0}'s surrender was a trick!</HD_Suspect_Message_FalseSurrender>
+  <HD_Suspect_Factor_Base>Starting reluctance</HD_Suspect_Factor_Base>
+  <HD_Suspect_Factor_Resistance>Resistance to surrender</HD_Suspect_Factor_Resistance>
+  <HD_Suspect_Factor_Fortitude>Mental fortitude</HD_Suspect_Factor_Fortitude>
+  <HD_Suspect_Factor_Traits>Traits</HD_Suspect_Factor_Traits>
+  <HD_Suspect_Factor_PsychicSensitivity>Psychic sensitivity</HD_Suspect_Factor_PsychicSensitivity>
+  <HD_Suspect_Factor_Suppression>Suppression</HD_Suspect_Factor_Suppression>
+  <HD_Suspect_Factor_Pain>Pain</HD_Suspect_Factor_Pain>
+  <HD_Suspect_Factor_Injury>Injuries</HD_Suspect_Factor_Injury>
+  <HD_Suspect_Factor_Unarmed>Unarmed</HD_Suspect_Factor_Unarmed>
+  <HD_Suspect_Factor_Outnumbered>Numbers</HD_Suspect_Factor_Outnumbered>
+  <HD_Suspect_Factor_Stimulants>Stimulants</HD_Suspect_Factor_Stimulants>
+  <HD_Suspect_Factor_Sedatives>Sedatives</HD_Suspect_Factor_Sedatives>
+  <HD_Suspect_Factor_Intoxication>Intoxication</HD_Suspect_Factor_Intoxication>
+  <HD_Suspect_Factor_Withdrawal>Withdrawal</HD_Suspect_Factor_Withdrawal>
+  <HD_Suspect_Factor_Uniform>Commander's uniform</HD_Suspect_Factor_Uniform>
+  <HD_Suspect_Factor_BodyArmor>Commander's body armor</HD_Suspect_Factor_BodyArmor>
+  <HD_Suspect_Factor_Helmet>Commander's helmet</HD_Suspect_Factor_Helmet>
+  <HD_Suspect_Factor_FaceCover>Commander's covered face</HD_Suspect_Factor_FaceCover>
+  <HD_Suspect_Factor_WeaponDrawn>Commander's weapon</HD_Suspect_Factor_WeaponDrawn>
+  <HD_Suspect_Factor_Proximity>Distance</HD_Suspect_Factor_Proximity>
+  <HD_Suspect_Factor_Voice>Commander's persuasion</HD_Suspect_Factor_Voice>
+  <HD_Suspect_Factor_Committed>Already gave up</HD_Suspect_Factor_Committed>
+</LanguageData>

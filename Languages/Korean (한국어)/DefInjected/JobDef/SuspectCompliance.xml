@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_SuspectCommand.reportString>TargetA에게 투항을 요구하는 중.</HD_SuspectCommand.reportString>
+  <HD_SuspectHesitate.reportString>망설이는 중.</HD_SuspectHesitate.reportString>
+  <HD_SuspectHandsUp.reportString>손을 들고 서 있는 중.</HD_SuspectHandsUp.reportString>
+  <HD_SuspectProne.reportString>엎드려 있는 중.</HD_SuspectProne.reportString>
+</LanguageData>

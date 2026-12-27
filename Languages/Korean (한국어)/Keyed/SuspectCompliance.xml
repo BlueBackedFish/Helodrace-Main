@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Suspect_OrderAimed>{0}에게 무기를 겨누고 투항 요구</HD_Suspect_OrderAimed>
+  <HD_Suspect_OrderLowered>{0}에게 무기를 내리고 투항 요구</HD_Suspect_OrderLowered>
+  <HD_Suspect_Assess>{0}의 저항 의지 파악</HD_Suspect_Assess>
+  <HD_Suspect_AssessHeader>{1}을(를) 마주한 {0}\n상태: {2}\n압박: {3}</HD_Suspect_AssessHeader>
+  <HD_Suspect_Total>합계: {0}</HD_Suspect_Total>
+  <HD_Suspect_Settles>계속 요구할 때의 압박: {0}</HD_Suspect_Settles>
+  <HD_Suspect_Inspect>용의자: {0}</HD_Suspect_Inspect>
+  <HD_Suspect_State_Unconfronted>대치 전</HD_Suspect_State_Unconfronted>
+  <HD_Suspect_State_Hesitating>망설임</HD_Suspect_State_Hesitating>
+  <HD_Suspect_State_Refusing>거부</HD_Suspect_State_Refusing>
+  <HD_Suspect_State_Complying>지시에 따름</HD_Suspect_State_Complying>
+  <HD_Suspect_State_Surrendered>항복</HD_Suspect_State_Surrendered>
+  <HD_Suspect_State_Fleeing>도주</HD_Suspect_State_Fleeing>
+  <HD_Suspect_State_Attacking>공격</HD_Suspect_State_Attacking>
+  <HD_Suspect_State_Restrained>구속됨</HD_Suspect_State_Restrained>
+  <HD_Suspect_Message_Surrendered>{0}이(가) 저항을 멈추고 항복했습니다.</HD_Suspect_Message_Surrendered>
+  <HD_Suspect_Message_Fleeing>{0}이(가) 달아나기 시작했습니다.</HD_Suspect_Message_Fleeing>
+  <HD_Suspect_Message_BrokeAndFled>감시가 없는 틈에 {0}이(가) 달아났습니다.</HD_Suspect_Message_BrokeAndFled>
+  <HD_Suspect_Message_Attacking>{0}이(가) 공격을 택했습니다.</HD_Suspect_Message_Attacking>
+  <HD_Suspect_Message_FalseSurrender>{0}의 항복은 속임수였습니다!</HD_Suspect_Message_FalseSurrender>
+  <HD_Suspect_Factor_Base>기본 거부감</HD_Suspect_Factor_Base>
+  <HD_Suspect_Factor_Resistance>항복 저항도</HD_Suspect_Factor_Resistance>
+  <HD_Suspect_Factor_Fortitude>정신 강도</HD_Suspect_Factor_Fortitude>
+  <HD_Suspect_Factor_Traits>특성</HD_Suspect_Factor_Traits>
+  <HD_Suspect_Factor_PsychicSensitivity>정신 감응력</HD_Suspect_Factor_PsychicSensitivity>
+  <HD_Suspect_Factor_Suppression>제압</HD_Suspect_Factor_Suppression>
+  <HD_Suspect_Factor_Pain>통증</HD_Suspect_Factor_Pain>
+  <HD_Suspect_Factor_Injury>부상</HD_Suspect_Factor_Injury>
+  <HD_Suspect_Factor_Unarmed>비무장</HD_Suspect_Factor_Unarmed>
+  <HD_Suspect_Factor_Outnumbered>수적 우열</HD_Suspect_Factor_Outnumbered>
+  <HD_Suspect_Factor_Stimulants>흥분제</HD_Suspect_Factor_Stimulants>
+  <HD_Suspect_Factor_Sedatives>진정제</HD_Suspect_Factor_Sedatives>
+  <HD_Suspect_Factor_Intoxication>취함</HD_Suspect_Factor_Intoxication>
+  <HD_Suspect_Factor_Withdrawal>금단</HD_Suspect_Factor_Withdrawal>
+  <HD_Suspect_Factor_Uniform>지시자의 제복</HD_Suspect_Factor_Uniform>
+  <HD_Suspect_Factor_BodyArmor>지시자의 방탄복</HD_Suspect_Factor_BodyArmor>
+  <HD_Suspect_Factor_Helmet>지시자의 헬멧</HD_Suspect_Factor_Helmet>
+  <HD_Suspect_Factor_FaceCover>지시자의 얼굴 가림</HD_Suspect_Factor_FaceCover>
+  <HD_Suspect_Factor_WeaponDrawn>지시자의 무기</HD_Suspect_Factor_WeaponDrawn>
+  <HD_Suspect_Factor_Proximity>거리</HD_Suspect_Factor_Proximity>
+  <HD_Suspect_Factor_Voice>지시자의 화술</HD_Suspect_Factor_Voice>
+  <HD_Suspect_Factor_Committed>이미 항복함</HD_Suspect_Factor_Committed>
+</LanguageData>

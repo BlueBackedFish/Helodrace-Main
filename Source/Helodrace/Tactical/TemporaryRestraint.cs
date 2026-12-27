@@ -18,7 +18,8 @@ namespace Helodrace.Tactical
             && !actor.Dead && !actor.Downed && !actor.InMentalState && !patient.Dead
             && actor.RaceProps.Humanlike && patient.RaceProps.Humanlike
             && actor.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation)
-            && (release ? Bound(patient) : patient.Downed && patient.HostileTo(actor) && !Bound(patient));
+            && (release ? Bound(patient) : (patient.Downed && patient.HostileTo(actor)
+                || Foundation.Suspects.SuspectRegistry.CanRestrain(patient)) && !Bound(patient));
         public static void Apply(Pawn patient)
         {
             if (!Bound(patient)) patient.health.AddHediff(DefDatabase<HediffDef>.GetNamed(DefName));
