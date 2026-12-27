@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- 7.62x51mm M80 fired from the air by the MH-60M DAP's door guns: falls on its target instead of crossing the ground between. -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>HD_Projectile_M134Round</defName>
+    <label>7.62x51mm M80 bullet</label>
+    <graphicData>
+      <texPath>Things/Projectile/Bullet_Small</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>16</damageAmountBase>
+      <armorPenetrationBase>0.28</armorPenetrationBase>
+      <stoppingPower>1.1</stoppingPower>
+      <speed>220</speed>
+      <flyOverhead>true</flyOverhead>
+    </projectile>
+    <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>9.5</projectileMassGrams><referenceVelocityMetersPerSecond>830</referenceVelocityMetersPerSecond><referenceBarrelInches>22</referenceBarrelInches><velocityHalfDistance>80</velocityHalfDistance><diameterMillimeters>7.8</diameterMillimeters><penetratorClass>Soft</penetratorClass></li></modExtensions>
+  </ThingDef>
+
+</Defs>

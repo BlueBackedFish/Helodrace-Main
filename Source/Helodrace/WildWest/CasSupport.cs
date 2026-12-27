@@ -83,7 +83,8 @@ namespace Helodrace
     {
         P47,
         A10C,
-        MQ1C
+        MQ1C,
+        MH60M
     }
 
     public enum HelodCasGuidanceMode
@@ -159,6 +160,22 @@ namespace Helodrace
         public const int MQ1CPlaytime = 12;
         // When the drone is down to its last missile a fully armed relief drone takes over after this long, once.
         public const int MQ1CReliefDelayTicks = 6 * 2500;
+        // The MH-60M DAP is the HIGH bases' gunship: one helicopter at half the speed of the aeroplanes. It fires
+        // its Hellfires from stand-off and turns away instead of flying over the target.
+        public const int MH60MPlaytime = 6;
+        public const int MH60MHellfires = 12;
+        public const int MH60MSalvoMaximum = 4;
+        public const float HelicopterAttackSpeed = 0.50f;
+        public const float HelicopterAttackDistance = 70f;
+        public const float HelicopterReleaseDistance = 60f;
+        public const int HelicopterBreakDelayTicks = 30;
+        public const float HelicopterExitMargin = 10f;
+        public const int HellfireSalvoIntervalTicks = 20;
+        // Two M134s fixed forward in the gunner windows, 3,600 rounds a minute each.
+        public const int M134RoundsPerBurst = 8;
+        public const float M134TicksPerBurst = 4f;
+        public const string M134ProjectileDefName = "HD_Projectile_M134Round";
+        public const string M134SoundDefName = "Shot_Minigun";
         public const int PlaytimeDecayTicks = 2 * 2500;
         public const int GuidanceFailuresPerPlaytime = 3;
         public const int ArrivalDelayTicks = 3 * 60;
@@ -227,6 +244,7 @@ namespace Helodrace
             {
                 case HelodCasAircraftKind.A10C: return "A-10C";
                 case HelodCasAircraftKind.MQ1C: return "MQ-1C";
+                case HelodCasAircraftKind.MH60M: return "MH-60M DAP";
                 default: return "P-47";
             }
         }
@@ -244,18 +262,29 @@ namespace Helodrace
                 : HelodCasAircraftKind.P47;
         }
 
-        /// <summary>HIGH bases send A-10C pairs or, as the cheaper option, a single MQ-1C; the others send P-47 pairs.</summary>
+        /// <summary>HIGH bases send A-10C pairs, a single MH-60M DAP or, as the cheaper option, a single MQ-1C; the others send P-47 pairs.</summary>
         public static bool IsAircraftAllowed(HelodForwardBase forwardBase,
             HelodCasAircraftKind aircraftKind)
         {
             HelodCasAircraftKind primary = AircraftForForwardBase(forwardBase);
             return primary == aircraftKind
-                || primary == HelodCasAircraftKind.A10C && aircraftKind == HelodCasAircraftKind.MQ1C;
+                || primary == HelodCasAircraftKind.A10C && (aircraftKind == HelodCasAircraftKind.MQ1C
+                    || aircraftKind == HelodCasAircraftKind.MH60M);
+        }
+
+        public static bool IsHelicopter(HelodCasAircraftKind aircraftKind)
+        {
+            return aircraftKind == HelodCasAircraftKind.MH60M;
+        }
+
+        public static float AttackSpeed(HelodCasAircraftKind aircraftKind)
+        {
+            return IsHelicopter(aircraftKind) ? HelicopterAttackSpeed : AircraftAttackSpeed;
         }
 
         /// <summary>
         /// An MQ-1C flight is billed as one CAS use when it is requested, however many Hellfire attacks it then flies;
-        /// P-47 and A-10C flights are billed one use per attack.
+        /// the other flights are billed one use per attack.
         /// </summary>
         public static bool BilledPerFlight(HelodCasAircraftKind aircraftKind)
         {
@@ -292,14 +321,15 @@ namespace Helodrace
             {
                 case HelodCasAircraftKind.A10C: return A10CPlaytime;
                 case HelodCasAircraftKind.MQ1C: return MQ1CPlaytime;
+                case HelodCasAircraftKind.MH60M: return MH60MPlaytime;
                 default: return P47Playtime;
             }
         }
 
-        /// <summary>P-47 and A-10C fly as pairs; the MQ-1C comes alone.</summary>
+        /// <summary>P-47 and A-10C fly as pairs; the MQ-1C and the MH-60M DAP come alone.</summary>
         public static int AircraftCountFor(HelodCasAircraftKind aircraftKind)
         {
-            return aircraftKind == HelodCasAircraftKind.MQ1C ? 1 : AircraftCount;
+            return aircraftKind == HelodCasAircraftKind.MQ1C || IsHelicopter(aircraftKind) ? 1 : AircraftCount;
         }
 
         public static float StrafeApproachDistanceFor(
@@ -322,6 +352,8 @@ namespace Helodrace
             {
                 case HelodCasAircraftKind.A10C: return "Effects/CAS/A10/HD_A10C";
                 case HelodCasAircraftKind.MQ1C: return "Weapons/ModernWar/Drones/HD_MQ1_Hellfire4";
+                // The whole armed helicopter in one picture, for menus; in flight HelodCasGunshipVisual draws it in parts.
+                case HelodCasAircraftKind.MH60M: return HelodCasGunshipVisual.TextureRoot + "UI";
                 default: return AircraftTexturePath;
             }
         }
@@ -334,6 +366,7 @@ namespace Helodrace
             {
                 case HelodCasAircraftKind.A10C: return 8.25f;
                 case HelodCasAircraftKind.MQ1C: return 7.0f;
+                case HelodCasAircraftKind.MH60M: return HelodCasGunshipVisual.DrawSize;
                 default: return 6.5f;
             }
         }
@@ -348,6 +381,9 @@ namespace Helodrace
                         || attackKind == HelodCasAttackKind.Strafing;
                 case HelodCasAircraftKind.MQ1C:
                     return attackKind == HelodCasAttackKind.Hellfire;
+                case HelodCasAircraftKind.MH60M:
+                    return attackKind == HelodCasAttackKind.Hellfire
+                        || attackKind == HelodCasAttackKind.Strafing;
                 default:
                     return attackKind != HelodCasAttackKind.Bombing
                         && attackKind != HelodCasAttackKind.Hellfire;
@@ -386,6 +422,13 @@ namespace Helodrace
                 case HelodCasAttackKind.Hellfire: return 1;
                 default: return BombsPerAircraft;
             }
+        }
+
+        /// <summary>The caller picks how many missiles each aircraft launches.</summary>
+        public static bool ChoosesLaunchCount(HelodCasAircraftKind aircraftKind, HelodCasAttackKind attackKind)
+        {
+            return attackKind == HelodCasAttackKind.AGR20A
+                || IsHelicopter(aircraftKind) && attackKind == HelodCasAttackKind.Hellfire;
         }
 
         public static bool UsesSequentialTargets(HelodCasAttackKind attackKind)
@@ -456,6 +499,20 @@ namespace Helodrace
                 ? SelfPropelledReleaseDistance : BombReleaseDistance;
         }
 
+        public static float AttackApproachDistance(HelodCasAircraftKind aircraftKind,
+            HelodCasAttackKind attackKind)
+        {
+            return IsHelicopter(aircraftKind) ? HelicopterAttackDistance
+                : AttackApproachDistance(attackKind);
+        }
+
+        public static float MunitionReleaseDistance(HelodCasAircraftKind aircraftKind,
+            HelodCasAttackKind attackKind)
+        {
+            return IsHelicopter(aircraftKind) ? HelicopterReleaseDistance
+                : MunitionReleaseDistance(attackKind);
+        }
+
         public static bool RequiresDive(HelodCasAircraftKind aircraftKind,
             HelodCasAttackKind attackKind)
         {
@@ -463,9 +520,9 @@ namespace Helodrace
             {
                 return attackKind == HelodCasAttackKind.Bombing;
             }
-            if (aircraftKind == HelodCasAircraftKind.MQ1C)
+            if (aircraftKind == HelodCasAircraftKind.MQ1C || IsHelicopter(aircraftKind))
             {
-                return false; // launches its Hellfires from level flight
+                return false; // launch their Hellfires from level flight
             }
             return attackKind == HelodCasAttackKind.Hydra70
                 || attackKind == HelodCasAttackKind.AGR20A
@@ -500,6 +557,10 @@ namespace Helodrace
                 case HelodCasAircraftKind.MQ1C:
                     // Four underwing hardpoints, one AGM-114 on each.
                     return attackKind == HelodCasAttackKind.Hellfire ? 4 : 0;
+                case HelodCasAircraftKind.MH60M:
+                    // Stub wings: a four-rail M299 on each inner station, a two-rail M310 on each outer one.
+                    return attackKind == HelodCasAttackKind.Hellfire ? MH60MHellfires
+                        : attackKind == HelodCasAttackKind.Strafing ? 4 : 0;
             }
             // A-10C, 11 stations: targeting pod and ECM pod on the outer ones, centre station empty, and
             // 1 LAU-131 of Hydra 70, 1 LAU-131 of AGR-20A, 2 AGM-65 on LAU-117 (stations 3 and 9),
@@ -529,6 +590,10 @@ namespace Helodrace
             if (attackKind == HelodCasAttackKind.Hydra70)
             {
                 return 2;
+            }
+            if (attackKind == HelodCasAttackKind.Hellfire)
+            {
+                return HellfireSalvoIntervalTicks;
             }
             return attackKind == HelodCasAttackKind.AGR20A ? 3 : 0;
         }
@@ -902,6 +967,7 @@ namespace Helodrace
         private readonly List<IntVec3> designatedTargets = new List<IntVec3>();
         private readonly List<Thing> designatedTargetThings = new List<Thing>();
         private bool routeTargeting;
+        private Sustainer gunshipSound;
         private static readonly Dictionary<HelodCasAircraftKind, Material> aircraftMaterials
             = new Dictionary<HelodCasAircraftKind, Material>();
         private static readonly Dictionary<string, Material> munitionMaterials
@@ -1504,9 +1570,9 @@ namespace Helodrace
                     designatedTargets.Count, required), MessageTypeDefOf.NeutralEvent);
                 return;
             }
-            if (routeAttackKind == HelodCasAttackKind.AGR20A)
+            if (HelodCasSupportUtility.ChoosesLaunchCount(routeAircraftKind, routeAttackKind))
             {
-                OpenAgr20LaunchCountMenu();
+                OpenLaunchCountMenu();
             }
             else
             {
@@ -1540,11 +1606,16 @@ namespace Helodrace
             HelodCasSupportUtility.TryCall(map, plan, forwardBase, caller, flareTarget);
         }
 
-        private void OpenAgr20LaunchCountMenu()
+        private void OpenLaunchCountMenu()
         {
-            // Each aircraft of the pair fires the chosen number.
+            // Each aircraft of the flight fires the chosen number.
             int available = GetAmmoRemaining(routeBase, routeAircraftKind,
-                HelodCasAttackKind.AGR20A) / HelodCasSupportUtility.AircraftCountFor(routeAircraftKind);
+                routeAttackKind) / HelodCasSupportUtility.AircraftCountFor(routeAircraftKind);
+            bool hellfire = routeAttackKind == HelodCasAttackKind.Hellfire;
+            if (hellfire)
+            {
+                available = Mathf.Min(available, HelodCasSupportUtility.MH60MSalvoMaximum);
+            }
             if (available <= 0)
             {
                 Messages.Message("HD_CAS_AmmoExhausted".Translate(),
@@ -1562,7 +1633,8 @@ namespace Helodrace
                 int selectedCount = count;
                 HelodCasAttackPlan plan = CreateSequentialAttackPlan(selectedCount);
                 options.Add(new FloatMenuOption(
-                    "HD_CAS_AGR20LaunchCountOption".Translate(selectedCount),
+                    (hellfire ? "HD_CAS_HellfireLaunchCountOption"
+                        : "HD_CAS_AGR20LaunchCountOption").Translate(selectedCount),
                     () => HelodCasSupportUtility.TryCall(map, plan, forwardBase,
                         caller, flareTarget)));
             }
@@ -1582,7 +1654,15 @@ namespace Helodrace
             for (int i = 0; i < strikes.Count; i++)
             {
                 DrawIzlidSignal(strikes[i], now);
-                DrawAircraft(strikes[i], now);
+                if (strikes[i].Plan != null
+                    && HelodCasSupportUtility.IsHelicopter(strikes[i].Plan.AircraftKind))
+                {
+                    HelodCasGunshipVisual.Draw(strikes[i], now, LoadedHellfires(strikes[i], now));
+                }
+                else
+                {
+                    DrawAircraft(strikes[i], now);
+                }
             }
             for (int i = 0; i < fallingBombs.Count; i++)
             {
@@ -1592,6 +1672,32 @@ namespace Helodrace
             {
                 DrawFlyover(flyovers[i], now);
             }
+        }
+
+        // Missiles still on the gunship's rails: those of the flight that no attack has taken yet, and those of
+        // this attack that have not left.
+        private int LoadedHellfires(HelodCasStrike strike, int now)
+        {
+            HelodCasPlaytimeState state = GetPlaytimeState(strike.ForwardBase, strike.Plan.AircraftKind, false);
+            return (state?.AmmoRemaining(HelodCasAttackKind.Hellfire) ?? 0)
+                + (strike.Plan.AttackKind == HelodCasAttackKind.Hellfire ? strike.UnreleasedMunitions(now) : 0);
+        }
+
+        private void MaintainGunshipSound(int now)
+        {
+            HelodCasStrike gunship = strikes.FirstOrDefault(strike =>
+                HelodCasSupportUtility.IsHelicopter(strike.Plan.AircraftKind) && strike.ShouldDrawAircraft(now));
+            if (gunship == null)
+            {
+                gunshipSound = null; // ends by itself once it is no longer maintained
+                return;
+            }
+            if (gunshipSound == null || gunshipSound.Ended)
+            {
+                gunshipSound = DefDatabase<SoundDef>.GetNamedSilentFail("HD_HelicopterLoop")?.TrySpawnSustainer(
+                    SoundInfo.InMap(new TargetInfo(gunship.Plan.TargetCell, map), MaintenanceType.PerTick));
+            }
+            gunshipSound?.Maintain();
         }
 
         private void TryFinishRoute(IntVec3 entry, IntVec3 target)
@@ -1873,6 +1979,7 @@ namespace Helodrace
                     TryContinueEngagement(strike, now);
                 }
             }
+            MaintainGunshipSound(now);
         }
 
         // After a pass the flight keeps working the guided target on its own:
@@ -1946,8 +2053,9 @@ namespace Helodrace
             if (!HasAmmoForAttack(forwardBase, previous.AircraftKind, previous.AttackKind,
                 munitionCount, out _))
             {
-                // A short salvo of AGR-20A rockets still flies if that is all that is left.
-                while (previous.AttackKind == HelodCasAttackKind.AGR20A && munitionCount > 1
+                // A short salvo still flies if that is all that is left.
+                while (HelodCasSupportUtility.ChoosesLaunchCount(previous.AircraftKind, previous.AttackKind)
+                    && munitionCount > 1
                     && !HasAmmoForAttack(forwardBase, previous.AircraftKind,
                         previous.AttackKind, munitionCount, out _))
                 {
@@ -2054,6 +2162,10 @@ namespace Helodrace
             IntVec3 areaAim = guidedMissile ? IntVec3.Invalid : strike.ResolveAreaAim(map);
             // The wingman's guided missiles go after the next enemies, not the leader's.
             int firstTargetIndex = Mathf.Max(0, strike.CurrentAircraftIndex - 1) * count;
+            bool gunship = HelodCasSupportUtility.IsHelicopter(strike.Plan.AircraftKind);
+            // The first missile of the salvo leaves this very tick, so it no longer counts as loaded.
+            int firstRail = gunship
+                ? HelodCasSupportUtility.MH60MHellfires - LoadedHellfires(strike, now) - 1 : 0;
             for (int munition = 0; munition < count; munition++)
             {
                 Thing guidedTarget = guidedMissile
@@ -2070,6 +2182,11 @@ namespace Helodrace
                         strike.Plan.AttackKind);
                 Vector3 scheduledReleasePosition = munition == 0 ? releasePosition
                     : strike.AircraftDrawPosition(releaseTick);
+                if (gunship)
+                {
+                    scheduledReleasePosition += HelodCasGunshipVisual.RailOffset(firstRail + munition,
+                        strike.AircraftDrawDirection(releaseTick), strike.AircraftDrawScale(releaseTick));
+                }
                 fallingBombs.Add(new HelodCasFallingBomb(scheduledReleasePosition, impact,
                     strike.Caller, releaseTick,
                     releaseTick + HelodCasSupportUtility.BombFallTicks,
@@ -2081,6 +2198,7 @@ namespace Helodrace
         private void FireStrafeBurst(HelodCasStrike strike, int now)
         {
             bool isA10C = strike.Plan.AircraftKind == HelodCasAircraftKind.A10C;
+            bool gunship = HelodCasSupportUtility.IsHelicopter(strike.Plan.AircraftKind);
             Vector3 origin = strike.AircraftDrawPosition(now);
             Vector2 direction = strike.Plan.ApproachDirection;
             if (isA10C)
@@ -2088,13 +2206,18 @@ namespace Helodrace
                 origin += new Vector3(direction.X, 0f, direction.Y)
                     * HelodCasSupportUtility.A10CMuzzleForwardOffset;
             }
+            else if (gunship)
+            {
+                origin += new Vector3(direction.X, 0f, direction.Y)
+                    * HelodCasGunshipVisual.MuzzleForwardOffset;
+            }
             IntVec3 originCell = origin.ToGame().ToIntVec3();
             if (!originCell.InBounds(map))
             {
                 return;
             }
             SoundDef sound = DefDatabase<SoundDef>.GetNamedSilentFail(
-                HelodCasSupportUtility.StrafeSoundDefName);
+                gunship ? HelodCasSupportUtility.M134SoundDefName : HelodCasSupportUtility.StrafeSoundDefName);
             if (!isA10C)
             {
                 sound?.PlayOneShot(new TargetInfo(originCell, map));
@@ -2118,6 +2241,7 @@ namespace Helodrace
                     ? (strike.NextA10CStrafeRoundIsHighExplosive(out a10CShotIndex)
                         ? "HD_Projectile_PGU13Round"
                         : "HD_Projectile_PGU14Round")
+                    : gunship ? HelodCasSupportUtility.M134ProjectileDefName
                     : HelodCasSupportUtility.StrafeProjectileDefName;
                 ThingDef projectileDef = DefDatabase<ThingDef>.GetNamedSilentFail(
                     projectileDefName);
@@ -2158,14 +2282,17 @@ namespace Helodrace
                 {
                     continue;
                 }
+                // The rounds of a burst alternate between the two door guns.
+                Vector3 muzzle = gunship ? origin + new Vector3(lateral.X, 0f, lateral.Y)
+                    * (HelodCasGunshipVisual.MuzzleSideOffset * (round % 2 == 0 ? 1f : -1f)) : origin;
                 if (!HelodCasCombatBridge.TryLaunchProjectile(projectileDef,
-                    strike.Caller, origin, impact, map))
+                    strike.Caller, muzzle, impact, map))
                 {
                     Projectile projectile = (Projectile)GenSpawn.Spawn(projectileDef,
                         originCell, map);
                     LocalTargetInfo intended = snapped != null && snapped.Position == impact
                         ? new LocalTargetInfo(snapped) : new LocalTargetInfo(impact);
-                    projectile.Launch(strike.Caller, origin.ToGame(), impact, intended,
+                    projectile.Launch(strike.Caller, muzzle.ToGame(), impact, intended,
                         ProjectileHitFlags.All);
                 }
                 if (isA10C)
@@ -3060,6 +3187,7 @@ namespace Helodrace
         private int goAroundExitTick;
         private int goAroundTurnSign = 1;
         private bool aborting;
+        private bool loadRetained;
         private Vector3 abortStartPosition;
         private Vector2 abortStartDirection;
         private int abortTurnSign = 1;
@@ -3094,6 +3222,22 @@ namespace Helodrace
         public HelodCasRunState RunState => runState;
         public HelodCasAircraftPhase AircraftPhase => aircraftPhase;
         public int CurrentAircraftIndex => currentAircraftIndex;
+        private float Speed => HelodCasSupportUtility.AttackSpeed(plan.AircraftKind);
+        private bool Helicopter => HelodCasSupportUtility.IsHelicopter(plan.AircraftKind);
+        // A large helicopter flies on until it is wholly off the map.
+        private float ExitMargin => Helicopter ? HelodCasSupportUtility.HelicopterExitMargin : 0f;
+
+        /// <summary>Missiles of this attack that have not left the aircraft; a salvo leaves one by one.</summary>
+        public int UnreleasedMunitions(int now)
+        {
+            int count = plan.MunitionCount;
+            if (!bombPairReleased || loadRetained)
+            {
+                return count;
+            }
+            int interval = Mathf.Max(1, HelodCasSupportUtility.MunitionReleaseInterval(plan.AttackKind));
+            return Mathf.Clamp(count - 1 - (now - bombReleaseTick) / interval, 0, count);
+        }
         public int AircraftCount => aircraftCount;
         public int RecallableBombingAircraftCount => plan?.AttackKind
             == HelodCasAttackKind.Bombing && bombPairReleased
@@ -3364,7 +3508,11 @@ namespace Helodrace
                     bombPairReleased = true;
                     return HelodCasAircraftTickEvent.ReleaseBombPair;
                 }
-                if (now >= phaseEndTick)
+                if (now >= phaseEndTick && Helicopter)
+                {
+                    BeginStrafeExit(now, map, AircraftDrawPosition(now), 1.15f, false);
+                }
+                else if (now >= phaseEndTick)
                 {
                     BeginRecovery(now, plan.TargetCell.ToVector3Shifted().ToNative(),
                         HelodCasSupportUtility.AircraftAttackSpeed, 1.15f);
@@ -3436,11 +3584,12 @@ namespace Helodrace
             phaseStartTick = now;
             float terminalApproachDistance = plan.AttackKind == HelodCasAttackKind.Strafing
                 ? HelodCasSupportUtility.StrafeApproachDistanceFor(plan.AircraftKind)
-                : HelodCasSupportUtility.AttackApproachDistance(plan.AttackKind);
+                : HelodCasSupportUtility.AttackApproachDistance(plan.AircraftKind,
+                        plan.AttackKind);
             float entryDistance = Mathf.Max(0f,
                 plan.FlightRouteLength - terminalApproachDistance);
             phaseEndTick = now + Mathf.Max(1,
-                Mathf.CeilToInt(entryDistance / HelodCasSupportUtility.AircraftAttackSpeed));
+                Mathf.CeilToInt(entryDistance / Speed));
             nextAircraftEntryTick = now + HelodCasSupportUtility.FollowupEntryIntervalTicks;
             bombPairReleased = false;
             bombReleaseTick = 0;
@@ -3457,13 +3606,14 @@ namespace Helodrace
             aircraftPhase = HelodCasAircraftPhase.Dive;
             phaseStartTick = now;
             float diveDistance = Mathf.Min(plan.RouteLength,
-                HelodCasSupportUtility.AttackApproachDistance(plan.AttackKind));
+                HelodCasSupportUtility.AttackApproachDistance(plan.AircraftKind,
+                        plan.AttackKind));
             float averageDiveSpeed = (HelodCasSupportUtility.AircraftAttackSpeed
                 + HelodCasSupportUtility.AircraftDiveMinimumSpeed) * 0.5f;
             int diveTicks = Mathf.Max(1,
                 Mathf.RoundToInt(diveDistance / averageDiveSpeed));
             phaseEndTick = now + diveTicks;
-            float releaseDistance = HelodCasSupportUtility.MunitionReleaseDistance(
+            float releaseDistance = HelodCasSupportUtility.MunitionReleaseDistance(plan.AircraftKind,
                 plan.AttackKind);
             float distanceBeforeRelease = Mathf.Max(0f, diveDistance
                 - Mathf.Min(releaseDistance, diveDistance));
@@ -3484,19 +3634,26 @@ namespace Helodrace
             aircraftPhase = HelodCasAircraftPhase.LevelAttack;
             phaseStartTick = now;
             float attackDistance = Mathf.Min(plan.RouteLength,
-                HelodCasSupportUtility.AttackApproachDistance(plan.AttackKind));
+                HelodCasSupportUtility.AttackApproachDistance(plan.AircraftKind,
+                        plan.AttackKind));
             int attackTicks = Mathf.Max(1, Mathf.RoundToInt(attackDistance
-                / HelodCasSupportUtility.AircraftAttackSpeed));
+                / Speed));
             phaseEndTick = now + attackTicks;
-            float releaseDistance = HelodCasSupportUtility.MunitionReleaseDistance(
+            float releaseDistance = HelodCasSupportUtility.MunitionReleaseDistance(plan.AircraftKind,
                 plan.AttackKind);
             float distanceBeforeRelease = Mathf.Max(0f, attackDistance
                 - Mathf.Min(releaseDistance, attackDistance));
             bombReleaseTick = now + Mathf.Clamp(Mathf.RoundToInt(
-                distanceBeforeRelease / HelodCasSupportUtility.AircraftAttackSpeed),
+                distanceBeforeRelease / Speed),
                 1, attackTicks);
             cancellationLockTick = bombReleaseTick
                 - HelodCasSupportUtility.CancellationLockBeforeReleaseTicks;
+            if (Helicopter)
+            {
+                // Breaks away once the salvo is off, short of the target.
+                phaseEndTick = bombReleaseTick + HelodCasSupportUtility.HelicopterBreakDelayTicks
+                    + (plan.MunitionCount - 1) * HelodCasSupportUtility.MunitionReleaseInterval(plan.AttackKind);
+            }
         }
 
         private void BeginRecovery(int now, Vector3 startPosition, float startSpeed,
@@ -3516,9 +3673,9 @@ namespace Helodrace
             phaseStartTick = now;
             float distance = Mathf.Min(plan.FlightRouteLength,
                 HelodCasSupportUtility.StrafeApproachDistanceFor(plan.AircraftKind));
-            float strafeSpeed = HelodCasSupportUtility.AircraftAttackSpeed
+            float strafeSpeed = Speed
                 * HelodCasSupportUtility.StrafeSpeedFactor;
-            float averageSpeed = (HelodCasSupportUtility.AircraftAttackSpeed
+            float averageSpeed = (Speed
                 + strafeSpeed) * 0.5f;
             phaseEndTick = now + Mathf.Max(1,
                 Mathf.RoundToInt(distance / averageSpeed));
@@ -3548,8 +3705,10 @@ namespace Helodrace
                 return pendingStrafeRounds > 0;
             }
 
-            nextStrafeBurstTick += HelodCasSupportUtility.StrafeTicksPerBurst;
-            pendingStrafeRounds = HelodCasSupportUtility.StrafeRoundsPerBurst;
+            nextStrafeBurstTick += Helicopter ? HelodCasSupportUtility.M134TicksPerBurst
+                : HelodCasSupportUtility.StrafeTicksPerBurst;
+            pendingStrafeRounds = Helicopter ? HelodCasSupportUtility.M134RoundsPerBurst
+                : HelodCasSupportUtility.StrafeRoundsPerBurst;
             return true;
         }
 
@@ -3572,7 +3731,7 @@ namespace Helodrace
         {
             aircraftPhase = HelodCasAircraftPhase.Strafing;
             phaseStartTick = now;
-            float strafeSpeed = HelodCasSupportUtility.AircraftAttackSpeed
+            float strafeSpeed = Speed
                 * HelodCasSupportUtility.StrafeSpeedFactor;
             int strafeTicks = Mathf.Max(1, Mathf.RoundToInt(
                 HelodCasSupportUtility.StrafeLength / strafeSpeed));
@@ -3606,17 +3765,17 @@ namespace Helodrace
             strafeExitSignedAngle = turnAngle * turnSign;
             strafeExitDirection = RotateDirection(strafeExitStartDirection,
                 strafeExitSignedAngle);
-            float strafeSpeed = HelodCasSupportUtility.AircraftAttackSpeed
+            float strafeSpeed = Speed
                 * HelodCasSupportUtility.StrafeSpeedFactor;
             float averageSpeed = (strafeSpeed
-                + HelodCasSupportUtility.AircraftAttackSpeed) * 0.5f;
+                + Speed) * 0.5f;
             strafeExitTurnTicks = Mathf.Max(1, Mathf.RoundToInt(
                 Mathf.Abs(strafeExitSignedAngle)
                     * HelodCasSupportUtility.StrafeTurnRadius / averageSpeed));
             Vector3 turnEnd = StrafeExitTurnPosition(strafeExitTurnTicks);
-            float distanceToEdge = DistanceToMapExit(turnEnd, strafeExitDirection, map);
+            float distanceToEdge = DistanceToMapExit(turnEnd, strafeExitDirection, map) + ExitMargin;
             int straightTicks = Mathf.Max(1, Mathf.CeilToInt(distanceToEdge
-                / HelodCasSupportUtility.AircraftAttackSpeed));
+                / Speed));
             phaseEndTick = now + strafeExitTurnTicks + straightTicks;
         }
 
@@ -3677,6 +3836,7 @@ namespace Helodrace
             }
 
             aborting = true;
+            loadRetained = !bombPairReleased;
             nextAircraftEntryTick = int.MaxValue;
             if (aircraftPhase == HelodCasAircraftPhase.Entry
                 || aircraftPhase == HelodCasAircraftPhase.StrafeApproach)
@@ -3693,15 +3853,15 @@ namespace Helodrace
                     abortSignedAngle);
                 abortTurnTicks = Mathf.Max(1, Mathf.RoundToInt(turnAngle
                     * HelodCasSupportUtility.AbortTurnRadius
-                    / HelodCasSupportUtility.AircraftAttackSpeed));
+                    / Speed));
                 aircraftPhase = HelodCasAircraftPhase.AbortTurn;
                 phaseStartTick = now;
                 Vector3 turnEnd = TurnArcPosition(abortStartPosition,
                     abortStartDirection, abortSignedAngle,
                     HelodCasSupportUtility.AbortTurnRadius);
                 int exitTicks = Mathf.Max(1, Mathf.CeilToInt(
-                    DistanceToMapExit(turnEnd, abortExitDirection, map)
-                    / HelodCasSupportUtility.AircraftAttackSpeed));
+                    (DistanceToMapExit(turnEnd, abortExitDirection, map) + ExitMargin)
+                    / Speed));
                 phaseEndTick = now + abortTurnTicks + exitTicks;
                 return true;
             }
@@ -3709,6 +3869,11 @@ namespace Helodrace
             {
                 Vector3 startPosition = AircraftDrawPosition(now);
                 bombPairReleased = true;
+                if (Helicopter)
+                {
+                    BeginStrafeExit(now, map, startPosition, 1.15f, true);
+                    return true;
+                }
                 BeginRecovery(now, startPosition,
                     HelodCasSupportUtility.AircraftAttackSpeed, 1.15f);
                 return true;
@@ -3718,7 +3883,8 @@ namespace Helodrace
                 Vector3 startPosition = AircraftDrawPosition(now);
                 float startScale = AircraftDrawScale(now);
                 float diveDistance = Mathf.Min(plan.RouteLength,
-                    HelodCasSupportUtility.AttackApproachDistance(plan.AttackKind));
+                    HelodCasSupportUtility.AttackApproachDistance(plan.AircraftKind,
+                        plan.AttackKind));
                 float startSpeed = DiveSpeed(now - phaseStartTick,
                     phaseEndTick - phaseStartTick, diveDistance);
                 bombPairReleased = true;
@@ -3881,19 +4047,20 @@ namespace Helodrace
                     == HelodCasAttackKind.Strafing
                     ? HelodCasSupportUtility.StrafeApproachDistanceFor(
                         plan.AircraftKind)
-                    : HelodCasSupportUtility.AttackApproachDistance(
+                    : HelodCasSupportUtility.AttackApproachDistance(plan.AircraftKind,
                         plan.AttackKind);
                 float entryDistance = Mathf.Max(0f,
                     plan.FlightRouteLength - terminalApproachDistance);
                 float runDistance = Mathf.Min(entryDistance,
                     Mathf.Max(0, now - aircraftEntryTick)
-                    * HelodCasSupportUtility.AircraftAttackSpeed);
+                    * Speed);
                 return entry + new Vector3(direction.X, 0f, direction.Y) * runDistance;
             }
             if (aircraftPhase == HelodCasAircraftPhase.Dive)
             {
                 float diveDistance = Mathf.Min(plan.RouteLength,
-                    HelodCasSupportUtility.AttackApproachDistance(plan.AttackKind));
+                    HelodCasSupportUtility.AttackApproachDistance(plan.AircraftKind,
+                        plan.AttackKind));
                 Vector3 diveStart = target
                     - new Vector3(direction.X, 0f, direction.Y) * diveDistance;
                 float runDistance = DiveTravelDistance(now - phaseStartTick,
@@ -3904,9 +4071,15 @@ namespace Helodrace
             if (aircraftPhase == HelodCasAircraftPhase.LevelAttack)
             {
                 float attackDistance = Mathf.Min(plan.RouteLength,
-                    HelodCasSupportUtility.AttackApproachDistance(plan.AttackKind));
+                    HelodCasSupportUtility.AttackApproachDistance(plan.AircraftKind,
+                        plan.AttackKind));
                 Vector3 attackStart = target
                     - new Vector3(direction.X, 0f, direction.Y) * attackDistance;
+                if (Helicopter)
+                {
+                    return attackStart + new Vector3(direction.X, 0f, direction.Y)
+                        * (Mathf.Max(0, now - phaseStartTick) * Speed);
+                }
                 float progress = Mathf.InverseLerp(phaseStartTick, phaseEndTick, now);
                 return attackStart + new Vector3(direction.X, 0f, direction.Y)
                     * (attackDistance * progress);
@@ -3925,8 +4098,8 @@ namespace Helodrace
                     - new Vector3(direction.X, 0f, direction.Y) * approachDistance;
                 float runDistance = TransitionTravelDistance(now - phaseStartTick,
                     phaseEndTick - phaseStartTick, approachDistance,
-                    HelodCasSupportUtility.AircraftAttackSpeed,
-                    HelodCasSupportUtility.AircraftAttackSpeed
+                    Speed,
+                    Speed
                         * HelodCasSupportUtility.StrafeSpeedFactor);
                 return approachStart
                     + new Vector3(direction.X, 0f, direction.Y) * runDistance;
@@ -3948,7 +4121,7 @@ namespace Helodrace
                 Vector3 turnEnd = StrafeExitTurnPosition(strafeExitTurnTicks);
                 return turnEnd + new Vector3(strafeExitDirection.X, 0f,
                     strafeExitDirection.Y) * (strafeExitElapsed - strafeExitTurnTicks)
-                    * HelodCasSupportUtility.AircraftAttackSpeed;
+                    * Speed;
             }
             float elapsed = Mathf.Max(0f, now - phaseStartTick);
             float accelerationTicks = HelodCasSupportUtility.AircraftRecoveryTicks;
@@ -3997,12 +4170,12 @@ namespace Helodrace
                 ? direction.normalized : plan.ApproachDirection;
         }
 
-        private static Vector3 InboundToEntryPosition(Vector3 entry, Vector2 direction,
+        private Vector3 InboundToEntryPosition(Vector3 entry, Vector2 direction,
             int startTick, int endTick, int now)
         {
             int duration = Mathf.Max(1, endTick - startTick);
             Vector3 outside = entry - new Vector3(direction.X, 0f, direction.Y)
-                * (HelodCasSupportUtility.AircraftAttackSpeed * duration);
+                * (Speed * duration);
             float progress = Mathf.InverseLerp(startTick, endTick, now);
             return SpatialMath.Interpolate(outside, entry, progress);
         }
@@ -4049,18 +4222,18 @@ namespace Helodrace
             float exitElapsed = elapsed - abortTurnTicks;
             return turnPosition + new Vector3(abortExitDirection.X, 0f,
                 abortExitDirection.Y)
-                * exitElapsed * HelodCasSupportUtility.AircraftAttackSpeed;
+                * exitElapsed * Speed;
         }
 
         private Vector3 StrafeExitTurnPosition(float elapsed)
         {
             float turnTicks = Mathf.Max(1f, strafeExitTurnTicks);
-            float strafeSpeed = HelodCasSupportUtility.AircraftAttackSpeed
+            float strafeSpeed = Speed
                 * HelodCasSupportUtility.StrafeSpeedFactor;
             float turnDistance = Mathf.Abs(strafeExitSignedAngle)
                 * HelodCasSupportUtility.StrafeTurnRadius;
             float travelled = TransitionTravelDistance(elapsed, turnTicks,
-                turnDistance, strafeSpeed, HelodCasSupportUtility.AircraftAttackSpeed);
+                turnDistance, strafeSpeed, Speed);
             float angleProgress = turnDistance > 0.001f
                 ? travelled / turnDistance : 1f;
             float angle = strafeExitSignedAngle * angleProgress;
@@ -4188,6 +4361,7 @@ namespace Helodrace
             Scribe_Values.Look(ref goAroundExitTick, "goAroundExitTick", 0);
             Scribe_Values.Look(ref goAroundTurnSign, "goAroundTurnSign", 1);
             Scribe_Values.Look(ref aborting, "aborting", false);
+            Scribe_Values.Look(ref loadRetained, "loadRetained", false);
             NativeVectorScribe.Look(ref abortStartPosition, "abortStartPosition");
             NativeVectorScribe.Look(ref abortStartDirection, "abortStartDirection");
             Scribe_Values.Look(ref abortTurnSign, "abortTurnSign", 1);

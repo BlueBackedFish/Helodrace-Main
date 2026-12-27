@@ -240,6 +240,8 @@
   <HD_CAS_Desc_GBU31>Each aircraft drops one 2,000 lb GPS-guided bomb.</HD_CAS_Desc_GBU31>
   <HD_CAS_Desc_GBU54>Each aircraft drops one dual-mode precision-guided bomb.</HD_CAS_Desc_GBU54>
   <HD_CAS_Desc_Hellfire>The MQ-1C launches one AGM-114 Hellfire from level flight. A single drone carries four under its wings and loiters over the area for up to a day. The flight is billed once when it is requested, not per attack.</HD_CAS_Desc_Hellfire>
+  <HD_CAS_Desc_MH60M_Hellfire>Select one target, then choose how many AGM-114 Hellfires to launch, up to four. A single helicopter carries twelve on its stub wings; it fires from a distance and turns away before reaching the target.</HD_CAS_Desc_MH60M_Hellfire>
+  <HD_CAS_Desc_MH60M_Strafing>The helicopter makes one pass over a 30-cell corridor with the two M134 miniguns fixed forward in its gunner windows.</HD_CAS_Desc_MH60M_Strafing>
   <HD_CAS_Control_LoiterTooltipAircraft>A single {0} stays on station for up to {1}. Attacks do not shorten this time; repeated guidance failures do. When it is down to its last missile, one fully armed relief drone is sent and takes over after {2}, if it can arrive before the station time runs out. The relief keeps the original end time.</HD_CAS_Control_LoiterTooltipAircraft>
   <HD_CAS_ReliefDispatched>{0}: the {1} is down to its last missile. A fully armed relief drone is on its way and takes over in {2}.</HD_CAS_ReliefDispatched>
   <HD_CAS_ReliefArrived>{0}: a fully armed relief {1} has taken over the station.</HD_CAS_ReliefArrived>
@@ -251,6 +253,7 @@
   <HD_CAS_HydraRoutePrompt>Drag from within {0} cells of the map edge to the center of the rocket attack area. Each aircraft fires seven rockets along a corridor {1} cells long and {2} cells wide.</HD_CAS_HydraRoutePrompt>
   <HD_CAS_AmmoExhausted>No ammunition remains for that weapon.</HD_CAS_AmmoExhausted>
   <HD_CAS_AGR20LaunchCountOption>Launch {0} AGR-20A from each aircraft</HD_CAS_AGR20LaunchCountOption>
+  <HD_CAS_HellfireLaunchCountOption>Launch {0} AGM-114</HD_CAS_HellfireLaunchCountOption>
   <HD_CAS_AreaTargetPrompt>Entry point set. Click the center of the area to attack.</HD_CAS_AreaTargetPrompt>
   <HD_TelegraphTable_ForwardBaseDoc_Division>EXPEDITIONARY LOGISTICS DIVISION</HD_TelegraphTable_ForwardBaseDoc_Division>
   <HD_TelegraphTable_ForwardBaseDoc_OfficialDocument>Official provider document</HD_TelegraphTable_ForwardBaseDoc_OfficialDocument>

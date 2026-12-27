@@ -8,10 +8,11 @@
 |---|---|---|---|---|---|
 | 일반 전진기지 | P-47 | 2기 | 4 | 공격마다 CAS 1회 | 폭탄 4(공격당 2), 기총소사 2회 |
 | HIGH 공급자 | A-10C | 2기 | 6 | 공격마다 CAS 1회 | Hydra 70 7, AGR-20A 7, AGM-65 2, GBU-31 1, GBU-54 1, GAU-8/A 4회 |
+| HIGH 공급자 | MH-60M DAP | **1기** | 6 | 공격마다 CAS 1회 | AGM-114 12(공격당 1~4 선택), M134 2정 기총소사 4회 |
 | HIGH 공급자(저가) | MQ-1C | **1기** | 12(24시간, 시간으로만 감소) | **비행 요청 때 CAS 1회** | AGM-114 4, 잔탄 1발에 1회 교대 |
 
-- 비행 1회의 탄약 풀 = 기체당 × 기수(`AircraftCountFor`, MQ-1C는 1). 공격 한 번은 각 기체에서 무장 수만큼 빼고(`AmmoCost`), 2기 편대(P-47·A-10C)는 두 대가 차례로 들어간다(`FollowupEntryIntervalTicks`).
-- HIGH 공급자는 세력 defName에 `High`가 들어간 기지다(`IsHighProvider`). A-10C와 MQ-1C를 둘 다 요청할 수 있다(`IsAircraftAllowed`). 지원 무전 메뉴(`SupportRadio.AddCasOptions`)는 허용 기체를 enum으로 돌기 때문에 MQ-1C 항목은 따로 UI 코드 없이 나온다.
+- 비행 1회의 탄약 풀 = 기체당 × 기수(`AircraftCountFor`, MQ-1C와 MH-60M DAP는 1). 공격 한 번은 각 기체에서 무장 수만큼 빼고(`AmmoCost`), 2기 편대(P-47·A-10C)는 두 대가 차례로 들어간다(`FollowupEntryIntervalTicks`).
+- HIGH 공급자는 세력 defName에 `High`가 들어간 기지다(`IsHighProvider`). A-10C, MH-60M DAP, MQ-1C를 모두 요청할 수 있다(`IsAircraftAllowed`). 지원 무전 메뉴(`SupportRadio.AddCasOptions`)는 허용 기체를 enum으로 돌기 때문에 MQ-1C 항목은 따로 UI 코드 없이 나온다.
 - 체공 1칸은 공격 요청 1회, 2시간 경과, 유도 실패 3회마다 하나씩 줄어든다(기존 규칙).
 
 ## 2. A-10C 2기 편대 (이전: 1기)
@@ -47,7 +48,19 @@ A-10C는 날개·동체 아래 하드포인트가 11개다. CAS 혼합 적재에
 - **과금**: 비행을 요청할 때 CAS 1회(`TryRequestFlight`)를 쓰고, 이후 공격·자동 교전 후속 공격·교대는 회수를 쓰지 않는다. 고정가 계약에서는 사용 한도 1칸, 정산 계약에서는 `ServiceUseCost(CloseAirSupport)` 1회분.
 - 그림: 기지 주기 MQ-1C와 같은 `Textures/Weapons/ModernWar/Drones/HD_MQ1_Hellfire4`(4발 장착), CAS 그리기 크기 7.0(A-10C와 같은 m/칸 축척). 미사일 그림: `HD_AGM114K_proj`.
 
-## 4. 남은 것 / 확인하지 않은 것
+## 4. MH-60M DAP 1기 (헬기 건십)
+
+2026-12-28 사용자 결정: MH-60M DAP은 플레이어가 운용하지 않고 A-10C처럼 근접항공지원으로만 온다.
+
+- **무장**: 보조 날개 안쪽 M299에 4발씩, 바깥쪽 M310에 2발씩 AGM-114 12발. 사수창에 전방 고정한 M134 2정(`HD_Projectile_M134Round`, 기존 M80 탄자 수치에 `flyOverhead`만 더함).
+- **발사 수 선택**: 공격마다 1~4발(`ChoosesLaunchCount`, `MH60MSalvoMaximum`). AGR-20A와 같은 메뉴를 쓰고 20틱 간격으로 한 발씩 나간다.
+- **비행**: 고정익의 절반 속도(`HelicopterAttackSpeed` 0.5). 표적 60칸 앞에서 발사하고, 마지막 발사 30틱 뒤 선회해 빠진다. 표적 위를 지나가지 않는다. 기총소사는 P-47과 같은 비행 단계를 쓴다.
+- **그림**(`CasGunshipVisual.cs`): 바로 위에서 본 그림이라 모든 방향으로 돌릴 수 있다. 아래에서 위로 미사일 테두리 → 기체 테두리 → 미사일 → 기체와 레일 → 회전익 순서로 그린다. 레일이 미사일을 가린다. 미사일은 투사체 텍스처 `HD_AGM114K_proj_off`를 레일마다 한 장씩 그리며, 쏜 것은 그리지 않아 빈 레일이 보인다. 회전익은 수송형의 `HD_MH60M_1~4Fly`를 다시 쓴다.
+- **남은 발수**: 비행에 남은 AGM-114 + 이번 공격에서 아직 떠나지 않은 발(`LoadedHellfires`). 발사된 미사일은 달려 있던 레일 위치에서 같은 크기로 출발한다. 발사 전에 취소하면 미사일을 단 채 빠지지만, 탄약과 공격 1회는 다른 기체와 같이 이미 쓴 것으로 친다.
+- 크기는 수송형 MH-60M과 같은 축척(16칸)이다. A-10C(8.25칸)보다 크게 보이는 것은 낮게 나는 기체로 다룬 결과다.
+- 그림과 레일 위치표 생성: `ArtSource/MH60MLowPoly/README.md`. 검사: `Source/Tests/CasGunship`.
+
+## 5. 남은 것 / 확인하지 않은 것
 
 - 게임 안에서 확인하지 않았다: 2기 A-10C의 연속 진입·기총소사, MQ-1C 수평 발사 궤적과 그림 크기, 편대 요청 시 과금 메시지.
 - CAS 비행 속도는 기체 공통 상수(`AircraftAttackSpeed`)라 MQ-1C도 A-10C와 같은 속도로 진입한다. 실제 MQ-1C는 훨씬 느리다.

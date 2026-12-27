@@ -240,6 +240,8 @@
   <HD_CAS_Desc_GBU31>기체마다 2,000파운드 GPS 유도폭탄 1발을 투하합니다.</HD_CAS_Desc_GBU31>
   <HD_CAS_Desc_GBU54>기체마다 이중 모드 정밀 유도폭탄 1발을 투하합니다.</HD_CAS_Desc_GBU54>
   <HD_CAS_Desc_Hellfire>MQ-1C가 수평 비행 중에 AGM-114 헬파이어 1발을 발사합니다. 한 대가 날개 아래에 4발을 싣고 최대 하루 동안 상공에 머뭅니다. 비용은 공격마다가 아니라 비행을 요청할 때 한 번만 청구됩니다.</HD_CAS_Desc_Hellfire>
+  <HD_CAS_Desc_MH60M_Hellfire>표적 1개를 지정한 뒤 AGM-114 헬파이어를 몇 발 발사할지 최대 4발까지 선택합니다. 헬기 한 대가 보조 날개에 12발을 싣고 오며, 멀리서 발사한 뒤 표적에 닿기 전에 선회해 빠집니다.</HD_CAS_Desc_MH60M_Hellfire>
+  <HD_CAS_Desc_MH60M_Strafing>헬기가 사수창에 전방 고정한 M134 미니건 2정으로 30칸 회랑을 한 차례 기총소사합니다.</HD_CAS_Desc_MH60M_Strafing>
   <HD_CAS_Control_LoiterTooltipAircraft>{0} 한 대가 최대 {1} 동안 체공합니다. 공격으로는 체공 시간이 줄지 않으며, 반복된 유도 실패로는 줄어듭니다. 미사일이 1발 남으면 무장을 가득 채운 교대 기체 한 대가 출발해 {2} 뒤 임무를 넘겨받습니다. 체공이 끝나기 전에 도착할 수 있을 때만 교대하며, 교대 기체도 원래 종료 시각까지 머뭅니다.</HD_CAS_Control_LoiterTooltipAircraft>
   <HD_CAS_ReliefDispatched>{0}: {1}의 미사일이 1발 남았습니다. 무장을 채운 교대 기체가 출발했으며 {2} 뒤 임무를 넘겨받습니다.</HD_CAS_ReliefDispatched>
   <HD_CAS_ReliefArrived>{0}: 무장을 채운 교대 {1}가 임무를 넘겨받았습니다.</HD_CAS_ReliefArrived>
@@ -251,6 +253,7 @@
   <HD_CAS_HydraRoutePrompt>지도 경계 {0}칸 이내에서 로켓 공격 범위의 중앙까지 드래그하십시오. 기체마다 로켓 7발로 길이 {1}칸, 폭 {2}칸의 회랑을 공격합니다.</HD_CAS_HydraRoutePrompt>
   <HD_CAS_AmmoExhausted>해당 무장의 탄약을 모두 소모했습니다.</HD_CAS_AmmoExhausted>
   <HD_CAS_AGR20LaunchCountOption>기체마다 AGR-20A {0}발 발사</HD_CAS_AGR20LaunchCountOption>
+  <HD_CAS_HellfireLaunchCountOption>AGM-114 {0}발 발사</HD_CAS_HellfireLaunchCountOption>
   <HD_CAS_AreaTargetPrompt>진입 지점이 설정되었습니다. 공격할 구역의 중앙을 클릭하십시오.</HD_CAS_AreaTargetPrompt>
   <HD_TelegraphTable_ForwardBaseDoc_Division>원정 병참부</HD_TelegraphTable_ForwardBaseDoc_Division>
   <HD_TelegraphTable_ForwardBaseDoc_OfficialDocument>공급사 공식 문서</HD_TelegraphTable_ForwardBaseDoc_OfficialDocument>

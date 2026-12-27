@@ -1,20 +1,21 @@
-"""python sprite_compose.py layer_dir [out_dir]     Game layers + where each existing AGM-114 texture goes (sprite/hellfire_layout.json) + previews.
-No missile art is made here: the missile is Textures/Weapons/ModernWar/Projectiles/HD_AGM114K|L_proj_off.png at the draw size of its projectile def."""
+"""python sprite_compose.py layer_dir [out_dir]     Close air support sprite of the DAP: textures, rail table for the C# side, preview.
+No missile art is made here: the missile is Textures/Weapons/ModernWar/Projectiles/HD_AGM114K_proj_off.png at the draw size of its projectile def.
+Textures go to ../../Textures/Effects/CAS/MH60M unless out_dir is given."""
 import json, math, os, re, sys
 sys.dont_write_bytecode = True
 import numpy as np
-from PIL import Image
-HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.join(HERE, '..', '..')
+from PIL import Image, ImageDraw, ImageFont
+HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.join(HERE, '..', '..'); T = os.path.join(REPO, 'Textures')
 import arms
-SRC = sys.argv[1]; OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'sprite'); os.makedirs(OUT, exist_ok=True)
+from sprite_view import CENTRE_Y
+SRC = sys.argv[1]; OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(T, 'Effects', 'CAS', 'MH60M'); os.makedirs(OUT, exist_ok=True)
 v = json.load(open(os.path.join(HERE, '..', 'MH60M', 'style.json')))['view']; C, ppm, W = v['canvas'], v['pixels_per_meter'], v['outline_pixels_1024']
-CELL = C / v['draw_size_cells']                                                # canvas pixels per map cell
-TEX = 'Weapons/ModernWar/Projectiles/HD_AGM114%s_proj_off'
-MSL = {k: Image.open(os.path.join(REPO, 'Textures', TEX % k + '.png')).convert('RGBA') for k in 'KL'}
+CELL = C / v['draw_size_cells']; M = ppm / CELL                                # canvas pixels per map cell, cells per metre
+MSL = Image.open(os.path.join(T, 'Weapons/ModernWar/Projectiles/HD_AGM114K_proj_off.png')).convert('RGBA')
 defs = open(os.path.join(REPO, 'Defs/ModernWar/Items/Hellfire_ModernWar.xml'), encoding='utf8').read()
 SIZE = float(re.search(r'<defName>HD_AGM114K_Proj</defName>.*?<drawSize>\(([\d.]+),', defs, re.S)[1])
-box = MSL['K'].getbbox(); N = MSL['K'].width; ALONG = (N / 2 - (box[1] + box[3]) / 2) / N * SIZE      # texture centre -> middle of the airframe, toward the nose
-OUTLINE_SIZE = round(SIZE * 1.25, 3)
+box = MSL.getbbox(); N = MSL.width; ALONG = (N / 2 - (box[1] + box[3]) / 2) / N * SIZE               # texture centre -> middle of the airframe, toward the nose
+RING = round(SIZE * 1.25, 3)
 
 
 def grow(a, r):
@@ -38,60 +39,56 @@ def shrink(im, n):
     return Image.fromarray(np.clip(a + .5, 0, 255).astype(np.uint8), 'RGBA')
 
 
-big = {k: Image.open(os.path.join(SRC, k + '.png')).convert('RGBA') for k in ('under', 'body', 'rotor')}
-bottom = black(grow(alpha(big['under']) | alpha(big['body']), 2 * W)); bottom.alpha_composite(big['under'])
-L = {'Bottom': shrink(bottom, C), 'Body': shrink(big['body'], C)}
-for k, im in L.items(): im.save(os.path.join(OUT, f'HD_MH60M_Hellfire_{k}.png'))
+body = Image.open(os.path.join(SRC, 'body.png')).convert('RGBA'); edge = black(grow(alpha(body), 2 * W))
+# tail rotor: canted 20 degrees, so from above its spinning disc is a narrow ellipse (colours of HD_MH60M_WingFly)
+disc = Image.new('RGBA', body.size); cx, cy = C + .37 * 2 * ppm, C + (CENTRE_Y + 10.25) * 2 * ppm; rx, ry = 1.66 * math.sin(math.radians(20)) * 2 * ppm, 1.66 * 2 * ppm
+ImageDraw.Draw(disc).ellipse((cx - rx, cy - ry, cx + rx, cy + ry), (120, 122, 118, 120), (62, 64, 60, 215), 14)
+body.alpha_composite(disc)
+L = {'Outline': shrink(edge, C), 'Body': shrink(body, C)}
+for k, im in L.items(): im.save(os.path.join(OUT, f'HD_MH60M_DAP_{k}.png'))
 # the thick black edge of one missile, its own sprite so that it leaves with the missile
-m = Image.new('RGBA', (640, 640)); m.paste(MSL['K'].resize((512, 512)), (64, 64)); ring = shrink(black(grow(alpha(m), W / CELL / SIZE * 512)), 512)
-ring.save(os.path.join(OUT, 'HD_AGM114_RailOutline.png'))
+m = Image.new('RGBA', (640, 640)); m.paste(MSL.resize((512, 512)), (64, 64)); ring = shrink(black(grow(alpha(m), W / CELL / SIZE * 512)), 512)
+ring.save(os.path.join(OUT, 'HD_MH60M_DAP_MissileOutline.png'))
 
-# --- rails -> offsets from the aircraft's draw position, in cells (x east = nose, z north), aircraft facing east
-e = math.radians(v['elevation_deg']); st = {'inner': arms.INNER, 'outer': arms.OUTER}; tilt = math.degrees(math.atan(math.tan(math.radians(2)) * math.cos(e)))
+# --- rails, in cells from the draw position: x to starboard, y toward the nose. Listed bottom to top.
+st = {'inner': arms.INNER, 'outer': arms.OUTER}
+# outer launchers first, then each column of the inner ones lower missile first; sides alternate
+order = [f'hellfire_mount_{i}_{k}' for i in (5, 6, 3, 1, 4, 2) for k in 'rl']
 rails = []
 for sd, k in ((1, 'r'), (-1, 'l')):
     for name, s, _, p in arms.MOUNTS:
-        x = sd * (st[s] + p[0]); px = v['hub_pixel'][0] + p[1] * ppm; py = v['hub_pixel'][1] - ((p[2] - 3.6) * math.cos(e) - x * math.sin(e)) * ppm
-        a = math.radians(tilt)
-        rails.append(dict(name=f'{name}_{k}', launcher='M299' if s == 'inner' else 'M310', depth=round(x * math.cos(e) + p[2] * math.sin(e), 3),
-                          missile_centre=[round((px - C / 2) / CELL, 3), round((C / 2 - py) / CELL, 3)],
-                          draw_offset=[round((px - C / 2) / CELL - ALONG * math.cos(a), 3), round((C / 2 - py) / CELL - ALONG * math.sin(a), 3)]))
-# outer launchers first, sides alternating, so the load stays even
-order = [f'hellfire_mount_{i}_{k}' for i in (5, 6, 3, 4, 1, 2) for k in 'rl']
-for r in rails: r['fire_order'] = order.index(r['name']) + 1
-rails.sort(key=lambda r: r['depth'])
-json.dump(dict(note='Aircraft facing east, no tilt. Turn every offset with the aircraft rotation. Draw layers bottom to top, and the missiles in the order of this list.',
-               aircraft_draw_size=v['draw_size_cells'], missile_textures=[TEX % k for k in 'KL'], missile_draw_size=SIZE, missile_angle_deg=round(90 - tilt, 2),
-               outline_texture='HD_AGM114_RailOutline', outline_draw_size=OUTLINE_SIZE,
-               layers=['outline of every loaded missile', 'HD_MH60M_Hellfire_Bottom', 'loaded missiles', 'HD_MH60M_Hellfire_Body', 'rotors'],
-               rails=rails), open(os.path.join(OUT, 'hellfire_layout.json'), 'w'), indent=1)
+        rails.append(dict(z=round(p[2], 3), fire=order.index(f'{name}_{k}'), at=(round(sd * (st[s] + p[0]) * M, 3), round((p[1] - CENTRE_Y) * M - ALONG, 3))))
+rails.sort(key=lambda r: (r['z'], r['at'][0]))
+# main rotor: the spinning frames of the transport sprite, drawn for a camera at 64 degrees; stretched back to a circle
+squash = math.sin(math.radians(v['elevation_deg'])); hub = v['hub_pixel']
+ROTOR = dict(size=(v['draw_size_cells'], round(v['draw_size_cells'] / squash, 3)),
+             at=(round((C / 2 - hub[0]) / CELL, 3), round((hub[1] - C / 2) / CELL / squash, 3)), hub=(0, round(-CENTRE_Y * M, 3)))
 
 
-def put(dst, im, size, off, z=2):
-    """What Graphics.DrawMesh does with a square plane: size in cells, offset in cells, turned clockwise by missile_angle_deg."""
-    n = dst.width; c = CELL * n / C; f = im.width / (size * c); t = math.radians(90 - tilt); cx, cy = n / 2 + off[0] * c, n / 2 - off[1] * c
-    ca, sa = math.cos(t) * f, math.sin(t) * f
-    dst.alpha_composite(im.transform((n, n), Image.AFFINE, (ca, sa, im.width / 2 - ca * cx - sa * cy, -sa, ca, im.width / 2 + sa * cx - ca * cy), Image.BICUBIC))
+def put(dst, im, size, off):
+    """What Graphics.DrawMesh does with a plane: size and offset in cells."""
+    c = CELL * dst.width / C; w, h = (size if isinstance(size, tuple) else (size, size)); w, h = round(w * c), round(h * c)
+    t = Image.new('RGBA', dst.size); t.paste(im.resize((w, h), Image.BICUBIC), (round(dst.width / 2 + off[0] * c - w / 2), round(dst.height / 2 - off[1] * c - h / 2))); dst.alpha_composite(t)
 
 
-def frame(loaded, kind=lambda r: 'K', rotor=False, z=2):
-    """loaded = names of rails that still hold a missile."""
-    n = C * z; f = Image.new('RGBA', (n, n)); up = {k: im.resize((n, n), Image.BICUBIC) for k, im in L.items()}; on = [r for r in rails if r['name'] in loaded]
-    for r in on: put(f, ring, OUTLINE_SIZE, r['draw_offset'])
-    f.alpha_composite(up['Bottom'])
-    for r in on: put(f, MSL[kind(r)], SIZE, r['draw_offset'])
-    f.alpha_composite(up['Body'])
-    if rotor: f.alpha_composite(big['rotor'].resize((n, n)))
+def frame(fired, rotor=None, z=2):
+    f = Image.new('RGBA', (C * z, C * z)); S = v['draw_size_cells']; on = [r for r in rails if r['fire'] >= fired]
+    for r in on: put(f, ring, RING, r['at'])
+    put(f, L['Outline'], S, (0, 0))
+    for r in on: put(f, MSL, SIZE, r['at'])
+    put(f, L['Body'], S, (0, 0))
+    if rotor: put(f, Image.open(os.path.join(T, f'Effects/Aircraft/MH60M/HD_MH60M_{rotor}Fly.png')).convert('RGBA'), ROTOR['size'], (ROTOR['hub'][0] + ROTOR['at'][0], ROTOR['hub'][1] + ROTOR['at'][1]))
     return f
 
 
 if __name__ == '__main__':
-    from PIL import ImageDraw, ImageFont
+    shrink(frame(0, 1), 256).save(os.path.join(OUT, 'HD_MH60M_DAP_UI.png'))
+    print('// x, y in cells at draw size', v['draw_size_cells'], '- bottom to top'); [print(f"new Rail({r['at'][0]}f, {r['at'][1]}f, {r['fire']}),") for r in rails]
+    print('missile', SIZE, 'ring', RING, 'rotor', ROTOR)
     font = ImageFont.load_default(26); bg = (138, 143, 128, 255); tiles = []
-    for fired in (0, 1, 4, 8, 12):
-        f = frame(order[fired:]); t = Image.new('RGBA', f.size, bg); t.alpha_composite(f); t = t.crop((800, 540, 1800, 1360)); ImageDraw.Draw(t).text((14, 10), f'{12 - fired} left', (0, 0, 0), font); tiles.append(t)
-    f = frame(order, rotor=True); t = Image.new('RGBA', f.size, bg); t.alpha_composite(f); t = t.crop((0, 200, 2048, 1600)).resize((1000, 684), Image.LANCZOS); u = Image.new('RGBA', (1000, 820), bg); u.paste(t, (0, 68)); tiles.insert(0, u)
-    g = Image.new('RGB', (3000, 1640))
-    for i, t in enumerate(tiles): g.paste(t.convert('RGB'), (i % 3 * 1000, i // 3 * 820))
-    g.resize((2100, 1148), Image.LANCZOS).save(os.path.join(OUT, 'preview_hellfire.png'))
-    print('rails', len(rails), 'size', SIZE, 'length cells', round((box[3] - box[1]) / N * SIZE, 3), 'metres', round((box[3] - box[1]) / N * SIZE * CELL / ppm, 3), 'tilt', round(tilt, 2))
+    def tile(f, crop, size): t = Image.new('RGBA', f.size, bg); t.alpha_composite(f); return t.crop(crop).resize(size, Image.LANCZOS)
+    g = Image.new('RGB', (2400, 1200), bg[:3]); g.paste(tile(frame(0, 1), (0, 0, 2048, 2048), (1200, 1200)).convert('RGB'), (0, 0))
+    for i, fired in enumerate((0, 2, 4, 6, 8, 12)):
+        t = tile(frame(fired), (664, 500, 1384, 1220), (400, 400)); ImageDraw.Draw(t).text((12, 8), f'{12 - fired} left', (0, 0, 0), font); g.paste(t.convert('RGB'), (1200 + i % 3 * 400, i // 3 * 400))
+    a = tile(frame(0, 1), (0, 0, 2048, 2048), (400, 400)); g.paste(a.convert('RGB'), (1200, 800))          # about the size on screen when zoomed in
+    g.paste(a.resize((200, 200), Image.LANCZOS).convert('RGB'), (1700, 900)); g.save(os.path.join(HERE, 'sprite', 'preview_dap.png'))
