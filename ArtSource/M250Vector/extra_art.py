@@ -100,16 +100,14 @@ PORT = ring([(950, 304), (1205, 304), (1205, 350), (950, 350)], 8)
 GUARD = "M655,481 L710,481 C728,481 739,497 739,513 C739,530 726,556 714,559 L650,559 C638,557 635,545 634,530 C633,505 640,481 655,481 Z"
 
 
-# where the upper part ends and the grip frame begins
+# The lower part (grip frame and the back of the housing) lies on the upper one. Along its edge the upper part steps down to a
+# dark ledge that runs on under the lower part, so the two pictures interlock.
 JOINT = ("M493,215 L493,288 Q493,293 498,296 L556,331 Q562,335 570,335 L667,335 Q675,335 675,343 L675,383 Q675,388 679,391 L690,399 Q694,402 700,402 "
-         "L805,402 L815,407.5 L845,407.5")
-JOINT_WIDTH = 12
+         "L805,402 L815,407.5 L836,407.5")
+PIN, PIN_BOSS = (845, 427), 21      # the pin that joins them, in a round boss of the lower part
+LEDGE, UNDER = 11, 14       # how much of the ledge shows, and how far it runs on under both parts
+LOWER = JOINT + " L845,427 L845,470 L845,600 L380,600 L380,215 Z"
 BACK = 448                  # the back of the receiver, over the frame; the stock's plate or hinge closes it
-
-
-def receiver_joint():
-    """The step between the two parts, further in than both: seen through the gap the receiver's picture leaves."""
-    return [line(sand(0.3), JOINT_WIDTH + 6, JOINT)]
 
 
 def stock_rail():
@@ -117,16 +115,17 @@ def stock_rail():
     return [shape(sand(0.3), box(436, 236, 452, 296)), shape(sand(0.42), ring([(420, 240), (426, 232), (438, 232), (438, 300), (426, 300), (420, 292)]))]
 
 
-def receiver():
-    top = [(BACK, 200), (455, 197), (497, 180), (903, 180), (903, 285), (1222, 285), (1222, 214), (1241, 206), (1252, 180), (1269, 180), (1269, 214), (1311, 214, 8), (1311, 296, 10),
-           (1445, 296, 12), (1475, 273), (1780, 273), (1780, 334, 12), (1740, 343), (1712, 352), (1712, 404, 5), (1660, 428, 14)]
-    low = [(885, 428), (868, 428), (861, 438, 10), (808, 474, 14), (772, 481, 14), (754, 500, 10), (728, 562, 14), (606, 562), (606, 506), (540, 506), (472, 447), (437, 421, 8),
-           (417, 417, 6), (413, 350), (BACK, 350)]
-    out = [
-        '<mask id="joint" maskUnits="userSpaceOnUse" x="0" y="0" width="%d" height="%d"><rect width="%d" height="%d" fill="#fff"/>' % (CANVAS * 2)
-        + line("#000", JOINT_WIDTH, JOINT) + "</mask>", '<g mask="url(#joint)">',
+RECEIVER = ring([(BACK, 200), (455, 197), (497, 180), (903, 180), (903, 285), (1222, 285), (1222, 214), (1241, 206), (1252, 180), (1269, 180), (1269, 214), (1311, 214, 8), (1311, 296, 10),
+                 (1445, 296, 12), (1475, 273), (1780, 273), (1780, 334, 12), (1740, 343), (1712, 352), (1712, 404, 5), (1660, 428, 14),
+                 (885, 428), (868, 428), (861, 438, 10), (808, 474, 14), (772, 481, 14), (754, 500, 10), (728, 562, 14), (606, 562), (606, 506), (540, 506), (472, 447), (437, 421, 8),
+                 (417, 417, 6), (413, 350), (BACK, 350)])
+
+
+def receiver_faces():
+    """The faces of both parts, without what lies over them."""
+    return [
         # the frame that carries the grip and the trigger; it lies furthest in
-        shape(sand(0.44), ring(top + low), GUARD, PORT, *VENTS, *SLOTS),
+        shape(sand(0.44), RECEIVER, GUARD, PORT, *VENTS, *SLOTS),
         # the edge along the bottom, where the rivets hold the inner rails
         shape(sand(0.54), ring([(674, 388), (1712, 388), (1712, 404, 5), (1660, 428, 14), (868, 428), (845, 407), (815, 407), (805, 401), (694, 401)])),
         # the wall over it, with the slot of the charging handle
@@ -157,17 +156,34 @@ def receiver():
         shape(sand(0.62), ring([(1206, 322), (1780, 322), (1780, 334, 12), (1740, 343), (1712, 352), (1206, 352)]), *VENTS),
         shape(sand(0.3), ring([(1675, 330, 3), (1745, 330, 2), (1745, 334, 2), (1700, 342, 3), (1676, 341, 3)])),
         shape(sand(0.56), box(1262, 362, 1626, 388, 13)),
-        "</g>",
-        # the strip that closes the charging handle's slot on this side
-        shape(STEEL[1], ring([(431, 352, 3), (747, 352), (751, 348.5), (809, 348.5), (814, 352), (955, 352), (955, 375), (814, 375), (809, 378.5), (751, 378.5), (747, 375), (431, 375, 3)])),
-        shape(sand(0.56), disc(845, 427, 21)), shape(SILVER, disc(845, 427, 12)),
-        *rivets(*((477 + 72.4 * k, 205) for k in range(6)), *((878 + 96.6 * k, 414) for k in range(9)), (1650, 341)),
         shape(STEEL[1], *(disc(x, y, 5) for x, y in ((611, 424), (643, 441), (619, 461), (675, 459), (695, 418))), disc(799, 428, 7), disc(769, 462, 6.5)),
         shape(sand(0.7), ring([(1081, 428), (1085, 418, 3), (1151, 418, 3), (1155, 428)])),
         # brass deflector
         shape(STEEL[4], ring([(914, 321), (921, 315), (932, 315), (932, 349), (914, 349)])), shape(STEEL[2], ring([(931, 315), (943, 315), (943, 338), (931, 349)])),
     ]
-    return out
+
+
+def slot_strip():
+    """Closes the charging handle's slot on this side; it runs over both parts."""
+    return shape(STEEL[1], ring([(431, 352, 3), (747, 352), (751, 348.5), (809, 348.5), (814, 352), (955, 352), (955, 375), (814, 375), (809, 378.5), (751, 378.5), (747, 375), (431, 375, 3)]))
+
+
+def receiver_upper():
+    """Everything ahead of the joint, with the ledge that lies under the lower part."""
+    x, y = PIN
+    return ['<clipPath id="outline"><path d="%s"/></clipPath>' % RECEIVER,
+            '<mask id="upper" maskUnits="userSpaceOnUse" x="0" y="0" width="{0}" height="{1}"><rect width="{0}" height="{1}" fill="#fff"/>'.format(*CANVAS),
+            '<path d="%s"/><path d="%s"/>' % (LOWER.replace("M493,215", "M493,222").replace("L380,215", "L380,222"), disc(x, y, PIN_BOSS + 6)),
+            line("#000", 2 * LEDGE, JOINT), "</mask>",
+            '<g clip-path="url(#outline)">', line(sand(0.3), 2 * UNDER, JOINT), shape(sand(0.3), disc(x, y, PIN_BOSS + 9)), "</g>",
+            '<g mask="url(#upper)">', *receiver_faces(), "</g>", slot_strip(),
+            *rivets(*((477 + 72.4 * k, 205) for k in range(6)), *((878 + 96.6 * k, 414) for k in range(9)), (1650, 341))]
+
+
+def receiver_lower():
+    """The grip frame with the back of the housing, laid over the upper part's ledge."""
+    return ['<clipPath id="lower"><path d="%s"/></clipPath>' % LOWER, '<g clip-path="url(#lower)">', *receiver_faces(), slot_strip(), "</g>",
+            shape(sand(0.56), disc(*PIN, PIN_BOSS)), shape(SILVER, disc(*PIN, 12))]
 
 
 def dust_cover():
@@ -322,29 +338,28 @@ def links():
 
 
 def pouch(bottom):
-    """The clip that hangs it on the receiver, the black feed box and the cloth bag below."""
-    mid = 1129
-    out = [shape(CLOTH[1], ring([(1000, 470, 12), (1190, 470, 12), (1200, 600), (988, 600)])),
-           shape(STEEL[2], box(996, 492, 1188, 600, 9)),
-           shape(CLOTH[2], ring([(982, 583), (1202, 583), (1206, bottom, 7), (986, bottom, 7)])),
-           shape(CLOTH[1], ring([(985, bottom - 20), (1205.6, bottom - 20), (1206, bottom, 7), (986, bottom, 7)])),
-           shape(CLOTH[1], ring([(982, 583), (1202, 583), (1202.3, 594), (982.3, 594)])),
-           shape(STEEL[1], box(mid - 27, bottom - 60, mid + 27, bottom - 34, 6), box(mid - 18, bottom - 54, mid + 18, bottom - 40, 4)),
-           shape(STEEL[3], box(mid - 18, 568, mid + 18, bottom - 80, 4)),
-           shape(CLOTH[3], box(mid - 42, max(bottom - 202, 610), mid + 42, bottom - 54, 2))]
-    out += [shape(sand(0.58), ring([(1020, 427), (1214, 427), (1214, 460, 8), (1182, 466, 14), (1150, 491, 10), (1008, 491), (1020, 476, 10)])),
-            shape(STEEL[1], box(1059, 443, 1213, 460, 5)), shape(STEEL[4], box(1124, 443, 1184, 460))]
+    """The clip that hangs it on the receiver, the black plate it is bolted to and the padded cloth case, whose side has a panel
+    with a strap of webbing down its middle (commons.wikimedia.org/wiki/File:XM250_with_XM157.jpg and File:XM250.jpg)."""
+    top, strap = 507, 1096
+    out = [shape(STEEL[2], ring([(1000, 497, 4), (1192, 497, 4), (1192, top + 14), (1000, top + 14)])),
+           shape(CLOTH[1], box(991, top, 1201, bottom, 20)), shape(CLOTH[2], box(1000, top + 9, 1192, bottom - 9, 14)),
+           shape(CLOTH[3], box(strap - 25, top + 4, strap + 25, bottom - 4, 2))]
+    tacks = 3 if bottom - top < 250 else 5
+    out += [shape(CLOTH[0], *(box(strap - 25, y - 1.5, strap + 25, y + 1.5) for y in (top + (bottom - top) * (k + 0.5) / tacks for k in range(tacks))))]
+    # the clip: a block that flares toward the pouch, with its sliding latch
+    out += [shape(sand(0.58), ring([(1020, 427), (1214, 427), (1214, 460, 8), (1182, 466, 14), (1150, 500, 10), (1004, 500, 3), (1020, 476, 10)])),
+            shape(STEEL[0], box(1059, 443, 1213, 460, 5)), shape(STEEL[3], box(1120, 443, 1196, 460, 3))]
     return out
 
 
 PARTS = {
     "receiver_inner": lambda: [shape(INSIDE, box(945, 296, 1212, 352))],
-    "forearm_inner": forearm_inner, "receiver": receiver, "dust_cover": dust_cover, "selector": selector, "trigger": trigger, "bolt": bolt,
+    "forearm_inner": forearm_inner, "receiver_upper": receiver_upper, "receiver_lower": receiver_lower, "dust_cover": dust_cover, "selector": selector, "trigger": trigger, "bolt": bolt,
     "feed_tray": feed_tray, "top_cover": top_cover, "cover_rail": cover_rail, "cover_riser": cover_riser, "handguard": handguard, "side_rail": side_rail,
     "barrel_16": barrel, "barrel_13": lambda: barrel(True), "gas_block": gas_block, "stock_tube": stock_tube,
-    "stock_plate": stock_plate, "stock": stock, "receiver_joint": receiver_joint, "stock_rail": stock_rail,
+    "stock_plate": stock_plate, "stock": stock, "stock_rail": stock_rail,
     "bipod_mount": bipod_mount, "bipod_leg": leg,
-    "links": links, "pouch_100": lambda: pouch(846), "pouch_50": lambda: pouch(700),
+    "links": links, "pouch_100": lambda: pouch(862), "pouch_50": lambda: pouch(702),
 }
 
 if __name__ == "__main__":

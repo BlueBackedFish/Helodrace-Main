@@ -59,15 +59,15 @@
         <layer>9.8</layer>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M250/HDG_M250_ReceiverJoint</texPath>
-        <offset>644,215</offset>
-        <size>361,202</size>
+        <texPath>Weapons/ModularGraph/M250/HDG_M250_ReceiverUpper</texPath>
+        <offset>591,173</offset>
+        <size>1349,283</size>
         <layer>9.9</layer>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M250/HDG_M250_Receiver</texPath>
-        <offset>573,173</offset>
-        <size>1367,389</size>
+        <texPath>Weapons/ModularGraph/M250/HDG_M250_ReceiverLower</texPath>
+        <offset>573,215</offset>
+        <size>453,347</size>
         <layer>10</layer>
       </li>
       <li>
@@ -474,7 +474,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M250_Pouch_100</defName>
     <label>100-round M250 belt pouch</label>
-    <description>Cloth pouch around a stiff black feed box, holding one hundred linked 6.8mm cartridges. It hangs from a latch under the receiver and does not rattle as a metal box does.</description>
+    <description>Tall padded cloth case for one hundred linked 6.8mm cartridges, bolted to a black steel plate that hangs from a latch under the receiver. Stiff walls keep the belt in even folds, and it does not rattle as a metal box does.</description>
     <family>M250</family>
     <slot>magazine</slot>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
@@ -492,8 +492,8 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M250/HDG_M250_Pouch100</texPath>
-        <offset>1142,427</offset>
-        <size>232,419</size>
+        <offset>1151,427</offset>
+        <size>223,435</size>
         <layer>6</layer>
       </li>
     </layers>
@@ -509,7 +509,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M250_Pouch_50</defName>
     <label>50-round M250 belt pouch</label>
-    <description>Short cloth pouch for fifty linked 6.8mm cartridges. It keeps the gun light on patrol and clears the ground when the gunner lies flat.</description>
+    <description>Low padded cloth case for fifty linked 6.8mm cartridges. It keeps the gun light on patrol and clears the ground when the gunner lies flat.</description>
     <family>M250</family>
     <slot>magazine</slot>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
@@ -527,8 +527,8 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M250/HDG_M250_Pouch50</texPath>
-        <offset>1142,427</offset>
-        <size>232,273</size>
+        <offset>1151,427</offset>
+        <size>223,275</size>
         <layer>6</layer>
       </li>
     </layers>

@@ -103,24 +103,17 @@
     },
     "g_m250_pouch_100": {
       "file": "HDG_M250_Pouch100.png",
-      "x": 1142,
+      "x": 1151,
       "y": 427,
-      "w": 232,
-      "h": 419
+      "w": 223,
+      "h": 435
     },
     "g_m250_pouch_50": {
       "file": "HDG_M250_Pouch50.png",
-      "x": 1142,
+      "x": 1151,
       "y": 427,
-      "w": 232,
-      "h": 273
-    },
-    "g_m250_receiver": {
-      "file": "HDG_M250_Receiver.png",
-      "x": 573,
-      "y": 173,
-      "w": 1367,
-      "h": 389
+      "w": 223,
+      "h": 275
     },
     "g_m250_receiver_inner": {
       "file": "HDG_M250_ReceiverInner.png",
@@ -129,12 +122,19 @@
       "w": 267,
       "h": 56
     },
-    "g_m250_receiver_joint": {
-      "file": "HDG_M250_ReceiverJoint.png",
-      "x": 644,
+    "g_m250_receiver_lower": {
+      "file": "HDG_M250_ReceiverLower.png",
+      "x": 573,
       "y": 215,
-      "w": 361,
-      "h": 202
+      "w": 453,
+      "h": 347
+    },
+    "g_m250_receiver_upper": {
+      "file": "HDG_M250_ReceiverUpper.png",
+      "x": 591,
+      "y": 173,
+      "w": 1349,
+      "h": 283
     },
     "g_m250_selector": {
       "file": "HDG_M250_Selector.png",

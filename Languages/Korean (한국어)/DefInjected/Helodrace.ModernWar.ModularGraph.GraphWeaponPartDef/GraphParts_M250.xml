@@ -25,7 +25,7 @@
   <HDG_M250_Bipod.label>M250 양각대 다리</HDG_M250_Bipod.label>
   <HDG_M250_Bipod.description>연결부의 축에 거는 황갈색 알루미늄 다리 한 쌍으로, 끝에 강철 발이 달려 있습니다. 총열덮개를 따라 뒤로 접히고, 다리마다 달린 고리가 밀어 넣는 아래쪽 절반을 고정합니다.</HDG_M250_Bipod.description>
   <HDG_M250_Pouch_100.label>M250 100발 탄띠 주머니</HDG_M250_Pouch_100.label>
-  <HDG_M250_Pouch_100.description>딱딱한 검은 급탄 상자를 천으로 감싼 주머니로, 링크로 이은 6.8mm 탄약 백 발이 들어갑니다. 총몸 아래 걸쇠에 매달며, 금속 상자처럼 달그락거리지 않습니다.</HDG_M250_Pouch_100.description>
+  <HDG_M250_Pouch_100.description>링크로 이은 6.8mm 탄약 백 발이 들어가는 높은 천 주머니입니다. 총몸 아래 걸쇠에 거는 검은 강철판에 볼트로 고정되어 있습니다. 속을 덧댄 단단한 벽이 접힌 탄띠를 가지런히 잡아 주고, 금속 상자처럼 달그락거리지 않습니다.</HDG_M250_Pouch_100.description>
   <HDG_M250_Pouch_50.label>M250 50발 탄띠 주머니</HDG_M250_Pouch_50.label>
-  <HDG_M250_Pouch_50.description>링크로 이은 6.8mm 탄약 쉰 발이 들어가는 짧은 천 주머니입니다. 정찰할 때 총이 가볍고, 엎드려 쏠 때 땅에 닿지 않습니다.</HDG_M250_Pouch_50.description>
+  <HDG_M250_Pouch_50.description>링크로 이은 6.8mm 탄약 쉰 발이 들어가는 낮은 천 주머니입니다. 정찰할 때 총이 가볍고, 엎드려 쏠 때 땅에 닿지 않습니다.</HDG_M250_Pouch_50.description>
 </LanguageData>

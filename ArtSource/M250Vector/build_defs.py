@@ -30,7 +30,7 @@ RESEARCH = ["HelodHighAutomaticRifle"]
 # Parts of other guns keep their own layers: stock 9, pistol grip 15.5, muzzle devices 15.6 and 15.8, sights from 18.
 LAYER = {
     "receiver_inner": 1, "forearm_inner": 1.1, "feed_tray": 5.2, "links": 5.5, "pouch_100": 6, "pouch_50": 6,
-    "bolt": 6.5, "barrel_16": 6.6, "barrel_13": 6.6, "gas_block": 6.8, "trigger": 7, "stock_tube": 8, "stock": 9, "stock_rail": 9.8, "receiver_joint": 9.9, "receiver": 10, "dust_cover": 10.1,
+    "bolt": 6.5, "barrel_16": 6.6, "barrel_13": 6.6, "gas_block": 6.8, "trigger": 7, "stock_tube": 8, "stock": 9, "stock_rail": 9.8, "receiver_upper": 9.9, "receiver_lower": 10, "dust_cover": 10.1,
     "selector": 10.2, "stock_plate": 10.3, "top_cover": 11, "cover_rail": 11.1, "cover_riser": 11.2, "handguard": 11.5, "side_rail": 11.6, "bipod_leg": 11.8, "bipod_mount": 12,
 }
 
@@ -102,7 +102,7 @@ PARTS = [
          ("M250 총몸", "강철 레일을 따라 리벳으로 이은 알루미늄 총몸으로, 총열덮개 아래쪽 절반과 한 덩어리입니다. 쏠 때마다 총열과 노리쇠가 함께 전용 용수철을 누르며 "
           "뒤로 밀려 6.8mm 탄약의 반동을 누그러뜨립니다. 점사 사이에는 노리쇠가 뒤에 걸려 있어 총열 속으로 바람이 통하고, 왼쪽의 장전 손잡이는 쏘는 동안 움직이지 않습니다."),
          [layer("receiver_inner"), layer("forearm_inner"), layer("feed_tray"), layer("bolt", "BoltCarrier"), layer("trigger", "Trigger", TRIGGER_PIVOT), layer("stock_rail"),
-          layer("receiver_joint"), layer("receiver"), layer("dust_cover"), layer("selector")], 2.4,
+          layer("receiver_upper"), layer("receiver_lower"), layer("dust_cover"), layer("selector")], 2.4,
          actsAs=["bolt", "trigger_group"], required=True, openBolt=True, bufferMass=1, burst=0, ejectionPort=at(1077, 322), chamberRound=corner(BREECH[0], BORE),
          internalStats=dict(massPositionMeters=0.03, momentOfInertia=0.012),
          # 6.8x51mm and 7.62x51mm cases have the same head, so one bolt serves both.
@@ -176,11 +176,11 @@ PARTS = [
          [layer("bipod_leg", "BipodLeg", at(*BIPOD_PIVOT), swing=-90)], 0.32,
          internalStats=dict(massPositionMeters=0.26), parents=[P("m250_bipod_legs", at(*BIPOD_PIVOT), True)], extraXml=["<gripKind>Bipod</gripKind>"]),
     pouch(100, 0.65,
-          "Cloth pouch around a stiff black feed box, holding one hundred linked 6.8mm cartridges. It hangs from a latch under the receiver and does not rattle as a metal box does.",
-          "딱딱한 검은 급탄 상자를 천으로 감싼 주머니로, 링크로 이은 6.8mm 탄약 백 발이 들어갑니다. 총몸 아래 걸쇠에 매달며, 금속 상자처럼 달그락거리지 않습니다."),
+          "Tall padded cloth case for one hundred linked 6.8mm cartridges, bolted to a black steel plate that hangs from a latch under the receiver. Stiff walls keep the belt in even folds, and it does not rattle as a metal box does.",
+          "링크로 이은 6.8mm 탄약 백 발이 들어가는 높은 천 주머니입니다. 총몸 아래 걸쇠에 거는 검은 강철판에 볼트로 고정되어 있습니다. 속을 덧댄 단단한 벽이 접힌 탄띠를 가지런히 잡아 주고, 금속 상자처럼 달그락거리지 않습니다."),
     dict(pouch(50, 0.36,
-               "Short cloth pouch for fifty linked 6.8mm cartridges. It keeps the gun light on patrol and clears the ground when the gunner lies flat.",
-               "링크로 이은 6.8mm 탄약 쉰 발이 들어가는 짧은 천 주머니입니다. 정찰할 때 총이 가볍고, 엎드려 쏠 때 땅에 닿지 않습니다."), default=False),
+               "Low padded cloth case for fifty linked 6.8mm cartridges. It keeps the gun light on patrol and clears the ground when the gunner lies flat.",
+               "링크로 이은 6.8mm 탄약 쉰 발이 들어가는 낮은 천 주머니입니다. 정찰할 때 총이 가볍고, 엎드려 쏠 때 땅에 닿지 않습니다."), default=False),
 ]
 
 
