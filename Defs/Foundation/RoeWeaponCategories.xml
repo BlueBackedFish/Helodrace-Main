@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Kinds of weapon that rules of engagement can ban. A projectile belongs to every category it matches. -->
+  <Helodrace.Foundation.Roe.RoeWeaponCategoryDef>
+    <defName>HD_RoeCategory_Cluster</defName>
+    <label>cluster munitions</label>
+    <description>Warheads that scatter bomblets over a wide area. The ones that fail to burst stay on the ground.</description>
+    <projectileExtensions><li>Helodrace.ClusterWarheadExtension</li></projectileExtensions>
+  </Helodrace.Foundation.Roe.RoeWeaponCategoryDef>
+
+  <Helodrace.Foundation.Roe.RoeWeaponCategoryDef>
+    <defName>HD_RoeCategory_WhitePhosphorus</defName>
+    <label>white phosphorus</label>
+    <description>Phosphorus filling that burns on contact with air and sticks to whatever it lands on.</description>
+    <projectileExtensions><li>Helodrace.WhitePhosphorusBurstExtension</li></projectileExtensions>
+  </Helodrace.Foundation.Roe.RoeWeaponCategoryDef>
+
+  <Helodrace.Foundation.Roe.RoeWeaponCategoryDef>
+    <defName>HD_RoeCategory_Incendiary</defName>
+    <label>incendiary weapons</label>
+    <description>Flamethrowers, thermite and other weapons made to set their target alight.</description>
+    <projectileClasses><li>Helodrace.Projectile_IncendiaryGel</li><li>Helodrace.ModernWar.Projectile_ThermiteGrenade</li></projectileClasses>
+    <damageDefs><li>Flame</li></damageDefs>
+  </Helodrace.Foundation.Roe.RoeWeaponCategoryDef>
+
+  <Helodrace.Foundation.Roe.RoeWeaponCategoryDef>
+    <defName>HD_RoeCategory_ToxicGas</defName>
+    <label>toxic gas</label>
+    <description>Shells and canisters that release a poisonous agent.</description>
+    <projectileClasses><li>Helodrace.Projectile_SweetGasShell</li><li>Helodrace.Projectile_PhotochlorogenShell</li></projectileClasses>
+    <gasTypes><li>ToxGas</li></gasTypes>
+  </Helodrace.Foundation.Roe.RoeWeaponCategoryDef>
+
+  <Helodrace.Foundation.Roe.RoeWeaponCategoryDef>
+    <defName>HD_RoeCategory_RiotGas</defName>
+    <label>riot-control gas</label>
+    <description>Tear gas released from grenades and launched canisters.</description>
+    <projectiles><li>HD_Projectile_M7A2_Round</li><li>HD_40mmM651CS_Proj</li></projectiles>
+    <lessLethal>true</lessLethal>
+  </Helodrace.Foundation.Roe.RoeWeaponCategoryDef>
+
+  <Helodrace.Foundation.Roe.RoeWeaponCategoryDef>
+    <defName>HD_RoeCategory_LessLethal</defName>
+    <label>less-lethal weapons</label>
+    <description>Impact rounds and electroshock probes used to subdue a person.</description>
+    <projectileClasses><li>Helodrace.ModernWar.Projectile_ZaperX26Probe</li></projectileClasses>
+    <damageDefs><li>HD_SpongeRoundImpact</li></damageDefs>
+    <lessLethal>true</lessLethal>
+  </Helodrace.Foundation.Roe.RoeWeaponCategoryDef>
+
+  <Helodrace.Foundation.Roe.RoeWeaponCategoryDef>
+    <defName>HD_RoeCategory_Nuclear</defName>
+    <label>nuclear weapons</label>
+    <description>Warheads that draw their blast from nuclear fission.</description>
+    <projectileClasses><li>Helodrace.Projectile_NuclearArtilleryShell</li></projectileClasses>
+    <damageDefs><li>HD_NuclearBlast</li></damageDefs>
+    <forceLevel>Strategic</forceLevel>
+  </Helodrace.Foundation.Roe.RoeWeaponCategoryDef>
+
+</Defs>

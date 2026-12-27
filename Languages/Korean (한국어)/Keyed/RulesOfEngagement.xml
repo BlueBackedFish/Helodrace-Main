@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Roe_BeginLabel>교전수칙 발효: {0}</HD_Roe_BeginLabel>
+  <HD_Roe_BeginText>{0} 작전에 교전수칙이 적용됩니다.\n\n{1}\n\n작전이 끝나면 손해 평가서가 작성됩니다.</HD_Roe_BeginText>
+  <HD_Roe_ViolationMessage>교전수칙 위반: {0} ({1})</HD_Roe_ViolationMessage>
+  <HD_Roe_SniperSupport>저격 지원</HD_Roe_SniperSupport>
+  <HD_Roe_Rule_FireLine>아군, 민간인, 전투력을 잃은 사람이 사선에 있으면 사격하지 않는다.</HD_Roe_Rule_FireLine>
+  <HD_Roe_Rule_MaxLevel>허용 화력 상한: {0}.</HD_Roe_Rule_MaxLevel>
+  <HD_Roe_Rule_MaxExplosives>{1} 안에 폭발물은 {0}개까지만 쓴다.</HD_Roe_Rule_MaxExplosives>
+  <HD_Roe_Rule_NonThreat>위협이 되지 않는 대상은 공격하지 않는다.</HD_Roe_Rule_NonThreat>
+  <HD_Roe_Rule_Banned>사용 금지: {0}.</HD_Roe_Rule_Banned>
+  <HD_Roe_Kind_LineObstructed>사선에 사람을 두고 사격</HD_Roe_Kind_LineObstructed>
+  <HD_Roe_Kind_StrayHit>표적이 아닌 사람을 맞힘</HD_Roe_Kind_StrayHit>
+  <HD_Roe_Kind_ExcessiveForce>허용 단계를 넘은 화력</HD_Roe_Kind_ExcessiveForce>
+  <HD_Roe_Kind_ExplosiveRate>폭발물 과다 사용</HD_Roe_Kind_ExplosiveRate>
+  <HD_Roe_Kind_NonThreatFire>위협이 아닌 대상 공격</HD_Roe_Kind_NonThreatFire>
+  <HD_Roe_Kind_BannedWeapon>금지 화기 사용</HD_Roe_Kind_BannedWeapon>
+  <HD_Roe_Level_SmallArms>소화기</HD_Roe_Level_SmallArms>
+  <HD_Roe_Level_LightExplosive>소형 폭발물</HD_Roe_Level_LightExplosive>
+  <HD_Roe_Level_HeavyExplosive>대형 폭발물</HD_Roe_Level_HeavyExplosive>
+  <HD_Roe_Level_IndirectFire>포격과 항공 지원</HD_Roe_Level_IndirectFire>
+  <HD_Roe_Level_Strategic>전략 무기</HD_Roe_Level_Strategic>
+  <HD_Roe_Harm_Wounded>부상</HD_Roe_Harm_Wounded>
+  <HD_Roe_Harm_Incapacitated>무력화</HD_Roe_Harm_Incapacitated>
+  <HD_Roe_Harm_Killed>사망</HD_Roe_Harm_Killed>
+  <HD_Roe_Status_Combatant>전투원</HD_Roe_Status_Combatant>
+  <HD_Roe_Status_Friendly>아군</HD_Roe_Status_Friendly>
+  <HD_Roe_Status_Civilian>민간인</HD_Roe_Status_Civilian>
+  <HD_Roe_Status_Protected>항복·무력화</HD_Roe_Status_Protected>
+  <HD_Roe_Owner_Own>아군 소유</HD_Roe_Owner_Own>
+  <HD_Roe_Owner_Neutral>제삼자 소유</HD_Roe_Owner_Neutral>
+  <HD_Roe_Owner_Hostile>적 소유</HD_Roe_Owner_Hostile>
+  <HD_Roe_Grade_Clean>이상 없음</HD_Roe_Grade_Clean>
+  <HD_Roe_Grade_Minor>경미</HD_Roe_Grade_Minor>
+  <HD_Roe_Grade_Serious>중대</HD_Roe_Grade_Serious>
+  <HD_Roe_Grade_Grave>심각</HD_Roe_Grade_Grave>
+  <HD_Roe_Grade_Critical>치명적</HD_Roe_Grade_Critical>
+  <HD_Roe_Title>작전 손해 평가서</HD_Roe_Title>
+  <HD_Roe_Header>{0} / {1}\n{2} / 작전 시간 {3}</HD_Roe_Header>
+  <HD_Roe_Section_Rules>적용 교전수칙</HD_Roe_Section_Rules>
+  <HD_Roe_Section_Violations>위반 사항</HD_Roe_Section_Violations>
+  <HD_Roe_Section_Casualties>아군 화력에 의한 사상자</HD_Roe_Section_Casualties>
+  <HD_Roe_Section_Property>아군 화력에 의한 재산 피해</HD_Roe_Section_Property>
+  <HD_Roe_None>기록 없음.</HD_Roe_None>
+  <HD_Roe_ViolationLine>[{0}] {1}: {2}, {3}, {4}발</HD_Roe_ViolationLine>
+  <HD_Roe_Affected>관련자: {0}</HD_Roe_Affected>
+  <HD_Roe_AndMore>외 {0}</HD_Roe_AndMore>
+  <HD_Roe_CasualtyLine>{0} ({1}): {2}, 책임자 {3}</HD_Roe_CasualtyLine>
+  <HD_Roe_Intentional>[직접 표적]</HD_Roe_Intentional>
+  <HD_Roe_ByOthers>다른 원인에 의한 피해(청구 제외): 사망 {0}명, 부상 {1}명.</HD_Roe_ByOthers>
+  <HD_Roe_PropertyLine>{0} ({1}): 파괴 {2}, 피해액 {3}</HD_Roe_PropertyLine>
+  <HD_Roe_NotCharged>청구 제외</HD_Roe_NotCharged>
+  <HD_Roe_Silver>은화 {0}</HD_Roe_Silver>
+  <HD_Roe_Total_Casualties>사상자</HD_Roe_Total_Casualties>
+  <HD_Roe_Total_Property>재산 피해</HD_Roe_Total_Property>
+  <HD_Roe_Total_Fines>위반</HD_Roe_Total_Fines>
+  <HD_Roe_Total>손해 평가 총액</HD_Roe_Total>
+</LanguageData>

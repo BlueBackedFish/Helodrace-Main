@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_RoeCategory_Cluster.label>집속탄</HD_RoeCategory_Cluster.label>
+  <HD_RoeCategory_Cluster.description>넓은 지역에 자탄을 흩뿌리는 탄두. 터지지 않은 자탄은 땅에 남는다.</HD_RoeCategory_Cluster.description>
+  <HD_RoeCategory_WhitePhosphorus.label>백린</HD_RoeCategory_WhitePhosphorus.label>
+  <HD_RoeCategory_WhitePhosphorus.description>공기에 닿으면 타오르고 떨어진 자리에 들러붙는 인 충전물.</HD_RoeCategory_WhitePhosphorus.description>
+  <HD_RoeCategory_Incendiary.label>소이 무기</HD_RoeCategory_Incendiary.label>
+  <HD_RoeCategory_Incendiary.description>화염방사기, 테르밋처럼 표적에 불을 붙이는 무기.</HD_RoeCategory_Incendiary.description>
+  <HD_RoeCategory_ToxicGas.label>독가스</HD_RoeCategory_ToxicGas.label>
+  <HD_RoeCategory_ToxicGas.description>독성 작용제를 퍼뜨리는 포탄과 용기.</HD_RoeCategory_ToxicGas.description>
+  <HD_RoeCategory_RiotGas.label>폭동 진압용 가스</HD_RoeCategory_RiotGas.label>
+  <HD_RoeCategory_RiotGas.description>수류탄이나 발사 용기에서 나오는 최루 가스.</HD_RoeCategory_RiotGas.description>
+  <HD_RoeCategory_LessLethal.label>저살상 무기</HD_RoeCategory_LessLethal.label>
+  <HD_RoeCategory_LessLethal.description>사람을 제압하는 데 쓰는 충격탄과 전기 충격 탐침.</HD_RoeCategory_LessLethal.description>
+  <HD_RoeCategory_Nuclear.label>핵무기</HD_RoeCategory_Nuclear.label>
+  <HD_RoeCategory_Nuclear.description>핵분열로 폭발력을 얻는 탄두.</HD_RoeCategory_Nuclear.description>
+</LanguageData>

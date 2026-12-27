@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_ROE_Standard.label>일반 교전수칙</HD_ROE_Standard.label>
+  <HD_ROE_Standard.description>민간인이 거의 없는 전장에 적용한다. 싸우는 상대에게는 중화기와 요청 화력을 쓸 수 있다.</HD_ROE_Standard.description>
+  <HD_ROE_Restricted.label>제한 교전수칙</HD_ROE_Restricted.label>
+  <HD_ROE_Restricted.description>사람이 사는 지역에 적용한다. 소화기와 소형 폭발물만 허용하며 폭발물도 아껴 써야 한다.</HD_ROE_Restricted.description>
+  <HD_ROE_Precision.label>정밀 교전수칙</HD_ROE_Precision.label>
+  <HD_ROE_Precision.description>인질이나 민간인이 섞인 작전에 적용한다. 소화기만 쓰며 표적까지 사선이 비어 있을 때만 사격한다.</HD_ROE_Precision.description>
+</LanguageData>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Sets of rules an operation can be put under (Helodrace.Foundation.Roe.RulesOfEngagement.TryBegin). A rule left out does not
+       apply; the tariff left out uses the defaults in RoeTariff. -->
+  <Helodrace.Foundation.Roe.RulesOfEngagementDef>
+    <defName>HD_ROE_Standard</defName>
+    <label>standard rules of engagement</label>
+    <description>For open fighting where few bystanders are expected. Heavy weapons and called fire are allowed against anyone still fighting.</description>
+    <fireLine>
+      <clearDistance>5</clearDistance>
+      <halfWidth>0.6</halfWidth>
+    </fireLine>
+    <force>
+      <maxLevel>IndirectFire</maxLevel>
+    </force>
+    <weapons>
+      <categories>
+        <li>HD_RoeCategory_Cluster</li>
+        <li>HD_RoeCategory_WhitePhosphorus</li>
+        <li>HD_RoeCategory_ToxicGas</li>
+        <li>HD_RoeCategory_Nuclear</li>
+      </categories>
+    </weapons>
+  </Helodrace.Foundation.Roe.RulesOfEngagementDef>
+
+  <Helodrace.Foundation.Roe.RulesOfEngagementDef>
+    <defName>HD_ROE_Restricted</defName>
+    <label>restricted rules of engagement</label>
+    <description>For inhabited places. Only small arms and light explosives are allowed, and explosives must be used sparingly.</description>
+    <fireLine>
+      <clearDistance>5</clearDistance>
+      <halfWidth>0.6</halfWidth>
+    </fireLine>
+    <force>
+      <maxLevel>LightExplosive</maxLevel>
+      <maxExplosives>4</maxExplosives>
+      <explosiveWindowTicks>2500</explosiveWindowTicks>
+    </force>
+    <weapons>
+      <categories>
+        <li>HD_RoeCategory_Cluster</li>
+        <li>HD_RoeCategory_WhitePhosphorus</li>
+        <li>HD_RoeCategory_Incendiary</li>
+        <li>HD_RoeCategory_ToxicGas</li>
+        <li>HD_RoeCategory_Nuclear</li>
+      </categories>
+    </weapons>
+  </Helodrace.Foundation.Roe.RulesOfEngagementDef>
+
+  <Helodrace.Foundation.Roe.RulesOfEngagementDef>
+    <defName>HD_ROE_Precision</defName>
+    <label>precision rules of engagement</label>
+    <description>For operations among hostages or bystanders. Small arms only, and every shot must have a clear line to its target.</description>
+    <fireLine>
+      <clearDistance>5</clearDistance>
+      <halfWidth>0.6</halfWidth>
+    </fireLine>
+    <force>
+      <maxLevel>SmallArms</maxLevel>
+    </force>
+    <weapons>
+      <categories>
+        <li>HD_RoeCategory_Cluster</li>
+        <li>HD_RoeCategory_WhitePhosphorus</li>
+        <li>HD_RoeCategory_Incendiary</li>
+        <li>HD_RoeCategory_ToxicGas</li>
+        <li>HD_RoeCategory_Nuclear</li>
+      </categories>
+    </weapons>
+    <tariff>
+      <civilianWeight>1.5</civilianWeight>
+      <protectedWeight>1.5</protectedWeight>
+      <strayHitPoints>6</strayHitPoints>
+    </tariff>
+  </Helodrace.Foundation.Roe.RulesOfEngagementDef>
+
+</Defs>

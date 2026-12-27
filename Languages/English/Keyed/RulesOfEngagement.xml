@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Roe_BeginLabel>Rules in force: {0}</HD_Roe_BeginLabel>
+  <HD_Roe_BeginText>{0} is now under rules of engagement.\n\n{1}\n\nA damage report will be drawn up when the operation ends.</HD_Roe_BeginText>
+  <HD_Roe_ViolationMessage>ROE violation: {0} ({1})</HD_Roe_ViolationMessage>
+  <HD_Roe_SniperSupport>sniper support</HD_Roe_SniperSupport>
+  <HD_Roe_Rule_FireLine>Do not fire while friendlies, civilians or people out of the fight are on the line of fire.</HD_Roe_Rule_FireLine>
+  <HD_Roe_Rule_MaxLevel>Heaviest force allowed: {0}.</HD_Roe_Rule_MaxLevel>
+  <HD_Roe_Rule_MaxExplosives>No more than {0} explosives within {1}.</HD_Roe_Rule_MaxExplosives>
+  <HD_Roe_Rule_NonThreat>Do not engage anyone who is no threat.</HD_Roe_Rule_NonThreat>
+  <HD_Roe_Rule_Banned>Banned: {0}.</HD_Roe_Rule_Banned>
+  <HD_Roe_Kind_LineObstructed>Fired past people on the line of fire</HD_Roe_Kind_LineObstructed>
+  <HD_Roe_Kind_StrayHit>Hit someone who was not the target</HD_Roe_Kind_StrayHit>
+  <HD_Roe_Kind_ExcessiveForce>Excessive force</HD_Roe_Kind_ExcessiveForce>
+  <HD_Roe_Kind_ExplosiveRate>Too many explosives</HD_Roe_Kind_ExplosiveRate>
+  <HD_Roe_Kind_NonThreatFire>Engaged a target that was no threat</HD_Roe_Kind_NonThreatFire>
+  <HD_Roe_Kind_BannedWeapon>Used a banned weapon</HD_Roe_Kind_BannedWeapon>
+  <HD_Roe_Level_SmallArms>small arms</HD_Roe_Level_SmallArms>
+  <HD_Roe_Level_LightExplosive>light explosives</HD_Roe_Level_LightExplosive>
+  <HD_Roe_Level_HeavyExplosive>heavy explosives</HD_Roe_Level_HeavyExplosive>
+  <HD_Roe_Level_IndirectFire>artillery and air support</HD_Roe_Level_IndirectFire>
+  <HD_Roe_Level_Strategic>strategic weapons</HD_Roe_Level_Strategic>
+  <HD_Roe_Harm_Wounded>wounded</HD_Roe_Harm_Wounded>
+  <HD_Roe_Harm_Incapacitated>incapacitated</HD_Roe_Harm_Incapacitated>
+  <HD_Roe_Harm_Killed>killed</HD_Roe_Harm_Killed>
+  <HD_Roe_Status_Combatant>combatant</HD_Roe_Status_Combatant>
+  <HD_Roe_Status_Friendly>friendly</HD_Roe_Status_Friendly>
+  <HD_Roe_Status_Civilian>civilian</HD_Roe_Status_Civilian>
+  <HD_Roe_Status_Protected>out of the fight</HD_Roe_Status_Protected>
+  <HD_Roe_Owner_Own>own</HD_Roe_Owner_Own>
+  <HD_Roe_Owner_Neutral>third party</HD_Roe_Owner_Neutral>
+  <HD_Roe_Owner_Hostile>hostile</HD_Roe_Owner_Hostile>
+  <HD_Roe_Grade_Clean>CLEAN</HD_Roe_Grade_Clean>
+  <HD_Roe_Grade_Minor>MINOR</HD_Roe_Grade_Minor>
+  <HD_Roe_Grade_Serious>SERIOUS</HD_Roe_Grade_Serious>
+  <HD_Roe_Grade_Grave>GRAVE</HD_Roe_Grade_Grave>
+  <HD_Roe_Grade_Critical>CRITICAL</HD_Roe_Grade_Critical>
+  <HD_Roe_Title>Operation damage report</HD_Roe_Title>
+  <HD_Roe_Header>{0} / {1}\n{2} / Duration {3}</HD_Roe_Header>
+  <HD_Roe_Section_Rules>Rules in force</HD_Roe_Section_Rules>
+  <HD_Roe_Section_Violations>Violations</HD_Roe_Section_Violations>
+  <HD_Roe_Section_Casualties>Casualties caused by our fire</HD_Roe_Section_Casualties>
+  <HD_Roe_Section_Property>Property damage caused by our fire</HD_Roe_Section_Property>
+  <HD_Roe_None>Nothing recorded.</HD_Roe_None>
+  <HD_Roe_ViolationLine>[{0}] {1}: {2}, {3}, rounds {4}</HD_Roe_ViolationLine>
+  <HD_Roe_Affected>Affected: {0}</HD_Roe_Affected>
+  <HD_Roe_AndMore>and {0} more</HD_Roe_AndMore>
+  <HD_Roe_CasualtyLine>{0} ({1}): {2}, by {3}</HD_Roe_CasualtyLine>
+  <HD_Roe_Intentional>[was the target]</HD_Roe_Intentional>
+  <HD_Roe_ByOthers>Harmed by others, not charged: {0} killed, {1} hurt.</HD_Roe_ByOthers>
+  <HD_Roe_PropertyLine>{0} ({1}): {2} destroyed, damage worth {3}</HD_Roe_PropertyLine>
+  <HD_Roe_NotCharged>not charged</HD_Roe_NotCharged>
+  <HD_Roe_Silver>{0} silver</HD_Roe_Silver>
+  <HD_Roe_Total_Casualties>Casualties</HD_Roe_Total_Casualties>
+  <HD_Roe_Total_Property>Property</HD_Roe_Total_Property>
+  <HD_Roe_Total_Fines>Violations</HD_Roe_Total_Fines>
+  <HD_Roe_Total>Total assessed loss</HD_Roe_Total>
+</LanguageData>
