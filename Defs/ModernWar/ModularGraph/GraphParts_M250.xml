@@ -39,10 +39,16 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M250/HDG_M250_Bolt</texPath>
-        <offset>1110,280</offset>
-        <size>299,54</size>
+        <offset>1022,246</offset>
+        <size>387,82</size>
         <layer>6.5</layer>
         <motion>BoltCarrier</motion>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M250/HDG_M250_BarrelExtension</texPath>
+        <offset>1110,274</offset>
+        <size>296,76</size>
+        <layer>6.7</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M250/HDG_M250_Trigger</texPath>

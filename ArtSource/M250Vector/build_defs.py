@@ -30,7 +30,7 @@ RESEARCH = ["HelodHighAutomaticRifle"]
 # Parts of other guns keep their own layers: stock 9, pistol grip 15.5, muzzle devices 15.6 and 15.8, sights from 18.
 LAYER = {
     "forearm_inner": 1.1, "feed_tray": 5.2, "links": 5.5, "pouch_100": 6, "pouch_50": 6, "receiver_inner": 6.2,
-    "bolt": 6.5, "barrel_16": 6.6, "barrel_13": 6.6, "gas_block": 6.8, "trigger": 7, "stock_tube": 8, "stock": 9, "stock_rail": 9.8, "receiver_upper": 9.9, "receiver_lower": 10, "dust_cover": 10.1,
+    "bolt": 6.5, "barrel_16": 6.6, "barrel_13": 6.6, "barrel_extension": 6.7, "gas_block": 6.8, "trigger": 7, "stock_tube": 8, "stock": 9, "stock_rail": 9.8, "receiver_upper": 9.9, "receiver_lower": 10, "dust_cover": 10.1,
     "selector": 10.2, "stock_plate": 10.3, "top_cover": 11, "cover_rail": 11.1, "cover_riser": 11.2, "handguard": 11.5, "side_rail": 11.6, "bipod_leg": 11.8, "bipod_mount": 12,
 }
 
@@ -101,7 +101,7 @@ PARTS = [
          "the barrel, and the charging handle on the left stays still while the gun fires.",
          ("M250 총몸", "강철 레일을 따라 리벳으로 이은 알루미늄 총몸으로, 총열덮개 아래쪽 절반과 한 덩어리입니다. 쏠 때마다 총열과 노리쇠가 함께 전용 용수철을 누르며 "
           "뒤로 밀려 6.8mm 탄약의 반동을 누그러뜨립니다. 점사 사이에는 노리쇠가 뒤에 걸려 있어 총열 속으로 바람이 통하고, 왼쪽의 장전 손잡이는 쏘는 동안 움직이지 않습니다."),
-         [layer("receiver_inner"), layer("forearm_inner"), layer("feed_tray"), layer("bolt", "BoltCarrier"), layer("trigger", "Trigger", TRIGGER_PIVOT), layer("stock_rail"),
+         [layer("receiver_inner"), layer("forearm_inner"), layer("feed_tray"), layer("bolt", "BoltCarrier"), layer("barrel_extension"), layer("trigger", "Trigger", TRIGGER_PIVOT), layer("stock_rail"),
           layer("receiver_upper"), layer("receiver_lower"), layer("dust_cover"), layer("selector")], 2.4,
          actsAs=["bolt", "trigger_group"], required=True, openBolt=True, bufferMass=1, burst=0, ejectionPort=at(1077, 322), chamberRound=corner(BREECH[0], BORE),
          internalStats=dict(massPositionMeters=0.03, momentOfInertia=0.012),

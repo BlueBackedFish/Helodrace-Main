@@ -24,6 +24,13 @@
       "w": 977,
       "h": 120
     },
+    "g_m250_barrel_extension": {
+      "file": "HDG_M250_BarrelExtension.png",
+      "x": 1110,
+      "y": 274,
+      "w": 296,
+      "h": 76
+    },
     "g_m250_bipod_leg": {
       "file": "HDG_M250_BipodLeg.png",
       "x": 1470,
@@ -40,10 +47,10 @@
     },
     "g_m250_bolt": {
       "file": "HDG_M250_Bolt.png",
-      "x": 1110,
-      "y": 280,
-      "w": 299,
-      "h": 54
+      "x": 1022,
+      "y": 246,
+      "w": 387,
+      "h": 82
     },
     "g_m250_cover_rail": {
       "file": "HDG_M250_CoverRail.png",

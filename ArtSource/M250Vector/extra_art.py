@@ -203,16 +203,34 @@ def trigger():
 
 
 def bolt():
-    """The carrier, and through the opening in its side the bolt, whose curved cut turns the head. The bright lip is the lower edge of
-    that opening, so it moves with the carrier."""
-    return [shape(STEEL[4], box(950, 284, 983, 317)), shape(STEEL[2], ring([(977, 284), (1012, 284), (1006, 318), (1004, 328), (996, 319, 6), (981, 317)])),
-            shape(INSIDE, ring([(1005, 284), (1206, 284), (1206, 332), (1018, 332), (1005, 322)])),
-            shape(STEEL[1], ring([(1009, 284), (1204, 284), (1204, 328), (1013, 328, 8), (1009, 316)], 3)),
-            shape(STEEL[4], box(1013, 284, 1086, 313), box(1089, 284, 1200, 313)),
-            shape(INSIDE, "M1101,313 L1106,306 L1130,305 L1152,296 L1160,303 C1146,304 1136,309 1126,320 L1101,320 Z"),
+    """The bolt with the actuator that drives it, after figure 4 of patents.google.com/patent/US10746493B1 and, where the ejection
+    port shows it, the Army's photo. It slides inside the barrel extension."""
+    def round_part(x0, x1, r, color):
+        return shape(color, box(x0, BORE - r, x1, BORE + r, 2))
+    return [
+        # the actuator: the roller that drives the feed cam, the rear block, its neck and the six-sided collar
+        shape(STEEL[3], box(872, 246, 894, 276)), shape(STEEL[1], box(870, 256, 896, 260), box(870, 264, 896, 268)),
+        round_part(862, 906, 27, STEEL[4]), round_part(905, 941, 17, STEEL[2]),
+        shape(STEEL[3], box(940, 274, 986, 326, 3)), shape(STEEL[5], box(940, 286, 986, 314)), round_part(985, 1014, 17, STEEL[2]),
+        # the bolt's body in two sections; its underside lies further in
+        shape(STEEL[1], box(1013, 276, 1210, 328, 3)), shape(STEEL[4], box(1013, 274, 1086, 313), box(1089, 274, 1210, 313)),
+        # the cam slot, with the pin that turns the bolt
+        shape(INSIDE, "M1101,313 L1106,306 L1130,305 L1152,296 L1163,281 L1177,287 C1168,301 1140,307 1126,320 L1101,320 Z"), shape(STEEL[5], disc(1168, 286, 6)),
+        # the pin of the extractor, the neck and the lugs
+        shape(STEEL[1], disc(1195, 291, 4.5)),
+        round_part(1209, 1231, 15, STEEL[2]), shape(STEEL[0], disc(1219, 300, 3.5)),
+        shape(STEEL[1], box(1229, 280, 1249, 320)), shape(STEEL[5], box(1229, 277, 1249, 290, 2), box(1229, 293, 1249, 307, 2), box(1229, 310, 1249, 323, 2)),
+        # the rammer that pushes the next round out of the belt
+        shape(STEEL[3], ring([(1118, 274), (1124, 267), (1196, 267), (1200, 274)])),
+    ]
+
+
+def barrel_extension():
+    """The tube behind the barrel, in which the bolt slides, with the window that lets the cases out. The window's lower lip is worn bright."""
+    return [shape(INSIDE, box(950, 310, 1006, 332)), shape(STEEL[4], box(950, 274, 983, 317)), shape(STEEL[2], ring([(977, 274), (1012, 274), (1006, 318), (1004, 328), (996, 319, 6), (981, 317)])),
+            shape(INSIDE, box(950, 331, 1205, 350)),
             shape(STEEL[4], ring([(1006, 319), (1012, 319), (1021, 327), (1021, 334), (1012, 331), (1006, 325)]), ring([(1175, 327), (1192, 327), (1201, 316), (1204, 316), (1204, 324), (1194, 334), (1175, 334)])),
-            shape("#878d95", box(1020, 327, 1175, 334)),
-            shape(STEEL[4], box(1204, 282, 1227, 332, 2)), shape(STEEL[2], box(1226, 288, 1234, 324)), shape(STEEL[5], box(1233, 280, 1249, 320, 3))]
+            shape("#878d95", box(1020, 327, 1175, 334)), shape(STEEL[3], box(1204, 274, 1246, 334))]
 
 
 # ---------------------------------------------------------------- feed cover
@@ -226,7 +244,7 @@ def top_cover():
             # two pockets beside the feed mechanism's housing
             shape(sand(0.6), ring([(906, 199), (967, 199), (951, 250, 4), (906, 250)])),
             shape(sand(0.6), ring([(1105, 199), (1250, 199), (1236, 204, 6), (1220, 215, 4), (1220, 252), (1133, 252, 8), (1122, 243, 6)])),
-            shape(sand(0.4), box(902, 180, 1254, 198))]
+            shape(sand(0.4), box(902, 180, 1254, 198)), shape(STEEL[2], disc(1018, 224.5, 4.5))]
 
 
 def cover_rail():
@@ -240,13 +258,27 @@ def cover_riser():
             *(s for x in (922, 995, 1165, 1238) for s in screw(x, 177, 6.5))]
 
 
-FEED_WAY = ring([(990, 241), (1081, 241), (1081, 257), (990, 252)])
+# The way of the belt is open to the far side of the gun. The feed slide in the cover bounds it above with its tabs.
+FEED_WAY = (ring([(990, 243), (994, 238), (995, 243.5), (1005, 243.5), (1006, 240), (1013, 240), (1014, 238.5), (1027, 238.5), (1028, 241.5), (1054, 241.5),
+                  (1055, 240), (1064, 240), (1064, 243.5), (1070, 243.5), (1070, 241), (1080, 241.5), (1082, 247), (1082, 258), (990, 253)])
+            + ring([(1097, 224), (1100, 227), (1100, 239.5), (1092, 239.5), (1092, 233), (1097, 233)]))
 
 
 def feed_tray():
-    """The way of the belt, seen through the window: it is open to the far side of the gun. Below it the tray, and the stops that hold the belt."""
-    return [shape(INSIDE, box(960, 205, 1115, 284), FEED_WAY), shape("#878d95", ring([(990, 251.5), (1081, 256.5), (1081, 268), (1002, 265), (990, 260)])),
-            shape(STEEL[0], *(box(x, y, x + 11, y + 12, 2) for x, y in ((1013, 249), (1040, 251), (1067, 252))))]
+    """What the window in the feed cover shows: above the belt's way the feed slide on its rod, below it the tray with the pawls that hold the belt."""
+    pawls = (1013, 248.5), (1040, 251.5), (1067, 252)
+    return [shape(INSIDE, box(960, 205, 1115, 284), FEED_WAY),
+            # the feed slide in the cover
+            shape(STEEL[1], box(976, 221, 1092, 227.5), ring([(986, 233), (1090, 233), (1090, 238), (1080, 241.5), (1070, 241), (1070, 243.5), (1064, 243.5), (1064, 240), (1055, 240), (1054, 241.5), (1028, 241.5),
+                                                      (1027, 238.5), (1014, 238.5), (1013, 240), (1006, 240), (1005, 243.5), (995, 243.5), (994, 238), (986, 238)])),
+            shape(STEEL[3], box(1028, 218, 1056, 238, 2)), shape(STEEL[0], box(1034, 225, 1050, 238)), shape("#878d95", box(1030, 221, 1035, 224), box(1048, 221.5, 1053, 224.5)),
+            shape(STEEL[2], box(1004, 218.5, 1010, 230, 1), box(1070, 218.5, 1080, 230, 1)),
+            # the tray: its turned-up rear end, its floor and the lip toward the viewer
+            shape(STEEL[5], ring([(989, 242), (995, 242), (995, 260), (989, 259)])), shape("#878d95", ring([(995, 252.5), (1082, 257), (1082, 264.5), (995, 260)])),
+            shape(STEEL[5], ring([(1002, 262.5), (1080, 266.5), (1079, 271), (1002, 267)])),
+            # the pawls with their pins
+            shape(STEEL[0], *(box(x, y, x + 11, y + 13, 2) for x, y in pawls), *(box(x + 11, y + 5.5, x + 14, y + 8.5) for x, y in pawls)),
+            shape(STEEL[2], ring([(1085, 243), (1100, 243), (1100, 268), (1085, 268)]))]
 
 
 # ---------------------------------------------------------------- upper forearm
@@ -364,7 +396,7 @@ def pouch(bottom):
 
 PARTS = {
     "receiver_inner": lambda: [shape(INSIDE, box(945, 296, 1212, 352))],
-    "forearm_inner": forearm_inner, "receiver_upper": receiver_upper, "receiver_lower": receiver_lower, "dust_cover": dust_cover, "selector": selector, "trigger": trigger, "bolt": bolt,
+    "forearm_inner": forearm_inner, "receiver_upper": receiver_upper, "receiver_lower": receiver_lower, "dust_cover": dust_cover, "selector": selector, "trigger": trigger, "bolt": bolt, "barrel_extension": barrel_extension,
     "feed_tray": feed_tray, "top_cover": top_cover, "cover_rail": cover_rail, "cover_riser": cover_riser, "handguard": handguard, "side_rail": side_rail,
     "barrel_16": barrel, "barrel_13": lambda: barrel(True), "gas_block": gas_block, "stock_tube": stock_tube,
     "stock_plate": stock_plate, "stock": stock, "stock_rail": stock_rail,
