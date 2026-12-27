@@ -52,7 +52,7 @@ public sealed partial class Checks
         Check(Part(M + "BipodMount").required && !Part(M + "Bipod").required && Works(legless).CanFire && Fit(legless, M + "Bipod") != null
             && issued.IndexOf(Part(M + "BipodMount")) >= 0, "The bipod's legs come off and its mount stays");
         foreach (string name in new[] { "Pouch_50", "Pouch_100" })
-            Check(Part(M + name).magazineStack.rounds.Count == 9 && Part(M + name).label.Length > 0, $"The {name} shows its belt climbing to the feed tray");
+            Check(Part(M + name).magazineStack.rounds.Count == 8 && Part(M + name).label.Length > 0, $"The {name} shows its belt climbing to the feed tray");
 
         foreach (IntVec3 c in CellRect.CenteredOn(spot, 9))
         {

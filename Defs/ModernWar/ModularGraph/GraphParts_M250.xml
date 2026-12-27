@@ -23,7 +23,7 @@
         <texPath>Weapons/ModularGraph/M250/HDG_M250_ReceiverInner</texPath>
         <offset>1105,296</offset>
         <size>267,56</size>
-        <layer>1</layer>
+        <layer>6.2</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M250/HDG_M250_ForearmInner</texPath>
@@ -39,10 +39,16 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M250/HDG_M250_Bolt</texPath>
-        <offset>1122,278</offset>
-        <size>287,58</size>
+        <offset>1110,278</offset>
+        <size>299,50</size>
         <layer>6.5</layer>
         <motion>BoltCarrier</motion>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M250/HDG_M250_PortRail</texPath>
+        <offset>1110,316</offset>
+        <size>255,34</size>
+        <layer>6.7</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M250/HDG_M250_Trigger</texPath>
@@ -72,8 +78,8 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M250/HDG_M250_DustCover</texPath>
-        <offset>1104,339</offset>
-        <size>282,45</size>
+        <offset>1104,337</offset>
+        <size>282,47</size>
         <layer>10.1</layer>
       </li>
       <li>
@@ -482,12 +488,12 @@
     <capacity>100</capacity>
     <required>true</required>
     <magazineRound>1274.9,128.6</magazineRound>
-    <magazineStack><singleStack>true</singleStack><roundSize>36.1,224.8</roundSize><roundRotation>90</roundRotation><roundSourceRect>113,2,30,187</roundSourceRect><rounds><li>1292.9,241,0</li><li>1292.9,266,0</li><li>1292.9,296,0</li><li>1292.9,328,0</li><li>1292.9,360,0</li><li>1292.9,392,0</li><li>1292.9,424,0</li><li>1292.9,456,0</li><li>1292.9,488,0</li></rounds></magazineStack>
+    <magazineStack><singleStack>true</singleStack><roundSize>36.1,224.8</roundSize><roundRotation>90</roundRotation><roundSourceRect>113,2,30,187</roundSourceRect><rounds><li>1292.9,241,0</li><li>1292.9,266,0</li><li>1292.9,296,0</li><li>1292.9,328,0</li><li>1292.9,360,0</li><li>1292.9,392,0</li><li>1292.9,424,0</li><li>1292.9,456,0</li></rounds></magazineStack>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M250/HDG_M250_Links</texPath>
         <offset>1227,229</offset>
-        <size>70,271</size>
+        <size>70,239</size>
         <layer>5.5</layer>
       </li>
       <li>
@@ -517,12 +523,12 @@
     <capacity>50</capacity>
     <required>true</required>
     <magazineRound>1274.9,128.6</magazineRound>
-    <magazineStack><singleStack>true</singleStack><roundSize>36.1,224.8</roundSize><roundRotation>90</roundRotation><roundSourceRect>113,2,30,187</roundSourceRect><rounds><li>1292.9,241,0</li><li>1292.9,266,0</li><li>1292.9,296,0</li><li>1292.9,328,0</li><li>1292.9,360,0</li><li>1292.9,392,0</li><li>1292.9,424,0</li><li>1292.9,456,0</li><li>1292.9,488,0</li></rounds></magazineStack>
+    <magazineStack><singleStack>true</singleStack><roundSize>36.1,224.8</roundSize><roundRotation>90</roundRotation><roundSourceRect>113,2,30,187</roundSourceRect><rounds><li>1292.9,241,0</li><li>1292.9,266,0</li><li>1292.9,296,0</li><li>1292.9,328,0</li><li>1292.9,360,0</li><li>1292.9,392,0</li><li>1292.9,424,0</li><li>1292.9,456,0</li></rounds></magazineStack>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M250/HDG_M250_Links</texPath>
         <offset>1227,229</offset>
-        <size>70,271</size>
+        <size>70,239</size>
         <layer>5.5</layer>
       </li>
       <li>

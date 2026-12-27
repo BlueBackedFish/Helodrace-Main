@@ -30,7 +30,7 @@ RISER_TOP, RISER_FOOT = 142.6, 149.9
 SHORT = 3 * 2.54 * 24.0459  # the A1's barrel is 13 inches long, not 16
 BIPOD_PIVOT = (1784, 455)
 SIDE_RAIL = 1530            # rear end of the rail section on the forearm's side
-BELT = [(1107, y) for y in (241, 266, 296, 328, 360, 392, 424, 456, 488)]       # middles of the belt's rounds, feed tray first
+BELT = [(1107, y) for y in (241, 266, 296, 328, 360, 392, 424, 456)]       # middles of the belt's rounds, feed tray first
 
 SAND = ["#3a2d21", "#5e4934", "#80674b", "#9f8262", "#ba9a78", "#d0b190"]       # the M7's ramp, far to near
 STEEL = ["#212327", "#2c2f33", "#33363a", "#3e4247", "#4a4e55", "#5b6068"]
@@ -187,11 +187,11 @@ def receiver_lower():
 
 
 def dust_cover():
-    """The ejection port's cover, swung down on its hinge."""
-    return [shape(STEEL[4], ring([(948, 341), (1202, 341), (1204, 370), (952, 370)])),
-            shape(STEEL[3], ring([(952, 369), (1204, 369), (1200, 377), (1191, 384), (963, 384)])),
-            shape(STEEL[1], box(944, 339, 1226, 345.5, 3)),
-            shape(STEEL[2], *(disc(x, 358, 5) for x in (987, 1077, 1139)))]
+    """The ejection port's cover, swung down on its hinge. The hinge rod with its springs shows between the cover's knuckles."""
+    return [shape(STEEL[2], ring([(953, 345), (1204, 345), (1200, 377), (1191, 384), (963, 384), (953, 372)])),
+            shape(STEEL[4], ring([(961, 338), (1196, 338), (1193, 359), (966, 359)])), shape(STEEL[3], box(964, 359, 1193, 372)),
+            shape(STEEL[4], *(disc(x, 365, 5.5) for x in (987, 1077, 1139))), shape(STEEL[1], box(1101, 357, 1113, 371, 2)),
+            shape(STEEL[0], box(944, 338, 967, 346, 3), box(999, 337.5, 1113, 346), box(1174, 338, 1226, 346, 2))]
 
 
 def selector():
@@ -203,9 +203,19 @@ def trigger():
 
 
 def bolt():
-    return [shape(STEEL[4], ring([(962, 284), (1206, 284), (1206, 336), (962, 336)], 3)),
-            shape(STEEL[2], ring([(1010, 300, 6), (1100, 300, 6), (1128, 314, 6), (1100, 322, 6), (1010, 322, 6)])),
+    """The carrier with the bolt's head: a thin rear end, a neck and the body, whose helical cut turns the head."""
+    return [shape(STEEL[1], ring([(1005, 284), (1206, 284), (1206, 328), (1013, 328, 8), (1005, 316)], 3)),
+            shape(STEEL[4], box(950, 284, 983, 317)), shape(STEEL[2], ring([(979, 284), (1012, 284), (1006, 318), (1004, 328), (996, 319, 6), (981, 317)])),
+            shape(STEEL[4], box(1013, 284, 1086, 313), box(1089, 284, 1206, 313)),
+            shape(INSIDE, "M1101,313 L1106,306 L1130,305 L1152,296 L1160,303 C1146,304 1136,309 1126,320 L1101,320 Z"),
             shape(STEEL[5], box(1205, 280, 1249, 320, 3)), shape(STEEL[3], box(1232, 278, 1244, 322))]
+
+
+def port_rail():
+    """The bright lower lip of the opening inside the port; the carrier slides behind it."""
+    return [shape(INSIDE, box(950, 331, 1205, 350)), shape(STEEL[4], ring([(1006, 319), (1012, 319), (1021, 327), (1021, 334), (1012, 331), (1006, 325)]),
+                                                         ring([(1175, 327), (1192, 327), (1201, 316), (1204, 316), (1204, 324), (1194, 334), (1175, 334)])),
+            shape("#878d95", box(1020, 327, 1175, 334))]
 
 
 # ---------------------------------------------------------------- feed cover
@@ -354,7 +364,7 @@ def pouch(bottom):
 
 PARTS = {
     "receiver_inner": lambda: [shape(INSIDE, box(945, 296, 1212, 352))],
-    "forearm_inner": forearm_inner, "receiver_upper": receiver_upper, "receiver_lower": receiver_lower, "dust_cover": dust_cover, "selector": selector, "trigger": trigger, "bolt": bolt,
+    "forearm_inner": forearm_inner, "receiver_upper": receiver_upper, "receiver_lower": receiver_lower, "dust_cover": dust_cover, "selector": selector, "trigger": trigger, "bolt": bolt, "port_rail": port_rail,
     "feed_tray": feed_tray, "top_cover": top_cover, "cover_rail": cover_rail, "cover_riser": cover_riser, "handguard": handguard, "side_rail": side_rail,
     "barrel_16": barrel, "barrel_13": lambda: barrel(True), "gas_block": gas_block, "stock_tube": stock_tube,
     "stock_plate": stock_plate, "stock": stock, "stock_rail": stock_rail,

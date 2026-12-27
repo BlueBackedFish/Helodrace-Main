@@ -40,10 +40,10 @@
     },
     "g_m250_bolt": {
       "file": "HDG_M250_Bolt.png",
-      "x": 1122,
+      "x": 1110,
       "y": 278,
-      "w": 287,
-      "h": 58
+      "w": 299,
+      "h": 50
     },
     "g_m250_cover_rail": {
       "file": "HDG_M250_CoverRail.png",
@@ -62,9 +62,9 @@
     "g_m250_dust_cover": {
       "file": "HDG_M250_DustCover.png",
       "x": 1104,
-      "y": 339,
+      "y": 337,
       "w": 282,
-      "h": 45
+      "h": 47
     },
     "g_m250_feed_tray": {
       "file": "HDG_M250_FeedTray.png",
@@ -99,7 +99,14 @@
       "x": 1227,
       "y": 229,
       "w": 70,
-      "h": 271
+      "h": 239
+    },
+    "g_m250_port_rail": {
+      "file": "HDG_M250_PortRail.png",
+      "x": 1110,
+      "y": 316,
+      "w": 255,
+      "h": 34
     },
     "g_m250_pouch_100": {
       "file": "HDG_M250_Pouch100.png",
