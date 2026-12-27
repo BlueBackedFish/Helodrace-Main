@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Hidden: no settlements, no goodwill, not in the faction tab or the world creation list, but always generated.
+       It starts hostile through naturalEnemy, not permanentEnemy, so that a quest can still change the relation.
+       Its raid commonality is 0: when its raids begin is not decided, so storytellers never pick it. -->
+  <FactionDef ParentName="FactionBase">
+    <defName>HD_FoundationFaction</defName>
+    <label>Foundation</label>
+    <fixedName>Archotech Surveillance and Containment Foundation</fixedName>
+    <description>A Helod organization that contains, studies and uses archotechnology. Its founders broke away from the Providence State in the early days of settlement, took their equipment, records and funds with them, and went into hiding.</description>
+    <hidden>true</hidden>
+    <humanlikeFaction>true</humanlikeFaction>
+    <basicMemberKind>HD_FoundationOperative</basicMemberKind>
+    <fixedLeaderKinds>
+      <li>HD_FoundationOperative</li>
+    </fixedLeaderKinds>
+    <pawnSingular>Foundation operative</pawnSingular>
+    <pawnsPlural>Foundation operatives</pawnsPlural>
+    <categoryTag>Outlander</categoryTag>
+    <techLevel>Industrial</techLevel>
+    <allowedCultures><li>HD_HelodCulture</li></allowedCultures>
+    <backstoryFilters>
+      <li>
+        <categories>
+          <li>HD_Helod_High</li>
+        </categories>
+        <commonality>0.8</commonality>
+      </li>
+      <li>
+        <categories>
+          <li>HD_Helod_Common</li>
+        </categories>
+        <commonality>0.2</commonality>
+      </li>
+    </backstoryFilters>
+    <factionIconPath>Icons/HD_FactionFoundation</factionIconPath>
+    <settlementTexturePath>World/WorldObjects/DefaultSettlement</settlementTexturePath>
+    <naturalEnemy>true</naturalEnemy>
+    <canStageAttacks>true</canStageAttacks>
+    <canGenerateQuestSites>false</canGenerateQuestSites>
+    <canRequestTraders>false</canRequestTraders>
+    <canRequestMilitaryAid>false</canRequestMilitaryAid>
+    <raidCommonalityFromPointsCurve>
+      <points>
+        <li>(0, 0)</li>
+      </points>
+    </raidCommonalityFromPointsCurve>
+    <requiredCountAtGameStart>1</requiredCountAtGameStart>
+    <maxConfigurableAtWorldCreation>1</maxConfigurableAtWorldCreation>
+    <displayInFactionSelection>false</displayInFactionSelection>
+    <configurationListOrderPriority>2000</configurationListOrderPriority>
+    <apparelStuffFilter>
+      <thingDefs>
+        <li>Cloth</li>
+      </thingDefs>
+    </apparelStuffFilter>
+    <!-- The operative costs 155 points. -->
+    <maxPawnCostPerTotalPointsCurve>
+      <points>
+        <li>(0, 155)</li>
+        <li>(100000, 100000)</li>
+      </points>
+    </maxPawnCostPerTotalPointsCurve>
+    <pawnGroupMakers>
+      <li>
+        <kindDef>Combat</kindDef>
+        <options>
+          <HD_FoundationOperative>100</HD_FoundationOperative>
+        </options>
+      </li>
+    </pawnGroupMakers>
+  </FactionDef>
+
+  <!-- Wears existing federal gear until the Foundation has its own. -->
+  <PawnKindDef ParentName="HD_HelodSoldierBase">
+    <defName>HD_FoundationOperative</defName>
+    <label>Foundation operative</label>
+    <defaultFactionDef>HD_FoundationFaction</defaultFactionDef>
+    <combatPower>155</combatPower>
+    <isFighter>true</isFighter>
+    <initialWillRange>0~0</initialWillRange>
+    <initialResistanceRange>18~26</initialResistanceRange>
+    <weaponMoney>900~1600</weaponMoney>
+    <weaponTags>
+      <li>IndustrialGunAdvanced</li>
+    </weaponTags>
+    <apparelMoney>1200~2400</apparelMoney>
+    <apparelRequired>
+      <li>HD_Apparel_UCPBlouse</li>
+      <li>HD_Apparel_UCPPants</li>
+      <li>HD_Apparel_IBTVAssault</li>
+      <li>HD_Apparel_FASTMT</li>
+    </apparelRequired>
+    <apparelAllowHeadgearChance>1</apparelAllowHeadgearChance>
+    <modExtensions>
+      <li Class="Helodrace.ModernWar.PawnKindModularLoadoutExtension">
+        <loadouts>
+          <li>
+            <weight>2</weight>
+            <weaponPreset>HD_WeaponPreset_MK18Mod1_Suppressed</weaponPreset>
+            <armorPresets>
+              <li>HD_ArmorPreset_IBTV_Rifleman</li>
+            </armorPresets>
+          </li>
+          <li>
+            <weight>1</weight>
+            <weaponPreset>HD_WeaponPreset_ModularM4_Default</weaponPreset>
+            <armorPresets>
+              <li>HD_ArmorPreset_IBTV_Rifleman</li>
+            </armorPresets>
+          </li>
+        </loadouts>
+      </li>
+    </modExtensions>
+  </PawnKindDef>
+
+</Defs>

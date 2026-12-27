@@ -2,7 +2,7 @@
 <Defs>
 
   <!-- Test raid only: its weight is always 0, so storytellers never pick it. The debug action "ACM stage raid (test)"
-       starts it, with any hostile human faction standing in until the Foundation has its own. -->
+       starts it as a raid of the Foundation. -->
   <RaidStrategyDef>
     <defName>HD_AcmStageTest</defName>
     <label>ACM staged assault (test)</label>

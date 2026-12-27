@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_FoundationFaction.label>재단</HD_FoundationFaction.label>
+  <HD_FoundationFaction.fixedName>초월공학 감시 격리 재단</HD_FoundationFaction.fixedName>
+  <HD_FoundationFaction.description>초월공학을 격리하고 연구하며 이용하는 헤로드 조직이다. 프로비던스 주의 정착 초기에 설비와 자료, 자금을 들고 갈라져 나와 자취를 감추었다.</HD_FoundationFaction.description>
+  <HD_FoundationFaction.pawnSingular>재단 요원</HD_FoundationFaction.pawnSingular>
+  <HD_FoundationFaction.pawnsPlural>재단 요원들</HD_FoundationFaction.pawnsPlural>
+  <HD_FoundationFaction.leaderTitle>지도자</HD_FoundationFaction.leaderTitle>
+</LanguageData>

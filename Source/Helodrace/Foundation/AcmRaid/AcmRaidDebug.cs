@@ -15,19 +15,25 @@ namespace Helodrace.Foundation
             if (CompAcmJammer.CanStandOn(jammer, UI.MouseCell(), Find.CurrentMap)) GenSpawn.Spawn(jammer, UI.MouseCell(), Find.CurrentMap);
         }
 
+        /// <summary>Games started before the faction existed get it here.</summary>
+        private static Faction Foundation()
+        {
+            FactionDef def = FactionDef.Named("HD_FoundationFaction");
+            if (Find.FactionManager.FirstFactionOfDef(def) == null) FactionGenerator.CreateFactionAndAddToManager(def);
+            return Find.FactionManager.FirstFactionOfDef(def);
+        }
+
         [DebugAction("Helodrace/Foundation ACM", "ACM stage raid (test)", allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void StageRaid()
         {
             Map map = Find.CurrentMap;
             IncidentParms parms = StorytellerUtility.DefaultParmsNow(IncidentCategoryDefOf.ThreatBig, map);
-            parms.points = Math.Max(parms.points, 500f);
+            parms.points = Math.Max(parms.points, 1000f);
             parms.forced = true;
             parms.raidStrategy = DefDatabase<RaidStrategyDef>.GetNamed("HD_AcmStageTest");
             parms.raidArrivalMode = PawnsArrivalModeDefOf.EdgeWalkIn;
-            // The Foundation has no faction yet, so any hostile human faction that stages attacks stands in for it.
-            if (!PawnGroupMakerUtility.TryGetRandomFactionForCombatPawnGroup(parms.points, out parms.faction,
-                    faction => faction.def.canStageAttacks && !faction.deactivated && faction.HostileTo(Faction.OfPlayer), allowNonHumanlike: false)
-                || !IncidentDefOf.RaidEnemy.Worker.TryExecute(parms))
+            parms.faction = Foundation();
+            if (!IncidentDefOf.RaidEnemy.Worker.TryExecute(parms))
             {
                 Messages.Message("HD_AcmRaid_DebugFailed".Translate(), MessageTypeDefOf.RejectInput, false);
             }
