@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    Letterboxed scenes. Usage from code and the fields of a scene: Docs/Letterbox_Scenes.md.
+    Positions, areas and cell sizes are pixels of a 2400 x 880 canvas. Every screen shows x 240..2160 and y 40..840 of it.
+  -->
+
+  <!-- Two sides facing each other before a plain wall, to try the frame out. Roles: lead, squad (two behind the lead), subject (two). -->
+  <Helodrace.Foundation.Letterbox.LetterboxSceneDef>
+    <defName>HD_Letterbox_Sample</defName>
+    <label>sample scene</label>
+    <shakes>
+      <li><amplitude>(3,2)</amplitude><period>6.5</period></li>
+    </shakes>
+    <layers>
+      <li><color>(0.23,0.25,0.27)</color><sway>0</sway></li>
+      <li><color>(0.15,0.16,0.17)</color><order>1</order><sway>0</sway><area>(0,690,2400,190)</area></li>
+    </layers>
+    <slots>
+      <li><role>lead</role><order>23</order><position>(960,800)</position><cellSize>400</cellSize><facing>East</facing><hold>Aimed</hold></li>
+      <li><role>subject</role><order>23</order><position>(1500,800)</position><cellSize>400</cellSize><facing>West</facing></li>
+      <li><role>squad</role><order>21</order><position>(680,765)</position><cellSize>375</cellSize><facing>East</facing><color>(0.8,0.82,0.86)</color></li>
+      <li><role>squad</role><order>22</order><position>(425,800)</position><cellSize>400</cellSize><facing>East</facing><color>(0.8,0.82,0.86)</color></li>
+      <li><role>subject</role><order>21</order><position>(1770,765)</position><cellSize>375</cellSize><facing>West</facing><color>(0.8,0.82,0.86)</color></li>
+    </slots>
+    <lines>
+      <li><speaker>lead</speaker><text>Put the weapon down and show me your hands!</text></li>
+      <li><speaker>subject</speaker><text>Stay back! Not one more step!</text></li>
+    </lines>
+  </Helodrace.Foundation.Letterbox.LetterboxSceneDef>
+
+</Defs>

@@ -55,7 +55,14 @@ internal sealed class Canvas : IGuiBackend, IDisposable
     private static GColor ToColor(Color c) => GColor.FromArgb(B(c.a), B(c.r), B(c.g), B(c.b));
     private static int B(float v) => (int)Math.Clamp(v * 255f + 0.5f, 0, 255);
     private System.Drawing.RectangleF Abs(Rect r) => new(origin.x + r.x, origin.y + r.y, r.width, r.height);
-    private void SetClip() => graphics.SetClip(new System.Drawing.RectangleF(clip.x, clip.y, clip.width, clip.height));
+    private Matrix turned;
+    private void SetClip()
+    {
+        // The clip stays upright under a rotated picture, as in the game.
+        graphics.ResetTransform();
+        graphics.SetClip(new System.Drawing.RectangleF(clip.x, clip.y, clip.width, clip.height));
+        if (turned != null) graphics.Transform = turned;
+    }
 
     public bool MouseOutsideHitClip => !clip.Contains(Mouse);
     public int GroupCount => groups.Count;
@@ -68,7 +75,11 @@ internal sealed class Canvas : IGuiBackend, IDisposable
     public void EndWindowContent() { }
     public void PushClipRect(Rect rect) => Push(origin, rect);
     public void PopClipRect() => PopGroup();
-    public void SetMatrix(Matrix4x4 matrix) { }
+    public void SetMatrix(Matrix4x4 matrix)
+    {
+        turned?.Dispose();
+        turned = matrix == Matrix4x4.identity ? null : new Matrix(matrix.m00, matrix.m10, matrix.m01, matrix.m11, matrix.m03, matrix.m13);
+    }
     public void ActiveRenderTextureChanged(RenderTexture active) { }
     public void SetTextLanguage(string languageFolderName) { }
     public Vector2 ScreenToGuiPoint(Vector2 p) => p - origin;
@@ -178,6 +189,11 @@ internal sealed class Canvas : IGuiBackend, IDisposable
         attributes.SetWrapMode(System.Drawing.Drawing2D.WrapMode.TileFlipXY);
         var target = Abs(rect);
         var points = new[] { target.Location, new System.Drawing.PointF(target.Right, target.Top), new System.Drawing.PointF(target.Left, target.Bottom) };
+        if (uv.width < 0)
+        {
+            uv = new Rect(uv.x + uv.width, uv.y, -uv.width, uv.height);
+            points = new[] { new System.Drawing.PointF(target.Right, target.Top), target.Location, new System.Drawing.PointF(target.Right, target.Bottom) };
+        }
         var source = new System.Drawing.RectangleF(uv.x * picture.Width, (1 - uv.y - uv.height) * picture.Height, uv.width * picture.Width, uv.height * picture.Height);
         graphics.DrawImage(picture, points, source, System.Drawing.GraphicsUnit.Pixel, attributes);
     }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Letterbox_Skip>건너뛰기</HD_Letterbox_Skip>
+
+  <HD_Letterbox_Debug_Demand>무기를 바닥에 내려놔. 당장.</HD_Letterbox_Debug_Demand>
+  <HD_Letterbox_Debug_Talk>총구를 내리고 대화한다</HD_Letterbox_Debug_Talk>
+  <HD_Letterbox_Debug_Warn>마지막으로 경고한다</HD_Letterbox_Debug_Warn>
+  <HD_Letterbox_Debug_Leave>물러난다</HD_Letterbox_Debug_Leave>
+  <HD_Letterbox_Debug_LeaveBlocked>돌아갈 길이 막혔습니다.</HD_Letterbox_Debug_LeaveBlocked>
+  <HD_Letterbox_Debug_Answer>알았어. 방아쇠에서 손가락이나 떼.</HD_Letterbox_Debug_Answer>
+</LanguageData>

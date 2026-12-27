@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Letterbox_Skip>Skip</HD_Letterbox_Skip>
+
+  <HD_Letterbox_Debug_Demand>Lay your weapon on the ground. Now.</HD_Letterbox_Debug_Demand>
+  <HD_Letterbox_Debug_Talk>Lower our weapons and talk</HD_Letterbox_Debug_Talk>
+  <HD_Letterbox_Debug_Warn>Give a last warning</HD_Letterbox_Debug_Warn>
+  <HD_Letterbox_Debug_Leave>Pull back</HD_Letterbox_Debug_Leave>
+  <HD_Letterbox_Debug_LeaveBlocked>The way back is cut off.</HD_Letterbox_Debug_LeaveBlocked>
+  <HD_Letterbox_Debug_Answer>All right. Just keep your finger off that trigger.</HD_Letterbox_Debug_Answer>
+</LanguageData>
