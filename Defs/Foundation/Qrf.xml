@@ -15,7 +15,7 @@
       <rulesStrings>
         <li>questDescription->A detachment of [company], [highFaction_name], is under attack by [enemyFaction_name]. Its own reserve cannot reach it in time. The company asks the colony for up to [teamMax] people and will fly them there and back.
 
-The aircraft waits [deployHours] hours after acceptance.
+The aircraft waits [deploySeconds] seconds after acceptance, counted at normal speed.
 
 Objective: defeat the attackers, including their reinforcements, while at least one member of the detachment is alive.
 Withdrawal: the aircraft can be called back to the landing zone at any time. It takes only those inside the zone.
@@ -27,7 +27,7 @@ Withdrawal before the area is secure: goodwill with [highFaction_name] -[withdra
     <root Class="Helodrace.Foundation.Qrf.QuestNode_Root_Qrf">
       <sitePart>HD_Qrf_Position</sitePart>
       <maxTeam>8</maxTeam>
-      <deployTicks>5000</deployTicks>
+      <deployTicks>7200</deployTicks>
       <tileDistance>4~12</tileDistance>
       <enemyPoints>500~3500</enemyPoints>
       <pointsPerDefender>300</pointsPerDefender>

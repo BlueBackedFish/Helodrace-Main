@@ -227,8 +227,8 @@ public sealed class Checks : GameComponent
         // ---- Nobody sent ----
         quest = Accept(600f); op = Part(quest); goodwill = high.PlayerGoodwill;
         loss = high.CalculateAdjustedGoodwillChange(Faction.OfPlayer, -10);
-        Ticks(4900);
-        Check(quest.State == QuestState.Ongoing, "The aircraft still waits after 4,900 ticks");
+        Ticks(7100);
+        Check(quest.State == QuestState.Ongoing, "The aircraft still waits after 7,100 of 7,200 ticks");
         Ticks(200);
         Check(quest.State == QuestState.EndedFailed && high.PlayerGoodwill == goodwill + loss, "No team in time fails the quest and costs 10 goodwill before the engine's adjustment (" + goodwill + " -> " + high.PlayerGoodwill + ")");
 

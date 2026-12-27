@@ -27,6 +27,9 @@ namespace Helodrace.Foundation
         public Quest ownerQuest;
         /// <summary>Return the view to the map shown before the engagement when it ends.</summary>
         public bool restoreView = true;
+        /// <summary>How many times slower than at home hunger, tiredness and the other needs except mood change. At 12,
+        /// ten minutes of fighting cost what a little over an hour costs at home.</summary>
+        public int needsSlowdown = 12;
     }
 
     /// <summary>Implemented by quest parts of the owner quest.</summary>

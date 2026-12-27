@@ -41,6 +41,9 @@ namespace Helodrace.Foundation
         internal static bool PauseAllowed = true;
         internal static Quest RunningQuest;
         internal static int StoodSince;
+        /// <summary>The date at which the engagement began.</summary>
+        internal static int CalendarStart;
+        internal static int NeedsSlowdown = 1;
 
         /// <summary>Things taken out of the tick lists. Not saved: loading registers everything again and
         /// <see cref="FinalizeInit"/> takes it out once more.</summary>
@@ -54,6 +57,8 @@ namespace Helodrace.Foundation
         private bool playerSeen;
         private bool playerMissing;
         private int startedTick = -1;
+        private int startedDate;
+        private int needsSlowdown = 1;
         private TimeSpeed previousSpeed = TimeSpeed.Normal;
 
         public GameComponent_FocusMap(Game game)
@@ -80,6 +85,8 @@ namespace Helodrace.Foundation
             restoreView = options.restoreView;
             playerSeen = playerMissing = false;
             startedTick = ticks.TicksGame;
+            startedDate = ticks.TicksAbs;
+            needsSlowdown = Math.Max(1, options.needsSlowdown);
             previousSpeed = ticks.CurTimeSpeed == TimeSpeed.Paused ? prePauseTimeSpeed(ticks) : ticks.CurTimeSpeed;
             if (previousSpeed == TimeSpeed.Paused)
             {
@@ -100,6 +107,8 @@ namespace Helodrace.Foundation
             PauseAllowed = allowPause;
             RunningQuest = ownerQuest;
             StoodSince = startedTick;
+            CalendarStart = startedDate;
+            NeedsSlowdown = needsSlowdown;
             held.Clear();
             foreach (AccessTools.FieldRef<TickManager, TickList> list in tickLists)
             {
@@ -329,6 +338,8 @@ namespace Helodrace.Foundation
             Scribe_Values.Look(ref playerSeen, "playerSeen");
             Scribe_Values.Look(ref playerMissing, "playerMissing");
             Scribe_Values.Look(ref startedTick, "startedTick", -1);
+            Scribe_Values.Look(ref startedDate, "startedDate");
+            Scribe_Values.Look(ref needsSlowdown, "needsSlowdown", 1);
             Scribe_Values.Look(ref previousSpeed, "previousSpeed", TimeSpeed.Normal);
         }
     }

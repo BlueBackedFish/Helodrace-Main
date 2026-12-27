@@ -17,7 +17,7 @@ namespace Helodrace.Foundation.Qrf
 
         public SitePartDef sitePart;
         public int maxTeam = 8;
-        public int deployTicks = 5000;
+        public int deployTicks = 7200;
         public IntRange tileDistance = new IntRange(4, 12);
         public FloatRange enemyPoints = new FloatRange(500f, 3500f);
         /// <summary>One rifleman for each of these attacker points.</summary>
@@ -51,7 +51,7 @@ namespace Helodrace.Foundation.Qrf
             slate.Set("enemyFaction", attacker);
             slate.Set("company", TelegraphCompanies.Name(TelegraphCompany.VanguardExpeditionary));
             slate.Set("teamMax", maxTeam);
-            slate.Set("deployHours", deployTicks / GenDate.TicksPerHour);
+            slate.Set("deploySeconds", deployTicks / GenTicks.TicksPerRealSecond);
             slate.Set("notSentLoss", -notSentGoodwill);
             slate.Set("withdrawnLoss", -withdrawnGoodwill);
 

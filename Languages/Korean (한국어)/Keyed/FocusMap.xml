@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HD_FocusMap_Alert>집중 교전</HD_FocusMap_Alert>
-  <HD_FocusMap_AlertDesc>이 교전이 끝날 때까지 다른 모든 지도와 세계가 멈춥니다. 게임 속도는 1배속으로 고정됩니다.</HD_FocusMap_AlertDesc>
+  <HD_FocusMap_AlertDesc>이 교전이 끝날 때까지 다른 모든 지도와 세계가 멈춥니다. 게임 속도는 1배속으로 고정되고, 시간은 초 단위로 흐릅니다.</HD_FocusMap_AlertDesc>
   <HD_FocusMap_ViewLocked>교전이 끝날 때까지 다른 화면으로 옮길 수 없습니다.</HD_FocusMap_ViewLocked>
   <HD_FocusMap_NoPause>이 교전 중에는 일시정지할 수 없습니다.</HD_FocusMap_NoPause>
+  <HD_FocusMap_Seconds>{0}초</HD_FocusMap_Seconds>
+  <HD_FocusMap_Minutes>{0}분</HD_FocusMap_Minutes>
+  <HD_FocusMap_MinutesSeconds>{0}분 {1}초</HD_FocusMap_MinutesSeconds>
+  <HD_FocusMap_Clock>교전 {0}</HD_FocusMap_Clock>
+  <HD_FocusMap_ClockTip>교전이 시작된 뒤 지난 시간입니다(1배속 기준 분:초). 그동안 날짜와 시각은 거의 흐르지 않고, 기분을 제외한 욕구는 천천히 변합니다.</HD_FocusMap_ClockTip>
 </LanguageData>

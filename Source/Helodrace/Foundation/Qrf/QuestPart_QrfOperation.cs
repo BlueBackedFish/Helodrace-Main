@@ -33,7 +33,7 @@ namespace Helodrace.Foundation.Qrf
         public SitePartDef sitePart;
         public float points;
         public int maxTeam = 8;
-        public int deployTicks = 5000;
+        public int deployTicks = 7200;
         public IntRange tileDistance;
         public int defenderCount = 3;
         public float reinforcementShare;
@@ -92,7 +92,7 @@ namespace Helodrace.Foundation.Qrf
 
         public override string DescriptionPart => State != QuestPartState.Enabled ? null : phase switch
         {
-            QrfPhase.Boarding => "HD_Qrf_StatusBoarding".Translate(BoardingTicksLeft.ToStringTicksToPeriod()),
+            QrfPhase.Boarding => "HD_Qrf_StatusBoarding".Translate(FocusTime.ToText(BoardingTicksLeft)),
             QrfPhase.Engaged => "HD_Qrf_StatusEngaged".Translate(),
             QrfPhase.Secured => "HD_Qrf_StatusSecured".Translate(),
             _ => null
@@ -442,7 +442,7 @@ namespace Helodrace.Foundation.Qrf
             Scribe_Defs.Look(ref sitePart, "sitePart");
             Scribe_Values.Look(ref points, "points");
             Scribe_Values.Look(ref maxTeam, "maxTeam", 8);
-            Scribe_Values.Look(ref deployTicks, "deployTicks", 5000);
+            Scribe_Values.Look(ref deployTicks, "deployTicks", 7200);
             Scribe_Values.Look(ref tileDistance, "tileDistance");
             Scribe_Values.Look(ref defenderCount, "defenderCount", 3);
             Scribe_Values.Look(ref reinforcementShare, "reinforcementShare");

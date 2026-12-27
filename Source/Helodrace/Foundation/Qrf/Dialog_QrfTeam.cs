@@ -36,7 +36,7 @@ namespace Helodrace.Foundation.Qrf
             Widgets.Label(new Rect(area.x, area.y, area.width - 30f, 34f).ToGame(), "HD_Qrf_DialogTitle".Translate());
             Text.Font = GameFont.Small;
             Widgets.Label(new Rect(area.x, area.y + 36f, area.width, 24f).ToGame(),
-                "HD_Qrf_DialogCount".Translate(selected.Count, operation.maxTeam, operation.BoardingTicksLeft.ToStringTicksToPeriod()));
+                "HD_Qrf_DialogCount".Translate(selected.Count, operation.maxTeam, FocusTime.ToText(operation.BoardingTicksLeft)));
 
             Rect outer = new Rect(area.x, area.y + 66f, area.width, area.height - 112f);
             Rect view = new Rect(0f, 0f, outer.width - 16f, Math.Max(outer.height, candidates.Count * RowHeight));
@@ -107,7 +107,7 @@ namespace Helodrace.Foundation.Qrf
 
         public override string GetLabel() => Shown is not { } operation ? "" : operation.Phase switch
         {
-            QrfPhase.Boarding => "HD_Qrf_AlertBoarding".Translate(operation.BoardingTicksLeft.ToStringTicksToPeriod()),
+            QrfPhase.Boarding => "HD_Qrf_AlertBoarding".Translate(FocusTime.ToText(operation.BoardingTicksLeft)),
             QrfPhase.Secured => "HD_Qrf_AlertSecured".Translate(),
             _ => "HD_Qrf_AlertEngaged".Translate()
         };

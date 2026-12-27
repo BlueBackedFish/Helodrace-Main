@@ -137,8 +137,18 @@ public sealed class Checks : GameComponent
         Check(Find.World.renderer.wantedMode == WorldRenderMode.None, "The world view is refused");
         Check(ListedOn(home) == 0, "Nothing on the home map is left in the tick lists");
         Thing late = GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.TorchLamp), CellFinder.RandomClosewalkCellNear(home.Center, home, 20), home);
-        int start = Now;
+        int start = Now, date = Find.TickManager.TicksAbs;
+        float hour = GenLocalDate.HourFloat(home);
+        Need_Rest tired = fighter.needs.rest;
+        tired.CurLevel = 0.9f; fighter.needs.food.CurLevel = fighterFood = 0.9f * fighter.needs.food.MaxLevel;
+        float foodRate = fighter.needs.food.FoodFallPerTick;
         Ticks(3000);
+
+        int moved = Find.TickManager.TicksAbs - date;
+        Check(moved is >= 33 and <= 36, "50 seconds of fighting move the date by 50 seconds (" + moved + " ticks, " + (GenLocalDate.HourFloat(home) - hour).ToString("0.000") + " h)");
+        float eaten = (fighterFood - fighter.needs.food.CurLevel) / (foodRate * 3000);
+        Check(eaten is > 0.03f and < 0.16f, "Hunger grows about 12 times slower (" + eaten.ToString("0.000") + " of the usual)");
+        Check(7200.ToStringTicksToPeriod() == "2분" && 5000.ToStringTicksToPeriod() == "1분 23초" && 300.ToStringTicksToPeriod() == "5초", "Periods read in minutes and seconds: " + 5000.ToStringTicksToPeriod());
 
         Check(Now - start == 3000, "The game clock runs on");
         Check(fighter.needs.food.CurLevel < fighterFood, "Pawns on the focus map live on");
@@ -151,6 +161,8 @@ public sealed class Checks : GameComponent
 
         Check(Foundation.FocusMap.End(), "The engagement ends");
         Check(!Foundation.FocusMap.Active && Find.CurrentMap == home, "The view returns home");
+        Check(Math.Abs(GenLocalDate.HourFloat(home) - hour) < 0.05f, "The hour at home has not jumped");
+        Check(5000.ToStringTicksToPeriod() != "1분 23초", "Periods read in hours again: " + 5000.ToStringTicksToPeriod());
         Check(raid.FireTick - Now == raidLeft, "The raid keeps its remaining time (" + (raid.FireTick - Now) + "/" + raidLeft + ")");
         Check(offer.TicksUntilExpiry == offerLeft, "The offer keeps its remaining time (" + offer.TicksUntilExpiry + "/" + offerLeft + ")");
         Check(condition.TicksLeft == conditionLeft, "The game condition keeps its remaining time (" + condition.TicksLeft + "/" + conditionLeft + ")");
@@ -160,7 +172,9 @@ public sealed class Checks : GameComponent
         Find.TickManager.CurTimeSpeed = TimeSpeed.Superfast;
         Check(Find.TickManager.CurTimeSpeed == TimeSpeed.Superfast, "Speed is free again");
         Find.TickManager.Pause();
+        date = Find.TickManager.TicksAbs;
         Ticks(200);
+        Check(Find.TickManager.TicksAbs - date == 200, "The calendar runs at its usual pace again");
         Check(resident.needs.food.CurLevel < food && food - resident.needs.food.CurLevel < 0.05f, "Home pawns live on without catching up");
 
         // Without pausing.
@@ -180,7 +194,9 @@ public sealed class Checks : GameComponent
         Pawn resident = home.mapPawns.FreeColonistsSpawned.First();
         Check(Find.CurrentMap == field && ListedOn(home) == 0, "The home map is stopped again after loading");
         float food = resident.needs.food.CurLevel;
+        int date = Find.TickManager.TicksAbs;
         Ticks(300);
+        Check(Find.TickManager.TicksAbs - date is >= 2 and <= 5, "The calendar stays slow after loading (" + (Find.TickManager.TicksAbs - date) + ")");
         Check(resident.needs.food.CurLevel == food, "Home pawns stand still after loading");
 
         foreach (Pawn pawn in field.mapPawns.FreeColonistsSpawned.ToList()) pawn.Kill(null);
