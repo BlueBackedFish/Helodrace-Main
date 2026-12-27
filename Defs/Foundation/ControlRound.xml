@@ -33,7 +33,7 @@
   <ThingDef ParentName="HD_RifleAmmunitionBase">
     <defName>HD_Ammunition_12gaControl_Ammo</defName>
     <label>12-gauge ACM override shell</label>
-    <description>A self-contained shock dart rebuilt around a radio receiver, painted lime and fitted with whip antennas. Its barbed probes hook into the target and drive a crude signal into the nerves. Until the battery dies or someone pulls the dart out, the body fights on by itself and ignores every order.</description>
+    <description>A self-contained shock dart rebuilt around a radio receiver, marked with a lime cap and winding. Two whip antennas unfold behind it after the shot. Its barbed probes hook into the target and drive a crude signal into the nerves. Until the battery dies or someone pulls the dart out, the body fights on by itself and ignores every order.</description>
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_12gaControl</texPath></graphicData>
     <statBases><Mass>0.046</Mass><MarketValue>60</MarketValue></statBases>
     <comps>
@@ -63,7 +63,7 @@
   <HediffDef>
     <defName>HD_ControlRoundEmbedded</defName>
     <label>ACM override dart</label>
-    <description>A lime dart with antennas is stuck in the body and overrides its movements. The pawn holds the area where it was hit, fights its own enemies there and cannot be given orders. The effect ends when the battery runs out. Another person can pull the dart out sooner.</description>
+    <description>A dart with two antennas is stuck in the body and overrides its movements. The pawn holds the area where it was hit, fights its own enemies there and cannot be given orders. The effect ends when the battery runs out. Another person can pull the dart out sooner.</description>
     <hediffClass>Helodrace.Foundation.ControlRound.Hediff_ControlRound</hediffClass>
     <defaultLabelColor>(0.72, 1, 0.18)</defaultLabelColor>
     <inspectString>Movements overridden by an ACM dart.</inspectString>

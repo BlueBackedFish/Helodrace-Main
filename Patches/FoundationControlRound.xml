@@ -10,7 +10,7 @@
   <Operation Class="PatchOperationAdd">
     <xpath>Defs/Helodrace.ModernWar.ModularGraph.GraphWeaponFrameDef[defName="HDG_Frame_M500" or defName="HDG_Frame_M870" or defName="HDG_Frame_M1014"]/ammunition</xpath>
     <value>
-      <li><ammo>HD_Ammunition_12gaControl_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaControl</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_12ga_Control</casingTexPath><boreMm>18.5</boreMm><roundRotation>90</roundRotation><roundSize>54,168</roundSize><roundSourceRect>104,53,48,150</roundSourceRect></li>
+      <li><ammo>HD_Ammunition_12gaControl_Ammo</ammo><roundTexPath>Weapons/Modular/Ammunition/HD_Bullet_12gaControl</roundTexPath><casingTexPath>Weapons/Modular/Ammunition/Shell/HD_Shell_12ga_X12</casingTexPath><boreMm>18.5</boreMm><roundRotation>90</roundRotation><roundSize>54,168</roundSize><roundSourceRect>104,53,48,150</roundSourceRect></li>
     </value>
   </Operation>
 </Patch>
