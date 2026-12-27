@@ -476,6 +476,7 @@
     <label>M7 folding stock tube</label>
     <description>Steel hinge on the rail at the back of the receiver, with a tube for sliding carbine stocks. The recoil springs lie above the bolt, so the tube is empty and the rifle can fire with the stock folded.</description>
     <family>M7</family>
+    <shared>true</shared>
     <slot>buffer_tube</slot>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
     <massKg>0.3</massKg>

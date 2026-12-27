@@ -242,7 +242,7 @@ PARTS = [
          "Steel hinge on the rail at the back of the receiver, with a tube for sliding carbine stocks. The recoil springs lie above the bolt, so "
          "the tube is empty and the rifle can fire with the stock folded.",
          [L("g_m7_stock_tube", "stock_tube"), L("g_m7_stock_hinge", "stock_hinge")], 0.3,
-         internalStats=dict(massPositionMeters=-0.12),
+         shared=True, internalStats=dict(massPositionMeters=-0.12),
          parents=[P("m7_stock_rail", STOCK_THREAD, True)],
          sockets=[S("ar15_stock_carbine", STOCK_SEAT, stepPixels=36, minStep=-5, maxStep=0, isStockTube=True)]),
     part("Magazine_25", "magazine", "M7 25-round magazine",

@@ -1,8 +1,8 @@
 """Write the M250's graph part Defs, their Korean text and the item icon from
 ArtSource/FullTextures/Weapons/ModularGraph/M250/manifest.json.
 
-Points are the photo's, as extra_art.py measured them, moved by its DX. The muzzle devices are the M7's; the pistol grip, the
-stock and the fire control sight are AR-15 parts and sit where the photo shows them.
+Points are the photo's, as extra_art.py measured them, moved by its DX. The muzzle devices are the M7's, whose folding
+stock tube fits too; the pistol grip and the fire control sight are AR-15 parts and sit where the photo shows them.
 
 Usage:
     python3 -P ArtSource/M250Vector/build_defs.py
@@ -29,9 +29,9 @@ RESEARCH = ["HelodHighAutomaticRifle"]
 # pouch (GraphMagazineStackUtility), over the links. A fired case lies at 6.4 (frame chamberLayer).
 # Parts of other guns keep their own layers: stock 9, pistol grip 15.5, muzzle devices 15.6 and 15.8, sights from 18.
 LAYER = {
-    "receiver_inner": 1, "forearm_inner": 1.1, "bipod_leg_far": 5, "feed_tray": 5.2, "links": 5.5, "pouch_100": 6, "pouch_50": 6,
-    "bolt": 6.5, "barrel_16": 6.6, "barrel_13": 6.6, "gas_block": 6.8, "trigger": 7, "stock_tube": 8, "receiver": 10, "dust_cover": 10.1,
-    "selector": 10.2, "top_cover": 11, "cover_rail": 11.1, "cover_riser": 11.2, "handguard": 11.5, "side_rail": 11.6, "bipod_leg": 11.8, "bipod_mount": 12,
+    "receiver_inner": 1, "forearm_inner": 1.1, "feed_tray": 5.2, "links": 5.5, "pouch_100": 6, "pouch_50": 6,
+    "bolt": 6.5, "barrel_16": 6.6, "barrel_13": 6.6, "gas_block": 6.8, "trigger": 7, "stock_tube": 8, "stock": 9, "stock_rail": 9.8, "receiver_joint": 9.9, "receiver": 10, "dust_cover": 10.1,
+    "selector": 10.2, "stock_plate": 10.3, "top_cover": 11, "cover_rail": 11.1, "cover_riser": 11.2, "handguard": 11.5, "side_rail": 11.6, "bipod_leg": 11.8, "bipod_mount": 12,
 }
 
 
@@ -43,8 +43,9 @@ TRAVEL = 255                    # 10.6 cm: the bolt's face stops just behind the
 BREECH = at(1249, BORE)
 BARREL_SEAT, COVER_SEAT, HANDGUARD_SEAT, POUCH_SEAT = at(1394, BORE), at(1063, 268), at(1287, 203), at(1117, 428)
 BIPOD_SEAT, SIDE_SEAT = at(1744, 372), at(1624, 297)
-TRIGGER_PIVOT = at(685, 478)
+TRIGGER_PIVOT = at(682, 478)
 GRIP_SEAT, STOCK_SEAT = at(502, 501), at(283, 262)
+STOCK_RAIL = at(440, 277.6)      # the M7's hinge holds a stock as high as the M250's own tube does
 MUZZLE_SEAT, MUZZLE = at(2206.7, BORE), at(2226, BORE)
 ROUND = (36.1, 224.8)           # canvas px of the art's 30x187 px box (2 px/mm); upright, turned 90 degrees
 HEAD_X = BELT[0][0] - 86.5 + DX     # case heads in the belt; the links lie on the middle of the round
@@ -100,15 +101,29 @@ PARTS = [
          "the barrel, and the charging handle on the left stays still while the gun fires.",
          ("M250 총몸", "강철 레일을 따라 리벳으로 이은 알루미늄 총몸으로, 총열덮개 아래쪽 절반과 한 덩어리입니다. 쏠 때마다 총열과 노리쇠가 함께 전용 용수철을 누르며 "
           "뒤로 밀려 6.8mm 탄약의 반동을 누그러뜨립니다. 점사 사이에는 노리쇠가 뒤에 걸려 있어 총열 속으로 바람이 통하고, 왼쪽의 장전 손잡이는 쏘는 동안 움직이지 않습니다."),
-         [layer("receiver_inner"), layer("forearm_inner"), layer("feed_tray"), layer("bolt", "BoltCarrier"), layer("trigger", "Trigger", TRIGGER_PIVOT), layer("stock_tube"),
-          layer("receiver"), layer("dust_cover"), layer("selector")], 2.65,
+         [layer("receiver_inner"), layer("forearm_inner"), layer("feed_tray"), layer("bolt", "BoltCarrier"), layer("trigger", "Trigger", TRIGGER_PIVOT), layer("stock_rail"),
+          layer("receiver_joint"), layer("receiver"), layer("dust_cover"), layer("selector")], 2.4,
          actsAs=["bolt", "trigger_group"], required=True, openBolt=True, bufferMass=1, burst=0, ejectionPort=at(1077, 322), chamberRound=corner(BREECH[0], BORE),
          internalStats=dict(massPositionMeters=0.03, momentOfInertia=0.012),
          # 6.8x51mm and 7.62x51mm cases have the same head, so one bolt serves both.
          extraXml=["<boltAlsoFitsMm><li>7.82</li></boltAlsoFitsMm>"],
          sockets=[S("m250_barrel", BARREL_SEAT), S("m250_top_cover", COVER_SEAT), S("m250_handguard", HANDGUARD_SEAT), S("m250_magazine", POUCH_SEAT),
-                  S("m250_bipod", BIPOD_SEAT), S("m250_side_rail", SIDE_SEAT), S("ar15_grip_mount", GRIP_SEAT),
-                  S("ar15_stock_carbine", STOCK_SEAT, stepPixels=36, minStep=-5, maxStep=0, isStockTube=True)]),
+                  S("m250_bipod", BIPOD_SEAT), S("m250_side_rail", SIDE_SEAT), S("ar15_grip_mount", GRIP_SEAT), S("m7_stock_rail", STOCK_RAIL)]),
+    part("StockTube", "buffer_tube", "M250 stock tube",
+         "Plate that closes the back of the receiver, clamped to the short upright rail there by two screws, with a tube for sliding stocks. The recoil springs lie inside the "
+         "receiver, so the tube is empty.",
+         ("M250 개머리판 튜브", "총몸 뒤쪽의 짧은 세로 레일에 나사 두 개로 조여 총몸 뒤를 막는 판과, 길이를 조절하는 개머리판을 끼우는 튜브입니다. 복좌 용수철이 총몸 안에 있어 튜브 속은 비어 있습니다."),
+         [layer("stock_tube"), layer("stock_plate")], 0.25, internalStats=dict(massPositionMeters=-0.1), parents=[P("m7_stock_rail", STOCK_RAIL, True)],
+         sockets=[S("ar15_stock_carbine", STOCK_SEAT, stepPixels=36, minStep=-5, maxStep=0, isStockTube=True)]),
+    part("Stock", "stock", "M250 stock",
+         "Tan polymer stock of the issued gun, which slides on its tube to fit body armor. A thick ribbed rubber pad spreads the push of long bursts over the shoulder, and a "
+         "sling passes through the slot in the toe.",
+         ("M250 개머리판", "보급형 총에 달리는 황갈색 폴리머 개머리판으로, 튜브 위에서 밀어 방탄복에 맞게 길이를 조절합니다. 골이 진 두꺼운 고무판이 긴 연사의 반동을 어깨에 고르게 나누고, "
+          "아래쪽 구멍으로 멜빵을 꿸 수 있습니다."),
+         [layer("stock")], 0.27, parents=[P("ar15_stock_carbine", STOCK_SEAT, True)], internalStats=dict(aimSpeed=2.8, momentOfInertia=0.002, massPositionMeters=-0.12),
+         extraXml=["<stockSupport>%g,%g</stockSupport>" % at(163, 417),
+                   "<stock><adjustable>true</adjustable><retractedOffset>0</retractedOffset><extendedOffset>-5</extendedOffset><retractedSupport>0.87</retractedSupport>"
+                   "<extendedSupport>0.95</extendedSupport><retractedLengthMeters>0.18</retractedLengthMeters><extendedLengthMeters>0.26</extendedLengthMeters></stock>"]),
     part("TopCover", "top_cover", "M250 feed cover with raised rail",
          "Feed cover hinged along its right edge, so that it swings aside and not up into the sight. A raised rail bridges it and the back of the receiver and brings the "
          "sight to eye height. The window in the side shows whether a belt lies in the feed tray.",
@@ -150,11 +165,16 @@ PARTS = [
          ("M250 측면 레일", "총열덮개 옆면의 M-LOK 홈에 나사로 고정하는 알루미늄 MIL-STD-1913 레일입니다. 조명이나 조준 레이저를 답니다."),
          [layer("side_rail")], 0.05, default=False, parents=[P("m250_side_rail", SIDE_SEAT, True)],
          sockets=[rail("picatinny_handguard_side", SIDE, 3, 0, 6, 297, "hg_side")]),
-    part("Bipod", "bipod", "M250 bipod",
-         "Light bipod with tan aluminum legs on a steel pivot around the gas tube. The legs fold back along the forearm, and a slide on each one sets its length.",
-         ("M250 양각대", "가스관을 감싼 강철 축에 황갈색 알루미늄 다리를 단 가벼운 양각대입니다. 다리는 총열덮개를 따라 뒤로 접히고, 다리마다 달린 누름쇠로 길이를 맞춥니다."),
-         [layer("bipod_leg_far", "BipodLeg", at(*BIPOD_PIVOT), swing=-82), layer("bipod_leg", "BipodLeg", at(*BIPOD_PIVOT), swing=-90), layer("bipod_mount")], 0.45,
-         internalStats=dict(massPositionMeters=0.3), parents=[P("m250_bipod", BIPOD_SEAT, True)], extraXml=["<gripKind>Bipod</gripKind>"]),
+    part("BipodMount", "bipod_mount", "M250 bipod mount",
+         "Steel collar around the gas tube, just ahead of the forearm, with an arm that holds the axle of the bipod's legs. It stays on the gun when the legs are taken off.",
+         ("M250 양각대 연결부", "총열덮개 바로 앞에서 가스관을 감싸는 강철 고리로, 양각대 다리의 축을 잡는 팔이 달려 있습니다. 다리를 떼어 내도 총에 그대로 남습니다."),
+         [layer("bipod_mount")], 0.13, required=True, internalStats=dict(massPositionMeters=0.3), parents=[P("m250_bipod", BIPOD_SEAT, True)],
+         sockets=[S("m250_bipod_legs", at(*BIPOD_PIVOT))]),
+    part("Bipod", "bipod", "M250 bipod legs",
+         "Pair of tan aluminum legs with steel feet, hung from the axle of the mount. They fold back along the forearm, and a collar on each one locks its sliding lower half.",
+         ("M250 양각대 다리", "연결부의 축에 거는 황갈색 알루미늄 다리 한 쌍으로, 끝에 강철 발이 달려 있습니다. 총열덮개를 따라 뒤로 접히고, 다리마다 달린 고리가 밀어 넣는 아래쪽 절반을 고정합니다."),
+         [layer("bipod_leg", "BipodLeg", at(*BIPOD_PIVOT), swing=-90)], 0.32,
+         internalStats=dict(massPositionMeters=0.26), parents=[P("m250_bipod_legs", at(*BIPOD_PIVOT), True)], extraXml=["<gripKind>Bipod</gripKind>"]),
     pouch(100, 0.65,
           "Cloth pouch around a stiff black feed box, holding one hundred linked 6.8mm cartridges. It hangs from a latch under the receiver and does not rattle as a metal box does.",
           "딱딱한 검은 급탄 상자를 천으로 감싼 주머니로, 링크로 이은 6.8mm 탄약 백 발이 들어갑니다. 총몸 아래 걸쇠에 매달며, 금속 상자처럼 달그락거리지 않습니다."),

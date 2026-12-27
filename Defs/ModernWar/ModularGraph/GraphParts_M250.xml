@@ -9,7 +9,7 @@
     <slot>receiver</slot>
     <actsAs><li>bolt</li><li>trigger_group</li></actsAs>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>2.65</massKg>
+    <massKg>2.4</massKg>
     <bufferMass>1</bufferMass>
     <openBolt>true</openBolt>
     <burst>0</burst>
@@ -46,17 +46,23 @@
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M250/HDG_M250_Trigger</texPath>
-        <offset>838,468</offset>
-        <size>25,90</size>
+        <offset>823,468</offset>
+        <size>29,88</size>
         <layer>7</layer>
         <motion>Trigger</motion>
-        <pivot>845,478</pivot>
+        <pivot>842,478</pivot>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M250/HDG_M250_StockTube</texPath>
-        <offset>356,236</offset>
-        <size>220,57</size>
-        <layer>8</layer>
+        <texPath>Weapons/ModularGraph/M250/HDG_M250_StockRail</texPath>
+        <offset>580,232</offset>
+        <size>32,68</size>
+        <layer>9.8</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M250/HDG_M250_ReceiverJoint</texPath>
+        <offset>644,215</offset>
+        <size>361,202</size>
+        <layer>9.9</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M250/HDG_M250_Receiver</texPath>
@@ -85,8 +91,71 @@
       <li><type>m250_bipod</type><point>1904,372</point></li>
       <li><type>m250_side_rail</type><point>1784,297</point></li>
       <li><type>ar15_grip_mount</type><point>662,501</point></li>
+      <li><type>m7_stock_rail</type><point>600,277.6</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M250_StockTube</defName>
+    <label>M250 stock tube</label>
+    <description>Plate that closes the back of the receiver, clamped to the short upright rail there by two screws, with a tube for sliding stocks. The recoil springs lie inside the receiver, so the tube is empty.</description>
+    <family>M250</family>
+    <slot>buffer_tube</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.25</massKg>
+    <internalStats><massPositionMeters>-0.1</massPositionMeters></internalStats>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M250/HDG_M250_StockTube</texPath>
+        <offset>356,236</offset>
+        <size>220,57</size>
+        <layer>8</layer>
+      </li>
+      <li>
+        <texPath>Weapons/ModularGraph/M250/HDG_M250_StockPlate</texPath>
+        <offset>573,199</offset>
+        <size>36,152</size>
+        <layer>10.3</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m7_stock_rail</type>
+        <positions>true</positions>
+        <anchor>600,277.6</anchor>
+      </li>
+    </parents>
+    <sockets>
       <li><type>ar15_stock_carbine</type><point>443,262</point><stepPixels>36</stepPixels><minStep>-5</minStep><maxStep>0</maxStep><isStockTube>true</isStockTube></li>
     </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M250_Stock</defName>
+    <label>M250 stock</label>
+    <description>Tan polymer stock of the issued gun, which slides on its tube to fit body armor. A thick ribbed rubber pad spreads the push of long bursts over the shoulder, and a sling passes through the slot in the toe.</description>
+    <family>M250</family>
+    <slot>stock</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.27</massKg>
+    <internalStats><aimSpeed>2.8</aimSpeed><momentOfInertia>0.002</momentOfInertia><massPositionMeters>-0.12</massPositionMeters></internalStats>
+    <stockSupport>323,417</stockSupport>
+    <stock><adjustable>true</adjustable><retractedOffset>0</retractedOffset><extendedOffset>-5</extendedOffset><retractedSupport>0.87</retractedSupport><extendedSupport>0.95</extendedSupport><retractedLengthMeters>0.18</retractedLengthMeters><extendedLengthMeters>0.26</extendedLengthMeters></stock>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M250/HDG_M250_Stock</texPath>
+        <offset>223,208</offset>
+        <size>348,260</size>
+        <layer>9</layer>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>ar15_stock_carbine</type>
+        <positions>true</positions>
+        <anchor>443,262</anchor>
+      </li>
+    </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
@@ -343,38 +412,20 @@
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
-    <defName>HDG_M250_Bipod</defName>
-    <label>M250 bipod</label>
-    <description>Light bipod with tan aluminum legs on a steel pivot around the gas tube. The legs fold back along the forearm, and a slide on each one sets its length.</description>
+    <defName>HDG_M250_BipodMount</defName>
+    <label>M250 bipod mount</label>
+    <description>Steel collar around the gas tube, just ahead of the forearm, with an arm that holds the axle of the bipod's legs. It stays on the gun when the legs are taken off.</description>
     <family>M250</family>
-    <slot>bipod</slot>
+    <slot>bipod_mount</slot>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
-    <massKg>0.45</massKg>
+    <massKg>0.13</massKg>
+    <required>true</required>
     <internalStats><massPositionMeters>0.3</massPositionMeters></internalStats>
-    <gripKind>Bipod</gripKind>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/M250/HDG_M250_BipodLegFar</texPath>
-        <offset>1470,434</offset>
-        <size>486,42</size>
-        <layer>5</layer>
-        <motion>BipodLeg</motion>
-        <pivot>1944,455</pivot>
-        <swing>-82</swing>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M250/HDG_M250_BipodLeg</texPath>
-        <offset>1470,434</offset>
-        <size>486,42</size>
-        <layer>11.8</layer>
-        <motion>BipodLeg</motion>
-        <pivot>1944,455</pivot>
-        <swing>-90</swing>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/M250/HDG_M250_BipodMount</texPath>
-        <offset>1874,344</offset>
-        <size>106,162</size>
+        <offset>1876,344</offset>
+        <size>96,136</size>
         <layer>12</layer>
       </li>
     </layers>
@@ -383,6 +434,39 @@
         <type>m250_bipod</type>
         <positions>true</positions>
         <anchor>1904,372</anchor>
+      </li>
+    </parents>
+    <sockets>
+      <li><type>m250_bipod_legs</type><point>1944,455</point></li>
+    </sockets>
+  </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+
+  <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
+    <defName>HDG_M250_Bipod</defName>
+    <label>M250 bipod legs</label>
+    <description>Pair of tan aluminum legs with steel feet, hung from the axle of the mount. They fold back along the forearm, and a collar on each one locks its sliding lower half.</description>
+    <family>M250</family>
+    <slot>bipod</slot>
+    <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
+    <massKg>0.32</massKg>
+    <internalStats><massPositionMeters>0.26</massPositionMeters></internalStats>
+    <gripKind>Bipod</gripKind>
+    <layers>
+      <li>
+        <texPath>Weapons/ModularGraph/M250/HDG_M250_BipodLeg</texPath>
+        <offset>1470,432</offset>
+        <size>488,46</size>
+        <layer>11.8</layer>
+        <motion>BipodLeg</motion>
+        <pivot>1944,455</pivot>
+        <swing>-90</swing>
+      </li>
+    </layers>
+    <parents>
+      <li>
+        <type>m250_bipod_legs</type>
+        <positions>true</positions>
+        <anchor>1944,455</anchor>
       </li>
     </parents>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>

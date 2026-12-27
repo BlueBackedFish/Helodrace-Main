@@ -3,7 +3,7 @@
 No model of the gun was at hand. The outlines are measured in the U.S. Army's side view of the issued gun
 (https://commons.wikimedia.org/wiki/File:M250_Automatic_Rifle.png, public domain), turned by 5.84 degrees so that the bore
 lies level and scaled by the pitch of its rail (35.2 photo px per cm). How far each face stands out follows the .338 machine gun
-the M250 was derived from: the further in, the darker. The pistol grip, the stock, the sight, the flash hider and the
+the M250 was derived from: the further in, the darker. The pistol grip, the sight, the flash hider and the
 suppressor are the M7's and the AR-15's.
 
 Usage:
@@ -35,7 +35,7 @@ BELT = [(1107, y) for y in (241, 266, 296, 328, 360, 392, 424, 456, 488)]       
 SAND = ["#3a2d21", "#5e4934", "#80674b", "#9f8262", "#ba9a78", "#d0b190"]       # the M7's ramp, far to near
 STEEL = ["#212327", "#2c2f33", "#33363a", "#3e4247", "#4a4e55", "#5b6068"]
 CLOTH = ["#54452c", "#6a5839", "#806b46", "#957e54"]
-RAIL, RAIL_SHADE, INSIDE, RIVET = "#80674b", "#53412e", "#211c16", "#c4bcae"
+RAIL, RAIL_SHADE, INSIDE, SILVER = "#80674b", "#53412e", "#211c16", "#b9bdc1"
 
 
 def tone(ramp, t):
@@ -84,7 +84,7 @@ def teeth(spans, top, foot):
 
 
 def rivets(*at):
-    return [shape(sand(0.24), *(disc(x, y, 10.5) for x, y in at)), shape(RIVET, *(disc(x, y, 7.5) for x, y in at))]
+    return [shape(SILVER, *(disc(x, y, 9) for x, y in at))]
 
 
 def screw(x, y, r):
@@ -100,12 +100,31 @@ PORT = ring([(950, 304), (1205, 304), (1205, 350), (950, 350)], 8)
 GUARD = "M655,481 L710,481 C728,481 739,497 739,513 C739,530 726,556 714,559 L650,559 C638,557 635,545 634,530 C633,505 640,481 655,481 Z"
 
 
+# where the upper part ends and the grip frame begins
+JOINT = ("M493,215 L493,288 Q493,293 498,296 L556,331 Q562,335 570,335 L667,335 Q675,335 675,343 L675,383 Q675,388 679,391 L690,399 Q694,402 700,402 "
+         "L805,402 L815,407.5 L845,407.5")
+JOINT_WIDTH = 12
+BACK = 448                  # the back of the receiver, over the frame; the stock's plate or hinge closes it
+
+
+def receiver_joint():
+    """The step between the two parts, further in than both: seen through the gap the receiver's picture leaves."""
+    return [line(sand(0.3), JOINT_WIDTH + 6, JOINT)]
+
+
+def stock_rail():
+    """The short upright rail on the back of the receiver, seen from its side."""
+    return [shape(sand(0.3), box(436, 236, 452, 296)), shape(sand(0.42), ring([(420, 240), (426, 232), (438, 232), (438, 300), (426, 300), (420, 292)]))]
+
+
 def receiver():
-    top = [(413, 215), (455, 197), (497, 180), (903, 180), (903, 285), (1222, 285), (1222, 214), (1241, 206), (1252, 180), (1269, 180), (1269, 214), (1311, 214, 8), (1311, 296, 10),
+    top = [(BACK, 200), (455, 197), (497, 180), (903, 180), (903, 285), (1222, 285), (1222, 214), (1241, 206), (1252, 180), (1269, 180), (1269, 214), (1311, 214, 8), (1311, 296, 10),
            (1445, 296, 12), (1475, 273), (1780, 273), (1780, 334, 12), (1740, 343), (1712, 352), (1712, 404, 5), (1660, 428, 14)]
     low = [(885, 428), (868, 428), (861, 438, 10), (808, 474, 14), (772, 481, 14), (754, 500, 10), (728, 562, 14), (606, 562), (606, 506), (540, 506), (472, 447), (437, 421, 8),
-           (417, 417, 6), (413, 352)]
+           (417, 417, 6), (413, 350), (BACK, 350)]
     out = [
+        '<mask id="joint" maskUnits="userSpaceOnUse" x="0" y="0" width="%d" height="%d"><rect width="%d" height="%d" fill="#fff"/>' % (CANVAS * 2)
+        + line("#000", JOINT_WIDTH, JOINT) + "</mask>", '<g mask="url(#joint)">',
         # the frame that carries the grip and the trigger; it lies furthest in
         shape(sand(0.44), ring(top + low), GUARD, PORT, *VENTS, *SLOTS),
         # the edge along the bottom, where the rivets hold the inner rails
@@ -113,15 +132,15 @@ def receiver():
         # the wall over it, with the slot of the charging handle
         shape(sand(0.66), ring([(413, 350), (1712, 350), (1712, 389), (413, 389)])),
         # under the bulge the wall runs in
-        shape(sand(0.56), ring([(447, 327), (950, 327), (950, 351), (413, 351), (413, 334)])),
+        shape(sand(0.56), box(BACK, 327, 950, 351)),
         # the bulge around the bolt stands out furthest
-        shape(sand(0.8), ring([(449, 290), (1311, 290), (1311, 322), (1206, 322), (1206, 303), (949, 303), (949, 328), (447, 328)])),
+        shape(sand(0.8), ring([(BACK, 290), (1311, 290), (1311, 322), (1206, 322), (1206, 303), (949, 303), (949, 328), (BACK, 328)])),
         # it slopes in toward the top
-        shape(sand(0.7), ring([(447, 262), (836, 262), (858, 291), (460, 291), (447, 276)])),
+        shape(sand(0.7), ring([(BACK, 262), (836, 262), (858, 291), (BACK, 291)])),
         # the wall beside the bolt's path
-        shape(sand(0.6), ring([(447, 214), (903, 214), (903, 263), (447, 263)])),
+        shape(sand(0.6), box(BACK, 214, 903, 263)),
         # the rail's foot with the upper rivets
-        shape(sand(0.5), ring([(413, 215), (455, 195), (903, 195), (903, 215)])),
+        shape(sand(0.5), ring([(BACK, 200), (459, 195), (903, 195), (903, 215), (BACK, 215)])),
         shape(sand(0.4), ring([(457, 196), (497, 180), (903, 180), (903, 196)])),
         shape(RAIL_SHADE, box(505, 182.2, 903, 188.7)),
         teeth(REAR_TEETH, TOOTH_TOP, TOOTH_FOOT),
@@ -133,21 +152,15 @@ def receiver():
         shape(STEEL[0], box(1222, 265, 1276, 271.5), disc(1278, 268.2, 8)),
         *screw(1244, 236, 11), *screw(1286, 236, 11),
         shape(sand(0.48), box(1222, 181, 1269, 215)),
-        # the plate at the back that carries the stock
-        shape(sand(0.52), ring([(413, 215), (448, 215), (448, 296, 6), (413, 296)])),
-        *screw(430, 239, 9.5), *screw(430, 281, 9.5),
-        shape(STEEL[1], disc(430, 318, 16)), shape(STEEL[0], disc(430, 318, 9)),
         # the forearm: its flat side, the slanted cuts under it and the shallow trough below
         shape(sand(0.76), ring([(1311, 290), (1445, 296, 12), (1475, 273), (1780, 273), (1780, 323), (1206, 323), (1206, 290)]), *SLOTS),
         shape(sand(0.62), ring([(1206, 322), (1780, 322), (1780, 334, 12), (1740, 343), (1712, 352), (1206, 352)]), *VENTS),
         shape(sand(0.3), ring([(1675, 330, 3), (1745, 330, 2), (1745, 334, 2), (1700, 342, 3), (1676, 341, 3)])),
         shape(sand(0.56), box(1262, 362, 1626, 388, 13)),
+        "</g>",
         # the strip that closes the charging handle's slot on this side
         shape(STEEL[1], ring([(431, 352, 3), (747, 352), (751, 348.5), (809, 348.5), (814, 352), (955, 352), (955, 375), (814, 375), (809, 378.5), (751, 378.5), (747, 375), (431, 375, 3)])),
-        # where the upper part ends and the grip frame begins
-        line(sand(0.16), 2.4, "M493,215 L493,288 Q493,293 498,296 L556,331 Q562,335 570,335 L667,335 Q675,335 675,343 L675,383 Q675,388 679,391 L690,399 Q694,402 700,402 "
-                              "L805,402 L815,407.5 L845,407.5 Q858,408 866,425"),
-        shape(sand(0.56), disc(845, 427, 21)), shape(STEEL[1], disc(845, 427, 12)), shape(RIVET, disc(845, 427, 6)),
+        shape(sand(0.56), disc(845, 427, 21)), shape(SILVER, disc(845, 427, 12)),
         *rivets(*((477 + 72.4 * k, 205) for k in range(6)), *((878 + 96.6 * k, 414) for k in range(9)), (1650, 341)),
         shape(STEEL[1], *(disc(x, y, 5) for x, y in ((611, 424), (643, 441), (619, 461), (675, 459), (695, 418))), disc(799, 428, 7), disc(769, 462, 6.5)),
         shape(sand(0.7), ring([(1081, 428), (1085, 418, 3), (1151, 418, 3), (1155, 428)])),
@@ -170,7 +183,7 @@ def selector():
 
 
 def trigger():
-    return [shape(STEEL[2], "M680,468 L694,468 C689,500 690,535 703,554 L697,558 C680,540 675,505 680,468 Z")]
+    return [shape(STEEL[2], "M672,468 L692,468 C680,490 675,522 683,550 C684,555 677,558 674,553 C661,530 660,494 672,468 Z")]
 
 
 def bolt():
@@ -263,23 +276,40 @@ def gas_block():
 
 # ---------------------------------------------------------------- stock tube, bipod, belt and pouches
 
+def stock_plate():
+    """Closes the back of the receiver and carries the tube."""
+    return [shape(sand(0.52), ring([(413, 215), (449, 199.6), (449, 351), (413, 351)])),
+            *screw(430, 239, 9.5), *screw(430, 281, 9.5), shape(STEEL[1], disc(430, 318, 16)), shape(STEEL[0], disc(430, 318, 9))]
+
+
 def stock_tube():
     return [shape(sand(0.46), box(196, 236, 416, 292, 4)), shape(sand(0.3), *(box(214 + 36 * k, 283, 226 + 36 * k, 293, 2) for k in range(5)))]
 
 
-def leg(far=False):
-    """Folded back along the forearm. The leg is eight-sided, so its middle face stands out."""
-    d = 0.18 if far else 0
-    return [shape(STEEL[1], ring([(1310, 440, 4), (1352, 440), (1352, 470), (1310, 470, 4), (1318, 461), (1310, 455), (1318, 449)])),
-            shape(sand(0.52 - d), box(1346, 437, 1742, 473)), shape(sand(0.74 - d), box(1346, 446, 1742, 464)),
-            shape(STEEL[2], box(1338, 434, 1364, 476, 4), box(1738, 443, 1796, 467, 8)),
-            *([] if far else [shape(STEEL[3], box(1624, 441, 1676, 461, 4))])]
+def stock():
+    """The issued stock with its ribbed rubber pad."""
+    slot = ring([(119, 332, 7), (135, 332, 7), (138, 399, 5), (122, 399, 5)])
+    return [shape(STEEL[2], ring([(70, 210, 10), (90, 208), (118, 467), (96, 466, 10), (76, 425, 14), (62, 260, 30)])),
+            shape(sand(0.7), ring([(84, 208, 4), (411, 209, 5), (411, 312), (390, 350, 12), (376, 357, 8), (190, 383, 14), (143, 461, 10), (112, 468, 4), (90, 425)]), slot),
+            # the lower half runs in below the cheek rest
+            shape(sand(0.6), ring([(92, 278), (352, 278), (411, 252), (411, 312), (390, 350, 12), (376, 357, 8), (190, 383, 14), (143, 461, 10), (112, 468, 4), (90, 425)]), slot),
+            shape(sand(0.42), ring([(95, 299, 5), (390, 299, 5), (366, 344, 8), (184, 372, 12), (136, 450, 6), (119, 450, 6), (104, 415)]), slot),
+            shape(sand(0.7), ring([(171, 337, 3), (292, 294), (296, 290), (327, 290, 3), (335, 312, 4), (302, 322), (292, 339, 8), (268, 334), (230, 335), (174, 347, 3)]))]
+
+
+def leg():
+    """Folded back along the forearm and seen from the side, where the near leg hides the far one."""
+    return [shape(STEEL[1], ring([(1310, 432, 5), (1330, 432, 4), (1352, 443), (1352, 467), (1330, 478, 4), (1310, 478, 5)])),
+            shape(STEEL[3], box(1344, 443, 1450, 467)),
+            shape(sand(0.66), box(1440, 437, 1748, 473, 3)),
+            shape(STEEL[2], box(1428, 433, 1456, 477, 4), box(1738, 441, 1798, 469, 12))]
 
 
 def bipod_mount():
-    return [shape(STEEL[2], ring([(1716, 346, 4), (1768, 344, 4), (1776, 352, 4), (1776, 396, 4), (1764, 400), (1802, 420, 10), (1819, 446, 10), (1820, 492, 3), (1808, 492, 3), (1802, 474), (1764, 474), (1758, 506, 3),
-                                  (1750, 506, 3), (1749, 440, 10), (1723, 406), (1714, 400, 4)])),
-            shape(STEEL[4], box(1727, 352, 1762, 392, 3)), shape(STEEL[0], disc(1784, 425, 6)), shape(STEEL[5], disc(*BIPOD_PIVOT, 6))]
+    """The collar around the gas tube and the arm with the legs' axle."""
+    x, y = BIPOD_PIVOT
+    return [shape(STEEL[2], ring([(1724, 390), (1770, 390), (1812, 424, 14), (1812, 480, 12), (1760, 480, 10), (1756, 428, 12), (1724, 402)])),
+            shape(STEEL[3], box(1716, 344, 1777, 400, 6)), shape(STEEL[4], disc(x, y, 9))]
 
 
 def links():
@@ -312,7 +342,8 @@ PARTS = {
     "forearm_inner": forearm_inner, "receiver": receiver, "dust_cover": dust_cover, "selector": selector, "trigger": trigger, "bolt": bolt,
     "feed_tray": feed_tray, "top_cover": top_cover, "cover_rail": cover_rail, "cover_riser": cover_riser, "handguard": handguard, "side_rail": side_rail,
     "barrel_16": barrel, "barrel_13": lambda: barrel(True), "gas_block": gas_block, "stock_tube": stock_tube,
-    "bipod_mount": bipod_mount, "bipod_leg": leg, "bipod_leg_far": lambda: leg(True),
+    "stock_plate": stock_plate, "stock": stock, "receiver_joint": receiver_joint, "stock_rail": stock_rail,
+    "bipod_mount": bipod_mount, "bipod_leg": leg,
     "links": links, "pouch_100": lambda: pouch(846), "pouch_50": lambda: pouch(700),
 }
 

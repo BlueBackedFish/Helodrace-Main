@@ -2,6 +2,10 @@
 <LanguageData>
   <HDG_M250_Receiver.label>M250 총몸</HDG_M250_Receiver.label>
   <HDG_M250_Receiver.description>강철 레일을 따라 리벳으로 이은 알루미늄 총몸으로, 총열덮개 아래쪽 절반과 한 덩어리입니다. 쏠 때마다 총열과 노리쇠가 함께 전용 용수철을 누르며 뒤로 밀려 6.8mm 탄약의 반동을 누그러뜨립니다. 점사 사이에는 노리쇠가 뒤에 걸려 있어 총열 속으로 바람이 통하고, 왼쪽의 장전 손잡이는 쏘는 동안 움직이지 않습니다.</HDG_M250_Receiver.description>
+  <HDG_M250_StockTube.label>M250 개머리판 튜브</HDG_M250_StockTube.label>
+  <HDG_M250_StockTube.description>총몸 뒤쪽의 짧은 세로 레일에 나사 두 개로 조여 총몸 뒤를 막는 판과, 길이를 조절하는 개머리판을 끼우는 튜브입니다. 복좌 용수철이 총몸 안에 있어 튜브 속은 비어 있습니다.</HDG_M250_StockTube.description>
+  <HDG_M250_Stock.label>M250 개머리판</HDG_M250_Stock.label>
+  <HDG_M250_Stock.description>보급형 총에 달리는 황갈색 폴리머 개머리판으로, 튜브 위에서 밀어 방탄복에 맞게 길이를 조절합니다. 골이 진 두꺼운 고무판이 긴 연사의 반동을 어깨에 고르게 나누고, 아래쪽 구멍으로 멜빵을 꿸 수 있습니다.</HDG_M250_Stock.description>
   <HDG_M250_TopCover.label>M250 높임 레일 급탄 덮개</HDG_M250_TopCover.label>
   <HDG_M250_TopCover.description>오른쪽 모서리의 경첩으로 옆으로 열려, 위에 얹은 조준경에 걸리지 않는 급탄 덮개입니다. 총몸 뒤쪽까지 걸친 높은 레일이 조준경을 눈높이에 맞춥니다. 옆면의 창으로 급탄판에 탄띠가 걸려 있는지 볼 수 있습니다.</HDG_M250_TopCover.description>
   <HDG_M250_TopCover_Low.label>M250 낮은 레일 급탄 덮개</HDG_M250_TopCover_Low.label>
@@ -16,8 +20,10 @@
   <HDG_M250_Handguard.description>총열 위로 총몸에 나사로 고정하는 총열덮개 위쪽 절반입니다. 비스듬한 창으로 열이 빠져나가고, 윗면 레일은 총몸 레일과 높이가 같습니다.</HDG_M250_Handguard.description>
   <HDG_M250_SideRail.label>M250 측면 레일</HDG_M250_SideRail.label>
   <HDG_M250_SideRail.description>총열덮개 옆면의 M-LOK 홈에 나사로 고정하는 알루미늄 MIL-STD-1913 레일입니다. 조명이나 조준 레이저를 답니다.</HDG_M250_SideRail.description>
-  <HDG_M250_Bipod.label>M250 양각대</HDG_M250_Bipod.label>
-  <HDG_M250_Bipod.description>가스관을 감싼 강철 축에 황갈색 알루미늄 다리를 단 가벼운 양각대입니다. 다리는 총열덮개를 따라 뒤로 접히고, 다리마다 달린 누름쇠로 길이를 맞춥니다.</HDG_M250_Bipod.description>
+  <HDG_M250_BipodMount.label>M250 양각대 연결부</HDG_M250_BipodMount.label>
+  <HDG_M250_BipodMount.description>총열덮개 바로 앞에서 가스관을 감싸는 강철 고리로, 양각대 다리의 축을 잡는 팔이 달려 있습니다. 다리를 떼어 내도 총에 그대로 남습니다.</HDG_M250_BipodMount.description>
+  <HDG_M250_Bipod.label>M250 양각대 다리</HDG_M250_Bipod.label>
+  <HDG_M250_Bipod.description>연결부의 축에 거는 황갈색 알루미늄 다리 한 쌍으로, 끝에 강철 발이 달려 있습니다. 총열덮개를 따라 뒤로 접히고, 다리마다 달린 고리가 밀어 넣는 아래쪽 절반을 고정합니다.</HDG_M250_Bipod.description>
   <HDG_M250_Pouch_100.label>M250 100발 탄띠 주머니</HDG_M250_Pouch_100.label>
   <HDG_M250_Pouch_100.description>딱딱한 검은 급탄 상자를 천으로 감싼 주머니로, 링크로 이은 6.8mm 탄약 백 발이 들어갑니다. 총몸 아래 걸쇠에 매달며, 금속 상자처럼 달그락거리지 않습니다.</HDG_M250_Pouch_100.description>
   <HDG_M250_Pouch_50.label>M250 50발 탄띠 주머니</HDG_M250_Pouch_50.label>

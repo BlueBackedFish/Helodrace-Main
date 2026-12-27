@@ -27,23 +27,16 @@
     "g_m250_bipod_leg": {
       "file": "HDG_M250_BipodLeg.png",
       "x": 1470,
-      "y": 434,
-      "w": 486,
-      "h": 42
-    },
-    "g_m250_bipod_leg_far": {
-      "file": "HDG_M250_BipodLegFar.png",
-      "x": 1470,
-      "y": 434,
-      "w": 486,
-      "h": 42
+      "y": 432,
+      "w": 488,
+      "h": 46
     },
     "g_m250_bipod_mount": {
       "file": "HDG_M250_BipodMount.png",
-      "x": 1874,
+      "x": 1876,
       "y": 344,
-      "w": 106,
-      "h": 162
+      "w": 96,
+      "h": 136
     },
     "g_m250_bolt": {
       "file": "HDG_M250_Bolt.png",
@@ -136,6 +129,13 @@
       "w": 267,
       "h": 56
     },
+    "g_m250_receiver_joint": {
+      "file": "HDG_M250_ReceiverJoint.png",
+      "x": 644,
+      "y": 215,
+      "w": 361,
+      "h": 202
+    },
     "g_m250_selector": {
       "file": "HDG_M250_Selector.png",
       "x": 708,
@@ -149,6 +149,27 @@
       "y": 272,
       "w": 183,
       "h": 50
+    },
+    "g_m250_stock": {
+      "file": "HDG_M250_Stock.png",
+      "x": 223,
+      "y": 208,
+      "w": 348,
+      "h": 260
+    },
+    "g_m250_stock_plate": {
+      "file": "HDG_M250_StockPlate.png",
+      "x": 573,
+      "y": 199,
+      "w": 36,
+      "h": 152
+    },
+    "g_m250_stock_rail": {
+      "file": "HDG_M250_StockRail.png",
+      "x": 580,
+      "y": 232,
+      "w": 32,
+      "h": 68
     },
     "g_m250_stock_tube": {
       "file": "HDG_M250_StockTube.png",
@@ -166,10 +187,10 @@
     },
     "g_m250_trigger": {
       "file": "HDG_M250_Trigger.png",
-      "x": 838,
+      "x": 823,
       "y": 468,
-      "w": 25,
-      "h": 90
+      "w": 29,
+      "h": 88
     }
   }
 }

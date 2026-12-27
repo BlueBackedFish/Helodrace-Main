@@ -45,6 +45,12 @@ public sealed partial class Checks
         List<GraphWeaponPartDef> spear = Def<GraphWeaponFrameDef>("HDG_Frame_M7").defaultParts.ToList(), saw = Def<GraphWeaponFrameDef>("HDG_Frame_M249").defaultParts.ToList();
         Check(Fit(issued, S + "Magazine_25") == null && Fit(issued, S + "Barrel_13") == null && Fit(issued, "HDG_M249_Barrel_E2") == null && Fit(spear, M + "Barrel_16") == null && Fit(saw, M + "Pouch_100") == null,
             "Barrels, magazines and pouches do not cross between the M250, the M7 and the M249");
+        List<GraphWeaponPartDef> folding = Fit(issued, S + "StockTube"), foldingFull = Fit(folding, A + "Stock_SLK");
+        Check(folding != null && !folding.Contains(Part(M + "StockTube")) && foldingFull != null && GraphWeaponAssembly.Solve(foldingFull).nodes.All(n => n.supported) && Works(foldingFull).CanFire
+            && Fit(folding, M + "Stock") != null && frame.AvailableParts.Contains(Part(S + "StockTube")) && !Def<GraphWeaponFrameDef>("HDG_Frame_M7").AvailableParts.Contains(Part(M + "StockTube")), "The M7's folding stock tube takes the place of the M250's own on the rail at the back");
+        List<GraphWeaponPartDef> legless = issued.Where(p => p != Part(M + "Bipod")).ToList();
+        Check(Part(M + "BipodMount").required && !Part(M + "Bipod").required && Works(legless).CanFire && Fit(legless, M + "Bipod") != null
+            && issued.IndexOf(Part(M + "BipodMount")) >= 0, "The bipod's legs come off and its mount stays");
         foreach (string name in new[] { "Pouch_50", "Pouch_100" })
             Check(Part(M + name).magazineStack.rounds.Count == 9 && Part(M + name).label.Length > 0, $"The {name} shows its belt climbing to the feed tray");
 
@@ -73,7 +79,7 @@ public sealed partial class Checks
             return gun.GetComp<CompGraphModularWeapon>();
         }
         CompGraphModularWeapon graph = null;
-        foreach ((string name, List<GraphWeaponPartDef> parts) in new[] { ("a1", light), ("low", low), ("nato", natoFull), ("issued", issued) })
+        foreach ((string name, List<GraphWeaponPartDef> parts) in new[] { ("a1", light), ("low", low), ("nato", natoFull), ("folding", foldingFull), ("issued", issued) })
         {
             graph = Hand(parts);
             Aim();
