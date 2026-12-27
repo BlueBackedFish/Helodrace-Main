@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_ACM_BlackoutEmitter.label>ACM 암막 발생기</HD_ACM_BlackoutEmitter.label>
+  <HD_ACM_BlackoutEmitter.description>연막통처럼 바닥에 놓고 쓰는 납작한 ACM(Archotech Counter Measure)이다. 연기는 나지 않는다. 대신 짧은 안테나에서 거친 신호가 퍼지며, 그쪽을 보는 사람은 전지가 다할 때까지 아무것도 보지 못한다.</HD_ACM_BlackoutEmitter.description>
+</LanguageData>

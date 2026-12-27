@@ -21,15 +21,81 @@
       <li>EdgeWalkIn</li>
     </arriveModes>
     <letterLabelEnemy>ACM raid (test)</letterLabelEnemy>
-    <arrivalTextEnemy>They will prepare for a while, then attack.\n\nSome of them carry Archotech Counter Measures on their backs. Nothing around a carrier can be seen while the device runs.</arrivalTextEnemy>
+    <arrivalTextEnemy>They will prepare for a while, then attack.\n\nThey bring Archotech Counter Measures. Once a blackout emitter stands on the ground, nothing around it can be seen until it is destroyed or its batteries run down.</arrivalTextEnemy>
     <modExtensions>
       <li Class="Helodrace.Foundation.AcmRaidExtension">
-        <device>HD_Apparel_ACM_TargetDenial</device>
-        <raidersPerDevice>12</raidersPerDevice>
-        <maxDevices>2</maxDevices>
-        <jamRadius>7</jamRadius>
+        <wornDevice>HD_Apparel_ACM_TargetDenial</wornDevice>
+        <raidersPerWornDevice>12</raidersPerWornDevice>
+        <maxWornDevices>2</maxWornDevices>
+        <jammer>HD_ACM_BlackoutEmitter</jammer>
+        <jammers>2</jammers>
       </li>
     </modExtensions>
   </RaidStrategyDef>
+
+  <!-- Carried by raiders and put on the ground, where it starts by itself. It cannot be taken: dropped from an inventory
+       it is destroyed (destroyOnDrop). No recipe, research or trader: how the player unlocks ACM equipment is not decided. -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>HD_ACM_BlackoutEmitter</defName>
+    <label>ACM blackout emitter</label>
+    <description>A squat Archotech Counter Measure that is set on the ground like a smoke pot. It gives off no smoke. A crude signal spreads from the short antenna instead, and whoever looks that way sees nothing until the batteries run down.</description>
+    <graphicData>
+      <texPath>Buildings/Security/HD_ACM_BlackoutEmitter</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.1,1.1)</drawSize>
+    </graphicData>
+    <techLevel>Industrial</techLevel>
+    <tradeability>None</tradeability>
+    <destroyOnDrop>true</destroyOnDrop>
+    <rotatable>false</rotatable>
+    <passability>PassThroughOnly</passability>
+    <pathCost>30</pathCost>
+    <fillPercent>0.2</fillPercent>
+    <statBases>
+      <MaxHitPoints>120</MaxHitPoints>
+      <Mass>14</Mass>
+      <Flammability>0.3</Flammability>
+      <Beauty>-5</Beauty>
+    </statBases>
+    <building>
+      <claimable>false</claimable>
+      <alwaysDeconstructible>true</alwaysDeconstructible>
+      <expandHomeArea>false</expandHomeArea>
+      <destroySound>BuildingDestroyed_Metal_Small</destroySound>
+    </building>
+    <comps>
+      <li Class="Helodrace.Foundation.CompProperties_AcmJammer">
+        <radius>7</radius>
+        <!-- 8 hours. 0 would run until the device is destroyed. -->
+        <activeTicks>20000</activeTicks>
+        <spreadTicks>300</spreadTicks>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <JobDef>
+    <defName>HD_SetUpAcmJammer</defName>
+    <driverClass>Helodrace.Foundation.JobDriver_SetUpAcmJammer</driverClass>
+    <reportString>setting up an ACM blackout emitter.</reportString>
+  </JobDef>
+
+  <!-- The screen turning into the camera feed. -->
+  <SoundDef>
+    <defName>HD_ACM_FeedOn</defName>
+    <context>MapOnly</context>
+    <maxSimultaneous>1</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>true</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Foundation/HD_ACM_FeedOn</clipPath>
+          </li>
+        </grains>
+        <volumeRange>10~10</volumeRange>
+        <pitchRange>1~1</pitchRange>
+      </li>
+    </subSounds>
+  </SoundDef>
 
 </Defs>

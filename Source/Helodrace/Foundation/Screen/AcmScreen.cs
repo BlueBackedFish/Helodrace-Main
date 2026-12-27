@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Verse;
+using Verse.Sound;
 using Rect = Waylith.Math.Rect;
 using Vector2 = System.Numerics.Vector2;
 
@@ -26,8 +27,6 @@ namespace Helodrace.Foundation
             /// <summary>Centre in fractions of the screen, or <see cref="Cell"/> on the map.</summary>
             public Vector2 Center;
             public IntVec3 Cell;
-            /// <summary>Carries the circle along; the jam ends when it leaves the map.</summary>
-            public Thing Anchor;
             public bool OnMap;
             /// <summary>In map cells, or a fraction of the screen height.</summary>
             public float Radius;
@@ -41,7 +40,7 @@ namespace Helodrace.Foundation
             {
                 get
                 {
-                    Vector2 center = OnMap ? (Anchor?.DrawPos ?? Cell.ToVector3Shifted()).MapToUIPosition().ToNative()
+                    Vector2 center = OnMap ? Cell.ToVector3Shifted().MapToUIPosition().ToNative()
                         : new Vector2(Center.X * UI.screenWidth, Center.Y * UI.screenHeight);
                     float radius = Radius * (OnMap ? UI.CurUICellSize() : UI.screenHeight);
                     return new Rect(center.X - radius, center.Y - radius, radius * 2f, radius * 2f);
@@ -64,6 +63,12 @@ namespace Helodrace.Foundation
         /// <summary>The only thing the drawing and input hooks read while nothing runs.</summary>
         internal static bool Any;
         internal static int FeedStartTick;
+
+        /// <summary>Length of the switching-on effect, in real seconds.</summary>
+        internal const float PowerOnSeconds = 1.4f;
+        private static double powerOnStart = double.NegativeInfinity;
+        /// <summary>Real seconds since the feed was switched on with its effect.</summary>
+        internal static float SincePowerOn => (float)Math.Min(Waylith.Time.RealtimeSinceStartupAsDouble - powerOnStart, 1000.0);
 
         private static Map map;
         private static bool feed;
@@ -94,12 +99,19 @@ namespace Helodrace.Foundation
             => hiddenShare >= 0.6f ? 0 : hiddenShare >= 0.35f ? 1 : hiddenShare >= 0.15f ? 2 : hiddenShare > 0f ? 3 : MaxSignal;
 
         /// <summary>
-        /// Starts the feed, or changes the remaining time of the running one without resetting its recording time. Returns false when the map is not the one on screen.
+        /// Starts the feed, or changes the remaining time of the running one without resetting its recording time.
+        /// With powerOn a feed that was off comes up like a camera being switched on, with a sound. Returns false when the
+        /// map is not the one on screen.
         /// </summary>
-        public static bool StartFeed(Map onMap, int durationTicks = 0)
+        public static bool StartFeed(Map onMap, int durationTicks = 0, bool powerOn = false)
         {
             if (!Begin(onMap)) return false;
-            if (!feed) FeedStartTick = GenTicks.TicksGame;
+            if (!feed)
+            {
+                FeedStartTick = GenTicks.TicksGame;
+                powerOnStart = powerOn ? Waylith.Time.RealtimeSinceStartupAsDouble : double.NegativeInfinity;
+                if (powerOn) DefDatabase<SoundDef>.GetNamed("HD_ACM_FeedOn").PlayOneShotOnCamera();
+            }
             feed = true;
             feedUntilTick = Until(durationTicks);
             return true;
@@ -118,11 +130,6 @@ namespace Helodrace.Foundation
         /// </summary>
         public static int JamMapCircle(Map onMap, IntVec3 center, float radiusCells, float strength = 1f, int durationTicks = 0, bool blockInput = false)
             => Add(onMap, new Jam { Cell = center, OnMap = true, Radius = radiusCells }, strength, durationTicks, blockInput);
-
-        /// <summary>As <see cref="JamMapCircle"/>, around a thing on the map that the circle follows.</summary>
-        public static int JamAround(Map onMap, Thing anchor, float radiusCells, float strength = 1f, int durationTicks = 0, bool blockInput = false)
-            => anchor?.Spawned != true || anchor.Map != onMap ? 0
-                : Add(onMap, new Jam { Anchor = anchor, OnMap = true, Radius = radiusCells }, strength, durationTicks, blockInput);
 
         /// <summary>
         /// Hides a circle of the screen above every window. The centre is in fractions of the screen from the top left, the
@@ -145,6 +152,12 @@ namespace Helodrace.Foundation
         {
             Jam jam = Find(handle);
             if (jam != null) jam.Strength = Clamp01(strength);
+        }
+
+        public static void SetJamRadius(int handle, float radius)
+        {
+            Jam jam = Find(handle);
+            if (jam != null) jam.Radius = Math.Max(radius, 0f);
         }
 
         public static void StopJam(int handle)
@@ -176,8 +189,7 @@ namespace Helodrace.Foundation
             for (int i = Jams.Count - 1; i >= 0; i--)
             {
                 Jam jam = Jams[i];
-                if (now >= jam.UntilTick || jam.Window != null && !jam.Window.IsOpen
-                    || jam.Anchor != null && (!jam.Anchor.Spawned || jam.Anchor.Map != map)) Jams.RemoveAt(i);
+                if (now >= jam.UntilTick || jam.Window != null && !jam.Window.IsOpen) Jams.RemoveAt(i);
             }
             Settle();
             return Any;

@@ -16,7 +16,7 @@ namespace Helodrace.Foundation
         private static void ToggleFeed()
         {
             if (AcmScreen.FeedActive) AcmScreen.StopFeed();
-            else AcmScreen.StartFeed(Find.CurrentMap);
+            else AcmScreen.StartFeed(Find.CurrentMap, powerOn: true);
         }
 
         [DebugAction(Category, "Next jamming strength", allowedGameStates = AllowedGameStates.PlayingOnMap)]

@@ -30,9 +30,53 @@ namespace Helodrace.Foundation
             if (!Repainting || !AcmScreen.FeedActive) return;
             double now = Waylith.Time.RealtimeSinceStartupAsDouble;
             UnityEngine.Color before = GUI.color;
+            float since = AcmScreen.SincePowerOn;
             if (RaidSettings.AcmCrtEffect) DrawCrt(now);
-            DrawViewfinder(AcmScreen.Signal, now);
+            DrawViewfinder(AcmScreen.Signal, now, Ease((since - 0.6f) / (AcmScreen.PowerOnSeconds - 0.6f)));
+            if (since < AcmScreen.PowerOnSeconds) DrawPowerOn(since);
             GUI.color = before;
+        }
+
+        /// <summary>From 0 to 1, slowing down towards the end.</summary>
+        private static float Ease(float value)
+        {
+            float rest = 1f - Math.Clamp(value, 0f, 1f);
+            return 1f - rest * rest * rest;
+        }
+
+        /// <summary>
+        /// The picture cuts to black, a bright line runs across the middle and opens up into the picture. Without the CRT
+        /// effect it only fades in from black.
+        /// </summary>
+        private static void DrawPowerOn(float since)
+        {
+            const float cut = 0.12f, lineEnd = 0.34f, openEnd = 0.72f;
+            float width = UI.screenWidth, height = UI.screenHeight, middle = height * 0.5f;
+            var screen = new Rect(0f, 0f, width, height);
+            if (since < cut)
+            {
+                AcmScreenArt.Fill(screen, new Color(0f, 0f, 0f, since / cut));
+                return;
+            }
+            if (!RaidSettings.AcmCrtEffect)
+            {
+                if (since < openEnd) AcmScreenArt.Fill(screen, new Color(0f, 0f, 0f, 1f - Ease((since - lineEnd) / (openEnd - lineEnd))));
+                return;
+            }
+            float opened = Ease((since - lineEnd) / (openEnd - lineEnd));
+            float half = middle * opened;
+            if (opened < 1f)
+            {
+                AcmScreenArt.Fill(new Rect(0f, 0f, width, middle - half), Color.black);
+                AcmScreenArt.Fill(new Rect(0f, middle + half, width, middle - half), Color.black);
+                float line = width * Ease((since - cut) / (lineEnd - cut));
+                var glow = new Color(0.86f, 1f, 0.92f, 0.85f * (1f - opened));
+                AcmScreenArt.Fill(new Rect((width - line) * 0.5f, middle - half - 1.5f, line, 3f), glow);
+                AcmScreenArt.Fill(new Rect((width - line) * 0.5f, middle + half - 1.5f, line, 3f), glow);
+            }
+            // The tube glows and settles; kept low so that it does not flash.
+            float haze = 0.28f * (1f - Ease((since - lineEnd) / (AcmScreen.PowerOnSeconds - lineEnd)));
+            if (half > 0f) AcmScreenArt.Fill(new Rect(0f, middle - half, width, half * 2f), new Color(0.8f, 1f, 0.88f, haze));
         }
 
         private static void DrawCrt(double now)
@@ -50,21 +94,25 @@ namespace Helodrace.Foundation
             AcmScreenArt.Draw(screen, AcmScreenArt.Vignette, Color.white);
         }
 
-        /// <summary>What a camcorder lays over its picture: lens ring, corner frame, recording time, signal and clock.</summary>
-        private static void DrawViewfinder(int signal, double now)
+        /// <summary>What a camcorder lays over its picture: lens ring, corner frame, recording time, signal and clock.
+        /// While switching on, shown rises to 1: the ring focuses, the corners move out and the signal is found.</summary>
+        private static void DrawViewfinder(int signal, double now, float shown)
         {
+            if (shown <= 0f) return;
             float width = UI.screenWidth, height = UI.screenHeight;
-            float ring = height * 0.74f;
+            float ring = height * (0.74f + 0.2f * (1f - shown)), inset = 12f + 70f * (1f - shown);
             AcmScreenArt.Draw(new Rect((width - ring) * 0.5f, (height - ring) * 0.5f, ring, ring), AcmScreenArt.Ring,
-                new Color(Ink.r, Ink.g, Ink.b, 0.55f));
-            Corner(12f, 12f, 1f, 1f);
-            Corner(width - 12f, 12f, -1f, 1f);
-            Corner(12f, height - 12f, 1f, -1f);
-            Corner(width - 12f, height - 12f, -1f, -1f);
+                new Color(Ink.r, Ink.g, Ink.b, 0.55f * shown));
+            Corner(inset, inset, 1f, 1f);
+            Corner(width - inset, inset, -1f, 1f);
+            Corner(inset, height - inset, 1f, -1f);
+            Corner(width - inset, height - inset, -1f, -1f);
             var faint = new Color(Ink.r, Ink.g, Ink.b, 0.5f);
             AcmScreenArt.Fill(new Rect(width * 0.5f - 11f, height * 0.5f - 1f, 22f, 2f), faint);
             AcmScreenArt.Fill(new Rect(width * 0.5f - 1f, height * 0.5f - 11f, 2f, 22f), faint);
 
+            // The texts wait until the corners are out of their way.
+            if (shown < 0.85f) return;
             int second = Math.Max(0, GenTicks.TicksGame - AcmScreen.FeedStartTick) / GenTicks.TicksPerRealSecond;
             if (second != timerSecond)
             {
@@ -92,7 +140,8 @@ namespace Helodrace.Foundation
             for (int i = 0; i < AcmScreen.MaxSignal; i++)
             {
                 float bar = 7f + i * 5f;
-                AcmScreenArt.Fill(new Rect(left + 18f + i * 9f, bottom - bar, 6f, bar), i < signal ? Ink : Unlit);
+                bool lit = i < signal && shown > 0.86f + i * 0.045f;
+                AcmScreenArt.Fill(new Rect(left + 18f + i * 9f, bottom - bar, 6f, bar), lit ? Ink : Unlit);
             }
         }
 

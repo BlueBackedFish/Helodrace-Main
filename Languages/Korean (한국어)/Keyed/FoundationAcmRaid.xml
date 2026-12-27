@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HD_AcmRaid_DebugFailed>ACM 테스트 습격을 보낼 수 있는 적대적인 인간 세력이 없습니다.</HD_AcmRaid_DebugFailed>
+  <HD_AcmJammer_Running>주변을 가리는 중.</HD_AcmJammer_Running>
+  <HD_AcmJammer_RunningFor>주변을 가리는 중. 남은 전지: {0}.</HD_AcmJammer_RunningFor>
+  <HD_AcmJammer_Spent>전지가 다 떨어졌음.</HD_AcmJammer_Spent>
 </LanguageData>

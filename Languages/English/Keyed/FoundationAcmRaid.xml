@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HD_AcmRaid_DebugFailed>No hostile human faction can send the ACM test raid.</HD_AcmRaid_DebugFailed>
+  <HD_AcmJammer_Running>Blacking out its surroundings.</HD_AcmJammer_Running>
+  <HD_AcmJammer_RunningFor>Blacking out its surroundings. Batteries last another {0}.</HD_AcmJammer_RunningFor>
+  <HD_AcmJammer_Spent>Batteries spent.</HD_AcmJammer_Spent>
 </LanguageData>
