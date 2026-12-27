@@ -15,12 +15,17 @@ namespace Helodrace.Foundation
             if (CompAcmJammer.CanStandOn(jammer, UI.MouseCell(), Find.CurrentMap)) GenSpawn.Spawn(jammer, UI.MouseCell(), Find.CurrentMap);
         }
 
-        /// <summary>Games started before the faction existed get it here.</summary>
+        /// <summary>
+        /// Games started before the faction existed get it here. It is made hostile: for a faction at peace with the player
+        /// the game would silently pick another one to raid.
+        /// </summary>
         private static Faction Foundation()
         {
             FactionDef def = FactionDef.Named("HD_FoundationFaction");
             if (Find.FactionManager.FirstFactionOfDef(def) == null) FactionGenerator.CreateFactionAndAddToManager(def);
-            return Find.FactionManager.FirstFactionOfDef(def);
+            Faction foundation = Find.FactionManager.FirstFactionOfDef(def);
+            if (!foundation.HostileTo(Faction.OfPlayer)) foundation.SetRelationDirect(Faction.OfPlayer, FactionRelationKind.Hostile, false);
+            return foundation;
         }
 
         [DebugAction("Helodrace/Foundation ACM", "ACM stage raid (test)", allowedGameStates = AllowedGameStates.PlayingOnMap)]
