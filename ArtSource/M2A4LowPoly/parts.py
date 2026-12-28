@@ -9,6 +9,7 @@ REMOVE = {                                   # base nodes (index in model.gltf) 
     'M3 roof hatch with periscopes in it': [195, 196, 197, 198, 199, 200, 201, 202, 203, 204],
     'single-lens driver camera': [299, 300],
     'light tow eyes, front': [247, 249, 252, 253], 'light tow eyes, rear': [241, 243, 244, 245],
+    'box hoods over the tail lights': [178, 182],
     'missile, launch tube and spent tube lying beside the vehicle': [261, 262, 264, 266, 268, 270, 272, 274, 276, 279, 280, 282, 284, 286, 288, 290, 292, 294, 297],
 }
 KITS = {'brat': 'root', 'turret_blocks': 'turret', 'iron_fist': 'turret', 'cooling_unit': 'root'}         # detachable: node that carries it
@@ -66,6 +67,15 @@ def shoulder():
     p = [box(-.14, .14, -.20, .20, -.02, .03)] + [box(-.12, .12, y - .025, y + .025, .03, .055) for y in (-.12, 0, .12)]
     return join(*p).rot('y', a).move((1.20, -1.86, 1.50))
 pair('rear_shoulder_plate', shoulder(), step=1)
+
+# bent-plate guards over the tail lights and the aerial on the taller left one, laid out as the "A4" parts of the Broken Arrow M3A3
+def guard(top, t=.035):
+    return prism([(.89, 1.37), (.89 + t, 1.37), (.89 + t, top - t), (1.23 - t, top - t), (1.23 - t, 1.37), (1.23, 1.37), (1.23, top), (.89, top)], 'y', -2.33, -2.10)
+add('tail_light_guard_r', guard(1.66), step=1)
+add('tail_light_guard_r_wing', prism([(1.21, 1.40), (1.38, 1.26), (1.42, 1.26), (1.42, 1.55), (1.385, 1.55), (1.385, 1.31), (1.21, 1.45)], 'y', -2.26, -2.10), step=1)
+add('tail_light_guard_l', guard(1.77).mirror(), step=1)
+add('rear_antenna_base', tube((-1.15, -2.2, 1.765), (-1.15, -2.2, 1.95), [(0, .06), (.12, .06), (.121, .04), (.5, .034), (1, .016)], 8), tone='metal')
+add('rear_antenna_whip', rod((-1.15, -2.2, 1.94), (-1.15, -2.2, 3.66), .012, 4), tone='dark')
 
 # ---------------------------------------------------------------- BRAT reactive armour
 # Layout measured on the Broken Arrow M3A3 (version 8 of the line-up, the one with the "A4" parts), which lies on this model at .8757 unit/m:

@@ -10,7 +10,7 @@ s.render.engine = 'BLENDER_WORKBENCH'; sh = s.display.shading; sh.light = 'FLAT'
 cam = O.new('camera', bpy.data.cameras.new('camera')); s.collection.objects.link(cam); s.camera = cam; cam.data.type = 'ORTHO'; cam.data.clip_end = 500; cam.data.ortho_scale = UNITS
 s.render.resolution_x = s.render.resolution_y = 2 * C
 turret = {o for o in O['turret'].children_recursive if o.type == 'MESH'}; hull = {o for o in O if o.type == 'MESH'} - turret
-skip = {o for o in turret if o.name in ('antenna_left', 'antenna_right')}                  # wires thinner than a pixel only swell the outline
+skip = {o for o in turret | hull if o.name in ('antenna_left', 'antenna_right', 'rear_antenna_whip')}                  # wires thinner than a pixel only swell the outline
 for i, o in enumerate(sorted(turret | hull, key=lambda o: o.name)): o.color = (*(((i * k) % 97 + 1) / 98 for k in (1, 23, 61)), 1)
 pivot = O['turret'].matrix_world.translation.copy()
 V = [o.matrix_world @ Vector(c) for o in hull for c in o.bound_box]; mid = Vector(((min(v.x for v in V) + max(v.x for v in V)) / 2, .63, .9))
@@ -24,6 +24,6 @@ def shoot(name, shown, at, right, up):
 for name, (fx, fy) in {'north': (0, 1), 'east': (1, 0), 'south': (0, -1), 'west': (-1, 0)}.items():
     # screen direction (fx, fy) is where the nose points; the camera stands to the south of the map
     ground_up = Vector((fx * -1, fy, 0)) if fx else Vector((0, fy, 0)); ground_up = Vector((-1, 0, 0)) if fx == 1 else Vector((1, 0, 0)) if fx == -1 else Vector((0, fy, 0))
-    right = ground_up.cross(Vector((0, 0, 1))); shoot('hull_' + name, hull, mid, right, ground_up * math.sin(e) + Vector((0, 0, math.cos(e))))
+    right = ground_up.cross(Vector((0, 0, 1))); shoot('hull_' + name, hull - skip, mid, right, ground_up * math.sin(e) + Vector((0, 0, math.cos(e))))
 shoot('turret_north', turret - skip, pivot, (1, 0, 0), (0, 1, 0))
 import json; json.dump(dict(canvas=C, units=UNITS, elevation=ELEVATION, turret_pivot_pixels={k[5:]: v for k, v in info.items() if k.startswith('hull')}), open(os.path.join(OUT, 'layers.json'), 'w'), indent=1)

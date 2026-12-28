@@ -2,17 +2,17 @@
  "tan": {
   "texture": 2048,
   "triangles_base_model": 23522,
-  "triangles_kept_from_base": 21548,
-  "triangles_new": 748,
+  "triangles_kept_from_base": 21460,
+  "triangles_new": 916,
   "triangles_by_kit": {
    "brat": 1888,
    "turret_blocks": 24,
    "iron_fist": 1168,
    "cooling_unit": 88
   },
-  "triangles_m2a4": 22296,
-  "triangles_full": 25464,
-  "new_parts": 68,
+  "triangles_m2a4": 22376,
+  "triangles_full": 25544,
+  "new_parts": 73,
   "warnings": []
  },
  "base_sha256": "8e460962d460cf56f56a77503b4b5cd8bd6388b0d2ff68574aca5d1393c09992",
@@ -44,6 +44,10 @@
    243,
    244,
    245
+  ],
+  "box hoods over the tail lights": [
+   178,
+   182
   ],
   "missile, launch tube and spent tube lying beside the vehicle": [
    261,
