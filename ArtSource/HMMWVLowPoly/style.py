@@ -22,7 +22,7 @@ SCHEMES = {                                                                     
     'olive': dict(COMMON, paint=OLIVE, canvas=OLIVE_CANVAS, seat=rgb('2c2f28', '383b32')),
     'mixed': dict(COMMON, paint=FDE, canvas=OLIVE_CANVAS, seat=rgb('2c2f28', '383b32')),
 }
-DEFAULT = 'tan'
+DEFAULT = 'tan'               # the user's choice, 2026-12-28; the .obj and .blend open with it
 FLUSH = ('hinge_', 'tailgate_hinge', 'door_')                             # lie on a wall: no bright top edge, it would be a stub from above
 ROLE = (-2, -1, 0, 1, 1, 2)                                                # paint:N -> steps off the strip's tone
 TAG = {'glass': 'glass:0', 'wall': 'dark:1', 'cabin': 'dark:3', 'edge': 'dark:1', 'under': 'dark:1', 'bay': 'dark:2', 'tire': 'dark:2', 'rim': 'dark:1', 'disc': 'paint:1', 'hub': 'paint:3'}

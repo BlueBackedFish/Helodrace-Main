@@ -52,7 +52,7 @@ python ArtSource/HMMWVLowPoly/compare_sheet.py ArtSource/HMMWVLowPoly/sprite Art
 
 - `../MH60MLowPoly`의 2026-12-28 사용자 결정을 따른다. 이어진 면은 한 색(띠 단위), 유리는 `#33424a`, 야한 노란 표식 없음. `../AGENTS.md`의 높이 채색·부품 둘레 경계선 규칙과 부딪치는 곳은 이 최근 결정을 따랐다.
 - 천(덮개와 문)은 차체와 다른 색표(`canvas`)를 쓴다. 천의 물결 주름은 형상에만 있고 색은 한 톤이며, 지지대 자리만 옆에서 옆까지 이어지는 밝은 띠다.
-- `tan`은 MH-60M DAP과 같은 따뜻한 FDE에 조금 탁한 천, `olive`는 BearCat 시안과 같은 올리브, `mixed`는 FDE 차체에 올리브 천이다. 형상·UV·명도 단계는 같고 색표만 다르다. **어느 색을 쓸지는 아직 정하지 않았다.** `.obj`와 `.blend`는 `tan`이 기본이다(`style.DEFAULT`).
+- `tan`은 MH-60M DAP과 같은 따뜻한 FDE에 조금 탁한 천, `olive`는 BearCat 시안과 같은 올리브, `mixed`는 FDE 차체에 올리브 천이다. 형상·UV·명도 단계는 같고 색표만 다르다. **2026-12-28 사용자가 `tan`(따뜻한 FDE)으로 정했다.** 게임에 연결할 때는 `_tan_` 그림을 쓴다. `.obj`와 `.blend`도 `tan`이 기본이다(`style.DEFAULT`). `olive`와 `mixed`는 고르지 않은 시안이며 비교용으로 남겨 두었다.
 - 보닛의 인양 고리와 문 경첩은 바탕과 같은 색이다. 위에서 보면 짧은 토막선이 되기 때문이다.
 
 ## 게임 그림
