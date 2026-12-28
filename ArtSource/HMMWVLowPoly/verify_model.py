@@ -6,9 +6,9 @@ from mathutils import Matrix
 HERE = os.path.dirname(os.path.abspath(__file__)); D = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else os.path.join(HERE, 'model')
 sys.path.insert(0, HERE); sys.dont_write_bytecode = True
 import parts as P
-rep = json.load(open(os.path.join(D, 'report.json'))); bad = list(rep['warnings']); AXIS = {'wheel': 'X', 'hood': 'X', 'tailgate': 'X', 'launcher': 'X', 'flap': 'X'}; n = 0
+rep = json.load(open(os.path.join(D, 'report.json'))); bad = list(rep['warnings']); AXIS = {'wheel': 'X', 'hood': 'X', 'tailgate': 'X', 'launcher': 'X', 'flap': 'X', 'gun': 'X', 'crowsgun': 'X'}; n = 0
 for f in sorted(glob.glob(os.path.join(D, 'hmmwv_*.glb'))):
-    bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=f); O = bpy.data.objects; name = os.path.basename(f)[:-4]; variant = name.split('_')[1]; n += 1
+    bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=f); O = bpy.data.objects; name = os.path.basename(f)[:-4]; variant = name[6:].rsplit('_', 1)[0]; n += 1
     M = [o for o in O if o.type == 'MESH']; t = sum(len(p.vertices) - 2 for o in M for p in o.data.polygons)
     if t != rep['triangles_by_variant'][variant]: bad.append(f'{name}: {t} triangles')
     if len({m.name for o in M for m in o.data.materials}) != 1: bad.append(f'{name}: materials')

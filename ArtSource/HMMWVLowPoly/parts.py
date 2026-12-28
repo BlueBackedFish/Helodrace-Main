@@ -1,4 +1,4 @@
-"""HMMWV M998A1 and its upgrade kits (soft top, four-door hard cab, Avenger, LOSAT), authored by hand from dimensions read off the reference renders and sections. No reference vertex is copied.
+"""HMMWV M998A1 and its upgrade kits (soft top, four-door hard cab, Avenger, LOSAT, M1151 with M2, Mk 19, M240 or CROWS), authored by hand from dimensions read off the reference renders and sections. No reference vertex is copied.
 Metres, +X starboard, +Y nose, +Z up, origin on the ground under the middle of the reference. add(name, mesh, node, tone, kit): node = moving group, kit = can be taken off."""
 import numpy as np
 from geom import M, Soup, loft, prism, box, tube, rod, ring, recess, facing, inset, clip
@@ -8,7 +8,8 @@ AXLE = {'front': 1.807, 'back': -1.495}; HUB = .452
 PIVOT = {'hull': (0, 0, 0), 'hood': (0, 2.27, .88), 'tailgate': (0, -2.29, .855), 'steering_wheel': (-.78, .69, 1.29)}
 PIVOT['turret'] = (0, -1.0, 1.31); PIVOT['launcher'] = (0, -1.31, 2.20)
 PIVOT['flap'] = (0, .985, 1.907); PIVOT['sight'] = (0, -.05, 2.36)
-PARENT = {'launcher': 'turret'}                                           # every other node hangs from the root
+PIVOT['gpk'] = (0, -.10, 2.0); PIVOT['gun'] = (0, .48, 2.40); PIVOT['crows'] = (0, -.10, 2.0); PIVOT['crowsgun'] = (0, -.10, 2.64)      # M1151: manned turret and its gun, CROWS and its gun
+PARENT = {'launcher': 'turret', 'gun': 'gpk', 'crowsgun': 'crows'}                                           # every other node hangs from the root
 for k, s in (('l', -1), ('r', 1)):
     PIVOT[f'door_front_{k}'] = (s * 1.105, .915, 1.0); PIVOT[f'door_back_{k}'] = (s * 1.105, -.005, 1.0)
     PIVOT[f'steer_{k}'] = PIVOT[f'wheel_front_{k}'] = (s * .95, AXLE['front'], HUB); PIVOT[f'wheel_back_{k}'] = (s * .95, AXLE['back'], HUB); PARENT[f'wheel_front_{k}'] = f'steer_{k}'
@@ -21,7 +22,7 @@ def add(name, m, tone, node='hull', kit=None):
 
 def pair(name, m, tone, node='hull', kit=None):
     """m is the starboard (+X) part."""
-    one = node in ('hull', 'hood', 'tailgate')
+    one = node in ('hull', 'hood', 'tailgate', 'gpk', 'gun', 'crows', 'crowsgun')
     add(name + '_r', m, tone, node if one else node + '_r', kit); add(name + '_l', m.mirror(), tone, node if one else node + '_l', kit)
 
 
@@ -262,6 +263,103 @@ add('sight_back', prism([(c[1] - .19, 2.42), (c[1] - .36, 2.44), (c[1] - .34, 2.
 add('sight_frame', box(-.225, .225, c[1] + .21, c[1] + .228, 2.42, 2.68), 'dark:1', 'sight', 'losat')
 pair('sight_window', box(.02, .205, c[1] + .21, c[1] + .236, 2.44, 2.66), 'glass:0', 'hull', 'losat')
 for p in PARTS[-2:]: p['node'] = 'sight'                                  # pair() names nodes by side; both windows sit on the one sight
+
+# ---------------------------------------------------------------- M1151: armoured cab with boxed-out door windows, sloped back, open ring in the roof
+AROOF, AIN = [(1.13, 1.79), (.93, 1.945)], [(1.105, 1.772), (.915, 1.915)]
+add('armour_roof', loft([hide(AROOF, AIN, lambda x, z: (x, y, z)) for y in (.935, -.93)]), 'paint:3', kit='m1151')
+def armour(P): return slab(P, None, .09, .035)
+pair('armour_front_slab', armour([(.03, .60), (.865, .60), (.915, .66), (.915, 1.785), (.03, 1.785)]), 'paint:2', 'door_front', 'm1151')
+pair('armour_back_slab', armour([(-.61, .60), (-.02, .60), (-.02, 1.785), (-.812, 1.785), (-.945, 1.285 + 1e-3), (-.835, .895), (-.69, .68)]), 'paint:2', 'door_back', 'm1151')
+def window_box(y0, y1, z0=1.18, z1=1.745):
+    P = [(y0, z0), (y1, z0), (y1, z1), (y0, z1)]; m = loft([[side(*p, -h) for p in inset(P, e)] for h, e in ((.02, 0), (.125, 0), (.15, .03))])
+    recess(m, facing(m, (1, 0, 0)), .03, .025, wall='wall', floor='glass'); return m
+pair('window_box_front', window_box(.17, .79), 'paint:2', 'door_front', 'm1151'); pair('window_box_back', window_box(-.735, -.13), 'paint:2', 'door_back', 'm1151')
+pair('armour_front_handle', on_side(.09, .23, 1.05, 1.085, .045, .035), 'dark:1', 'door_front', 'm1151'); pair('armour_back_handle', on_side(-.75, -.61, 1.05, 1.085, .045, .035), 'dark:1', 'door_back', 'm1151')
+pair('armour_hinge', on_side(.86, .915, .72, .77, .05).add(on_side(.86, .915, 1.10, 1.15, .05)).add(on_side(-.08, -.03, .72, .77, .05)).add(on_side(-.08, -.03, 1.10, 1.15, .05)), 'paint:2', kit='m1151')
+pair('armour_gap', loft([[side(y, z, d) for y, d in ((-.03, .03), (.045, .03), (.045, -.012), (-.03, -.012))] for z in (.61, F, 1.785)]), 'dark:1', kit='m1151')
+pair('armour_gap_back', loft([[side(y + e, z, d) for e, d in ((-.045, .045), (.045, .045), (.045, .03), (-.045, .03))] for y, z in ((-.945, F - .02), (-.812, 1.785))]), 'dark:1', kit='m1151')
+pair('rocker', box(1.05, 1.125, -.62, 1.17, .44, .605), 'paint:1', kit='m1151')
+SLOPE = lambda y: 1.875 + (y + 1.0) * .385
+def cargo(y, low, sh, top, lean=False): return [(x, -.955 + max(0, z - 1.238) * .235 if lean else y, z) for x, z in both([low, sh, top])]
+add('slant_back', loft([cargo(0, (1.10, 1.24), (1.072, 1.71), (.93, 1.875), True), cargo(-1.0, (1.10, 1.24), (1.072, 1.71), (.93, SLOPE(-1.0))), cargo(-2.13, (1.09, 1.24), (1.068, 1.375), (1.02, SLOPE(-2.13)))]), 'paint:2', kit='m1151')
+add('slant_tail', loft([cargo(-2.13, (1.09, 1.24), (1.068, 1.375), (1.02, SLOPE(-2.13))), cargo(-2.22, (1.095, 1.24), (1.075, 1.33), (1.035, 1.365)), cargo(-2.288, (1.10, 1.24), (1.098, 1.27), (1.09, 1.285))]), 'paint:2', kit='m1151')
+add('cargo_hatch', prism([(-1.12, SLOPE(-1.12) - .02), (-2.11, SLOPE(-2.11) - .02), (-2.11, SLOPE(-2.11) + .018), (-1.12, SLOPE(-1.12) + .018)], 'x', -.60, .60), 'paint:3', kit='m1151')
+def spare(x, z, R=.45):
+    m = tube((x, -2.37, z), (x, -2.65, z), [(0, R - .12), (.06, R - .02), (.14, R), (.86, R), (.95, R - .02), (1, R - .12)], 16, 'tire'); recess(m, facing(m, (0, -1, 0)), .06, .05, wall='rim', floor='disc'); m.S = {}; return m
+add('spare_tyre', spare(.62, 1.27), 'dark:2', kit='m1151'); add('spare_hub', tube((.62, -2.58, 1.27), (.62, -2.63, 1.27), [(0, .12), (1, .09)], 8, 'hub'), 'paint:3', kit='m1151'); add('spare_carrier', box(.50, .74, -2.40, -2.29, .84, 1.20), 'dark:2', kit='m1151')
+pair('mud_flap', box(.76, 1.06, -2.285, -2.265, .27, .82), 'dark:1', kit='m1151'); add('front_plate', box(-.37, .37, 2.33, 2.385, .56, .87), 'paint:1', kit='m1151')
+add('radio_mounts', many(tube((-.98, -2.35, 1.22), (-.98, -2.35, 1.52), [(0, .05), (.4, .05), (.41, .03), (1, .02)], 8), box(-1.05, -.91, -2.41, -2.28, 1.17, 1.225)), 'dark:2', kit='m1151'); add('radio_whips', rod((-.98, -2.35, 1.51), (-.98, -2.35, 3.2), .010, 4), 'dark:2', kit='m1151')
+RY = PIVOT['gpk'][1]
+g = tube((0, RY, 1.935), (0, RY, 1.975), [(0, .60), (1, .58)], 16); recess(g, facing(g, (0, 0, 1)), .10, .03, wall='wall', floor='well'); g.S = {}
+add('roof_ring', g, 'paint:1', kit='m1151')
+
+# ---------------------------------------------------------------- gunner protection kit on the ring (Z): layout as on ../JLTVLowPoly, whose sizes were estimated from photographs
+Z0, H = 2.0, .50
+g = tube((0, RY, 1.965), (0, RY, Z0 + .005), [(0, .555), (1, .555)], 16); recess(g, facing(g, (0, 0, 1)), .07, .03, wall='wall', floor='well'); g.S = {}
+add('gpk_ring', g, 'dark:3', 'gpk', 'gpk')
+P = [(.05, .85), (.46, .755), (.46, .42), (.57, .30), (.585, 0), (.60, -.38), (.36, -.75), (0, -.75)]; P += [(-x, y) for x, y in P[-2::-1]]; I = [tuple(np.array(p) / np.hypot(*p) * .505) for p in P]; n = len(P)      # deck between ring, walls and shields
+add('gpk_deck', M([(x, y + RY, z) for Q, z in ((P, 1.985), (P, 2.003), (I, 2.003), (I, 1.985)) for x, y in Q], [((k * n + j, k * n + (j + 1) % n, (k + 1) % 4 * n + (j + 1) % n, (k + 1) % 4 * n + j), '') for k in range(4) for j in range(n)]), 'paint:0', 'gpk', 'gpk')
+LO, HI = [(.44, .417), (.57, .30), (.60, -.38), (.36, -.76)], [(.47, .387), (.60, .27), (.628, -.36), (.46, -.62)]
+LO += [(-x, y) for x, y in LO[::-1]]; HI += [(-x, y) for x, y in HI[::-1]]
+def thin(P, d):
+    """Open path moved inwards."""
+    P = [np.array(p, float) for p in P]; L = [(a + np.array(((b - a)[1], -(b - a)[0])) / np.linalg.norm(b - a) * d, (b - a) / np.linalg.norm(b - a)) for a, b in zip(P, P[1:])]
+    j = [a + t * np.linalg.solve(np.array([t, -e]).T, b - a)[0] for (a, t), (b, e) in zip(L, L[1:])]; return [L[0][0], *j, L[-1][0] + L[-1][1] * np.linalg.norm(P[-1] - P[-2])]
+at3 = lambda p, z: (p[0], p[1] + RY, z); li, hi = thin(LO, .045), thin(HI, .045)
+g = loft([[at3(LO[i], Z0), at3(HI[i], Z0 + H), at3(hi[i], Z0 + H), at3(li[i], Z0)] for i in range(8)]).outward()
+g.F = [(f, {1: 'rim_top', 2: 'inside'}.get(g.S.get(i, (3,))[0], '')) for i, (f, t) in enumerate(g.F)]; g.S = {}; add('gpk_wall', g, 'paint:2', 'gpk', 'gpk')
+def wall_pane(i, u0, u1, v0, v1):
+    """Window on wall panel i, u along it from front to back, v up."""
+    a, b, c, d = (np.array(at3(p, z)) for p, z in ((LO[i], Z0), (LO[i + 1], Z0), (HI[i + 1], Z0 + H), (HI[i], Z0 + H))); at = lambda u, v: (a * (1 - u) + b * u) * (1 - v) + (d * (1 - u) + c * u) * v
+    n = np.cross(b - a, d - a); n /= np.linalg.norm(n); n *= np.sign(n[:2] @ ((a + b)[:2] - np.array((0, 2 * RY)))); P = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+    m = loft([[at(*p) - n * .01 for p in P], [at(*p) + n * .04 for p in P]]).outward(); recess(m, facing(m, n), .035, .02, floor='glass'); m.S = {}; return m
+pair('gpk_window_side', wall_pane(1, .22, .78, .36, .88), 'paint:3', 'gpk', 'gpk'); pair('gpk_window_back', wall_pane(2, .16, .84, .36, .88), 'paint:3', 'gpk', 'gpk')
+def shield():
+    """Gun shield half: a plate ahead of the wall, slot for the gun at its inner edge."""
+    P = [(.05, .02), (.47, .02), (.47, .46), (.40, .68), (.15, .68), (.15, .38), (.05, .30)]; f = lambda x, z, d: (x, RY + .86 - .24 * x - .10 * z + d, Z0 + z)
+    m = loft([[f(*p, 0) for p in P], [f(*p, .035) for p in P]]).outward(); q = [(.17, .08), (.42, .08), (.42, .33), (.17, .33)]
+    g = loft([[f(*p, .02) for p in q], [f(*p, .07) for p in q]]).outward(); recess(g, facing(g, (.2, 1, 0)), .035, .02, floor='glass'); g.S = {}; return m, g
+p, g = shield(); pair('gpk_shield', p, 'paint:4', 'gpk', 'gpk'); pair('gpk_shield_window', g, 'paint:3', 'gpk', 'gpk')
+pair('gpk_cheek', prism([(RY + .40, Z0), (RY + .745, Z0), (RY + .70, Z0 + .44), (RY + .37, Z0 + .48)], 'x', .435, .468), 'paint:2', 'gpk', 'gpk')
+pair('gpk_shield_arm', box(.20, .27, RY + .42, RY + .80, Z0, Z0 + .07), 'dark:2', 'gpk', 'gpk')
+c = np.array(PIVOT['gun']); add('gpk_pintle', many(box(-.05, .05, c[1] - .07, c[1] + .07, Z0, c[2] - .03), box(-.27, .27, c[1] - .08, c[1] + .02, Z0, Z0 + .06)), 'dark:2', 'gpk', 'gpk')
+
+# ---------------------------------------------------------------- guns, origin at the pintle, muzzle to +Y: published lengths, barrels a little thicker than life so they survive the outline
+def grips(y, z, w=.06): return many(*(rod((s * w, y, z - .055), (s * w, y, z + .055), .017, 6) for s in (1, -1)), box(-w, w, y, y + .05, z - .05, z - .03), box(-w, w, y, y + .05, z + .03, z + .05))
+def m2(pre, node, kit, at):                                               # 1.65 m long
+    p = lambda n, m, t: add(f'{pre}_{n}', m.move(at), t, node, kit)
+    p('receiver', box(-.052, .052, -.57, .05, .02, .15), 'dark:1'); p('cover', box(-.042, .042, -.33, .05, .145, .178), 'dark:3'); p('jacket', tube((0, .04, .10), (0, .37, .10), [(0, .042), (1, .042)], 10), 'dark:2')
+    p('barrel', tube((0, .36, .10), (0, 1.0, .10), [(0, .027), (.88, .024), (.885, .034), (1, .034)], 8), 'dark:3')
+    p('carry_handle', many(box(.02, .075, .40, .415, .11, .125), rod((.075, .39, .12), (.075, .50, .12), .014, 6)), 'dark:1')
+m2('m2', 'gun', 'gun_m2', c); add('m2_grips', grips(-.64, .085).move(c), 'dark:1', 'gun', 'gun_m2')
+add('m2_ammo', box(-.27, -.085, -.17, .13, -.10, .095, ch=.012).move(c), 'paint:1', 'gun', 'gun_m2'); add('m2_belt', prism([(-.17, .09), (-.05, .115), (-.05, .14), (-.17, .125)], 'y', -.10, .0).move(c), 'dark:3', 'gun', 'gun_m2')
+def on_gun(kit, *q):
+    for n, m, t in q: add(n, m.move(c), t, 'gun', kit)
+on_gun('gun_mk19', ('mk19_receiver', box(-.08, .08, -.54, .10, 0, .125), 'dark:1'), ('mk19_cover', prism([(.075, .10), (.075, -.27), (-.06, -.27), (-.155, -.08), (-.155, .10)], 'z', .06, .165), 'dark:3'),
+       ('mk19_barrel', tube((0, .09, .07), (0, .50, .07), [(0, .045), (.3, .045), (.31, .036), (.72, .036), (.73, .043), (1, .043)], 10), 'dark:2'), ('mk19_grips', grips(-.595, .08), 'dark:1'),
+       ('mk19_ammo', box(-.42, -.15, -.05, .12, -.15, .075, ch=.012), 'paint:1'), ('mk19_ammo_tray', box(-.40, -.075, -.06, .13, -.17, -.145), 'dark:2'))
+on_gun('gun_m240', ('m240_receiver', box(-.038, .038, -.46, .02, 0, .10), 'dark:1'), ('m240_cover', box(-.032, .032, -.36, -.04, .095, .122), 'dark:3'), ('m240_handguard', box(-.034, .034, .01, .24, .005, .085, ch=.012), 'dark:2'),
+       ('m240_barrel', tube((0, .20, .06), (0, .54, .06), [(0, .021), (.8, .021), (.81, .028), (1, .028)], 8), 'dark:3'), ('m240_front_sight', box(-.008, .008, .40, .425, .07, .12), 'dark:1'),
+       ('m240_stock', prism([(-.45, .02), (-.45, .10), (-.53, .06), (-.62, .055), (-.72, .07), (-.71, -.045), (-.58, -.02)], 'x', -.021, .021), 'dark:1'), ('m240_grip', prism([(-.33, .01), (-.37, .01), (-.42, -.11), (-.38, -.11)], 'x', -.017, .017), 'dark:1'),
+       ('m240_ammo', box(-.24, -.07, -.20, -.02, -.13, .045, ch=.012), 'paint:1'), ('m240_cradle', box(-.05, .05, -.22, .10, -.035, .005), 'dark:1'))
+
+# ---------------------------------------------------------------- CROWS on the ring instead of the protection kit: station (Z), gun with its optics (X)
+def cro(n, m, t, node='crows'): add('crows_' + n, m.move((0, RY, Z0)), t, node, 'crows')
+def cro2(n, m, t): cro(n + '_r', m.copy(), t); cro(n + '_l', m.mirror(), t)
+cro('plate', tube((0, 0, -.035), (0, 0, .01), [(0, .56), (1, .54)], 16), 'paint:0', 'hull'); cro('column', tube((0, 0, 0), (0, 0, .13), [(0, .10), (1, .10)], 10), 'dark:3')
+cro('yoke', prism([(-.31, .13), (.36, .13), (.36, .29), (.20, .29), (.165, .225), (-.165, .225), (-.20, .29), (-.31, .29)], 'y', -.09, .09), 'paint:0')
+cro2('arm', prism([(-.135, .285), (.09, .285), (.06, .70), (-.05, .70)], 'x', .215, .26), 'paint:1')
+cro2('shield', prism([(.10, .29), (.435, .265), (.435, .755), (.38, .755), (.10, .57)], 'x', .24, .277), 'paint:4')
+cro('ammo_box', prism([(-.36, .127), (-.17, .127), (-.10, .29), (.10, .29), (.17, .127), (.345, .127), (.345, .555), (-.36, .555)], 'x', -.485, -.315), 'paint:2'); cro('ammo_lid', box(-.495, -.305, -.37, .36, .55, .588), 'paint:4')
+cro('chute_foot', box(-.46, -.33, -.28, -.15, .58, .65), 'dark:2')
+FEED = [(-.40, -.21, .64), (-.40, -.20, .76), (-.33, -.15, .85), (-.23, -.07, .84), (-.14, .0, .75), (-.045, .02, .70)]
+def across3(k):
+    a, b = np.array(FEED[max(k - 1, 0)]), np.array(FEED[min(k + 1, len(FEED) - 1)]); d = (b - a)[[0, 2]]; d /= np.linalg.norm(d); return np.array((-d[1], 0, d[0])) * .012
+cro('feed', loft([[np.array(p) + across3(k) * s + np.array((0, w, 0)) for s, w in ((-1, -.045), (1, -.045), (1, .045), (-1, .045))] for k, p in enumerate(FEED)]), 'dark:3')
+cro('cradle', box(-.11, .17, -.16, .15, .43, .55), 'paint:1', 'crowsgun'); cro('motor', tube((.13, 0, .64), (.36, 0, .64), [(0, .058), (.6, .058), (.61, .045), (1, .045)], 10), 'dark:3', 'crowsgun')
+cro('optic', tube((0, .10, .375), (0, .42, .375), [(0, .095), (.9, .105), (1, .095)], 12), 'paint:2', 'crowsgun'); cro('optic_lens', tube((0, .41, .375), (0, .43, .375), [(0, .078), (1, .07)], 12), 'glass:0', 'crowsgun')
+cro('camera', tube((.135, .10, .49), (.135, .37, .49), [(0, .058), (1, .058)], 10), 'dark:3', 'crowsgun'); cro('camera_lens', tube((.135, .36, .49), (.135, .38, .49), [(0, .042), (1, .038)], 10), 'glass:0', 'crowsgun'); cro('laser', box(-.165, -.02, .10, .325, .44, .54), 'paint:3', 'crowsgun')
+m2('crows_m2', 'crowsgun', 'crows', np.array((0, RY + .07, Z0 + .535)))
 
 # ---------------------------------------------------------------- cabin
 for name, y in (('front', 0), ('back', -.90)):

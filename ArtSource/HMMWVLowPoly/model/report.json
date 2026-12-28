@@ -4,7 +4,11 @@
   "open": 5248,
   "crew": 5820,
   "avenger": 6692,
-  "losat": 6424
+  "losat": 6424,
+  "m1151_m2": 7080,
+  "m1151_mk19": 7072,
+  "m1151_m240": 7016,
+  "m1151_crows": 6952
  },
  "kits_by_variant": {
   "soft": [
@@ -35,6 +39,29 @@
    "rigid_doors",
    "rear_doors",
    "losat"
+  ],
+  "m1151_m2": [
+   "rear_seats",
+   "m1151",
+   "gpk",
+   "gun_m2"
+  ],
+  "m1151_mk19": [
+   "rear_seats",
+   "m1151",
+   "gpk",
+   "gun_mk19"
+  ],
+  "m1151_m240": [
+   "rear_seats",
+   "m1151",
+   "gpk",
+   "gun_m240"
+  ],
+  "m1151_crows": [
+   "rear_seats",
+   "m1151",
+   "crows"
   ]
  },
  "triangles_by_kit": {
@@ -47,13 +74,19 @@
   "crew": 172,
   "short_cab": 164,
   "avenger": 1160,
-  "losat": 912
+  "losat": 912,
+  "m1151": 1128,
+  "gpk": 592,
+  "gun_m2": 248,
+  "gun_mk19": 240,
+  "gun_m240": 184,
+  "crows": 712
  },
  "heaviest_part": [
   "top_cab",
   284
  ],
- "parts": 228,
+ "parts": 323,
  "texture": 256,
  "bounds_units": [
   [
@@ -108,6 +141,26 @@
    -0.05,
    2.36
   ],
+  "gpk": [
+   0,
+   -0.1,
+   2.0
+  ],
+  "gun": [
+   0,
+   0.48,
+   2.4
+  ],
+  "crows": [
+   0,
+   -0.1,
+   2.0
+  ],
+  "crowsgun": [
+   0,
+   -0.1,
+   2.64
+  ],
   "door_front_l": [
    -1.105,
    0.915,
@@ -161,6 +214,8 @@
  },
  "parents": {
   "launcher": "turret",
+  "gun": "gpk",
+  "crowsgun": "crows",
   "wheel_front_l": "steer_l",
   "wheel_front_r": "steer_r"
  },

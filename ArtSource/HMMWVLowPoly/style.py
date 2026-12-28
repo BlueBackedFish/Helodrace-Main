@@ -23,9 +23,9 @@ SCHEMES = {                                                                     
     'mixed': dict(COMMON, paint=FDE, canvas=OLIVE_CANVAS, seat=rgb('2c2f28', '383b32')),
 }
 DEFAULT = 'tan'               # the user's choice, 2026-12-28; the .obj and .blend open with it
-FLUSH = ('hinge_', 'tailgate_hinge', 'door_', 'rigid_', 'crew_back_hinge')                             # lie on a wall: no bright top edge, it would be a stub from above
+FLUSH = ('hinge_', 'tailgate_hinge', 'door_', 'rigid_', 'armour_front', 'armour_back', 'armour_hinge', 'crew_back_hinge')                             # lie on a wall: no bright top edge, it would be a stub from above
 ROLE = (-2, -1, 0, 1, 1, 2)                                                # paint:N -> steps off the strip's tone
-TAG = {'glass': 'glass:0', 'wall': 'dark:1', 'cabin': 'dark:3', 'edge': 'dark:1', 'under': 'dark:1', 'bay': 'dark:2', 'tire': 'dark:2', 'rim': 'dark:1', 'disc': 'paint:1', 'hub': 'paint:3', 'inside': 'paint:2'}
+TAG = {'glass': 'glass:0', 'wall': 'dark:1', 'cabin': 'dark:3', 'edge': 'dark:1', 'under': 'dark:1', 'bay': 'dark:2', 'tire': 'dark:2', 'rim': 'dark:1', 'disc': 'paint:1', 'hub': 'paint:3', 'inside': 'paint:2', 'well': 'paint:0'}
 
 
 def paint(part, tag, p, n, s):
@@ -34,7 +34,8 @@ def paint(part, tag, p, n, s):
     ramp, i = (TAG.get(tag) or part['tone']).split(':'); i = int(i)
     if ramp not in ('paint', 'canvas'): return ramp, i
     if tag == 'disc': return ramp, 3
-    if tag == 'inside': return ramp, 4                                    # back of the LOSAT flap: looks forward and up once it is folded down
+    if tag == 'well': return ramp, 3                                      # gunner's stand under the ring: light enough for a dark gun to show
+    if tag == 'inside': return ramp, 4                                    # back of the LOSAT flap, which looks up once it is folded down, and inside of the gunner's walls
     lit = 6 if s[2] > .85 else 5 if s[2] > .60 else 4 if s[2] > .25 else 3 if s[2] > -.25 else 1
     if base.startswith(FLUSH): lit = 3
     if base == 'lift_eye': lit = 6                                         # the tone of the hood under it: in the round only, a stub from above

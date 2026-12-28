@@ -49,6 +49,19 @@ for i, (v, n) in enumerate((('soft', '기본  천 덮개 4인승'), ('crew', '�
     if i: d.line((x, 0, x, 1860), (110, 115, 102), 3)
 g.save(os.path.join(OUT, 'preview_upgrades.png'))
 
+GUNS = {'m2': 'M2 중기관총', 'mk19': 'Mk 19 유탄발사기', 'm240': 'M240B 기관총', 'crows': 'CROWS 원격포탑 (M2)'}
+def armed(gun, view, turret=None):
+    im = Image.open(os.path.join(SRC, f'HD_HMMWV_m1151{"_crows" if gun == "crows" else ""}_tan_{view}.png')).convert('RGBA'); im.alpha_composite(Image.open(os.path.join(SRC, f'HD_HMMWV_m1151_turret_{gun}_tan_{view}.png')).convert('RGBA')); return im.crop(im.getbbox())
+g = Image.new('RGB', (3000, 1860), BG); d = ImageDraw.Draw(g)
+for i, (v, n) in enumerate(GUNS.items()):
+    x = 750 * i; d.text((x + 24, 14), 'M1151  ' + n, (0, 0, 0), FONT(34)); put(g, armed(v, 'east'), x + 375, 265, 1.15); put(g, armed(v, 'west'), x + 375, 640, 1.15)
+    for k, w in enumerate(('south', 'north')): put(g, armed(v, w), x + 205 + 340 * k, 1085, .95)
+    d.text((x + 24, 1400), '게임 크기 (한 칸 48px / 24px)', (0, 0, 0), FONT(24))
+    for k, z in ((48 / 128, 1530), (24 / 128, 1730)):
+        for j, w in enumerate(('east', 'west', 'south', 'north')): put(g, armed(v, w), x + (130, 340, 510, 630)[j], z, k)
+    if i: d.line((x, 0, x, 1860), (110, 115, 102), 3)
+g.save(os.path.join(OUT, 'preview_m1151.png'))
+
 def shots(names, out):                                                 # pictures of preview.py, brightened
     g = Image.new('RGB', (2400, 800 * (len(names) // 2)), BG)
     for k, n in enumerate(names):
@@ -56,3 +69,4 @@ def shots(names, out):                                                 # picture
     g.save(os.path.join(HERE, 'model', out))
 if len(sys.argv) > 3:                                                  # v_* closed, o_* with the option open, t_* turn, f_* fire
     shots(('v_soft_p1', 'v_open_p2', 'o_soft_p3', 'o_open_p4'), 'preview.png'); shots(('v_crew_p1', 'v_crew_p2', 'v_avenger_p1', 'v_avenger_p2', 'o_crew_p3', 't_avenger_p1', 'v_losat_p1', 'v_losat_p2', 'f_losat_p1', 'f_losat_p3'), 'preview_upgrades.png')
+    shots(('v_m1151_m2_p1', 'v_m1151_m2_p2', 'v_m1151_mk19_p1', 'v_m1151_m240_p1', 'v_m1151_crows_p1', 'v_m1151_crows_p2', 't_m1151_m2_p1', 't_m1151_crows_p1'), 'preview_m1151.png')
