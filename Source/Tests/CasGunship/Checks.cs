@@ -139,8 +139,10 @@ public sealed class Checks : GameComponent
             && cas.GetAmmoRemaining(from, Dap, HelodCasAttackKind.Strafing) == 4, "The flight comes with 12 Hellfires and 4 gun runs");
         foreach (string key in new[] { "HD_CAS_Desc_MH60M_Hellfire", "HD_CAS_Desc_MH60M_Strafing", "HD_CAS_HellfireLaunchCountOption" })
             Check(key.CanTranslate(), key + " has text");
-        foreach (string part in new[] { "UI", "Outline", "Body", "MissileOutline" })
+        foreach (string part in new[] { "UI", "Outline", "Body", "MissileOutline", "EastOutline", "EastBody", "EastNear", "WestOutline", "WestBody", "WestNear", "Rotor1", "Rotor2", "Rotor3", "Rotor4" })
             Check(ContentFinder<UnityEngine.Texture2D>.Get(HelodCasGunshipVisual.TextureRoot + part, false) != null, "Texture " + part + " loads");
+        bool Side(double degrees) => HelodCasGunshipVisual.IsSideView(new Vector2((float)Math.Sin(degrees * Math.PI / 180), (float)Math.Cos(degrees * Math.PI / 180)));
+        Check(new[] { 61.0, 90, 119, 241, 270, 299 }.All(Side) && !new[] { 0.0, 45, 59, 121, 180, 239, 301 }.Any(Side), "The side sprites are used within 30 degrees of east and west");
 
         // --- a dive broken off: the aeroplane flies on from the speed it had. The caller cannot do this today (a
         // cancel is refused from the start of the dive), so the strike is told directly.
@@ -193,6 +195,7 @@ public sealed class Checks : GameComponent
         // --- cancelled on the way in
         strike = Call(from, caller, south, target, Missiles, 2);
         while (strike.RunState != HelodCasRunState.Attacking) yield return 1;
+        foreach (int wait in Shot("6-heading-north", strike.AircraftDrawPosition(Now), 14f)) yield return wait;
         yield return 5;
         Check(cas.TryCancelStrike(caller) && Loaded(strike) == 8, "A cancelled attack keeps its missiles on the rails");
         Check(Scribe.saver.DebugOutputFor(strike).Contains("<loadRetained>True</loadRetained>"), "That is saved");
@@ -211,6 +214,17 @@ public sealed class Checks : GameComponent
         }
         Check(rounds >= 90 && rounds <= 200, "The door guns fire " + rounds + " rounds in a run");
 
+        // --- a gun run seen from the side
+        while (Strike != null) yield return 1;
+        if (!cas.HasPlaytime(from, Dap)) Check(cas.TryRequestFlight(from, Dap, Now), "A new flight can be called once the first has used its time");
+        strike = Call(from, caller, west, target, HelodCasAttackKind.Strafing, 1);
+        int before30 = rounds + 30; gunShot = false;
+        while (Strike == strike)
+        {
+            if (!gunShot && rounds > before30) { gunShot = true; foreach (int wait in Shot("7-guns-heading-east", strike.AircraftDrawPosition(Now), 14f)) yield return wait; }
+            yield return 1;
+        }
+
         // --- the aeroplanes share the flight phases: a gun run and a dive by the A-10C
         if (!cas.HasPlaytime(from, HelodCasAircraftKind.A10C)) Check(cas.TryRequestFlight(from, HelodCasAircraftKind.A10C, Now), "An A-10C flight comes to the same base");
         foreach (HelodCasAttackKind attack in new[] { HelodCasAttackKind.Strafing, HelodCasAttackKind.AGR20A })
@@ -226,10 +240,12 @@ public sealed class Checks : GameComponent
         while (Strike != null) yield return 1;
         if (!cas.HasPlaytime(from, Dap)) Check(cas.TryRequestFlight(from, Dap, Now), "A new flight can be called once the first has used its time");
         int left = cas.GetAmmoRemaining(from, Dap, Missiles);
-        strike = Call(from, caller, west, target, Missiles, Math.Min(4, left));
-        int guard = 0; bool lowShot = false;
+        strike = Call(from, caller, new IntVec3(map.Size.x - 3, 0, target.z + 12), target, Missiles, Math.Min(4, left));
+        int guard = 0, firedWest = 0; bool lowShot = false;
         while (Strike != null && guard++ < 9000)
         {
+            if (Strike == strike && firedWest < 2 && Loaded(strike) == left - 2 * firedWest && strike.AircraftDrawPosition(Now).X < map.Size.x - 20f)
+            { foreach (int wait in Shot("8-heading-west-" + Loaded(strike), strike.AircraftDrawPosition(Now), 14f)) yield return wait; firedWest++; }
             if (!lowShot && Strike.PassNumber > 1 && Strike.RunState == HelodCasRunState.Attacking && Loaded(Strike) <= left - 4)
             { lowShot = true; foreach (int wait in Shot("5-next-pass-" + Loaded(Strike), Strike.AircraftDrawPosition(Now), 14f)) yield return wait; }
             yield return 1;

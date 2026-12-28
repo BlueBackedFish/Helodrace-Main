@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.join(HERE, '..', '..'); T = os.path.join(REPO, 'Textures')
 import arms
-from sprite_view import CENTRE_Y
+from sprite_view import CENTRE_Y, CENTRE_Z, SIDE_ELEVATION, VIEWS, project
 SRC = sys.argv[1]; OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(T, 'Effects', 'CAS', 'MH60M'); os.makedirs(OUT, exist_ok=True)
 v = json.load(open(os.path.join(HERE, '..', 'MH60M', 'style.json')))['view']; C, ppm, W = v['canvas'], v['pixels_per_meter'], v['outline_pixels_1024']
 CELL = C / v['draw_size_cells']; M = ppm / CELL                                # canvas pixels per map cell, cells per metre
@@ -39,36 +39,60 @@ def shrink(im, n):
     return Image.fromarray(np.clip(a + .5, 0, 255).astype(np.uint8), 'RGBA')
 
 
-body = Image.open(os.path.join(SRC, 'body.png')).convert('RGBA'); edge = black(grow(alpha(body), 2 * W))
-# tail rotor: canted 20 degrees, so from above its spinning disc is a narrow ellipse (colours of HD_MH60M_WingFly)
-disc = Image.new('RGBA', body.size); cx, cy = C + .37 * 2 * ppm, C + (CENTRE_Y + 10.25) * 2 * ppm; rx, ry = 1.66 * math.sin(math.radians(20)) * 2 * ppm, 1.66 * 2 * ppm
-ImageDraw.Draw(disc).ellipse((cx - rx, cy - ry, cx + rx, cy + ry), (120, 122, 118, 120), (62, 64, 60, 215), 14)
-body.alpha_composite(disc)
-L = {'Outline': shrink(edge, C), 'Body': shrink(body, C)}
-for k, im in L.items(): im.save(os.path.join(OUT, f'HD_MH60M_DAP_{k}.png'))
+# tail rotor: canted 20 degrees; its spinning disc in the colours of HD_MH60M_WingFly
+def tail_disc(view):
+    d = Image.new('RGBA', (2 * C, 2 * C)); a = math.radians(20); pts = []
+    for k in range(181):
+        q = math.radians(2 * k); x, y = project((.37 - 1.66 * math.sin(q) * math.sin(a), -10.25 + 1.66 * math.cos(q), 3.79 + 1.66 * math.sin(q) * math.cos(a)), view)
+        pts.append((C + x * 2 * ppm, C - y * 2 * ppm))
+    g = ImageDraw.Draw(d); g.polygon(pts, (120, 122, 118, 120)); g.line(pts, (62, 64, 60, 215), 14, 'curve'); return d
+
+
+def layers(view):
+    """Outline, Body and, for a side view, Near: the wing in front of the missiles."""
+    body, near = (Image.open(p).convert('RGBA') if os.path.exists(p) else None for p in (os.path.join(SRC, f'{view}_{k}.png') for k in ('body', 'near')))
+    solid = alpha(body) | (alpha(near) if near else False); disc = tail_disc(view)
+    if VIEWS[view][2] == 'l': disc.alpha_composite(body); body = disc          # it is on the starboard side
+    else: body.alpha_composite(disc)
+    L = {'Outline': black(grow(solid, 2 * W)), 'Body': body}
+    if near: L['Near'] = near
+    return {k: shrink(im, C) for k, im in L.items()}
+
+
+NAME = {'top': '', 'east': 'East', 'west': 'West'}
+SPRITE = {view: layers(view) for view in VIEWS}
+for view, L in SPRITE.items():
+    for k, im in L.items(): im.save(os.path.join(OUT, f'HD_MH60M_DAP_{NAME[view]}{k}.png'))
 # the thick black edge of one missile, its own sprite so that it leaves with the missile
 m = Image.new('RGBA', (640, 640)); m.paste(MSL.resize((512, 512)), (64, 64)); ring = shrink(black(grow(alpha(m), W / CELL / SIZE * 512)), 512)
 ring.save(os.path.join(OUT, 'HD_MH60M_DAP_MissileOutline.png'))
 
-# --- rails, in cells from the draw position: x to starboard, y toward the nose. Listed bottom to top.
+# --- rails, in cells from the draw position: to starboard, toward the nose, up. Listed bottom to top.
 st = {'inner': arms.INNER, 'outer': arms.OUTER}
 # outer launchers first, then each column of the inner ones lower missile first; sides alternate
 order = [f'hellfire_mount_{i}_{k}' for i in (5, 6, 3, 1, 4, 2) for k in 'rl']
 rails = []
 for sd, k in ((1, 'r'), (-1, 'l')):
     for name, s, _, p in arms.MOUNTS:
-        rails.append(dict(z=round(p[2], 3), fire=order.index(f'{name}_{k}'), at=(round(sd * (st[s] + p[0]) * M, 3), round((p[1] - CENTRE_Y) * M - ALONG, 3))))
+        rails.append(dict(z=round(p[2], 3), fire=order.index(f'{name}_{k}'), at=(round(sd * (st[s] + p[0]) * M, 3), round((p[1] - CENTRE_Y) * M - ALONG, 3), round((p[2] - CENTRE_Z) * M, 3))))
 rails.sort(key=lambda r: (r['z'], r['at'][0]))
 # main rotor: the spinning frames of the transport sprite, drawn for a camera at 64 degrees; stretched back to a circle
-squash = math.sin(math.radians(v['elevation_deg'])); hub = v['hub_pixel']
-ROTOR = dict(size=(v['draw_size_cells'], round(v['draw_size_cells'] / squash, 3)),
-             at=(round((C / 2 - hub[0]) / CELL, 3), round((hub[1] - C / 2) / CELL / squash, 3)), hub=(0, round(-CENTRE_Y * M, 3)))
+HUB = (0, round(-CENTRE_Y * M, 3), round((3.7 - CENTRE_Z) * M, 3)); hub = v['hub_pixel']
+
+
+def rotor_plane(view):
+    """Size and offset from the hub of the rotor texture, in cells, so that its disc is as flat as the view asks."""
+    k = math.sin(math.radians(SIDE_ELEVATION if VIEWS[view][2] else 90)) / math.sin(math.radians(v['elevation_deg']))
+    return (v['draw_size_cells'], round(v['draw_size_cells'] * k, 3)), (round((C / 2 - hub[0]) / CELL, 3), round((hub[1] - C / 2) / CELL * k, 3))
+
+
+def on_screen(p, view): return project((p[0], p[1] + CENTRE_Y, p[2] + CENTRE_Z), view)       # same turn for an offset in cells
 
 
 def rotor_frame(k):
     """Frame k of the transport's rotor without its yellow bands, for the DAP only."""
     a = np.array(Image.open(os.path.join(T, f'Effects/Aircraft/MH60M/HD_MH60M_{k}Fly.png')).convert('RGBA')).astype(float); c = a[..., :3]
-    w = np.clip((c[..., 0] - c[..., 2] - 10) / 90, 0, 1)[..., None]; a[..., :3] = c * (1 - w) + 58 * w; a[..., 3] *= .9
+    w = np.clip((c[..., 0] - c[..., 2] - 3) / 20, 0, 1)[..., None]; a[..., :3] = c * (1 - w) + 58 * w; a[..., 3] *= .9
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
 
 
@@ -82,24 +106,37 @@ def put(dst, im, size, off):
     t = Image.new('RGBA', dst.size); t.paste(im.resize((w, h), Image.BICUBIC), (round(dst.width / 2 + off[0] * c - w / 2), round(dst.height / 2 - off[1] * c - h / 2))); dst.alpha_composite(t)
 
 
-def frame(fired, rotor=False, z=2):
-    f = Image.new('RGBA', (C * z, C * z)); S = v['draw_size_cells']; on = [r for r in rails if r['fire'] >= fired]
-    for r in on: put(f, ring, RING, r['at'])
+def frame(fired, rotor=False, view='top', z=2):
+    f = Image.new('RGBA', (C * z, C * z)); S = v['draw_size_cells']; on = [r for r in rails if r['fire'] >= fired]; L = SPRITE[view]
+    turn = {'top': 0, 'east': -90, 'west': 90}[view]; missile, edge = MSL.rotate(turn), ring.rotate(turn); sign = {'r': 1, 'l': -1}.get(VIEWS[view][2], 0)
+    for r in on: put(f, edge, RING, on_screen(r['at'], view))
     put(f, L['Outline'], S, (0, 0))
-    for r in on: put(f, MSL, SIZE, r['at'])
+    for r in on:
+        if r['at'][0] * sign <= 0: put(f, missile, SIZE, on_screen(r['at'], view))
     put(f, L['Body'], S, (0, 0))
-    if rotor: put(f, rotors[0], ROTOR['size'], (ROTOR['hub'][0] + ROTOR['at'][0], ROTOR['hub'][1] + ROTOR['at'][1]))
+    if sign:
+        for r in on:
+            if r['at'][0] * sign > 0: put(f, missile, SIZE, on_screen(r['at'], view))
+        put(f, L['Near'], S, (0, 0))
+    if rotor: size, at = rotor_plane(view); h = on_screen(HUB, view); put(f, rotors[0], size, (h[0] + at[0], h[1] + at[1]))
     return f
 
 
 if __name__ == '__main__':
     shrink(frame(0, True), 256).save(os.path.join(OUT, 'HD_MH60M_DAP_UI.png'))
-    print('// x, y in cells at draw size', v['draw_size_cells'], '- bottom to top'); [print(f"new Rail({r['at'][0]}f, {r['at'][1]}f, {r['fire']}),") for r in rails]
-    print('missile', SIZE, 'ring', RING, 'rotor', ROTOR)
-    font = ImageFont.load_default(26); bg = (138, 143, 128, 255); tiles = []
+    print('// x, y in cells at draw size', v['draw_size_cells'], '- bottom to top'); [print(f"new Rail({r['at'][0]}f, {r['at'][1]}f, {r['at'][2]}f, {r['fire']}),") for r in rails]
+    print('missile', SIZE, 'ring', RING, 'hub', HUB, 'rotor from above', rotor_plane('top'), 'from the side', rotor_plane('east'))
+    font = ImageFont.load_default(26); bg = (138, 143, 128, 255)
     def tile(f, crop, size): t = Image.new('RGBA', f.size, bg); t.alpha_composite(f); return t.crop(crop).resize(size, Image.LANCZOS)
     g = Image.new('RGB', (2400, 1200), bg[:3]); g.paste(tile(frame(0, True), (0, 0, 2048, 2048), (1200, 1200)).convert('RGB'), (0, 0))
     for i, fired in enumerate((0, 2, 4, 6, 8, 12)):
         t = tile(frame(fired), (664, 500, 1384, 1220), (400, 400)); ImageDraw.Draw(t).text((12, 8), f'{12 - fired} left', (0, 0, 0), font); g.paste(t.convert('RGB'), (1200 + i % 3 * 400, i // 3 * 400))
     a = tile(frame(0, True), (0, 0, 2048, 2048), (400, 400)); g.paste(a.convert('RGB'), (1200, 800))          # about the size on screen when zoomed in
     g.paste(a.resize((200, 200), Image.LANCZOS).convert('RGB'), (1700, 900)); g.save(os.path.join(HERE, 'sprite', 'preview_dap.png'))
+    g = Image.new('RGB', (2400, 1500), bg[:3])
+    for i, view in enumerate(('east', 'west')):
+        g.paste(tile(frame(0, True, view), (0, 240, 2048, 1488), (1200, 731)).convert('RGB'), (i * 1200, 0))
+        for k, fired in enumerate((0, 6, 12)):
+            t = tile(frame(fired, view=view), (724, 674, 1424, 1374) if i == 0 else (624, 674, 1324, 1374), (400, 400)); ImageDraw.Draw(t).text((12, 8), f'{12 - fired} left', (0, 0, 0), font); g.paste(t.convert('RGB'), (i * 1200 + k * 400, 740))
+        g.paste(tile(frame(0, True, view), (0, 240, 2048, 1488), (400, 244)).convert('RGB'), (i * 1200 + 400, 1180))
+    g.save(os.path.join(HERE, 'sprite', 'preview_dap_side.png'))

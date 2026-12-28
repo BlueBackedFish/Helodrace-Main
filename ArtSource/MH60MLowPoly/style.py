@@ -47,17 +47,6 @@ def paint(part, tag, p, n, s):
     x, y, z = p; side = abs(n[0]) > .55; top = n[2] > .55; under = n[2] < -.55
     if tag == 'glass': pass
     elif tag == 'hull':
-        if z < .80 and not under: i = 1
-        if side:
-            for c in (-1.45, -3.42, -5.40, -7.0, 2.30):
-                if on(y, c): i = 0
-            if y < -3.42 and y > -8.0 and on(z, 1.0): i = 0
-            if -3.4 < y < -1.45 and on(z, 1.10): i = 0
-            for q in ((-2.02, -1.60, 1.74, 1.99), (-1.90, -1.60, 1.28, 1.52), (-2.14, -1.90, .80, 1.05), (-3.10, -2.80, 1.18, 1.46), (-3.95, -3.55, 1.30, 1.52)):
-                k = frame(y, z, *q)
-                if k: i = 0 if k == 2 else 2
-            if 2.60 < y < 3.45 and .98 < z < 1.40 and (on(y, 2.66) or on(z, 1.02) or on(y, 3.40)): i = 0
-            if frame(y, z, 2.70, 2.86, 1.24, 1.32): i = 6
         if under and frame(x, y, -.30, .30, -.30, .30): i = 1 if frame(x, y, -.30, .30, -.30, .30) == 1 else 0
     elif base == 'cabin_door' and tag == '':
         if z < .86: i = 1
@@ -114,11 +103,11 @@ def paint(part, tag, p, n, s):
         if on(x if x > 0 else -x, 2.34): i = 2
     elif base == 'step_fairing' and top:
         i = 1
-    if ramp == 'paint' and n[2] > .05 and (tag == 'hull' or base in ('gearbox_fairing', 'engine_deck') and (side or not top)): i = 2   # from above, side details would be stubs on the slopes
+    if ramp == 'paint' and n[2] > .05 and base in ('gearbox_fairing', 'engine_deck') and (side or not top): i = 2   # from above, side details would be stubs on the slopes
     if ramp == 'paint':
         if base.startswith(('wing_root', 'wing_arm', 'wing_spar', 'wing_tip', 'pylon', 'stabilator')) and n[2] > .3: lit = 6
         elif base in ('gearbox_fairing', 'engine_deck'): lit = 6 if s[2] > .74 else 3
-        elif tag == 'hull': lit = 6 if s[2] > .74 else 4 if s[2] > .05 else 1
+        elif tag == 'hull': lit = 6 if s[2] > .74 else 4 if s[2] > .05 else 3 if s[2] > -.5 else 1
         else: lit = 6 if s[2] > .25 else 3 if s[2] > -.25 else 1
         return PALETTE['paint'][min(9, max(0, lit + ROLE[i] + (1 if base.startswith(RAISED) else -1 if base.startswith(LOW) else 0)))]
     return PALETTE[ramp][i]

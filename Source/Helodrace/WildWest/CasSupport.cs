@@ -2283,8 +2283,8 @@ namespace Helodrace
                     continue;
                 }
                 // The rounds of a burst alternate between the two door guns.
-                Vector3 muzzle = gunship ? origin + new Vector3(lateral.X, 0f, lateral.Y)
-                    * (HelodCasGunshipVisual.MuzzleSideOffset * (round % 2 == 0 ? 1f : -1f)) : origin;
+                Vector3 muzzle = gunship ? strike.AircraftDrawPosition(now)
+                    + HelodCasGunshipVisual.MuzzleOffset(round % 2 != 0, direction) : origin;
                 if (!HelodCasCombatBridge.TryLaunchProjectile(projectileDef,
                     strike.Caller, muzzle, impact, map))
                 {

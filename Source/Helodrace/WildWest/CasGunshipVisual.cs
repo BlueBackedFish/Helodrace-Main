@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using Waylith.Math;
 using Vector2 = System.Numerics.Vector2;
@@ -8,9 +9,10 @@ using Verse;
 namespace Helodrace
 {
     /// <summary>
-    /// The MH-60M DAP in flight, seen from straight above. Its Hellfires are the projectile's own texture, one per rail
-    /// between the outline and the airframe, so a missile that has been fired is simply not drawn and leaves its rail
-    /// bare. Sprites and the rail table come from ArtSource/MH60MLowPoly/sprite_compose.py.
+    /// The MH-60M DAP in flight: from its side while it heads roughly east or west, otherwise from straight above. Its
+    /// Hellfires are the projectile's own texture, one per rail between the outline and the airframe, so a missile that
+    /// has been fired is simply not drawn and leaves its rail bare. Sprites and the rail table come from
+    /// ArtSource/MH60MLowPoly/sprite_compose.py.
     /// </summary>
     [StaticConstructorOnStartup]
     public static class HelodCasGunshipVisual
@@ -19,7 +21,13 @@ namespace Helodrace
         // Same metres per cell as the transport MH-60M.
         public const float DrawSize = 16f;
         public const float MuzzleForwardOffset = 3.3f;
-        public const float MuzzleSideOffset = 1.35f;
+        private const float MuzzleSideOffset = 1.35f;
+        private const float MuzzleHeight = -0.14f;
+        // Cosine of the 30 degrees off due east or west within which the side sprites are used. They are turned with the
+        // heading, and further round the helicopter would look as if it were climbing or diving.
+        private const float SideViewMinimumEast = 0.866f;
+        // Sine and cosine of the 45 degrees above the horizon that the side sprites are seen from.
+        private const float SideViewSlope = 0.7071f;
         // At the level-flight scale of 1.15 this is the size the launched missile starts at (DrawFallingBomb).
         private const float MissileDrawSize = 2.28f;
         private const float MissileOutlineDrawSize = 2.85f;
@@ -28,40 +36,49 @@ namespace Helodrace
         // to a circle here.
         private static readonly Vector2 RotorSize = new Vector2(16f, 17.802f);
         private static readonly Vector2 RotorTextureOffset = new Vector2(-1.312f, -1.2f);
-        private static readonly Vector2 RotorHub = new Vector2(0f, 1.57f);
+        private static readonly Vector2 SideRotorSize = new Vector2(16f, 12.588f);
+        private static readonly Vector2 SideRotorTextureOffset = new Vector2(-1.312f, -0.848f);
+        // Cells to starboard, up and toward the nose, like the rails.
+        private static readonly Vector3 RotorHub = new Vector3(0f, 1.492f, 1.57f);
 
         private struct Rail
         {
-            public readonly Vector2 Offset;
+            public readonly Vector3 Offset;
             public readonly int FireIndex;
 
-            public Rail(float side, float forward, int fireIndex)
+            public Rail(float side, float forward, float height, int fireIndex)
             {
-                Offset = new Vector2(side, forward);
+                Offset = new Vector3(side, height, forward);
                 FireIndex = fireIndex;
             }
         }
 
-        // Cells from the middle of the sprite (side, forward), bottom to top. The outer launchers empty first, then
+        // Cells from the middle of the aircraft (side, forward, height), bottom to top. The outer launchers empty first, then
         // the inner ones column by column; the sides alternate.
         private static readonly Rail[] Rails =
         {
-            new Rail(-1.681f, 1.714f, 5),
-            new Rail(-1.436f, 1.714f, 9),
-            new Rail(1.436f, 1.714f, 8),
-            new Rail(1.681f, 1.714f, 4),
-            new Rail(-2.228f, 1.705f, 1),
-            new Rail(-1.936f, 1.705f, 3),
-            new Rail(-1.705f, 1.705f, 7),
-            new Rail(-1.412f, 1.705f, 11),
-            new Rail(1.412f, 1.705f, 10),
-            new Rail(1.705f, 1.705f, 6),
-            new Rail(1.936f, 1.705f, 2),
-            new Rail(2.228f, 1.705f, 0)
+            new Rail(-1.681f, 1.714f, -0.747f, 5),
+            new Rail(-1.436f, 1.714f, -0.747f, 9),
+            new Rail(1.436f, 1.714f, -0.747f, 8),
+            new Rail(1.681f, 1.714f, -0.747f, 4),
+            new Rail(-2.228f, 1.705f, -0.468f, 1),
+            new Rail(-1.936f, 1.705f, -0.468f, 3),
+            new Rail(-1.705f, 1.705f, -0.468f, 7),
+            new Rail(-1.412f, 1.705f, -0.468f, 11),
+            new Rail(1.412f, 1.705f, -0.468f, 10),
+            new Rail(1.705f, 1.705f, -0.468f, 6),
+            new Rail(1.936f, 1.705f, -0.468f, 2),
+            new Rail(2.228f, 1.705f, -0.468f, 0)
         };
 
         private static readonly Material OutlineMaterial = Load(TextureRoot + "Outline");
         private static readonly Material BodyMaterial = Load(TextureRoot + "Body");
+        private static readonly Material EastOutlineMaterial = Load(TextureRoot + "EastOutline");
+        private static readonly Material EastBodyMaterial = Load(TextureRoot + "EastBody");
+        private static readonly Material EastNearMaterial = Load(TextureRoot + "EastNear");
+        private static readonly Material WestOutlineMaterial = Load(TextureRoot + "WestOutline");
+        private static readonly Material WestBodyMaterial = Load(TextureRoot + "WestBody");
+        private static readonly Material WestNearMaterial = Load(TextureRoot + "WestNear");
         private static readonly Material MissileOutlineMaterial = Load(TextureRoot + "MissileOutline");
         private static readonly Material MissileMaterial = Load("Weapons/ModernWar/Projectiles/HD_AGM114K_proj_off");
         private static readonly Material[] RotorMaterials =
@@ -82,21 +99,40 @@ namespace Helodrace
             position.Y = AltitudeLayer.MoteOverhead.AltitudeFor();
             Vector2 heading = strike.AircraftDrawDirection(now);
             float scale = strike.AircraftDrawScale(now);
-            Quaternion rotation = Quaternion.AngleAxis(
-                Mathf.Atan2(heading.X, heading.Y) * Mathf.Rad2Deg, Vector3.UnitY);
-
+            Quaternion noseUp = Turn(heading);
+            Vector2 size = new Vector2(DrawSize, DrawSize) * scale;
             int firstLoaded = Rails.Length - loadedMissiles;
-            DrawMissiles(position, 0.01f, heading, rotation, scale, MissileOutlineDrawSize,
-                MissileOutlineMaterial, firstLoaded);
-            DrawPart(position, 0.02f, rotation, new Vector2(DrawSize, DrawSize) * scale, OutlineMaterial);
-            DrawMissiles(position, 0.03f, heading, rotation, scale, MissileDrawSize, MissileMaterial, firstLoaded);
-            DrawPart(position, 0.05f, rotation, new Vector2(DrawSize, DrawSize) * scale, BodyMaterial);
-            // The disc spins on its own, so it keeps its orientation while the airframe turns below it.
-            Vector3 rotor = position + Turned(RotorHub, heading) * scale
-                + new Vector3(RotorTextureOffset.X, 0f, RotorTextureOffset.Y) * scale;
-            DrawPart(rotor, 0.06f, Quaternion.Identity, RotorSize * scale,
-                RotorMaterials[now / RotorFrameTicks % RotorMaterials.Length]);
+            Material rotor = RotorMaterials[now / RotorFrameTicks % RotorMaterials.Length];
+            Vector3 hub = position + Offset(RotorHub, heading) * scale;
+
+            DrawMissiles(position, 0.01f, heading, noseUp, scale, MissileOutlineDrawSize, MissileOutlineMaterial,
+                firstLoaded, true, true);
+            if (!IsSideView(heading))
+            {
+                DrawPart(position, 0.025f, noseUp, size, OutlineMaterial);
+                DrawMissiles(position, 0.03f, heading, noseUp, scale, MissileDrawSize, MissileMaterial, firstLoaded,
+                    true, true);
+                DrawPart(position, 0.05f, noseUp, size, BodyMaterial);
+                // Seen from above the disc spins on its own and keeps its orientation while the airframe turns below it.
+                DrawPart(hub + new Vector3(RotorTextureOffset.X, 0f, RotorTextureOffset.Y) * scale, 0.09f,
+                    Quaternion.Identity, RotorSize * scale, rotor);
+                return;
+            }
+            // The side sprites are drawn level, so they only turn by the angle between the heading and due east or west.
+            bool east = heading.X > 0f;
+            Vector2 up = SideViewUp(heading);
+            Quaternion level = Turn(up);
+            DrawPart(position, 0.025f, level, size, east ? EastOutlineMaterial : WestOutlineMaterial);
+            DrawMissiles(position, 0.03f, heading, noseUp, scale, MissileDrawSize, MissileMaterial, firstLoaded,
+                true, false);
+            DrawPart(position, 0.05f, level, size, east ? EastBodyMaterial : WestBodyMaterial);
+            DrawMissiles(position, 0.06f, heading, noseUp, scale, MissileDrawSize, MissileMaterial, firstLoaded,
+                false, true);
+            DrawPart(position, 0.08f, level, size, east ? EastNearMaterial : WestNearMaterial);
+            DrawPart(hub + Turned(SideRotorTextureOffset, up) * scale, 0.09f, level, SideRotorSize * scale, rotor);
         }
+
+        public static bool IsSideView(Vector2 heading) => Math.Abs(heading.X) >= SideViewMinimumEast;
 
         /// <summary>Where the missile fired as number <paramref name="fireIndex"/> hangs, from the aircraft's position.</summary>
         public static Vector3 RailOffset(int fireIndex, Vector2 heading, float scale)
@@ -105,29 +141,61 @@ namespace Helodrace
             {
                 if (Rails[i].FireIndex == fireIndex)
                 {
-                    return Turned(Rails[i].Offset, heading) * scale;
+                    return Offset(Rails[i].Offset, heading) * scale;
                 }
             }
             return Vector3.Zero;
         }
 
+        /// <summary>Muzzle of one of the two door guns, from the aircraft's position.</summary>
+        public static Vector3 MuzzleOffset(bool starboard, Vector2 heading)
+        {
+            return Offset(new Vector3(starboard ? MuzzleSideOffset : -MuzzleSideOffset, MuzzleHeight,
+                MuzzleForwardOffset), heading);
+        }
+
         private static void DrawMissiles(Vector3 position, float altitude, Vector2 heading, Quaternion rotation,
-            float scale, float size, Material material, int firstLoaded)
+            float scale, float size, Material material, int firstLoaded, bool farSide, bool nearSide)
         {
             for (int i = 0; i < Rails.Length; i++)
             {
-                if (Rails[i].FireIndex >= firstLoaded)
+                // Starboard faces the camera on the way east, port on the way west.
+                bool near = Rails[i].Offset.X > 0f == heading.X > 0f;
+                if (Rails[i].FireIndex >= firstLoaded && (near ? nearSide : farSide))
                 {
-                    DrawPart(position + Turned(Rails[i].Offset, heading) * scale, altitude + i * 0.001f, rotation,
+                    DrawPart(position + Offset(Rails[i].Offset, heading) * scale, altitude + i * 0.001f, rotation,
                         new Vector2(size, size) * scale, material);
                 }
             }
         }
 
-        private static Vector3 Turned(Vector2 offset, Vector2 heading)
+        /// <summary>A point of the aircraft (cells to starboard, up, toward the nose) as the sprite in use shows it.</summary>
+        private static Vector3 Offset(Vector3 point, Vector2 heading)
         {
-            return new Vector3(heading.Y * offset.X + heading.X * offset.Y, 0f,
-                -heading.X * offset.X + heading.Y * offset.Y);
+            if (!IsSideView(heading))
+            {
+                return Turned(new Vector2(point.X, point.Z), heading);
+            }
+            float side = heading.X > 0f ? 1f : -1f;
+            return Turned(new Vector2(point.Z * side, (point.Y - point.X * side) * SideViewSlope), SideViewUp(heading));
+        }
+
+        // Up in a side sprite: a quarter turn from the heading, on the northern side.
+        private static Vector2 SideViewUp(Vector2 heading)
+        {
+            return heading.X > 0f ? new Vector2(-heading.Y, heading.X) : new Vector2(heading.Y, -heading.X);
+        }
+
+        private static Quaternion Turn(Vector2 up)
+        {
+            return Quaternion.AngleAxis(Mathf.Atan2(up.X, up.Y) * Mathf.Rad2Deg, Vector3.UnitY);
+        }
+
+        // An offset in a sprite (right, up) whose upper edge points along up.
+        private static Vector3 Turned(Vector2 offset, Vector2 up)
+        {
+            return new Vector3(up.Y * offset.X + up.X * offset.Y, 0f,
+                -up.X * offset.X + up.Y * offset.Y);
         }
 
         private static void DrawPart(Vector3 position, float altitude, Quaternion rotation, Vector2 size,
