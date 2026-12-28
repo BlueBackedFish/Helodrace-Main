@@ -5,14 +5,14 @@
   "triangles_kept_from_base": 21548,
   "triangles_new": 748,
   "triangles_by_kit": {
-   "brat": 1248,
+   "brat": 1888,
    "turret_blocks": 24,
    "iron_fist": 1168,
    "cooling_unit": 88
   },
   "triangles_m2a4": 22296,
-  "triangles_full": 24824,
-  "new_parts": 55,
+  "triangles_full": 25464,
+  "new_parts": 68,
   "warnings": []
  },
  "base_sha256": "8e460962d460cf56f56a77503b4b5cd8bd6388b0d2ff68574aca5d1393c09992",

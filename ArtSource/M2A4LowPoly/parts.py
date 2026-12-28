@@ -68,37 +68,60 @@ def shoulder():
 pair('rear_shoulder_plate', shoulder(), step=1)
 
 # ---------------------------------------------------------------- BRAT reactive armour
+# Layout measured on the Broken Arrow M3A3 (version 8 of the line-up, the one with the "A4" parts), which lies on this model at .8757 unit/m:
+# fifteen columns and three flush rows a side, down to the edge of the skirt; the glacis covered over its whole width, headlights on top.
 def seams(m, d):
     """Only the outer face of a tile is painted; its edges are dark, so that the joints read from every side."""
     k = facing(m, d); m.F = [(f, t if i == k else 'gap') for i, (f, t) in enumerate(m.F)]; return m
-def tile_wall(x, ys, z0, z1, t, slant=0, covered=-99):
-    g = .0125
-    out = []
-    for y0, y1 in zip(ys, ys[1:]):
-        m = prism([(x, z0 + g), (x + t - slant, z0 + g), (x + t, z1 - g), (x, z1 - g)], 'y', y0 + g, y1 - g); k = facing(m, (0, 0, 1)); seams(m, (1, 0, 0))
-        if y0 > covered - .01: m.F[k] = (m.F[k][0], '')                                  # the top edge of the wall catches the light
-        out.append(m)
-    return out
-def rows(y0, y1, w):
-    k = max(1, round((y1 - y0) / w)); return [y0 + (y1 - y0) * i / k for i in range(k + 1)]
+def lit_top(m):
+    k = facing(m, (0, 0, 1)); m.F[k] = (m.F[k][0], ''); return m                             # the top edge of the wall catches the light
 
 
-W = .32
+GAP = .0125
+Y1, W, OUT = 2.67, .288, 1.61                                                               # front edge of the wall, column width, outer face
+Z = .47, .895, 1.215, 1.53                                                                  # rows: skirt, middle, upper
+def tile(c, r, x0, top=False):
+    m = seams(box(x0, OUT, Y1 - W * (c + 1) + GAP, Y1 - W * c - GAP, Z[r] + GAP, Z[r + 1] - (0 if top else GAP)), (1, 0, 0)); return lit_top(m) if top else m
+def slats(y0, y1):
+    return join(*(box(1.54, OUT, y0, y1, z, z + .035) for z in (.48, .585, .69, .795)))
+
+
 for sd, k in ((1, 'r'), (-1, 'l')):
-    y0 = -2.0; lo = y0 + W * 14; up = y0 + W * (12 if sd > 0 else 9)           # the left side plate is cut away beside the driver
-    f = (lambda m: m) if sd > 0 else (lambda m: m.mirror())
-    rail = [box(1.465, 1.525, y0 - .01, lo + .01, .885, 1.18), box(1.465, 1.525, y0 - .01, up + .01, 1.18, 1.50)]
-    add(f'brat_side_rail_{k}', f(join(*rail)), kit='brat', tone='gap')
-    add(f'brat_side_{k}', f(join(*tile_wall(1.525, rows(y0, lo, W), .885, 1.19, .11, covered=up), *tile_wall(1.525, rows(y0, up, W), 1.19, 1.495, .11))), kit='brat', step=1)
-    add(f'brat_skirt_rail_{k}', f(box(1.525, 1.555, -1.77, -1.77 + W * 13, .47, .84)), kit='brat', tone='gap')
-    add(f'brat_skirt_{k}', f(join(*tile_wall(1.55, rows(-1.77, -1.77 + W * 13, W), .47, .84, .12, .06))), kit='brat')
-# glacis: three rows between the headlights, split into two panels as on the vehicle. Local frame: v up the slope, h off the plate
-SL = math.degrees(math.atan(.6)); G = (3.13, 1.035)
-def slope(x0, x1, v0, v1, h0, h1): return box(x0, x1, -v1, -v0, h0, h1).rot('x', -SL).move((0, *G))
-cols = [-.87 + .245 * i for i in range(4)], [-.10 + .245 * i for i in range(5)]
-for nm, cs in zip(('l', 'r'), cols):
-    add(f'brat_glacis_rail_{nm}', slope(cs[0], cs[-1], 0, .81, .0, .045), kit='brat', tone='gap')
-    add(f'brat_glacis_{nm}', join(*(seams(slope(x0 + .0125, x1 - .0125, .27 * j + .0125, .27 * j + .2575, .04, .13), (0, .515, .857)) for j in range(3) for x0, x1 in zip(cs, cs[1:]))), kit='brat', step=1)
+    f = (lambda m: m) if sd > 0 else (lambda m: m.mirror()); first = 0 if sd > 0 else 5       # the upper row starts behind the driver's hatch on the left
+    back = Y1 - W * 15; up = Y1 - W * first
+    add(f'brat_side_rail_{k}', f(join(box(1.465, 1.52, back + .005, Y1 - .005, .885, 1.215), box(1.465, 1.52, back + .005, up - .005, 1.215, 1.50))), kit='brat', tone='gap')
+    side = [tile(c, 1, 1.50, c < first - 1) for c in range(15)] + [tile(c, 2, 1.50, True) for c in range(first, 15)]
+    if first: side.append(lit_top(seams(prism([(up + GAP, Z[2] + GAP), (up + W - GAP, Z[2] + GAP), (up + GAP, Z[3])], 'x', 1.50, OUT), (1, 0, 0))))
+    add(f'brat_side_{k}', f(join(*side)), kit='brat', step=1)
+    add(f'brat_skirt_rail_{k}', f(box(1.525, 1.55, back + .005, Y1 + .25, .475, .885)), kit='brat', tone='gap')
+    add(f'brat_skirt_{k}', f(join(*(tile(c, 0, 1.54) for c in range(14)))), kit='brat')
+    add(f'brat_slats_{k}', f(join(slats(Y1 + GAP, Y1 + .25), slats(back + GAP, back + W - GAP))), kit='brat', step=-2)
+    # closing pieces: a wedge down to the hull in front, a point behind, and the plate that runs on along the nose
+    zt = 1.50 if sd > 0 else 1.205
+    add(f'brat_front_wedge_{k}', f(prism([(1.465, Y1), (OUT, Y1), (1.505, Y1 + .26), (1.465, Y1 + .26)], 'z', .895, zt)), kit='brat', step=1)
+    r = lambda y, x, z0, z1: [(1.465, y, z0), (x, y, z0), (x, y, z1), (1.465, y, z1)]
+    add(f'brat_rear_wedge_{k}', f(loft([r(back, OUT, Z[1], Z[3]), r(back - .24, 1.485, 1.13, 1.25)])), kit='brat', step=1)
+    top = [(3.45, 1.05), (2.93, 1.40), (2.90, 1.40)] if sd > 0 else [(3.45, 1.05), (3.20, 1.205), (2.90, 1.205)]
+    add(f'brat_nose_plate_{k}', f(prism([(2.90, .895), (3.45, .895), *top], 'x', 1.465, 1.50)), kit='brat')
+
+# glacis: three rows over the whole width, the upper one flatter; the outer right column has two. The headlights of the base model end up inside the tiles
+hull = lambda y: 1.08 + (3.0 - y) * .6
+face = lambda y: hull(y) + .228
+def glacis(y0, y1):                                                                         # y0 front, y1 back, on the face
+    y0 -= GAP; y1 += GAP; return [(y0, face(y0)), (y1, face(y1)), (y1 - .074, face(y1) - .123), (y0 - .074, face(y0) - .123)]
+ROWS = (glacis(3.48, 3.23), (0, .515, .857)), (glacis(3.23, 2.98), (0, .515, .857)), ([(2.98 - GAP, 1.32), (2.57, 1.445), (2.56, 1.395), (2.906, 1.20)], (0, .29, .957))
+def panel(cs, n):
+    return join(*(seams(prism(p, 'x', a + GAP, b - GAP), d) for p, d in ROWS[:n] for a, b in zip(cs, cs[1:])))
+def bed(x0, x1, n):
+    e = [(2.98, face(2.98) - .05), (2.98, hull(2.98) - .02)] if n == 2 else [(2.98, face(2.98) - .05), (2.60, 1.39), (2.60, hull(2.60) - .02)]
+    return prism([(3.39, hull(3.39) - .02), (3.44, face(3.44) - .05), *e], 'x', x0 + GAP, x1 - GAP)
+PL, PR, PX = [-1.29 + .29 * i for i in range(4)], [-.40 + .29 * i for i in range(6)], [1.05, 1.34]
+add('brat_glacis_rail_l', bed(PL[0], PL[-1], 3), kit='brat', tone='gap'); add('brat_glacis_rail_r', bed(PR[0], PR[-1], 3), kit='brat', tone='gap'); add('brat_glacis_rail_x', bed(*PX, 2), kit='brat', tone='gap')
+add('brat_glacis_l', panel(PL, 3), kit='brat', step=1); add('brat_glacis_r', join(panel(PR, 3), panel(PX, 2)), kit='brat', step=1)
+# headlights moved up onto the tiles
+h = box(1.03, 1.33, 3.08, 3.24, 1.16, 1.50, ch=.03); recess(h, facing(h, (0, 1, 0)), .03, .06, wall='dark', floor='dark')
+pair('brat_headlight', h, kit='brat', step=1)
+pair('brat_headlight_lamp', join(tube((1.13, 3.16, 1.375), (1.13, 3.225, 1.375), [(0, .055), (1, .055)], 8, 'lamp'), tube((1.245, 3.16, 1.40), (1.245, 3.225, 1.40), [(0, .04), (1, .04)], 8, 'amber')), kit='brat')
 
 # ---------------------------------------------------------------- turret: blocks beside the gun
 def block(x0, x1): return box(x0, x1, -.02, .15, -.14, .14, ch=0).rot('x', 45).move((0, 1.15, 2.07))
