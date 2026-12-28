@@ -3,16 +3,16 @@
   "texture": 2048,
   "triangles_base_model": 23522,
   "triangles_kept_from_base": 20580,
-  "triangles_new": 1628,
+  "triangles_new": 1768,
   "triangles_by_kit": {
    "brat": 1888,
    "turret_blocks": 24,
    "iron_fist": 1168,
    "cooling_unit": 88
   },
-  "triangles_m2a4": 22208,
-  "triangles_full": 25376,
-  "new_parts": 85,
+  "triangles_m2a4": 22348,
+  "triangles_full": 25516,
+  "new_parts": 84,
   "warnings": []
  },
  "base_sha256": "8e460962d460cf56f56a77503b4b5cd8bd6388b0d2ff68574aca5d1393c09992",

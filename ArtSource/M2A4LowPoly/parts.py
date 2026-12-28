@@ -1,6 +1,7 @@
 """Parts that turn the low-poly M3A3 into an M2A4. Units of the base model (about 0.875-0.92 per metre), +X right, +Y nose, +Z up.
 Modelled by hand from photographs; see README.md for what each part is based on. x is measured from the hull centre line (CX)."""
 import math
+import numpy as np
 from geom import M, box, facing, loft, prism, recess, ring, rod, tube
 
 CX = -.3125                                  # the base model is not centred on x = 0
@@ -23,9 +24,10 @@ TURNS = {'turret', 'tow_launcher', 'tow_doors', *(k for k, v in PIVOT.items() if
 PARTS = []
 
 
-def add(name, mesh, node='root', kit=None, step=0, tone=None):
-    """step: tones lighter or darker than a plain surface facing the same way. tone: fixed swatch for faces without a tag."""
-    PARTS.append(dict(name=name, mesh=mesh, node=node, kit=kit, step=step, tone=tone))
+def add(name, mesh, node='root', kit=None, step=0, tone=None, smooth=0):
+    """step: tones lighter or darker than a plain surface facing the same way. tone: fixed swatch for faces without a tag.
+    smooth: edges below this angle are shaded round (degrees)."""
+    PARTS.append(dict(name=name, mesh=mesh, node=node, kit=kit, step=step, tone=tone, smooth=smooth))
 
 
 def pair(name, mesh, **k):
@@ -48,10 +50,24 @@ def plain(m):
     m.S = {f: (0,) for f in m.S}; return m
 
 
-add('tow_box', join(box(TX0, TX1, TY0, TY1, TZ0, TZ1)), 'tow_launcher', step=1)
-# bulge in the middle of the outer side: short curved run-in, flat face, bevelled above and below
-add('tow_box_bulge', loft([[(TX0 + .01, y, TZ1 - .006), (TX0 - d, y, TZ1 - .006 - .8 * d), (TX0 - d, y, TZ0 + .006 + .8 * d), (TX0 + .01, y, TZ0 + .006)]
-                           for y, d in ((.385, .004), (.33, .02), (.28, .057), (.23, .084), (.17, .089), (.03, .089), (-.07, .065), (-.12, .021), (-.165, .004))]), 'tow_launcher', step=2)
+def launcher_box():
+    """Box and bulge as one skin: the outer wall swells out and back in an S-curve, and the bevels above and below it run out to nothing."""
+    ease = lambda t: (1 - math.cos(math.pi * t)) / 2; n, D = 8, .089; m = M(); at = {}
+    st = [(TY1, 0), *[(.40 - .22 * i / n, D * ease(i / n)) for i in range(n + 1)], *[(-.01 - .17 * i / n, D * ease(1 - i / n)) for i in range(n + 1)], (TY0, 0)]
+    def v(p):
+        k = tuple(round(c, 6) for c in p)
+        if k not in at: at[k] = len(m.V); m.V.append(np.array(p, float))
+        return at[k]
+    R = [[v(p) for p in ((TX1, y, TZ0), (TX1, y, TZ1), (TX0, y, TZ1), (TX0 - d, y, TZ1 - .8 * d), (TX0 - d, y, TZ0 + .8 * d), (TX0, y, TZ0))] for y, d in st]
+    def face(ids, strip=None):
+        f = tuple(a for k, a in enumerate(ids) if a != ids[k - 1])
+        if len(set(f)) > 2: m.S.update({len(m.F): strip} if strip else {}); m.F.append((f, ''))
+    for a, b in zip(R, R[1:]):
+        for k in range(6): l = (k + 1) % 6; face((a[k], a[l], b[l], b[k]), (k,))
+    face(R[0][::-1]); face(R[-1]); return m.outward()
+
+
+add('tow_box', launcher_box(), 'tow_launcher', step=1, smooth=25)
 add('tow_box_fittings', join(*[box(TX0 - .034, TX0 + .01, .42, .455, z, z + .066) for z in (1.839, 2.142)],                      # door hinges
                              box(TX0 - .069, TX0 + .01, -.175, -.06, 1.99, 2.066),                                              # latch housing
                              box(TX0 - .05, TX0 - .038, -.247, -.233, 1.851, 1.985), *[box(TX0 - .045, TX0 + .01, -.247, -.233, z, z + .012) for z in (1.851, 1.973)]), 'tow_launcher', step=2)

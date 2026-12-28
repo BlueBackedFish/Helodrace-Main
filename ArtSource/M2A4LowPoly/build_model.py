@@ -121,7 +121,9 @@ def build(colour):
             at = pot(style.swatch(colour, t, style.lit(nz, colour) + q['step']))
             for li in p.loop_indices: lay[li].uv = at
             if p.area < 1e-6: warn.append(f"{q['name']}: zero-area face {p.index}")
-        me.materials.append(mat); me.shade_flat(); o = O.new(q['name'], me); assert o.name == q['name'], q['name']; o.parent = par; colls[q['kit']].objects.link(o)
+        me.materials.append(mat); me.shade_flat()
+        if q['smooth']: me.shade_smooth(); me.set_sharp_from_angle(angle=math.radians(q['smooth']))
+        o = O.new(q['name'], me); assert o.name == q['name'], q['name']; o.parent = par; colls[q['kit']].objects.link(o)
         e = {}
         for f, _ in m.F:
             for a, b in zip(f, f[1:] + f[:1]): e[a, b] = e.get((a, b), 0) + 1
