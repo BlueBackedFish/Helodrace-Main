@@ -41,8 +41,17 @@ T = [n for n in whole + broken + kits if part[n]['node'] in turns]; H = [n for n
 hit = sweep(T, H, at, 'Z', full)
 for p, a in hit.items(): check(False, 'turret over a full turn', p, 'at', a[0], '...', a[-1], len(a))
 low = next((mm for mm in (2, 5, 10, 15, 20, 30, 40, 60) if sweep(T, [h for h in H if h != 'turret_ring'], at, 'Z', full, mm / 1000)), None); print('AIR under the turret and gun, level, over a full turn: less than', low, 'mm')
-for k in ('citv', 'loader_mg', 'crows'):
-    m = [n for n in whole if part[n]['node'] == k]; r = [n for n in T if n not in m and part[n]['kit'] != 'damage']; print(k, 'round by itself, new contacts', {p: (a[0], a[-1]) for p, a in sweep(m, r, P.PIVOT[k][0], 'Z', full, rest=True).items()})
+def spans(a):
+    """Angles of a sweep as ranges, clockwise from straight ahead, -180 to 180."""
+    c = sorted((-x + 180) % 360 - 180 for x in a); out = [[c[0], c[0]]]
+    for x in c[1:]:
+        if x - out[-1][1] <= STEP: out[-1][1] = x
+        else: out.append([x, x])
+    return out
+for k in ('citv', 'loader_mg', 'crows'):                           # with what each set of kits puts on the turret; a shield on the machine gun turns with it
+    for kit in (None, *P.SETS):
+        worn = {n for q in P.worn(kit) for n in P.KIT_LAYERS[q][2]} if kit else set(); m = [n for n in T if part[n]['node'] == k and (n in whole or n in worn)]; r = [n for n in T if n not in m and (n in whole or n in worn)]
+        h = sweep(m, r, P.PIVOT[k][0], 'Z', full, rest=True); print('ARC', k, kit or 'bare', {f'{a} / {b}': spans(v) for (a, b), v in h.items()})
 for k, (axis, d, *lift) in P.SWING.items():
     m = [n for n in whole if part[n]['node'] == k]; r = [n for n in whole + kits if n not in m]; print(k, 'opened, new contacts', {p: (a[0], a[-1]) for p, a in sweep(m, r, P.PIVOT[k][0], axis, range(0, d + 1, 10), -sum(lift), rest=True).items()})
 g = [n for n in whole if part[n]['node'] == 'gun']; r = [n for n in whole if n not in g]
