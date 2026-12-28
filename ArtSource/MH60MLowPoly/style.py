@@ -112,7 +112,7 @@ def paint(part, tag, p, n, s):
     if hung: ramp, i = hung.split(':'); return PALETTE[ramp][max(0, int(i) - (n[2] < .3))]
     if ramp == 'paint':
         if base.startswith(WING) and n[2] > .3: lit = 8
-        elif base.startswith('stabilator') and n[2] > .3: lit = 6
+        elif base.startswith('stabilator') and n[2] > .3: lit = 5
         elif base in ('gearbox_fairing', 'engine_deck'): lit = 6 if s[2] > .74 else 3
         elif tag == 'hull': lit = 6 if s[2] > .74 else 4 if s[2] > .05 else 3 if s[2] > -.5 else 1
         else: lit = 6 if s[2] > .25 else 3 if s[2] > -.25 else 1

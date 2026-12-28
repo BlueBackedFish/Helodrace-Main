@@ -15,8 +15,8 @@ s.view_settings.view_transform = 'Standard'; s.render.film_transparent = True; s
 cam = O.new('camera', bpy.data.cameras.new('camera')); s.collection.objects.link(cam); s.camera = cam
 cam.data.type = 'ORTHO'; cam.data.clip_end = 500; cam.data.ortho_scale = C / ppm
 s.render.resolution_x = s.render.resolution_y = 2 * C
-for o in O:                                              # the game draws the spinning rotors; wires thinner than a pixel only swell the outline, the small cross antenna reads as a blot
-    if o.type == 'MESH': o.hide_render = o.parent.name in ('main_rotor', 'tail_rotor') or o.name.startswith(('hf_antenna', 'tail_whip', 'nav_antenna'))
+for o in O:                                              # the game draws the spinning rotors; wires thinner than a pixel only swell the outline, the small cross antenna and the boom handles read as blots
+    if o.type == 'MESH': o.hide_render = o.parent.name in ('main_rotor', 'tail_rotor') or o.name.startswith(('hf_antenna', 'tail_whip', 'nav_antenna', 'boom_handle'))
 shown = [o for o in O if o.type == 'MESH' and not o.hide_render]
 for name, (right, up, side) in VIEWS.items():
     r, u = Vector(right), Vector(up); back = r.cross(u); cam.matrix_world = Matrix.Translation(Vector((0, CENTRE_Y, CENTRE_Z)) + back * 100) @ Matrix((r, u, back)).transposed().to_4x4()

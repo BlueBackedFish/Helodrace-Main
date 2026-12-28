@@ -40,6 +40,11 @@ namespace Helodrace
         private static readonly Vector2 SideRotorTextureOffset = new Vector2(-1.312f, -0.848f);
         // Cells to starboard, up and toward the nose, like the rails.
         private static readonly Vector3 RotorHub = new Vector3(0f, 1.492f, 1.57f);
+        // The tail rotor turns on the starboard side, canted 20 degrees: one round picture that each view flattens.
+        private static readonly Vector3 TailRotorHub = new Vector3(0.291f, 1.562f, -6.478f);
+        private static readonly Vector2 TailRotorSize = new Vector2(0.94f, 2.748f);
+        private static readonly Vector2 EastTailRotorSize = new Vector2(2.748f, 2.491f);
+        private static readonly Vector2 WestTailRotorSize = new Vector2(2.748f, 1.161f);
 
         private struct Rail
         {
@@ -86,6 +91,11 @@ namespace Helodrace
             Load(TextureRoot + "Rotor1"), Load(TextureRoot + "Rotor2"),
             Load(TextureRoot + "Rotor3"), Load(TextureRoot + "Rotor4")
         };
+        private static readonly Material[] TailRotorMaterials =
+        {
+            Load(TextureRoot + "TailRotor1"), Load(TextureRoot + "TailRotor2"),
+            Load(TextureRoot + "TailRotor3"), Load(TextureRoot + "TailRotor4")
+        };
 
         private static Material Load(string path) => MaterialPool.MatFrom(path, ShaderDatabase.Transparent);
 
@@ -102,8 +112,11 @@ namespace Helodrace
             Quaternion noseUp = Turn(heading);
             Vector2 size = new Vector2(DrawSize, DrawSize) * scale;
             int firstLoaded = Rails.Length - loadedMissiles;
-            Material rotor = RotorMaterials[now / RotorFrameTicks % RotorMaterials.Length];
+            int rotorFrame = now / RotorFrameTicks % RotorMaterials.Length;
+            Material rotor = RotorMaterials[rotorFrame];
+            Material tailRotor = TailRotorMaterials[rotorFrame];
             Vector3 hub = position + Offset(RotorHub, heading) * scale;
+            Vector3 tailHub = position + Offset(TailRotorHub, heading) * scale;
 
             DrawMissiles(position, 0.01f, heading, noseUp, scale, MissileOutlineDrawSize, MissileOutlineMaterial,
                 firstLoaded, true, true);
@@ -113,6 +126,7 @@ namespace Helodrace
                 DrawMissiles(position, 0.03f, heading, noseUp, scale, MissileDrawSize, MissileMaterial, firstLoaded,
                     true, true);
                 DrawPart(position, 0.05f, noseUp, size, BodyMaterial);
+                DrawPart(tailHub, 0.08f, noseUp, TailRotorSize * scale, tailRotor);
                 // Seen from above the disc spins on its own and keeps its orientation while the airframe turns below it.
                 DrawPart(hub + new Vector3(RotorTextureOffset.X, 0f, RotorTextureOffset.Y) * scale, 0.09f,
                     Quaternion.Identity, RotorSize * scale, rotor);
@@ -125,6 +139,9 @@ namespace Helodrace
             DrawPart(position, 0.025f, level, size, east ? EastOutlineMaterial : WestOutlineMaterial);
             DrawMissiles(position, 0.03f, heading, noseUp, scale, MissileDrawSize, MissileMaterial, firstLoaded,
                 true, false);
+            // On the way west the fin hides part of the tail rotor.
+            DrawPart(tailHub, east ? 0.055f : 0.045f, level, (east ? EastTailRotorSize : WestTailRotorSize) * scale,
+                tailRotor);
             DrawPart(position, 0.05f, level, size, east ? EastBodyMaterial : WestBodyMaterial);
             DrawMissiles(position, 0.06f, heading, noseUp, scale, MissileDrawSize, MissileMaterial, firstLoaded,
                 false, true);

@@ -139,7 +139,7 @@ public sealed class Checks : GameComponent
             && cas.GetAmmoRemaining(from, Dap, HelodCasAttackKind.Strafing) == 4, "The flight comes with 12 Hellfires and 4 gun runs");
         foreach (string key in new[] { "HD_CAS_Desc_MH60M_Hellfire", "HD_CAS_Desc_MH60M_Strafing", "HD_CAS_HellfireLaunchCountOption" })
             Check(key.CanTranslate(), key + " has text");
-        foreach (string part in new[] { "UI", "Outline", "Body", "MissileOutline", "EastOutline", "EastBody", "EastNear", "WestOutline", "WestBody", "WestNear", "Rotor1", "Rotor2", "Rotor3", "Rotor4" })
+        foreach (string part in new[] { "UI", "Outline", "Body", "MissileOutline", "EastOutline", "EastBody", "EastNear", "WestOutline", "WestBody", "WestNear", "Rotor1", "Rotor2", "Rotor3", "Rotor4", "TailRotor1", "TailRotor2", "TailRotor3", "TailRotor4" })
             Check(ContentFinder<UnityEngine.Texture2D>.Get(HelodCasGunshipVisual.TextureRoot + part, false) != null, "Texture " + part + " loads");
         bool Side(double degrees) => HelodCasGunshipVisual.IsSideView(new Vector2((float)Math.Sin(degrees * Math.PI / 180), (float)Math.Cos(degrees * Math.PI / 180)));
         Check(new[] { 61.0, 90, 119, 241, 270, 299 }.All(Side) && !new[] { 0.0, 45, 59, 121, 180, 239, 301 }.Any(Side), "The side sprites are used within 30 degrees of east and west");

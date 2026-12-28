@@ -39,21 +39,10 @@ def shrink(im, n):
     return Image.fromarray(np.clip(a + .5, 0, 255).astype(np.uint8), 'RGBA')
 
 
-# tail rotor: canted 20 degrees; its spinning disc in the colours of HD_MH60M_WingFly
-def tail_disc(view):
-    d = Image.new('RGBA', (2 * C, 2 * C)); a = math.radians(20); pts = []
-    for k in range(181):
-        q = math.radians(2 * k); x, y = project((.37 - 1.66 * math.sin(q) * math.sin(a), -10.25 + 1.66 * math.cos(q), 3.79 + 1.66 * math.sin(q) * math.cos(a)), view)
-        pts.append((C + x * 2 * ppm, C - y * 2 * ppm))
-    g = ImageDraw.Draw(d); g.polygon(pts, (120, 122, 118, 120)); g.line(pts, (62, 64, 60, 215), 14, 'curve'); return d
-
-
 def layers(view):
     """Outline, Body and, for a side view, Near: the wing in front of the missiles."""
     body, near = (Image.open(p).convert('RGBA') if os.path.exists(p) else None for p in (os.path.join(SRC, f'{view}_{k}.png') for k in ('body', 'near')))
-    solid = alpha(body) | (alpha(near) if near else False); disc = tail_disc(view)
-    if VIEWS[view][2] == 'l': disc.alpha_composite(body); body = disc          # it is on the starboard side
-    else: body.alpha_composite(disc)
+    solid = alpha(body) | (alpha(near) if near else False)
     L = {'Outline': black(grow(solid, 2 * W)), 'Body': body}
     if near: L['Near'] = near
     return {k: shrink(im, C) for k, im in L.items()}
@@ -105,21 +94,43 @@ def rotor_head(turn):
     g.alpha_composite(Image.fromarray((np.clip(o, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA')); return g
 
 
-def rotor_frame(k):
-    """Four blades with their smear and paler after-images half way between, squashed for a camera at 64 degrees like the transport's frames."""
-    q = math.sin(math.radians(v['elevation_deg'])); turn = 45 + 22.5 * (k - 1); smears = []; edge = [(r, a) for r, a, _ in PLAN] + [(r, -b) for r, _, b in PLAN[::-1]]
-    for first, peak in ((0, 229), (45, 113)):
-        im = Image.new('L', (C * Z, C * Z)); g = ImageDraw.Draw(im); smears.append(im)
+def blades(plan, turn, smear, peaks, centre, scale, squash, n):
+    """Coverage of four blades with their smear, and of paler after-images half way between, on n pixels square."""
+    images = []; edge = [(r, a) for r, a, _ in plan] + [(r, -b) for r, _, b in plan[::-1]]
+    for first, peak in zip((0, 45), peaks):
+        im = Image.new('L', (n * Z, n * Z)); g = ImageDraw.Draw(im); images.append(im)
         for step in range(STEPS, -1, -1):                # faintest first, the blade itself last
             for blade in range(4):
-                a = math.radians(turn + first + 90 * blade - SMEAR * step / STEPS); c, s = math.cos(a), math.sin(a)
-                g.polygon([((hub[0] + (r * c - w * s) * ppm) * Z, (hub[1] - (r * s + w * c) * ppm * q) * Z) for r, w in edge], fill=round(peak * fade(step / STEPS)))
-    f = Image.new('RGBA', (C, C), (58, 58, 58, 0)); f.putalpha(Image.fromarray(np.maximum(*map(np.array, smears))).resize((C, C), Image.LANCZOS))
+                a = math.radians(turn + first + 90 * blade - smear * step / STEPS); c, s = math.cos(a), math.sin(a)
+                g.polygon([((centre[0] + (r * c - w * s) * scale) * Z, (centre[1] - (r * s + w * c) * scale * squash) * Z) for r, w in edge], fill=round(peak * fade(step / STEPS)))
+    f = Image.new('RGBA', (n, n), (58, 58, 58, 0)); f.putalpha(Image.fromarray(np.maximum(*map(np.array, images))).resize((n, n), Image.LANCZOS)); return f
+
+
+def rotor_frame(k):
+    """Squashed for a camera at 64 degrees like the transport's frames."""
+    q = math.sin(math.radians(v['elevation_deg'])); turn = 45 + 22.5 * (k - 1); f = blades(PLAN, turn, SMEAR, (229, 113), hub, ppm, q, C)
     w, h = round(HUB_SPAN * ppm), round(HUB_SPAN * ppm * q); f.alpha_composite(rotor_head(turn).resize((w, h), Image.LANCZOS), (round(hub[0] - w / 2), round(hub[1] - h / 2))); return f
+
+
+# tail rotor, on the starboard side and canted 20 degrees: one round picture, flattened by the game as each view asks
+TAIL_PLAN = ((.06, .05, .05), (.30, .05, .05), (.58, .07, .09), (.80, .07, .19), (1.62, .07, .19)); TAIL_SPAN, TAIL_PIXELS, CANT = 3.5, 256, math.radians(20)
+TAIL_HUB = (round(.37 * M, 3), round((-10.25 - CENTRE_Y) * M, 3), round((3.79 - CENTRE_Z) * M, 3))
+
+
+def tail_size(view):
+    d = (-math.sin(CANT), 0, math.cos(CANT)); r, u, _ = VIEWS[view]; along = [abs(sum(a * b for a, b in zip(d, e))) for e in (r, u)]     # the disc's other axis lies along the fuselage
+    return tuple(round(TAIL_SPAN * M * k, 3) for k in ((along[0], 1) if view == 'top' else (1, along[1])))
+
+
+def tail_frame(k):
+    n = TAIL_PIXELS; f = blades(TAIL_PLAN, 45 + 22.5 * (k - 1), 34, (215, 120), (n / 2, n / 2), n / TAIL_SPAN, 1, n)
+    g = Image.new('RGBA', (n * Z, n * Z)); r = .13 / TAIL_SPAN * n * Z; o = n * Z / 2; ImageDraw.Draw(g).ellipse((o - r, o - r, o + r, o + r), fill='#454545'); f.alpha_composite(shrink(g, n)); return f
 
 
 rotors = [rotor_frame(k) for k in (1, 2, 3, 4)]
 for k, im in enumerate(rotors, 1): im.save(os.path.join(OUT, f'HD_MH60M_DAP_Rotor{k}.png'))
+tails = [tail_frame(k) for k in (1, 2, 3, 4)]
+for k, im in enumerate(tails, 1): im.save(os.path.join(OUT, f'HD_MH60M_DAP_TailRotor{k}.png'))
 
 
 def put(dst, im, size, off):
@@ -135,7 +146,9 @@ def frame(fired, rotor=False, view='top', z=2):
     put(f, L['Outline'], S, (0, 0))
     for r in on:
         if r['at'][0] * sign <= 0: put(f, missile, SIZE, on_screen(r['at'], view))
+    if rotor and sign < 0: put(f, tails[0], tail_size(view), on_screen(TAIL_HUB, view))       # behind the fin
     put(f, L['Body'], S, (0, 0))
+    if rotor and sign >= 0: put(f, tails[0], tail_size(view), on_screen(TAIL_HUB, view))
     if sign:
         for r in on:
             if r['at'][0] * sign > 0: put(f, missile, SIZE, on_screen(r['at'], view))
@@ -148,6 +161,7 @@ if __name__ == '__main__':
     shrink(frame(0, True), 256).save(os.path.join(OUT, 'HD_MH60M_DAP_UI.png'))
     print('// x, y in cells at draw size', v['draw_size_cells'], '- bottom to top'); [print(f"new Rail({r['at'][0]}f, {r['at'][1]}f, {r['at'][2]}f, {r['fire']}),") for r in rails]
     print('missile', SIZE, 'ring', RING, 'hub', HUB, 'rotor from above', rotor_plane('top'), 'from the side', rotor_plane('east'))
+    print('tail rotor hub', TAIL_HUB, 'size', {view: tail_size(view) for view in VIEWS})
     font = ImageFont.load_default(26); bg = (138, 143, 128, 255)
     def tile(f, crop, size): t = Image.new('RGBA', f.size, bg); t.alpha_composite(f); return t.crop(crop).resize(size, Image.LANCZOS)
     g = Image.new('RGB', (2400, 1200), bg[:3]); g.paste(tile(frame(0, True), (0, 0, 2048, 2048), (1200, 1200)).convert('RGB'), (0, 0))
