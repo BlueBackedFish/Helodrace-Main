@@ -1,0 +1,118 @@
+{
+ "triangles": 14434,
+ "triangles_kits": {},
+ "triangles_damage": {
+  "track_right_front_broken": 708,
+  "track_left_front_broken": 688,
+  "track_right_rear_broken": 768,
+  "track_left_rear_broken": 768,
+  "suspension_right_front_broken": 496,
+  "suspension_left_front_broken": 496,
+  "suspension_right_rear_broken": 992,
+  "suspension_left_rear_broken": 992,
+  "skirt_right_front_broken": 116,
+  "skirt_left_front_broken": 96,
+  "skirt_right_rear_broken": 96,
+  "skirt_left_rear_broken": 100,
+  "engine_deck_broken": 648,
+  "driver_hatch_broken": 120,
+  "headlight_right_broken": 188,
+  "headlight_left_broken": 188,
+  "gun_broken": 320,
+  "loader_mg_broken": 212,
+  "crows_broken": 312,
+  "gunner_sight_broken": 200,
+  "citv_broken": 136,
+  "smoke_launcher_right_broken": 332,
+  "smoke_launcher_left_broken": 332,
+  "blowout_panels_broken": 372
+ },
+ "parts": 146,
+ "heaviest": [
+  [
+   "track_right_rear",
+   668
+  ],
+  [
+   "track_left_rear",
+   668
+  ],
+  [
+   "track_right_front",
+   588
+  ],
+  [
+   "track_left_front",
+   588
+  ],
+  [
+   "smoke_launcher_right",
+   424
+  ],
+  [
+   "smoke_launcher_left",
+   424
+  ],
+  [
+   "engine_deck_grilles",
+   360
+  ],
+  [
+   "gun_barrel",
+   332
+  ]
+ ],
+ "pivots": {
+  "turret": [
+   0,
+   0.5,
+   1.475
+  ],
+  "gun": [
+   0,
+   1.76,
+   1.845
+  ],
+  "citv": [
+   -0.784,
+   0.713,
+   2.26
+  ],
+  "loader_mg": [
+   -0.484,
+   -0.114,
+   2.29
+  ],
+  "crows": [
+   0.735,
+   0.72,
+   2.455
+  ],
+  "commander_hatch": [
+   0.452,
+   -0.49,
+   2.5
+  ],
+  "loader_hatch": [
+   -0.484,
+   -0.45,
+   2.275
+  ],
+  "driver_hatch": [
+   -0.36,
+   2.03,
+   1.4
+  ]
+ },
+ "parents": {
+  "turret": "root",
+  "gun": "turret",
+  "citv": "turret",
+  "loader_mg": "turret",
+  "crows": "turret",
+  "commander_hatch": "turret",
+  "loader_hatch": "turret",
+  "driver_hatch": "root"
+ },
+ "warnings": []
+}

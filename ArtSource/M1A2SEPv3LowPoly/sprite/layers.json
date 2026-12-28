@@ -1,0 +1,164 @@
+{
+ "pixels_per_metre": 117.566,
+ "cells_per_1024_pixels": 6.5,
+ "hull_canvas": 1024,
+ "turret_canvas": 1536,
+ "elevation": 64,
+ "turret_pivot_pixels": {
+  "north": [
+   512.0,
+   461.23
+  ],
+  "east": [
+   535.51,
+   482.37
+  ],
+  "south": [
+   512.0,
+   503.5
+  ],
+  "west": [
+   488.49,
+   482.37
+  ]
+ },
+ "hull_order": {
+  "north": [
+   "headlight_left",
+   "headlight_right",
+   "track_right_front",
+   "track_right_rear",
+   "skirt_right_front",
+   "skirt_right_rear",
+   "track_left_front",
+   "track_left_rear",
+   "skirt_left_front",
+   "skirt_left_rear",
+   "engine_deck",
+   "driver_hatch"
+  ],
+  "east": [
+   "track_left_front",
+   "track_left_rear",
+   "skirt_left_front",
+   "skirt_left_rear",
+   "track_right_front",
+   "track_right_rear",
+   "skirt_right_front",
+   "skirt_right_rear",
+   "engine_deck",
+   "driver_hatch",
+   "headlight_left",
+   "headlight_right"
+  ],
+  "south": [
+   "track_right_rear",
+   "track_right_front",
+   "skirt_right_rear",
+   "skirt_right_front",
+   "track_left_rear",
+   "track_left_front",
+   "skirt_left_rear",
+   "skirt_left_front",
+   "engine_deck",
+   "driver_hatch",
+   "headlight_left",
+   "headlight_right"
+  ],
+  "west": [
+   "track_right_front",
+   "track_right_rear",
+   "skirt_right_front",
+   "skirt_right_rear",
+   "track_left_front",
+   "track_left_rear",
+   "skirt_left_front",
+   "skirt_left_rear",
+   "engine_deck",
+   "driver_hatch",
+   "headlight_left",
+   "headlight_right"
+  ]
+ },
+ "turret_order": [
+  "gun",
+  "turret",
+  "smoke_launchers",
+  "blowout_panels",
+  "loader_hatch",
+  "commander_hatch",
+  "gunner_sight",
+  "citv",
+  "loader_mg",
+  "crows"
+ ],
+ "parts": {
+  "gun": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "smoke_launchers": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "blowout_panels": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "loader_hatch": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "commander_hatch": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "gunner_sight": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "citv": {
+   "offset_pixels": [
+    -92.17,
+    -25.04
+   ],
+   "turns": true
+  },
+  "loader_mg": {
+   "offset_pixels": [
+    -56.9,
+    72.19
+   ],
+   "turns": true
+  },
+  "crows": {
+   "offset_pixels": [
+    86.41,
+    -25.86
+   ],
+   "turns": true
+  }
+ },
+ "gun_muzzle_metres": [
+  0,
+  5.385
+ ]
+}
