@@ -33,7 +33,7 @@ def damage(name):
         lo, hi = [min(v[i] for v in V) for i in range(3)], [max(v[i] for v in V) for i in range(3)]; assert lo[2] > P.GROUND - .002, (k, lo)
         rest = [q for q in O if q.type == 'MESH' and q.name not in P.DAMAGE and q not in out(k)]; names = [q.name for q in rest for _ in q.data.polygons]
         print('OK', k, 'y', round(lo[1], 2), round(hi[1], 2), 'x', round(lo[0] - P.CX, 2), round(hi[0] - P.CX, 2), 'touches', sorted({names[j] for _, j in tree([o]).overlap(tree(rest))}))
-        if k == 'engine_deck_broken':                                # turret and gun, whole and broken, pass over it
+        if ids[k] == 'root' and not k.startswith(('track', 'skirt', 'suspension')):      # turret and gun, whole and broken, pass over it
             at = O['turret'].matrix_world.translation; r = [q for q in O if q.type == 'MESH' and (q in spin or ids.get(q.name, 'root') != 'root')]; hit = {}
             for a in range(0, 360, 5):
                 X = Matrix.Translation(at) @ Matrix.Rotation(math.radians(a), 4, 'Z') @ Matrix.Translation(-at); n = [q.name for q in r for _ in q.data.polygons]; h = {n[j] for _, j in BVHTree.FromPolygons([X @ v for v in V], [list(p.vertices) for p in o.data.polygons]).overlap(tree(r))}
@@ -69,7 +69,7 @@ for colour in ('tan',):
         mesh = [o for o in O if o.type == 'MESH']; spin = {o for o in O['turret'].children_recursive}; tris = sum(len(p.vertices) - 2 for o in mesh for p in o.data.polygons)
         assert tris == rep[colour]['triangles_full' if full else 'triangles_m2a4'], tris
         for q in P.PARTS:                                            # present or absent, right parent, closed, outward
-            if q['kit'] == 'damage': assert q['name'] not in O and all(n in O for n in P.DAMAGE[q['name']] if full or not n.startswith(('ifl_', 'brat_'))); continue
+            if q['kit'] == 'damage': assert q['name'] not in O and all(n in O for n in P.DAMAGE[q['name']] if full or not n.lower().startswith(('ifl_', 'brat_'))); continue
             if q['kit'] and not full: assert q['name'] not in O; continue
             o = O[q['name']]; assert (o in spin) == (q['node'] in P.TURNS), q['name']
             key = lambda i: tuple(round(c, 5) for c in o.data.vertices[i].co); e = {}; vol = 0

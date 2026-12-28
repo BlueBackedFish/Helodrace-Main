@@ -32,6 +32,11 @@ def build(state):
     upd = bpy.context.view_layer.update; turret = O['turret']; pivot = turret.matrix_world.translation.copy(); spin = {o.name for o in turret.children_recursive}; gun = O['gun'].matrix_world.translation.copy(); ramp = O['ramp'].matrix_world.translation.copy(); hinge = O['roof_hatch_hinge'].matrix_world.translation.copy()
     under = lambda n: {o.name for o in (O[n], *O[n].children_recursive)}; use = [k for k in W.BROKEN[state] if FULL or not k.startswith('ifl_')]
     gone = {n for k in W.GONE[state] for n in under(k)} | {n for k in use for q in P.DAMAGE[k] if q in O for n in under(q)} | {k for k in P.DAMAGE if k not in use}; ids = {q['name']: q['node'] for q in P.PARTS}; spin |= {k for k in use if ids[k] != 'root'}
+    lost = {}
+    for row in W.CASES:                                           # knock single modules out of the rows
+        mid = {o.name: sum((o.matrix_world @ v.co for v in o.data.vertices), Vector()) / len(o.data.vertices) for o in O if o.name.startswith(row)}
+        out = [n for i, n in enumerate(sorted(mid, key=lambda n: (round(mid[n].y, 1), mid[n].z, mid[n].x))) if n not in gone and W.LOST[state](row, i, mid[n])]; gone |= set(out)
+        if mid: lost[row] = f'{len(out)}/{len(mid)}'
     of = {'barrel': under('gun_barrel'), 'ramp': under('ramp'), 'roof': under('roof_hatch_hinge'), 'lid': {'gunner_hatch', 'base_126'}}; mesh = [o for o in O if o.type == 'MESH' and o.name not in gone]
     im = bpy.data.images[0]; new, shift, pot = texture(im)
     # --- everything flat under two nodes, vertices in world coordinates
@@ -40,7 +45,7 @@ def build(state):
         o.data = o.data.copy(); o.parent = None; o.data.transform(world[o]); o.matrix_world = Matrix.Identity(4)
         for k in list(o.keys()): del o[k]
     for o in [o for o in O if o not in mesh]: O.remove(o)
-    root, hull, tur = [O.new(n, None) for n in (f'm2a4_{state}', 'wreck_hull', 'wreck_turret')]; lost = {}
+    root, hull, tur = [O.new(n, None) for n in (f'm2a4_{state}', 'wreck_hull', 'wreck_turret')]
     for e in (root, hull, tur): scene.collection.objects.link(e)
     down = about(ramp, ROT('X', 90)); ramp_low = min((down @ v.co).z for o in mesh if o.name in of['ramp'] for v in o.data.vertices)      # its lowest point when it hangs open
     for o in mesh:
@@ -48,19 +53,6 @@ def build(state):
         for k, X in tilted.items():
             if n in of[k]: me.transform(X)
         if n in of['ramp'] and state == 'blown': me.transform(Matrix.Translation(W.RAMP['move']) @ about(ramp, ROT('Z', W.RAMP['turn'])) @ Matrix.Translation((0, 0, P.GROUND + .004 - ramp_low)))
-        if n in W.CASES:                                          # knock single cases out of the rows
-            bm = bmesh.new(); bm.from_mesh(me); part = {}; key = lambda v: tuple(round(c, 4) for c in v.co)
-            def find(a):
-                while part.setdefault(a, a) != a: a = part[a]
-                return a
-            for f in bm.faces:
-                k = [find(key(v)) for v in f.verts]
-                for q in k[1:]: part[find(q)] = find(k[0])
-            isle = {}
-            for f in bm.faces: isle.setdefault(find(key(f.verts[0])), []).append(f)
-            mid = {k: [sum(v.co[i] for f in fs for v in f.verts) / sum(len(f.verts) for f in fs) for i in range(3)] for k, fs in isle.items()}
-            out = [k for i, k in enumerate(sorted(isle, key=lambda k: (round(mid[k][1], 1), mid[k][2], mid[k][0]))) if W.LOST[state](n, i, mid[k])]; lost[n] = f'{len(out)}/{len(isle)}'
-            bmesh.ops.delete(bm, geom=[f for k in out for f in isle[k]], context='FACES'); bm.to_mesh(me); bm.free()
         if n == 'hull' and state == 'blown':
             x0, x1, y0, y1, z = W.ROOF; flat = lambda p: p.normal.z > .999 and all(abs(me.vertices[v].co.z - z) < .012 and x0 - .02 < me.vertices[v].co.x - P.CX < x1 + .02 and y0 - .02 < me.vertices[v].co.y < y1 + .02 for v in p.vertices)
             bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); out = [bm.faces[p.index] for p in me.polygons if flat(p)]; area = sum(f.calc_area() for f in out); assert abs(area - (x1 - x0) * (y1 - y0)) < .08, area

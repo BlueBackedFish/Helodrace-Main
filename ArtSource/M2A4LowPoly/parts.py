@@ -87,7 +87,7 @@ for n, y in (('front', .664), ('rear', .27)):
 
 # ---------------------------------------------------------------- hull: what every M2A4 has
 # IFV cargo hatch: angular bulged lid without periscopes; the three periscopes sit on the strip behind it
-h = box(-.60, .60, -1.83, -1.26, 1.60, 1.665); recess(h, facing(h, (0, 0, 1)), .075, .045, wall='black', floor='black'); add('roof_hatch_frame', h)      # dark opening under the lid
+h = box(-.60, .60, -1.83, -1.26, 1.60, 1.665); recess(h, facing(h, (0, 0, 1)), .075, .027, wall='black', floor='black'); add('roof_hatch_frame', h)      # dark opening under the lid; its floor stays above the roof plate at 1.631
 add('roof_hatch', loft([[(-.55, -1.80, 1.66), (.55, -1.80, 1.66), (.47, -1.30, 1.66), (-.47, -1.30, 1.66)],
                         [(-.40, -1.70, 1.728), (.40, -1.70, 1.728), (.34, -1.42, 1.728), (-.34, -1.42, 1.728)]]), 'roof_hatch_hinge', step=1)
 rw = lambda z, d: (-1.826 - .302 * (z - .5) + d, z)
@@ -151,24 +151,30 @@ def slats(y0, y1):
     return join(*(box(1.54, OUT, y0, y1, z, z + .035) for z in (.48, .585, .69, .795)))
 
 
+# Every module is a node of its own, under the id the game gives it (Helodrace-LobosArsenal, Defs/Vehicles/M2A4.xml): numbered from the front, the upper row
+# before the middle one. The closing pieces at both ends belong to the module next to them, as they do there.
+TILES = {}                                                                                  # id: (row, column); neighbours never share a row and a column's parity
+def module(name, mesh, row, col, step=1): TILES[name] = (row, col); add(name, mesh, kit='brat', step=step)
+
+
 for sd, k in ((1, 'r'), (-1, 'l')):
     f = (lambda m: m) if sd > 0 else (lambda m: m.mirror()); first = 0 if sd > 0 else 5       # the upper row starts behind the driver's hatch on the left
-    back = Y1 - W * 15; up = Y1 - W * first
+    back = Y1 - W * 15; up = Y1 - W * first; K = k.upper(); zt = 1.50 if sd > 0 else 1.205
     add(f'brat_side_rail_{k}', f(join(box(1.465, 1.52, back + .005, Y1 - .005, .885, 1.215), box(1.465, 1.52, back + .005, up - .005, 1.215, 1.50))), kit='brat', tone='gap')
-    side = [tile(c, 1, 1.50, c < first - 1) for c in range(15)] + [tile(c, 2, 1.50, True) for c in range(first, 15)]
-    if first: side.append(lit_top(seams(prism([(up + GAP, Z[2] + GAP), (up + W - GAP, Z[2] + GAP), (up + GAP, Z[3])], 'x', 1.50, OUT), (1, 0, 0))))
-    add(f'brat_side_{k}', f(join(*side)), kit='brat', step=1)
-    for e, y0, y1, cs, sl in (('front', Y1 - W * 7, Y1 + .25, range(7), (Y1 + GAP, Y1 + .25)), ('rear', back + .005, Y1 - W * 7, range(7, 14), (back + GAP, back + W - GAP))):      # the lowest row goes with the skirt behind it
-        add(f'brat_skirt_rail_{k}_{e}', f(box(1.525, 1.55, y0, y1, .475, .885)), kit='brat', tone='gap')
-        add(f'brat_skirt_{k}_{e}', f(join(*(tile(c, 0, 1.54) for c in cs))), kit='brat')
-        add(f'brat_slats_{k}_{e}', f(slats(*sl)), kit='brat', step=-2)
-    # closing pieces: a wedge down to the hull in front, a point behind, and the plate that runs on along the nose
-    zt = 1.50 if sd > 0 else 1.205
-    add(f'brat_front_wedge_{k}', f(prism([(1.465, Y1), (OUT, Y1), (1.505, Y1 + .26), (1.465, Y1 + .26)], 'z', .895, zt)), kit='brat', step=1)
     r = lambda y, x, z0, z1: [(1.465, y, z0), (x, y, z0), (x, y, z1), (1.465, y, z1)]
-    add(f'brat_rear_wedge_{k}', f(loft([r(back, OUT, Z[1], Z[3]), r(back - .24, 1.485, 1.13, 1.25)])), kit='brat', step=1)
+    ahead = prism([(1.465, Y1), (OUT, Y1), (1.505, Y1 + .26), (1.465, Y1 + .26)], 'z', .895, zt)      # wedge down to the hull in front, a point behind
+    behind = loft([r(back, OUT, Z[1], Z[3]), r(back - .24, 1.485, 1.13, 1.25)])
+    mid, upper = (lambda c: tile(c, 1, 1.50, c < first - 1)), (lambda c: tile(c, 2, 1.50, True)); row = []
+    if sd > 0: row += [(join(ahead, upper(0)), 2, 0), (mid(0), 1, 0)]
+    else: row += [(ahead, 1, -1), *((mid(c), 1, c) for c in range(5)), (lit_top(seams(prism([(up + GAP, Z[2] + GAP), (up + W - GAP, Z[2] + GAP), (up + GAP, Z[3])], 'x', 1.50, OUT), (1, 0, 0))), 2, 4)]
+    for c in range(max(1, first), 14): row += [(upper(c), 2, c), (mid(c), 1, c)]
+    row += [(upper(14), 2, 14), (join(mid(14), behind), 1, 14)]
+    for i, (m, a, c) in enumerate(row, 1): module(f'BRAT_{K}_{i:02}', f(m), a, c)
+    low = [(slats(Y1 + GAP, Y1 + .25), -1, -2), *((tile(c, 0, 1.54), c, 0) for c in range(13)), (join(tile(13, 0, 1.54), slats(back + GAP, back + W - GAP).tag('-2')), 13, 0)]      # goes with the skirt behind it
+    for i, (m, c, q) in enumerate(low, 1): module(f'BRAT_{K}L_{i:02}', f(m), 0, c, q)
+    for e, y0, y1 in (('front', Y1 - W * 7, Y1 + .25), ('rear', back + .005, Y1 - W * 7)): add(f'brat_skirt_rail_{k}_{e}', f(box(1.525, 1.55, y0, y1, .475, .885)), kit='brat', tone='gap')
     top = [(3.45, 1.05), (2.93, 1.40), (2.90, 1.40)] if sd > 0 else [(3.45, 1.05), (3.20, 1.205), (2.90, 1.205)]
-    add(f'brat_nose_plate_{k}', f(prism([(2.90, .895), (3.45, .895), *top], 'x', 1.465, 1.50)), kit='brat')
+    add(f'brat_nose_plate_{k}', f(prism([(2.90, .895), (3.45, .895), *top], 'x', 1.465, 1.50)), kit='brat')      # the plate that runs on along the nose
 
 # glacis: three rows over the whole width, the upper one flatter; the outer right column has two. The headlights of the base model end up inside the tiles
 hull = lambda y: 1.08 + (3.0 - y) * .6
@@ -176,14 +182,14 @@ face = lambda y: hull(y) + .228
 def glacis(y0, y1):                                                                         # y0 front, y1 back, on the face
     y0 -= GAP; y1 += GAP; return [(y0, face(y0)), (y1, face(y1)), (y1 - .074, face(y1) - .123), (y0 - .074, face(y0) - .123)]
 ROWS = (glacis(3.48, 3.23), (0, .515, .857)), (glacis(3.23, 2.98), (0, .515, .857)), ([(2.98 - GAP, 1.32), (2.57, 1.445), (2.56, 1.395), (2.906, 1.20)], (0, .29, .957))
-def panel(cs, n):
-    return join(*(seams(prism(p, 'x', a + GAP, b - GAP), d) for p, d in ROWS[:n] for a, b in zip(cs, cs[1:])))
 def bed(x0, x1, n):
     e = [(2.98, face(2.98) - .05), (2.98, hull(2.98) - .02)] if n == 2 else [(2.98, face(2.98) - .05), (2.60, 1.39), (2.60, hull(2.60) - .02)]
     return prism([(3.39, hull(3.39) - .02), (3.44, face(3.44) - .05), *e], 'x', x0 + GAP, x1 - GAP)
 PL, PR, PX = [-1.29 + .29 * i for i in range(4)], [-.40 + .29 * i for i in range(6)], [1.05, 1.34]
 add('brat_glacis_rail_l', bed(PL[0], PL[-1], 3), kit='brat', tone='gap'); add('brat_glacis_rail_r', bed(PR[0], PR[-1], 3), kit='brat', tone='gap'); add('brat_glacis_rail_x', bed(*PX, 2), kit='brat', tone='gap')
-add('brat_glacis_l', panel(PL, 3), kit='brat', step=1); add('brat_glacis_r', join(panel(PR, 3), panel(PX, 2)), kit='brat', step=1)
+cells = [*zip(PL, PL[1:]), *zip(PR, PR[1:]), tuple(PX)]                                     # columns from the left
+for (p, d), row, ids in zip(ROWS, range(3), ((2, 9, 8, 7, 6, 5, 4, 3, 1), (18, 17, 16, 14, 13, 12, 11, 10, 15), (26, 25, 24, 23, 22, 21, 20, 19))):
+    for c, i in enumerate(ids): module(f'BRAT_F_{i:02}', seams(prism(p, 'x', cells[c][0] + GAP, cells[c][1] - GAP), d), row, c)
 # headlights moved up onto the tiles
 h = box(1.03, 1.33, 3.08, 3.24, 1.16, 1.50, ch=.03); recess(h, facing(h, (0, 1, 0)), .03, .06, wall='dark', floor='dark')
 pair('brat_headlight', h, kit='brat', step=1)
@@ -244,10 +250,16 @@ DAMAGE = {                                                        # broken part:
     **{f'track_{s}_{e}_broken': (f'track_{s}_{e}',) for s in ('left', 'right') for e in ('front', 'rear')},
     'gun_broken': ('gun_barrel',), 'tow_broken': ('tow_launcher',), 'gunner_sight_broken': ('gunner_sight', 'base_130', 'base_135'),
     **{f'ifl_launcher_{s}_broken': (f'ifl_launcher_{s}_yoke', f'ifl_launcher_{s}_tubes') for s in 'rl'},
-    **{f'skirt_{s}_{e}_broken': (*(f'skirt_{s}_{e}_{i}' for i in (1, 2, 3)), *(f'brat_{k}_{s[0]}_{e}' for k in ('skirt', 'skirt_rail', 'slats'))) for s in ('left', 'right') for e in ('front', 'rear')},
+    **{f'skirt_{s}_{e}_broken': (*(f'skirt_{s}_{e}_{i}' for i in (1, 2, 3)), f'brat_skirt_rail_{s[0]}_{e}', *(f'BRAT_{s[0].upper()}L_{i:02}' for i in (range(1, 9) if e == 'front' else range(9, 16)))) for s in ('left', 'right') for e in ('front', 'rear')},
     **{f'suspension_{s}_{e}_broken': tuple(f'{k}_{s}_{i}' for i in w for k in ('wheel', 'wheel_inner', 'arm')) for s in ('left', 'right') for e, w in (('front', (3,)), ('rear', (4, 5)))},
     'engine_deck_broken': ('engine_deck', 'exhaust_cover'),
+    'ramp_broken': ('ramp',), 'roof_hatch_broken': ('roof_hatch',), 'driver_hatch_broken': ('driver_hatch', 'base_68', 'base_69', 'base_72', 'base_73'),
+    'headlight_left_broken': ('base_209', 'base_211', 'base_212', 'base_213', 'base_214'), 'headlight_right_broken': ('base_210', 'base_215', 'base_216', 'base_217', 'base_218'),
+    'brat_headlight_left_broken': ('brat_headlight_l', 'brat_headlight_lamp_l'), 'brat_headlight_right_broken': ('brat_headlight_r', 'brat_headlight_lamp_r'),      # the raised ones of the reactive armour
+    'smoke_launchers_broken': tuple(f'base_{i}' for i in (78, 79, 80, 81, 82, 83, 84, 85, 86, 87)),
 }
+ONE = (('hull', 'engine_deck', 'engine_deck_broken'), *((p,) for p in ('BRAT_L_', 'BRAT_R_', 'BRAT_LL_', 'BRAT_RL_', 'BRAT_F_')))      # names (beginnings, for the tiles) that count as one part when lines are drawn between parts
+def same(names): return [[n for n in names if n in g or len(g) == 1 and n.startswith(g[0])] for g in ONE]
 TRACK_SPLIT, GROUND = .83, -.063                                  # where the front half of a belt meets the rear half; underside of the belt
 
 
@@ -443,3 +455,55 @@ add('engine_deck_broken', join(
     *(sheet([slope(.05, y, .008), slope(.98, y, .008), slope(.98, y + .03, .03), slope(.05, y + .03, .03)], .008, 'metal') for y in (1.84, 1.90)),
     prism([(1.39, 1.60), (1.39, 1.655), (1.47, 1.652), (1.52, 1.625), (1.58, 1.66), (1.64, 1.61), (1.70, 1.63), (1.74, 1.60), (1.74, 1.56), (1.39, 1.56)], 'x', .905, .925, 'burnt'),
     sheet([slope(.02, 1.966, .004), slope(.99, 1.966, .004), slope(.93, 2.10, .004), slope(.70, 2.05, .004), slope(.52, 2.19, .004), slope(.28, 2.06, .004), slope(.02, 2.11, .004)], .008, 'soot')), kit='damage')
+
+
+# Ramp: one hinge gone, sagging half open; a corner torn away, the door blown out of its frame. Built upright (x, height above the hinge, thickness), then leaned back
+edge = [(.815, 1.19), (.16, 1.19), (.05, 1.08), (-.10, 1.12), (-.20, .98), (-.40, 1.03), (-.50, .88), (-.66, .92), (-.815, .74)]
+scar = [(.815, 1.12), (.20, 1.10), (.06, .97), (-.08, 1.0), (-.20, .84), (-.38, .90), (-.52, .73), (-.64, .78), (-.815, .58)]
+door = [(.17, .15), (.66, .15), (.66, .98), (.56, 1.06), (.22, 1.06), (.14, .97), (.14, .55), (.20, .40)]
+both = lambda p, t, tag: [prism(p, 'y', a, b, tag) for a, b in ((-.045 - t, -.04), (.005, .01 + t))]      # on the outer and on the inner face
+ramp = join(prism([(-.815, 0), (.815, 0), *edge], 'y', -.045, .01), *both([*edge[1:], *scar[:0:-1]], .004, 'soot'), *both(door, .008, 'black'),
+            prism([(-.66, .10), (.02, .10), (.02, .92), (-.07, .95), (-.20, .79), (-.38, .85), (-.53, .68), (-.66, .73)], 'y', -.07, -.045),
+            box(.44, .60, -.06, .024, .15, .46, 'plate').rot('y', 24, (.52, 0, .15)),                    # what is left of the door
+            sheet([(.05, .01, 1.08), (-.10, .01, 1.12), (-.14, .13, 1.17), (.03, .12, 1.16)], .02), sheet([(-.40, -.04, 1.03), (-.50, -.04, .88), (-.60, -.13, 1.0), (-.46, -.15, 1.08)], .02),
+            *(plain(rod((x, 0, .02), (x + .16, 0, .02), .035, 8, 'metal')) for x in (.50, .22)))
+add('ramp_broken', ramp.rot('y', 5, (.8, 0, 0)).rot('x', 16.8 + 30).move((0, -1.80, .40)), kit='damage')
+
+# troop hatch: lid torn in two, off its hinges and down in the opening, the rest of it gone
+tear = [(.30, -1.80), (.19, -1.69), (.35, -1.60), (.13, -1.51), (.24, -1.41), (.06, -1.31)]
+lid = loft([[(-.55, -1.80, 0), *((x, y, 0) for x, y in tear), (-.47, -1.30, 0)], [(-.40, -1.70, .068), *((x - .02, max(-1.70, min(-1.42, y)) + (.004 * i), .068) for i, (x, y) in enumerate(tear)), (-.34, -1.41, .068)]])
+add('roof_hatch_broken', join(lid.rot('x', -4, (0, -1.30, 0)).rot('z', 7, (-.4, -1.5, 0)).move((-.02, -.035, 1.632)),
+    prism([(x, y) for x, y in tear] + [(x - .09 - .03 * (i % 2), y) for i, (x, y) in reversed(list(enumerate(tear)))], 'z', .066, .074, 'soot').rot('x', -4, (0, -1.30, 0)).rot('z', 7, (-.4, -1.5, 0)).move((-.02, -.035, 1.632)),
+    prism([(.525, -1.77), (.60, -1.80), (.60, -1.30), (.56, -1.36), (.585, -1.45), (.55, -1.52), (.59, -1.62), (.545, -1.68)], 'z', 1.655, 1.669, 'soot'),
+    sheet([(.36, -1.31, 1.655), (.50, -1.31, 1.655), (.52, -1.40, 1.70), (.40, -1.43, 1.715)], .016), sheet([(.45, -1.76, 1.65), (.34, -1.76, 1.65), (.30, -1.66, 1.63), (.44, -1.62, 1.64)], .02, ''),
+    *(plain(rod((x, -1.86, 1.655), (x + .07, -1.86, 1.655), .025, 8, 'metal')) for x in (-.40, .33))), kit='damage', step=1)
+
+# driver's hatch: lid off one arm and turned aside over the black opening, two of the periscopes smashed
+C0 = (-.69, 1.755); at = lambda r, a: (C0[0] + r * math.cos(math.radians(a)), C0[1] + r * math.sin(math.radians(a)))
+arc = lambda a0, a1, r0, r1, z0, z1, tag='', n=5: join(*(prism([at(r0, a), at(r1, a), at(r1, b), at(r0, b)], 'z', z0, z1, tag) for a, b in ((a0 + (a1 - a0) * i / n, a0 + (a1 - a0) * (i + 1) / n) for i in range(n))))
+add('driver_hatch_broken', join(
+    plain(tube((*C0, 1.47), (*C0, 1.535), [(0, .245), (1, .245)], 12)), plain(tube((*C0, 1.50), (*C0, 1.541), [(0, .19), (1, .19)], 12, 'black')),
+    arc(-20, 62, .175, .265, 1.535, 1.575), arc(118, 150, .175, .265, 1.535, 1.572, n=2), arc(62, 118, .185, .25, 1.532, 1.545, 'burnt', 3),
+    sheet([(*at(.20, 70), 1.545), (*at(.25, 76), 1.545), (*at(.25, 92), 1.575), (*at(.20, 88), 1.58)], .01, 'glass'), sheet([(*at(.21, 104), 1.545), (*at(.27, 100), 1.545), (*at(.29, 112), 1.56)], .01, 'glass'),
+    plain(tube((0, 0, 0), (0, 0, .035), [(0, .20), (.7, .20), (1, .165)], 12)).rot('y', -15).rot('x', 5).move((-.885, 1.755, 1.592)),
+    join(prism([(1.53, 1.565), (1.53, 1.62), (1.665, 1.60), (1.735, 1.555)], 'x', -.587, -.525)), prism([(1.53, 1.565), (1.53, 1.62), (1.585, 1.615), (1.57, 1.59), (1.60, 1.565)], 'x', -.837, -.775, 'burnt'),
+    sheet([(-.60, 1.72, 1.545), (-.52, 1.66, 1.545), (-.47, 1.72, 1.60), (-.55, 1.77, 1.60)], .012)), kit='damage', step=1)
+
+# Headlights: guard crushed, lamps shot out. The plain ones stand on the glacis, the raised ones on the reactive armour
+glass_bits = lambda x, y, z: [sheet([(x + a, y + b, z + c), (x + a + .035, y + b + .01, z + c), (x + a + .015, y + b + .03, z + c + .02)], .006, 'lamp') for a, b, c in ((0, 0, 0), (.06, .02, 0), (.10, -.015, .01))]
+plain_lamp = lambda t: join(prism([(2.95, 1.05), (3.08, .98), (3.08, 1.20), (2.95, 1.235)], 'x', 1.19, 1.215), prism([(2.95, 1.05), (3.08, .98), (3.08, 1.05), (3.04, 1.03), (3.0, 1.10), (2.95, 1.12)], 'x', .935, .96, 'burnt'),
+    box(-.27, 0, -.065, .065, -.012, .012).rot('y', -24 - 5 * t).rot('z', 9 * t).move((1.21, 3.01, 1.225)), burst((1.02, 2.95, 1.12), (1.02, 3.03, 1.10), .055, .022, .03, n=5), plain(tube((1.145, 2.95, 1.17), (1.15, 3.02, 1.15), [(0, .035), (1, .04)], 8, 'burnt')),
+    *glass_bits(.98, 3.07, 1.055), prism([(2.92, 1.133), (3.16, .989), (3.162, .993), (2.922, 1.137)], 'x', .95, 1.20, 'soot'))
+raised = lambda t: join(prism([(1.03, 1.16), (1.33, 1.16), (1.33, 1.47), (1.29, 1.42), (1.25, 1.44), (1.20, 1.33), (1.14, 1.36), (1.10, 1.27), (1.03, 1.31)], 'y', 3.08, 3.105), box(1.03, 1.33, 3.10, 3.24, 1.16, 1.23), box(1.05, 1.31, 3.10, 3.22, 1.20, 1.245, 'black'),
+    prism([(3.10, 1.16), (3.24, 1.16), (3.24, 1.36), (3.20, 1.42), (3.10, 1.46)], 'x', 1.305, 1.33), prism([(3.10, 1.16), (3.24, 1.16), (3.24, 1.25), (3.18, 1.24), (3.10, 1.30)], 'x', 1.03, 1.055, 'burnt'),
+    box(-.24, 0, -.07, .07, -.012, .012).rot('y', -20 - 6 * t).rot('z', 12 * t).move((1.325, 3.16, 1.445)), burst((1.13, 3.11, 1.29), (1.13, 3.18, 1.28), .05, .02, .03, n=5), *glass_bits(1.08, 3.20, 1.25))
+for sd, t in (('right', 1), ('left', -1)):
+    f = (lambda m: m) if t > 0 else (lambda m: m.mirror())
+    add(f'headlight_{sd}_broken', f(plain_lamp(t)), kit='damage', step=1); add(f'brat_headlight_{sd}_broken', f(raised(t)), kit='damage', step=1)
+
+# Smoke dischargers on both cheeks of the turret: racks bent, one tube burst, one hanging, the others gone
+add('smoke_launchers_broken', join(
+    box(-.105, .105, -.05, .05, -.06, .055, 'plate').rot('x', 14).rot('z', 34).move((-.59, 1.11, 1.825)), burst((-.66, 1.10, 1.85), (-.715, 1.175, 1.875), .036, .02, .035, n=5, tag='dark'), burst((-.585, 1.15, 1.86), (-.60, 1.215, 1.885), .036, .025, .03, n=5, tag='dark'),
+    plain(tube((-.66, 1.11, 1.79), (-.785, 1.145, 1.775), [(0, .034), (1, .038)], 8, 'burnt')),
+    box(-.10, .10, -.05, .05, -.07, .055, 'plate').rot('x', 10).rot('z', -28).move((.695, 1.16, 1.815)), burst((.70, 1.19, 1.85), (.715, 1.265, 1.87), .036, .022, .035, n=5, tag='dark'), plain(tube((.76, 1.17, 1.79), (.875, 1.215, 1.775), [(0, .034), (1, .038)], 8, 'burnt')),
+    sheet([(.63, 1.20, 1.86), (.68, 1.19, 1.86), (.67, 1.25, 1.91), (.62, 1.25, 1.90)], .01)), 'turret', 'damage')

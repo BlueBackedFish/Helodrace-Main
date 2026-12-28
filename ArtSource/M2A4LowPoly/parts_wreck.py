@@ -14,11 +14,11 @@ BROKEN = {                                                        # broken parts
     'blown': ['gun_broken', 'tow_broken', 'gunner_sight_broken', 'ifl_launcher_r_broken', 'ifl_launcher_l_broken', 'track_left_front_broken'],
 }
 LOST = {                                                          # reactive cases gone: every so many-th, counted along the row; on the left side of the blown one a whole stretch
-    'burnt': lambda name, i, c: (i * 7 + len(name)) % 11 < 2,
-    'blown': lambda name, i, c: (i * 7 + len(name)) % 11 < 4 or ('_l' in name and -.6 < c[1] < 1.7),
+    'burnt': lambda row, i, c: (i * 7 + CASES[row]) % 11 < 2,
+    'blown': lambda row, i, c: (i * 7 + CASES[row]) % 11 < 4 or (row in ('BRAT_L_', 'BRAT_LL_') and -.6 < c[1] < 1.7),
 }
-CASES = ('brat_side_l', 'brat_side_r', 'brat_skirt_l_front', 'brat_skirt_l_rear', 'brat_skirt_r_front', 'brat_skirt_r_rear', 'brat_glacis_l', 'brat_glacis_r')
-SINGED = ('base_2', 'skirt_', 'side_plate', 'brat_', 'tail_light', 'tow_shackle', 'tow_bracket_', 'base_18', 'cooling_unit')      # scorched only; everything else is burnt through. Names begin so.
+CASES = {'BRAT_L_': 0, 'BRAT_R_': 0, 'BRAT_LL_': 7, 'BRAT_RL_': 6, 'BRAT_F_': 2}      # rows of modules, and where the count starts in each
+SINGED = ('base_2', 'skirt_', 'side_plate', 'brat_', 'BRAT_', 'tail_light', 'tow_shackle', 'tow_bracket_', 'base_18', 'cooling_unit')      # scorched only; everything else is burnt through. Names begin so.
 NOSE = 2.37                                                       # the glacis in front of this fold of the hull is only scorched
 TURRET = {'burnt': dict(tilt=(-2.0, -2.5), yaw=0, move=(0, 0, -.05)), 'blown': dict(tilt=(5, 9), yaw=-128, move=(.62, -1.30, 0))}      # degrees about x and y, then about z; the blown one is lowered until it lies on the hull
 GUN_DROP = {'burnt': -5, 'blown': 0}

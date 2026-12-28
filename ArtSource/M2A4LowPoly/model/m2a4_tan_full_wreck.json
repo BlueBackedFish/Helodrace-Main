@@ -1,6 +1,6 @@
 {
  "burnt": {
-  "triangles": 25758,
+  "triangles": 25710,
   "turret_pivot": [
    -0.2846,
    -0.0342,
@@ -8,20 +8,17 @@
   ],
   "turret_yaw": 0,
   "cases_lost": {
-   "brat_glacis_l": "2/9",
-   "brat_glacis_r": "3/17",
-   "brat_side_l": "5/26",
-   "brat_side_r": "5/30",
-   "brat_skirt_l_front": "0/7",
-   "brat_skirt_l_rear": "1/7",
-   "brat_skirt_r_front": "0/7",
-   "brat_skirt_r_rear": "1/7"
+   "BRAT_L_": "5/27",
+   "BRAT_R_": "5/30",
+   "BRAT_LL_": "2/15",
+   "BRAT_RL_": "2/15",
+   "BRAT_F_": "5/26"
   },
   "turret_lies_on": [],
   "warnings": []
  },
  "blown": {
-  "triangles": 25217,
+  "triangles": 25181,
   "turret_pivot": [
    0.3354,
    -1.3342,
@@ -29,14 +26,11 @@
   ],
   "turret_yaw": -128,
   "cases_lost": {
-   "brat_glacis_l": "4/9",
-   "brat_glacis_r": "6/17",
-   "brat_side_l": "19/26",
-   "brat_side_r": "11/30",
-   "brat_skirt_l_front": "5/7",
-   "brat_skirt_l_rear": "5/7",
-   "brat_skirt_r_front": "2/7",
-   "brat_skirt_r_rear": "2/7"
+   "BRAT_L_": "19/27",
+   "BRAT_R_": "11/30",
+   "BRAT_LL_": "10/15",
+   "BRAT_RL_": "5/15",
+   "BRAT_F_": "10/26"
   },
   "turret_lies_on": [
    [

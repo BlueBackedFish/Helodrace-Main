@@ -130,8 +130,8 @@ def build(colour):
             c = [m.V[j] for j in f]
             strip[m.S.get(i, i)] = strip.get(m.S.get(i, i), 0) + sum(np.cross(c[j] - c[0], c[j + 1] - c[0]) for j in range(1, len(c) - 1))
         for p in me.polygons:
-            t = m.F[p.index][1] or q['tone'] or ''; s = strip[m.S.get(p.index, p.index)]; nz = float(s[2] / (np.linalg.norm(s) or 1))
-            at = pot(style.swatch(colour, t, style.lit(nz, colour) + q['step']))
+            t = m.F[p.index][1] or q['tone'] or ''; more = int(t) if t.lstrip('-').isdigit() else 0; t = '' if more else t; s = strip[m.S.get(p.index, p.index)]; nz = float(s[2] / (np.linalg.norm(s) or 1))
+            at = pot(style.swatch(colour, t, style.lit(nz, colour) + q['step'] + more))      # a tag that is a number: tones up or down on top of the part's own step
             for li in p.loop_indices: lay[li].uv = at
             if p.area < 1e-6: warn.append(f"{q['name']}: zero-area face {p.index}")
         me.materials.append(mat); me.shade_flat()

@@ -1,7 +1,9 @@
 """blender -b --factory-startup -P wreck_render.py -- wreck.glb out_dir     Flat layers of one wreck, on the canvas of sprite_render.py: the hull from four
 sides, tracks and what lies about it included, and the turret from straight above as it lies (tipped, but turned back to north: the game turns that layer)."""
 import json, math, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode = True
 import bpy
+import parts as P
 from mathutils import Matrix, Vector
 GLB, OUT = sys.argv[sys.argv.index('--') + 1:][:2]; os.makedirs(OUT, exist_ok=True); C, UNITS, ELEVATION = 1024, 7.9, 64
 state = GLB[:-4].rsplit('_', 1)[1]; rep = json.load(open(GLB[:-4].rsplit('_', 1)[0] + '_wreck.json'))[state]
@@ -20,4 +22,4 @@ def shoot(name, shown, at, right, up):
 for name, g in {'north': (1, 0, 0), 'east': (0, 1, 0), 'south': (-1, 0, 0), 'west': (0, -1, 0)}.items():      # sprite_render.py: right hand of the picture on the vehicle
     r = Vector(g) if name in ('north', 'south') else Vector((0, 1 if name == 'east' else -1, 0)); up = Vector((0, 0, 1)).cross(r); shoot('hull_' + name, hull, mid, r, up * math.sin(e) + Vector((0, 0, math.cos(e))))
 o = O['wreck_turret']; o.matrix_world = Matrix.Translation(pivot) @ Matrix.Rotation(math.radians(-rep['turret_yaw']), 4, 'Z') @ Matrix.Translation(-pivot) @ o.matrix_world; bpy.context.view_layer.update(); shoot('turret', turret, pivot, (1, 0, 0), (0, 1, 0))
-json.dump(dict(canvas=C, units=UNITS, elevation=ELEVATION, turret_pivot_pixels={d: info['hull_' + d] for d in ('north', 'east', 'south', 'west')}, rest_degrees=rep['turret_yaw'], parts={}, same_ids=[ID[n] for n in ('hull', 'engine_deck')]), open(os.path.join(OUT, 'layers.json'), 'w'), indent=1)
+json.dump(dict(canvas=C, units=UNITS, elevation=ELEVATION, turret_pivot_pixels={d: info['hull_' + d] for d in ('north', 'east', 'south', 'west')}, rest_degrees=rep['turret_yaw'], parts={}, same_ids=[[ID[n] for n in g] for g in P.same(ID)]), open(os.path.join(OUT, 'layers.json'), 'w'), indent=1)

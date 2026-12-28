@@ -13,15 +13,23 @@
   "triangles_m2a4": 22348,
   "triangles_full": 25540,
   "triangles_damage": {
+   "brat_headlight_left_broken": 260,
+   "brat_headlight_right_broken": 260,
+   "driver_hatch_broken": 336,
    "engine_deck_broken": 736,
    "gun_broken": 204,
    "gunner_sight_broken": 352,
+   "headlight_left_broken": 244,
+   "headlight_right_broken": 244,
    "ifl_launcher_l_broken": 272,
    "ifl_launcher_r_broken": 272,
+   "ramp_broken": 336,
+   "roof_hatch_broken": 180,
    "skirt_left_front_broken": 120,
    "skirt_left_rear_broken": 128,
    "skirt_right_front_broken": 144,
    "skirt_right_rear_broken": 108,
+   "smoke_launchers_broken": 500,
    "suspension_left_front_broken": 456,
    "suspension_left_rear_broken": 856,
    "suspension_right_front_broken": 456,
@@ -32,7 +40,7 @@
    "track_right_front_broken": 1084,
    "track_right_rear_broken": 1180
   },
-  "new_parts": 90,
+  "new_parts": 187,
   "warnings": []
  },
  "base_sha256": "8e460962d460cf56f56a77503b4b5cd8bd6388b0d2ff68574aca5d1393c09992",
@@ -140,33 +148,55 @@
    "skirt_left_front_1",
    "skirt_left_front_2",
    "skirt_left_front_3",
-   "brat_skirt_l_front",
    "brat_skirt_rail_l_front",
-   "brat_slats_l_front"
+   "BRAT_LL_01",
+   "BRAT_LL_02",
+   "BRAT_LL_03",
+   "BRAT_LL_04",
+   "BRAT_LL_05",
+   "BRAT_LL_06",
+   "BRAT_LL_07",
+   "BRAT_LL_08"
   ],
   "skirt_left_rear_broken": [
    "skirt_left_rear_1",
    "skirt_left_rear_2",
    "skirt_left_rear_3",
-   "brat_skirt_l_rear",
    "brat_skirt_rail_l_rear",
-   "brat_slats_l_rear"
+   "BRAT_LL_09",
+   "BRAT_LL_10",
+   "BRAT_LL_11",
+   "BRAT_LL_12",
+   "BRAT_LL_13",
+   "BRAT_LL_14",
+   "BRAT_LL_15"
   ],
   "skirt_right_front_broken": [
    "skirt_right_front_1",
    "skirt_right_front_2",
    "skirt_right_front_3",
-   "brat_skirt_r_front",
    "brat_skirt_rail_r_front",
-   "brat_slats_r_front"
+   "BRAT_RL_01",
+   "BRAT_RL_02",
+   "BRAT_RL_03",
+   "BRAT_RL_04",
+   "BRAT_RL_05",
+   "BRAT_RL_06",
+   "BRAT_RL_07",
+   "BRAT_RL_08"
   ],
   "skirt_right_rear_broken": [
    "skirt_right_rear_1",
    "skirt_right_rear_2",
    "skirt_right_rear_3",
-   "brat_skirt_r_rear",
    "brat_skirt_rail_r_rear",
-   "brat_slats_r_rear"
+   "BRAT_RL_09",
+   "BRAT_RL_10",
+   "BRAT_RL_11",
+   "BRAT_RL_12",
+   "BRAT_RL_13",
+   "BRAT_RL_14",
+   "BRAT_RL_15"
   ],
   "suspension_left_front_broken": [
    "wheel_left_3",
@@ -197,6 +227,53 @@
   "engine_deck_broken": [
    "engine_deck",
    "exhaust_cover"
+  ],
+  "ramp_broken": [
+   "ramp"
+  ],
+  "roof_hatch_broken": [
+   "roof_hatch"
+  ],
+  "driver_hatch_broken": [
+   "driver_hatch",
+   "base_68",
+   "base_69",
+   "base_72",
+   "base_73"
+  ],
+  "headlight_left_broken": [
+   "base_209",
+   "base_211",
+   "base_212",
+   "base_213",
+   "base_214"
+  ],
+  "headlight_right_broken": [
+   "base_210",
+   "base_215",
+   "base_216",
+   "base_217",
+   "base_218"
+  ],
+  "brat_headlight_left_broken": [
+   "brat_headlight_l",
+   "brat_headlight_lamp_l"
+  ],
+  "brat_headlight_right_broken": [
+   "brat_headlight_r",
+   "brat_headlight_lamp_r"
+  ],
+  "smoke_launchers_broken": [
+   "base_78",
+   "base_79",
+   "base_80",
+   "base_81",
+   "base_82",
+   "base_83",
+   "base_84",
+   "base_85",
+   "base_86",
+   "base_87"
   ]
  },
  "pivots": {
