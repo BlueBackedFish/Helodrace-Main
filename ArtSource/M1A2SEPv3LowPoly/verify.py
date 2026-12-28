@@ -5,9 +5,9 @@ sys.dont_write_bytecode = True; HERE = os.path.dirname(os.path.abspath(__file__)
 import bpy
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
-import parts as P
+import parts_kits as P
 rep = json.load(open(os.path.join(HERE, 'model', 'report.json'))); STEP = 5; bad = []; bpy.ops.wm.read_factory_settings(use_empty=True); O = bpy.data.objects
-for f in ('m1a2', 'm1a2_damage', 'm1a2_kits'):
+for f in ('m1a2', 'm1a2_damage', *(f'm1a2_kit_{k}' for k in P.KITS)):
     f = os.path.join(HERE, 'model', f + '.glb')
     if os.path.exists(f): bpy.ops.import_scene.gltf(filepath=f)
 bpy.context.view_layer.update(); part = {q['name']: q for q in P.PARTS}
@@ -23,7 +23,7 @@ for n, q in part.items():
         f = [key[i] for i in f]; vol += sum(Vector(f[0]).dot(Vector(f[i]).cross(Vector(f[i + 1]))) for i in range(1, len(f) - 1))
         for a, b in zip(f, f[1:] + f[:1]): e[a, b] = e.get((a, b), 0) + 1
     check(vol > 0 and all(e.get((b, a), 0) == k for (a, b), k in e.items()), 'open or inside out', n); check(min(v.z for v in V[n]) > -.003, 'below ground', n, round(min(v.z for v in V[n]), 3))
-check(tris == rep['triangles'] and len(bpy.data.materials) <= 3, 'triangles', tris)
+check(tris == rep['triangles'] and len(bpy.data.materials) <= 2 + len(P.KITS), 'triangles', tris)
 def tree(names, X=None):
     A, B, who = [], [], []
     for n in names: k = len(A); A += [X @ v for v in V[n]] if X else V[n]; B += [[k + i for i in f] for f in F[n]]; who += [n] * len(F[n])
@@ -44,7 +44,7 @@ low = next((mm for mm in (2, 5, 10, 15, 20, 30, 40, 60) if sweep(T, [h for h in 
 for k in ('citv', 'loader_mg', 'crows'):
     m = [n for n in whole if part[n]['node'] == k]; r = [n for n in T if n not in m and part[n]['kit'] != 'damage']; print(k, 'round by itself, new contacts', {p: (a[0], a[-1]) for p, a in sweep(m, r, P.PIVOT[k][0], 'Z', full, rest=True).items()})
 for k, (axis, d, *lift) in P.SWING.items():
-    m = [n for n in whole if part[n]['node'] == k]; r = [n for n in whole if n not in m]; print(k, 'opened, new contacts', {p: (a[0], a[-1]) for p, a in sweep(m, r, P.PIVOT[k][0], axis, range(0, d + 1, 10), -sum(lift), rest=True).items()})
+    m = [n for n in whole if part[n]['node'] == k]; r = [n for n in whole + kits if n not in m]; print(k, 'opened, new contacts', {p: (a[0], a[-1]) for p, a in sweep(m, r, P.PIVOT[k][0], axis, range(0, d + 1, 10), -sum(lift), rest=True).items()})
 g = [n for n in whole if part[n]['node'] == 'gun']; r = [n for n in whole if n not in g]
 for d in (20, -10): print('gun to', d, 'degrees, new contacts', {p: (a[0], a[-1]) for p, a in sweep(g, r, P.PIVOT['gun'][0], 'X', range(0, d, d // 10), rest=True).items()})
 print('OK' if not bad else 'FAILED', len(whole), 'parts', tris, 'triangles,', len(broken), 'broken,', len(kits), 'kit parts'); sys.exit(bool(bad))

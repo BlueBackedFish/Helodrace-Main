@@ -1,6 +1,10 @@
 {
  "triangles": 14434,
- "triangles_kits": {},
+ "triangles_kits": {
+  "tusk1": 1392,
+  "tusk2": 4232,
+  "trophy": 464
+ },
  "triangles_damage": {
   "track_right_front_broken": 708,
   "track_left_front_broken": 688,
@@ -25,7 +29,10 @@
   "citv_broken": 136,
   "smoke_launcher_right_broken": 332,
   "smoke_launcher_left_broken": 332,
-  "blowout_panels_broken": 372
+  "blowout_panels_broken": 372,
+  "gun_m2_broken": 228,
+  "trophy_right_broken": 220,
+  "trophy_left_broken": 220
  },
  "parts": 146,
  "heaviest": [

@@ -10,6 +10,7 @@ def one(v):
     for c, state in L['check'].items():
         a = get('hull').copy() if v != 'top' else np.full((C, C), -1)
         for k in L['order']:
+            if k not in state: continue
             p, ids = L['pictures'][k][state[k]]; p = get(p); m = np.isin(p, ids); x, y = (round(2 * t) for t in L['parts'][k]['offset_pixels']) if v == 'top' and k != 'turret' else (0, 0)
             if x or y: m, p = (np.roll(q, (y, x), (0, 1)) for q in (m, p))
             a[m] = p[m]

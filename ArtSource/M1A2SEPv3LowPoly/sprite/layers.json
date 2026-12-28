@@ -35,9 +35,156 @@
    "skirt_left_front",
    "skirt_left_rear",
    "engine_deck",
-   "driver_hatch"
+   "driver_hatch",
+   "arat_rail_right_front",
+   "arat_rail_left_front",
+   "arat2_end_right_front",
+   "arat2_end_left_front",
+   "arat1_right_01",
+   "arat1_left_01",
+   "arat2_right_lower_01",
+   "arat2_left_lower_01",
+   "arat2_right_upper_01",
+   "arat2_left_upper_01",
+   "arat1_right_02",
+   "arat1_left_02",
+   "arat2_right_lower_02",
+   "arat2_left_lower_02",
+   "arat2_right_upper_02",
+   "arat2_left_upper_02",
+   "arat1_right_03",
+   "arat1_left_03",
+   "arat2_right_lower_03",
+   "arat2_left_lower_03",
+   "arat2_right_upper_03",
+   "arat2_left_upper_03",
+   "arat1_right_04",
+   "arat1_left_04",
+   "arat2_right_lower_04",
+   "arat2_left_lower_04",
+   "arat2_right_upper_04",
+   "arat2_left_upper_04",
+   "arat1_right_05",
+   "arat1_left_05",
+   "arat2_right_lower_05",
+   "arat2_left_lower_05",
+   "arat2_right_upper_05",
+   "arat2_left_upper_05",
+   "arat1_right_06",
+   "arat1_left_06",
+   "arat2_right_lower_06",
+   "arat2_left_lower_06",
+   "arat2_right_upper_06",
+   "arat2_left_upper_06",
+   "arat1_right_07",
+   "arat1_left_07",
+   "arat2_right_lower_07",
+   "arat2_left_lower_07",
+   "arat2_right_upper_07",
+   "arat2_left_upper_07",
+   "arat1_right_08",
+   "arat1_left_08",
+   "arat2_right_lower_08",
+   "arat2_left_lower_08",
+   "arat2_right_upper_08",
+   "arat2_left_upper_08",
+   "arat1_right_09",
+   "arat1_left_09",
+   "arat2_right_lower_09",
+   "arat2_left_lower_09",
+   "arat2_right_upper_09",
+   "arat2_left_upper_09",
+   "arat1_right_10",
+   "arat1_left_10",
+   "arat2_right_lower_10",
+   "arat2_left_lower_10",
+   "arat2_right_upper_10",
+   "arat2_left_upper_10",
+   "arat1_right_11",
+   "arat1_left_11",
+   "arat2_right_lower_11",
+   "arat2_left_lower_11",
+   "arat2_right_upper_11",
+   "arat2_left_upper_11",
+   "arat1_right_12",
+   "arat1_left_12",
+   "arat2_right_lower_12",
+   "arat2_left_lower_12",
+   "arat2_right_upper_12",
+   "arat2_left_upper_12",
+   "arat1_right_13",
+   "arat1_left_13",
+   "arat2_right_lower_13",
+   "arat2_left_lower_13",
+   "arat2_right_upper_13",
+   "arat2_left_upper_13",
+   "arat1_right_14",
+   "arat1_left_14",
+   "arat2_right_lower_14",
+   "arat2_left_lower_14",
+   "arat2_right_upper_14",
+   "arat2_left_upper_14",
+   "arat1_right_15",
+   "arat1_left_15",
+   "arat2_right_lower_15",
+   "arat2_left_lower_15",
+   "arat2_right_upper_15",
+   "arat2_left_upper_15",
+   "arat2_end_right_rear",
+   "arat2_end_left_rear",
+   "arat_rail_right_rear",
+   "arat_rail_left_rear"
   ],
   "east": [
+   "arat2_left_lower_01",
+   "arat2_left_lower_02",
+   "arat2_left_lower_03",
+   "arat2_left_lower_04",
+   "arat2_left_lower_05",
+   "arat2_left_lower_06",
+   "arat2_left_lower_07",
+   "arat2_left_lower_08",
+   "arat2_left_lower_09",
+   "arat2_left_lower_10",
+   "arat2_left_lower_11",
+   "arat2_left_lower_12",
+   "arat2_left_lower_13",
+   "arat2_left_lower_14",
+   "arat2_left_lower_15",
+   "arat2_left_upper_01",
+   "arat2_left_upper_02",
+   "arat2_left_upper_03",
+   "arat2_left_upper_04",
+   "arat2_left_upper_05",
+   "arat2_left_upper_06",
+   "arat2_left_upper_07",
+   "arat2_left_upper_08",
+   "arat2_left_upper_09",
+   "arat2_left_upper_10",
+   "arat2_left_upper_11",
+   "arat2_left_upper_12",
+   "arat2_left_upper_13",
+   "arat2_left_upper_14",
+   "arat2_left_upper_15",
+   "arat2_end_left_front",
+   "arat2_end_left_rear",
+   "arat1_left_01",
+   "arat1_left_02",
+   "arat1_left_03",
+   "arat1_left_04",
+   "arat1_left_05",
+   "arat1_left_06",
+   "arat1_left_07",
+   "arat1_left_08",
+   "arat1_left_09",
+   "arat1_left_10",
+   "arat1_left_11",
+   "arat1_left_12",
+   "arat1_left_13",
+   "arat1_left_14",
+   "arat1_left_15",
+   "arat_rail_left_front",
+   "arat_rail_left_rear",
    "track_left_front",
    "track_left_rear",
    "skirt_left_front",
@@ -49,7 +196,56 @@
    "engine_deck",
    "driver_hatch",
    "headlight_left",
-   "headlight_right"
+   "headlight_right",
+   "arat_rail_right_front",
+   "arat_rail_right_rear",
+   "arat1_right_01",
+   "arat1_right_02",
+   "arat1_right_03",
+   "arat1_right_04",
+   "arat1_right_05",
+   "arat1_right_06",
+   "arat1_right_07",
+   "arat1_right_08",
+   "arat1_right_09",
+   "arat1_right_10",
+   "arat1_right_11",
+   "arat1_right_12",
+   "arat1_right_13",
+   "arat1_right_14",
+   "arat1_right_15",
+   "arat2_end_right_front",
+   "arat2_end_right_rear",
+   "arat2_right_upper_01",
+   "arat2_right_upper_02",
+   "arat2_right_upper_03",
+   "arat2_right_upper_04",
+   "arat2_right_upper_05",
+   "arat2_right_upper_06",
+   "arat2_right_upper_07",
+   "arat2_right_upper_08",
+   "arat2_right_upper_09",
+   "arat2_right_upper_10",
+   "arat2_right_upper_11",
+   "arat2_right_upper_12",
+   "arat2_right_upper_13",
+   "arat2_right_upper_14",
+   "arat2_right_upper_15",
+   "arat2_right_lower_01",
+   "arat2_right_lower_02",
+   "arat2_right_lower_03",
+   "arat2_right_lower_04",
+   "arat2_right_lower_05",
+   "arat2_right_lower_06",
+   "arat2_right_lower_07",
+   "arat2_right_lower_08",
+   "arat2_right_lower_09",
+   "arat2_right_lower_10",
+   "arat2_right_lower_11",
+   "arat2_right_lower_12",
+   "arat2_right_lower_13",
+   "arat2_right_lower_14",
+   "arat2_right_lower_15"
   ],
   "south": [
    "track_right_rear",
@@ -63,9 +259,156 @@
    "engine_deck",
    "driver_hatch",
    "headlight_left",
-   "headlight_right"
+   "headlight_right",
+   "arat_rail_right_rear",
+   "arat_rail_left_rear",
+   "arat2_end_right_rear",
+   "arat2_end_left_rear",
+   "arat1_right_15",
+   "arat1_left_15",
+   "arat2_right_lower_15",
+   "arat2_left_lower_15",
+   "arat2_right_upper_15",
+   "arat2_left_upper_15",
+   "arat1_right_14",
+   "arat1_left_14",
+   "arat2_right_lower_14",
+   "arat2_left_lower_14",
+   "arat2_right_upper_14",
+   "arat2_left_upper_14",
+   "arat1_right_13",
+   "arat1_left_13",
+   "arat2_right_lower_13",
+   "arat2_left_lower_13",
+   "arat2_right_upper_13",
+   "arat2_left_upper_13",
+   "arat1_right_12",
+   "arat1_left_12",
+   "arat2_right_lower_12",
+   "arat2_left_lower_12",
+   "arat2_right_upper_12",
+   "arat2_left_upper_12",
+   "arat1_right_11",
+   "arat1_left_11",
+   "arat2_right_lower_11",
+   "arat2_left_lower_11",
+   "arat2_right_upper_11",
+   "arat2_left_upper_11",
+   "arat1_right_10",
+   "arat1_left_10",
+   "arat2_right_lower_10",
+   "arat2_left_lower_10",
+   "arat2_right_upper_10",
+   "arat2_left_upper_10",
+   "arat1_right_09",
+   "arat1_left_09",
+   "arat2_right_lower_09",
+   "arat2_left_lower_09",
+   "arat2_right_upper_09",
+   "arat2_left_upper_09",
+   "arat1_right_08",
+   "arat1_left_08",
+   "arat2_right_lower_08",
+   "arat2_left_lower_08",
+   "arat2_right_upper_08",
+   "arat2_left_upper_08",
+   "arat1_right_07",
+   "arat1_left_07",
+   "arat2_right_lower_07",
+   "arat2_left_lower_07",
+   "arat2_right_upper_07",
+   "arat2_left_upper_07",
+   "arat1_right_06",
+   "arat1_left_06",
+   "arat2_right_lower_06",
+   "arat2_left_lower_06",
+   "arat2_right_upper_06",
+   "arat2_left_upper_06",
+   "arat1_right_05",
+   "arat1_left_05",
+   "arat2_right_lower_05",
+   "arat2_left_lower_05",
+   "arat2_right_upper_05",
+   "arat2_left_upper_05",
+   "arat1_right_04",
+   "arat1_left_04",
+   "arat2_right_lower_04",
+   "arat2_left_lower_04",
+   "arat2_right_upper_04",
+   "arat2_left_upper_04",
+   "arat1_right_03",
+   "arat1_left_03",
+   "arat2_right_lower_03",
+   "arat2_left_lower_03",
+   "arat2_right_upper_03",
+   "arat2_left_upper_03",
+   "arat1_right_02",
+   "arat1_left_02",
+   "arat2_right_lower_02",
+   "arat2_left_lower_02",
+   "arat2_right_upper_02",
+   "arat2_left_upper_02",
+   "arat1_right_01",
+   "arat1_left_01",
+   "arat2_right_lower_01",
+   "arat2_left_lower_01",
+   "arat2_right_upper_01",
+   "arat2_left_upper_01",
+   "arat_rail_right_front",
+   "arat_rail_left_front",
+   "arat2_end_right_front",
+   "arat2_end_left_front"
   ],
   "west": [
+   "arat2_right_lower_01",
+   "arat2_right_lower_02",
+   "arat2_right_lower_03",
+   "arat2_right_lower_04",
+   "arat2_right_lower_05",
+   "arat2_right_lower_06",
+   "arat2_right_lower_07",
+   "arat2_right_lower_08",
+   "arat2_right_lower_09",
+   "arat2_right_lower_10",
+   "arat2_right_lower_11",
+   "arat2_right_lower_12",
+   "arat2_right_lower_13",
+   "arat2_right_lower_14",
+   "arat2_right_lower_15",
+   "arat2_right_upper_01",
+   "arat2_right_upper_02",
+   "arat2_right_upper_03",
+   "arat2_right_upper_04",
+   "arat2_right_upper_05",
+   "arat2_right_upper_06",
+   "arat2_right_upper_07",
+   "arat2_right_upper_08",
+   "arat2_right_upper_09",
+   "arat2_right_upper_10",
+   "arat2_right_upper_11",
+   "arat2_right_upper_12",
+   "arat2_right_upper_13",
+   "arat2_right_upper_14",
+   "arat2_right_upper_15",
+   "arat2_end_right_front",
+   "arat2_end_right_rear",
+   "arat1_right_01",
+   "arat1_right_02",
+   "arat1_right_03",
+   "arat1_right_04",
+   "arat1_right_05",
+   "arat1_right_06",
+   "arat1_right_07",
+   "arat1_right_08",
+   "arat1_right_09",
+   "arat1_right_10",
+   "arat1_right_11",
+   "arat1_right_12",
+   "arat1_right_13",
+   "arat1_right_14",
+   "arat1_right_15",
+   "arat_rail_right_front",
+   "arat_rail_right_rear",
    "track_right_front",
    "track_right_rear",
    "skirt_right_front",
@@ -77,19 +420,91 @@
    "engine_deck",
    "driver_hatch",
    "headlight_left",
-   "headlight_right"
+   "headlight_right",
+   "arat_rail_left_front",
+   "arat_rail_left_rear",
+   "arat1_left_01",
+   "arat1_left_02",
+   "arat1_left_03",
+   "arat1_left_04",
+   "arat1_left_05",
+   "arat1_left_06",
+   "arat1_left_07",
+   "arat1_left_08",
+   "arat1_left_09",
+   "arat1_left_10",
+   "arat1_left_11",
+   "arat1_left_12",
+   "arat1_left_13",
+   "arat1_left_14",
+   "arat1_left_15",
+   "arat2_end_left_front",
+   "arat2_end_left_rear",
+   "arat2_left_upper_01",
+   "arat2_left_upper_02",
+   "arat2_left_upper_03",
+   "arat2_left_upper_04",
+   "arat2_left_upper_05",
+   "arat2_left_upper_06",
+   "arat2_left_upper_07",
+   "arat2_left_upper_08",
+   "arat2_left_upper_09",
+   "arat2_left_upper_10",
+   "arat2_left_upper_11",
+   "arat2_left_upper_12",
+   "arat2_left_upper_13",
+   "arat2_left_upper_14",
+   "arat2_left_upper_15",
+   "arat2_left_lower_01",
+   "arat2_left_lower_02",
+   "arat2_left_lower_03",
+   "arat2_left_lower_04",
+   "arat2_left_lower_05",
+   "arat2_left_lower_06",
+   "arat2_left_lower_07",
+   "arat2_left_lower_08",
+   "arat2_left_lower_09",
+   "arat2_left_lower_10",
+   "arat2_left_lower_11",
+   "arat2_left_lower_12",
+   "arat2_left_lower_13",
+   "arat2_left_lower_14",
+   "arat2_left_lower_15"
   ]
  },
  "turret_order": [
   "gun",
   "turret",
+  "arat_t_frame_right",
+  "arat_t_frame_left",
+  "arat_t_right_1",
+  "arat_t_left_1",
+  "arat_t_right_2",
+  "arat_t_left_2",
+  "arat_t_right_3",
+  "arat_t_left_3",
+  "arat_t_right_4",
+  "arat_t_left_4",
+  "arat_t_right_5",
+  "arat_t_left_5",
+  "arat_t_right_6",
+  "arat_t_left_6",
+  "arat_t_right_7",
+  "arat_t_left_7",
+  "trophy_left",
+  "trophy_right",
   "smoke_launchers",
   "blowout_panels",
   "loader_hatch",
   "commander_hatch",
   "gunner_sight",
   "citv",
+  "gun_m2",
+  "loader_shield",
+  "commander_shield",
   "loader_mg",
+  "loader_mg_shield",
+  "jammer",
   "crows"
  ],
  "parts": {
@@ -155,10 +570,2279 @@
     -25.86
    ],
    "turns": true
+  },
+  "arat_t_frame_right": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "arat_t_right_1": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "arat_t_right_2": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "arat_t_right_3": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "arat_t_right_4": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "arat_t_right_5": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "arat_t_right_6": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "arat_t_right_7": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "arat_t_frame_left": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "arat_t_left_1": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "arat_t_left_2": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "arat_t_left_3": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "arat_t_left_4": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "arat_t_left_5": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "arat_t_left_6": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "arat_t_left_7": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "jammer": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "commander_shield": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "loader_shield": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "loader_mg_shield": {
+   "offset_pixels": [
+    -56.9,
+    72.19
+   ],
+   "turns": true
+  },
+  "gun_m2": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "trophy_right": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
+  },
+  "trophy_left": {
+   "offset_pixels": [
+    0.0,
+    -0.0
+   ],
+   "turns": false
   }
  },
  "gun_muzzle_metres": [
   0,
   5.385
- ]
+ ],
+ "kits": {
+  "tusk1": [
+   "arat1_right_01",
+   "arat1_right_02",
+   "arat1_right_03",
+   "arat1_right_04",
+   "arat1_right_05",
+   "arat1_right_06",
+   "arat1_right_07",
+   "arat1_right_08",
+   "arat1_right_09",
+   "arat1_right_10",
+   "arat1_right_11",
+   "arat1_right_12",
+   "arat1_right_13",
+   "arat1_right_14",
+   "arat1_right_15",
+   "arat_rail_right_front",
+   "arat_rail_right_rear",
+   "arat1_left_01",
+   "arat1_left_02",
+   "arat1_left_03",
+   "arat1_left_04",
+   "arat1_left_05",
+   "arat1_left_06",
+   "arat1_left_07",
+   "arat1_left_08",
+   "arat1_left_09",
+   "arat1_left_10",
+   "arat1_left_11",
+   "arat1_left_12",
+   "arat1_left_13",
+   "arat1_left_14",
+   "arat1_left_15",
+   "arat_rail_left_front",
+   "arat_rail_left_rear",
+   "commander_shield",
+   "loader_shield",
+   "loader_mg_shield",
+   "gun_m2"
+  ],
+  "tusk2": [
+   "arat1_right_01",
+   "arat1_right_02",
+   "arat1_right_03",
+   "arat1_right_04",
+   "arat1_right_05",
+   "arat1_right_06",
+   "arat1_right_07",
+   "arat1_right_08",
+   "arat1_right_09",
+   "arat1_right_10",
+   "arat1_right_11",
+   "arat1_right_12",
+   "arat1_right_13",
+   "arat1_right_14",
+   "arat1_right_15",
+   "arat_rail_right_front",
+   "arat_rail_right_rear",
+   "arat1_left_01",
+   "arat1_left_02",
+   "arat1_left_03",
+   "arat1_left_04",
+   "arat1_left_05",
+   "arat1_left_06",
+   "arat1_left_07",
+   "arat1_left_08",
+   "arat1_left_09",
+   "arat1_left_10",
+   "arat1_left_11",
+   "arat1_left_12",
+   "arat1_left_13",
+   "arat1_left_14",
+   "arat1_left_15",
+   "arat_rail_left_front",
+   "arat_rail_left_rear",
+   "arat2_right_upper_01",
+   "arat2_right_lower_01",
+   "arat2_right_upper_02",
+   "arat2_right_lower_02",
+   "arat2_right_upper_03",
+   "arat2_right_lower_03",
+   "arat2_right_upper_04",
+   "arat2_right_lower_04",
+   "arat2_right_upper_05",
+   "arat2_right_lower_05",
+   "arat2_right_upper_06",
+   "arat2_right_lower_06",
+   "arat2_right_upper_07",
+   "arat2_right_lower_07",
+   "arat2_right_upper_08",
+   "arat2_right_lower_08",
+   "arat2_right_upper_09",
+   "arat2_right_lower_09",
+   "arat2_right_upper_10",
+   "arat2_right_lower_10",
+   "arat2_right_upper_11",
+   "arat2_right_lower_11",
+   "arat2_right_upper_12",
+   "arat2_right_lower_12",
+   "arat2_right_upper_13",
+   "arat2_right_lower_13",
+   "arat2_right_upper_14",
+   "arat2_right_lower_14",
+   "arat2_right_upper_15",
+   "arat2_right_lower_15",
+   "arat2_end_right_front",
+   "arat2_end_right_rear",
+   "arat_t_frame_right",
+   "arat_t_right_1",
+   "arat_t_right_2",
+   "arat_t_right_3",
+   "arat_t_right_4",
+   "arat_t_right_5",
+   "arat_t_right_6",
+   "arat_t_right_7",
+   "arat2_left_upper_01",
+   "arat2_left_lower_01",
+   "arat2_left_upper_02",
+   "arat2_left_lower_02",
+   "arat2_left_upper_03",
+   "arat2_left_lower_03",
+   "arat2_left_upper_04",
+   "arat2_left_lower_04",
+   "arat2_left_upper_05",
+   "arat2_left_lower_05",
+   "arat2_left_upper_06",
+   "arat2_left_lower_06",
+   "arat2_left_upper_07",
+   "arat2_left_lower_07",
+   "arat2_left_upper_08",
+   "arat2_left_lower_08",
+   "arat2_left_upper_09",
+   "arat2_left_lower_09",
+   "arat2_left_upper_10",
+   "arat2_left_lower_10",
+   "arat2_left_upper_11",
+   "arat2_left_lower_11",
+   "arat2_left_upper_12",
+   "arat2_left_lower_12",
+   "arat2_left_upper_13",
+   "arat2_left_lower_13",
+   "arat2_left_upper_14",
+   "arat2_left_lower_14",
+   "arat2_left_upper_15",
+   "arat2_left_lower_15",
+   "arat2_end_left_front",
+   "arat2_end_left_rear",
+   "arat_t_frame_left",
+   "arat_t_left_1",
+   "arat_t_left_2",
+   "arat_t_left_3",
+   "arat_t_left_4",
+   "arat_t_left_5",
+   "arat_t_left_6",
+   "arat_t_left_7",
+   "jammer",
+   "commander_shield",
+   "loader_shield",
+   "loader_mg_shield",
+   "gun_m2"
+  ],
+  "trophy": [
+   "trophy_right",
+   "trophy_left"
+  ],
+  "tusk1_trophy": [
+   "arat1_right_01",
+   "arat1_right_02",
+   "arat1_right_03",
+   "arat1_right_04",
+   "arat1_right_05",
+   "arat1_right_06",
+   "arat1_right_07",
+   "arat1_right_08",
+   "arat1_right_09",
+   "arat1_right_10",
+   "arat1_right_11",
+   "arat1_right_12",
+   "arat1_right_13",
+   "arat1_right_14",
+   "arat1_right_15",
+   "arat_rail_right_front",
+   "arat_rail_right_rear",
+   "arat1_left_01",
+   "arat1_left_02",
+   "arat1_left_03",
+   "arat1_left_04",
+   "arat1_left_05",
+   "arat1_left_06",
+   "arat1_left_07",
+   "arat1_left_08",
+   "arat1_left_09",
+   "arat1_left_10",
+   "arat1_left_11",
+   "arat1_left_12",
+   "arat1_left_13",
+   "arat1_left_14",
+   "arat1_left_15",
+   "arat_rail_left_front",
+   "arat_rail_left_rear",
+   "commander_shield",
+   "loader_shield",
+   "loader_mg_shield",
+   "gun_m2",
+   "trophy_right",
+   "trophy_left"
+  ],
+  "tusk2_trophy": [
+   "arat1_right_01",
+   "arat1_right_02",
+   "arat1_right_03",
+   "arat1_right_04",
+   "arat1_right_05",
+   "arat1_right_06",
+   "arat1_right_07",
+   "arat1_right_08",
+   "arat1_right_09",
+   "arat1_right_10",
+   "arat1_right_11",
+   "arat1_right_12",
+   "arat1_right_13",
+   "arat1_right_14",
+   "arat1_right_15",
+   "arat_rail_right_front",
+   "arat_rail_right_rear",
+   "arat1_left_01",
+   "arat1_left_02",
+   "arat1_left_03",
+   "arat1_left_04",
+   "arat1_left_05",
+   "arat1_left_06",
+   "arat1_left_07",
+   "arat1_left_08",
+   "arat1_left_09",
+   "arat1_left_10",
+   "arat1_left_11",
+   "arat1_left_12",
+   "arat1_left_13",
+   "arat1_left_14",
+   "arat1_left_15",
+   "arat_rail_left_front",
+   "arat_rail_left_rear",
+   "arat2_right_upper_01",
+   "arat2_right_lower_01",
+   "arat2_right_upper_02",
+   "arat2_right_lower_02",
+   "arat2_right_upper_03",
+   "arat2_right_lower_03",
+   "arat2_right_upper_04",
+   "arat2_right_lower_04",
+   "arat2_right_upper_05",
+   "arat2_right_lower_05",
+   "arat2_right_upper_06",
+   "arat2_right_lower_06",
+   "arat2_right_upper_07",
+   "arat2_right_lower_07",
+   "arat2_right_upper_08",
+   "arat2_right_lower_08",
+   "arat2_right_upper_09",
+   "arat2_right_lower_09",
+   "arat2_right_upper_10",
+   "arat2_right_lower_10",
+   "arat2_right_upper_11",
+   "arat2_right_lower_11",
+   "arat2_right_upper_12",
+   "arat2_right_lower_12",
+   "arat2_right_upper_13",
+   "arat2_right_lower_13",
+   "arat2_right_upper_14",
+   "arat2_right_lower_14",
+   "arat2_right_upper_15",
+   "arat2_right_lower_15",
+   "arat2_end_right_front",
+   "arat2_end_right_rear",
+   "arat2_left_upper_01",
+   "arat2_left_lower_01",
+   "arat2_left_upper_02",
+   "arat2_left_lower_02",
+   "arat2_left_upper_03",
+   "arat2_left_lower_03",
+   "arat2_left_upper_04",
+   "arat2_left_lower_04",
+   "arat2_left_upper_05",
+   "arat2_left_lower_05",
+   "arat2_left_upper_06",
+   "arat2_left_lower_06",
+   "arat2_left_upper_07",
+   "arat2_left_lower_07",
+   "arat2_left_upper_08",
+   "arat2_left_lower_08",
+   "arat2_left_upper_09",
+   "arat2_left_lower_09",
+   "arat2_left_upper_10",
+   "arat2_left_lower_10",
+   "arat2_left_upper_11",
+   "arat2_left_lower_11",
+   "arat2_left_upper_12",
+   "arat2_left_lower_12",
+   "arat2_left_upper_13",
+   "arat2_left_lower_13",
+   "arat2_left_upper_14",
+   "arat2_left_lower_14",
+   "arat2_left_upper_15",
+   "arat2_left_lower_15",
+   "arat2_end_left_front",
+   "arat2_end_left_rear",
+   "jammer",
+   "commander_shield",
+   "loader_shield",
+   "loader_mg_shield",
+   "gun_m2",
+   "trophy_right",
+   "trophy_left"
+  ]
+ },
+ "removes": {
+  "skirt_right_front": [
+   "arat_rail_right_front",
+   "arat2_end_right_front",
+   "arat1_right_01",
+   "arat2_right_upper_01",
+   "arat2_right_lower_01",
+   "arat1_right_02",
+   "arat2_right_upper_02",
+   "arat2_right_lower_02",
+   "arat1_right_03",
+   "arat2_right_upper_03",
+   "arat2_right_lower_03",
+   "arat1_right_04",
+   "arat2_right_upper_04",
+   "arat2_right_lower_04",
+   "arat1_right_05",
+   "arat2_right_upper_05",
+   "arat2_right_lower_05",
+   "arat1_right_06",
+   "arat2_right_upper_06",
+   "arat2_right_lower_06",
+   "arat1_right_07",
+   "arat2_right_upper_07",
+   "arat2_right_lower_07",
+   "arat1_right_08",
+   "arat2_right_upper_08",
+   "arat2_right_lower_08"
+  ],
+  "skirt_right_rear": [
+   "arat_rail_right_rear",
+   "arat2_end_right_rear",
+   "arat1_right_09",
+   "arat2_right_upper_09",
+   "arat2_right_lower_09",
+   "arat1_right_10",
+   "arat2_right_upper_10",
+   "arat2_right_lower_10",
+   "arat1_right_11",
+   "arat2_right_upper_11",
+   "arat2_right_lower_11",
+   "arat1_right_12",
+   "arat2_right_upper_12",
+   "arat2_right_lower_12",
+   "arat1_right_13",
+   "arat2_right_upper_13",
+   "arat2_right_lower_13",
+   "arat1_right_14",
+   "arat2_right_upper_14",
+   "arat2_right_lower_14",
+   "arat1_right_15",
+   "arat2_right_upper_15",
+   "arat2_right_lower_15"
+  ],
+  "skirt_left_front": [
+   "arat_rail_left_front",
+   "arat2_end_left_front",
+   "arat1_left_01",
+   "arat2_left_upper_01",
+   "arat2_left_lower_01",
+   "arat1_left_02",
+   "arat2_left_upper_02",
+   "arat2_left_lower_02",
+   "arat1_left_03",
+   "arat2_left_upper_03",
+   "arat2_left_lower_03",
+   "arat1_left_04",
+   "arat2_left_upper_04",
+   "arat2_left_lower_04",
+   "arat1_left_05",
+   "arat2_left_upper_05",
+   "arat2_left_lower_05",
+   "arat1_left_06",
+   "arat2_left_upper_06",
+   "arat2_left_lower_06",
+   "arat1_left_07",
+   "arat2_left_upper_07",
+   "arat2_left_lower_07",
+   "arat1_left_08",
+   "arat2_left_upper_08",
+   "arat2_left_lower_08"
+  ],
+  "skirt_left_rear": [
+   "arat_rail_left_rear",
+   "arat2_end_left_rear",
+   "arat1_left_09",
+   "arat2_left_upper_09",
+   "arat2_left_lower_09",
+   "arat1_left_10",
+   "arat2_left_upper_10",
+   "arat2_left_lower_10",
+   "arat1_left_11",
+   "arat2_left_upper_11",
+   "arat2_left_lower_11",
+   "arat1_left_12",
+   "arat2_left_upper_12",
+   "arat2_left_lower_12",
+   "arat1_left_13",
+   "arat2_left_upper_13",
+   "arat2_left_lower_13",
+   "arat1_left_14",
+   "arat2_left_upper_14",
+   "arat2_left_lower_14",
+   "arat1_left_15",
+   "arat2_left_upper_15",
+   "arat2_left_lower_15"
+  ]
+ },
+ "kit_places": {
+  "top": {
+   "arat_t_right_1": [
+    945,
+    637
+   ],
+   "arat_t_right_3": [
+    954,
+    717
+   ],
+   "arat_t_right_5": [
+    950,
+    796
+   ],
+   "arat_t_right_7": [
+    944,
+    875
+   ],
+   "arat_t_left_1": [
+    550,
+    637
+   ],
+   "arat_t_left_3": [
+    543,
+    717
+   ],
+   "arat_t_left_5": [
+    548,
+    796
+   ],
+   "arat_t_left_7": [
+    554,
+    875
+   ],
+   "arat_t_right_2": [
+    950,
+    677
+   ],
+   "arat_t_right_4": [
+    950,
+    757
+   ],
+   "arat_t_right_6": [
+    944,
+    836
+   ],
+   "arat_t_left_2": [
+    546,
+    677
+   ],
+   "arat_t_left_4": [
+    546,
+    757
+   ],
+   "arat_t_left_6": [
+    551,
+    836
+   ],
+   "arat_t_frame_right": [
+    934,
+    640
+   ],
+   "arat_t_frame_left": [
+    561,
+    640
+   ],
+   "jammer": [
+    815,
+    1091
+   ],
+   "commander_shield": [
+    763,
+    789
+   ],
+   "loader_shield": [
+    617,
+    742
+   ],
+   "loader_mg_shield": [
+    716,
+    704
+   ],
+   "gun_m2": [
+    710,
+    338
+   ],
+   "gun_m2_broken": [
+    713,
+    422
+   ],
+   "trophy_right": [
+    935,
+    750
+   ],
+   "trophy_right_broken": [
+    930,
+    750
+   ],
+   "trophy_left": [
+    532,
+    750
+   ],
+   "trophy_left_broken": [
+    530,
+    750
+   ]
+  },
+  "north": {
+   "arat1_right_01": [
+    712,
+    180
+   ],
+   "arat1_right_03": [
+    712,
+    252
+   ],
+   "arat1_right_05": [
+    712,
+    324
+   ],
+   "arat1_right_07": [
+    712,
+    396
+   ],
+   "arat1_right_09": [
+    712,
+    468
+   ],
+   "arat1_right_11": [
+    712,
+    539
+   ],
+   "arat1_right_13": [
+    712,
+    611
+   ],
+   "arat1_right_15": [
+    712,
+    683
+   ],
+   "arat1_left_01": [
+    268,
+    180
+   ],
+   "arat1_left_03": [
+    268,
+    252
+   ],
+   "arat1_left_05": [
+    268,
+    324
+   ],
+   "arat1_left_07": [
+    268,
+    396
+   ],
+   "arat1_left_09": [
+    268,
+    468
+   ],
+   "arat1_left_11": [
+    268,
+    539
+   ],
+   "arat1_left_13": [
+    268,
+    611
+   ],
+   "arat1_left_15": [
+    268,
+    683
+   ],
+   "arat1_right_02": [
+    712,
+    216
+   ],
+   "arat1_right_04": [
+    712,
+    288
+   ],
+   "arat1_right_06": [
+    712,
+    360
+   ],
+   "arat1_right_08": [
+    712,
+    432
+   ],
+   "arat1_right_10": [
+    712,
+    504
+   ],
+   "arat1_right_12": [
+    712,
+    575
+   ],
+   "arat1_right_14": [
+    712,
+    647
+   ],
+   "arat1_left_02": [
+    268,
+    216
+   ],
+   "arat1_left_04": [
+    268,
+    288
+   ],
+   "arat1_left_06": [
+    268,
+    360
+   ],
+   "arat1_left_08": [
+    268,
+    432
+   ],
+   "arat1_left_10": [
+    268,
+    504
+   ],
+   "arat1_left_12": [
+    268,
+    575
+   ],
+   "arat1_left_14": [
+    268,
+    647
+   ],
+   "arat_rail_right_front": [
+    710,
+    146
+   ],
+   "arat_rail_left_front": [
+    268,
+    146
+   ],
+   "arat_rail_right_rear": [
+    710,
+    456
+   ],
+   "arat_rail_left_rear": [
+    268,
+    456
+   ],
+   "arat2_right_upper_01": [
+    736,
+    182
+   ],
+   "arat2_right_upper_03": [
+    736,
+    251
+   ],
+   "arat2_right_upper_05": [
+    736,
+    323
+   ],
+   "arat2_right_upper_07": [
+    736,
+    395
+   ],
+   "arat2_right_upper_09": [
+    736,
+    467
+   ],
+   "arat2_right_upper_11": [
+    736,
+    539
+   ],
+   "arat2_right_upper_13": [
+    736,
+    610
+   ],
+   "arat2_right_upper_15": [
+    736,
+    682
+   ],
+   "arat2_left_upper_01": [
+    248,
+    182
+   ],
+   "arat2_left_upper_03": [
+    248,
+    251
+   ],
+   "arat2_left_upper_05": [
+    248,
+    323
+   ],
+   "arat2_left_upper_07": [
+    248,
+    395
+   ],
+   "arat2_left_upper_09": [
+    248,
+    467
+   ],
+   "arat2_left_upper_11": [
+    248,
+    539
+   ],
+   "arat2_left_upper_13": [
+    248,
+    610
+   ],
+   "arat2_left_upper_15": [
+    248,
+    682
+   ],
+   "arat2_right_lower_01": [
+    736,
+    196
+   ],
+   "arat2_right_lower_03": [
+    736,
+    265
+   ],
+   "arat2_right_lower_05": [
+    736,
+    337
+   ],
+   "arat2_right_lower_07": [
+    736,
+    409
+   ],
+   "arat2_right_lower_09": [
+    736,
+    481
+   ],
+   "arat2_right_lower_11": [
+    736,
+    553
+   ],
+   "arat2_right_lower_13": [
+    736,
+    624
+   ],
+   "arat2_right_lower_15": [
+    736,
+    696
+   ],
+   "arat2_left_lower_01": [
+    248,
+    196
+   ],
+   "arat2_left_lower_03": [
+    248,
+    265
+   ],
+   "arat2_left_lower_05": [
+    248,
+    337
+   ],
+   "arat2_left_lower_07": [
+    248,
+    409
+   ],
+   "arat2_left_lower_09": [
+    248,
+    481
+   ],
+   "arat2_left_lower_11": [
+    248,
+    553
+   ],
+   "arat2_left_lower_13": [
+    248,
+    624
+   ],
+   "arat2_left_lower_15": [
+    248,
+    696
+   ],
+   "arat2_right_upper_02": [
+    736,
+    218
+   ],
+   "arat2_right_upper_04": [
+    736,
+    287
+   ],
+   "arat2_right_upper_06": [
+    736,
+    359
+   ],
+   "arat2_right_upper_08": [
+    736,
+    431
+   ],
+   "arat2_right_upper_10": [
+    736,
+    503
+   ],
+   "arat2_right_upper_12": [
+    736,
+    575
+   ],
+   "arat2_right_upper_14": [
+    736,
+    646
+   ],
+   "arat2_left_upper_02": [
+    248,
+    218
+   ],
+   "arat2_left_upper_04": [
+    248,
+    287
+   ],
+   "arat2_left_upper_06": [
+    248,
+    359
+   ],
+   "arat2_left_upper_08": [
+    248,
+    431
+   ],
+   "arat2_left_upper_10": [
+    248,
+    503
+   ],
+   "arat2_left_upper_12": [
+    248,
+    575
+   ],
+   "arat2_left_upper_14": [
+    248,
+    646
+   ],
+   "arat2_right_lower_02": [
+    736,
+    232
+   ],
+   "arat2_right_lower_04": [
+    736,
+    301
+   ],
+   "arat2_right_lower_06": [
+    736,
+    373
+   ],
+   "arat2_right_lower_08": [
+    736,
+    445
+   ],
+   "arat2_right_lower_10": [
+    736,
+    517
+   ],
+   "arat2_right_lower_12": [
+    736,
+    588
+   ],
+   "arat2_right_lower_14": [
+    736,
+    660
+   ],
+   "arat2_left_lower_02": [
+    248,
+    232
+   ],
+   "arat2_left_lower_04": [
+    248,
+    301
+   ],
+   "arat2_left_lower_06": [
+    248,
+    373
+   ],
+   "arat2_left_lower_08": [
+    248,
+    445
+   ],
+   "arat2_left_lower_10": [
+    248,
+    517
+   ],
+   "arat2_left_lower_12": [
+    248,
+    588
+   ],
+   "arat2_left_lower_14": [
+    248,
+    660
+   ],
+   "arat2_end_right_front": [
+    735,
+    162
+   ],
+   "arat2_end_left_front": [
+    251,
+    162
+   ],
+   "arat2_end_right_rear": [
+    735,
+    721
+   ],
+   "arat2_end_left_rear": [
+    251,
+    721
+   ]
+  },
+  "east": {
+   "arat1_right_01": [
+    797,
+    671
+   ],
+   "arat1_right_03": [
+    717,
+    671
+   ],
+   "arat1_right_05": [
+    637,
+    671
+   ],
+   "arat1_right_07": [
+    558,
+    671
+   ],
+   "arat1_right_09": [
+    478,
+    671
+   ],
+   "arat1_right_11": [
+    398,
+    671
+   ],
+   "arat1_right_13": [
+    318,
+    671
+   ],
+   "arat1_right_15": [
+    238,
+    671
+   ],
+   "arat1_left_01": [
+    797,
+    274
+   ],
+   "arat1_left_03": [
+    717,
+    274
+   ],
+   "arat1_left_05": [
+    637,
+    274
+   ],
+   "arat1_left_07": [
+    558,
+    274
+   ],
+   "arat1_left_09": [
+    478,
+    274
+   ],
+   "arat1_left_11": [
+    398,
+    274
+   ],
+   "arat1_left_13": [
+    318,
+    274
+   ],
+   "arat1_left_15": [
+    238,
+    274
+   ],
+   "arat1_right_02": [
+    757,
+    671
+   ],
+   "arat1_right_04": [
+    677,
+    671
+   ],
+   "arat1_right_06": [
+    598,
+    671
+   ],
+   "arat1_right_08": [
+    518,
+    671
+   ],
+   "arat1_right_10": [
+    438,
+    671
+   ],
+   "arat1_right_12": [
+    358,
+    671
+   ],
+   "arat1_right_14": [
+    278,
+    671
+   ],
+   "arat1_left_02": [
+    757,
+    274
+   ],
+   "arat1_left_04": [
+    677,
+    274
+   ],
+   "arat1_left_06": [
+    598,
+    274
+   ],
+   "arat1_left_08": [
+    518,
+    274
+   ],
+   "arat1_left_10": [
+    438,
+    274
+   ],
+   "arat1_left_12": [
+    358,
+    274
+   ],
+   "arat1_left_14": [
+    278,
+    274
+   ],
+   "arat_rail_right_front": [
+    537,
+    672
+   ],
+   "arat_rail_left_front": [
+    657,
+    273
+   ],
+   "arat_rail_right_rear": [
+    202,
+    672
+   ],
+   "arat_rail_left_rear": [
+    222,
+    273
+   ],
+   "arat2_right_upper_01": [
+    797,
+    703
+   ],
+   "arat2_right_upper_03": [
+    717,
+    700
+   ],
+   "arat2_right_upper_05": [
+    637,
+    700
+   ],
+   "arat2_right_upper_07": [
+    558,
+    700
+   ],
+   "arat2_right_upper_09": [
+    478,
+    700
+   ],
+   "arat2_right_upper_11": [
+    398,
+    700
+   ],
+   "arat2_right_upper_13": [
+    318,
+    700
+   ],
+   "arat2_right_upper_15": [
+    238,
+    700
+   ],
+   "arat2_left_upper_01": [
+    797,
+    256
+   ],
+   "arat2_left_upper_03": [
+    717,
+    253
+   ],
+   "arat2_left_upper_05": [
+    637,
+    253
+   ],
+   "arat2_left_upper_07": [
+    558,
+    253
+   ],
+   "arat2_left_upper_09": [
+    478,
+    253
+   ],
+   "arat2_left_upper_11": [
+    398,
+    253
+   ],
+   "arat2_left_upper_13": [
+    318,
+    253
+   ],
+   "arat2_left_upper_15": [
+    238,
+    253
+   ],
+   "arat2_right_lower_01": [
+    797,
+    717
+   ],
+   "arat2_right_lower_03": [
+    717,
+    714
+   ],
+   "arat2_right_lower_05": [
+    637,
+    714
+   ],
+   "arat2_right_lower_07": [
+    558,
+    714
+   ],
+   "arat2_right_lower_09": [
+    478,
+    714
+   ],
+   "arat2_right_lower_11": [
+    398,
+    714
+   ],
+   "arat2_right_lower_13": [
+    318,
+    714
+   ],
+   "arat2_right_lower_15": [
+    238,
+    714
+   ],
+   "arat2_left_lower_01": [
+    797,
+    270
+   ],
+   "arat2_left_lower_03": [
+    717,
+    267
+   ],
+   "arat2_left_lower_05": [
+    637,
+    267
+   ],
+   "arat2_left_lower_07": [
+    558,
+    267
+   ],
+   "arat2_left_lower_09": [
+    478,
+    267
+   ],
+   "arat2_left_lower_11": [
+    398,
+    267
+   ],
+   "arat2_left_lower_13": [
+    318,
+    267
+   ],
+   "arat2_left_lower_15": [
+    238,
+    267
+   ],
+   "arat2_right_upper_02": [
+    757,
+    703
+   ],
+   "arat2_right_upper_04": [
+    677,
+    700
+   ],
+   "arat2_right_upper_06": [
+    598,
+    700
+   ],
+   "arat2_right_upper_08": [
+    518,
+    700
+   ],
+   "arat2_right_upper_10": [
+    438,
+    700
+   ],
+   "arat2_right_upper_12": [
+    358,
+    700
+   ],
+   "arat2_right_upper_14": [
+    278,
+    700
+   ],
+   "arat2_left_upper_02": [
+    757,
+    256
+   ],
+   "arat2_left_upper_04": [
+    677,
+    253
+   ],
+   "arat2_left_upper_06": [
+    598,
+    253
+   ],
+   "arat2_left_upper_08": [
+    518,
+    253
+   ],
+   "arat2_left_upper_10": [
+    438,
+    253
+   ],
+   "arat2_left_upper_12": [
+    358,
+    253
+   ],
+   "arat2_left_upper_14": [
+    278,
+    253
+   ],
+   "arat2_right_lower_02": [
+    757,
+    717
+   ],
+   "arat2_right_lower_04": [
+    677,
+    714
+   ],
+   "arat2_right_lower_06": [
+    598,
+    714
+   ],
+   "arat2_right_lower_08": [
+    518,
+    714
+   ],
+   "arat2_right_lower_10": [
+    438,
+    714
+   ],
+   "arat2_right_lower_12": [
+    358,
+    714
+   ],
+   "arat2_right_lower_14": [
+    278,
+    714
+   ],
+   "arat2_left_lower_02": [
+    757,
+    270
+   ],
+   "arat2_left_lower_04": [
+    677,
+    267
+   ],
+   "arat2_left_lower_06": [
+    598,
+    267
+   ],
+   "arat2_left_lower_08": [
+    518,
+    267
+   ],
+   "arat2_left_lower_10": [
+    438,
+    267
+   ],
+   "arat2_left_lower_12": [
+    358,
+    267
+   ],
+   "arat2_left_lower_14": [
+    278,
+    267
+   ],
+   "arat2_end_right_front": [
+    837,
+    694
+   ],
+   "arat2_end_left_front": [
+    837,
+    259
+   ],
+   "arat2_end_right_rear": [
+    214,
+    694
+   ],
+   "arat2_end_left_rear": [
+    214,
+    259
+   ]
+  },
+  "south": {
+   "arat1_right_01": [
+    268,
+    748
+   ],
+   "arat1_right_03": [
+    268,
+    676
+   ],
+   "arat1_right_05": [
+    268,
+    604
+   ],
+   "arat1_right_07": [
+    268,
+    532
+   ],
+   "arat1_right_09": [
+    268,
+    460
+   ],
+   "arat1_right_11": [
+    268,
+    389
+   ],
+   "arat1_right_13": [
+    268,
+    317
+   ],
+   "arat1_right_15": [
+    268,
+    245
+   ],
+   "arat1_left_01": [
+    712,
+    748
+   ],
+   "arat1_left_03": [
+    712,
+    676
+   ],
+   "arat1_left_05": [
+    712,
+    604
+   ],
+   "arat1_left_07": [
+    712,
+    532
+   ],
+   "arat1_left_09": [
+    712,
+    460
+   ],
+   "arat1_left_11": [
+    712,
+    389
+   ],
+   "arat1_left_13": [
+    712,
+    317
+   ],
+   "arat1_left_15": [
+    712,
+    245
+   ],
+   "arat1_right_02": [
+    268,
+    712
+   ],
+   "arat1_right_04": [
+    268,
+    640
+   ],
+   "arat1_right_06": [
+    268,
+    568
+   ],
+   "arat1_right_08": [
+    268,
+    496
+   ],
+   "arat1_right_10": [
+    268,
+    424
+   ],
+   "arat1_right_12": [
+    268,
+    353
+   ],
+   "arat1_right_14": [
+    268,
+    281
+   ],
+   "arat1_left_02": [
+    712,
+    712
+   ],
+   "arat1_left_04": [
+    712,
+    640
+   ],
+   "arat1_left_06": [
+    712,
+    568
+   ],
+   "arat1_left_08": [
+    712,
+    496
+   ],
+   "arat1_left_10": [
+    712,
+    424
+   ],
+   "arat1_left_12": [
+    712,
+    353
+   ],
+   "arat1_left_14": [
+    712,
+    281
+   ],
+   "arat_rail_right_front": [
+    268,
+    519
+   ],
+   "arat_rail_left_front": [
+    710,
+    519
+   ],
+   "arat_rail_right_rear": [
+    268,
+    214
+   ],
+   "arat_rail_left_rear": [
+    710,
+    214
+   ],
+   "arat2_right_upper_01": [
+    248,
+    749
+   ],
+   "arat2_right_upper_03": [
+    248,
+    675
+   ],
+   "arat2_right_upper_05": [
+    248,
+    603
+   ],
+   "arat2_right_upper_07": [
+    248,
+    531
+   ],
+   "arat2_right_upper_09": [
+    248,
+    460
+   ],
+   "arat2_right_upper_11": [
+    248,
+    388
+   ],
+   "arat2_right_upper_13": [
+    248,
+    316
+   ],
+   "arat2_right_upper_15": [
+    248,
+    244
+   ],
+   "arat2_left_upper_01": [
+    736,
+    749
+   ],
+   "arat2_left_upper_03": [
+    736,
+    675
+   ],
+   "arat2_left_upper_05": [
+    736,
+    603
+   ],
+   "arat2_left_upper_07": [
+    736,
+    531
+   ],
+   "arat2_left_upper_09": [
+    736,
+    460
+   ],
+   "arat2_left_upper_11": [
+    736,
+    388
+   ],
+   "arat2_left_upper_13": [
+    736,
+    316
+   ],
+   "arat2_left_upper_15": [
+    736,
+    244
+   ],
+   "arat2_right_lower_01": [
+    248,
+    763
+   ],
+   "arat2_right_lower_03": [
+    248,
+    689
+   ],
+   "arat2_right_lower_05": [
+    248,
+    617
+   ],
+   "arat2_right_lower_07": [
+    248,
+    545
+   ],
+   "arat2_right_lower_09": [
+    248,
+    473
+   ],
+   "arat2_right_lower_11": [
+    248,
+    402
+   ],
+   "arat2_right_lower_13": [
+    248,
+    330
+   ],
+   "arat2_right_lower_15": [
+    248,
+    258
+   ],
+   "arat2_left_lower_01": [
+    736,
+    763
+   ],
+   "arat2_left_lower_03": [
+    736,
+    689
+   ],
+   "arat2_left_lower_05": [
+    736,
+    617
+   ],
+   "arat2_left_lower_07": [
+    736,
+    545
+   ],
+   "arat2_left_lower_09": [
+    736,
+    473
+   ],
+   "arat2_left_lower_11": [
+    736,
+    402
+   ],
+   "arat2_left_lower_13": [
+    736,
+    330
+   ],
+   "arat2_left_lower_15": [
+    736,
+    258
+   ],
+   "arat2_right_upper_02": [
+    248,
+    714
+   ],
+   "arat2_right_upper_04": [
+    248,
+    639
+   ],
+   "arat2_right_upper_06": [
+    248,
+    567
+   ],
+   "arat2_right_upper_08": [
+    248,
+    495
+   ],
+   "arat2_right_upper_10": [
+    248,
+    424
+   ],
+   "arat2_right_upper_12": [
+    248,
+    352
+   ],
+   "arat2_right_upper_14": [
+    248,
+    280
+   ],
+   "arat2_left_upper_02": [
+    736,
+    714
+   ],
+   "arat2_left_upper_04": [
+    736,
+    639
+   ],
+   "arat2_left_upper_06": [
+    736,
+    567
+   ],
+   "arat2_left_upper_08": [
+    736,
+    495
+   ],
+   "arat2_left_upper_10": [
+    736,
+    424
+   ],
+   "arat2_left_upper_12": [
+    736,
+    352
+   ],
+   "arat2_left_upper_14": [
+    736,
+    280
+   ],
+   "arat2_right_lower_02": [
+    248,
+    727
+   ],
+   "arat2_right_lower_04": [
+    248,
+    653
+   ],
+   "arat2_right_lower_06": [
+    248,
+    581
+   ],
+   "arat2_right_lower_08": [
+    248,
+    509
+   ],
+   "arat2_right_lower_10": [
+    248,
+    438
+   ],
+   "arat2_right_lower_12": [
+    248,
+    366
+   ],
+   "arat2_right_lower_14": [
+    248,
+    294
+   ],
+   "arat2_left_lower_02": [
+    736,
+    727
+   ],
+   "arat2_left_lower_04": [
+    736,
+    653
+   ],
+   "arat2_left_lower_06": [
+    736,
+    581
+   ],
+   "arat2_left_lower_08": [
+    736,
+    509
+   ],
+   "arat2_left_lower_10": [
+    736,
+    438
+   ],
+   "arat2_left_lower_12": [
+    736,
+    366
+   ],
+   "arat2_left_lower_14": [
+    736,
+    294
+   ],
+   "arat2_end_right_front": [
+    251,
+    786
+   ],
+   "arat2_end_left_front": [
+    735,
+    786
+   ],
+   "arat2_end_right_rear": [
+    251,
+    227
+   ],
+   "arat2_end_left_rear": [
+    735,
+    227
+   ]
+  },
+  "west": {
+   "arat1_right_01": [
+    166,
+    274
+   ],
+   "arat1_right_03": [
+    246,
+    274
+   ],
+   "arat1_right_05": [
+    326,
+    274
+   ],
+   "arat1_right_07": [
+    406,
+    274
+   ],
+   "arat1_right_09": [
+    486,
+    274
+   ],
+   "arat1_right_11": [
+    566,
+    274
+   ],
+   "arat1_right_13": [
+    646,
+    274
+   ],
+   "arat1_right_15": [
+    725,
+    274
+   ],
+   "arat1_left_01": [
+    166,
+    671
+   ],
+   "arat1_left_03": [
+    246,
+    671
+   ],
+   "arat1_left_05": [
+    326,
+    671
+   ],
+   "arat1_left_07": [
+    406,
+    671
+   ],
+   "arat1_left_09": [
+    486,
+    671
+   ],
+   "arat1_left_11": [
+    566,
+    671
+   ],
+   "arat1_left_13": [
+    646,
+    671
+   ],
+   "arat1_left_15": [
+    725,
+    671
+   ],
+   "arat1_right_02": [
+    206,
+    274
+   ],
+   "arat1_right_04": [
+    286,
+    274
+   ],
+   "arat1_right_06": [
+    366,
+    274
+   ],
+   "arat1_right_08": [
+    446,
+    274
+   ],
+   "arat1_right_10": [
+    526,
+    274
+   ],
+   "arat1_right_12": [
+    606,
+    274
+   ],
+   "arat1_right_14": [
+    685,
+    274
+   ],
+   "arat1_left_02": [
+    206,
+    671
+   ],
+   "arat1_left_04": [
+    286,
+    671
+   ],
+   "arat1_left_06": [
+    366,
+    671
+   ],
+   "arat1_left_08": [
+    446,
+    671
+   ],
+   "arat1_left_10": [
+    526,
+    671
+   ],
+   "arat1_left_12": [
+    606,
+    671
+   ],
+   "arat1_left_14": [
+    685,
+    671
+   ],
+   "arat_rail_right_front": [
+    127,
+    273
+   ],
+   "arat_rail_left_front": [
+    127,
+    672
+   ],
+   "arat_rail_right_rear": [
+    765,
+    273
+   ],
+   "arat_rail_left_rear": [
+    466,
+    672
+   ],
+   "arat2_right_upper_01": [
+    166,
+    256
+   ],
+   "arat2_right_upper_03": [
+    246,
+    253
+   ],
+   "arat2_right_upper_05": [
+    326,
+    253
+   ],
+   "arat2_right_upper_07": [
+    406,
+    253
+   ],
+   "arat2_right_upper_09": [
+    486,
+    253
+   ],
+   "arat2_right_upper_11": [
+    566,
+    253
+   ],
+   "arat2_right_upper_13": [
+    646,
+    253
+   ],
+   "arat2_right_upper_15": [
+    725,
+    253
+   ],
+   "arat2_left_upper_01": [
+    166,
+    703
+   ],
+   "arat2_left_upper_03": [
+    246,
+    700
+   ],
+   "arat2_left_upper_05": [
+    326,
+    700
+   ],
+   "arat2_left_upper_07": [
+    406,
+    700
+   ],
+   "arat2_left_upper_09": [
+    486,
+    700
+   ],
+   "arat2_left_upper_11": [
+    566,
+    700
+   ],
+   "arat2_left_upper_13": [
+    646,
+    700
+   ],
+   "arat2_left_upper_15": [
+    725,
+    700
+   ],
+   "arat2_right_lower_01": [
+    166,
+    270
+   ],
+   "arat2_right_lower_03": [
+    246,
+    267
+   ],
+   "arat2_right_lower_05": [
+    326,
+    267
+   ],
+   "arat2_right_lower_07": [
+    406,
+    267
+   ],
+   "arat2_right_lower_09": [
+    486,
+    267
+   ],
+   "arat2_right_lower_11": [
+    566,
+    267
+   ],
+   "arat2_right_lower_13": [
+    646,
+    267
+   ],
+   "arat2_right_lower_15": [
+    725,
+    267
+   ],
+   "arat2_left_lower_01": [
+    166,
+    717
+   ],
+   "arat2_left_lower_03": [
+    246,
+    714
+   ],
+   "arat2_left_lower_05": [
+    326,
+    714
+   ],
+   "arat2_left_lower_07": [
+    406,
+    714
+   ],
+   "arat2_left_lower_09": [
+    486,
+    714
+   ],
+   "arat2_left_lower_11": [
+    566,
+    714
+   ],
+   "arat2_left_lower_13": [
+    646,
+    714
+   ],
+   "arat2_left_lower_15": [
+    725,
+    714
+   ],
+   "arat2_right_upper_02": [
+    206,
+    256
+   ],
+   "arat2_right_upper_04": [
+    286,
+    253
+   ],
+   "arat2_right_upper_06": [
+    366,
+    253
+   ],
+   "arat2_right_upper_08": [
+    446,
+    253
+   ],
+   "arat2_right_upper_10": [
+    526,
+    253
+   ],
+   "arat2_right_upper_12": [
+    606,
+    253
+   ],
+   "arat2_right_upper_14": [
+    685,
+    253
+   ],
+   "arat2_left_upper_02": [
+    206,
+    703
+   ],
+   "arat2_left_upper_04": [
+    286,
+    700
+   ],
+   "arat2_left_upper_06": [
+    366,
+    700
+   ],
+   "arat2_left_upper_08": [
+    446,
+    700
+   ],
+   "arat2_left_upper_10": [
+    526,
+    700
+   ],
+   "arat2_left_upper_12": [
+    606,
+    700
+   ],
+   "arat2_left_upper_14": [
+    685,
+    700
+   ],
+   "arat2_right_lower_02": [
+    206,
+    270
+   ],
+   "arat2_right_lower_04": [
+    286,
+    267
+   ],
+   "arat2_right_lower_06": [
+    366,
+    267
+   ],
+   "arat2_right_lower_08": [
+    446,
+    267
+   ],
+   "arat2_right_lower_10": [
+    526,
+    267
+   ],
+   "arat2_right_lower_12": [
+    606,
+    267
+   ],
+   "arat2_right_lower_14": [
+    685,
+    267
+   ],
+   "arat2_left_lower_02": [
+    206,
+    717
+   ],
+   "arat2_left_lower_04": [
+    286,
+    714
+   ],
+   "arat2_left_lower_06": [
+    366,
+    714
+   ],
+   "arat2_left_lower_08": [
+    446,
+    714
+   ],
+   "arat2_left_lower_10": [
+    526,
+    714
+   ],
+   "arat2_left_lower_12": [
+    606,
+    714
+   ],
+   "arat2_left_lower_14": [
+    685,
+    714
+   ],
+   "arat2_end_right_front": [
+    142,
+    259
+   ],
+   "arat2_end_left_front": [
+    142,
+    694
+   ],
+   "arat2_end_right_rear": [
+    765,
+    259
+   ],
+   "arat2_end_left_rear": [
+    765,
+    694
+   ]
+  }
+ }
 }

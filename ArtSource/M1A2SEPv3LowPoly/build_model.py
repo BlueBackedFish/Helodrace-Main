@@ -1,14 +1,14 @@
 """blender -b --factory-startup -P build_model.py [-- --out dir]     Builds parts.py into model/m1a2.glb (intact), m1a2_damage.glb (broken parts, same
-coordinates), m1a2_kits.glb if there are kits, m1a2.blend, the texture and report.json."""
+coordinates), m1a2_kit_<name>.glb (one for each kit), m1a2.blend, the texture and report.json."""
 import json, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.dont_write_bytecode = True
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 import style
-import parts as P
+import parts_kits as P
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []; OUT = os.path.abspath(args[args.index('--out') + 1] if '--out' in args else os.path.join(HERE, 'model')); os.makedirs(OUT, exist_ok=True)
-bpy.ops.wm.read_factory_settings(use_empty=True); O = bpy.data.objects; scene = bpy.context.scene; col = scene.collection; KITS = sorted({q['kit'] for q in P.PARTS} - {None, 'damage'})
+bpy.ops.wm.read_factory_settings(use_empty=True); O = bpy.data.objects; scene = bpy.context.scene; col = scene.collection; KITS = P.KITS
 root = O.new('m1a2', None); col.objects.link(root); node = {'root': root}; colls = {k: bpy.data.collections.new(k or 'vehicle') for k in (None, 'damage', *KITS)}
 for c in colls.values(): col.children.link(c)
 def empty(name, at, parent):
@@ -44,8 +44,8 @@ def export(name, kits, nodes=True):
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + '.glb'), export_format='GLB', export_yup=True, use_selection=True, export_animations=False)
 export('m1a2', [None])
 if colls['damage'].objects: export('m1a2_damage', ['damage'])
-if KITS: export('m1a2_kits', KITS)
-for k in ('damage',):
+for k in KITS: export('m1a2_kit_' + k, [k])
+for k in ('damage', *KITS):
     for o in colls[k].objects: o.hide_set(True); o.hide_render = True
 bpy.context.preferences.filepaths.save_version = 0; bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'm1a2.blend'), compress=True)
 rep = dict(triangles=sum(tri[None].values()), triangles_kits={k: sum(tri[k].values()) for k in KITS}, triangles_damage=tri.get('damage', {}), parts=len(tri[None]), heaviest=sorted(tri[None].items(), key=lambda t: -t[1])[:8], pivots={k: v[0] for k, v in P.PIVOT.items()}, parents={k: v[1] for k, v in P.PIVOT.items()}, warnings=warn)
