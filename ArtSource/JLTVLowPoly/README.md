@@ -1,7 +1,7 @@
 # JLTV 미군 사양 로우폴리 (새로 모델링)
 
 `../HMMWVLowPoly`, `../BearCatG3LowPoly`와 같은 방식의 JLTV. 기본형은 **M1278 중화기형(HGC) + O-GPK 방호 포탑**이다.
-아직 게임에 연결하지 않았다. `Textures/`, Def, C#은 건드리지 않았다.
+Lobos Arsenal에 `HDA_JLTV`로 들어가 있다(`Helodrace-LobosArsenal/Docs/JLTV/README.md`). 게임 텍스처는 `package_game.py`가 이 폴더의 `_tan_` 그림에서 만든다.
 
 - 레퍼런스: `Downloads/jltv-with-rws-belgian-army.zip`의 FBX. 단면에서 치수만 읽어 `parts.py`에 새로 적었다. 꼭짓점·면·텍스처·표식은 복사하지 않았다.
 - 레퍼런스는 길이 6.08 m, 차체 폭 2.62 m, 높이 2.63 m로 공개 제원(약 6.2 × 2.5 × 2.6 m)과 비슷해 크기를 고치지 않았다. 축거 3.79 m는 레퍼런스 값이며 공식 수치는 찾지 못했다.
@@ -44,6 +44,7 @@ M1278을 고른 이유: 레퍼런스와 같은 4도어 + 개방 적재함 차체
 & "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" -b --factory-startup -P ArtSource/JLTVLowPoly/sprite_render.py -- .temp/jltv_layers tan
 python ArtSource/JLTVLowPoly/sprite_compose.py .temp/jltv_layers
 python ArtSource/JLTVLowPoly/compare_sheet.py ArtSource/JLTVLowPoly/sprite ArtSource/JLTVLowPoly/sprite
+python ArtSource/JLTVLowPoly/package_game.py
 ```
 
 `sprite_render.py`는 색(`tan`, `olive`, `mixed`)마다 돌린다.
@@ -65,6 +66,7 @@ python ArtSource/JLTVLowPoly/compare_sheet.py ArtSource/JLTVLowPoly/sprite ArtSo
 
 - 시점 64°, 1024px = 8칸, 윤곽선 차체 10px·포탑 6px. BearCat과 같다. 캔버스 중심은 차량 원점 위 1.3 m.
 - `HD_JLTV_<변형>_<색>_<방향>.png`와 포탑 `HD_JLTV_turret_<색>_<방향>.png`(바로 위에서 본 `top` 포함). 포탑 축은 캔버스 중심에서 동 (−55.3, +58.2), 서 (+55.3, +58.2), 북 (0, +8.5), 남 (0, +107.8)px(오른쪽, 위).
+- `HD_JLTV_turret_m2_tan_<방향>.png`는 총가에 기존 M2HB 모델을 얹은 포탑이다(`gun.py`가 불러온다). 게임은 이것을 쓴다. 고른 색인 `tan`만 저장소에 두었다. 총구는 회전축 앞 1.655 m다.
 - 안테나 채는 윤곽선보다 가늘어 그림에서 뺐고 모델에는 있다.
 - `tan`(따뜻한 FDE, 기본), `olive`, `mixed`(FDE 차체 + 올리브 포탑. 해병대 M1278 사진에 있는 조합). **2026-12-28 사용자가 `tan`(따뜻한 FDE)으로 정했다.** 게임에 연결할 때는 `_tan_` 그림을 쓴다. `.obj`와 `.blend`도 `tan`이 기본이다. `olive`와 `mixed`는 고르지 않은 시안이며 비교용으로 남겨 두었다.
 

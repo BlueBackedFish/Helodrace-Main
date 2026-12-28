@@ -7,19 +7,12 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.dont_write_bytecode = True
 from sprite_view import CENTRE, VIEWS
-a = sys.argv[sys.argv.index('--') + 1:]; OUT, SCHEME = a[0], (a[1:] or ['tan'])[0]; SCALE = 1.654 / 1.6365          # real length over the length of the model
-TRIPOD = ('Tripod_body_001_Low / mount',)
+from gun import SCALE, load
+a = sys.argv[sys.argv.index('--') + 1:]; OUT, SCHEME = a[0], (a[1:] or ['tan'])[0]
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, 'model', f'jltv_hgc_{SCHEME}.glb')); O = bpy.data.objects; s = bpy.context.scene
 O['jltv'].scale = (1 / .875,) * 3; car = [o for o in O if o.type == 'MESH']
-with bpy.data.libraries.load(os.path.join(HERE, '..', 'HeavyMachineGuns', 'output', 'M2HB', 'model.blend')) as (src, dst): dst.objects = list(src.objects)
-gun = [o for o in dst.objects if o and o.type == 'MESH' and o.name not in TRIPOD]; hold = O.new('gun', None); s.collection.objects.link(hold)
-for o in gun: s.collection.objects.link(o)
-bpy.context.view_layer.update()
+gun = load(); hold = O.new('gun', None); s.collection.objects.link(hold)
 own = {o: o.matrix_world.copy() for o in gun}; mount, turret = O['gun_mount'], O['turret']; keep = turret.matrix_world.copy(); level = Matrix.Translation(mount.matrix_world.translation)
-for m in bpy.data.materials:                                             # flat colours for Workbench
-    e = next((n for n in m.node_tree.nodes if n.type == 'EMISSION'), None) if m.node_tree else None
-    if e and not m.name.startswith('jltv'):
-        i = e.inputs['Color']; m.diffuse_color = i.links[0].from_node.outputs[0].default_value if i.links and i.links[0].from_node.type == 'RGB' else i.default_value
 
 
 def pose(turn, up):

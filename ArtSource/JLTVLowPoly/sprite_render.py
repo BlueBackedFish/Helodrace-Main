@@ -1,10 +1,12 @@
 """blender -b --factory-startup -P sprite_render.py -- out_dir scheme [variant ...]     Flat renders at twice the master size, one per layer:
-body for every variant and turret (the gunner protection kit) once."""
+body for every variant and turret (the gunner protection kit) once,
+empty (turret) and with the existing M2HB in its cradle (turretm2)."""
 import os, sys
 import bpy
 from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.dont_write_bytecode = True
 from sprite_view import CANVAS, CENTRE, PPM, VIEWS
+from gun import SCALE, load
 OUT, SCHEME, *VARIANTS = sys.argv[sys.argv.index('--') + 1:]; os.makedirs(OUT, exist_ok=True)
 for variant in VARIANTS or ('hgc', 'rws', 'gp'):
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, 'model', f'jltv_{variant}_{SCHEME}.glb')); O = bpy.data.objects; s = bpy.context.scene
@@ -15,11 +17,15 @@ for variant in VARIANTS or ('hgc', 'rws', 'gp'):
     cam.data.type = 'ORTHO'; cam.data.clip_end = 500; cam.data.ortho_scale = CANVAS / PPM; s.render.resolution_x = s.render.resolution_y = 2 * CANVAS
     parts = [o for o in O if o.type == 'MESH']; up = lambda o: o.parent.name == 'turret'
     layers = {'body': [o for o in parts if not up(o)]}
-    if variant == 'hgc': layers['turret'] = [o for o in parts if up(o)]
+    if variant == 'hgc':
+        layers['turret'] = [o for o in parts if up(o)]; bpy.context.view_layer.update(); at = Matrix.Translation(O['gun_mount'].matrix_world.translation) @ Matrix.Scale(SCALE, 4); gun = load()
+        for o in gun: o.matrix_world = at @ o.matrix_world
+        bpy.context.view_layer.update(); muzzle = max((o.matrix_world @ v.co).y for o in gun for v in o.data.vertices) - O['turret'].matrix_world.translation.y
+        print('MUZZLE', round(muzzle, 3), 'm ahead of the turret axis'); layers['turretm2'] = layers['turret'] + gun; parts += gun
     for view, (right, above) in VIEWS.items():
         r, u = Vector(right), Vector(above); back = r.cross(u); at = Vector(CENTRE)
         cam.matrix_world = Matrix.Translation(at + back * 100) @ Matrix((r, u, back)).transposed().to_4x4()
         for layer, on in layers.items():
-            if view == 'top' and layer != 'turret': continue
+            if view == 'top' and layer == 'body': continue
             for o in parts: o.hide_render = o not in on or o.name.startswith('whip_')      # a whip is thinner than the outline around it
             s.render.filepath = os.path.join(OUT, f'{variant}_{SCHEME}_{view}_{layer}.png'); bpy.ops.render.render(write_still=True)
