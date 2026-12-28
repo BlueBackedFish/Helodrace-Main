@@ -21,11 +21,9 @@ def pot(c):
 mat = bpy.data.materials.new('m1a2'); mat.use_nodes = True; warn, tri = [], {}
 assert len({q['name'] for q in P.PARTS}) == len(P.PARTS), 'two parts share a name'
 for q in P.PARTS:
-    m = q['mesh']; par = node[q['node']]; inv = par.matrix_world.inverted(); me = bpy.data.meshes.new(q['name']); me.from_pydata([inv @ Vector(v) for v in m.V], [], [f for f, _ in m.F]); lay = me.uv_layers.new(name='UVMap').data; strip = {}; area = {}
-    for i, (f, _) in enumerate(m.F):
-        c = [m.V[j] for j in f]; k = m.S.get(i, i); v = sum(np.cross(c[j] - c[0], c[j + 1] - c[0]) for j in range(1, len(c) - 1)); strip[k] = strip.get(k, 0) + v; area[k] = area.get(k, 0) + np.linalg.norm(v)
+    m = q['mesh']; par = node[q['node']]; inv = par.matrix_world.inverted(); me = bpy.data.meshes.new(q['name']); me.from_pydata([inv @ Vector(v) for v in m.V], [], [f for f, _ in m.F]); lay = me.uv_layers.new(name='UVMap').data; tone = style.paint(q)
     for p in me.polygons:
-        t = m.F[p.index][1] or q['tone'] or ''; more = int(t) if t.lstrip('-').isdigit() else 0; t = '' if t.lstrip('-').isdigit() else t; k = m.S.get(p.index, p.index); s = strip[k]; n = np.linalg.norm(s); at = pot(style.swatch(t, style.lit(float(s[2] / n) if n > .1 * area[k] else 0) + q['step'] + more))      # a turned part looks every way at once: tone of a wall
+        at = pot(tone[p.index])
         for li in p.loop_indices: lay[li].uv = at
         if p.area < 1e-7: warn.append(f"{q['name']}: zero-area face {p.index}")
     me.materials.append(mat); me.shade_flat(); o = O.new(q['name'], me); assert o.name == q['name'], q['name']; o.parent = par; colls[q['kit']].objects.link(o); e = {}

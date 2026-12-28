@@ -36,7 +36,7 @@ def shrink(a):
 def numbers(path): q = np.array(Image.open(path).convert('RGBA')); return np.where(q[..., 3] < 128, np.int16(-1), LEVEL[q[..., 0]] + np.int16(16) * LEVEL[q[..., 1]] + np.int16(256) * LEVEL[q[..., 2]])
 
 
-def cuts(src, view, name, wanted, C, kits=()):
+def cuts(src, view, name, wanted, C, kits=(), floor=FLOOR):
     """Parts of one picture: {key: part numbers to keep, where they show} -> {key: (fill, outline) or None}, each on the whole canvas."""
     P0 = np.array(Image.open(os.path.join(src, f'{name}_{view}_paint.png')).convert('RGBA')); keys = numbers(os.path.join(src, f'{name}_{view}_id.png')); out = {}
     for key, only in wanted.items():
@@ -45,8 +45,8 @@ def cuts(src, view, name, wanted, C, kits=()):
         ys, xs = np.nonzero(mine.any(1))[0], np.nonzero(mine.any(0))[0]; m = 2 * EDGE; x0, y0 = max(0, xs[0] - m) // 4 * 4, max(0, ys[0] - m) // 4 * 4; x1, y1 = min(2 * C, (xs[-1] + m) // 4 * 4 + 4), min(2 * C, (ys[-1] + m) // 4 * 4 + 4)
         cut = np.s_[y0:y1, x0:x1]; p = P0[cut].astype(np.float32); k = keys[cut]; a = mine[cut]; b = np.zeros(k.shape, bool); on = k >= 0
         b[:, 1:] |= (k[:, 1:] != k[:, :-1]) & on[:, 1:] & on[:, :-1]; b[1:] |= (k[1:] != k[:-1]) & on[1:] & on[:-1]; p[..., :3][grow(b, LINE / 2)] *= SHADE
-        whole = name in ('hull', 'turret'); p[~a if not whole else np.zeros_like(a)] = 0; solid = p[..., 3] > 127
-        if name == 'turret': h = holes(solid); p[h] = (*FLOOR, 255); solid |= h
+        whole = name.startswith(('hull', 'turret')); p[~a if not whole else np.zeros_like(a)] = 0; solid = p[..., 3] > 127
+        if name.startswith('turret'): h = holes(solid); p[h] = (*floor, 255); solid |= h
         if view == 'top' or key[0] in kits: p[..., :3][solid & grow(~solid, LINE)] *= RIM
         o = np.zeros_like(p); o[..., 3] = grow(solid, EDGE) * 255.; pair = []
         for i in (p, o): c = Image.new('RGBA', (C, C)); c.paste(shrink(i), (int(x0) // 2, int(y0) // 2)); pair.append(c)
