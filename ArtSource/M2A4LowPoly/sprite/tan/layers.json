@@ -19,5 +19,55 @@
    598.1,
    473.43
   ]
+ },
+ "parts": {
+  "gun": {
+   "offset_pixels": [
+    8.54,
+    -152.5
+   ],
+   "rest_degrees": 0,
+   "canvas": 512
+  },
+  "civ": {
+   "offset_pixels": [
+    126.2,
+    92.78
+   ],
+   "rest_degrees": 0,
+   "canvas": 128
+  },
+  "tow_stowed": {
+   "offset_pixels": [
+    -99.35,
+    -67.66
+   ],
+   "rest_degrees": 0,
+   "canvas": 256
+  },
+  "tow_deployed": {
+   "offset_pixels": [
+    -99.35,
+    -67.66
+   ],
+   "rest_degrees": 0,
+   "canvas": 256
+  },
+  "ifl_launcher_r": {
+   "offset_pixels": [
+    87.12,
+    -176.83
+   ],
+   "rest_degrees": 0,
+   "canvas": 128
+  },
+  "ifl_launcher_l": {
+   "offset_pixels": [
+    -58.05,
+    129.07
+   ],
+   "rest_degrees": 180,
+   "canvas": 128
+  }
  }
 }

@@ -106,7 +106,9 @@ def build(colour):
         e = O.new(name, None); e.parent = parent; e.empty_display_size = .1; c.objects.link(e); bpy.context.view_layer.update(); e.matrix_world = Matrix.Translation(at); bpy.context.view_layer.update(); return e
     holder = {}
     for k, n in P.KITS.items(): holder[k] = empty('kit_' + k, node[n].matrix_world.translation, node[n], colls[k])
-    for k, p in P.PIVOT.items(): node[k] = empty(k, (p[0] + P.CX, p[1], p[2]), holder['iron_fist'], colls['iron_fist'])
+    for k, (p, by, kit_) in P.PIVOT.items(): node[k] = empty(k, (p[0] + P.CX, p[1], p[2]), {**node, **{'kit_' + h: o for h, o in holder.items()}}[by], colls[kit_])
+    for o, by in ((O['base_109'], node['civ']), (O['tow_doors'], O['tow_launcher'])):                # the viewer gets a real axis; the doors stay on the launcher when it swings up
+        was = o.parent.matrix_world.copy(); o.parent = by; o.matrix_parent_inverse = by.matrix_world.inverted() @ was
     warn, tri = [], {None: sum(len(p.vertices) - 2 for o in base_objs for p in o.data.polygons)}; base_tri = tri[None]
     for q in P.PARTS:
         m = q['mesh']; par = node[q['node']] if q['kit'] is None or q['node'] in P.PIVOT else holder[q['kit']]; inv = par.matrix_world.inverted()
@@ -151,5 +153,5 @@ def build(colour):
 KIND = {i: k for i, k in enumerate(json.load(open(SRC))['nodes'])}; KIND = {i: n.get('name', '') for i, n in KIND.items()}
 build(opt('--colour', 'tan'))
 report['base_sha256'] = SHA; report['removed_base_nodes'] = P.REMOVE
-report['pivots'] = {'turret': [-.285, -.034, 1.522], 'gun': [-.219, 1.142, 1.994], 'tow_launcher': [-1.051, .488, 2.258], 'ramp': [P.CX, -1.79, .38], **{k: [round(v[0] + P.CX, 4), v[1], v[2]] for k, v in P.PIVOT.items()}}
+report['pivots'] = {'turret': [-.285, -.034, 1.522], 'gun': [-.219, 1.142, 1.994], 'tow_launcher': [-1.051, .488, 2.258], 'ramp': [P.CX, -1.79, .38], **{k: [round(v[0] + P.CX, 4), v[1], v[2]] for k, (v, _, _) in P.PIVOT.items()}}
 json.dump(report, open(os.path.join(OUT, 'report.json'), 'w'), indent=1)

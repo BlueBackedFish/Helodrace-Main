@@ -1,5 +1,6 @@
 """blender -b --factory-startup -P sprite_render.py -- glb out_dir     Flat RimWorld layers of one variant: the hull from four sides at
-64 degrees, the turret from straight above (the game turns that layer), and an id image of each for the lines between parts."""
+64 degrees with the roof hatch and the ramp shut and open, the turret from straight above (the game turns that layer), each part of the turret
+that moves on its own about its own axis, and an id image of each for the lines between parts."""
 import colorsys, math, os, sys
 import bpy
 from mathutils import Matrix, Vector
@@ -9,9 +10,16 @@ bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(file
 s.render.engine = 'BLENDER_WORKBENCH'; sh = s.display.shading; sh.light = 'FLAT'; s.view_settings.view_transform = 'Standard'; s.render.film_transparent = True; s.render.dither_intensity = 0
 cam = O.new('camera', bpy.data.cameras.new('camera')); s.collection.objects.link(cam); s.camera = cam; cam.data.type = 'ORTHO'; cam.data.clip_end = 500; cam.data.ortho_scale = UNITS
 s.render.resolution_x = s.render.resolution_y = 2 * C
-turret = {o for o in O['turret'].children_recursive if o.type == 'MESH'}; hull = {o for o in O if o.type == 'MESH'} - turret
-skip = {o for o in turret | hull if o.name in ('antenna_left', 'antenna_right', 'rear_antenna_whip')}                  # wires thinner than a pixel only swell the outline
-for i, o in enumerate(sorted(turret | hull, key=lambda o: o.name)): o.color = (*(((i * k) % 97 + 1) / 98 for k in (1, 23, 61)), 1)
+for o in O: o.animation_data_clear()
+def below(n): return {o for o in O[n].children_recursive if o.type == 'MESH'} | ({O[n]} if O[n].type == 'MESH' else set())
+turret = below('turret'); hull = {o for o in O if o.type == 'MESH'} - turret
+skip = {o for o in turret | hull if o.name in ('antenna_left', 'antenna_right', 'rear_antenna_whip')}      # wires thinner than a pixel only swell the outline
+# layers of the turret that move on their own: meshes, node they turn about, and how that node is turned for the picture (always pointing north)
+MOVING = {'gun': (below('gun_barrel'), 'gun', ()), 'civ': (below('civ'), 'civ', ()), 'tow_stowed': (below('tow_launcher'), 'tow_launcher', ()), 'tow_deployed': (below('tow_launcher'), 'tow_launcher', ('Y', 90))}
+for k, rest in (('ifl_launcher_r', 0), ('ifl_launcher_l', 180)):
+    if k in O: MOVING[k] = ({o for o in below(k) if not o.name.endswith('_turntable')}, k, ('Z', rest))
+fixed = turret - skip - set().union(*(m for m, _, _ in MOVING.values()))
+for i, o in enumerate(sorted(turret | hull, key=lambda o: o.name)): o.color = ((i % 16 + 1) / 17, (i // 16 % 16 + 1) / 17, (i // 256 + 1) / 17, 1)
 pivot = O['turret'].matrix_world.translation.copy()
 V = [o.matrix_world @ Vector(c) for o in hull for c in o.bound_box]; mid = Vector(((min(v.x for v in V) + max(v.x for v in V)) / 2, .63, .9))
 e = math.radians(ELEVATION); info = {}
@@ -21,9 +29,17 @@ def shoot(name, shown, at, right, up):
     for kind, colour, aa in (('paint', 'TEXTURE', '8'), ('id', 'OBJECT', 'OFF')):
         sh.color_type = colour; s.display.render_aa = aa; s.render.filepath = os.path.join(OUT, f'{name}_{kind}.png'); bpy.ops.render.render(write_still=True)
     d = pivot - at; info[name] = [round(C / 2 + d.dot(r) * C / UNITS, 2), round(C / 2 - d.dot(u) * C / UNITS, 2)]
-for name, (fx, fy) in {'north': (0, 1), 'east': (1, 0), 'south': (0, -1), 'west': (-1, 0)}.items():
-    # screen direction (fx, fy) is where the nose points; the camera stands to the south of the map
-    ground_up = Vector((fx * -1, fy, 0)) if fx else Vector((0, fy, 0)); ground_up = Vector((-1, 0, 0)) if fx == 1 else Vector((1, 0, 0)) if fx == -1 else Vector((0, fy, 0))
-    right = ground_up.cross(Vector((0, 0, 1))); shoot('hull_' + name, hull - skip, mid, right, ground_up * math.sin(e) + Vector((0, 0, math.cos(e))))
-shoot('turret_north', turret - skip, pivot, (1, 0, 0), (0, 1, 0))
-import json; json.dump(dict(canvas=C, units=UNITS, elevation=ELEVATION, turret_pivot_pixels={k[5:]: v for k, v in info.items() if k.startswith('hull')}), open(os.path.join(OUT, 'layers.json'), 'w'), indent=1)
+def turned(node, axis=None, angle=0):
+    o = O[node]; o.matrix_world = PLACE[node] @ Matrix.Rotation(math.radians(angle), 4, axis) if axis else PLACE[node]; bpy.context.view_layer.update()
+PLACE = {k: O[k].matrix_world.copy() for k in ('ramp', 'roof_hatch_hinge', *(n for _, n, _ in MOVING.values()))}
+for state, (roof, ramp) in {'': (0, 0), 'roof_open_': (100, 0), 'ramp_open_': (0, 90), 'roof_open_ramp_open_': (100, 90)}.items():
+    turned('roof_hatch_hinge', 'X', roof); turned('ramp', 'X', ramp)
+    for name, (fx, fy) in {'north': (0, 1), 'east': (1, 0), 'south': (0, -1), 'west': (-1, 0)}.items():
+        # screen direction (fx, fy) is where the nose points; the camera stands to the south of the map
+        ground_up = Vector((-1, 0, 0)) if fx == 1 else Vector((1, 0, 0)) if fx == -1 else Vector((0, fy, 0))
+        right = ground_up.cross(Vector((0, 0, 1))); shoot('hull_' + state + name, hull - skip, mid, right, ground_up * math.sin(e) + Vector((0, 0, math.cos(e))))
+top = ((1, 0, 0), (0, 1, 0)); shoot('turret', fixed, pivot, *top); parts = {}
+for k, (m, node, turn) in MOVING.items():
+    at = PLACE[node].translation; turned(node, *turn); shoot(k, m, at, *top); turned(node)
+    d = at - pivot; parts[k] = dict(offset_pixels=[round(d.x * C / UNITS, 2), round(-d.y * C / UNITS, 2)], rest_degrees=turn[1] if turn and turn[0] == 'Z' else 0)
+import json; json.dump(dict(canvas=C, units=UNITS, elevation=ELEVATION, turret_pivot_pixels={d: info['hull_' + d] for d in ('north', 'east', 'south', 'west')}, parts=parts), open(os.path.join(OUT, 'layers.json'), 'w'), indent=1)

@@ -13,7 +13,12 @@ REMOVE = {                                   # base nodes (index in model.gltf) 
     'missile, launch tube and spent tube lying beside the vehicle': [261, 262, 264, 266, 268, 270, 272, 274, 276, 279, 280, 282, 284, 286, 288, 290, 292, 294, 297],
 }
 KITS = {'brat': 'root', 'turret_blocks': 'turret', 'iron_fist': 'turret', 'cooling_unit': 'root'}         # detachable: node that carries it
-PIVOT = {'ifl_launcher_r': (.70, 1.33, 1.97), 'ifl_launcher_l': (-.42, -1.03, 2.26)}                      # each launcher trains on its own
+PIVOT = {                                    # new nodes that move on their own: where they turn (x from the centre line), what carries them, kit
+    'ifl_launcher_r': ((.70, 1.33, 1.97), 'kit_iron_fist', 'iron_fist'), 'ifl_launcher_l': ((-.42, -1.03, 2.26), 'kit_iron_fist', 'iron_fist'),
+    'civ': ((.689 - CX, -.75, 2.26), 'turret', None),                                                     # commander's viewer: takes over base node 109
+    'roof_hatch_hinge': ((0, -1.905, 1.655), 'root', None),
+}
+TURNS = {'turret', *(k for k, v in PIVOT.items() if v[1] != 'root')}                                      # nodes that go round with the turret
 PARTS = []
 
 
@@ -34,9 +39,11 @@ def join(*ms):
 
 # ---------------------------------------------------------------- hull: what every M2A4 has
 # IFV cargo hatch: angular bulged lid without periscopes; the three periscopes sit on the strip behind it
-add('roof_hatch_frame', box(-.60, .60, -1.83, -1.20, 1.60, 1.665))
-add('roof_hatch', loft([[(-.55, -1.80, 1.66), (.55, -1.80, 1.66), (.47, -1.24, 1.66), (-.47, -1.24, 1.66)],
-                        [(-.40, -1.70, 1.728), (.40, -1.70, 1.728), (.34, -1.38, 1.728), (-.34, -1.38, 1.728)]]), step=1)
+h = box(-.60, .60, -1.83, -1.26, 1.60, 1.665); recess(h, facing(h, (0, 0, 1)), .075, .045, wall='black', floor='black'); add('roof_hatch_frame', h)      # dark opening under the lid
+add('roof_hatch', loft([[(-.55, -1.80, 1.66), (.55, -1.80, 1.66), (.47, -1.30, 1.66), (-.47, -1.30, 1.66)],
+                        [(-.40, -1.70, 1.728), (.40, -1.70, 1.728), (.34, -1.42, 1.728), (-.34, -1.42, 1.728)]]), 'roof_hatch_hinge', step=1)
+rw = lambda z, d: (-1.826 - .302 * (z - .5) + d, z)
+add('rear_doorway', prism([rw(.44, 0), rw(1.44, 0), rw(1.44, .04), rw(.44, .04)], 'x', -.70, .70), tone='black')                     # seen when the ramp is down
 for i, x in enumerate((-.42, 0, .42)):
     b = box(x - .10, x + .10, -2.125, -2.0, 1.60, 1.725); recess(b, facing(b, (0, -1, 0)), .022, .02, wall='dark')
     add(f'rear_periscope_{i + 1}', b, step=1)
@@ -139,9 +146,10 @@ add('turret_block_r', block(.42, .58), 'turret', 'turret_blocks', step=1)
 add('turret_block_l', block(-.40, -.20), 'turret', 'turret_blocks', step=1)
 
 # ---------------------------------------------------------------- Iron Fist Light: two launchers, four sensors
-def launcher(name, at, yaw):
-    x, y, z = at; mv = lambda m: m.rot('z', yaw).move(at)
-    add(f'{name}_turntable', mv(tube((0, 0, 0), (0, 0, .15), [(0, .135), (.8, .135), (1, .11)], 12)), name, 'iron_fist')
+def launcher(name, yaw, rise=0):
+    """rise: taller foot, so that the head clears what stands next to it all the way round."""
+    at = PIVOT[name][0]; mv = lambda m: m.move((0, 0, rise)).rot('z', yaw).move(at)
+    add(f'{name}_turntable', tube((0, 0, 0), (0, 0, .15 + rise), [(0, .135), (.8, .135), (1, .11)], 12).move(at), name, 'iron_fist')
     head = join(box(-.115, -.075, -.10, .09, .15, .47), box(.075, .115, -.10, .09, .15, .47), box(-.075, .075, -.10, -.06, .15, .47))
     add(f'{name}_yoke', mv(head), name, 'iron_fist', step=1)
     e = math.radians(20); d = (0, math.cos(e), math.sin(e)); t = M()
@@ -152,8 +160,8 @@ def launcher(name, at, yaw):
     add(f'{name}_tubes', mv(t), name, 'iron_fist', tone='metal')
 
 
-launcher('ifl_launcher_r', PIVOT['ifl_launcher_r'], 0)
-launcher('ifl_launcher_l', PIVOT['ifl_launcher_l'], 180)
+launcher('ifl_launcher_r', 0, .14)
+launcher('ifl_launcher_l', 180)
 add('ifl_mount_r', join(box(.60, .80, 1.00, 1.36, 1.92, 1.97)), 'turret', 'iron_fist')
 add('ifl_bustle_box', box(-.72, -.18, -1.22, -.86, 1.90, 2.26, ch=.03), 'turret', 'iron_fist')
 

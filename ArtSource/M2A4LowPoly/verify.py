@@ -32,7 +32,7 @@ for colour in ('tan',):
         assert tris == rep[colour]['triangles_full' if full else 'triangles_m2a4'], tris
         for q in P.PARTS:                                            # present or absent, right parent, closed, outward
             if q['kit'] and not full: assert q['name'] not in O; continue
-            o = O[q['name']]; assert (o in spin) == (q['node'] == 'turret' or q['node'] in P.PIVOT), q['name']
+            o = O[q['name']]; assert (o in spin) == (q['node'] in P.TURNS), q['name']
             key = lambda i: tuple(round(c, 5) for c in o.data.vertices[i].co); e = {}; vol = 0
             for p in o.data.polygons:
                 f = [key(i) for i in p.vertices]; vol += sum(Vector(f[0]).dot(Vector(f[i]).cross(Vector(f[i + 1]))) for i in range(1, len(f) - 1))
@@ -50,10 +50,23 @@ for colour in ('tan',):
                 assert all((o.matrix_world.translation - before[o].translation).length < 1e-5 for o in still)
                 R = Matrix.Translation(rest.translation) @ Matrix.Rotation(math.radians(90), 4, 'Z') @ Matrix.Translation(-rest.translation)
                 assert all(max(abs(x - y) for r, s in zip(o.matrix_world, R @ before[o]) for x, y in zip(r, s)) < 1e-4 for o in t), 'turret parts do not follow'
-        O['turret'].rotation_quaternion = q0; upd(); print('OK', name, 'triangles', tris, 'turret contacts over a full turn (angle, faces)', hits)
+        O['turret'].rotation_quaternion = q0; upd()
+        # what moves on its own, over its whole travel, against everything else (its own foot and hinge excepted)
+        own = {}
+        def sweep(k, axis, angles, ignore=()):
+            m = [o for o in O[k].children_recursive if o.type == 'MESH' and not o.name.endswith('_turntable')]; near = [o for o in mesh if o not in m and o.name not in ignore]; t = tree(near); at = O[k].matrix_world.translation.copy(); names = [o.name for o in near for _ in o.data.polygons]; at_rest = None
+            for a in angles:
+                X = Matrix.Translation(at) @ Matrix.Rotation(math.radians(a), 4, axis) @ Matrix.Translation(-at); V, F = [], []
+                for o in m: n = len(V); V += [X @ o.matrix_world @ v.co for v in o.data.vertices]; F += [[n + i for i in p.vertices] for p in o.data.polygons]
+                h = {names[j] for _, j in BVHTree.FromPolygons(V, F).overlap(t)}; at_rest = h if at_rest is None else at_rest
+                if h - at_rest: own.setdefault(k, {})[a] = sorted(h - at_rest)
+        if full: sweep('ifl_launcher_r', 'Z', range(0, 360, 15), ('ifl_launcher_r_turntable',)); sweep('ifl_launcher_l', 'Z', range(0, 360, 15), ('ifl_launcher_l_turntable',))
+        sweep('civ', 'Z', range(0, 360, 15)); sweep('tow_launcher', 'Y', range(0, 91, 15)); sweep('roof_hatch_hinge', 'X', range(0, 101, 20)); sweep('ramp', 'X', range(0, 91, 15))
+        print('MOVING PARTS new contacts', own); print('OK', name, 'triangles', tris, 'turret contacts over a full turn (angle, faces)', hits)
         if len(args) > 1:
             O['turret'].rotation_quaternion = q0 @ Euler((0, 0, math.radians(-60))).to_quaternion()
-            for k, ax, d in (('ramp', 'X', 78), ('ifl_launcher_r', 'Z', -50), ('ifl_launcher_l', 'Z', 60)):
+            for k, ax, d in (('ramp', 'X', 90), ('roof_hatch_hinge', 'X', 100), ('civ', 'Z', 120), ('tow_launcher', 'Y', 90), ('ifl_launcher_r', 'Z', -50), ('ifl_launcher_l', 'Z', 60)):
+                if k not in O: continue
                 O[k].rotation_mode = 'QUATERNION'; O[k].rotation_quaternion @= Matrix.Rotation(math.radians(d), 4, ax).to_quaternion()
             upd(); s = bpy.context.scene; s.render.engine = 'BLENDER_WORKBENCH'; sh = s.display.shading; sh.light = 'FLAT'; sh.color_type = 'TEXTURE'; sh.show_object_outline = True; s.view_settings.view_transform = 'Standard'; s.render.film_transparent = True
             cam = O.new('cam', bpy.data.cameras.new('cam')); s.collection.objects.link(cam); s.camera = cam; cam.data.type = 'ORTHO'; cam.data.ortho_scale = 6.4; cam.data.clip_end = 200; s.render.resolution_x = s.render.resolution_y = 900
