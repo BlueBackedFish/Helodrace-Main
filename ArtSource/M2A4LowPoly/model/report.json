@@ -1,0 +1,118 @@
+{
+ "base": {
+  "texture": 512,
+  "triangles_base_model": 23522,
+  "triangles_kept_from_base": 21548,
+  "triangles_new": 748,
+  "triangles_by_kit": {
+   "brat": 1248,
+   "turret_blocks": 24,
+   "iron_fist": 1168,
+   "cooling_unit": 88
+  },
+  "triangles_m2a4": 22296,
+  "triangles_full": 24824,
+  "new_parts": 55,
+  "warnings": []
+ },
+ "tan": {
+  "texture": 2048,
+  "triangles_base_model": 23522,
+  "triangles_kept_from_base": 21548,
+  "triangles_new": 748,
+  "triangles_by_kit": {
+   "brat": 1248,
+   "turret_blocks": 24,
+   "iron_fist": 1168,
+   "cooling_unit": 88
+  },
+  "triangles_m2a4": 22296,
+  "triangles_full": 24824,
+  "new_parts": 55,
+  "warnings": []
+ },
+ "base_sha256": "8e460962d460cf56f56a77503b4b5cd8bd6388b0d2ff68574aca5d1393c09992",
+ "removed_base_nodes": {
+  "M3 roof hatch with periscopes in it": [
+   195,
+   196,
+   197,
+   198,
+   199,
+   200,
+   201,
+   202,
+   203,
+   204
+  ],
+  "single-lens driver camera": [
+   299,
+   300
+  ],
+  "light tow eyes, front": [
+   247,
+   249,
+   252,
+   253
+  ],
+  "light tow eyes, rear": [
+   241,
+   243,
+   244,
+   245
+  ],
+  "missile, launch tube and spent tube lying beside the vehicle": [
+   261,
+   262,
+   264,
+   266,
+   268,
+   270,
+   272,
+   274,
+   276,
+   279,
+   280,
+   282,
+   284,
+   286,
+   288,
+   290,
+   292,
+   294,
+   297
+  ]
+ },
+ "pivots": {
+  "turret": [
+   -0.285,
+   -0.034,
+   1.522
+  ],
+  "gun": [
+   -0.219,
+   1.142,
+   1.994
+  ],
+  "tow_launcher": [
+   -1.051,
+   0.488,
+   2.258
+  ],
+  "ramp": [
+   -0.3125,
+   -1.79,
+   0.38
+  ],
+  "ifl_launcher_r": [
+   0.3875,
+   1.33,
+   1.97
+  ],
+  "ifl_launcher_l": [
+   -0.7325,
+   -1.03,
+   2.26
+  ]
+ }
+}
