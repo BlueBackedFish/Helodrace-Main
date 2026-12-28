@@ -1,4 +1,4 @@
-"""python compare.py work_dir     Before / after sheet: base model, M2A4, M2A4 full, in the base colours and in tan. Runs Blender itself, writes model/preview.png."""
+"""python compare.py work_dir     Before / after sheet: base model, M2A4, M2A4 full, in tan. Runs Blender itself, writes model/preview.png."""
 import os, subprocess, sys
 sys.dont_write_bytecode = True
 from PIL import Image, ImageDraw, ImageFont
@@ -18,9 +18,9 @@ for n, d in (('front', (-1, 1.05, .8)), ('rear', (1, -1.05, .8)), ('top', (0, 0,
 '''
 W = os.path.abspath(sys.argv[1]); os.makedirs(W, exist_ok=True); job = os.path.join(W, 'job.py'); open(job, 'w').write(JOB)
 M = lambda n: os.path.join(HERE, 'model', n + '.glb')
-rows = [('M3A3 (base model)', SRC, 'm3a3'), ('M2A4, base colours', M('m2a4_base'), 'b'), ('M2A4 full, base colours', M('m2a4_base_full'), 'bf'), ('M2A4, tan', M('m2a4_tan'), 't'), ('M2A4 full, tan', M('m2a4_tan_full'), 'tf')]
+rows = [('M3A3 (base model)', SRC, 'm3a3'), ('M2A4, tan', M('m2a4_tan'), 't'), ('M2A4 full, tan', M('m2a4_tan_full'), 'tf')]
 for p in [subprocess.Popen([BLENDER, '-b', '--factory-startup', '-P', job, '--', src, os.path.join(W, k)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) for _, src, k in rows]: assert p.wait() == 0
-g = Image.new('RGBA', (5 * 560, 3 * 560), (138, 143, 128, 255)); f = ImageFont.load_default(26)
+g = Image.new('RGBA', (len(rows) * 560, 3 * 560), (138, 143, 128, 255)); f = ImageFont.load_default(26)
 for i, (label, _, k) in enumerate(rows):
     for j, v in enumerate(('front', 'rear', 'top')): g.alpha_composite(Image.open(os.path.join(W, f'{k}_{v}.png')).convert('RGBA').resize((560, 560), Image.LANCZOS), (i * 560, j * 560))
     ImageDraw.Draw(g).text((i * 560 + 14, 10), label, (0, 0, 0), f)

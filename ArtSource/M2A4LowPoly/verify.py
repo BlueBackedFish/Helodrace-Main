@@ -1,4 +1,4 @@
-"""blender -b --factory-startup -P verify.py -- m2a4_tan_full [png_prefix]     Reopens one GLB (all four without a name): hierarchy, pivots, what turns with the turret, clearance
+"""blender -b --factory-startup -P verify.py -- m2a4_tan_full [png_prefix]     Reopens one GLB (both without a name): hierarchy, pivots, what turns with the turret, clearance
 over a full turn, new parts closed and facing outward. With a prefix it also renders the turret, ramp and launchers moved."""
 import json, math, os, sys
 sys.dont_write_bytecode = True; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -16,7 +16,7 @@ def tree(objs):
     return BVHTree.FromPolygons(V, F)
 
 
-for colour in ('tan', 'base'):
+for colour in ('tan',):
     for full in (False, True):
         name = f"m2a4_{colour}{'_full' if full else ''}"
         if args and args[0] != name: continue

@@ -3,7 +3,7 @@
 2026-12-28 사용자 요청: "m3a3는 기준으로 쓴 모델에 파츠 추가해서 m2a4형식으로 전환해줘".
 로우폴리 M3A3(Blockbench)를 스크립트로 불러와 **부품을 빼고 더해** M2A4로 바꾼다. 새로 모델링하지 않았고 바탕 모델 파일은 수정하지 않는다.
 
-기본형과 풀 장착형, 두 가지 색(바탕 모델 색 `base`, 따뜻한 탄색 `tan`)이 있다. **어느 색을 쓸지는 사용자가 아직 정하지 않았다.**
+기본형과 풀 장착형이 있다. 색은 **따뜻한 탄색**이다(2026-12-28 사용자 결정). 바탕 모델 색 시안은 뺐고, 필요하면 `--colour base`로 다시 만들 수 있다.
 
 ![비교](model/preview.png)
 
@@ -28,22 +28,22 @@
 python compare.py <작업 폴더>
 ```
 ```powershell
-pwsh sprites.ps1 -Colour tan -Temp <작업 폴더>
+pwsh sprites.ps1 -Temp <작업 폴더>
 ```
 
-`build_model.py`는 `-- --source <model.gltf> --out <폴더>`를 받는다. `verify.py`에는 `model/`의 GLB 이름을 준다. `sprite/preview.png`는 두 색을 같은 `-Temp`로 뽑은 뒤 `python sprite_sheet.py <작업 폴더>`로 만든다.
+`build_model.py`는 `-- --source <model.gltf> --out <폴더> --colour <tan|base>`를 받는다. 기본은 탄색이고, 바탕 색은 `--out`을 다른 폴더로 준다(`report.json`을 덮어쓰지 않게). `verify.py`에는 `model/`의 GLB 이름을 준다. `sprite/preview.png`는 `sprites.ps1`을 돌린 뒤 `python sprite_sheet.py <작업 폴더>`로 만든다.
 
 | 파일 | 내용 |
 |---|---|
 | `parts.py` | 새 부품의 형상, 뺄 바탕 노드(`REMOVE`), 탈착 장비(`KITS`) |
-| `style.py` | 두 색의 팔레트와 채색 규칙 |
+| `style.py` | 팔레트와 채색 규칙 |
 | `geom.py` | 모델링 도구(`../MH60MLowPoly/geom.py`를 복사해 `ring`을 더함) |
 | `build_model.py` | 바탕을 불러와 개조하고 `model/`에 저장 |
 | `verify.py` | 저장한 GLB를 다시 열어 검사 |
 | `compare.py` | `model/preview.png`: M3A3 → M2A4 → 풀 장착 |
 | `sprite_render.py`, `sprite_compose.py`, `sprites.ps1`, `sprite_sheet.py` | 림월드용 4방향 그림 |
-| `model/m2a4_<색>.glb`, `m2a4_<색>_full.glb` | 기본형, 풀 장착형 |
-| `model/m2a4_<색>.blend`, `.png`, `report.json` | 편집용 파일, 텍스처, 삼각형 수·피벗·뺀 노드 |
+| `model/m2a4_tan.glb`, `m2a4_tan_full.glb` | 기본형, 풀 장착형 |
+| `model/m2a4_tan.blend`, `.png`, `report.json` | 편집용 파일, 텍스처, 삼각형 수·피벗·뺀 노드 |
 
 | | 삼각형 |
 |---|---|
@@ -105,7 +105,7 @@ pwsh sprites.ps1 -Colour tan -Temp <작업 폴더>
 
 ## 규격과 피벗
 
-- 바탕과 같은 1 unit = 16 px, 보간 없음. 재질은 하나, 텍스처는 바탕 색 512px, 탄색 2048px.
+- 바탕과 같은 1 unit = 16 px, 보간 없음. 재질은 하나, 텍스처는 2048px.
 - 축(Blender): 앞 +Y, 오른쪽 +X, 위 +Z. 차체 중심선은 x = -0.3125다(바탕 모델이 원점에서 치우쳐 있음).
 
 | 노드 | 피벗 | |
@@ -118,13 +118,12 @@ pwsh sprites.ps1 -Colour tan -Temp <작업 폴더>
 
 ## 채색
 
-- `base`: 바탕 텍스처를 그대로 쓰고, 새 부품은 바탕에서 뽑은 색으로 칠했다.
-- `tan`: 이어진 면을 한 묶음으로 보고 묶음의 평균 방향으로 한 톤을 고른 뒤 부품 역할로 한두 단계 조정한다. 곡면을 폴리곤마다 다르게 칠하지 않는다. 짧은 패널선 토막과 노란 표식은 없고 유리는 `#33424a`다.
+- 이어진 면을 한 묶음으로 보고 묶음의 평균 방향으로 한 톤을 고른 뒤 부품 역할로 한두 단계 조정한다. 곡면을 폴리곤마다 다르게 칠하지 않는다. 짧은 패널선 토막과 노란 표식은 없고 유리는 `#33424a`다.
 - `ArtSource/AGENTS.md`의 차량 규칙(RimThunder 기준, `VehiclePipeline`, 높이 채색, `ART_BRIEF.md`)은 따르지 않았다. 이 모델은 그 공정이 아니라 `MH60MLowPoly`와 같은 로우폴리 방식이고, 2026-12-28의 로우폴리 채색 결정을 따른다. 부품 자료와 근거는 이 문서가 대신한다.
 
 ## 림월드용 그림
 
-`sprite/<색>/`에 1024px, 투명 배경, 검은 윤곽선(1024px에서 8px, 256px에서 2px)으로 들어 있다.
+`sprite/tan/`에 1024px, 투명 배경, 검은 윤곽선(1024px에서 8px, 256px에서 2px)으로 들어 있다.
 
 - `m2a4[_full]_<방향>.png`: 포탑을 뺀 차체. 64° 시점의 네 방향을 각각 렌더했다. 좌우가 다른 차량이라 뒤집어 쓰지 않는다.
 - `m2a4[_full]_turret_<방향>.png`: 포탑. 바로 위에서 본 그림이고 회전축이 그림 한가운데다.
@@ -135,7 +134,7 @@ pwsh sprites.ps1 -Colour tan -Temp <작업 폴더>
 
 ## 검사 결과 (2026-12-28)
 
-- 다시 빌드해도 GLB 4개, 텍스처 2개, `report.json`이 바이트까지 같다.
-- GLB 4개를 다시 열어 확인: 피벗 위치, 재질 하나, 탈착 장비는 풀 장착형에만 있음, 새 부품에 열린 모서리나 뒤집힌 면 없음, 포탑을 90° 돌리면 포탑 부품만 따라옴.
+- 다시 빌드해도 GLB, 텍스처가 바이트까지 같다.
+- GLB를 다시 열어 확인: 피벗 위치, 재질 하나, 탈착 장비는 풀 장착형에만 있음, 새 부품에 열린 모서리나 뒤집힌 면 없음, 포탑을 90° 돌리면 포탑 부품만 따라옴.
 - 포탑을 15°씩 한 바퀴 돌려 차체와 닿는 곳이 없음을 확인했다. 처음에는 포탑 연막탄 발사기가 새 지붕 해치에 닿아서 해치를 낮췄다.
 - 하지 않은 것: 게임 안 확인, Blockbench에서 열어 보기.

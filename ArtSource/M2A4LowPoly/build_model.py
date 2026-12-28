@@ -1,4 +1,4 @@
-"""blender -b --factory-startup -P build_model.py [-- [--source model.gltf] [--out dir]]
+"""blender -b --factory-startup -P build_model.py [-- [--source model.gltf] [--out dir] [--colour tan|base]]
 Loads the untouched M3A3, takes off what an M2A4 does not have, adds parts.py and writes model/m2a4_<colour>.glb, m2a4_<colour>_full.glb,
 one .blend per colour (kits are collections) and report.json."""
 import json, math, os, shutil, sys, tempfile
@@ -149,7 +149,7 @@ def build(colour):
 
 
 KIND = {i: k for i, k in enumerate(json.load(open(SRC))['nodes'])}; KIND = {i: n.get('name', '') for i, n in KIND.items()}
-for c in ('base', 'tan'): build(c)
+build(opt('--colour', 'tan'))
 report['base_sha256'] = SHA; report['removed_base_nodes'] = P.REMOVE
 report['pivots'] = {'turret': [-.285, -.034, 1.522], 'gun': [-.219, 1.142, 1.994], 'tow_launcher': [-1.051, .488, 2.258], 'ramp': [P.CX, -1.79, .38], **{k: [round(v[0] + P.CX, 4), v[1], v[2]] for k, v in P.PIVOT.items()}}
 json.dump(report, open(os.path.join(OUT, 'report.json'), 'w'), indent=1)
