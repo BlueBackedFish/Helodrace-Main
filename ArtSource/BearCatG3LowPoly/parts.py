@@ -154,7 +154,7 @@ def drum(R, k, y1, z0, z1, tag=''):
 add('turret_neck', tube((0, -.85, 2.37), (0, -.85, 2.435), [(0, .50), (1, .50)], 16), 'paint:0', 'turret')
 c = -.85; P = [(.63 * math.cos(t), c + .63 * math.sin(t)) for t in (math.radians(40 - 20 * i) for i in range(5))]
 add('turret_plate', prism([(.38, -.13), *P, (.37, -1.54), (-.37, -1.54), *[(-x, y) for x, y in P[::-1]], (-.38, -.13)], 'z', 2.43, 2.448), 'paint:2', 'turret')
-wall = drum(.525, .33, -.27, 2.445, 2.585); recess(wall, facing(wall, (0, 0, 1)), .04, .12, wall='hole', floor='black')
+wall = drum(.525, .33, -.27, 2.445, 2.585); recess(wall, facing(wall, (0, 0, 1)), .04, .12, wall='hole', floor='cabin')
 add('turret_wall', wall, 'paint:2', 'turret')
 add('turret_lid', drum(.55, .35, -.25, 2.585, 2.605), 'paint:4', 'hatch'); add('turret_lid_pad', box(-.13, .13, -.96, -.60, 2.605, 2.635), 'paint:5', 'hatch')
 h = M()

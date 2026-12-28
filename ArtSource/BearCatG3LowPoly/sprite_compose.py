@@ -5,7 +5,7 @@ sys.dont_write_bytecode = True
 import numpy as np
 from PIL import Image
 from sprite_view import CANVAS, PPM, project
-HERE = os.path.dirname(os.path.abspath(__file__)); LINE = {'body': 10, 'turret': 6}       # outline in master pixels; the ring sits on the roof, a full line would swallow it
+HERE = os.path.dirname(os.path.abspath(__file__)); LINE = {'body': 10, 'turret': 6, 'gun': 6}       # outline in master pixels; the ring sits on the roof, a full line would swallow it
 
 
 def grow(a, r):
@@ -44,7 +44,7 @@ def main(src, out, only=''):
     os.makedirs(out, exist_ok=True); todo = []
     for f in sorted(os.listdir(src)):
         variant, scheme, view, layer = re.match(r'(\w+)_(\w+)_(\w+)_(\w+)\.png', f).groups()
-        name = {'body': f'{variant}_{scheme}', 'turret': f'turret_{scheme}', 'unlit': 'lights'}[layer]
+        name = {'body': f'{variant}_{scheme}', 'turret': f'turret_{scheme}', 'gun': f'turret_m240_{scheme}', 'unlit': 'lights'}[layer]
         if only in ('', scheme): todo.append((os.path.join(src, f), os.path.join(out, f'HD_BearCatG3_{name}_{view}.png'), layer))
     with ProcessPoolExecutor(4) as ex: list(ex.map(job, todo))
     print(len(todo), 'sprites; turret axis in master pixels right of / above the middle:', {v: tuple(round(q, 1) for q in project((0, -.85, 2.38), v)) for v in ('east', 'west', 'north', 'south')}, 'pixels per metre', round(PPM, 2))
