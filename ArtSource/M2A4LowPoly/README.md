@@ -31,6 +31,12 @@ python compare.py <작업 폴더>
 ```powershell
 pwsh sprites.ps1 -Temp <작업 폴더>
 ```
+```powershell
+pwsh wrecks.ps1 -Temp <작업 폴더>
+```
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" -b --factory-startup -P verify_wreck.py -- m2a4_tan_full_blown
+```
 
 `build_model.py`는 `-- --source <model.gltf> --out <폴더> --colour <tan|base>`를 받는다. 기본은 탄색이고, 바탕 색은 `--out`을 다른 폴더로 준다(`report.json`을 덮어쓰지 않게). `verify.py`에는 `model/`의 GLB 이름을 준다. `sprite/preview.png`는 `sprites.ps1`을 돌린 뒤 `python sprite_sheet.py <작업 폴더>`로 만든다.
 
@@ -43,7 +49,10 @@ pwsh sprites.ps1 -Temp <작업 폴더>
 | `verify.py` | 저장한 GLB를 다시 열어 검사 |
 | `compare.py` | `model/preview.png`: M3A3 → M2A4 → 풀 장착 |
 | `sprite_render.py`, `sprite_compose.py`, `sprites.ps1`, `sprite_sheet.py` | 림월드용 4방향 그림 |
+| `parts_wreck.py`, `build_wreck.py`, `verify_wreck.py` | 전손 모델: 더할 형상과 뺄 부품, 만들기, 검사. `build_model.py`의 결과로 만든다 |
+| `wreck_render.py`, `wreck_compose.py`, `wrecks.ps1` | 전손 모델 빌드와 림월드용 그림을 한 번에 |
 | `model/m2a4_tan.glb`, `m2a4_tan_full.glb` | 기본형, 풀 장착형 |
+| `model/m2a4_tan[_full]_burnt.glb`, `…_blown.glb`, `…_wreck.json` | 전손 모델: 전소, 유폭. JSON은 삼각형 수와 포탑 자리 |
 | `model/m2a4_tan_damage.glb` | 파손 부품만 모은 파일. 차량과 같은 좌표라 그대로 겹쳐 놓고 온전한 부품을 숨기면 된다 |
 | `model/m2a4_tan.blend`, `.png`, `report.json` | 편집용 파일, 텍스처, 삼각형 수·피벗·뺀 노드 |
 
@@ -168,6 +177,28 @@ TOW 발사기는 브로큰 애로우의 경첩 축을 이 모델의 `tow_launche
 - 구동륜, 유동륜, 보기륜은 궤도와 별개 노드이고 파손되어도 그대로 남는다.
 - 바탕 모델 이름 때문에 좌우가 뒤바뀌어 있던 궤도 노드 이름을 고쳤다. 이제 왼쪽은 차량 기준 왼쪽(-X)이다.
 
+## 전손 모델
+
+차량을 통째로 갈아끼우는 모델이다(2026-12-28 사용자 요청). 기본형과 풀 장착형에 두 상태씩 있다. 노드는 `wreck_hull`과 `wreck_turret` 둘이고, 움직이는 부품은 없다.
+
+| 상태 | 쓰는 때 | 모양 | 삼각형(기본 / 풀) |
+|---|---|---|---|
+| `burnt` 전소 | 유폭 없이 파괴됨 | 제자리에서 탔다. 해치 3개와 지붕 해치, 뒤 램프가 열렸고 포탑이 살짝 주저앉았다. TOW 발사기와 포수 조준경은 파손 모델을 쓴다 | 22,770 / 25,686 |
+| `blown` 유폭 | 게임의 `AmmoReactionStage.Detonated` | 포탑 자리의 지붕이 터져 속이 드러나고, 포탑은 돌아간 채 차체 뒤쪽에 얹혔다. 왼쪽 앞 궤도가 끊겼고 램프, 스커트 2장, 지붕 해치가 땅에 흩어졌다. 포탑 장비는 모두 파손 모델이다 | 22,437 / 25,181 |
+
+- 색은 완성된 텍스처의 톤마다 짝을 정해 바꿨다. 다 탄 곳(`BURNT`)과 그을리기만 한 곳(`SCORCHED`: 앞 경사판, 스커트, 반응장갑, 등화류)으로 나누고, 면 하나는 그대로 한 색이다.
+- 풀 장착형은 반응장갑 일부가 떨어져 나갔다. 유폭은 왼쪽이 크게 비었다. 규칙은 `parts_wreck.py`의 `LOST`에 있다.
+- 차체 지붕의 평평한 판(z 1.63)을 구멍 뚫린 판으로 바꿨다. 나머지 차체 면은 바탕 그대로다.
+- 땅의 그을음은 넣지 않았다. 게임의 바닥 얼룩으로 처리하는 쪽이 낫다.
+- 파손 모양은 상상으로 만들었고 실차 사진과 대조하지 않았다.
+
+그림은 `sprite/tan/wreck/`에 있다. 화면 크기와 중심이 온전한 차량과 같아서 그대로 바꿔 끼운다.
+
+- `m2a4[_full]_<상태>_<방향>.png`: 차체. **궤도와 흩어진 조각이 들어 있어 궤도 그림을 따로 그리지 않는다.**
+- `…_turret.png`, `…_turret_outline.png`: 포탑. 장비까지 한 장이다. 그림 가운데가 회전축이고 윤곽을 먼저 그린다.
+- `wrecks.json`: 방향별 포탑 자리(`turret_pivot_pixels`)와 그릴 각도(`turret_rest_degrees`, 반시계). 전소는 부서질 때의 포탑 각도를 그대로 써도 된다. 유폭은 -128°가 모델에서 얹힌 각도다.
+- `preview_…_wreck.png`: 윗줄 전소, 아랫줄 유폭.
+
 ## 채색
 
 - 이어진 면을 한 묶음으로 보고 묶음의 평균 방향으로 한 톤을 고른 뒤 부품 역할로 한두 단계 조정한다. 곡면을 폴리곤마다 다르게 칠하지 않는다. 짧은 패널선 토막과 노란 표식은 없고 유리는 `#33424a`다.
@@ -221,4 +252,5 @@ TOW 발사기는 브로큰 애로우의 경첩 축을 이 모델의 `tow_launche
 - 파손 궤도: 열린 모서리와 뒤집힌 면이 없고 땅 아래로 내려가지 않는다. 온전한 궤도를 레이어로 합친 그림은 나누기 전 그림과 같다(이미지당 최대 6픽셀 차이).
 - 파손된 포탑 장비: 열린 모서리와 뒤집힌 면이 없다. 포탑을 한 바퀴 돌려도 차체에 닿지 않고, 부서진 아이언 피스트를 어느 방향으로 돌려도 옆 부품에 걸리지 않는다.
 - `parts/`의 파일만으로 `layers.json`대로 조립하면 합친 포탑 그림과 픽셀까지 같다. 윤곽이 그림 밖으로 잘린 것도 없다.
+- 전손 모델 4개: 더한 부품에 열린 모서리 없음, 땅 아래로 내려간 부품 없음, 램프·지붕 해치·떨어진 반응장갑 말고는 제자리, 유폭 포탑은 차체 지붕에 닿아 있고 포탑 몸체 중심이 지붕 안쪽에 있음, 그림 밖으로 잘린 것 없음. 다시 빌드해도 GLB와 JSON이 바이트까지 같다.
 - 하지 않은 것: 게임 안 확인, Blockbench에서 열어 보기.

@@ -52,3 +52,19 @@ SLOPES = (48,)                                                   # hull: every f
 NAMES = {169: 'turret', 163: 'gun', 168: 'coax', 154: 'tow_launcher', 158: 'tow_doors', 23: 'track_right', 47: 'track_left', 191: 'ramp_plate', 194: 'ramp_door', 48: 'hull', 88: 'turret_shell',
          161: 'gun_barrel', 101: 'civ_mount', 103: 'civ_head', 129: 'gunner_sight', 0: 'track_belt_right', 24: 'track_belt_left', 221: 'side_plate_right', 222: 'side_plate_left',
          113: 'antenna_right', 140: 'antenna_left', 143: 'antenna_stub', 77: 'bustle_basket', 172: 'exhaust_cover', 67: 'driver_hatch', 115: 'commander_hatch', 124: 'gunner_hatch'}
+
+# wrecks: paint burnt through, paint only scorched, and what is not paint
+BURNT, SCORCHED = tones((1, .93, .85), 40, 122), tones((1, .90, .77), 52, 172)
+ZONES = {'burnt': BURNT, 'scorched': SCORCHED}
+WRECK = {'black': '121212', 'soot': '34302c', 'rust': '6b4e3b', 'metal': '514840', 'burnt': '3d3731', 'glass': '1c1e1f'}
+def burn(c, zone):
+    """One texel of the finished tan texture after the fire."""
+    if c == (0, 0, 0): return c
+    k = min(range(10), key=lambda i: max(abs(a - b) for a, b in zip(c, TAN[i])))
+    if max(abs(a - b) for a, b in zip(c, TAN[k])) < 3: return ZONES[zone][k]
+    if c == rgb(FIXED['glass']): return rgb(WRECK['glass'])
+    if c == rgb(FIXED['burnt']): return rgb(WRECK['burnt'])
+    if c == rgb(FIXED['soot']): return rgb(WRECK['soot'])
+    if max(c) >= 70: return rgb(WRECK['metal'])                  # track shoes, bare metal, lamps: rusty
+    v = max(c); return (round(v * .84), round(v * .80), round(v * .76))      # rubber, black paint
+def wreck(key, level): return rgb(WRECK[key]) if key else BURNT[max(0, min(9, level))]

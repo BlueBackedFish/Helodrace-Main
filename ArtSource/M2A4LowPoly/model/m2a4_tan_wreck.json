@@ -1,0 +1,71 @@
+{
+ "burnt": {
+  "triangles": 22770,
+  "turret_pivot": [
+   -0.2846,
+   -0.0342,
+   1.4715
+  ],
+  "turret_yaw": 0,
+  "cases_lost": {},
+  "turret_lies_on": [],
+  "warnings": []
+ },
+ "blown": {
+  "triangles": 22437,
+  "turret_pivot": [
+   0.3354,
+   -1.3342,
+   1.6215
+  ],
+  "turret_yaw": -128,
+  "cases_lost": {},
+  "turret_lies_on": [
+   [
+    "base_76",
+    "base_205"
+   ],
+   [
+    "base_76",
+    "blown_roof"
+   ],
+   [
+    "base_76",
+    "blown_roof_stain"
+   ],
+   [
+    "base_76",
+    "rear_periscope_3"
+   ],
+   [
+    "base_76",
+    "roof_hatch_frame"
+   ],
+   [
+    "turret_shell",
+    "base_205"
+   ],
+   [
+    "turret_shell",
+    "blown_roof"
+   ],
+   [
+    "turret_shell",
+    "blown_roof_stain"
+   ],
+   [
+    "turret_shell",
+    "rear_periscope_2"
+   ],
+   [
+    "turret_shell",
+    "rear_periscope_3"
+   ],
+   [
+    "turret_shell",
+    "roof_hatch_frame"
+   ]
+  ],
+  "warnings": []
+ }
+}
