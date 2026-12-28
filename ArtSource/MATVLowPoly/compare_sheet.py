@@ -1,22 +1,13 @@
 """python compare_sheet.py sprite_dir out_dir [preview_dir]    Review images: the three schemes large and at game size, and the vehicle beside others at one map scale."""
 import os, sys
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 sys.dont_write_bytecode = True
-from sprite_view import CANVAS, GUN, PPM, project
+from gun_art import m2
 HERE = os.path.dirname(os.path.abspath(__file__)); ART = os.path.join(HERE, '..'); SRC, OUT = sys.argv[1:3]
 BG = (138, 143, 128); FONT = lambda n: ImageFont.truetype('malgun.ttf', n)
 NAMES = {'tan': '1  따뜻한 FDE', 'olive': '2  올리브', 'mixed': '3  올리브 차체 + FDE 보닛'}
 image = lambda *p: Image.open(os.path.join(ART, *p)).convert('RGBA')
 crop = lambda im: im.crop(im.getbbox())
-
-
-def m2(view):
-    """The existing M2HB art at its real length on the gun pintle, for this preview only."""
-    a = image('HeavyMachineGuns/output/M2HB/gun_raw.png'); k = 1.654 * PPM / 1476; h = round(2048 * k * 2); a = a.resize((h, h), Image.LANCZOS)      # 1476 px = 1.654 m
-    z = Image.new('RGBA', (2 * CANVAS,) * 2); x, y = project(GUN, view); at = (1024 * k * 2, 1045 * k * 2)                                              # its cradle pin
-    turn = {'north': 0, 'east': -90, 'west': 90, 'south': 180}[view]; b = Image.new('RGBA', (4 * h, 4 * h)); b.paste(a, (round(2 * h - at[0]), round(2 * h - at[1]))); b = b.rotate(turn, Image.BICUBIC)
-    z.paste(b, (round(CANVAS + 2 * x - 2 * h), round(CANVAS - 2 * y - 2 * h))); line = Image.new('RGBA', z.size); line.putalpha(z.getchannel('A').point(lambda v: 255 * (v > 127)).filter(ImageFilter.MaxFilter(13))); line.alpha_composite(z)
-    return line.resize((CANVAS, CANVAS), Image.LANCZOS)
 
 
 def car(scheme, view, turret='open', hull='full', gun=False):

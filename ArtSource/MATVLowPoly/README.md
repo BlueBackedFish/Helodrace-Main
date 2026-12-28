@@ -1,7 +1,7 @@
 # Oshkosh M-ATV 미군 사양 로우폴리 (새로 모델링)
 
 `../BearCatG3LowPoly`와 같은 방식의 M-ATV. 2026-12-28 사용자 요청: 받아 둔 모델을 레퍼런스로만 쓰고 **미군 사양으로 조정**한다.
-아직 게임에 연결하지 않았다. `Textures/`와 Def, C#은 건드리지 않았다.
+이 저장소의 `Textures/`와 Def, C#은 건드리지 않았다. 게임 연결은 Lobos Arsenal에 있다.
 
 - 기준 형식: **M1240A1, OGPK 유인 포탑**. 미 육군이 남긴 차량의 정비 기준(하부 방호 키트 포함)이고 사진 자료가 가장 많다. M153 CROWS를 단 M1277은 만들지 않았다.
 - 레퍼런스: `Downloads/oshkosh-m-atv.zip`의 `matv.fbx`. 치수만 읽어 `parts.py`에 새로 적었다. 꼭짓점·면·텍스처는 복사하지 않았다.
@@ -100,6 +100,8 @@ python ArtSource/MATVLowPoly/compare_sheet.py ArtSource/MATVLowPoly/sprite ArtSo
 |---|---|---|---|---|---|
 | 포탑 축 | -43.2, 59.5 | 43.2, 59.5 | 0, 20.6 | 0, 98.3 | 0, -43.2 |
 | 총 거치점 | 13.1, 76.2 | -13.1, 76.2 | 0, 88.0 | 0, 64.5 | 0, 13.1 |
+
+게임에는 Lobos Arsenal의 `HDA_MATV`로 들어간다(`Helodrace-LobosArsenal/Docs/MATV/README.md`). `package_game.py`가 `tan` 그림을 옮기고, `gun_art.py`가 기존 M2HB 그림을 총 거치점에 얹는다.
 
 ## 검증 (2026-12-28)
 
