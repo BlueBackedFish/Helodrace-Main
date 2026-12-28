@@ -4,16 +4,22 @@ import bpy
 import numpy as np
 from mathutils import Matrix
 HERE = os.path.dirname(os.path.abspath(__file__)); D = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else os.path.join(HERE, 'model')
-rep = json.load(open(os.path.join(D, 'report.json'))); bad = list(rep['warnings']); AXIS = {'wheel': 'X', 'hood': 'X', 'tailgate': 'X'}; n = 0
+sys.path.insert(0, HERE); sys.dont_write_bytecode = True
+import parts as P
+rep = json.load(open(os.path.join(D, 'report.json'))); bad = list(rep['warnings']); AXIS = {'wheel': 'X', 'hood': 'X', 'tailgate': 'X', 'launcher': 'X'}; n = 0
 for f in sorted(glob.glob(os.path.join(D, 'hmmwv_*.glb'))):
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=f); O = bpy.data.objects; name = os.path.basename(f)[:-4]; variant = name.split('_')[1]; n += 1
     M = [o for o in O if o.type == 'MESH']; t = sum(len(p.vertices) - 2 for o in M for p in o.data.polygons)
     if t != rep['triangles_by_variant'][variant]: bad.append(f'{name}: {t} triangles')
     if len({m.name for o in M for m in o.data.materials}) != 1: bad.append(f'{name}: materials')
-    if variant == 'open' and any(o.name.startswith(('top_', 'curtain', 'hoop_', 'post_', 'door_', 'hinge_')) for o in O): bad.append(f'{name}: soft top left on')
+    if {o.name for o in M} != {p['name'] for p in P.PARTS if p['kit'] in (None, *rep['kits_by_variant'][variant])}: bad.append(f'{name}: parts of another kit')
+    used = {k for k in rep['pivots_m'] if any(p['node'] == k and p['kit'] in (None, *rep['kits_by_variant'][variant]) for p in P.PARTS)} | {f'steer_{s}' for s in 'lr'}
     world = lambda o: np.array([(o.matrix_world @ v.co)[:] for v in o.data.vertices])
     for k, p in rep['pivots_m'].items():
-        if k == 'hull' or (k.startswith('door_') and variant == 'open'): continue
+        if k == 'hull': continue
+        if k not in used:
+            if k in O: bad.append(f'{name}: {k} is empty')
+            continue
         e = O[k]; inside = [o for o in M if o in e.children_recursive]; bpy.context.view_layer.update()
         if not inside: bad.append(f'{name}: {k} moves nothing'); continue
         at = np.array(e.matrix_world.translation) / .875

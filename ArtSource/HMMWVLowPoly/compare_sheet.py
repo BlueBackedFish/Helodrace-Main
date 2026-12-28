@@ -1,4 +1,4 @@
-"""python compare_sheet.py sprite_dir out_dir [preview_dir]    Review images: the three schemes large and at game size, and the vehicle beside others at one map scale."""
+"""python compare_sheet.py sprite_dir out_dir [preview_dir]    Review images: the three schemes large and at game size, the vehicle beside others at one map scale, and the upgrades."""
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); ART = os.path.join(HERE, '..'); SRC, OUT = sys.argv[1:3]
@@ -34,8 +34,24 @@ put(g, heli, 400, 1320, 48 / 64); put(g, cat, 900, 1320, 48 / 128)
 for i, s in enumerate(NAMES): put(g, car(s, 'east'), 1220 + 420 * i, 1250, 48 / 128); put(g, car(s, 'east', 'open'), 1220 + 420 * i, 1410, 48 / 128); put(g, car(s, 'south'), 1410 + 420 * i, 1320, 48 / 128)
 g.save(os.path.join(OUT, 'preview_compare.png'))
 
-if len(sys.argv) > 3:                                                  # four pictures of preview.py: v_* closed, o_* with the option open
-    g = Image.new('RGB', (2400, 1600), BG)
-    for k, n in enumerate(('v_soft_p1', 'v_open_p2', 'o_soft_p3', 'o_open_p4')):
+def fitted(variant, view):
+    im = Image.open(os.path.join(SRC, f'HD_HMMWV_{variant}_tan_{view}.png')).convert('RGBA')
+    if variant == 'avenger': im.alpha_composite(Image.open(os.path.join(SRC, f'HD_HMMWV_avenger_turret_tan_{view}.png')).convert('RGBA'))
+    return im.crop(im.getbbox())
+g = Image.new('RGB', (2250, 1860), BG); d = ImageDraw.Draw(g)
+for i, (v, n) in enumerate((('soft', '기본  천 덮개 4인승'), ('crew', '업그레이드  4도어 하드캡'), ('avenger', '업그레이드  어벤저 방공포탑'))):
+    x = 750 * i; d.text((x + 24, 14), n, (0, 0, 0), FONT(34)); put(g, fitted(v, 'east'), x + 375, 265, 1.15); put(g, fitted(v, 'west'), x + 375, 640, 1.15)
+    for k, w in enumerate(('south', 'north')): put(g, fitted(v, w), x + 205 + 340 * k, 1085, .95)
+    d.text((x + 24, 1400), '게임 크기 (한 칸 48px / 24px)', (0, 0, 0), FONT(24))
+    for k, z in ((48 / 128, 1530), (24 / 128, 1730)):
+        for j, w in enumerate(('east', 'west', 'south', 'north')): put(g, fitted(v, w), x + (130, 340, 510, 630)[j], z, k)
+    if i: d.line((x, 0, x, 1860), (110, 115, 102), 3)
+g.save(os.path.join(OUT, 'preview_upgrades.png'))
+
+def shots(names, out):                                                 # pictures of preview.py, brightened
+    g = Image.new('RGB', (2400, 800 * (len(names) // 2)), BG)
+    for k, n in enumerate(names):
         a = Image.open(os.path.join(sys.argv[3], n + '.png')); r, q, b, al = a.split(); a = Image.merge('RGBA', [c.point(lambda v: min(255, round(v * 1.5))) for c in (r, q, b)] + [al]); g.paste(a, (1200 * (k % 2), 800 * (k // 2)), a)
-    g.save(os.path.join(HERE, 'model', 'preview.png'))
+    g.save(os.path.join(HERE, 'model', out))
+if len(sys.argv) > 3:                                                  # v_* closed, o_* with the option open, t_* with the option turn
+    shots(('v_soft_p1', 'v_open_p2', 'o_soft_p3', 'o_open_p4'), 'preview.png'); shots(('v_crew_p1', 'v_crew_p2', 'v_avenger_p1', 'v_avenger_p2', 'o_crew_p3', 't_avenger_p1'), 'preview_upgrades.png')

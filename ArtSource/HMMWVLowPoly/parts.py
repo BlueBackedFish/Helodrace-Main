@@ -1,4 +1,4 @@
-"""HMMWV M998A1 with soft top, authored by hand from dimensions read off the reference renders and sections. No reference vertex is copied.
+"""HMMWV M998A1 and its upgrade kits (soft top, four-door hard cab, Avenger), authored by hand from dimensions read off the reference renders and sections. No reference vertex is copied.
 Metres, +X starboard, +Y nose, +Z up, origin on the ground under the middle of the reference. add(name, mesh, node, tone, kit): node = moving group, kit = can be taken off."""
 import numpy as np
 from geom import M, Soup, loft, prism, box, tube, rod, ring, recess, facing, inset, clip
@@ -6,7 +6,8 @@ from geom import M, Soup, loft, prism, box, tube, rod, ring, recess, facing, ins
 PARTS = []
 AXLE = {'front': 1.807, 'back': -1.495}; HUB = .452
 PIVOT = {'hull': (0, 0, 0), 'hood': (0, 2.27, .88), 'tailgate': (0, -2.29, .855), 'steering_wheel': (-.78, .69, 1.29)}
-PARENT = {}                                                               # every other node hangs from the root
+PIVOT['turret'] = (0, -1.0, 1.31); PIVOT['launcher'] = (0, -1.31, 2.20)
+PARENT = {'launcher': 'turret'}                                           # every other node hangs from the root
 for k, s in (('l', -1), ('r', 1)):
     PIVOT[f'door_front_{k}'] = (s * 1.105, .915, 1.0); PIVOT[f'door_back_{k}'] = (s * 1.105, -.005, 1.0)
     PIVOT[f'steer_{k}'] = PIVOT[f'wheel_front_{k}'] = (s * .95, AXLE['front'], HUB); PIVOT[f'wheel_back_{k}'] = (s * .95, AXLE['back'], HUB); PARENT[f'wheel_front_{k}'] = f'steer_{k}'
@@ -172,11 +173,76 @@ pair('hinge_front', on_side(.85, .915, .80, .845, .024).add(on_side(.85, .915, 1
 pair('door_gap', loft([[side(y, z, d) for y, d in ((-.03, .03), (.045, .03), (.045, -.003), (-.03, -.003))] for z in (.67, F, 1.835)]), 'dark:1', kit='doors')
 pair('door_gap_back', loft([[side(y + e, z, d) for e, d in ((-.045, .045), (.045, .045), (.045, .03), (-.045, .03))] for y, z in ((-.945, F - .02), (-.80, 1.83))]), 'dark:1', kit='doors')
 
+# ---------------------------------------------------------------- hard cabs. rigid_doors: front doors of both; crew: four doors, bed left open; short_cab: two doors, back half closed in
+def roof(y0, y1): return loft([hide(ARC, IN, lambda x, z: (x, y, z)) for y in (y0, y1)])
+def rigid(P, window): return slab(P, window, .06, .02)
+pair('rigid_front_slab', rigid([(.03, .665), (.865, .665), (.915, .715), (.915, 1.79), (.875, 1.832), (.03, 1.832)], [(.14, 1.41), (.75, 1.41), (.73, 1.72), (.68, 1.765), (.14, 1.765)]), 'paint:2', 'door_front', 'rigid_doors')
+pair('rigid_front_handle', on_side(.09, .23, 1.20, 1.235, .045, .02), 'dark:1', 'door_front', 'rigid_doors')
+pair('rigid_front_hinge', on_side(.85, .915, .80, .845, .03).add(on_side(.85, .915, 1.155, 1.20, .03)), 'paint:2', kit='rigid_doors')
+pair('rigid_gap', loft([[side(y, z, d) for y, d in ((-.03, .03), (.045, .03), (.045, -.003), (-.03, -.003))] for z in (.67, F, 1.835)]), 'dark:1', kit='rigid_doors')
+
+BACK = lambda z: -.93 - (1.92 - z) * .105                                  # back wall of the four-door cab
+pair('crew_back_slab', rigid([(-.61, .665), (-.02, .665), (-.02, 1.832), (-.80, 1.832), (-.945, 1.285 + 1e-3), (-.835, .895), (-.69, .70)], [(-.76, 1.41), (-.13, 1.41), (-.13, 1.765), (-.65, 1.765)]), 'paint:2', 'door_back', 'crew')
+pair('crew_back_handle', on_side(-.87, -.73, 1.20, 1.235, .045, .02), 'dark:1', 'door_back', 'crew')
+pair('crew_back_hinge', on_side(-.09, -.032, .80, .845, .03).add(on_side(-.09, -.032, 1.235, 1.28, .03)), 'paint:2', kit='crew')
+pair('crew_gap_back', loft([[side(y + e, z, d) for e, d in ((-.045, .045), (.045, .045), (.045, .03), (-.045, .03))] for y, z in ((-.945, F - .02), (-.80, 1.83))]), 'dark:1', kit='crew')
+pair('crew_pillar', loft([[side(y, z, d) for y, d in ((a, 0), (b, 0), (b, .05), (a, .05))] for a, b, z in ((BACK(F), -.957, F), (BACK(1.835), -.812, 1.835))]), 'paint:2', kit='crew')
+add('crew_roof', roof(.908, -.93), 'paint:3', kit='crew')
+add('crew_back_wall', slope(prism(both([(.68, .92), (.68, 1.24), (1.10, 1.24), (1.10, F), *ARC]), 'y', 0, .04), BACK), 'paint:2', kit='crew')
+g = slope(prism([(-.37, 1.48), (.37, 1.48), (.37, 1.76), (-.37, 1.76)], 'y', -.022, .01), BACK); recess(g, facing(g, (0, -1, 0)), .03, .01)
+add('crew_back_window', g, 'paint:1', kit='crew')
+
+pair('side_fill', prism([(-.02, F), (-.02, .67), (-.60, .67), (-.69, .705), (-.835, .90), (-.945, F)], 'x', 1.055, W), 'paint:2', kit='short_cab')
+add('fill_floor', box(-1.056, 1.056, -.885, -.05, .885, .93), 'paint:0', kit='short_cab')
+add('short_roof', roof(.908, -.09), 'paint:3', kit='short_cab')
+add('short_back_wall', prism(both([(1.05, .92), (1.05, F), (1.10, F), *ARC]), 'y', -.09, -.028), 'paint:1', kit='short_cab')
+
+# ---------------------------------------------------------------- Avenger: pedestal and power unit on the vehicle, turret (Z), launcher with pods, gun and infrared sight (X)
+def tur(name, m, tone, node='turret'): add(name, m.move((0, 0, -.065)), tone, node, 'avenger')      # reference heights: its cargo deck is 65 mm higher
+def tur2(name, m, tone, node='turret'): o = m.mirror(); tur(name + '_r', m, tone, node); tur(name + '_l', o, tone, node)
+add('pedestal', box(-.42, .42, -1.30, -.12, .91, 1.235, ch=.03), 'paint:1', kit='avenger')
+add('turret_ring', tube((0, -1, 1.22), (0, -1, 1.312), [(0, .40), (1, .40)], 16), 'dark:3', kit='avenger')
+g = box(-.65, .65, -2.96, -2.337, .84, 1.29); recess(g, facing(g, (0, 0, 1)), .07, .03, floor='bay')
+add('power_unit', g, 'paint:2', kit='avenger')
+g = M()
+for k in range(5): g.add(box(-.57, .57, -2.865 + k * .108, -2.815 + k * .108, 1.255, 1.282).outward())
+add('power_unit_slats', g, 'paint:1', kit='avenger')
+def shell(x):
+    y = -.27 - .10 * (abs(x) / .65) ** 2
+    return [(x, -1.785, 1.375), (x, -1.785, 2.715), (x, -1.03, 2.72), (x, -.495, 2.31), (x, y, 2.31 - .72 * (y + .495)), (x, y, 1.375)]
+tur('turret_shell', loft([shell(x) for x in (-.65, -.43, -.2, .2, .43, .65)]), 'paint:2')
+A, B = np.array((-1.03, 2.72)), np.array((-.495, 2.31)); N = np.array((.41, .535)) / np.hypot(.41, .535)
+def on_slope(t, d): return tuple(A + (B - A) * t + N * d)
+tur('canopy_front', prism([on_slope(.07, -.01), on_slope(.93, -.01), on_slope(.93, .012), on_slope(.07, .012)], 'x', -.57, .57), 'glass:0')
+tur('canopy_top', box(-.57, .57, -1.36, -1.085, 2.70, 2.732), 'glass:0')
+tur('sight_hood', prism([(-.42, 2.20), (-.275, 2.10), (-.275, 2.17), (-.40, 2.335), (-.45, 2.28)], 'x', -.26, .26), 'dark:3')
+tur2('launch_arm', box(.64, .675, -1.73, -1.51, 1.95, 2.62), 'dark:3', 'launcher')
+tur2('pod', prism([(.71, 2.38), (1.05, 2.38), (1.09, 2.42), (1.09, 2.71), (1.05, 2.75), (.71, 2.75), (.67, 2.71), (.67, 2.42)], 'y', -2.08, -.54), 'paint:3', 'launcher')
+tur2('pod_tubes', many(*(tube((x, -2.09, z), (x, -.53, z), [(0, .054), (1, .054)], 8) for x in (.795, .965) for z in (2.475, 2.655))), 'dark:1', 'launcher')
+tur('gun_cradle', prism([(.66, 1.95), (.92, 1.95), (.92, 1.85), (.865, 1.75), (.71, 1.75), (.66, 1.90)], 'y', -1.75, -1.15), 'paint:1', 'launcher')
+tur('gun_receiver', box(.70, .83, -1.85, -1.19, 1.94, 2.16), 'dark:2', 'launcher'); tur('gun_barrel', tube((.79, -1.20, 2.11), (.79, -.40, 2.11), [(0, .034), (.25, .034), (.26, .022), (.75, .022), (.76, .03), (1, .03)], 8), 'dark:3', 'launcher')
+tur('flir_inner', box(-.915, -.66, -1.78, -1.18, 1.87, 2.215), 'paint:1', 'launcher'); tur('flir_outer', box(-1.15, -.91, -1.74, -1.22, 1.87, 2.205), 'paint:2', 'launcher')
+tur('flir_lenses', many(tube((-1.0, -1.24, 2.11), (-1.0, -1.14, 2.11), [(0, .06), (1, .06)], 8), tube((-.79, -1.20, 1.98), (-.79, -1.165, 1.98), [(0, .075), (1, .075)], 8)), 'dark:1', 'launcher')
+tur('ammo_box', box(.64, .89, -.97, -.42, 1.44, 1.675), 'paint:1')
+CHUTE = [(-1.42, 1.76), (-1.42, 1.56), (-1.33, 1.46), (-1.20, 1.46), (-1.08, 1.58), (-.96, 1.64)]
+def across(k): a, b = np.array(CHUTE[max(k - 1, 0)]), np.array(CHUTE[min(k + 1, len(CHUTE) - 1)]); d = (b - a) / np.linalg.norm(b - a); return np.array((-d[1], d[0])) * .018
+tur('feed_chute', loft([[(x, *(np.array(p) + across(k) * s)) for x, s in ((.71, -1), (.83, -1), (.83, 1), (.71, 1))] for k, p in enumerate(CHUTE)]), 'dark:3')
+tur('back_unit', prism([(-1.92, 1.375), (-2.24, 1.375), (-2.24, 1.70), (-2.20, 1.905), (-1.78, 1.905), (-1.78, 1.51), (-1.86, 1.51)], 'x', -.50, .50), 'paint:1')
+tur('back_vent', tube((.49, -2.0, 1.63), (.52, -2.0, 1.63), [(0, .13), (1, .12)], 8), 'dark:2')
+tur('back_radio', box(-.19, .315, -2.16, -1.78, 1.90, 2.30), 'paint:2')
+tur('back_wedge', prism([(-2.10, 1.90), (-2.10, 2.40), (-1.78, 2.50), (-1.78, 1.90)], 'x', .315, .475), 'paint:1')
+tur('back_sensor', box(-.305, .09, -2.155, -1.78, 2.31, 2.68), 'paint:3'); tur('back_sensor_lens', tube((-.107, -2.15, 2.505), (-.107, -2.185, 2.505), [(0, .15), (1, .135)], 10), 'dark:1')
+tur('back_column', box(-.50, -.31, -1.98, -1.78, 1.90, 2.22), 'paint:1')
+tur2('back_brace', rod((.525, -2.19, 1.86), (.525, -1.79, 2.28), .025, 6), 'dark:3')
+tur('antenna_mounts', many(tube((.47, -2.145, 2.28), (.47, -2.145, 2.58), [(0, .06), (.35, .06), (.36, .035), (1, .02)], 8), tube((-.44, -1.86, 2.20), (-.44, -1.86, 2.67), [(0, .06), (.35, .06), (.36, .035), (1, .02)], 8)), 'dark:2')
+tur('antenna_whips', many(rod((.47, -2.145, 2.57), (.47, -2.145, 4.77), .008, 4), rod((-.44, -1.86, 2.66), (-.44, -1.86, 4.86), .008, 4)), 'dark:2')
+
 # ---------------------------------------------------------------- cabin
 for name, y in (('front', 0), ('back', -.90)):
-    pair(f'seat_{name}_base', box(.57, .94, .17 + y, .56 + y, .60, .79), 'dark:1')
-    pair(f'seat_{name}', prism([(.12 + y, .84), (.15 + y, .775), (.56 + y, .80), (.595 + y, .93), (.40 + y, .93), (.16 + y, .885)], 'x', .52, .99), 'seat:1')
-    pair(f'seat_{name}_rest', prism([(.09 + y, .85), (.165 + y, .87), (.045 + y, 1.55), (-.015 + y, 1.545)], 'x', .52, .99), 'seat:0')
+    kit = 'rear_seats' if y else None
+    pair(f'seat_{name}_base', box(.57, .94, .17 + y, .56 + y, .60, .79), 'dark:1', kit=kit)
+    pair(f'seat_{name}', prism([(.12 + y, .84), (.15 + y, .775), (.56 + y, .80), (.595 + y, .93), (.40 + y, .93), (.16 + y, .885)], 'x', .52, .99), 'seat:1', kit=kit)
+    pair(f'seat_{name}_rest', prism([(.09 + y, .85), (.165 + y, .87), (.045 + y, 1.55), (-.015 + y, 1.545)], 'x', .52, .99), 'seat:0', kit=kit)
 add('dash', prism([(.84, 1.30), (.93, 1.30), (.93, 1.40), (.84, 1.40)], 'x', -1.05, 1.05), 'dark:3'); add('dash_panel', box(-1.0, -.52, .80, .95, 1.10, 1.32), 'dark:2')
 add('radio', box(-.32, .32, .56, .845, 1.19, 1.362), 'paint:0'); add('radio_rack', box(-.36, .36, .54, .86, 1.15, 1.19).add(box(-.34, .34, .74, .88, .91, 1.16)), 'dark:2')
 c = np.array(PIVOT['steering_wheel']); w = ring((0, 0, 0), 'z', .185, .155, .025, 10)

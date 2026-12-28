@@ -1,29 +1,60 @@
 {
  "triangles_by_variant": {
   "soft": 6696,
-  "open": 5248
+  "open": 5248,
+  "crew": 5820,
+  "avenger": 6692
+ },
+ "kits_by_variant": {
+  "soft": [
+   "top",
+   "doors",
+   "guard",
+   "rear_seats"
+  ],
+  "open": [
+   "guard",
+   "rear_seats"
+  ],
+  "crew": [
+   "guard",
+   "rear_seats",
+   "rigid_doors",
+   "crew"
+  ],
+  "avenger": [
+   "guard",
+   "rigid_doors",
+   "short_cab",
+   "avenger"
+  ]
  },
  "triangles_by_kit": {
   "top": 1048,
   "doors": 400,
-  "guard": 136
+  "guard": 136,
+  "rear_seats": 88,
+  "rigid_doors": 208,
+  "crew": 364,
+  "short_cab": 164,
+  "avenger": 1160
  },
  "heaviest_part": [
   "top_cab",
   284
  ],
- "parts": 148,
+ "parts": 207,
  "texture": 256,
  "bounds_units": [
   [
    -1.146,
-   -2.109,
+   -2.59,
    0.008
   ],
   [
    1.146,
    2.109,
-   1.686
+   4.196
   ]
  ],
  "pivots_m": {
@@ -46,6 +77,16 @@
    -0.78,
    0.69,
    1.29
+  ],
+  "turret": [
+   0,
+   -1.0,
+   1.31
+  ],
+  "launcher": [
+   0,
+   -1.31,
+   2.2
   ],
   "door_front_l": [
    -1.105,
@@ -99,6 +140,7 @@
   ]
  },
  "parents": {
+  "launcher": "turret",
   "wheel_front_l": "steer_l",
   "wheel_front_r": "steer_r"
  },

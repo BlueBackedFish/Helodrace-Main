@@ -6,4 +6,9 @@ PPM = CANVAS / CELLS * 50.25 / 64     # pixels per metre: the map scale of the M
 CENTRE = (0, 0, .95)                  # vehicle point in the middle of every sprite
 s, c = math.sin(math.radians(ELEVATION)), math.cos(math.radians(ELEVATION))
 # direction the nose points on the map: (screen right, screen up)
-VIEWS = {'east': ((0, 1, 0), (-s, 0, c)), 'west': ((0, -1, 0), (s, 0, c)), 'north': ((1, 0, 0), (0, s, c)), 'south': ((-1, 0, 0), (0, -s, c))}
+VIEWS = {'east': ((0, 1, 0), (-s, 0, c)), 'west': ((0, -1, 0), (s, 0, c)), 'north': ((1, 0, 0), (0, s, c)), 'south': ((-1, 0, 0), (0, -s, c)),
+         'top': ((1, 0, 0), (0, 1, 0))}                                    # straight down, for the turret layer only
+def project(p, view):
+    """Pixels right of and above the middle of the master."""
+    q = [a - b for a, b in zip(p, CENTRE)]; r, u = VIEWS[view]
+    return sum(a * b for a, b in zip(q, r)) * PPM, sum(a * b for a, b in zip(q, u)) * PPM

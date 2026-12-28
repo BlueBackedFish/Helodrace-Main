@@ -11,8 +11,10 @@ import parts as P
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 OUT = args[0] if args else os.path.join(HERE, 'model'); os.makedirs(OUT, exist_ok=True)
 S, PX = style.SCALE, style.PX
-KITS = ('top', 'doors', 'guard')                                   # what can be taken off
-VARIANTS = {'soft': KITS, 'open': ('guard',)}
+KITS = ('top', 'doors', 'guard', 'rear_seats', 'rigid_doors', 'crew', 'short_cab', 'avenger')      # what can be taken off; everything else is the common vehicle
+VARIANTS = {'soft': ('top', 'doors', 'guard', 'rear_seats'), 'open': ('guard', 'rear_seats'),
+            'crew': ('guard', 'rear_seats', 'rigid_doors', 'crew'), 'avenger': ('guard', 'rigid_doors', 'short_cab', 'avenger')}
+PROPOSALS = ('soft', 'open')                                        # variants that also exist in the colours that were not chosen
 
 # --- one chart per face, on a texel grid shared by the whole vehicle
 charts = []
@@ -90,7 +92,7 @@ bpy.context.view_layer.update()
 V = np.array([(o.matrix_world @ v.co)[:] for o in bpy.data.objects if o.type == 'MESH' for v in o.data.vertices])
 loads = {k: rep[None] + sum(rep[w] for w in ws) for k, ws in VARIANTS.items()}
 if max(loads.values()) > limit['triangles_per_vehicle']: warn.append('too many triangles')
-json.dump(dict(triangles_by_variant=loads, triangles_by_kit={k: rep[k] for k in KITS}, heaviest_part=max(count.items(), key=lambda q: q[1]), parts=len(P.PARTS), texture=W, bounds_units=[V.min(0).round(3).tolist(), V.max(0).round(3).tolist()],
+json.dump(dict(triangles_by_variant=loads, kits_by_variant=VARIANTS, triangles_by_kit={k: rep[k] for k in KITS}, heaviest_part=max(count.items(), key=lambda q: q[1]), parts=len(P.PARTS), texture=W, bounds_units=[V.min(0).round(3).tolist(), V.max(0).round(3).tolist()],
                pivots_m=P.PIVOT, parents=P.PARENT, warnings=warn), open(os.path.join(OUT, 'report.json'), 'w'), indent=1)
 
 
@@ -102,8 +104,10 @@ def choose(ws):
 
 for scheme, im in images.items():
     tx.image = im
-    for k, ws in VARIANTS.items(): choose(ws); bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, f'hmmwv_{k}_{scheme}.glb'), export_format='GLB', export_yup=True, use_selection=True)
-tx.image = images[style.DEFAULT]; choose(KITS)
+    for k, ws in VARIANTS.items():
+        if scheme != style.DEFAULT and k not in PROPOSALS: continue
+        choose(ws); bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, f'hmmwv_{k}_{scheme}.glb'), export_format='GLB', export_yup=True, use_selection=True)
+tx.image = images[style.DEFAULT]; choose(VARIANTS['soft'])
 bpy.ops.wm.obj_export(filepath=os.path.join(OUT, 'hmmwv.obj'), export_selected_objects=True, export_materials=True, path_mode='STRIP', forward_axis='NEGATIVE_Z', up_axis='Y', export_triangulated_mesh=False)
 bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'hmmwv.blend'), compress=True)
