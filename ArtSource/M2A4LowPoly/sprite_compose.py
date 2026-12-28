@@ -41,8 +41,8 @@ def layer(name):
     p = np.array(Image.open(os.path.join(SRC, name + '_paint.png')).convert('RGBA')).astype(np.float32); i = np.array(Image.open(os.path.join(SRC, name + '_id.png')).convert('RGBA')).astype(np.int32)
     k = i[..., 0] * 65536 + i[..., 1] * 256 + i[..., 2]; k[i[..., 3] < 128] = -1; b = np.zeros(k.shape, bool); on = k >= 0
     b[:, 1:] |= (k[:, 1:] != k[:, :-1]) & on[:, 1:] & on[:, :-1]; b[1:] |= (k[1:] != k[:-1]) & on[1:] & on[:-1]
-    if name == 'tow_deployed' and FLOOR[0] > 100:                      # swung up, its old side is the roof now: three tones lighter, as every roof
-        T = np.array(style.TAN, np.float32); d = np.abs(p[..., None, :3] - T).max(-1); q = d.argmin(-1); p[..., :3] = np.where((d.min(-1) < 4)[..., None], T[np.minimum(q + 3, 9)], p[..., :3])
+    if name == 'tow_deployed' and FLOOR[0] > 100:                      # swung up: old walls are roofs now, the bevels above and below the bulge are alike, old roofs are walls
+        T = np.array(style.TAN, np.float32); d = np.abs(p[..., None, :3] - T).max(-1); q = d.argmin(-1); up = np.array([3, 4, 5, 6, 8, 8, 9, 5, 8, 6]); p[..., :3] = np.where((d.min(-1) < 4)[..., None], T[up[q]], p[..., :3])
     p[..., :3][grow(b, LINE / 2)] *= SHADE
     solid = p[..., 3] > 127
     if name == 'turret': hole = holes(solid); p[hole] = (*FLOOR, 255); solid |= hole              # the open bustle basket gets a floor, not a black outline

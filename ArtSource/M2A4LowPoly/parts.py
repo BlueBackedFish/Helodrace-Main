@@ -10,6 +10,7 @@ REMOVE = {                                   # base nodes (index in model.gltf) 
     'single-lens driver camera': [299, 300],
     'light tow eyes, front': [247, 249, 252, 253], 'light tow eyes, rear': [241, 243, 244, 245],
     'box hoods over the tail lights': [178, 182],
+    'TOW launcher box with tapered sides, its tubes, cover and mount': [145, 146, 147, 148, 149, 150, 151, 152, 155, 156, 157],
     'missile, launch tube and spent tube lying beside the vehicle': [261, 262, 264, 266, 268, 270, 272, 274, 276, 279, 280, 282, 284, 286, 288, 290, 292, 294, 297],
 }
 KITS = {'brat': 'root', 'turret_blocks': 'turret', 'iron_fist': 'turret', 'cooling_unit': 'root'}         # detachable: node that carries it
@@ -18,7 +19,7 @@ PIVOT = {                                    # new nodes that move on their own:
     'civ': ((.689 - CX, -.75, 2.26), 'turret', None),                                                     # commander's viewer: takes over base node 109
     'roof_hatch_hinge': ((0, -1.905, 1.655), 'root', None),
 }
-TURNS = {'turret', *(k for k, v in PIVOT.items() if v[1] != 'root')}                                      # nodes that go round with the turret
+TURNS = {'turret', 'tow_launcher', 'tow_doors', *(k for k, v in PIVOT.items() if v[1] != 'root')}                                      # nodes that go round with the turret
 PARTS = []
 
 
@@ -36,6 +37,37 @@ def join(*ms):
     for m in ms: o.add(m)
     return o
 
+
+# ---------------------------------------------------------------- TOW launcher: proportions measured on the Broken Arrow M3A3, set on the hinge of the base model
+HX, HZ = -1.051 - CX, 2.258                                       # hinge axis (runs fore and aft)
+TX0, TX1, TY0, TY1, TZ0, TZ1 = HX - .373, HX - .105, -.286, .733, 1.755, 2.262             # box: straight sides, flat roof over its whole length
+
+
+def plain(m):
+    """One tone right round a turned part, whatever its facets look at."""
+    m.S = {f: (0,) for f in m.S}; return m
+
+
+add('tow_box', join(box(TX0, TX1, TY0, TY1, TZ0, TZ1)), 'tow_launcher', step=1)
+# bulge in the middle of the outer side: short curved run-in, flat face, bevelled above and below
+add('tow_box_bulge', loft([[(TX0 + .01, y, TZ1 - .006), (TX0 - d, y, TZ1 - .006 - .8 * d), (TX0 - d, y, TZ0 + .006 + .8 * d), (TX0 + .01, y, TZ0 + .006)]
+                           for y, d in ((.385, .004), (.33, .02), (.28, .057), (.23, .084), (.17, .089), (.03, .089), (-.07, .065), (-.12, .021), (-.165, .004))]), 'tow_launcher', step=2)
+add('tow_box_fittings', join(*[box(TX0 - .034, TX0 + .01, .42, .455, z, z + .066) for z in (1.839, 2.142)],                      # door hinges
+                             box(TX0 - .069, TX0 + .01, -.175, -.06, 1.99, 2.066),                                              # latch housing
+                             box(TX0 - .05, TX0 - .038, -.247, -.233, 1.851, 1.985), *[box(TX0 - .045, TX0 + .01, -.247, -.233, z, z + .012) for z in (1.851, 1.973)]), 'tow_launcher', step=2)
+for n, z in (('upper', 2.127), ('lower', 1.891)):
+    m = tube((TX0 + .13, TY0 + .02, z), (TX0 + .13, TY0 - .045, z), [(0, .088), (.62, .088), (.62, .08), (1, .08), (1, .066), (.4, .062)], 12); k = len(m.F)
+    m.F = [(f, '' if q < 48 or q == k - 2 else 'black') for q, (f, _) in enumerate(m.F)]; add(f'tow_tube_{n}', plain(m), 'tow_launcher', step=2)
+add('tow_bracket', prism([(TX1 - .01, HZ - .03), (HX + .02, HZ - .03), (HX + .02, HZ + .012), (HX - .02, HZ + .012), (TX1 - .01, HZ - .02)], 'y', .318, .66), 'tow_launcher', step=1)
+# front cover with its raised panel, and the link that works it
+door = [(TX0 + .03, 1.83), (TX0 + .065, 1.775), (TX0 + .15, 1.775), (TX1 - .045, 1.85), (TX1 - .045, 2.06), (TX1 - .012, 2.20), (TX1 - .012, 2.235), (TX1 - .045, 2.241), (TX0 + .10, 2.225), (TX0 + .045, 2.18), (TX0 + .03, 2.13)]
+add('tow_door', prism(door, 'y', TY1 - .004, TY1 + .014), 'tow_doors', step=2)
+add('tow_door_link', rod((HX - .055, TY1 + .022, 1.985), (TX1 - .062, TY1 + .022, 1.932), .009, 6), 'tow_doors', step=2)
+# fixed to the turret: saddle, and an arm at either end that carries the hinge
+add('tow_saddle', box(TX1 + .012, HX + .05, .33, .648, 1.80, 2.20), 'turret')
+arm = [(HX + .034, 1.813), (HX - .026, 1.813), (HX - .026, 1.906), (HX - .092, 1.996), *[(HX + .044 * math.cos(math.radians(t)), HZ + .044 * math.sin(math.radians(t))) for t in (165, 130, 90, 50, 15)]][::-1]
+for n, y in (('front', .664), ('rear', .27)):
+    add(f'tow_arm_{n}', join(prism(arm, 'y', y + .012, y + .032), plain(rod((HX, y, HZ), (HX, y + .044, HZ), .042, 12)), *([box(HX - .07, HX - .022, .69, TY1 + .018, 1.96, 2.008)] if n == 'front' else [])), 'turret', step=1)
 
 # ---------------------------------------------------------------- hull: what every M2A4 has
 # IFV cargo hatch: angular bulged lid without periscopes; the three periscopes sit on the strip behind it

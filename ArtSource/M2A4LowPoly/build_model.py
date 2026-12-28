@@ -33,7 +33,7 @@ def build(colour):
         O.remove(O[f'n{i}'])
     for i in gone:
         assert not N[i].get('children'); O.remove(O[f'n{i}'])
-    for i in (278, 296, 298): drop(i) if not any(c in gone for c in N[i].get('children', [])) else [O.remove(o) for o in [O[f'n{i}'], *O[f'n{i}'].children_recursive]]
+    for i in (153, 278, 296, 298): drop(i) if not any(c in gone for c in N[i].get('children', [])) else [O.remove(o) for o in [O[f'n{i}'], *O[f'n{i}'].children_recursive]]
     tex = {}                                                     # base textures as rows of texels, top row first
     for m in bpy.data.materials:
         im = next((t.image for t in m.node_tree.nodes if t.type == 'TEX_IMAGE'), None)
@@ -100,7 +100,7 @@ def build(colour):
     for i, n in enumerate(N):
         o = O.get(f'n{i}')
         if o: o.name = style.NAMES.get(i, f'base_{i}'); o['base_node'] = i
-    node = {'root': root, 'turret': O['turret']}; bpy.context.view_layer.update(); colls = {None: bpy.data.collections.new('m2a4_parts'), **{k: bpy.data.collections.new('kit_' + k) for k in P.KITS}}
+    node = {'root': root, **{k: O[k] for k in ('turret', 'tow_launcher', 'tow_doors')}}; bpy.context.view_layer.update(); colls = {None: bpy.data.collections.new('m2a4_parts'), **{k: bpy.data.collections.new('kit_' + k) for k in P.KITS}}
     for c in colls.values(): col.children.link(c)
     def empty(name, at, parent, c):
         e = O.new(name, None); e.parent = parent; e.empty_display_size = .1; c.objects.link(e); bpy.context.view_layer.update(); e.matrix_world = Matrix.Translation(at); bpy.context.view_layer.update(); return e

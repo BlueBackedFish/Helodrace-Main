@@ -46,9 +46,9 @@ def recolour(c, material, level, track):
 
 
 # tones lighter (+) or darker (-) than a plain surface, by base node: separate things that lie on each other
-STEP = {88: 1, 76: 1, 77: 0, 66: -1, 71: -1, 49: -1, 172: 1, 124: 1, 118: 1, 128: 1, 129: 2, 131: 1, 101: 1, 103: 2, 149: 1, 255: 1, 256: 1, 205: 1, 187: 0, 178: 1, 182: 1, 160: 1, 164: 1,
+STEP = {88: 1, 76: 1, 77: 0, 66: -1, 71: -1, 49: -1, 172: 1, 124: 1, 118: 1, 128: 1, 129: 2, 131: 1, 101: 1, 103: 2, 255: 1, 256: 1, 205: 1, 187: 0, 178: 1, 182: 1, 160: 1, 164: 1,
         **{k: 1 for k in range(92, 98)}, **{k: -1 for k in range(223, 235)}, 209: 1, 210: 1, 188: 1, 193: 1}
 SLOPES = (48,)                                                   # hull: every face that looks up at all is one slope, or slivers of wall tone stay on the shoulders
 NAMES = {169: 'turret', 163: 'gun', 168: 'coax', 154: 'tow_launcher', 158: 'tow_doors', 23: 'track_left', 47: 'track_right', 191: 'ramp_plate', 194: 'ramp_door', 48: 'hull', 88: 'turret_shell',
-         149: 'tow_box', 161: 'gun_barrel', 101: 'civ_mount', 103: 'civ_head', 129: 'gunner_sight', 0: 'track_belt_left', 24: 'track_belt_right', 221: 'side_plate_right', 222: 'side_plate_left',
+         161: 'gun_barrel', 101: 'civ_mount', 103: 'civ_head', 129: 'gunner_sight', 0: 'track_belt_left', 24: 'track_belt_right', 221: 'side_plate_right', 222: 'side_plate_left',
          113: 'antenna_right', 140: 'antenna_left', 143: 'antenna_stub', 77: 'bustle_basket', 172: 'exhaust_cover', 67: 'driver_hatch', 115: 'commander_hatch', 124: 'gunner_hatch'}
