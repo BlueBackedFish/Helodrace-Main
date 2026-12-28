@@ -1,11 +1,11 @@
 {
  "triangles_by_variant": {
-  "hgc": 6428,
+  "hgc": 6396,
   "rws": 5844,
   "gp": 5548
  },
  "triangles_by_kit": {
-  "gpk": 704,
+  "gpk": 672,
   "plate": 120,
   "hatch": 148,
   "spare": 324,

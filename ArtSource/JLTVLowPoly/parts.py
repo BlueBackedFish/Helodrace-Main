@@ -218,7 +218,8 @@ add('hatch_bar', box(-.05, .05, -.80, -.30, rz + .07, rz + .115), 'dark:2', 'hat
 # ---------------------------------------------------------------- Objective Gunner Protection Kit (turns with the ring); sizes estimated from photographs
 Z0, H = rz + .05, .60
 base = disc(.565, rz + .02, Z0 + .005); recess(base, facing(base, (0, 0, 1)), .07, .03, wall='hole', floor='hole'); base.S = {}; add('gpk_ring', base, 'dark:2', 'turret', 'gpk')
-LO, HI = [(.27, .57), (.57, .30), (.60, -.38), (.36, -.80)], [(.30, .54), (.60, .27), (.628, -.36), (.48, -.619)]
+# the oblique front panels stop short of the ammunition box of the M2HB (0.42 m to port), the shields stand before the opening
+LO, HI = [(.44, .417), (.57, .30), (.60, -.38), (.36, -.80)], [(.47, .387), (.60, .27), (.628, -.36), (.48, -.619)]
 LO += [(-x, y) for x, y in LO[::-1]]; HI += [(-x, y) for x, y in HI[::-1]]
 def thin(P, d):
     """Open path moved inwards (to the left hand of the walk from the starboard front round the back)."""
@@ -232,14 +233,15 @@ def wall_pane(i, u0, u1, v0, v1):
     a, b, c, d = (np.array(g3(p, z)) for p, z in ((LO[i], Z0), (LO[i + 1], Z0), (HI[i + 1], Z0 + H), (HI[i], Z0 + H))); at = lambda u, v: (a * (1 - u) + b * u) * (1 - v) + (d * (1 - u) + c * u) * v
     n = np.cross(b - a, d - a); n /= np.linalg.norm(n); n *= np.sign(n[:2] @ ((a + b)[:2] - np.array((0, 2 * ry)))); P = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
     m = loft([[at(*p) - n * .01 for p in P], [at(*p) + n * .045 for p in P]]).outward(); recess(m, facing(m, n), .035, .02); m.S = {}; return m
-pair('gpk_window_front', wall_pane(0, .18, .86, .40, .86), 'gpk:3', 'turret', 'gpk'); pair('gpk_window_side', wall_pane(1, .26, .76, .38, .88), 'gpk:3', 'turret', 'gpk'); pair('gpk_window_back', wall_pane(2, .16, .84, .38, .86), 'gpk:3', 'turret', 'gpk')
+pair('gpk_window_side', wall_pane(1, .26, .76, .38, .88), 'gpk:3', 'turret', 'gpk'); pair('gpk_window_back', wall_pane(2, .16, .84, .38, .86), 'gpk:3', 'turret', 'gpk')
 def shield():
     """Gun shield half: a tall plate ahead of the wall, slot for the gun at its inner edge."""
     P = [(.05, .02), (.47, .02), (.47, .52), (.40, .76), (.12, .76), (.12, .44), (.05, .36)]; f = lambda x, z, d: (x, ry + .86 - .24 * x - .10 * z + d, Z0 + z)
     m = loft([[f(*p, 0) for p in P], [f(*p, .035) for p in P]]).outward(); q = [(.13, .09), (.42, .09), (.42, .36), (.13, .36)]
     g = loft([[f(*p, .02) for p in q], [f(*p, .075) for p in q]]).outward(); recess(g, facing(g, (.2, 1, 0)), .035, .02); g.S = {}; return m, g
 p, g = shield(); pair('gpk_shield', p, 'gpk:3', 'turret', 'gpk'); pair('gpk_shield_window', g, 'gpk:4', 'turret', 'gpk')
-pair('gpk_shield_arm', box(.20, .27, ry + .50, ry + .80, Z0, Z0 + .07), 'dark:2', 'turret', 'gpk'); add('gpk_cradle', box(-.06, .06, ry + .50, ry + .68, Z0, Z0 + .30).outward().add(box(-.27, .27, ry + .50, ry + .60, Z0, Z0 + .06).outward()), 'dark:2', 'turret', 'gpk')
+pair('gpk_cheek', prism([(ry + .40, Z0), (ry + .745, Z0), (ry + .695, Z0 + .50), (ry + .37, Z0 + .57)], 'x', .435, .468), 'gpk:2', 'turret', 'gpk')          # closes the side between wall and shield, outside the box
+pair('gpk_shield_arm', box(.20, .27, ry + .42, ry + .80, Z0, Z0 + .07), 'dark:2', 'turret', 'gpk'); add('gpk_cradle', box(-.06, .06, ry + .50, ry + .68, Z0, Z0 + .355).outward().add(box(-.27, .27, ry + .50, ry + .60, Z0, Z0 + .06).outward()), 'dark:2', 'turret', 'gpk')
 add('gpk_ledge', prism([(-.72, Z0 + .02), (-.97, Z0 + .02), (-.97, Z0 + .12), (-.72, Z0 + .20)], 'x', -.36, .36).move((0, ry, 0)), 'gpk:3', 'turret', 'gpk')
 
 # ---------------------------------------------------------------- running gear
