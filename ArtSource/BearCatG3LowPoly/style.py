@@ -21,6 +21,7 @@ SCHEMES = {
     'black': dict(COMMON, paint=tones((.93, .965, 1), 34, 112), grip=rgb('2a2c2f'), metal=rgb('6d7072')),
     'olive': dict(COMMON, paint=tones((.965, 1, .74), 42, 148), grip=rgb('3b3e34')),
 }
+DEFAULT = 'black'             # the user's choice, 2026-12-28; the .obj and .blend open with it
 FLUSH = ('port_', 'window_', 'hinge_', 'door_', 'fuel_door', 'side_handrail', 'back_flash')         # lie on a wall: no bright top edge, it would be a stub from above
 ROLE = (-2, -1, 0, 1, 1, 2)                                                 # paint:N -> steps off the strip's tone
 TAG = {'glass': 'glass:0', 'wall': 'dark:1', 'hole': 'dark:1', 'black': 'dark:0', 'cabin': 'dark:3', 'floor': 'dark:4', 'bench': 'dark:4', 'jamb': 'dark:1', 'edge': 'dark:1',

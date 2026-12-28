@@ -57,7 +57,7 @@ for name, pal in style.SCHEMES.items():
     im = images[name] = bpy.data.images.new(f'bearcat_g3_{name}', W, W); im.pixels.foreach_set(px.ravel()); im.filepath_raw = os.path.join(OUT, f'bearcat_g3_{name}.png'); im.file_format = 'PNG'; im.save(); im.pack(); im.use_fake_user = True
 mat = bpy.data.materials.new('bearcat_g3'); mat.use_nodes = True; nt = mat.node_tree
 bs = nt.nodes['Principled BSDF']; bs.inputs['Roughness'].default_value = 1; bs.inputs['Metallic'].default_value = 0
-tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = images['tan']; tx.interpolation = 'Closest'; nt.links.new(tx.outputs[0], bs.inputs['Base Color'])
+tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = images[style.DEFAULT]; tx.interpolation = 'Closest'; nt.links.new(tx.outputs[0], bs.inputs['Base Color'])
 mat.use_backface_culling = True
 
 col = bpy.context.scene.collection; root = bpy.data.objects.new('bearcat_g3', None); col.objects.link(root); node = {}
@@ -102,7 +102,7 @@ def choose(ws):
 for scheme, im in images.items():
     tx.image = im
     for k, ws in VARIANTS.items(): choose(ws); bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, f'bearcat_g3_{k}_{scheme}.glb'), export_format='GLB', export_yup=True, use_selection=True)
-tx.image = images['tan']; choose(KITS)
+tx.image = images[style.DEFAULT]; choose(KITS)
 bpy.ops.wm.obj_export(filepath=os.path.join(OUT, 'bearcat_g3.obj'), export_selected_objects=True, export_materials=True, path_mode='STRIP', forward_axis='NEGATIVE_Z', up_axis='Y', export_triangulated_mesh=False)
 bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'bearcat_g3.blend'), compress=True)

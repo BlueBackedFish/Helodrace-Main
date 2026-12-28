@@ -13,12 +13,12 @@
 ```powershell
 & "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" -b --factory-startup -P ArtSource/BearCatG3LowPoly/build_model.py
 & "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" -b --factory-startup -P ArtSource/BearCatG3LowPoly/verify_model.py
-& "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" -b --factory-startup -P ArtSource/BearCatG3LowPoly/sprite_render.py -- .temp/bearcat_layers tan
+& "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" -b --factory-startup -P ArtSource/BearCatG3LowPoly/sprite_render.py -- .temp/bearcat_layers black
 python ArtSource/BearCatG3LowPoly/sprite_compose.py .temp/bearcat_layers
 python ArtSource/BearCatG3LowPoly/compare_sheet.py ArtSource/BearCatG3LowPoly/sprite ArtSource/BearCatG3LowPoly/sprite
 ```
 
-`sprite_render.py`는 색(`tan`, `black`, `olive`)마다 한 번씩 돌린다. 세 개를 동시에 돌려도 된다. `compare_sheet.py`는 세 색의 그림이 다 있어야 한다.
+`sprite_render.py`는 색(`black`, `tan`, `olive`)마다 한 번씩 돌린다. 경광등 층은 `tan`에서 나온다. 세 개를 동시에 돌려도 된다. `compare_sheet.py`는 세 색의 그림이 다 있어야 한다.
 
 | 파일 | 내용 |
 |---|---|
@@ -55,7 +55,7 @@ python ArtSource/BearCatG3LowPoly/compare_sheet.py ArtSource/BearCatG3LowPoly/sp
 
 - `../MH60MLowPoly`의 2026-12-28 사용자 결정을 따른다. 이어진 면은 한 색(띠 단위), 유리는 `#33424a`, 야한 노란 표식 없음. `../AGENTS.md`의 높이 채색·부품 둘레 경계선 규칙과 부딪치는 곳은 이 최근 결정을 따랐다.
 - 옆면에 붙은 총안 덮개·창틀·경첩은 윗변을 밝게 칠하지 않는다(`style.FLUSH`). 위에서 보면 짧은 토막선으로 남기 때문이다.
-- `tan`은 MH-60M DAP과 같은 따뜻한 FDE, `black`은 푸른 기가 도는 검정, `olive`는 올리브다. 형상·UV·명도 단계는 같고 팔레트만 다르다. **어느 색을 쓸지는 아직 사용자가 정하지 않았다.**
+- `tan`은 MH-60M DAP과 같은 따뜻한 FDE, `black`은 푸른 기가 도는 검정, `olive`는 올리브다. 형상·UV·명도 단계는 같고 팔레트만 다르다. **2026-12-28 사용자가 `black`(검정)으로 정했다.** 게임에 연결할 때는 `_black_` 그림을 쓴다. `.obj`와 `.blend`도 검정이 기본이다(`style.DEFAULT`). `tan`과 `olive`는 고르지 않은 시안이며 비교용으로 남겨 두었다.
 
 ## 게임 그림
 
