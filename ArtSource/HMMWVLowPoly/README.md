@@ -1,7 +1,7 @@
 # HMMWV M998A1 로우폴리와 업그레이드 (새로 모델링)
 
 `../BearCatG3LowPoly`와 같은 방식의 험비. 2026-12-28 사용자 요청("험비를 만들자"). 원본을 줄이지 않고 **레퍼런스로만 보고 새로 만들었다**.
-아직 게임에 연결하지 않았다. `Textures/`와 Def, C#은 건드리지 않았다.
+2026-12-28에 Lobos Arsenal에 연결했다(`Helodrace-LobosArsenal/Docs/HMMWV/README.md`). `package_game.py`가 그쪽 `Textures/Vehicles/HMMWV/`를 만든다.
 
 - 레퍼런스: `Downloads/hmmwv-m998a1-soft-top.zip`의 FBX(천 덮개를 씌운 4인승 M998A1). 단면과 정투영 렌더에서 치수를 읽어 `parts.py`에 직접 적었다. 원본의 꼭짓점·면·텍스처는 복사하지 않았다. 일련번호와 표식은 옮기지 않았다.
 - 업그레이드 레퍼런스(2026-12-28): `Downloads/m1097-avenger-usa.zip`(어벤저)과 `Downloads/hmmwv-m998-humvee-photo-scan.zip`(4도어 하드캡 사진 스캔). 둘 다 축거를 3.30 m로 맞춰 치수만 읽었다. 스캔은 지붕과 적재함 안쪽이 비어 있거나 뭉개져 있어 지붕은 평평하게, 적재함은 열린 것으로 정했다.
@@ -31,6 +31,7 @@ python ArtSource/HMMWVLowPoly/compare_sheet.py ArtSource/HMMWVLowPoly/sprite Art
 | `style.py` | 세 가지 색과 채색 규칙 |
 | `sprite_view.py`, `sprite_render.py`, `sprite_compose.py` | 게임 그림의 시점·배율, 렌더, 윤곽선과 축소 |
 | `verify_model.py`, `compare_reference.py` | GLB 재검사, 레퍼런스와 윤곽 비교 |
+| `package_game.py` | `tan` 그림을 Lobos Arsenal 텍스처와 업그레이드 아이콘으로 옮긴다. 포탑은 회전축을 캔버스 한가운데로 맞춘다 |
 | `preview.py`, `compare_sheet.py` | 비스듬히 본 3D 렌더, 비교판 |
 | `model/` | `hmmwv_<변형>_<색>.glb` 13개, `.obj` / `.blend`, 색마다 256px 텍스처, `report.json`, `preview.png`, `preview_upgrades.png`, `preview_m1151.png` |
 | `sprite/` | 1024px 투명 PNG 78개와 `preview_schemes.png`(색 비교), `preview_upgrades.png`(업그레이드 비교), `preview_m1151.png`(M1151 무장 비교), `preview_compare.png`(다른 기체와 크기 비교) |
