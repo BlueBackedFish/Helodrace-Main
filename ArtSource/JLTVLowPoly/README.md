@@ -80,7 +80,8 @@ python ArtSource/JLTVLowPoly/package_game.py
 - M2HB를 `gun_mount`에 얹어 메시가 겹치는지 계산했다(`gun_check.py`). 고각 −10~45°(정면), 선회 30°마다 고각 −10·0·20°에서 총 본체는 방패·벽·차체·안테나와 겹치지 않는다. 탄통은 20°까지 겹치지 않고 **25°부터 좌현 방패에 닿는다**(그 사이는 재지 않았다). 총가와 총 받침이 맞닿는 것은 의도한 것이다.
   - 이 검사로 고친 것: 탄통이 좌현 앞벽과 창을 뚫어 양쪽 앞벽을 짧게 하고 그 창을 뺐다. 대신 바깥쪽에 옆판을 세웠다. 총 아래로 5 cm 비어 있던 총가를 높였다.
 - 같은 소스로 세 번 빌드해 GLB 9개, OBJ·MTL, 색별 PNG, `report.json`이 바이트까지 같음을 확인했다. `.blend`는 저장할 때마다 내부 값이 달라진다.
-- 하지 않은 것: 게임 안 확인, Blockbench에서 열기.
+- Lobos Arsenal에서 여섯 방향, 돌린 포탑, 세 가지 지붕을 게임 화면으로 확인했다.
+- 하지 않은 것: Blockbench에서 열기.
 
 ```powershell
 & "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" -b --factory-startup -P ArtSource/JLTVLowPoly/gun_check.py -- .temp/jltv_gun
