@@ -23,7 +23,11 @@ PALETTE = {
 }
 ROLE = (-2, -1, 0, 0, 1, 1, 1, 2)                                          # paint:N -> steps off the strip's tone
 RAISED = ('gearbox_fairing', 'engine_deck', 'engine_intake', 'exhaust', 'jammer_base', 'fin', 'gearbox_tail', 'tail_rotor_mount')
-LOW = ('m299', 'm310', 'step_fairing', 'flir', 'strut_fairing', 'wing_strut')
+LOW = ('step_fairing', 'flir', 'strut_fairing', 'wing_strut')
+# The wing is lighter than the fuselage; what hangs under it is dark, so that only the missiles are tan behind the wing. Tones of upward faces, others are one step darker.
+WING = ('wing_root', 'wing_arm', 'wing_spar', 'wing_tip')
+PYLON = 'paint:1'
+LAUNCHER = {'yoke': 'paint:1', 'web': 'paint:0', 'electronics': 'paint:2', 'rails': 'dark:2', 'lugs': 'dark:2', 'wires': 'dark:3'}
 
 
 TAG = {'glass': 'glass:0', 'wall': 'dark:1', 'hole': 'dark:2', 'black': 'dark:0', 'cabin': 'dark:3', 'floor': 'dark:4', 'jamb': 'paint:0', 'vane': 'dark:4',
@@ -104,8 +108,11 @@ def paint(part, tag, p, n, s):
     elif base == 'step_fairing' and top:
         i = 1
     if ramp == 'paint' and n[2] > .05 and base in ('gearbox_fairing', 'engine_deck') and (side or not top): i = 2   # from above, side details would be stubs on the slopes
+    hung = PYLON if base.startswith('pylon') else LAUNCHER[base.split('_')[1]] if base.startswith(('m299', 'm310')) else None
+    if hung: ramp, i = hung.split(':'); return PALETTE[ramp][max(0, int(i) - (n[2] < .3))]
     if ramp == 'paint':
-        if base.startswith(('wing_root', 'wing_arm', 'wing_spar', 'wing_tip', 'pylon', 'stabilator')) and n[2] > .3: lit = 6
+        if base.startswith(WING) and n[2] > .3: lit = 8
+        elif base.startswith('stabilator') and n[2] > .3: lit = 6
         elif base in ('gearbox_fairing', 'engine_deck'): lit = 6 if s[2] > .74 else 3
         elif tag == 'hull': lit = 6 if s[2] > .74 else 4 if s[2] > .05 else 3 if s[2] > -.5 else 1
         else: lit = 6 if s[2] > .25 else 3 if s[2] > -.25 else 1

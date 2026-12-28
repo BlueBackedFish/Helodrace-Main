@@ -3,7 +3,7 @@ above (nose up) and from both sides. The near wing of a side view is a layer of 
 import json, math, os, sys
 import bpy
 from mathutils import Matrix, Quaternion, Vector
-HERE = os.path.dirname(os.path.abspath(__file__)); GLB, OUT = sys.argv[sys.argv.index('--') + 1:][:2]; os.makedirs(OUT, exist_ok=True)
+HERE = os.path.dirname(os.path.abspath(__file__)); GLB, OUT = map(os.path.abspath, sys.argv[sys.argv.index('--') + 1:][:2]); os.makedirs(OUT, exist_ok=True)
 v = json.load(open(os.path.join(HERE, '..', 'MH60M', 'style.json')))['view']; C, ppm = v['canvas'], v['pixels_per_meter']
 sys.path.insert(0, HERE); from sprite_view import CENTRE_Y, CENTRE_Z, NEAR, VIEWS
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=GLB); O = bpy.data.objects; s = bpy.context.scene
