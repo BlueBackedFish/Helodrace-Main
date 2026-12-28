@@ -3,7 +3,7 @@
 2026-12-28 사용자 요청: "MLRS 모델 레퍼런스로 잡고 만들어 보자. 대신 이건 기존 브래들리 잘라서 조정하는 방식으로 차체 만들고 하이마스 발사관 가져오는 방식으로 일관성 유지하자".
 
 차체는 `../M2A4LowPoly`의 브래들리를 스크립트로 잘라 M993으로 고쳤고, 로켓 포드와 발사대 부품은 `../M142HIMARSLowPoly`에서 가져왔다. 두 폴더의 파일은 수정하지 않았다.
-게임 Def·C#·`Textures/`에는 아직 연결하지 않았다.
+게임 차량은 Helodrace-LobosArsenal의 `HDA_M270MLRS`(`Defs/Vehicles/M270.xml`, `Docs/M270/README.md`)이고, 그림은 `package_game.py`가 옮긴다.
 
 ![브래들리, HIMARS, M270](model/preview_family.png)
 
@@ -75,6 +75,7 @@ python $d/sprite_compose.py .temp/m270_layers
 | `check_model.py` | GLB를 다시 열어 메시, 움직이는 부분, 간섭을 검사 |
 | `preview.py`, `preview_family.py` | 자세별 미리보기, 세 차량 비교 |
 | `sprite_view.py`, `sprite_render.py`, `sprite_compose.py` | 게임 그림의 시점, 층별 렌더, 윤곽선과 포드 층 분리 |
+| `package_game.py` | 그림을 896px로 잘라 Lobos Arsenal `Textures/Vehicles/M270/`에 쓰고, Def에 넣을 크기와 회전축을 찍는다(1칸 = 1.34 m) |
 | `model/` | `m270.glb`, `m270_empty.glb`(포드 없음), `.obj` / `.blend` / `.png`, `report.json`, `clearance.json`, 미리보기 |
 | `sprite/` | 게임 그림 1024px, `layers.json`, 미리보기 |
 
@@ -139,7 +140,7 @@ HIMARS나 M2A4 폴더의 모델을 고친 뒤 다시 빌드하면 이 모델도 
 | 발사대 | 0.915 | 0.960 | 0.829 |
 
 - 옆모습 차이는 바퀴 사이로 보이는 차체 바닥 높이, 궤도 앞뒤의 처진 모양, 궤도 안쪽 돌기, 엔진 상자 뒤의 작은 장비에서 난다. 발사대 앞모습은 레퍼런스가 발사관 사이까지 막혀 있고 회전 받침이 더 두꺼워서 낮다.
-- 확인하지 않은 것: 게임 안 표시, Blockbench에서 열기.
+- 게임 안 표시는 Lobos Arsenal의 `M270GameSmoke.cs`로 확인한다. Blockbench에서는 열어 보지 않았다.
 
 ## 단순화·차이
 
