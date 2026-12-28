@@ -86,7 +86,7 @@ python ArtSource/MATVLowPoly/compare_sheet.py ArtSource/MATVLowPoly/sprite ArtSo
 ## 채색
 
 - 이어진 면은 한 색, 유리는 `#33424a`. 실존 부대 표식·번호판·상표는 없다.
-- `tan`(기본)은 MH-60M DAP과 같은 따뜻한 FDE, `olive`는 BearCat의 올리브, `mixed`는 올리브 차체에 FDE 보닛이다. `mixed`는 [실제 사진][mix]에 있는 조합이다. **사용자 선택 대기 중.**
+- `tan`(기본)은 MH-60M DAP과 같은 따뜻한 FDE, `olive`는 BearCat의 올리브, `mixed`는 올리브 차체에 FDE 보닛이다. `mixed`는 [실제 사진][mix]에 있는 조합이다. **2026-12-28 사용자가 `tan`(따뜻한 FDE)으로 정했다.** 게임에 연결할 때는 `_tan_` 그림을 쓴다. `olive`와 `mixed`는 고르지 않은 시안이며 비교용으로 남겨 두었다.
 
 ## 게임 그림
 
