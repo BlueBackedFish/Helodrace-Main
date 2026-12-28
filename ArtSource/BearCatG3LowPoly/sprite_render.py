@@ -1,5 +1,5 @@
 """blender -b --factory-startup -P sprite_render.py -- out_dir scheme [variant ...]     Flat renders at twice the master size, one per layer:
-body, turret (ring and hatch lid) and, for the police variant, the lenses of the warning lights."""
+body, turret (ring and hatch lid) and, for the tan police variant, the body without the warning light lenses; sprite_compose.py takes their layer from the difference."""
 import os, sys
 import bpy
 from mathutils import Matrix, Vector
@@ -17,15 +17,11 @@ for variant in VARIANTS or ('police', 'field', 'slick'):
     lens = lambda o: o.name.startswith(('lightbar_lens', 'pod_front_lens', 'pod_back_lens', 'back_flash_l', 'back_flash_r', 'grille_flash'))
     layers = {'body': [o for o in parts if not up(o)]}
     if variant == 'slick': layers['turret'] = [o for o in parts if up(o)]                      # the same on every variant
-    if variant == 'police': layers['lights'] = [o for o in parts if lens(o)]
+    if variant == 'police' and SCHEME == 'tan': layers['unlit'] = [o for o in parts if not up(o) and not lens(o)]      # the lenses are the same in every scheme
     for view, (right, above) in VIEWS.items():
         r, u = Vector(right), Vector(above); back = r.cross(u); at = Vector(CENTRE)
         cam.matrix_world = Matrix.Translation(at + back * 100) @ Matrix((r, u, back)).transposed().to_4x4()
         for layer, on in layers.items():
             if view == 'top' and layer != 'turret': continue
             for o in parts: o.hide_render = o not in on
-            hold = layer == 'lights'                         # the rest of the vehicle still hides lenses on the far side
-            for o in parts:
-                o.is_holdout = hold and o not in on
-                if o.is_holdout: o.hide_render = False
             s.render.filepath = os.path.join(OUT, f'{variant}_{SCHEME}_{view}_{layer}.png'); bpy.ops.render.render(write_still=True)

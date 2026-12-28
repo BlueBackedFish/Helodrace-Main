@@ -28,7 +28,10 @@ def shrink(a, k=2):
 
 
 def job(args):
-    src, dst, layer = args; im = Image.open(src).convert('RGBA'); out = np.zeros((CANVAS, CANVAS, 4), np.uint8); box = im.getchannel('A').getbbox()
+    src, dst, layer = args; im = Image.open(src).convert('RGBA'); out = np.zeros((CANVAS, CANVAS, 4), np.uint8)
+    if layer == 'unlit':                                                                 # what the lenses change is what can be seen of them
+        lit = np.array(Image.open(src.replace('_unlit', '_body')).convert('RGBA')); lit[np.abs(lit.astype(int) - np.array(im)).max(-1) < 24] = 0; im = Image.fromarray(lit, 'RGBA')
+    box = im.getchannel('A').getbbox()
     if box:                                                                              # only the part that is drawn, on even pixels
         m = 2 * LINE.get(layer, 0) + 4; x0, y0 = (max(0, (v - m) // 2 * 2) for v in box[:2]); x1, y1 = (min(2 * CANVAS, (v + m) // 2 * 2) for v in box[2:]); im = im.crop((x0, y0, x1, y1))
         if layer in LINE:
@@ -41,9 +44,8 @@ def main(src, out, only=''):
     os.makedirs(out, exist_ok=True); todo = []
     for f in sorted(os.listdir(src)):
         variant, scheme, view, layer = re.match(r'(\w+)_(\w+)_(\w+)_(\w+)\.png', f).groups()
-        name = {'body': f'{variant}_{scheme}', 'turret': f'turret_{scheme}', 'lights': f'lights_{scheme}'}[layer]
-        if layer == 'lights' and scheme != 'tan': continue                              # the lenses have the same colours in every scheme
-        if only in ('', scheme): todo.append((os.path.join(src, f), os.path.join(out, f"HD_BearCatG3_{name.replace('lights_tan', 'lights')}_{view}.png"), layer))
+        name = {'body': f'{variant}_{scheme}', 'turret': f'turret_{scheme}', 'unlit': 'lights'}[layer]
+        if only in ('', scheme): todo.append((os.path.join(src, f), os.path.join(out, f'HD_BearCatG3_{name}_{view}.png'), layer))
     with ProcessPoolExecutor(4) as ex: list(ex.map(job, todo))
     print(len(todo), 'sprites; turret axis in master pixels right of / above the middle:', {v: tuple(round(q, 1) for q in project((0, -.85, 2.38), v)) for v in ('east', 'west', 'north', 'south')}, 'pixels per metre', round(PPM, 2))
 
