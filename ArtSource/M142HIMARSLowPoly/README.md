@@ -1,7 +1,7 @@
 # M142 HIMARS 로우폴리 (새로 모델링)
 
 `../MH60MLowPoly`와 같은 방식으로 만든 M142 HIMARS. 레퍼런스를 줄여서 고친 것이 아니라 **레퍼런스로만 보고 새로 만들었다**(2026-12-28 사용자 요청).
-게임 Def·C#·`Textures/`에는 아직 연결하지 않았다.
+게임에는 Lobos Arsenal의 `HDA_M142HIMARS`로 들어가 있다(`Helodrace-LobosArsenal/Docs/M142/README.md`). 그림을 바꾸면 `package_game.py`로 옮긴다.
 
 - 레퍼런스: `Downloads/mlrs-m142-himars/source/MLRS M142 HIMARS.obj`(2,182,635 삼각형). 치수를 읽어 `parts.py`에 직접 적었다. 원본의 꼭짓점·면·텍스처는 복사하지 않았다.
 - 레퍼런스에는 단위가 없다. 차폭 약 2.4 m, 로켓 포드 길이 약 4 m에 맞춰 3.43 원본 단위 = 1 m로 읽었다. 이렇게 읽은 전체 길이는 약 7.8 m다.
@@ -28,6 +28,7 @@ python $d/sprite_compose.py .temp/himars_layers
 | `pose.py` | 발사대 선회·고각과 그에 맞는 승강 잭 자세 |
 | `check_model.py` | GLB를 다시 열어 메시와 움직이는 부분을 검사 |
 | `sprite_view.py`, `sprite_render.py`, `sprite_compose.py` | 게임 그림의 시점, 층별 렌더, 윤곽선 |
+| `package_game.py` | 그림을 Lobos Arsenal 텍스처로 옮기고 `drawSize`, `renderProperties`를 찍는다 |
 | `preview_schemes.py` | 색 시안과 게임에 있는 헬기 그림 비교 이미지 |
 | `model/` | `himars.glb`(포드 있음, 8,600 삼각형), `himars_empty.glb`(포드 없음, 7,520), `.obj` / `.blend` / `.png`, `report.json`, 미리보기 |
 | `sprite/` | 게임 그림 1024px, `layers.json`(회전축의 픽셀 위치), 미리보기 |
@@ -75,7 +76,7 @@ python $d/sprite_compose.py .temp/himars_layers
 | 발사대 | 0.975 | 0.955 | 0.912 |
 
 - 발사대 앞모습이 낮은 것은 레퍼런스의 발사대가 차체 중심에서 약 2 cm 치우쳐 있어서다. 이 모델은 가운데에 맞췄다.
-- 확인하지 않은 것: 게임 안 표시, Blockbench에서 열기.
+- 확인하지 않은 것: Blockbench에서 열기.
 
 ## 단순화·차이
 
