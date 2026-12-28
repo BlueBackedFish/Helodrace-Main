@@ -1,0 +1,32 @@
+"""python compare_reference.py ref.npz [out.png]     Outline overlap (IoU) with the reference, 5 mm per pixel. ref.npz: T = its triangles (n, 3, 3) in
+metres, nose +Y, dumped from the FBX with Blender; the reference itself is not kept in the repository."""
+import sys
+sys.dont_write_bytecode = True
+import numpy as np
+from PIL import Image, ImageDraw
+import parts as P
+Z = np.load(sys.argv[1]); R = Z['T']
+mine = [(p, np.array([[p['mesh'].V[i] for i in (f[0], f[k], f[k + 1])] for f, _ in p['mesh'].F for k in range(1, len(f) - 1)])) for p in P.PARTS]
+VIEWS = {'side': (1, 2), 'front': (0, 2), 'top': (0, 1)}; LO, HI, K = np.array((-1.9, -3.5, -.1)), np.array((1.9, 3.2, 3.5)), 200
+
+
+def mask(T, a, b):
+    im = Image.new('1', (int((HI[a] - LO[a]) * K), int((HI[b] - LO[b]) * K))); d = ImageDraw.Draw(im); q = (T[:, :, (a, b)] - LO[[a, b]]) * K
+    for t in q: d.polygon([tuple(p) for p in t], 1)
+    return np.array(im)[::-1]
+
+
+def solid(q): return np.concatenate([t for p, t in mine if q(p)])
+def report(name, A, B, sheet=None):
+    out = []
+    for v, (a, b) in VIEWS.items():
+        x, y = mask(A, a, b), mask(B, a, b); out.append(f'{v} {(x & y).sum() / (x | y).sum():.3f}')
+        if sheet is not None: sheet.append(np.where((x & y)[..., None], (150, 150, 150), np.where(x[..., None], (220, 60, 50), np.where(y[..., None], (50, 90, 220), (255, 255, 255)))).astype(np.uint8))
+    print(name, ' '.join(out))
+
+
+S = []; report('with the US fit', R, solid(lambda p: True))
+base = lambda p: p['kit'] is None and not p['name'].startswith('antenna_')              # without what was added for the US fit
+report('without it', R, solid(base), S)
+if len(sys.argv) > 2:                                                  # red = only the reference, blue = only the model
+    g = Image.new('RGB', (S[0].shape[1] + S[1].shape[1], S[2].shape[1] + S[0].shape[0]), 'white'); g.paste(Image.fromarray(S[0]), (0, 0)); g.paste(Image.fromarray(S[1]), (S[0].shape[1], 0)); g.paste(Image.fromarray(np.rot90(S[2], -1).copy()), (0, S[0].shape[0])); g.save(sys.argv[2])
