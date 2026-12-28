@@ -258,6 +258,7 @@ DAMAGE = {                                                        # broken part:
     'brat_headlight_left_broken': ('brat_headlight_l', 'brat_headlight_lamp_l'), 'brat_headlight_right_broken': ('brat_headlight_r', 'brat_headlight_lamp_r'),      # the raised ones of the reactive armour
     'smoke_launchers_broken': tuple(f'base_{i}' for i in (78, 79, 80, 81, 82, 83, 84, 85, 86, 87)),
 }
+BREAKS = {'brat_headlight_left': ('BRAT_F_02', 'BRAT_F_09', 'BRAT_F_17', 'BRAT_F_18'), 'brat_headlight_right': ('BRAT_F_01', 'BRAT_F_03', 'BRAT_F_10', 'BRAT_F_15')}      # what goes with a module that blows up: the four each headlight stands on
 ONE = (('hull', 'engine_deck', 'engine_deck_broken'), *((p,) for p in ('BRAT_L_', 'BRAT_R_', 'BRAT_LL_', 'BRAT_RL_', 'BRAT_F_')))      # names (beginnings, for the tiles) that count as one part when lines are drawn between parts
 def same(names): return [[n for n in names if n in g or len(g) == 1 and n.startswith(g[0])] for g in ONE]
 TRACK_SPLIT, GROUND = .83, -.063                                  # where the front half of a belt meets the rear half; underside of the belt

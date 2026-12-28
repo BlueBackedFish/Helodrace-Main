@@ -14,7 +14,7 @@ was = load(base); M = load(NAME); O = bpy.data.objects
 assert len(bpy.data.materials) == 1 and len(bpy.data.images) == 1 and not bpy.data.actions, 'one material, one picture, no animation'
 hull, turret = [{o.name for o in O[n].children_recursive if o.type == 'MESH'} for n in ('wreck_hull', 'wreck_turret')]; assert hull | turret == set(M) and not hull & turret
 assert (O['wreck_turret'].matrix_world.translation - Vector(rep['turret_pivot'])).length < 1e-3; assert sum(len(f) - 2 for _, F in M.values() for f in F) == rep['triangles'] and not rep['warnings'], rep['warnings']
-want = [k for k in W.BROKEN[state] if full or not k.startswith('ifl_')]; assert {n for n in M if n.endswith('_broken')} == set(want); assert not [n for n in W.GONE[state] if n in M] and not [n for k in want for n in P.DAMAGE[k] if n in M]
+want = [k for k in W.BROKEN[state] if full or not k.startswith('ifl_')] + [k + '_broken' for k, on in P.BREAKS.items() if full and any(n not in M for n in on)]; assert {n for n in M if n.endswith('_broken')} == set(want); assert not [n for n in W.GONE[state] if n in M] and not [n for k in want for n in P.DAMAGE[k] if n in M]
 low = {n: min(v.z for v in V) for n, (V, _) in M.items()}; floor = min(v.z for V, _ in was.values() for v in V); assert min(low.values()) > floor - .02, ('under the ground', {n: z for n, z in low.items() if z <= floor - .02}, floor)
 for q in W.PARTS[state]:
     V, F = M[q['name']]; key = [tuple(round(c, 4) for c in v) for v in V]; e = {}

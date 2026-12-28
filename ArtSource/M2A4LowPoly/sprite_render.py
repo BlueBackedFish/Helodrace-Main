@@ -54,7 +54,7 @@ ids = lambda m: sorted(ID[o.name] for o in m); pics, order, check = {}, {}, {}
 for h in HALVES: pics['track_' + h] = {f'{t}{w}': (f'gear{t}{w}', ids(GEAR['track_' + h][t] | GEAR['suspension_' + h][w])) for t in (0, 1) for w in (0, 1)}      # state: track broken, suspension broken
 for D, p in ((SKIRT, 'skirt'), (DECK, 'engine'), (FIT, 'fit'), (RAISED, 'raised')): pics |= {k: {str(b): (f'{p}{b}', ids(m[b])) for b in (0, 1)} for k, m in D.items()}
 for k in ('ramp', 'roof_hatch'): pics[k]['open'] = ('fit_open', ids(FIT[k][0]))
-BATCH = {}; UNDER = {TILES[n] for n in ('BRAT_F_10', 'BRAT_F_15', 'BRAT_F_17', 'BRAT_F_18') if n in TILES}      # the feet of the raised headlights stand in the gaps of these
+BATCH = {}; UNDER = {TILES[n] for v in P.BREAKS.values() for n in v if n in TILES}      # the feet of the raised headlights stand in the gaps of these
 for n, (row, col) in P.TILES.items():                              # neighbours in different pictures, so that none hides a part of another
     if n in TILES: BATCH.setdefault(f'tile{row}{col % 2}', set()).add(TILES[n]); pics[n] = {'0': (f'tile{row}{col % 2}', [ID[n]])}
 def swing(on): turned('roof_hatch_hinge', 'X', 100 * on); turned('ramp', 'X', 90 * on)
@@ -92,5 +92,5 @@ for k, (m, node, turn) in MOVING.items():
     for o, w in extra.items(): o.matrix_world = w
     if isinstance(node, str): turned(node)
     d = at - pivot; parts[k] = dict(offset_pixels=[round(d.x * C / UNITS, 2), round(-d.y * C / UNITS, 2)], rest_degrees=turn[1] if turn and turn[0] == 'Z' else 0)
-json.dump(dict(canvas=C, units=UNITS, elevation=ELEVATION, turret_pivot_pixels={d: info['hull_' + d] for d in order}, parts=parts, order=order, removes={k: v for k, v in REMOVES.items() if v}, modules=modules, pictures=pics, turret_ids=turret_ids,
+json.dump(dict(canvas=C, units=UNITS, elevation=ELEVATION, turret_pivot_pixels={d: info['hull_' + d] for d in order}, parts=parts, order=order, removes={k: v for k, v in REMOVES.items() if v}, breaks={n: k for k, v in P.BREAKS.items() for n in v if n in TILES}, modules=modules, pictures=pics, turret_ids=turret_ids,
                check=CHECK, hull_ids=ids(hull), same_ids=[[ID[n] for n in g] for g in P.same(ID)]), open(os.path.join(OUT, 'layers.json'), 'w'))

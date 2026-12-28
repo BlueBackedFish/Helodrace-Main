@@ -699,5 +699,15 @@
    "BRAT_RL_14",
    "BRAT_RL_15"
   ]
+ },
+ "breaks": {
+  "BRAT_F_02": "brat_headlight_left",
+  "BRAT_F_09": "brat_headlight_left",
+  "BRAT_F_17": "brat_headlight_left",
+  "BRAT_F_18": "brat_headlight_left",
+  "BRAT_F_01": "brat_headlight_right",
+  "BRAT_F_03": "brat_headlight_right",
+  "BRAT_F_10": "brat_headlight_right",
+  "BRAT_F_15": "brat_headlight_right"
  }
 }

@@ -109,8 +109,8 @@ DIRS = {'north': None, 'east': Image.ROTATE_270, 'south': Image.ROTATE_180, 'wes
 HALVES = [f'{a}_{b}' for a in ('left', 'right') for b in ('front', 'rear')]; LIGHTS = ['brat_headlight_left', 'brat_headlight_right'] if PRE.endswith('_full') else ['headlight_left', 'headlight_right']
 def on_hull(t, d, broken=(), opened=(), lost=()):
     """Every outline, then the hull, what is on it in the order of layers.json, and the turret. broken: names like track_left_front, skirt_right_rear, suspension_left_front,
-    engine, ramp; opened: ramp, roof_hatch; lost: reactive armour modules. A broken skirt takes its modules along."""
-    f = Image.new('RGBA', (C, C)); gone = set(lost) | {n for k in broken for n in L['removes'].get(k, ())}; b = lambda n: str(int(n in broken)); k = [(H[d][0], H[d][1], (0, 0))]
+    engine, ramp; opened: ramp, roof_hatch; lost: reactive armour modules. A broken skirt takes its modules along, a lost module the headlight on it."""
+    f = Image.new('RGBA', (C, C)); gone = set(lost) | {n for k in broken for n in L['removes'].get(k, ())}; broken = {*broken, *(L['breaks'][n] for n in gone if n in L['breaks'])}; b = lambda n: str(int(n in broken)); k = [(H[d][0], H[d][1], (0, 0))]
     for n in L['order'][d]:
         if n not in gone: k.append(R[n, 'open' if n in opened else b(n) + b(n.replace('track', 'suspension')) if n.startswith('track') else b(n), d])
     for i in (1, 0):
@@ -133,7 +133,7 @@ if __name__ == '__main__':
     for k, d in DIR.items():
         if k != 'brat' or full: os.makedirs(d, exist_ok=True)
     for d, (fill, line) in H.items(): save(fill, os.path.join(OUT, f'{PRE}_{d}.png')); save(line, os.path.join(OUT, f'{PRE}_{d}_outline.png'))
-    index = {k: v | dict(pictures={}) for k, v in MODULES.items()}
+    index = {k: v | ({'breaks': L['breaks'][k]} if k in L['breaks'] else {}) | dict(pictures={}) for k, v in MODULES.items()}
     for (k, b, d), r in R.items():                                         # what the hull hides altogether has no picture
         if not r: continue
         if k in MODULES:                                                   # cut to what is there; x, y: lower left corner on the canvas, from the lower left, as in the game's list

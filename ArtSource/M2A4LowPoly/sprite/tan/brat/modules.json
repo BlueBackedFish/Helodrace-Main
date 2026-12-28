@@ -13,6 +13,7 @@
     -0.5145,
     -0.8575
    ],
+   "breaks": "brat_headlight_right",
    "pictures": {
     "north": {
      "x": 647,
@@ -51,6 +52,7 @@
     -0.5145,
     -0.8575
    ],
+   "breaks": "brat_headlight_left",
    "pictures": {
     "north": {
      "x": 344,
@@ -89,6 +91,7 @@
     -0.5145,
     -0.8575
    ],
+   "breaks": "brat_headlight_right",
    "pictures": {
     "north": {
      "x": 609,
@@ -317,6 +320,7 @@
     -0.5145,
     -0.8575
    ],
+   "breaks": "brat_headlight_left",
    "pictures": {
     "north": {
      "x": 381,
@@ -355,6 +359,7 @@
     -0.5145,
     -0.8575
    ],
+   "breaks": "brat_headlight_right",
    "pictures": {
     "north": {
      "x": 609,
@@ -545,6 +550,7 @@
     -0.5145,
     -0.8575
    ],
+   "breaks": "brat_headlight_right",
    "pictures": {
     "north": {
      "x": 647,
@@ -621,6 +627,7 @@
     -0.5145,
     -0.8575
    ],
+   "breaks": "brat_headlight_left",
    "pictures": {
     "north": {
      "x": 381,
@@ -659,6 +666,7 @@
     -0.5145,
     -0.8575
    ],
+   "breaks": "brat_headlight_left",
    "pictures": {
     "north": {
      "x": 344,

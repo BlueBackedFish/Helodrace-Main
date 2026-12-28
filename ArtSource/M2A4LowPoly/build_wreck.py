@@ -37,6 +37,8 @@ def build(state):
         mid = {o.name: sum((o.matrix_world @ v.co for v in o.data.vertices), Vector()) / len(o.data.vertices) for o in O if o.name.startswith(row)}
         out = [n for i, n in enumerate(sorted(mid, key=lambda n: (round(mid[n].y, 1), mid[n].z, mid[n].x))) if n not in gone and W.LOST[state](row, i, mid[n])]; gone |= set(out)
         if mid: lost[row] = f'{len(out)}/{len(mid)}'
+    for k, on in P.BREAKS.items():                                # a headlight goes with any module under it
+        if gone & set(on): use.append(k + '_broken'); gone.discard(k + '_broken'); gone |= {n for q in P.DAMAGE[k + '_broken'] if q in O for n in under(q)}
     of = {'barrel': under('gun_barrel'), 'ramp': under('ramp'), 'roof': under('roof_hatch_hinge'), 'lid': {'gunner_hatch', 'base_126'}}; mesh = [o for o in O if o.type == 'MESH' and o.name not in gone]
     im = bpy.data.images[0]; new, shift, pot = texture(im)
     # --- everything flat under two nodes, vertices in world coordinates
