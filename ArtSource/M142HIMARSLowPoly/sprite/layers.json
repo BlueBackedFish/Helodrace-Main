@@ -1,0 +1,78 @@
+{
+ "canvas": 1024,
+ "draw_size_cells": 8,
+ "pixels_per_metre": 100.5,
+ "outline_px": 8,
+ "elevation_deg": 64,
+ "raised_launcher_deg": 45,
+ "order": [
+  "hull",
+  "launcher"
+ ],
+ "pivots": {
+  "north": {
+   "turntable": [
+    512.0,
+    749.9
+   ],
+   "elevation_hinge": [
+    512.0,
+    819.1
+   ],
+   "pod": [
+    512.0,
+    645.4
+   ]
+  },
+  "south": {
+   "turntable": [
+    512.0,
+    262.7
+   ],
+   "elevation_hinge": [
+    512.0,
+    186.5
+   ],
+   "pod": [
+    512.0,
+    304.5
+   ]
+  },
+  "east": {
+   "turntable": [
+    241.0,
+    506.3
+   ],
+   "elevation_hinge": [
+    160.0,
+    502.8
+   ],
+   "pod": [
+    322.4,
+    475.0
+   ]
+  },
+  "west": {
+   "turntable": [
+    783.0,
+    506.3
+   ],
+   "elevation_hinge": [
+    864.0,
+    502.8
+   ],
+   "pod": [
+    701.6,
+    475.0
+   ]
+  }
+ },
+ "top": {
+  "launcher": "turntable axis in the middle of the canvas, nose up",
+  "pod": "pod centre in the middle",
+  "turntable_on_hull_top": [
+   512.0,
+   783.0
+  ]
+ }
+}
