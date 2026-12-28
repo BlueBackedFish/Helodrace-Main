@@ -1,6 +1,6 @@
 # M1A2 SEPv3가 공용 레이어 렌더러에 요구하는 것
 
-2026-12-29 정리. 아스날에는 아직 아무것도 넣지 않았고, 넣는 작업은 사용자가 그림을 확정한 뒤에 한다. `../M8AGSLowPoly/sprite/layers.json`과 현재 `BradleyRenderer`, `BradleyArtDef`를 읽고 비교했다.
+2026-12-29에 연결하기 전에 정리한 것이다. 같은 날 아스날에 연결했고, 어떻게 풀었는지는 맨 아래에 있다. 게임 쪽 설명은 아스날의 `Docs/VehicleVisuals.md`에 있다. `../M8AGSLowPoly/sprite/layers.json`과 현재 `BradleyRenderer`, `BradleyArtDef`를 읽고 비교했다.
 
 각도는 포탑 정면이 0도, 시계 방향이 +다. 거리는 칸(1.34 m)이고 (오른쪽, 앞) 순서다.
 
@@ -77,24 +77,15 @@
 
 ## 파일 형식
 
-지금 그림은 기본형이 전체 캔버스, 키트가 왼쪽 위 기준으로 잘린 그림이다. 렌더러 형식이 정해지면 거기 맞춰 잘라 내보내는 스크립트를 이 폴더에 만든다. 렌더러가 이쪽 형식에 맞출 필요는 없다.
+`game_export.py`가 이 폴더의 그림을 아스날 형식(잘린 그림, 왼쪽 아래 기준 자리)으로 바꿔 내보낸다.
 
-## 커밋된 공용 렌더러와 맞춰 본 결과
+## 아스날에 연결한 방법
 
-2026-12-29 XM8 세션의 답을 옮긴 것이다. M1A2 그림으로 돌려 본 적은 없다. 코드는 `Helodrace-LobosArsenal`의 `Source.Vehicles/VehicleLayerArt.cs`, `VehicleKits.cs`(커밋 de70d9c, d344237, 83b38e6), 형식은 `Docs/VehicleVisuals.md`, 예시는 `Defs/Vehicles/M8Art.xml`이다.
-
-| 요구 | 지원 | 연결할 때 할 일 |
-|---|---|---|
-| 자식 포탑 여럿 | 됨 | 묶음마다 `parent`, `turret`(`loaderMg`, `crows`), `axis`를 준다. `citv`와 `jammer`는 포탑 묶음에 넣는다 |
-| 윤곽선을 모두 먼저 그리기 | 안 됨 | `VehicleLayerRenderer.Draw`가 묶음을 하나씩 끝내서 자식의 윤곽선이 포탑 위에 나온다. M8 모습이 바뀌지 않게 Def 설정으로 추가하고 M8 검사를 다시 돌린다 |
-| 묶음별 캔버스 크기 | 됨 | `canvas` 1536, `direction` 없는 view 하나 |
-| 키트 AND, NOT | 됨 | `when`에 `tusk2,!trophy`처럼 쓴다. `tusk1`은 `tusk2` 업그레이드의 선행 조건으로 둔다 |
-| 타일 104장 | 됨 | 그리는 비용은 재지 않았다. M8은 41장이다 |
-| 스커트와 함께 사라지는 타일 | 그림만 | 방호는 M1A2 전용 comp에서 타일 체력을 0으로 만든다. 가리기만 하면 스커트를 고칠 때 타일이 되살아난다 |
-| 키트별 잔해 | 됨 | 상태마다 여섯 항목을 `tusk2,trophy`부터 조건 없는 것까지 차례로 둔다. `yaw`는 시계 방향이라 유폭 108, 전소는 비운다. 포탑 그림에 `_outline.png`를 합쳐 한 장으로 낸다 |
-| 키트별 사격 범위 | 안 됨 | 조준 문제라 M1A2 코드에서 처리한다. 제한할지는 사용자가 정한다 |
-
-- 타일은 M1A2 전용 comp가 `IVehicleReactiveArmor`와 `IVehicleLayerState`로 제공한다. 차량에서 첫 `IVehicleReactiveArmor`만 쓰이고 `ReactiveModule`도 하나라서, 고치지 않으면 `arat1`과 `arat2`의 성능을 다르게 줄 수 없다.
-- 열린 해치는 같은 comp가 플래그를 주고 레이어의 `when`으로 고른다.
-- `x`, `y`는 잘린 그림의 왼쪽 아래 모서리를 캔버스 왼쪽 아래부터 센 값이다. 이 폴더의 `kit_places`는 왼쪽 위 기준이라 바꿔야 한다.
-- `trophyLeft`, `trophyRight`, `gunM2`를 차량 부품으로 두면 키트가 없어도 맞을 수 있다. 키트 모듈로 두면 달았을 때만 있지만 차량 부품은 아니다.
+| 요구 | 방법 |
+|---|---|
+| 자식 포탑 여럿, 묶음별 캔버스, 키트 AND·NOT, 키트별 잔해 | M8과 같은 레이어 Def. `citv`와 `jammer`는 포탑 묶음에 있다 |
+| 윤곽선을 모두 먼저 그리기 | 레이어 Def의 `outlinesFirst`. M8은 끈 채다 |
+| 타일 104장, 겹친 타일, 스커트와 함께 사라지는 타일 | `CompVehicleReactiveTiles`. ARAT-1과 ARAT-2가 서로 다른 모듈을 쓴다. 스커트를 고쳐도 타일은 돌아오지 않는다 |
+| `trophyLeft`, `trophyRight`, `gunM2` | 키트 모듈. 달았을 때만 있다 |
+| 열린 해치 | `CompM1A2` |
+| 키트별 사격 범위 | 제한하지 않았다. 그림에서 총이 방패 위로 겹쳐 지나간다. 제한할지는 사용자가 정한다 |

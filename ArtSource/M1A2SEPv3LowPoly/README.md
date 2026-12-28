@@ -96,6 +96,14 @@ pwsh wrecks.ps1
 
 `sprites.ps1`은 `-Views`와 `-Share base|kits`로, `wrecks.ps1`은 `-State burnt|blown`으로 바뀐 것만 다시 렌더한다. 이때 `-Temp`에 전에 쓴 폴더를 준다.
 
+## 게임에 넣기
+
+```powershell
+python game_export.py C:/Users/human/Documents/GitHub/Helodrace-LobosArsenal
+```
+
+`sprite/`의 그림을 아스날의 `Textures/Vehicles/M1A2SEPv3`와 `Defs/Vehicles/M1A2SEPv3Art.xml`로 옮긴다. 그 텍스처 폴더에 있던 다른 그림은 지운다. `--tiles`를 붙이면 아무것도 쓰지 않고 반응장갑 타일, 구획, 무기의 자리만 찍는다. 축이나 포구가 바뀌면 이 값으로 `M1A2SEPv3.xml`을 맞춘다. 게임 쪽 설명은 아스날의 `Docs/VehicleVisuals.md`에 있다.
+
 ## 검사한 것
 
 - 모든 부품이 닫혀 있고 뒤집힌 면이 없다. GLB를 다시 열어 이름, 부모, 피벗을 확인했다.
@@ -109,4 +117,4 @@ pwsh wrecks.ps1
 
 - 장전수 M240과 CROWS는 제자리에서 다 돌지 못한다. 시계 방향을 +로 하면 M240이 닿지 않는 정면 구간은 방패가 없을 때 -130 ~ +50도, TUSK에서 -50 ~ +20도다. CROWS는 방패가 없으면 한 바퀴, TUSK에서 -110 ~ +110도다. 닿는 곳은 `RENDERER_NEEDS.md`에 있다. 사격 범위를 제한하는 처리는 하지 않았다.
 - 장전수 해치는 M240이 정면을 볼 때 20-50도 구간에서 총을 스친다. 완전히 열린 상태는 닿지 않는다.
-- 게임 안 확인, 도색(위장 패턴) 적용, 아스날 연결은 하지 않았다.
+- 도색(위장 패턴)은 적용하지 않았다.
