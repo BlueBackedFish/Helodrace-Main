@@ -32,8 +32,8 @@ namespace Helodrace
         private const float MissileDrawSize = 2.28f;
         private const float MissileOutlineDrawSize = 2.85f;
         private const int RotorFrameTicks = 2;
-        // The rotor frames are the transport's without the yellow bands, drawn for a camera at 64 degrees; stretched back
-        // to a circle here.
+        // The rotor frames share the canvas of the transport's, drawn for a camera at 64 degrees; stretched back to a
+        // circle here.
         private static readonly Vector2 RotorSize = new Vector2(16f, 17.802f);
         private static readonly Vector2 RotorTextureOffset = new Vector2(-1.312f, -1.2f);
         private static readonly Vector2 SideRotorSize = new Vector2(16f, 12.588f);

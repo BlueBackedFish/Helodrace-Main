@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.join(HERE, '..', '..'); T = os.path.join(REPO, 'Textures')
 import arms
-from sprite_view import CENTRE_Y, CENTRE_Z, SIDE_ELEVATION, VIEWS, project
+from sprite_view import CENTRE_Y, CENTRE_Z, HUB_SPAN, SIDE_ELEVATION, VIEWS, project
 SRC = sys.argv[1]; OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(T, 'Effects', 'CAS', 'MH60M'); os.makedirs(OUT, exist_ok=True)
 v = json.load(open(os.path.join(HERE, '..', 'MH60M', 'style.json')))['view']; C, ppm, W = v['canvas'], v['pixels_per_meter'], v['outline_pixels_1024']
 CELL = C / v['draw_size_cells']; M = ppm / CELL                                # canvas pixels per map cell, cells per metre
@@ -76,7 +76,7 @@ for sd, k in ((1, 'r'), (-1, 'l')):
     for name, s, _, p in arms.MOUNTS:
         rails.append(dict(z=round(p[2], 3), fire=order.index(f'{name}_{k}'), at=(round(sd * (st[s] + p[0]) * M, 3), round((p[1] - CENTRE_Y) * M - ALONG, 3), round((p[2] - CENTRE_Z) * M, 3))))
 rails.sort(key=lambda r: (r['z'], r['at'][0]))
-# main rotor: the spinning frames of the transport sprite, drawn for a camera at 64 degrees; stretched back to a circle
+# the rotor frames keep the canvas of the transport's, seen by a camera at 64 degrees; stretched back to a circle
 HUB = (0, round(-CENTRE_Y * M, 3), round((3.7 - CENTRE_Z) * M, 3)); hub = v['hub_pixel']
 
 
@@ -89,11 +89,33 @@ def rotor_plane(view):
 def on_screen(p, view): return project((p[0], p[1] + CENTRE_Y, p[2] + CENTRE_Z), view)       # same turn for an offset in cells
 
 
+# main rotor, for the DAP only: the blades of parts.py (distance from the axis, leading and trailing edge offset in metres), turning counter-clockwise
+PLAN = ((.3, .17, .355), (5.55, .17, .355), (5.60, .17, .405), (7.00, .17, .405), (7.05, .17, .355), (7.44, .17, .355), (8.03, -.10, .60))
+SMEAR, STEPS, Z = 22, 110, 3                             # degrees behind the blade, in this many steps; supersampling
+def fade(f): return 1 - f * f * (3 - 2 * f)
+
+
+def rotor_head(turn):
+    """The cross-shaped rotor head, smeared like the blades, over the dark swashplate."""
+    a = np.array(Image.open(os.path.join(SRC, 'hub.png')).convert('RGBA'), np.float32) / 255; a[..., :3] *= a[..., 3:]; n = len(a); w = [fade(s / SMEAR) for s in range(SMEAR + 1)]
+    planes = [Image.fromarray(a[..., i]) for i in range(4)]
+    o = sum(w[s] * np.stack([np.array(p.rotate(turn - s, Image.BILINEAR)) for p in planes], -1) for s in range(SMEAR + 1)) / sum(w)
+    o *= np.minimum(1.25, 1 / np.maximum(o[..., 3:], 1e-6)); o[..., :3] /= np.maximum(o[..., 3:], 1e-6)
+    r = .5 / HUB_SPAN * n; g = Image.new('RGBA', (n, n)); ImageDraw.Draw(g).ellipse((n / 2 - r, n / 2 - r, n / 2 + r, n / 2 + r), fill='#1f1f1f')
+    g.alpha_composite(Image.fromarray((np.clip(o, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA')); return g
+
+
 def rotor_frame(k):
-    """Frame k of the transport's rotor without its yellow bands, for the DAP only."""
-    a = np.array(Image.open(os.path.join(T, f'Effects/Aircraft/MH60M/HD_MH60M_{k}Fly.png')).convert('RGBA')).astype(float); c = a[..., :3]
-    w = np.clip((c[..., 0] - c[..., 2] - 3) / 20, 0, 1)[..., None]; a[..., :3] = c * (1 - w) + 58 * w; a[..., 3] *= .9
-    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
+    """Four blades with their smear and paler after-images half way between, squashed for a camera at 64 degrees like the transport's frames."""
+    q = math.sin(math.radians(v['elevation_deg'])); turn = 45 + 22.5 * (k - 1); smears = []; edge = [(r, a) for r, a, _ in PLAN] + [(r, -b) for r, _, b in PLAN[::-1]]
+    for first, peak in ((0, 229), (45, 113)):
+        im = Image.new('L', (C * Z, C * Z)); g = ImageDraw.Draw(im); smears.append(im)
+        for step in range(STEPS, -1, -1):                # faintest first, the blade itself last
+            for blade in range(4):
+                a = math.radians(turn + first + 90 * blade - SMEAR * step / STEPS); c, s = math.cos(a), math.sin(a)
+                g.polygon([((hub[0] + (r * c - w * s) * ppm) * Z, (hub[1] - (r * s + w * c) * ppm * q) * Z) for r, w in edge], fill=round(peak * fade(step / STEPS)))
+    f = Image.new('RGBA', (C, C), (58, 58, 58, 0)); f.putalpha(Image.fromarray(np.maximum(*map(np.array, smears))).resize((C, C), Image.LANCZOS))
+    w, h = round(HUB_SPAN * ppm), round(HUB_SPAN * ppm * q); f.alpha_composite(rotor_head(turn).resize((w, h), Image.LANCZOS), (round(hub[0] - w / 2), round(hub[1] - h / 2))); return f
 
 
 rotors = [rotor_frame(k) for k in (1, 2, 3, 4)]

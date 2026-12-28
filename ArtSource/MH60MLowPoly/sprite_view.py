@@ -1,6 +1,7 @@
 """Cameras of the close air support sprite. Aircraft axes in metres: x starboard, y nose, z up."""
 import math
 CENTRE_Y, CENTRE_Z = -2.0, 1.8        # aircraft point in the middle of every sprite; the rotor axis is at y = 0
+HUB_SPAN = 4                          # metres across the picture of the rotor head
 SIDE_ELEVATION = 45                   # degrees above the horizon for the side views
 s, c = math.sin(math.radians(SIDE_ELEVATION)), math.cos(math.radians(SIDE_ELEVATION))
 # name: (screen right, screen up, side of the aircraft that faces the camera)

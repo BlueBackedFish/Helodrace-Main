@@ -5,7 +5,7 @@ import bpy
 from mathutils import Matrix, Quaternion, Vector
 HERE = os.path.dirname(os.path.abspath(__file__)); GLB, OUT = map(os.path.abspath, sys.argv[sys.argv.index('--') + 1:][:2]); os.makedirs(OUT, exist_ok=True)
 v = json.load(open(os.path.join(HERE, '..', 'MH60M', 'style.json')))['view']; C, ppm = v['canvas'], v['pixels_per_meter']
-sys.path.insert(0, HERE); from sprite_view import CENTRE_Y, CENTRE_Z, NEAR, VIEWS
+sys.path.insert(0, HERE); from sprite_view import CENTRE_Y, CENTRE_Z, HUB_SPAN, NEAR, VIEWS
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=GLB); O = bpy.data.objects; s = bpy.context.scene
 O['mh60m'].scale = (1 / .875,) * 3
 for n, a in (('gun_r', 90), ('gun_l', -90)):             # the door miniguns are fixed forward on a DAP
@@ -27,3 +27,8 @@ for name, (right, up, side) in VIEWS.items():
         if not on: continue
         for o in seen: o.hide_render = o not in on
         s.render.filepath = os.path.join(OUT, f'{name}_{layer}.png'); bpy.ops.render.render(write_still=True)
+# the rotor head without blades, from above; sprite_compose.py smears it
+for o in O:
+    if o.type == 'MESH': o.hide_render = o.parent.name != 'main_rotor' or o.name in ('mast', 'swashplate', 'blade_1', 'blade_2', 'blade_3', 'blade_4')
+cam.matrix_world = Matrix.Translation((0, 0, 100)); cam.data.ortho_scale = HUB_SPAN; s.render.resolution_x = s.render.resolution_y = round(4 * HUB_SPAN * ppm)
+s.render.filepath = os.path.join(OUT, 'hub.png'); bpy.ops.render.render(write_still=True)
