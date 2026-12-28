@@ -12,7 +12,7 @@ ALL = P.PARTS + D.BROKEN; paint = {p['name']: style.paint(p) for p in ALL}; colo
 for i, c in enumerate(colours): img[:, 4 * i:4 * i + 4, :3] = np.array(c) / 255
 im = bpy.data.images.new('m8_palette', W, 4); im.pixels.foreach_set(img.ravel()); im.filepath_raw = os.path.join(OUT, 'm8_palette.png'); im.file_format = 'PNG'; im.save(); im.pack()
 mat = bpy.data.materials.new('m8'); mat.use_nodes = True; nt = mat.node_tree; bs = nt.nodes['Principled BSDF']; bs.inputs['Roughness'].default_value = 1; tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = im; tx.interpolation = 'Closest'; nt.links.new(tx.outputs[0], bs.inputs['Base Color'])
-coll = {k: bpy.data.collections.new(n) for k, n in ((None, 'm8_parts'), ('l2', 'kit_l2'), ('l3', 'kit_l3'), ('damage', 'damage'))}
+coll = {k: bpy.data.collections.new(n) for k, n in ((None, 'm8_parts'), ('l3', 'kit_l3'), ('damage', 'damage'))}
 for c in coll.values(): scene.collection.children.link(c)
 node = {'root': O.new('m8', None)}; at = {'root': np.zeros(3)}      # an axis is called <node>_axis: hatches and guns are names of parts
 for n, (p, by) in P.NODE.items(): node[n] = O.new(n + '_axis', None); node[n].parent = node[by]; at[n] = np.array(p, float); node[n].location = (at[n] - at[by]) * K; node[n].empty_display_size = .1

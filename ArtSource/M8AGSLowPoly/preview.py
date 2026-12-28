@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image
 from sprite import grow
 OUT = os.path.abspath(sys.argv[1]); L = json.load(open(os.path.join(OUT, 'layers.json'))); C, TC, MC = (L['canvas'][k] for k in ('hull', 'turret', 'mg')); DIRS = ('north', 'east', 'south', 'west'); TURN = dict(north=0, east=-90, south=180, west=90); GROUND = (138, 143, 128, 255); _im = {}
-KIT = {'level1': (), 'level2': ('l2',), 'level3': ('l2', 'l3')}
+KIT = {'level1': (), 'level3': ('l3',)}
 
 
 def meets(rule, broken): return all(all(k not in broken for k in t.lstrip('!').split('+')) != t.startswith('!') for t in rule.split(',')) if rule else True

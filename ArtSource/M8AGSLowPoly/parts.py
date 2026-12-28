@@ -9,8 +9,7 @@ NODE = {                                     # name: (where it turns, what carri
     'loader_hatch': ((0, .66, 2.41), 'turret'), 'gunner_hatch': ((.615, .44, 2.41), 'turret'), 'commander_hatch': ((.436, -.95, 2.55), 'turret'),
     'mg_ring': ((.436, -.635, 2.41), 'turret'), 'm2hb': ((.436, .11, 2.90), 'mg_ring'),
 }
-KITS = ('l2', 'l3')                          # LEVEL 2: plates, tiles and screens. LEVEL 3: the blocks on top of them
-LEVELS = {'level1': (), 'level2': ('l2',), 'level3': ('l2', 'l3')}
+LEVELS = {'level1': (), 'level3': ('l3',)}    # the bare vehicle, and the kit with all add-on armour. The user dropped LEVEL 2 (2026-12-29)
 PARTS = []
 
 
@@ -260,7 +259,7 @@ add('commander_hinge', join(box(CX - .045, CX + .045, -.97, -.80, 2.545, 2.585),
 
 # main gun
 def mantlet(o=0., x0=-.49, x1=.70):
-    """Wedge across the front; lower on the gunner's side. o: grown by so much (the plate of LEVEL 2)."""
+    """Wedge across the front; lower on the gunner's side. o: grown by so much (the plate of LEVEL 3)."""
     P = lambda x, tip, top, back: [(x, 1.645, 1.745 - o * .2), (x, 1.69, 1.745 - o * .2), (x, tip + o, 1.96), (x, back + .02 + o, top + o), (x, 1.645, top + o)]
     return join(loft([P(x0, 1.74, 2.235, 1.65), P(x0 + .15, 1.895, 2.24, 1.66), P(.29, 1.895, 2.24, 1.66)]), loft([P(.288, 1.895, 2.08, 1.80), P(x1 - .13, 1.895, 2.08, 1.80), P(x1, 1.74, 2.08, 1.69)]))
 add('mantlet', mantlet(), 'gun', step=1)
@@ -293,26 +292,26 @@ def browning():
 add('m2hb', browning(), 'm2hb', 'm2hb', tone='barrel')
 add('m2hb_ammo', join(box(-.03, .30, -.05, .12, 2.80, 2.97), box(-.04, .31, -.06, .13, 2.965, 2.99, '1'), box(.30, .364, -.02, .09, 2.90, 2.98, 'metal')), 'm2hb', 'm2hb_ammo', step=0)
 
-# ---------------------------------------------------------------- LEVEL 2: plates, glacis tiles, skirts, screens
+# ---------------------------------------------------------------- LEVEL 3: plates, glacis tiles, skirts, screens
 def seams(m, d, tag=''):
     """Only the outer face of a tile is painted; its edges are dark, so that the joints read from every side."""
     k = facing(m, d); m.F = [(f, (t or tag) if i == k else 'gap') for i, (f, t) in enumerate(m.F)]; m.S = {}; return m
 
 
 G = .011
-add('l2_nose', prism([(2.86, 1.06), (2.92, 1.06), (2.995, 1.0), (2.73, .535), (2.63, .535)], 'x', -.82, .82), unit='l2_nose', kit='l2', step=1)
+add('l3_nose', prism([(2.86, 1.06), (2.92, 1.06), (2.995, 1.0), (2.73, .535), (2.63, .535)], 'x', -.82, .82), unit='l3_nose', kit='l3', step=1)
 for s, f in SIDES:
-    add(f'l2_glacis_rail_{s}', f(patch(GLACIS, [(.45, 1.23), (1.09, 1.23), (1.09, 2.90), (.37, 2.90), (.37, 2.18), (.40, 1.80), (.45, 1.78)], -.02, .05)), unit='l2_plates', kit='l2', tone='gap')
+    add(f'l3_glacis_rail_{s}', f(patch(GLACIS, [(.45, 1.23), (1.09, 1.23), (1.09, 2.90), (.37, 2.90), (.37, 2.18), (.40, 1.80), (.45, 1.78)], -.02, .05)), unit='l3_plates', kit='l3', tone='gap')
     for i, (x0, x1, y0, y1, a, b) in enumerate(((.355, 1.10, 2.555, 2.945, .165, .165), (.355, 1.10, 2.178, 2.555, .165, .165), (.378, 1.13, 1.79, 2.178, .165, .165), (.435, 1.11, 1.20, 1.79, .06, .155)), 1):
         P = [(x0 + G, y0 + G), (x1 - G, y0 + G), (x1 - G, y1 - G), (x0 + G, y1 - G)]; t = patch(GLACIS, P, .05, .165)
         if a != b: t.V[4][2] = t.V[5][2] = glacis(y0) + a; t.V[6][2] = t.V[7][2] = glacis(y1) + b; t = join(loft([[t.V[k] for k in range(4)], [t.V[4], t.V[5], t.V[6], t.V[7]]]))
-        add(f'l2_glacis_{s}_{i}', f(seams(t, (0, 0, 1))), unit=f'l2_glacis_{s}_{i}', kit='l2', step=1)
+        add(f'l3_glacis_{s}_{i}', f(seams(t, (0, 0, 1))), unit=f'l3_glacis_{s}_{i}', kit='l3', step=1)
     top = [(-.99, 1.10), (2.48, 1.10), (2.44, 1.15), (1.0, 1.488), (-.99, 1.488)]
-    add(f'l2_side_{s}', f(prism(top, 'x', 1.14, 1.195)), unit='l2_plates', kit='l2')
-    add(f'l2_deck_{s}', f(patch(SLOPE, [(.57, -1.93), (1.17, -1.93), (1.11, -1.26), (.57, -1.26)], -.01, .028)), unit='l2_plates', kit='l2', step=1)
-add('l2_glacis_rail_middle', patch(GLACIS, [(-.31, 2.40), (.31, 2.40), (.31, 2.90), (-.31, 2.90)], -.02, .05), unit='l2_plates', kit='l2', tone='gap')
-add('l2_glacis_middle', seams(patch(GLACIS, [(-.335, 2.38), (.335, 2.38), (.335, 2.945), (-.335, 2.945)], .05, .15), (0, 0, 1)), unit='l2_glacis_middle', kit='l2')
-pair('l2_headlight_*', lamp((-.09, -.04, .185)), 'l2_headlight_*', kit='l2', step=1)
+    add(f'l3_side_{s}', f(prism(top, 'x', 1.14, 1.195)), unit='l3_plates', kit='l3')
+    add(f'l3_deck_{s}', f(patch(SLOPE, [(.57, -1.93), (1.17, -1.93), (1.11, -1.26), (.57, -1.26)], -.01, .028)), unit='l3_plates', kit='l3', step=1)
+add('l3_glacis_rail_middle', patch(GLACIS, [(-.31, 2.40), (.31, 2.40), (.31, 2.90), (-.31, 2.90)], -.02, .05), unit='l3_plates', kit='l3', tone='gap')
+add('l3_glacis_middle', seams(patch(GLACIS, [(-.335, 2.38), (.335, 2.38), (.335, 2.945), (-.335, 2.945)], .05, .15), (0, 0, 1)), unit='l3_glacis_middle', kit='l3')
+pair('l3_headlight_*', lamp((-.09, -.04, .185)), 'l3_headlight_*', kit='l3', step=1)
 
 
 def screen(poly, axis, a, b, bars, w):
@@ -333,29 +332,29 @@ def screen(poly, axis, a, b, bars, w):
 side_screen = [(-2.94, 1.04), (-1.02, 1.04), (-1.02, 1.50), (-1.25, 1.50), (-1.95, 1.75), (-2.94, 1.75)]
 corner = [(1.28, -2.94), (1.355, -2.94), (1.355, -3.0), (1.27, -3.09), (.83, -3.09), (.83, -3.04), (1.24, -3.04), (1.28, -2.98)]
 for s, f in SIDES:
-    add(f'l2_screen_{s}', f(join(screen(side_screen, 'x', 1.29, 1.355, (1.145, 1.285, 1.425, 1.565), .075), prism(corner, 'z', 1.03, 1.74), *(box(1.20, 1.30, y, y + .05, z, z + .05, '-1') for y in (-2.70, -1.60) for z in (1.10,)))), unit=f'l2_screen_{s}', kit='l2')
+    add(f'l3_screen_{s}', f(join(screen(side_screen, 'x', 1.29, 1.355, (1.145, 1.285, 1.425, 1.565), .075), prism(corner, 'z', 1.03, 1.74), *(box(1.20, 1.30, y, y + .05, z, z + .05, '-1') for y in (-2.70, -1.60) for z in (1.10,)))), unit=f'l3_screen_{s}', kit='l3')
     edge = [(-1.017, .67), (.90, .67), (.90, 1.004), (-1.017, 1.004)]
-    add(f'l2_skirt_{s}_front', f(join(prism([(.921, .67), (1.82, .67), (1.82, 1.03), (.921, 1.03)], 'x', 1.285, 1.33), prism([(1.832, .67), (2.68, .67), (2.85, 1.03), (1.832, 1.03)], 'x', 1.285, 1.33))), unit=f'skirt_{s}_front', kit='l2')
-    add(f'l2_skirt_{s}_rear', f(join(prism([(.006, .67), (.909, .67), (.909, 1.03), (.006, 1.03)], 'x', 1.285, 1.33), prism([(-1.012, .67), (-.006, .67), (-.006, 1.03), (-1.012, 1.03)], 'x', 1.285, 1.33), screen([(-2.05, .67), (-1.02, .67), (-1.02, 1.035), (-2.30, 1.035)], 'x', 1.285, 1.335, (.745, .875), .07))), unit=f'skirt_{s}_rear', kit='l2')
+    add(f'l3_skirt_{s}_front', f(join(prism([(.921, .67), (1.82, .67), (1.82, 1.03), (.921, 1.03)], 'x', 1.285, 1.33), prism([(1.832, .67), (2.68, .67), (2.85, 1.03), (1.832, 1.03)], 'x', 1.285, 1.33))), unit=f'skirt_{s}_front', kit='l3')
+    add(f'l3_skirt_{s}_rear', f(join(prism([(.006, .67), (.909, .67), (.909, 1.03), (.006, 1.03)], 'x', 1.285, 1.33), prism([(-1.012, .67), (-.006, .67), (-.006, 1.03), (-1.012, 1.03)], 'x', 1.285, 1.33), screen([(-2.05, .67), (-1.02, .67), (-1.02, 1.035), (-2.30, 1.035)], 'x', 1.285, 1.335, (.745, .875), .07))), unit=f'skirt_{s}_rear', kit='l3')
 def rear_screen():
     q = screen([(-.80, .93), (.80, .93), (.80, 1.69), (-.80, 1.69)], 'y', -3.16, -3.20, (1.03, 1.17, 1.31, 1.45, 1.56), .07)
     return join(q, prism([(-3.16, .93), (-3.20, .93), (-3.02, .69), (-2.97, .69)], 'x', -.72, .72), *(box(x, x + .05, -3.17, -2.95, 1.0, 1.66, '-1') for x in (-.80, .75)))
-add('l2_screen_rear', rear_screen(), unit='l2_screen_rear', kit='l2')
+add('l3_screen_rear', rear_screen(), unit='l3_screen_rear', kit='l3')
 # turret and gun
-add('l2_mantlet', mantlet(.045, -.475, .685), 'gun', 'l2_mantlet', kit='l2', step=2)
+add('l3_mantlet', mantlet(.045, -.475, .685), 'gun', 'l3_mantlet', kit='l3', step=2)
 def on(quad, u0, u1, v0, v1, t):
     """Plate on a side of the shell: quad low rear, low front, high front, high rear; u along it, v up it."""
     a, b, c, d = (np.array(TV[q], float) for q in quad); at = lambda u, v: (a * (1 - u) + b * u) * (1 - v) + (d * (1 - u) + c * u) * v; q = [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)]
     q = q if newell(q)[0] * q[0][0] > 0 else q[::-1]; return slab(q, t)
-add('l2_cheek_left', on(('b7', 'b0', 'c0', 'c7'), .10, .96, .06, .97, .05), 'turret', 'l2_cheek_left', kit='l2', step=1); add('l2_cheek_right', on(('b2', 'b1', 'c1', 'c2'), .08, .96, .06, .88, .05), 'turret', 'l2_cheek_right', kit='l2', step=1)
-add('l2_roof_plate', patch(LEFT_FRONT, [(-.27, .64), (-.27, 1.52), (-.33, 1.52), (-.74, .71), (-.74, .69)][::-1], .0, .045), 'turret', 'l2_roof_plate', kit='l2', step=2)
+add('l3_cheek_left', on(('b7', 'b0', 'c0', 'c7'), .10, .96, .06, .97, .05), 'turret', 'l3_cheek_left', kit='l3', step=1); add('l3_cheek_right', on(('b2', 'b1', 'c1', 'c2'), .08, .96, .06, .88, .05), 'turret', 'l3_cheek_right', kit='l3', step=1)
+add('l3_roof_plate', patch(LEFT_FRONT, [(-.27, .64), (-.27, 1.52), (-.33, 1.52), (-.74, .71), (-.74, .69)][::-1], .0, .045), 'turret', 'l3_roof_plate', kit='l3', step=2)
 def turret_screen():
     lean = lambda z: -1.52 if z < 2.12 else -1.52 + (z - 2.12) * .45
     rows = [prism([(lean(z) - .035, z), (lean(z), z), (lean(z + .08), z + .08), (lean(z + .08) - .035, z + .08)], 'x', -.55, .82) for z in (1.80, 1.93, 2.06)]
     return join(prism([(-1.52, 1.79), (-1.50, 1.79), (-1.50, 2.14), (-1.52, 2.14)], 'x', -.56, .83, 'black'), *rows, *(box(x, x + .05, -1.53, -1.35, 1.85, 1.92, '-1') for x in (-.40, .60)))
-add('l2_turret_screen', turret_screen(), 'turret', 'l2_turret_screen', kit='l2')
+add('l3_turret_screen', turret_screen(), 'turret', 'l3_turret_screen', kit='l3')
 
-# ---------------------------------------------------------------- LEVEL 3: blocks on the hull sides and round the turret
+# ---------------------------------------------------------------- LEVEL 3, continued: blocks on the hull sides and round the turret
 def tabs(m, *T):
     for x0, x1, y0, y1, z in T: m.add(box(x0, x1, y0, y1, z - .02, z + .014, '1'))
     return m
@@ -375,8 +374,8 @@ add('l3_bracket_left', join(prism([(-.53, 1.60), (-.80, 1.02), (-1.02, .60), (-1
 add('l3_bracket_right', prism([(.745, 1.56), (.73, 1.50), (1.095, .55), (1.165, .36), (1.17, .17), (1.35, .19), (1.16, .62), (.98, 1.05)], 'z', 2.07, 2.11), 'turret', 'l3_brackets', kit='l3', step=-1)
 add('l3_smoke_right', smoke((1.20, .92, 2.21), 30, (0, .09)), 'turret', 'l3_smoke_right', kit='l3', step=2); add('l3_smoke_left', smoke((1.05, 1.02, 2.31), 30, (0, .09)).mirror(), 'turret', 'l3_smoke_left', kit='l3', step=2)
 
-BREAKS = {'l2_glacis_left_2': 'l2_headlight_left', 'l2_glacis_right_2': 'l2_headlight_right', 'l3_turret_left_2': 'l3_smoke_left', 'l3_turret_right_2': 'l3_smoke_right'}      # a module that goes takes along what is bolted on it
-INSTEAD = {'l2': {'headlight_left': 'l2_headlight_left', 'headlight_right': 'l2_headlight_right'}, 'l3': {'smoke_left': 'l3_smoke_left', 'smoke_right': 'l3_smoke_right'}}      # what a kit moves somewhere else
+BREAKS = {'l3_glacis_left_2': 'l3_headlight_left', 'l3_glacis_right_2': 'l3_headlight_right', 'l3_turret_left_2': 'l3_smoke_left', 'l3_turret_right_2': 'l3_smoke_right'}      # a module that goes takes along what is bolted on it
+INSTEAD = {'l3': {'headlight_left': 'l3_headlight_left', 'headlight_right': 'l3_headlight_right', 'smoke_left': 'l3_smoke_left', 'smoke_right': 'l3_smoke_right'}}      # what a kit moves somewhere else
 
 
 def shown(level, broken=()):

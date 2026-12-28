@@ -9,14 +9,14 @@ BROKEN = []
 DAMAGE = {                                                        # broken part: the intact parts it stands in for
     **{f'track_{s}_{e}_broken': (f'track_{s}_{e}',) for s in ('left', 'right') for e in ('front', 'rear')},
     **{f'suspension_{s}_{e}_broken': tuple(f'{k}_{s}_{i}' for i in w for k in ('wheel', 'arm')) for s in ('left', 'right') for e, w in (('front', (2,)), ('rear', (3, 4)))},
-    **{f'skirt_{s}_{e}_broken': (f'l2_skirt_{s}_{e}',) for s in ('left', 'right') for e in ('front', 'rear')},
-    **{f'{k}headlight_{s}_broken': (f'{k}headlight_{s}',) for k in ('', 'l2_') for s in ('left', 'right')}, **{f'{k}smoke_{s}_broken': (f'{k}smoke_{s}',) for k in ('', 'l3_') for s in ('left', 'right')},
+    **{f'skirt_{s}_{e}_broken': (f'l3_skirt_{s}_{e}',) for s in ('left', 'right') for e in ('front', 'rear')},
+    **{f'{k}headlight_{s}_broken': (f'{k}headlight_{s}',) for k in ('', 'l3_') for s in ('left', 'right')}, **{f'{k}smoke_{s}_broken': (f'{k}smoke_{s}',) for k in ('', 'l3_') for s in ('left', 'right')},
     'engine_broken': ('engine_grille', 'engine_fan'), 'driver_hatch_broken': ('driver_hood', 'driver_hood_roof', 'driver_hinge'), 'loader_hatch_broken': ('loader_hatch', 'loader_hinges'),
     'gunner_sight_broken': ('gunner_sight',), 'gun_broken': ('gun_barrel', 'muzzle_brake'), 'm2hb_broken': ('m2hb', 'mg_arm', 'mg_cradle'), 'm2hb_ammo_broken': ('m2hb_ammo',),
 }
 COMPONENT = {                                                     # key of the component in the game (Helodrace-LobosArsenal, Defs/Vehicles/M8.xml): what it breaks here
     **{f'{s}Track{e.title()}': (f'track_{s}_{e}_broken',) for s in ('left', 'right') for e in ('front', 'rear')}, **{f'{s}Suspension': (f'suspension_{s}_front_broken', f'suspension_{s}_rear_broken') for s in ('left', 'right')},
-    **{f'{s}Headlight': (f'headlight_{s}_broken', f'l2_headlight_{s}_broken') for s in ('left', 'right')}, 'engine': ('engine_broken',), 'transmission': ('engine_broken',), 'cooling': ('engine_broken',), 'driverHatch': ('driver_hatch_broken',), 'cargoHatch': ('loader_hatch_broken',),
+    **{f'{s}Headlight': (f'headlight_{s}_broken', f'l3_headlight_{s}_broken') for s in ('left', 'right')}, 'engine': ('engine_broken',), 'transmission': ('engine_broken',), 'cooling': ('engine_broken',), 'driverHatch': ('driver_hatch_broken',), 'cargoHatch': ('loader_hatch_broken',),
     'gunnerSight': ('gunner_sight_broken',), 'm35': ('gun_broken',), 'm2hb': ('m2hb_broken',), 'ammo50': ('m2hb_ammo_broken',),
 }
 
@@ -77,7 +77,7 @@ add('engine_broken', join(prism(wide, 'z', D - .02, D + .007, 'soot'), prism(hol
     flap(hole[4], hole[6], .10, .02, .05), flap(hole[9], hole[11], .02, .09, .03), flap(hole[17], hole[18], -.05, .10, .05), flap(hole[21], hole[22], -.03, -.10, .05), flap(hole[1], hole[2], .03, -.09, .045)), unit='engine')
 
 # ---------------------------------------------------------------- hatches
-# the hood keeps its walls; the roof is torn off it and the windows are out. It stays on its own footprint, so it fits between the glacis tiles of LEVEL 2 as well
+# the hood keeps its walls; the roof is torn off it and the windows are out. It stays on its own footprint, so it fits between the glacis tiles of LEVEL 3 as well
 hood = P.hood(); n = 0
 for i, (f, t) in enumerate(hood.F):
     if t == 'glass': n += 1; hood.F[i] = (f, 'black' if n != 3 else t)
@@ -95,7 +95,7 @@ def lamp(t):
     return join(prism([(2.45, 1.13), (2.57, 1.10), (2.57, 1.30), (2.45, 1.335)], 'x', 1.11, 1.135), prism([(2.45, 1.13), (2.57, 1.10), (2.57, 1.16), (2.52, 1.15), (2.49, 1.22), (2.45, 1.24)], 'x', .865, .89, 'burnt'), box(-.26, 0, -.06, .06, -.012, .012).rot('y', -26 - 5 * t).rot('z', 9 * t).move((1.13, 2.51, 1.325)),
                 box(.88, 1.12, 2.26, 2.48, 1.12, 1.205, '-1'), burst((1.04, 2.34, 1.255), (1.04, 2.49, 1.24), .066, .025, .035, n=5), plain(tube((.94, 2.36, 1.24), (.93, 2.46, 1.21), [(0, .035), (1, .042)], 8, 'burnt')), *glass(.95, 2.60, glacis(2.60) + .006), patch(GLACIS, [(.88, 2.44), (1.13, 2.44), (1.10, 2.70), (.99, 2.66), (.90, 2.72)], -.02, .006, 'soot'))
 for (s, f), t in zip(SIDES, (1, -1)):
-    add(f'headlight_{s}_broken', f(lamp(t)), unit=f'headlight_{s}', step=1); add(f'l2_headlight_{s}_broken', f(lamp(t).move((-.09, -.04, .185))), unit=f'l2_headlight_{s}', step=1)
+    add(f'headlight_{s}_broken', f(lamp(t)), unit=f'headlight_{s}', step=1); add(f'l3_headlight_{s}_broken', f(lamp(t).move((-.09, -.04, .185))), unit=f'l3_headlight_{s}', step=1)
 
 # ---------------------------------------------------------------- turret
 x0, x1, y0, y1, z0, z1 = .33, .82, .51, .93, 2.16, 2.40

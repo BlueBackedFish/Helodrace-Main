@@ -16,10 +16,10 @@ for i, p in enumerate(ALL): p['id'] = i
 BY = {p['name']: p for p in ALL}
 OPEN = {'loader_hatch': -150, 'gunner_hatch': -150, 'commander_hatch': 135}          # degrees about the hinge: folded back far enough to be seen from above
 OF = {'root': 'hull', 'driver_hatch': 'hull', 'mg_ring': 'mg', 'm2hb': 'mg'}
-HELD = 'l2_plates'                                                                 # there as long as LEVEL 2 is: what else belongs to the kits is cut to what this leaves visible too
-HELD_LAMP = {f'l2_headlight_{s}': (f'l2_glacis_{s}_1', f'l2_glacis_{s}_2') for s in ('left', 'right')}      # these lamps are sunk into the tiles under them
+HELD = 'l3_plates'                                                                 # there as long as the kit is: what else belongs to it is cut to what this leaves visible too
+HELD_LAMP = {f'l3_headlight_{s}': (f'l3_glacis_{s}_1', f'l3_glacis_{s}_2') for s in ('left', 'right')}      # these lamps are sunk into the tiles under them
 KEYS = {**{f'gear_{s}_{e}': (f'{s}Track{e.title()}', f'{s}Suspension') for s in ('left', 'right') for e in ('front', 'rear')}, **{f'skirt_{s}_{e}': f'{s}Skirt{e.title()}' for s in ('left', 'right') for e in ('front', 'rear')}, 'engine': 'engine+transmission+cooling', 'driver_hatch': 'driverHatch',
-        **{f'{k}headlight_{s}': f'{s}Headlight' for k in ('', 'l2_') for s in ('left', 'right')}, **{f'{k}smoke_{s}': f'{s}Smoke' for k in ('', 'l3_') for s in ('left', 'right')}, 'loader_hatch': 'cargoHatch', 'gunner_sight': 'gunnerSight', 'gun': 'm35', 'm2hb': 'm2hb', 'm2hb_ammo': 'ammo50'}      # unit: component of the game
+        **{f'{k}headlight_{s}': f'{s}Headlight' for k in ('', 'l3_') for s in ('left', 'right')}, **{f'{k}smoke_{s}': f'{s}Smoke' for k in ('', 'l3_') for s in ('left', 'right')}, 'loader_hatch': 'cargoHatch', 'gunner_sight': 'gunnerSight', 'gun': 'm35', 'm2hb': 'm2hb', 'm2hb_ammo': 'ammo50'}      # unit: component of the game
 
 
 def group(p): return OF.get(p['node'], 'turret')
@@ -167,7 +167,7 @@ if __name__ == '__main__':
     from concurrent.futures import ProcessPoolExecutor
     OUT = os.path.abspath(sys.argv[1]); t0 = time.time(); mid = middles(); jobs = [(d, mid[d]) for d in AZIMUTH] + [('turret', None), ('mg', None)]
     with ProcessPoolExecutor(5) as pool: done = {r[0]: r[1:] for r in pool.map(one, jobs)}
-    rel = lambda n, a: [round((P.NODE[n][0][i] - P.NODE[a][0][i]) * PX * (1, -1)[i], 3) for i in (0, 1)]; L = dict(note='x, y: lower left corner on the canvas, from the lower left. Layers are listed back to front. kit: LEVEL 2 or 3; instead_of_kit: hidden while that kit is fitted; module: can be lost on its own.', pixels_per_metre=round(PX, 4), metres_per_cell=TILE, cells_per_pixel=SPAN / C, elevation=ELEVATION, canvas=dict(hull=C, turret=TC, mg=MC), breaks=P.BREAKS, views={}); bad = 0; files = set()
+    rel = lambda n, a: [round((P.NODE[n][0][i] - P.NODE[a][0][i]) * PX * (1, -1)[i], 3) for i in (0, 1)]; L = dict(note='x, y: lower left corner on the canvas, from the lower left. Layers are listed back to front. kit: only with the armour of LEVEL 3; instead_of_kit: hidden while that kit is fitted; module: can be lost on its own.', pixels_per_metre=round(PX, 4), metres_per_cell=TILE, cells_per_pixel=SPAN / C, elevation=ELEVATION, canvas=dict(hull=C, turret=TC, mg=MC), breaks=P.BREAKS, views={}); bad = 0; files = set()
     for name, (pics, order, clash, res) in done.items():
         g = name if name in ('turret', 'mg') else 'hull'; n = L['canvas'][g]; rows = []
         for u in order:

@@ -6,10 +6,6 @@
    "parts": 116,
    "triangles": 17580
   },
-  "level2": {
-   "parts": 145,
-   "triangles": 18596
-  },
   "level3": {
    "parts": 166,
    "triangles": 19100
@@ -123,15 +119,15 @@
    ],
    "triangles": 260
   },
-  "l2_headlight_left_broken": {
+  "l3_headlight_left_broken": {
    "instead_of": [
-    "l2_headlight_left"
+    "l3_headlight_left"
    ],
    "triangles": 260
   },
-  "l2_headlight_right_broken": {
+  "l3_headlight_right_broken": {
    "instead_of": [
-    "l2_headlight_right"
+    "l3_headlight_right"
    ],
    "triangles": 260
   },
@@ -170,25 +166,25 @@
   },
   "skirt_left_front_broken": {
    "instead_of": [
-    "l2_skirt_left_front"
+    "l3_skirt_left_front"
    ],
    "triangles": 84
   },
   "skirt_left_rear_broken": {
    "instead_of": [
-    "l2_skirt_left_rear"
+    "l3_skirt_left_rear"
    ],
    "triangles": 124
   },
   "skirt_right_front_broken": {
    "instead_of": [
-    "l2_skirt_right_front"
+    "l3_skirt_right_front"
    ],
    "triangles": 116
   },
   "skirt_right_rear_broken": {
    "instead_of": [
-    "l2_skirt_right_rear"
+    "l3_skirt_right_rear"
    ],
    "triangles": 128
   },
@@ -284,11 +280,11 @@
   ],
   "leftHeadlight": [
    "headlight_left_broken",
-   "l2_headlight_left_broken"
+   "l3_headlight_left_broken"
   ],
   "rightHeadlight": [
    "headlight_right_broken",
-   "l2_headlight_right_broken"
+   "l3_headlight_right_broken"
   ],
   "engine": [
    "engine_broken"
@@ -319,17 +315,15 @@
   ]
  },
  "breaks": {
-  "l2_glacis_left_2": "l2_headlight_left",
-  "l2_glacis_right_2": "l2_headlight_right",
+  "l3_glacis_left_2": "l3_headlight_left",
+  "l3_glacis_right_2": "l3_headlight_right",
   "l3_turret_left_2": "l3_smoke_left",
   "l3_turret_right_2": "l3_smoke_right"
  },
  "replaced_by_kit": {
-  "l2": {
-   "headlight_left": "l2_headlight_left",
-   "headlight_right": "l2_headlight_right"
-  },
   "l3": {
+   "headlight_left": "l3_headlight_left",
+   "headlight_right": "l3_headlight_right",
    "smoke_left": "l3_smoke_left",
    "smoke_right": "l3_smoke_right"
   }
