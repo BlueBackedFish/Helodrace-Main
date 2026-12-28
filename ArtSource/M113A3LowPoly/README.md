@@ -1,7 +1,7 @@
 # M113A3 로우폴리 (새로 모델링)
 
 `../MH60MLowPoly`와 같은 문법의 M113A3 장갑차. 2026-12-28 사용자 요청: 레퍼런스로만 보고 새로 만들고, 림월드에 어울리게 칠해 방향별 그림까지 낸다.
-게임 Def·C# 연결과 `Textures/` 반영은 하지 않았다. 색은 A안(`fde`)으로 확정했고(2026-12-28 사용자 결정), 게임에서의 용도는 사용자 결정 대기다.
+색은 A안(`fde`)으로 확정했다(2026-12-28 사용자 결정). 게임에서는 Lobos Arsenal의 탑승 차량 `HDA_M113A3_APC`로 쓴다(`Helodrace-LobosArsenal/Docs/M113A3/README.md`).
 
 - 레퍼런스: `m113a3-gulf-war-war-thunder`(사용자 제공, 저장소 밖). 정투영 렌더와 단면에서 치수를 읽어 `parts.py`에 직접 적었다. 원본의 꼭짓점·면·텍스처는 복사하지 않았다.
 - 규격: `../LowPolyPipeline/spec.json`과 같은 1 m = 0.875 unit, 1 unit = 16 px, 보간 없음.
@@ -29,6 +29,7 @@ python $d/sprite_preview.py $d/sprite/preview_game.png "M113A3=$d/sprite"
 | `build_model.py` | `-- <출력 폴더> <색 이름>`으로 다른 색을 만든다 |
 | `check_model.py`, `preview.py` | GLB를 다시 여는 검증, 네 방향 미리보기(`노드=각도`로 부품을 움직임) |
 | `sprite_view.py`, `sprite_render.py`, `sprite_compose.py`, `sprite_preview.py` | 시점·배율, 층별 렌더, 윤곽선, 게임 그림과의 비교 |
+| `package_game.py` | 그림을 Lobos Arsenal `Textures/Vehicles/M113A3/`로 옮기고 포탑 회전축·총구 값을 찍는다 |
 | `model/` | `m113a3.glb`(M2 있음), `m113a3_no_m2.glb`(M2 없음), `.obj` / `.blend` / `.png`(128px), `report.json`, `check_mesh.json`, `check_outline.json`, `preview.png`, `preview_moving.png` |
 | `sprite/` | 게임용 층 그림, `raw/`는 윤곽선 없는 같은 층, `preview_game.png`, `preview_colours.png`(색 시안) |
 
@@ -64,7 +65,7 @@ M2는 `.blend`의 `m2` 컬렉션이고 노드 두 개를 통째로 떼면 된다
 - `HD_M113A3_<Hull|Cupola|M2>_<north|east|south|west>.png`: 1024px, 지평선 위 64°(기존 차량 차체와 같은 시점). 세 층이 같은 캔버스라 겹치기만 하면 된다. 순서는 Hull → Cupola → M2이고, M2 층을 빼면 M2 없는 변형이다.
 - 배기구·운전석·공구가 좌우 비대칭이라 동쪽과 서쪽을 따로 렌더했다. 뒤집어 쓰지 않는다.
 - `HD_M113A3_<Cupola|M2>_top.png`: 바로 위에서 본 그림이고 캔버스 중심이 큐폴라 축이다. 게임에서 큐폴라를 임의 각도로 돌릴 때 쓴다.
-- 배율은 150 px/m다. MH-60M과 같은 세계 배율이면 drawSize는 5.36칸이다. 이때 큐폴라 축(높이 2.0 m)의 픽셀 위치는 north (512, 401), east (558, 443), south (512, 485), west (466, 443)이다.
+- 배율은 150 px/m다. Lobos Arsenal에서는 1칸 = 1.34 m(M1A2·M8 기준)에 맞춰 drawSize 5.0945칸으로 쓴다. MH-60M과 같은 세계 배율이면 5.36칸이다. 이때 큐폴라 축(높이 2.0 m)의 픽셀 위치는 north (512, 401), east (558, 443), south (512, 485), west (466, 443)이다.
 - 윤곽선은 차체 8px(256px에서 2px), 큐폴라와 M2는 5px(기존 기관총의 0.026칸)이다. 층마다 먼저 두른 뒤 겹친다. MH-60M의 윤곽선(16칸 캔버스에서 13px)은 이보다 훨씬 굵다.
 - 화면에서 1px 안팎인 안테나 선과 안테나 보호대는 그림에서 뺐다. 모델에는 있다.
 
