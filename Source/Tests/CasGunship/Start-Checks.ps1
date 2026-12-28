@@ -1,5 +1,6 @@
-param([Parameter(Mandatory)][string]$RuntimeRoot,[switch]$Visible,[string]$MainAssembly)
+param([Parameter(Mandatory)][string]$RuntimeRoot,[switch]$Visible,[switch]$Transport,[string]$MainAssembly)
 $ErrorActionPreference='Stop'
+# -Transport checks the transport MH-60M instead of the gunship.
 . (Join-Path $PSScriptRoot '../Game17Runtime.ps1')
 $repository=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
 $runtime=New-Game17Runtime -RuntimeRoot $RuntimeRoot -ExtraPackageIds @('helodrace.tests.casgunship')
@@ -14,5 +15,5 @@ if($MainAssembly){Copy-Item -LiteralPath $MainAssembly -Destination $mainOutput 
 }
 dotnet build (Join-Path $PSScriptRoot 'CasGunship.csproj') ("-p:OutputPath="+(Join-Path $checks 'Assemblies/')) ("-p:HelodAssembly="+(Join-Path $mainOutput 'Helodrace.dll')) -v:minimal
 if($LASTEXITCODE -ne 0){throw 'CAS gunship checks build failed.'}
-$process=Start-Game17Runtime -Runtime $runtime -Arguments @('-hdCasGunship='+$runtime.Evidence) -Visible:$Visible -ResultFile (Join-Path $runtime.Evidence 'checks.txt') -CompletionPattern '(?m)^COMPLETE\r?$'
+$process=Start-Game17Runtime -Runtime $runtime -Arguments (@('-hdCasGunship='+$runtime.Evidence)+$(if($Transport){@('-hdTransport')})) -Visible:$Visible -ResultFile (Join-Path $runtime.Evidence 'checks.txt') -CompletionPattern '(?m)^COMPLETE\r?$'
 Write-Output ('Observe with Source/Tests/Wait-Game17Host.ps1 -RuntimeRoot "'+$runtime.Root+'" -TimeoutSeconds 60')

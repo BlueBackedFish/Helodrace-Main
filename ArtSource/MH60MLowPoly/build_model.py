@@ -1,4 +1,5 @@
-"""blender -b --factory-startup -P build_model.py [-- out_dir]   Writes model/mh60m*.glb (one per loadout), .obj, .blend, .png and report.json"""
+"""blender -b --factory-startup -P build_model.py [-- out_dir]   Writes model/mh60m*.glb (one per loadout), .obj, .blend, .png and report.json.
+MH60M_PAINT=black in the environment: the black aircraft, only the .glb files and the .png, into model/black."""
 import json, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
@@ -10,7 +11,7 @@ import parts as P
 import arms
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-OUT = args[0] if args else os.path.join(HERE, 'model'); os.makedirs(OUT, exist_ok=True)
+OUT = args[0] if args else os.path.join(HERE, 'model', *(['black'] if style.BLACK else [])); os.makedirs(OUT, exist_ok=True)
 S, PX = style.SCALE, style.PX
 
 # --- one chart per face, on a texel grid shared by the whole aircraft
@@ -74,8 +75,10 @@ WINGS = ('wing_', 'pylon_', 'ejector_rack', 'tip_light')      # what the slick v
 for p in P.PARTS:
     if p['name'].startswith(WINGS): p['weapon'] = 'wings'
     if p['name'].startswith('probe'): p['weapon'] = 'probe'
-KIT = ('wings', 'probe'); colls = {}
-for w in [None, *KIT, *arms.WEAPONS]:
+    if p['name'].startswith(('radar_', 'radome', 'flir_')): p['weapon'] = 'sensors'
+    if p['name'] == 'nose_cap': p['weapon'] = 'plain_nose'
+KIT = ('sensors', 'wings', 'probe'); colls = {}
+for w in [None, *KIT, 'plain_nose', *arms.WEAPONS]:
     colls[w] = bpy.data.collections.new(w or 'airframe'); col.children.link(colls[w])
 for sd, k in ((1, 'r'), (-1, 'l')):
     for n, st, _, p in arms.MOUNTS:           # empty rails of the M299 / M310: where a Hellfire goes, nose +Y
@@ -102,9 +105,9 @@ for pi, part in enumerate(P.PARTS):
     if bad: warn.append(f"{part['name']}: {bad} open or badly wound edges")
 bpy.context.view_layer.update()
 V = np.array([(o.matrix_world @ v.co)[:] for o in bpy.data.objects if o.type == 'MESH' for v in o.data.vertices])
-SETS = {'slick': (), **{k: KIT + ws for k, ws in arms.LOADOUTS.items()}}
+SETS = {'transport': ('plain_nose',), 'slick': ('sensors',), **{k: KIT + ws for k, ws in arms.LOADOUTS.items()}}
 loads = {k: rep[None] + sum(rep[w] for w in ws) for k, ws in SETS.items()}
-json.dump(dict(triangles_by_loadout=loads, triangles_by_weapon_pair={w: rep[w] for w in arms.WEAPONS}, parts=len(P.PARTS), texture=W, colours=len({q for c in charts for r in c['img'] for q in r}),
+if not style.BLACK: json.dump(dict(triangles_by_loadout=loads, triangles_by_weapon_pair={w: rep[w] for w in arms.WEAPONS}, parts=len(P.PARTS), texture=W, colours=len({q for c in charts for r in c['img'] for q in r}),
                bounds_units=[V.min(0).round(3).tolist(), V.max(0).round(3).tolist()], pivots_m=P.PIVOT, warnings=warn), open(os.path.join(OUT, 'report.json'), 'w'), indent=1)
 
 
@@ -115,9 +118,10 @@ def choose(ws):
 
 for k, ws in SETS.items():
     choose(ws); bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'mh60m.glb' if k == 'clean' else f'mh60m_{k}.glb'), export_format='GLB', export_yup=True, use_selection=True)
-choose(KIT); bpy.ops.wm.obj_export(filepath=os.path.join(OUT, 'mh60m.obj'), export_selected_objects=True, export_materials=True, path_mode='STRIP', forward_axis='NEGATIVE_Z', up_axis='Y', export_triangulated_mesh=False)
-for w in arms.WEAPONS: colls[w].hide_viewport = colls[w].hide_render = w not in arms.LOADOUTS['cannon']
-bpy.context.preferences.filepaths.save_version = 0
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'mh60m.blend'), compress=True)
 assert not [o.name for o in bpy.data.objects if '.0' in o.name], 'two parts share a name'
 print('BUILT', loads, 'parts', len(P.PARTS), 'tex', W, 'warnings', warn)
+if style.BLACK: sys.exit()
+choose(KIT); bpy.ops.wm.obj_export(filepath=os.path.join(OUT, 'mh60m.obj'), export_selected_objects=True, export_materials=True, path_mode='STRIP', forward_axis='NEGATIVE_Z', up_axis='Y', export_triangulated_mesh=False)
+for w in ('plain_nose', *arms.WEAPONS): colls[w].hide_viewport = colls[w].hide_render = w not in arms.LOADOUTS['cannon']
+bpy.context.preferences.filepaths.save_version = 0
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'mh60m.blend'), compress=True)

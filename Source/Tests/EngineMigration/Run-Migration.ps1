@@ -5,6 +5,8 @@ param(
     [string]$BlancasRoot='C:\Users\human\Documents\GitHub\Helodrace-blancasdrugs',
     [string]$HarmonyRoot='C:\Program Files (x86)\Steam\steamapps\workshop\content\294100\2009463077',
     [string]$BridgeAssembly,
+    # An already built Helodrace.dll instead of the one in Assemblies.
+    [string]$MainAssembly,
     [string]$FixtureRoot,
     [switch]$Legacy16,
     [switch]$NoWindow,
@@ -50,7 +52,7 @@ if($Case -in $mainCases){
     foreach($directory in @('About','Defs','Patches','Languages','Textures','Sounds')){
         New-Item -ItemType Junction -Path (Join-Path $game ('Mods/Main/'+$directory)) -Target (Join-Path $repository $directory) | Out-Null
     }
-    Copy-Item -LiteralPath (Join-Path $repository 'Assemblies/Helodrace.dll') -Destination (Join-Path $game 'Mods/Main/Assemblies/Helodrace.dll')
+    Copy-Item -LiteralPath $(if($MainAssembly){$MainAssembly}else{Join-Path $repository 'Assemblies/Helodrace.dll'}) -Destination (Join-Path $game 'Mods/Main/Assemblies/Helodrace.dll')
 }
 Copy-Item -LiteralPath $BridgeAssembly -Destination (Join-Path $game 'Mods/MigrationChecks/Assemblies/Helodrace.EngineMigrationChecks.dll')
 $encoding=[Text.UTF8Encoding]::new($false)

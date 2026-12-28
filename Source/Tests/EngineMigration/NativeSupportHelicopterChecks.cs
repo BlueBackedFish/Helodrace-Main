@@ -38,20 +38,20 @@ namespace Helodrace.Tests
             {
                 foreach (int phase in Enumerable.Range(0, 7))
                     foreach (bool mist in new[] { false, true })
-                        foreach (int age in new[] { -1, 0, 1, 30, 59, 60, 61, 179, 180, 181, 239, 240, 241 })
+                        foreach (int age in new[] { -1, 0, 1, 30, 59, 60, 61, 121, 150, 179, 180, 181, 239, 240, 241 })
                             foreach (G3 origin in new[] { G3.zero, new G3(.125f, -.25f, 10.5f), new G3(250, 4, -100) })
                                 foreach (int gameTick in Enumerable.Range(0, 8))
                                 {
                                     Find.TickManager.DebugSetTicksGame(gameTick); Set(a, "phase", Enum.ToObject(phaseType, phase)); Set(a, "phaseTicks", age); Set(a, "mistDispatch", mist);
                                     var e = new Frozen.SupportHelicopterVisual(phase, age, mist);
                                     meshes = new List<(GM, Mat)>(); Call(a, "DrawAt", origin, false); var actual = meshes.ToArray(); meshes.Clear(); e.DrawAt(origin);
-                                    if (actual.Length != 5 || meshes.Count != 5) throw new InvalidOperationException("Support helicopter layer count changed.");
-                                    for (int i = 0; i < 5; i++)
+                                    if (actual.Length != 4 || meshes.Count != 4) throw new InvalidOperationException("Support helicopter layer count changed.");
+                                    for (int i = 0; i < 4; i++)
                                     {
                                         for (int c = 0; c < 16; c++) Same(actual[i].Matrix[c], meshes[i].Matrix[c]);
                                         if (actual[i].Material != meshes[i].Material) throw new InvalidOperationException("Support helicopter layer/rotor material changed.");
                                     }
-                                    visualCases++; meshCalls += 5; meshes = null;
+                                    visualCases++; meshCalls += 4; meshes = null;
                                 }
             }
             finally { Find.TickManager.DebugSetTicksGame(originalTick); meshes = null; a.Destroy(); }
@@ -63,7 +63,7 @@ namespace Helodrace.Tests
             try
             {
                 Visuals();
-                check(visualCases == 4368 && meshCalls == 21840, "seven support-helicopter phases, MIST timing, body/door offsets and all four rotor frames preserve five-layer draw matrices/materials");
+                check(visualCases == 5040 && meshCalls == 20160, "seven support-helicopter phases, MIST timing, body/door offsets and all four rotor frames preserve four-layer draw matrices/materials");
             }
             finally { meshes = null; harmony.UnpatchAll(harmony.Id); }
             File.WriteAllText(Path.Combine(output, "native-support-helicopter.json"), JsonSerializer.Serialize(new { VisualCases = visualCases, MeshSubmissions = meshCalls, Components = components, MaximumFloatError = maximumError, Baseline = "9066b886" }, new JsonSerializerOptions { WriteIndented = true }));

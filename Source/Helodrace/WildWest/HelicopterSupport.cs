@@ -147,7 +147,7 @@ namespace Helodrace
     public sealed class HelodSupportHelicopter : ThingWithComps, IThingHolder
     {
         private static readonly Material[] BodyMaterials = { AircraftMaterial("DoorOutline"), AircraftMaterial("Base"),
-            AircraftMaterial("DoorFront"), AircraftMaterial("WingFly") };
+            AircraftMaterial("DoorFront") };
         private static readonly Material[] RotorMaterials = { AircraftMaterial("1Fly"), AircraftMaterial("2Fly"),
             AircraftMaterial("3Fly"), AircraftMaterial("4Fly") };
         private static Material AircraftMaterial(string suffix) => MaterialPool.MatFrom(
@@ -168,6 +168,11 @@ namespace Helodrace
         private bool mistDispatch;
         private Sustainer sound;
         private const int FlightTicks = 240;
+        private const int DoorTicks = 60;
+        private const float AircraftDrawSize = 5.2f;
+        // The door is drawn open; this moves it forward to close it, 1.42 cells at a draw size of 16.
+        private const float ClosedDoorOffset = 1.42f * AircraftDrawSize / 16f;
+        private int ArrivalTicks => phase == FlightPhase.Arriving && mistDispatch ? FlightTicks * 3 / 4 : FlightTicks;
         public Map HomeMap => homeMap;
         public IntVec3 HomeDZ => homeDZ;
         public bool ReadyToReturn => Find.TickManager.TicksGame >= returnTick;
@@ -246,8 +251,7 @@ namespace Helodrace
                 sound = DefDatabase<SoundDef>.GetNamedSilentFail("HD_HelicopterLoop")?.TrySpawnSustainer(SoundInfo.InMap(this, MaintenanceType.PerTick));
             sound?.Maintain();
             if (phaseTicks % 12 == 0) FleckMaker.ThrowDustPuff(Position.ToVector3Shifted(), Map, 1.5f);
-            int arrivalTicks = phase == FlightPhase.Arriving && mistDispatch ? FlightTicks * 3 / 4 : FlightTicks;
-            if ((phase == FlightPhase.Arriving || phase == FlightPhase.Returning) && phaseTicks >= arrivalTicks)
+            if ((phase == FlightPhase.Arriving || phase == FlightPhase.Returning) && phaseTicks >= ArrivalTicks)
             {
                 if (!HelodHelicopterSupport.ValidDZ(Map, Position, this))
                 {
@@ -406,21 +410,22 @@ namespace Helodrace
         protected override void DrawAt(UnityEngine.Vector3 drawLoc, bool flip = false)
         {
             Vector3 position = drawLoc.ToNative();
-            float progress = Mathf.Clamp01(phaseTicks / (float)(phase == FlightPhase.Arriving && mistDispatch ? FlightTicks * 3 / 4 : FlightTicks));
+            float progress = Mathf.Clamp01(phaseTicks / (float)ArrivalTicks);
             bool arriving = phase == FlightPhase.Arriving || phase == FlightPhase.Returning;
             bool leaving = phase == FlightPhase.Leaving || phase == FlightPhase.LeavingForBase;
             float height = arriving ? (1f - Mathf.SmoothStep(0, 1, progress)) : leaving ? Mathf.SmoothStep(0, 1, progress) : 0f;
             position.Z += height * 18f;
             position.X += arriving ? -height * 12f : height * 12f;
-            float doorOffset = (phase == FlightPhase.Loading || phase == FlightPhase.Unloading)
-                ? .45f * Mathf.SmoothStep(0f, 1f, phaseTicks / 60f) : 0f;
-            for (int i = 0; i < 5; i++)
+            // The door slides open just before the landing and shut again during the climb.
+            float doorOpen = arriving ? Mathf.SmoothStep(0f, 1f, (phaseTicks - ArrivalTicks + DoorTicks) / (float)DoorTicks)
+                : leaving ? 1f - Mathf.SmoothStep(0f, 1f, phaseTicks / (float)DoorTicks) : 1f;
+            for (int i = 0; i < 4; i++)
             {
                 Vector3 partPosition = position;
                 partPosition.Y = AltitudeLayer.MoteOverhead.AltitudeFor() + i * .01f;
-                if (i == 0 || i == 2) partPosition.X -= doorOffset;
+                if (i == 0 || i == 2) partPosition.X += ClosedDoorOffset * (1f - doorOpen);
                 Graphics.DrawMesh(MeshPool.plane10, SpatialMath.CreateTransform(partPosition, Quaternion.Identity,
-                    new Vector3(5.2f, 1, 5.2f)).ToGame(), i < 4 ? BodyMaterials[i]
+                    new Vector3(AircraftDrawSize, 1, AircraftDrawSize)).ToGame(), i < 3 ? BodyMaterials[i]
                         : RotorMaterials[Find.TickManager.TicksGame / 2 % 4], 0);
             }
         }

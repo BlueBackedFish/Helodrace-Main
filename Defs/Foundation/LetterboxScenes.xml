@@ -33,7 +33,6 @@
       <li><frames><li>Effects/Aircraft/MH60M/HD_MH60M_Base</li></frames><order>41</order><at>(0,1.2)</at><size>16</size><angle>5</angle><travels>true</travels><sway>1</sway></li>
       <li><frames><li>Effects/Aircraft/MH60M/HD_MH60M_DoorFront</li></frames><order>42</order><at>(1.41,1.08)</at><size>16</size><angle>5</angle><travels>true</travels><sway>1</sway></li>
       <li><frames><li>Effects/Aircraft/MH60M/HD_MH60M_1Fly</li><li>Effects/Aircraft/MH60M/HD_MH60M_2Fly</li><li>Effects/Aircraft/MH60M/HD_MH60M_3Fly</li><li>Effects/Aircraft/MH60M/HD_MH60M_4Fly</li></frames><frameSeconds>0.035</frameSeconds><order>43</order><at>(0,1.2)</at><size>16</size><angle>5</angle><travels>true</travels><sway>1</sway></li>
-      <li><frames><li>Effects/Aircraft/MH60M/HD_MH60M_WingFly</li></frames><order>44</order><at>(0,1.2)</at><size>16</size><angle>5</angle><travels>true</travels><sway>1</sway></li>
     </props>
     <slots>
       <li><role>crew</role><aboard>true</aboard></li>

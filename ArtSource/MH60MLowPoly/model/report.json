@@ -1,5 +1,6 @@
 {
  "triangles_by_loadout": {
+  "transport": 7462,
   "slick": 7634,
   "clean": 8114,
   "hellfire": 9282,
@@ -18,7 +19,7 @@
   "dagr_outer": 1344,
   "atas": 1272
  },
- "parts": 230,
+ "parts": 231,
  "texture": 512,
  "colours": 24,
  "bounds_units": [

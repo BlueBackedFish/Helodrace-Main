@@ -1,6 +1,6 @@
 """16 px per unit, no filtering. Warm FDE paint in few, flat tones: a curved surface is never toned facet by facet. All faces of
 one strip (geom.M.S, running along the part) share the tone picked from the strip's own normal; parts are a step apart by role."""
-import math
+import math, os
 import numpy as np
 SCALE = .875                     # units per metre, same as the Bradley work flow
 PX = 1 / 16 / SCALE              # one texel in metres
@@ -21,6 +21,9 @@ PALETTE = {
     'dark': rgb('161616', '1f1f1f', '2b2b2b', '383838', '454545', '555555', '636363', '4a4a4a', '7e7e7e'),
     'glass': rgb('33424a'), 'lamp': rgb('8d3a30', 'a88a50', 'b9b7ae'), 'yellow': rgb('8f7a3c'),
 }
+BLACK = os.environ.get('MH60M_PAINT') == 'black'                           # the second paint scheme: same steps, near black
+if BLACK:                                                                  # the glass is lighter and small fittings are darker than on the FDE aircraft
+    PALETTE.update(paint=tones((.985, 1, .985), 22, 92), glass=rgb('3f535e'), yellow=rgb('6b6248'), lamp=rgb('8d3a30', '8f7a50', '8a8983')); PALETTE['dark'][8] = rgb('666666')[0]
 ROLE = (-2, -1, 0, 0, 1, 1, 1, 2)                                          # paint:N -> steps off the strip's tone
 RAISED = ('gearbox_fairing', 'engine_deck', 'engine_intake', 'exhaust', 'jammer_base', 'fin', 'gearbox_tail', 'tail_rotor_mount')
 LOW = ('step_fairing', 'flir', 'strut_fairing', 'wing_strut')
@@ -32,6 +35,8 @@ LAUNCHER = {'yoke': 'paint:1', 'web': 'paint:0', 'electronics': 'paint:2', 'rail
 
 TAG = {'glass': 'glass:0', 'wall': 'dark:1', 'hole': 'dark:2', 'black': 'dark:0', 'cabin': 'dark:3', 'floor': 'dark:4', 'jamb': 'paint:0', 'vane': 'dark:4',
        'tire': 'dark:3', 'rim': 'paint:4', 'hubcap': 'dark:6', 'body': 'dark:5', 'barrel': 'dark:3', 'neck': 'dark:5', 'face': 'dark:4', 'seal': 'dark:3'}
+
+if BLACK: TAG.update(cabin='dark:0', floor='dark:1')                       # an open door has to read as a hole
 
 
 def cell(v): return math.floor(v / PX + 1e-4)

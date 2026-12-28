@@ -13,7 +13,8 @@ using Vector3 = System.Numerics.Vector3;
 namespace Helodrace.Tests.CasGunship;
 
 // Actual 1.7 check: the MH-60M DAP as close air support. Missiles leave their rails one by one, the helicopter turns
-// away short of the target, the door guns fire, and a cancelled attack keeps its missiles.
+// away short of the target, the door guns fire, and a cancelled attack keeps its missiles. With -hdTransport the check
+// is about the transport MH-60M instead: its art, and its door on a landing and on a fast-rope insertion.
 public sealed class Checks : GameComponent
 {
     private const HelodCasAircraftKind Dap = HelodCasAircraftKind.MH60M;
@@ -48,7 +49,7 @@ public sealed class Checks : GameComponent
                 prefix: new HarmonyMethod(typeof(Checks), nameof(RecordError)));
             harmony.Patch(AccessTools.Method(typeof(HelodCasCombatBridge), nameof(HelodCasCombatBridge.TryLaunchProjectile)),
                 prefix: new HarmonyMethod(typeof(Checks), nameof(CountRound)));
-            steps = Run().GetEnumerator();
+            steps = (GenCommandLine.CommandLineArgPassed("hdTransport") ? Transport() : Run()).GetEnumerator();
         }
         catch (Exception e) { Fail(e); }
     }
@@ -113,9 +114,9 @@ public sealed class Checks : GameComponent
         return strike;
     }
 
-    private IEnumerable<int> Run()
+    private HelodForwardBase Prepare()
     {
-        IntVec3 target = map.Center, west = new IntVec3(2, 0, target.z), south = new IntVec3(target.x, 0, 2);
+        IntVec3 target = map.Center;
         foreach (Pawn p in map.mapPawns.AllPawnsSpawned.ToList()) p.Destroy();
         foreach (IntVec3 c in map.AllCells)
         {
@@ -131,6 +132,72 @@ public sealed class Checks : GameComponent
         from.Tile = map.Tile; from.SetFaction(faction);
         from.SetContractServices(new[] { HelodForwardBaseService.CloseAirSupport }, new[] { 20 });
         from.ConfigureContract(HelodForwardBaseCostKind.FFP, 30); Find.WorldObjects.Add(from);
+        return from;
+    }
+
+    private static object Get(object of, string field) => AccessTools.Field(of.GetType(), field).GetValue(of);
+    private static bool Loads(string path) => ContentFinder<UnityEngine.Texture2D>.Get(path, false) != null;
+
+    private IEnumerable<int> Transport()
+    {
+        HelodForwardBase from = Prepare(); IntVec3 center = map.Center; var middle = new Vector3(center.x + .5f, 0f, center.z + .5f);
+        float hour = GenLocalDate.DayPercent(map) * 24f; Find.TickManager.DebugSetTicksGame(Now + (int)((36f - hour) % 24f * GenDate.TicksPerHour)); // noon, for the pictures
+        const string root = "Effects/Aircraft/MH60M/";
+        foreach (string part in new[] { "UI", "Base", "DoorFront", "DoorOutline", "1Fly", "2Fly", "3Fly", "4Fly", "Black/UI", "Black/Base", "Black/DoorFront" })
+            Check(Loads(root + (part.StartsWith("Black/") ? "Black/HD_MH60M_" + part.Substring(6) : "HD_MH60M_" + part)), "Texture " + part + " loads");
+        foreach (string part in new[] { "UI", "Body", "EastBody", "EastNear", "WestBody", "WestNear" })
+            Check(Loads("Effects/CAS/MH60M/Black/HD_MH60M_DAP_" + part), "Texture DAP Black/" + part + " loads");
+
+        // --- a landing: the door is shut on the way in, open on the ground, shut again on the way out
+        Pawn patient = Spawn(PawnKindDefOf.Colonist, Faction.OfPlayer, center + new IntVec3(6, 0, -3)); HealthUtility.DamageUntilDowned(patient);
+        var landing = (HelodSupportHelicopter)ThingMaker.MakeThing(Def<ThingDef>("HD_SupportHelicopter"));
+        landing.Initialize(from, map, center, HelodForwardBaseService.HelicopterMedevac, new List<Pawn> { patient });
+        GenSpawn.Spawn(landing, center, map);
+        string Phase() => Get(landing, "phase").ToString();
+        int Age() => (int)Get(landing, "phaseTicks");
+        for (int i = 0; i < 600 && Age() < 165; i++) yield return 1;
+        foreach (int wait in Shot("t1-landing-shut", middle + new Vector3(-2.5f, 0f, 4f), 4.5f)) yield return wait;
+        for (int i = 0; i < 600 && Age() < 212; i++) yield return 1;
+        foreach (int wait in Shot("t2-landing-opening", middle, 4.5f)) yield return wait;
+        for (int i = 0; i < 600 && Phase() != "Loading"; i++) yield return 1;
+        Check(Phase() == "Loading", "The helicopter lands for the casualty"); yield return 5;
+        foreach (int wait in Shot("t3-landed-open", middle, 4.5f)) yield return wait;
+        for (int i = 0; i < 6000 && Phase() == "Loading"; i++) yield return 1;
+        Check(Phase() == "LeavingForBase" && landing.GetDirectlyHeldThings().Contains(patient), "It leaves with the casualty on board");
+        while (Age() < 75) yield return 1;
+        foreach (int wait in Shot("t4-leaving-shut", middle + new Vector3(2.5f, 0f, 4f), 4.5f)) yield return wait;
+        for (int i = 0; i < 400 && landing.Spawned; i++) yield return 1;
+        Check(!landing.Spawned, "It is gone after the climb");
+
+        // --- a fast-rope insertion
+        var squad = new List<Pawn>();
+        for (int i = 0; i < 3; i++) squad.Add(PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, canGeneratePawnRelations: false)));
+        Check(Future.Mh60HeliborneUtility.TryStart(map, center, squad), "A fast-rope insertion starts");
+        var rope = map.listerThings.AllThings.OfType<Future.Mh60HeliborneAircraft>().Single();
+        float Door() => (float)AccessTools.Method(rope.GetType(), "DoorOpenFactor").Invoke(rope, null);
+        Vector3 At() => (Vector3)AccessTools.Method(rope.GetType(), "AircraftDrawPosition").Invoke(rope, null);
+        for (int i = 0; i < 3000 && Door() == 0f; i++) yield return 1;
+        Check(Door() > 0f && Door() < .1f, "The door starts to open once the helicopter hovers");
+        foreach (int wait in Shot("t5-hover-shut", At(), 7f)) yield return wait;
+        for (int i = 0; i < 300 && Door() < .5f; i++) yield return 1;
+        foreach (int wait in Shot("t6-hover-half", At(), 7f)) yield return wait;
+        for (int i = 0; i < 3000 && squad.All(p => !p.Spawned); i++) yield return 1;
+        Check(Door() == 1f && squad.Any(p => p.Spawned), "The squad ropes down through the open door");
+        foreach (int wait in Shot("t7-rope", At() + new Vector3(0f, 0f, -5f), 16f)) yield return wait;
+        for (int i = 0; i < 3000 && Door() > 0f; i++) yield return 1;
+        Check(Door() == 0f && squad.All(p => p.Spawned), "The door shuts after the last one");
+        for (int i = 0; i < 2000 && rope.Spawned; i++) yield return 1;
+        Check(!rope.Spawned, "The helicopter flies off");
+        yield return 60;
+        // Known since before this check: the support helicopter's def cannot have a faction, but Initialize sets one.
+        int known = Errors.RemoveAll(e => e.StartsWith("Tried to SetFaction on HD_SupportHelicopter")); if (known > 0) Write("KNOWN: HD_SupportHelicopter cannot have a faction (" + known + ")");
+        Check(Errors.Count == 0, "No other errors were logged" + (Errors.Count == 0 ? "" : ": " + Errors[0]));
+    }
+
+    private IEnumerable<int> Run()
+    {
+        HelodForwardBase from = Prepare();
+        IntVec3 target = map.Center, west = new IntVec3(2, 0, target.z), south = new IntVec3(target.x, 0, 2);
         Pawn caller = Spawn(PawnKindDefOf.Colonist, Faction.OfPlayer, target + new IntVec3(0, 0, -22));
 
         Check(new[] { HelodCasAircraftKind.A10C, HelodCasAircraftKind.MQ1C, Dap }.All(k => HelodCasSupportUtility.IsAircraftAllowed(from, k))

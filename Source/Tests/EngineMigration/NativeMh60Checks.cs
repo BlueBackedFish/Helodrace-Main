@@ -74,7 +74,7 @@ namespace Helodrace.Tests
         {
             meshes = new List<(GM, Mat)>(); pawnDraws = new List<(PawnRenderer, GV, Rot4?, bool)>();
             Call(a, "DrawAt", a.DrawPos, false); var am = meshes.ToArray(); var ap = pawnDraws.ToArray(); meshes.Clear(); pawnDraws.Clear(); Call(e, "DrawAt", e.DrawPos, false);
-            if (am.Length != meshes.Count || ap.Length != pawnDraws.Count || am.Length < 5) throw new InvalidOperationException("MH-60 body/rope/passenger draw count changed.");
+            if (am.Length != meshes.Count || ap.Length != pawnDraws.Count || am.Length < 4) throw new InvalidOperationException("MH-60 body/rope/passenger draw count changed.");
             for (int i = 0; i < am.Length; i++)
             {
                 for (int c = 0; c < 16; c++) Same(am[i].Matrix[c], meshes[i].Matrix[c]);

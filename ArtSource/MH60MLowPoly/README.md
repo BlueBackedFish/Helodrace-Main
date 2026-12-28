@@ -1,7 +1,7 @@
 # MH-60M 로우폴리 (새로 모델링)
 
 `low-poly-m3a3-bradley`(Blockbench)와 같은 문법의 MH-60M 블랙호크. 2026-12-28 사용자 요청: 원본을 줄여서 고치는 방식이 아니라 **레퍼런스로만 보고 새로 만든다**.
-색은 따뜻한 FDE다. 수송형 스프라이트(`../MH60M`)는 건드리지 않았다.
+도색은 따뜻한 FDE와 검정 두 가지다. 무장형(DAP)과 수송형의 게임 그림을 모두 이 모델에서 만든다. 예전 수송형 그림의 작업 폴더(`../MH60M`)는 건드리지 않았고, 시점 설정(`style.json`)만 읽는다.
 
 - 레퍼런스: `.texture/ref/mh-60m-dap-all-loadouts-broken-arrow`의 무장 없는 기본형(`1_MH_60M_clean`). 단면과 정투영 렌더에서 치수를 읽어 `parts.py`에 직접 적었다. 원본의 꼭짓점·면·텍스처는 복사하지 않았다.
 - 규격: `../LowPolyPipeline/spec.json`과 같은 1 m = 0.875 unit, 1 unit = 16 px, 보간 없음, 부품마다 한 톤 + 1px 패널선.
@@ -11,6 +11,9 @@
 
 ```powershell
 & "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" -b --factory-startup -P ArtSource/MH60MLowPoly/build_model.py
+$env:MH60M_PAINT = 'black'   # 검정 도색: model/black/에 GLB와 텍스처만 쓴다
+& "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" -b --factory-startup -P ArtSource/MH60MLowPoly/build_model.py
+Remove-Item Env:MH60M_PAINT
 ```
 
 | 파일 | 내용 |
@@ -20,8 +23,10 @@
 | `style.py` | 팔레트와 픽셀 채색 규칙(패널선, 점검창, 유리) |
 | `geom.py` | 모델링 도구 |
 | `sprite_render.py`, `sprite_compose.py`, `sprite_view.py` | 위와 양 옆에서 본 렌더, 근접항공지원용 게임 텍스처와 레일 위치표. 시점은 `sprite_view.py` |
-| `sprite/preview_dap.png`, `sprite/preview_dap_side.png` | 게임 그림 미리보기(남은 발수별): 위에서 본 것, 동·서쪽 측면 |
-| `model/` | `mh60m.glb`(날개·프로브 있음, 무장 없음), `mh60m_slick.glb`(날개·프로브 없음), `mh60m_<배치>.glb`, `.obj` / `.blend` / `.png`(512px), `report.json`, `preview.png`, `preview_loadouts.png`, `preview_game_view.png` |
+| `transport_render.py`, `transport_compose.py` | 수송형 게임 텍스처(우현 64° 시점). 객실 문은 따로 나온다 |
+| `outline.py` | 검은 윤곽선과 축소. 스프라이트 스크립트가 함께 쓴다 |
+| `sprite/preview_dap*.png`, `sprite/preview_transport.png` | 게임 그림 미리보기. DAP은 남은 발수별로 위에서 본 것과 동·서쪽 측면(`_black`은 검정), 수송형은 문을 닫은 것과 연 것 |
+| `model/` | `mh60m.glb`(날개·프로브 있음, 무장 없음), `mh60m_slick.glb`(날개·프로브 없음), `mh60m_transport.glb`(수송형), `mh60m_<배치>.glb`, `.obj` / `.blend` / `.png`(512px), `report.json`, `preview.png`, `preview_loadouts.png`, `preview_game_view.png`. 검정 도색은 `black/`에 같은 이름의 GLB |
 
 출력 파일이 잠겨 실패하면 명령 끝에 `-- <다른 폴더>`를 붙여 빌드한 뒤 복사한다.
 
@@ -32,15 +37,29 @@
 - 그 위에 부품 역할(`ROLE`)과 겹침(`RAISED` 한 단계 밝게, `LOW` 한 단계 어둡게)만 더한다. 페인트는 어두울수록 채도가 낮은 10단계(`tones`)다.
 - 동체 옆면에는 패널선과 점검창을 그리지 않는다. 기어박스 덮개와 엔진 덱의 옆면 표시도 위에서 보이는 경사면에서는 뺀다. 끊긴 토막으로 남기 때문이다.
 - 2026-12-28 사용자 결정: 기수의 레이더 덮개는 검은 윤곽선에 묻히지 않게 중간 회색(`dark:5`)이다.
+- 2026-12-28 사용자 결정: 검정 도색은 두 농도 가운데 **짙은 쪽**(명도 22~92)이다. 단계와 규칙은 FDE와 같고 색표만 바꾼다(`style.py`의 `BLACK`). 유리는 도색에 묻히지 않게 조금 밝은 `#3f535e`, 객실 안은 문을 열었을 때 구멍으로 보이게 더 어둡다.
 - 유리는 윤곽선과 구분되는 청회색 `#33424a`다. 주로터의 노란 표식은 없앴다.
 - 2026-12-28 사용자 결정: 날개·발사대·미사일을 색으로 구분한다. **날개 윗면은 동체보다 밝게**(`WING`, 페인트 8단계), **파일런과 M299·M310 발사대·레일은 어둡게**(`PYLON`, `LAUNCHER`) 칠해, 날개 뒤에서는 미사일만 황갈색으로 보이고 쏜 자리가 비어 보인다. 날개와 동체 사이에 경계선은 넣지 않는다(비교한 뒤 뺀 안).
 - 발사대를 뺀 무장은 같은 FDE다. DAGR 로켓은 이미 있는 AGR-20A처럼 FDE 몸통에 어두운 앞부분으로 칠했다.
-- `preview_game_view.png`: 왼쪽 위가 기존 게임 그림, 나머지가 이 모델을 같은 시점(64°)·배율·윤곽선(13px)으로 렌더한 slick, 무장 없음, cannon.
+- `preview_game_view.png`: 왼쪽 위가 예전 수송형 게임 그림, 나머지가 이 모델을 같은 시점(64°)·배율·윤곽선(13px)으로 렌더한 slick, 무장 없음, cannon.
 
 ## 날개·급유 프로브 없는 변형
 
 `mh60m_slick.glb`(7,634 삼각형). 날개·파일런·투하기·날개끝 등과 급유 프로브를 빼고 무장 장착 노드(`hp_*`)도 뺐다. 문의 미니건은 남긴다.
 `.blend`에서는 `wings`, `probe` 컬렉션으로 따로 켜고 끌 수 있다.
+
+## 수송형
+
+2026-12-28 사용자 요청: `mh60m_transport.glb`(7,462 삼각형). 무장 날개와 급유 프로브에 더해 **기수의 관측장비**(레이더와 덮개, FLIR)를 떼고, 그 자리를 둥근 기수(`nose_cap`)로 막았다. 문의 미니건과 호이스트는 남긴다. DAP처럼 FDE와 검정이 있다.
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" -b --factory-startup -P ArtSource/MH60MLowPoly/transport_render.py -- ArtSource/MH60MLowPoly/model/mh60m_transport.glb .temp/mh60m_layers_transport
+& "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" -b --factory-startup -P ArtSource/MH60MLowPoly/transport_render.py -- ArtSource/MH60MLowPoly/model/black/mh60m_transport.glb .temp/mh60m_layers_transport_black
+python ArtSource/MH60MLowPoly/transport_compose.py .temp/mh60m_layers_transport .temp/mh60m_layers_transport_black
+```
+
+- 출력은 `Textures/Effects/Aircraft/MH60M/HD_MH60M_*.png`이고, 손으로 그렸던 예전 그림을 대신한다. 캔버스·시점·회전축은 예전과 같다. `Base`(기체), `DoorFront`·`DoorOutline`(우현 객실 문과 그 테두리), `1Fly~4Fly`(주회전익과 꼬리 회전익이 함께 든 프레임. DAP 텍스처를 쓰므로 `sprite_compose.py`를 먼저 돌린다), `UI`. 검정은 `Black/`에 도색이 바뀌는 것만 있다.
+- 문 그림은 **열린 자리**에 그려져 있다. 닫을 때는 게임 코드가 기수 쪽으로 1.42칸(16칸 크기 기준, 1.81 m) 옮긴다.
 
 ## 무장
 
@@ -74,12 +93,14 @@ cannon 배치의 바깥쪽 M260은 레퍼런스에 없는 조합이다(레퍼런
 - 미사일 크기는 투사체 def의 `drawSize`(2.28)를 그대로 쓴다. 헬기 축척으로 1.58 m라 실물(1.63 m)에 가깝고, 비행 중 배율 1.15를 곱하면 발사 직후 미사일 크기와 같다.
 - 안쪽 M299의 아래 미사일은 위 미사일에 가려 위 미사일을 쏜 뒤에 보인다. 바깥쪽부터 쏜다.
 - 문 미니건은 DAP처럼 전방 고정으로 돌려 렌더한다. 1px보다 가는 HF 안테나 선과 꼬리 붐 손잡이는 테두리만 부풀리고, 기어박스 위 십자 안테나는 얼룩처럼 보여서 뺀다.
-- 회전익은 `HD_MH60M_DAP_Rotor1~4`다. 2026-12-28 사용자 결정: 수송형 그림을 고쳐 쓰지 않고 `sprite_compose.py`가 이 모델의 날개 평면과 허브로 새로 그리며, **십자 허브는 날개처럼 흐리게** 번지게 한다(`SMEAR` 22°). 이전 그림은 날개 뿌리가 계단처럼 꺾이고 허브가 회전축에서 벗어나 있었다. 노란 띠는 없고, 색과 농도는 수송형 그림에서 쟀다. 수송형 그림은 그대로 둔다. 게임 코드의 크기·위치 값을 그대로 쓰도록 수송형과 같은 64° 캔버스에 그린다. 위에서 본 기체에는 세로로 늘려 원으로 되돌리고, 측면에는 45° 시점에 맞게 납작하게 줄인다.
+- 회전익은 `HD_MH60M_DAP_Rotor1~4`다. 2026-12-28 사용자 결정: 수송형 그림을 고쳐 쓰지 않고 `sprite_compose.py`가 이 모델의 날개 평면과 허브로 새로 그리며, **십자 허브는 날개처럼 흐리게** 번지게 한다(`SMEAR` 22°). 이전 그림은 날개 뿌리가 계단처럼 꺾이고 허브가 회전축에서 벗어나 있었다. 노란 띠는 없고, 색과 농도는 수송형 그림에서 쟀다. 게임 코드의 크기·위치 값을 그대로 쓰도록 수송형과 같은 64° 캔버스에 그린다. 위에서 본 기체에는 세로로 늘려 원으로 되돌리고, 측면에는 45° 시점에 맞게 납작하게 줄인다.
 
 ```powershell
 & "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" -b --factory-startup -P ArtSource/MH60MLowPoly/sprite_render.py -- ArtSource/MH60MLowPoly/model/mh60m_hellfire.glb .temp/mh60m_layers
 python ArtSource/MH60MLowPoly/sprite_compose.py .temp/mh60m_layers
 ```
+
+검정 도색은 `model/black/mh60m_hellfire.glb`를 `.temp/mh60m_layers_black`에 렌더한 뒤 `sprite_compose.py .temp/mh60m_layers_black --black`으로 만든다. `Black/`에 `Body`·`Near`·`UI`만 쓰고, 테두리·회전익·레일은 FDE와 함께 쓴다.
 
 ## 움직이는 부분
 

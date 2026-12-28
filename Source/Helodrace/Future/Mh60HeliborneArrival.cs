@@ -188,7 +188,6 @@ namespace Helodrace.Future
         private static Material baseMaterial;
         private static Material doorFrontMaterial;
         private static Material[] mainRotorFlyMaterials;
-        private static Material wingFlyMaterial;
         private static Material ropeMaterial;
         private static FleckDef rotorWashSmokeFleck;
 
@@ -478,11 +477,9 @@ namespace Helodrace.Future
                 AircraftDrawSize, AircraftDrawSize, aircraftRotation);
             DrawPart(doorPosition, baseAltitude + 0.04f, DoorFrontMaterial,
                 AircraftDrawSize, AircraftDrawSize, aircraftRotation);
-            // Rotor art must always be above the fuselage. The main rotor
-            // animates independently while the existing tail rotor remains visible.
+            // Rotor art must always be above the fuselage. Each frame holds
+            // the main rotor and the tail rotor.
             DrawPart(aircraftPosition, baseAltitude + 0.05f, MainRotorFlyMaterial,
-                AircraftDrawSize, AircraftDrawSize, aircraftRotation);
-            DrawPart(aircraftPosition, baseAltitude + 0.06f, WingFlyMaterial,
                 AircraftDrawSize, AircraftDrawSize, aircraftRotation);
         }
 
@@ -819,9 +816,6 @@ namespace Helodrace.Future
                 return mainRotorFlyMaterials[frameIndex];
             }
         }
-
-        private static Material WingFlyMaterial => wingFlyMaterial
-            ?? (wingFlyMaterial = MaterialPool.MatFrom(TextureRoot + "HD_MH60M_WingFly", ShaderDatabase.Transparent));
 
         private static Material RopeMaterial => ropeMaterial
             ?? (ropeMaterial = MaterialPool.MatFrom(TextureRoot + "HD_Fastrope", ShaderDatabase.Transparent));
