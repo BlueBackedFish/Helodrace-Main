@@ -1,0 +1,106 @@
+{
+ "triangles_by_variant": {
+  "soft": 6696,
+  "open": 5248
+ },
+ "triangles_by_kit": {
+  "top": 1048,
+  "doors": 400,
+  "guard": 136
+ },
+ "heaviest_part": [
+  "top_cab",
+  284
+ ],
+ "parts": 148,
+ "texture": 256,
+ "bounds_units": [
+  [
+   -1.146,
+   -2.109,
+   0.008
+  ],
+  [
+   1.146,
+   2.109,
+   1.686
+  ]
+ ],
+ "pivots_m": {
+  "hull": [
+   0,
+   0,
+   0
+  ],
+  "hood": [
+   0,
+   2.27,
+   0.88
+  ],
+  "tailgate": [
+   0,
+   -2.29,
+   0.855
+  ],
+  "steering_wheel": [
+   -0.78,
+   0.69,
+   1.29
+  ],
+  "door_front_l": [
+   -1.105,
+   0.915,
+   1.0
+  ],
+  "door_back_l": [
+   -1.105,
+   -0.005,
+   1.0
+  ],
+  "steer_l": [
+   -0.95,
+   1.807,
+   0.452
+  ],
+  "wheel_front_l": [
+   -0.95,
+   1.807,
+   0.452
+  ],
+  "wheel_back_l": [
+   -0.95,
+   -1.495,
+   0.452
+  ],
+  "door_front_r": [
+   1.105,
+   0.915,
+   1.0
+  ],
+  "door_back_r": [
+   1.105,
+   -0.005,
+   1.0
+  ],
+  "steer_r": [
+   0.95,
+   1.807,
+   0.452
+  ],
+  "wheel_front_r": [
+   0.95,
+   1.807,
+   0.452
+  ],
+  "wheel_back_r": [
+   0.95,
+   -1.495,
+   0.452
+  ]
+ },
+ "parents": {
+  "wheel_front_l": "steer_l",
+  "wheel_front_r": "steer_r"
+ },
+ "warnings": []
+}
