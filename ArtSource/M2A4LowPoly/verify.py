@@ -33,6 +33,12 @@ def damage(name):
         lo, hi = [min(v[i] for v in V) for i in range(3)], [max(v[i] for v in V) for i in range(3)]; assert lo[2] > P.GROUND - .002, (k, lo)
         rest = [q for q in O if q.type == 'MESH' and q.name not in P.DAMAGE and q not in out(k)]; names = [q.name for q in rest for _ in q.data.polygons]
         print('OK', k, 'y', round(lo[1], 2), round(hi[1], 2), 'x', round(lo[0] - P.CX, 2), round(hi[0] - P.CX, 2), 'touches', sorted({names[j] for _, j in tree([o]).overlap(tree(rest))}))
+        if k == 'engine_deck_broken':                                # turret and gun, whole and broken, pass over it
+            at = O['turret'].matrix_world.translation; r = [q for q in O if q.type == 'MESH' and (q in spin or ids.get(q.name, 'root') != 'root')]; hit = {}
+            for a in range(0, 360, 5):
+                X = Matrix.Translation(at) @ Matrix.Rotation(math.radians(a), 4, 'Z') @ Matrix.Translation(-at); n = [q.name for q in r for _ in q.data.polygons]; h = {n[j] for _, j in BVHTree.FromPolygons([X @ v for v in V], [list(p.vertices) for p in o.data.polygons]).overlap(tree(r))}
+                if h: hit[a] = sorted(h)
+            print('   turret contacts over a full turn', hit, 'highest', round(hi[2], 3)); assert not hit
         if ids[k] == 'root': continue
         assert (o.matrix_world.translation - O[ids[k]].matrix_world.translation).length < 1e-4, ('not on its axis', k)
         def swept(at, objs, t, names, first=None):                 # contacts while it goes round; first: contacts to leave out, by default those at rest

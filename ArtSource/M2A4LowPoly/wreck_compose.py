@@ -9,7 +9,7 @@ from PIL import Image
 def work(job):
     w, name = job; sys.argv = ['', os.path.join(ROOT, w), OUT, w]
     import sprite_compose as S
-    S.SRC = os.path.join(ROOT, w); S.FLOOR = (46, 43, 39); return S.layer(name)
+    S.SRC = os.path.join(ROOT, w); S.FLOOR = (46, 43, 39); S.SAME = json.load(open(os.path.join(S.SRC, 'layers.json')))['same_ids']; return S.layer(name)
 
 
 if __name__ == '__main__':

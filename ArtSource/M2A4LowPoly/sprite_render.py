@@ -1,6 +1,6 @@
 """blender -b --factory-startup -P sprite_render.py -- glb out_dir     Flat RimWorld layers of one variant: the hull from four sides at
 64 degrees with the roof hatch and the ramp shut and open, the turret from straight above (the game turns that layer), each part of the turret
-that moves on its own about its own axis, the running gear (half tracks with their road wheels) and the skirts whole and broken, and an id image of each for the lines between parts."""
+that moves on its own about its own axis, the running gear (half tracks with their road wheels), the skirts and the engine deck whole and broken, and an id image of each for the lines between parts."""
 import colorsys, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode = True
 import bpy
@@ -15,12 +15,13 @@ s.render.resolution_x = s.render.resolution_y = 2 * C
 for o in O: o.animation_data_clear()
 def below(n): return {o for o in O[n].children_recursive if o.type == 'MESH'} | ({O[n]} if O[n].type == 'MESH' else set())
 turret = below('turret'); hull = {o for o in O if o.type == 'MESH'} - turret
-broken = {o for o in hull if o.name.endswith('_broken')}; wrecks = {o for o in broken if not o.name.startswith(('track', 'skirt', 'suspension'))}; broken -= wrecks
+broken = {o for o in hull if o.name.endswith('_broken')}; wrecks = {o for o in broken if not o.name.startswith(('track', 'skirt', 'suspension', 'engine'))}; broken -= wrecks
 # layers over the hull, by what the game can break: whole and broken meshes of the tracks, the road wheels and the skirts of each half of each side
 SIDE = {(k, h, b): ({O[f'{k}_{h}_broken']} if b else {O[n] for n in P.DAMAGE[f'{k}_{h}_broken'] if n in O}) for k in ('track', 'suspension', 'skirt') for h in ('left_front', 'left_rear', 'right_front', 'right_rear') for b in (0, 1)}
+ENGINE = [{O[n] for n in P.DAMAGE['engine_deck_broken']}, {O['engine_deck_broken']}]
 for (k, h, b), m in SIDE.items():                                  # wheels that nothing knocks off still belong to the picture of the tracks
     if k == 'suspension': m |= {O[f'{t}_{h.split("_")[0]}_{i}'] for t in ('wheel', 'wheel_inner', 'arm') for i in ((1, 2) if h.endswith('front') else (6,))}
-layer = lambda k, b: set().union(*(m for (q, _, c), m in SIDE.items() if q == k and c == b)); whole = layer('track', 0) | layer('suspension', 0) | layer('skirt', 0); hull -= broken | whole | wrecks
+layer = lambda k, b: set().union(*(m for (q, _, c), m in SIDE.items() if q == k and c == b)); whole = layer('track', 0) | layer('suspension', 0) | layer('skirt', 0) | ENGINE[0]; hull -= broken | whole | wrecks
 skip = {o for o in turret | hull if o.name in ('antenna_left', 'antenna_right', 'rear_antenna_whip')}      # wires thinner than a pixel only swell the outline
 # layers of the turret that move on their own: meshes, node they turn about, and how that node is turned for the picture (always pointing north)
 MOVING = {'gun': (below('gun_barrel'), 'gun', ()), 'civ': (below('civ'), 'civ', ()), 'tow_stowed': (below('tow_launcher'), 'tow_launcher', ()), 'tow_deployed': (below('tow_launcher'), 'tow_launcher', ('Y', 90))}
@@ -54,8 +55,8 @@ for state, (roof, ramp) in {'': (0, 0), 'roof_open_': (100, 0), 'ramp_open_': (0
         if not state:                                              # drawn over the hull, so only what the hull leaves visible of them is kept (see sprite_compose.py)
             up = ground_up * math.sin(e) + Vector((0, 0, math.cos(e)))
             for t in (0, 1):
-                for w in (0, 1): shoot(f'gear{t}{w}_{name}', hull - skip | layer('track', t) | layer('suspension', w), mid, right, up)
-                shoot(f'skirt{t}_{name}', hull - skip | layer('skirt', t), mid, right, up)
+                for w in (0, 1): shoot(f'gear{t}{w}_{name}', hull - skip | ENGINE[0] | layer('track', t) | layer('suspension', w), mid, right, up)
+                shoot(f'skirt{t}_{name}', hull - skip | ENGINE[0] | layer('skirt', t), mid, right, up); shoot(f'engine{t}_{name}', hull - skip | layer('skirt', 0) | ENGINE[t], mid, right, up)
 top = ((1, 0, 0), (0, 1, 0)); shoot('turret', fixed, pivot, *top); parts = {}
 for k, (m, node, turn) in MOVING.items():
     if isinstance(node, str): at = PLACE[node].translation; turned(node, *turn); extra = {o: o.matrix_world.copy() for o in m & wrecks}
@@ -66,4 +67,4 @@ for k, (m, node, turn) in MOVING.items():
     for o, w in extra.items(): o.matrix_world = w
     if isinstance(node, str): turned(node)
     d = at - pivot; parts[k] = dict(offset_pixels=[round(d.x * C / UNITS, 2), round(-d.y * C / UNITS, 2)], rest_degrees=turn[1] if turn and turn[0] == 'Z' else 0)
-import json; json.dump(dict(canvas=C, units=UNITS, elevation=ELEVATION, turret_pivot_pixels={d: info['hull_' + d] for d in ('north', 'east', 'south', 'west')}, parts=parts, side_ids={f'{k}_{h}_{b}': sorted(ID[o.name] for o in m) for (k, h, b), m in SIDE.items()}), open(os.path.join(OUT, 'layers.json'), 'w'), indent=1)
+import json; json.dump(dict(canvas=C, units=UNITS, elevation=ELEVATION, turret_pivot_pixels={d: info['hull_' + d] for d in ('north', 'east', 'south', 'west')}, parts=parts, side_ids={f'{k}_{h}_{b}': sorted(ID[o.name] for o in m) for (k, h, b), m in SIDE.items()} | {f'engine_{b}': sorted(ID[o.name] for o in m) for b, m in enumerate(ENGINE)}, same_ids=[ID[n] for n in ('hull', 'engine_deck', 'engine_deck_broken')]), open(os.path.join(OUT, 'layers.json'), 'w'), indent=1)

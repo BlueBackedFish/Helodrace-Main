@@ -104,6 +104,15 @@ def build(colour):
         o = O[f'track_belt_{side}']; two = o.copy(); two.data = o.data.copy(); col.objects.link(two); o.name = f'track_{side}_front'; two.name = f'track_{side}_rear'; base_objs.append(two)
         for q, front in ((o, True), (two, False)):
             bm = bmesh.new(); bm.from_mesh(q.data); w = q.matrix_world; bmesh.ops.delete(bm, geom=[f for f in bm.faces if ((w @ f.calc_center_median()).y > P.TRACK_SPLIT) != front], context='FACES'); bm.to_mesh(q.data); bm.free()
+    o = O['hull']; two = o.copy(); two.data = o.data.copy(); col.objects.link(two); two.name = 'engine_deck'; base_objs.append(two)      # raised deck over the engine: closed blocks of their own inside the hull mesh
+    for q, deck in ((o, False), (two, True)):
+        bm = bmesh.new(); bm.from_mesh(q.data); w = q.matrix_world; R = w.to_3x3(); bmesh.ops.delete(bm, geom=[f for f in bm.faces if P.is_deck([w @ v.co for v in f.verts], (R @ f.normal).normalized()) != deck], context='FACES')
+        e = {}
+        for f in bm.faces:
+            k = [tuple(round(c, 3) for c in w @ v.co) for v in f.verts]
+            for a, b in zip(k, k[1:] + k[:1]): e[a, b] = e.get((a, b), 0) + 1; e[b, a] = e.get((b, a), 0) - 1
+        if deck: assert len(bm.faces) == 34 and all(abs(p[1] - 1.469) < .002 for d, n in e.items() if n for p in d), 'the engine deck does not come off whole'      # the base model has no face where it meets the roof
+        bm.to_mesh(q.data); bm.free()
     node = {'root': root, **{k: O[k] for k in ('turret', 'gun', 'tow_launcher', 'tow_doors')}}; bpy.context.view_layer.update(); colls = {None: bpy.data.collections.new('m2a4_parts'), **{k: bpy.data.collections.new('kit_' + k) for k in P.KITS}, 'damage': bpy.data.collections.new('damage')}
     for c in colls.values(): col.children.link(c)
     def empty(name, at, parent, c):

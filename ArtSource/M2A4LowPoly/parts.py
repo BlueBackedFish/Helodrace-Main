@@ -246,8 +246,15 @@ DAMAGE = {                                                        # broken part:
     **{f'ifl_launcher_{s}_broken': (f'ifl_launcher_{s}_yoke', f'ifl_launcher_{s}_tubes') for s in 'rl'},
     **{f'skirt_{s}_{e}_broken': (*(f'skirt_{s}_{e}_{i}' for i in (1, 2, 3)), *(f'brat_{k}_{s[0]}_{e}' for k in ('skirt', 'skirt_rail', 'slats'))) for s in ('left', 'right') for e in ('front', 'rear')},
     **{f'suspension_{s}_{e}_broken': tuple(f'{k}_{s}_{i}' for i in w for k in ('wheel', 'wheel_inner', 'arm')) for s in ('left', 'right') for e, w in (('front', (3,)), ('rear', (4, 5)))},
+    'engine_deck_broken': ('engine_deck', 'exhaust_cover'),
 }
 TRACK_SPLIT, GROUND = .83, -.063                                  # where the front half of a belt meets the rear half; underside of the belt
+
+
+
+def is_deck(V, n):
+    """Does this face of the base hull (world corners, normal) belong to the raised deck over the engine? Not the roof edge behind it nor the hull top below it."""
+    return all(-.24 < v[0] - CX < 1.27 and 1.46 < v[1] < 2.39 and 1.44 < v[2] < 1.64 for v in V) and not (max(v[1] for v in V) < 1.475 and n[1] > .5) and not (n[2] > .9 and max(v[2] for v in V) < 1.52)
 
 
 def curve(P, step=.02):
@@ -409,3 +416,30 @@ for sd, t in (('right', 1), ('left', -1)):
     add(f'suspension_{sd}_front_broken', f(join(road_wheel(at=(1.56, 1.24 + .05 * t, .16), camber=-52, toe=10 * t), stub(1.26, -.10, -.09), road_wheel(.12, at=(1.10, 1.20, .27), camber=14, toe=-12 * t))), kit='damage')
     add(f'suspension_{sd}_rear_broken', f(join(road_wheel(at=(1.24, .37, .275), camber=-15, toe=17 * t), road_wheel(.12, at=(1.07, .40, .275), camber=-6),
                                                road_wheel(at=(1.84, -.30 - .10 * t, FLAT), camber=-90 + (0 if t > 0 else 180)), stub(-.24, .13, -.05), road_wheel(.12, at=(1.10, -.22, .27), camber=20, toe=8 * t))), kit='damage')
+
+
+# Engine deck: grille blown out from below, its panel lying across the hole, exhaust cover sprung open. The outer shape is that of the intact deck.
+Z = 1.633                                                         # top of the deck; the turret and the gun pass over it, so nothing may rise above 1.77 near the ring, 1.95 further out (verify.py turns them)
+low = [(-.224, 1.469, 1.444), (1.255, 1.469, 1.506), (1.2605, 1.97, 1.472), (1.265, 2.381, 1.444), (.236, 2.381, 1.446), (-.224, 2.131, 1.444)]
+top = [(-.231, 1.469), (1.025, 1.469), (1.0275, 1.97), (1.025, 2.131), (.229, 2.131), (-.231, 1.694)]
+body = loft([low, [(*p, Z - .011) for p in top]]); body.F = [(f, 'black' if all(abs(body.V[i][1] - 1.7195) < .26 and body.V[i][0] > 1 for i in f) else t) for f, t in body.F]
+k = facing(body, (0, 0, 1)); f = body.F[k][0]
+recess(body, k, [.015 if body.V[a][1] + body.V[b][1] < 2.95 else .06 for a, b in zip(f, f[1:] + f[:1])], .155, rim='soot', wall='soot', floor='black')
+jag = [(-.10, 1.469), (-.04, 1.56), (-.12, 1.66), (-.02, 1.74), (.02, 1.86), (.14, 1.84), (.20, 1.97), (.36, 1.92), (.46, 1.985), (.58, 1.90), (.70, 1.93), (.66, 1.80), (.76, 1.70), (.67, 1.60), (.73, 1.469)]
+sooty = [(-.20, 1.469), (-.15, 1.57), (-.215, 1.67), (-.12, 1.77), (-.04, 1.85), (.10, 1.93), (.17, 2.04), (.35, 2.0), (.47, 2.07), (.60, 1.99), (.80, 2.02), (.77, 1.83), (.87, 1.71), (.76, 1.60), (.84, 1.469)]
+def slope(u, y, h=0):
+    """Point on the right-hand slope of the deck: u 0 at its upper edge, 1 at its lower edge, h above it."""
+    t = (y - 1.469) / .912; a, b = np.array((1.025, y, Z - .011)), np.array((1.255 + .01 * t, y, 1.506 - .062 * t)); d = b - a; n = np.array((-d[2], 0, d[0])) / np.linalg.norm(d); return a + d * u + n * h
+flap = lambda a, b, dx, dy, dz: sheet([(*a, Z), (*b, Z), (b[0] * .8 + a[0] * .2 + dx, b[1] * .8 + a[1] * .2 + dy, Z + dz * .8), (a[0] * .7 + b[0] * .3 + dx, a[1] * .7 + b[1] * .3 + dy, Z + dz)], .014)
+bars = join(*(box(-.25, .25, y, y + .028, -.012, .012, 'metal') for y in (-.115, -.055, .005, .065)), *(box(x, x + .035, -.18, .18, -.016, .016, 'plate') for x in (-.255, .22)), *(box(-.22, .22, y, y + .035, -.016, .016, 'plate') for y in (-.18, .145)))
+lid = join(box(-.206, .206, 0, .40, 0, .016), box(-.206, -.19, .01, .39, -.075, .001), box(.19, .206, .01, .39, -.075, .001), box(-.19, .19, .384, .40, -.075, .001))
+add('engine_deck_broken', join(
+    body, prism([top[0], *jag, top[1], top[3], top[4], top[5]], 'z', Z - .023, Z), prism([*jag, *sooty[::-1]], 'z', Z - .01, Z + .004, 'soot'),
+    prism([(.68, 1.469), (.68, 1.25), (.73, 1.29), (.80, 1.37), (.84, 1.469)], 'z', Z - .01, Z + .004, 'soot'),
+    flap(jag[6], jag[7], .02, .05, .09), flap(jag[2], jag[3], -.07, .04, .10), flap(jag[12], jag[11], .06, .01, .08),
+    box(.02, .22, 1.52, 1.80, 1.46, 1.54, 'metal'), *(plain(rod((.12, y, 1.53), (.12, y, 1.562), .035, 8, 'soot')) for y in (1.58, 1.66, 1.74)), ring((.52, 1.62, 1.50), .115, .012, 'z', 12, 'metal'), plain(rod((.52, 1.62, 1.47), (.52, 1.62, 1.53), .035, 8, 'metal')),
+    bars.rot('x', 17).rot('y', -9).rot('z', -24).move((.36, 1.765, 1.665)),
+    lid.rot('x', 24).rot('z', -11).move((1.085, 1.40, 1.655)),
+    *(sheet([slope(.05, y, .008), slope(.98, y, .008), slope(.98, y + .03, .03), slope(.05, y + .03, .03)], .008, 'metal') for y in (1.84, 1.90)),
+    prism([(1.39, 1.60), (1.39, 1.655), (1.47, 1.652), (1.52, 1.625), (1.58, 1.66), (1.64, 1.61), (1.70, 1.63), (1.74, 1.60), (1.74, 1.56), (1.39, 1.56)], 'x', .905, .925, 'burnt'),
+    sheet([slope(.02, 1.966, .004), slope(.99, 1.966, .004), slope(.93, 2.10, .004), slope(.70, 2.05, .004), slope(.52, 2.19, .004), slope(.28, 2.06, .004), slope(.02, 2.11, .004)], .008, 'soot')), kit='damage')

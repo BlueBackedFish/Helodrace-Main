@@ -13,6 +13,7 @@
   "triangles_m2a4": 22348,
   "triangles_full": 25540,
   "triangles_damage": {
+   "engine_deck_broken": 736,
    "gun_broken": 204,
    "gunner_sight_broken": 352,
    "ifl_launcher_l_broken": 272,
@@ -192,6 +193,10 @@
    "wheel_right_5",
    "wheel_inner_right_5",
    "arm_right_5"
+  ],
+  "engine_deck_broken": [
+   "engine_deck",
+   "exhaust_cover"
   ]
  },
  "pivots": {
