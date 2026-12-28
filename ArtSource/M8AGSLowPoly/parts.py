@@ -375,6 +375,7 @@ add('l3_bracket_right', prism([(.745, 1.56), (.73, 1.50), (1.095, .55), (1.165, 
 add('l3_smoke_right', smoke((1.20, .92, 2.21), 30, (0, .09)), 'turret', 'l3_smoke_right', kit='l3', step=2); add('l3_smoke_left', smoke((1.05, 1.02, 2.31), 30, (0, .09)).mirror(), 'turret', 'l3_smoke_left', kit='l3', step=2)
 
 BREAKS = {'l3_glacis_left_2': 'l3_headlight_left', 'l3_glacis_right_2': 'l3_headlight_right', 'l3_turret_left_2': 'l3_smoke_left', 'l3_turret_right_2': 'l3_smoke_right'}      # a module that goes takes along what is bolted on it
+OPEN = {'loader_hatch': -150, 'gunner_hatch': -150, 'commander_hatch': 135}          # degrees about the hinge: folded back far enough to be seen from above
 INSTEAD = {'l3': {'headlight_left': 'l3_headlight_left', 'headlight_right': 'l3_headlight_right', 'smoke_left': 'l3_smoke_left', 'smoke_right': 'l3_smoke_right'}}      # what a kit moves somewhere else
 
 

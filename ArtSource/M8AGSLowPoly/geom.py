@@ -96,11 +96,16 @@ def rod(p0, p1, r, n=6, tag=''):
     return tube(p0, p1, [(0, r), (1, r)], n, tag)
 
 
+def cross(a, b):
+    """np.cross of two vectors, without its overhead."""
+    ax, ay, az = a; bx, by, bz = b; return np.array((ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx))
+
+
 def newell(P):
     n = np.zeros(3)
     for a, b in zip(P, P[1:] + P[:1]):
-        n += np.cross(a, b)
-    return n / (np.linalg.norm(n) or 1)
+        n += cross(a, b)
+    return n / (math.sqrt(n.dot(n)) or 1)
 
 
 def recess(m, k, margin, depth, rim=None, wall='wall', floor='glass'):
@@ -208,7 +213,7 @@ def triangles(P):
     """Index triples that fill polygon P (ear clipping, so hollow outlines work; quads are cut along the shorter diagonal)."""
     n = newell(P); L = len(P)
     if L == 3: return [(0, 1, 2)]
-    if L == 4 and all(np.dot(np.cross(P[(i + 1) % 4] - P[i], P[(i + 2) % 4] - P[(i + 1) % 4]), n) > 1e-12 for i in range(4)):
+    if L == 4 and all(np.dot(cross(P[(i + 1) % 4] - P[i], P[(i + 2) % 4] - P[(i + 1) % 4]), n) > 1e-12 for i in range(4)):
         return [(0, 1, 2), (0, 2, 3)] if np.linalg.norm(P[0] - P[2]) <= np.linalg.norm(P[1] - P[3]) + 1e-9 else [(0, 1, 3), (1, 2, 3)]
     a = np.array((1., 0, 0)) if abs(n[0]) < .8 else np.array((0, 1., 0)); u = np.cross(a, n); u /= np.linalg.norm(u); w = np.cross(n, u); q = [(p.dot(u), p.dot(w)) for p in P]
     area = lambda i, j, k: (q[j][0] - q[i][0]) * (q[k][1] - q[i][1]) - (q[j][1] - q[i][1]) * (q[k][0] - q[i][0]); left = list(range(L)); out = []

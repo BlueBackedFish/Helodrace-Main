@@ -14,7 +14,7 @@ TOP = np.eye(3)
 ALL = P.PARTS + D.BROKEN
 for i, p in enumerate(ALL): p['id'] = i
 BY = {p['name']: p for p in ALL}
-OPEN = {'loader_hatch': -150, 'gunner_hatch': -150, 'commander_hatch': 135}          # degrees about the hinge: folded back far enough to be seen from above
+OPEN = P.OPEN
 OF = {'root': 'hull', 'driver_hatch': 'hull', 'mg_ring': 'mg', 'm2hb': 'mg'}
 HELD = 'l3_plates'                                                                 # there as long as the kit is: what else belongs to it is cut to what this leaves visible too
 HELD_LAMP = {f'l3_headlight_{s}': (f'l3_glacis_{s}_1', f'l3_glacis_{s}_2') for s in ('left', 'right')}      # these lamps are sunk into the tiles under them
@@ -57,10 +57,10 @@ class Shot:
 
 
 def grow(a, r):
-    o = np.zeros_like(a); q = int(r)
+    """Round dilation of a mask: every row grown sideways by running sums, then shifted up and down."""
+    h, w = a.shape; o = np.zeros_like(a); c = np.pad(np.cumsum(a, 1, dtype=np.int32), ((0, 0), (1, 0))); q = int(r)
     for dy in range(-q, q + 1):
-        for dx in range(-int(math.sqrt(r * r - dy * dy)), int(math.sqrt(r * r - dy * dy)) + 1):
-            h, w = a.shape; o[max(0, dy):h + min(0, dy), max(0, dx):w + min(0, dx)] |= a[max(0, -dy):h + min(0, -dy), max(0, -dx):w + min(0, -dx)]
+        k = int(math.sqrt(r * r - dy * dy)); x = np.arange(w); row = c[:, np.minimum(x + k + 1, w)] > c[:, np.maximum(x - k, 0)]; o[max(0, dy):h + min(0, dy)] |= row[max(0, -dy):h + min(0, -dy)]
     return o
 
 
@@ -183,5 +183,5 @@ if __name__ == '__main__':
     json.dump(L, open(os.path.join(OUT, 'layers.json'), 'w'), indent=1)
     for a, _, q in os.walk(OUT):
         for f in q:
-            if f.endswith('.png') and a != OUT and os.path.normcase(os.path.join(a, f)) not in files: print('left over from an earlier run:', os.path.join(a, f))
+            if f.endswith('.png') and a not in (OUT, os.path.join(OUT, 'wreck')) and os.path.normcase(os.path.join(a, f)) not in files: print('left over from an earlier run:', os.path.join(a, f))
     print(len(files), 'pictures', f'{time.time() - t0:.0f} s', 'PASS' if not bad else 'FAIL'); sys.exit(bool(bad))

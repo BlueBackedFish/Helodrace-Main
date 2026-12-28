@@ -54,7 +54,30 @@
 - 모듈: `l3_nose`, `l3_glacis_{left,right}_1~4`, `l3_glacis_middle`, `l3_screen_{left,right,rear}`, `l3_cheek_*`, `l3_roof_plate`, `l3_mantlet`, `l3_turret_screen`, `l3_hull_{left,right}_1~4`, `l3_turret_left_1~6`, `l3_turret_right_1~5`. 받침판(`l3_plates`, `l3_brackets`)은 LEVEL 3 동안 항상 남는다.
 - `l3_glacis_*_2`를 잃으면 그 위의 전조등이, `l3_turret_left_2`/`right_2`를 잃으면 그 위의 연막탄 발사기가 함께 부서진다(`parts.py`의 `BREAKS`).
 - 파손 모양은 지어낸 것이다. 실차 사진과 대조하지 않았다. 떨어진 보기륜은 궤도가 온전해도 바닥에 있다.
-- **전손 모델(전소, 탄약 유폭)은 만들지 않았다.** 기본 형상을 사용자가 확인한 뒤에 한다.
+
+## 전손 모델
+
+차량을 통째로 갈아끼우는 모델이다. 기본 형상을 사용자가 확정한 뒤 만들었다(2026-12-29). LEVEL 1과 LEVEL 3에 두 상태씩 있고, 규격과 색은 M2A4의 전손과 같다. GLB의 노드는 `wreck_hull`과 `wreck_turret` 둘이고 움직이는 부품은 없다.
+
+| 상태 | 쓰는 때 | 모양 | 삼각형(LEVEL 1 / 3) |
+|---|---|---|---|
+| `burnt` 전소 | 유폭 없이 파괴됨 | 제자리에서 탔다. 포탑 해치 셋이 열려 속이 검고, 포탑이 살짝 주저앉아 포가 5° 처졌다. 엔진 데크, 조종수 해치, 조준경, 기관총, 왼쪽 전조등은 파손 모델을 쓴다 | 18,504 / 19,904 |
+| `blown` 유폭 | 탄약 유폭 | 포탑 자리의 지붕이 터져 속이 드러나고, 포탑은 137° 돌아간 채 엔진 데크에 얹혔다. 자동장전장치 덮개가 날아갔고 포신이 휘어 터졌다. 왼쪽 앞 궤도와 보기륜이 빠졌고 해치와 판이 땅에 흩어졌다 | 18,548 / 19,764 |
+
+- LEVEL 3은 추가 장갑 일부가 떨어져 나갔다. 전소는 6개, 유폭은 왼쪽 앞에 몰려 있다. 목록은 `parts_wreck.py`의 `LOST`다. 타일을 잃으면 그 위의 전조등·연막탄도 부서진다(`BREAKS`).
+- 추가 장갑, 앞 경사판, 펜더, 차체 뒤 장비는 그을리기만 했고 나머지는 칠이 탔다.
+- 땅의 그을음은 넣지 않았다. 게임의 바닥 얼룩으로 처리하는 쪽이 낫다.
+- 모양은 지어낸 것이다. 실차 사진과 대조하지 않았다.
+
+그림은 `sprite/wreck/`에 있다. 캔버스와 중심이 온전한 차량과 같아서 그대로 바꿔 끼운다. **온전한 차량의 레이어와 달리 외곽선이 들어 있다**(M2A4의 전손 그림과 같음).
+
+- `m8_<level1|level3>_<상태>_<방향>.png`: 차체. 궤도와 흩어진 조각까지 한 장이다.
+- `…_turret.png`, `…_turret_outline.png`: 포탑과 포. 1536 px이고 가운데가 회전축이다. 외곽선을 먼저 그린다.
+- `wrecks.json`: 방향별 포탑 자리(`turret_pivot_pixels`)와 그릴 각도(`turret_rest_degrees`, 반시계). 전소는 부서질 때의 포탑 각도를 그대로 써도 된다. 유폭은 137°가 모델에서 얹힌 각도다.
+
+위에서부터 LEVEL 1 전소, LEVEL 1 유폭, LEVEL 3 전소, LEVEL 3 유폭.
+
+![전손](sprite/preview_wreck.png)
 
 ## 회전축
 
@@ -93,7 +116,16 @@ python verify.py
 & "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" -b --factory-startup -P verify_model.py
 ```
 ```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" -b --factory-startup -P verify_model.py -- --wrecks
+```
+```powershell
 python sprite.py sprite
+```
+```powershell
+python wreck_sprite.py sprite
+```
+```powershell
+python verify_wreck.py
 ```
 ```powershell
 python preview.py sprite ..\..\..\Helodrace-LobosArsenal\Textures\Vehicles\M2A4
@@ -102,8 +134,9 @@ python preview.py sprite ..\..\..\Helodrace-LobosArsenal\Textures\Vehicles\M2A4
 | 파일 | 하는 일 |
 |---|---|
 | `parts.py`, `parts_damage.py` | 형상, 축, 단계, 파손 부품과 대신하는 부품 표 |
+| `parts_wreck.py`, `wreck_sprite.py`, `verify_wreck.py` | 전손의 형상, 그림, 검사 |
 | `geom.py`, `style.py`, `raster.py` | 모델링 도구, 색, 그리기 |
-| `model/m8_level1.glb`, `m8_level3.glb`, `m8_damage.glb`, `m8.blend`, `report.json` | 모델. 파손 GLB는 같은 좌표라 겹쳐 놓고 온전한 부품을 숨기면 된다 |
+| `model/m8_level1.glb`, `m8_level3.glb`, `m8_damage.glb`, `m8_<단계>_<전손 상태>.glb`, `m8.blend`, `report.json` | 모델. 파손 GLB는 같은 좌표라 겹쳐 놓고 온전한 부품을 숨기면 된다 |
 
 ### 확인한 것 (2026-12-28)
 
@@ -113,10 +146,12 @@ python preview.py sprite ..\..\..\Helodrace-LobosArsenal\Textures\Vehicles\M2A4
 - 레이어를 순서대로 합친 그림과 한 번에 그린 그림이 같다. 단계 2개 × (온전, 모두 파손, 현가장치 파손+해치 열림, 모듈 일부 없음)을 방향마다 비교했다. LEVEL 1은 차체·포탑 모두 차이 0, 나머지는 가장 큰 차이가 면적의 0.05%다.
 - 기관총 레이어도 같은 검사를 온전한 상태에서 했다.
 - GLB를 Blender로 다시 열어 축 위치와 삼각형 수를 확인했고, Blender가 그린 다섯 방향의 색이 그림 도구와 픽셀 0.1% 안에서 같다.
-- 미리보기 5장과 실제 해상도 조각을 직접 보았고, 완성된 M2A4 게임 그림과 같은 축척으로 나란히 놓고 보았다.
+- 전손 네 벌: 부품이 모두 닫혀 있다(지붕을 뜯어낸 차체 껍데기 두 개만 뜯어낸 자리가 열려 있고, 다섯 방향에서 비쳐 보이는 곳은 없다). 땅에 떨어진 조각은 땅에 놓였고, 온전한 차량의 색이 남지 않았다. 유폭된 포탑은 차체에 1.5 cm 물려 얹혔고 무게중심이 차체 위에 있다. 전소된 포탑은 주저앉은 만큼 차체와 겹친다. 링 안쪽에서 6.6 cm, 링 밖에서는 처진 포방패가 조종수 해치의 찢어진 덮개를 누르는 자리 등에서 4.8 cm까지이고, 모두 포탑 밑이라 그림에는 보이지 않는다. 그림은 캔버스에서 잘리지 않았고, GLB를 다시 열어 그린 다섯 방향이 그림 도구와 0.1% 안에서 같다.
+- 전손을 넣으며 도구를 빠르게 고친 뒤에도 온전한 차량의 GLB는 바뀌지 않았다.
+- 미리보기 6장과 실제 해상도 조각을 직접 보았고, 완성된 M2A4 게임 그림과 같은 축척으로 나란히 놓고 보았다.
 
 ### 확인하지 않은 것
 
-- 게임 안에서의 모습과 동작. Def 연결도 하지 않았다.
+- 게임 안에서의 모습과 동작. Def 연결도 하지 않았다. 전손 그림도 게임에 넣어 보지 않았다.
 - 실차 사진·도면과의 대조, 열린 해치의 각도.
 - 기관총을 뒤로 돌리면 모델에서는 포탑 뒤 왼쪽의 센서 기둥과 높이가 겹친다. 위에서 본 그림에서는 기관총이 위로 지나간다.

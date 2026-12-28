@@ -11,6 +11,108 @@
    "triangles": 19100
   }
  },
+ "wrecks": {
+  "level1_burnt": {
+   "pivot": [
+    0,
+    0.019,
+    1.51
+   ],
+   "rest_degrees": 0,
+   "tilt": [
+    -1.5,
+    2.0
+   ],
+   "parts": 109,
+   "triangles": 18504,
+   "not_there": []
+  },
+  "level1_blown": {
+   "pivot": [
+    -0.42,
+    -1.321,
+    1.9153
+   ],
+   "rest_degrees": 137,
+   "tilt": [
+    -6.5,
+    3.5
+   ],
+   "parts": 106,
+   "triangles": 18548,
+   "not_there": [
+    "m2hb",
+    "m2hb_ammo",
+    "loader_hatch",
+    "commander_hatch",
+    "mast",
+    "carrier_left_rear",
+    "turret_race",
+    "turret_lift_ring_rear"
+   ]
+  },
+  "level3_burnt": {
+   "pivot": [
+    0,
+    0.019,
+    1.51
+   ],
+   "rest_degrees": 0,
+   "tilt": [
+    -1.5,
+    2.0
+   ],
+   "parts": 153,
+   "triangles": 19904,
+   "not_there": [
+    "l3_turret_left_3",
+    "l3_turret_right_4",
+    "l3_hull_right_3",
+    "l3_hull_left_2",
+    "l3_glacis_left_3",
+    "l3_glacis_right_1"
+   ]
+  },
+  "level3_blown": {
+   "pivot": [
+    -0.42,
+    -1.321,
+    1.9153
+   ],
+   "rest_degrees": 137,
+   "tilt": [
+    -6.5,
+    3.5
+   ],
+   "parts": 143,
+   "triangles": 19764,
+   "not_there": [
+    "m2hb",
+    "m2hb_ammo",
+    "loader_hatch",
+    "commander_hatch",
+    "mast",
+    "carrier_left_rear",
+    "turret_race",
+    "turret_lift_ring_rear",
+    "l3_turret_left_1",
+    "l3_turret_left_4",
+    "l3_turret_left_5",
+    "l3_turret_right_2",
+    "l3_roof_plate",
+    "l3_turret_screen",
+    "l3_hull_left_1",
+    "l3_hull_left_2",
+    "l3_hull_left_4",
+    "l3_hull_right_2",
+    "l3_glacis_left_1",
+    "l3_glacis_left_2",
+    "l3_glacis_left_3",
+    "l3_glacis_right_4",
+    "skirt_left_rear"
+   ]
+  }
+ },
  "colours": 20,
  "pivots_metres": {
   "turret": {
