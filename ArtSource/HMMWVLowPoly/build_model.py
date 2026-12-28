@@ -11,9 +11,10 @@ import parts as P
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 OUT = args[0] if args else os.path.join(HERE, 'model'); os.makedirs(OUT, exist_ok=True)
 S, PX = style.SCALE, style.PX
-KITS = ('top', 'doors', 'guard', 'rear_seats', 'rigid_doors', 'crew', 'short_cab', 'avenger')      # what can be taken off; everything else is the common vehicle
+KITS = ('top', 'doors', 'guard', 'rear_seats', 'rigid_doors', 'rear_doors', 'crew', 'short_cab', 'avenger', 'losat')      # what can be taken off; everything else is the common vehicle
 VARIANTS = {'soft': ('top', 'doors', 'guard', 'rear_seats'), 'open': ('guard', 'rear_seats'),
-            'crew': ('guard', 'rear_seats', 'rigid_doors', 'crew'), 'avenger': ('guard', 'rigid_doors', 'short_cab', 'avenger')}
+            'crew': ('guard', 'rear_seats', 'rigid_doors', 'rear_doors', 'crew'), 'avenger': ('guard', 'rigid_doors', 'short_cab', 'avenger'),
+            'losat': ('rear_seats', 'rigid_doors', 'rear_doors', 'losat')}
 PROPOSALS = ('soft', 'open')                                        # variants that also exist in the colours that were not chosen
 
 # --- one chart per face, on a texel grid shared by the whole vehicle

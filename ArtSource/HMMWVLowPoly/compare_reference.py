@@ -1,12 +1,13 @@
 """python compare_reference.py ref.npz [out.png [variant]]     Outline overlap (IoU) with the reference, 5 mm per pixel. ref.npz: T = its triangles (n, 3, 3) in
 metres, nose +Y, dumped from the FBX with Blender; the reference itself is not kept in the repository.
-variant (default soft): soft, crew or avenger; avenger also compares the turret alone, lowered to this vehicle's deck height."""
+variant (default soft): soft, crew or avenger; avenger also compares the turret alone, lowered to this vehicle's deck height.
+The LOSAT has no entry: the only model at hand is the tracked version, so it was built from photographs."""
 import sys
 sys.dont_write_bytecode = True
 import numpy as np
 from PIL import Image, ImageDraw
 import parts as P
-VARIANT = sys.argv[3] if len(sys.argv) > 3 else 'soft'; KITS = {'soft': ('top', 'doors', 'guard', 'rear_seats'), 'crew': ('guard', 'rear_seats', 'rigid_doors', 'crew'), 'avenger': ('guard', 'rigid_doors', 'short_cab', 'avenger')}[VARIANT]
+VARIANT = sys.argv[3] if len(sys.argv) > 3 else 'soft'; KITS = {'soft': ('top', 'doors', 'guard', 'rear_seats'), 'crew': ('guard', 'rear_seats', 'rigid_doors', 'rear_doors', 'crew'), 'avenger': ('guard', 'rigid_doors', 'short_cab', 'avenger')}[VARIANT]
 Z = np.load(sys.argv[1]); R = Z['T']
 mine = [(p, np.array([[p['mesh'].V[i] for i in (f[0], f[k], f[k + 1])] for f, _ in p['mesh'].F for k in range(1, len(f) - 1)])) for p in P.PARTS if p['kit'] in (None, *KITS)]
 VIEWS = {'side': (1, 2), 'front': (0, 2), 'top': (0, 1)}; LO, HI, K = np.array((-1.5, -3.1, -.1)), np.array((1.5, 2.6, 2.9)), 200

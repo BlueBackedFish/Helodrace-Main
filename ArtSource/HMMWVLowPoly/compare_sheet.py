@@ -36,10 +36,11 @@ g.save(os.path.join(OUT, 'preview_compare.png'))
 
 def fitted(variant, view):
     im = Image.open(os.path.join(SRC, f'HD_HMMWV_{variant}_tan_{view}.png')).convert('RGBA')
-    if variant == 'avenger': im.alpha_composite(Image.open(os.path.join(SRC, f'HD_HMMWV_avenger_turret_tan_{view}.png')).convert('RGBA'))
+    top = {'avenger': 'avenger_turret', 'losat': 'losat_sight', 'losat_ready': 'losat_sight'}.get(variant)
+    if top: im.alpha_composite(Image.open(os.path.join(SRC, f'HD_HMMWV_{top}_tan_{view}.png')).convert('RGBA'))
     return im.crop(im.getbbox())
-g = Image.new('RGB', (2250, 1860), BG); d = ImageDraw.Draw(g)
-for i, (v, n) in enumerate((('soft', '기본  천 덮개 4인승'), ('crew', '업그레이드  4도어 하드캡'), ('avenger', '업그레이드  어벤저 방공포탑'))):
+g = Image.new('RGB', (3750, 1860), BG); d = ImageDraw.Draw(g)
+for i, (v, n) in enumerate((('soft', '기본  천 덮개 4인승'), ('crew', '업그레이드  4도어 하드캡'), ('avenger', '업그레이드  어벤저 방공포탑'), ('losat', '업그레이드  로샛 대전차 미사일'), ('losat_ready', '로샛 발사 자세 (앞 덮개 내림)'))):
     x = 750 * i; d.text((x + 24, 14), n, (0, 0, 0), FONT(34)); put(g, fitted(v, 'east'), x + 375, 265, 1.15); put(g, fitted(v, 'west'), x + 375, 640, 1.15)
     for k, w in enumerate(('south', 'north')): put(g, fitted(v, w), x + 205 + 340 * k, 1085, .95)
     d.text((x + 24, 1400), '게임 크기 (한 칸 48px / 24px)', (0, 0, 0), FONT(24))
@@ -53,5 +54,5 @@ def shots(names, out):                                                 # picture
     for k, n in enumerate(names):
         a = Image.open(os.path.join(sys.argv[3], n + '.png')); r, q, b, al = a.split(); a = Image.merge('RGBA', [c.point(lambda v: min(255, round(v * 1.5))) for c in (r, q, b)] + [al]); g.paste(a, (1200 * (k % 2), 800 * (k // 2)), a)
     g.save(os.path.join(HERE, 'model', out))
-if len(sys.argv) > 3:                                                  # v_* closed, o_* with the option open, t_* with the option turn
-    shots(('v_soft_p1', 'v_open_p2', 'o_soft_p3', 'o_open_p4'), 'preview.png'); shots(('v_crew_p1', 'v_crew_p2', 'v_avenger_p1', 'v_avenger_p2', 'o_crew_p3', 't_avenger_p1'), 'preview_upgrades.png')
+if len(sys.argv) > 3:                                                  # v_* closed, o_* with the option open, t_* turn, f_* fire
+    shots(('v_soft_p1', 'v_open_p2', 'o_soft_p3', 'o_open_p4'), 'preview.png'); shots(('v_crew_p1', 'v_crew_p2', 'v_avenger_p1', 'v_avenger_p2', 'o_crew_p3', 't_avenger_p1', 'v_losat_p1', 'v_losat_p2', 'f_losat_p1', 'f_losat_p3'), 'preview_upgrades.png')

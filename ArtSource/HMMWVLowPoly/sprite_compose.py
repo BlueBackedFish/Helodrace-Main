@@ -28,7 +28,7 @@ def shrink(a, k=2):
 
 
 def job(args):
-    src, dst = args; im = Image.open(src).convert('RGBA'); out = np.zeros((CANVAS, CANVAS, 4), np.uint8); line = TURRET_LINE if '_turret_' in os.path.basename(src) else LINE; m = 2 * line + 4; box = im.getchannel('A').getbbox()
+    src, dst = args; im = Image.open(src).convert('RGBA'); out = np.zeros((CANVAS, CANVAS, 4), np.uint8); line = TURRET_LINE if any(k in os.path.basename(src) for k in ('_turret_', '_sight_')) else LINE; m = 2 * line + 4; box = im.getchannel('A').getbbox()
     x0, y0 = (max(0, (v - m) // 2 * 2) for v in box[:2]); x1, y1 = (min(2 * CANVAS, (v + m) // 2 * 2) for v in box[2:]); im = im.crop((x0, y0, x1, y1))      # only the part that is drawn, on even pixels
     z = np.zeros((im.height, im.width, 4), np.uint8); z[..., 3] = grow(np.array(im)[..., 3] > 127, 2 * line) * 255; under = Image.fromarray(z, 'RGBA'); under.alpha_composite(im)
     out[y0 // 2:y1 // 2, x0 // 2:x1 // 2] = shrink(np.array(under)); Image.fromarray(out, 'RGBA').save(dst)

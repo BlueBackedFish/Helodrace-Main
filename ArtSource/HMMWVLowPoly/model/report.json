@@ -3,7 +3,8 @@
   "soft": 6696,
   "open": 5248,
   "crew": 5820,
-  "avenger": 6692
+  "avenger": 6692,
+  "losat": 6424
  },
  "kits_by_variant": {
   "soft": [
@@ -20,6 +21,7 @@
    "guard",
    "rear_seats",
    "rigid_doors",
+   "rear_doors",
    "crew"
   ],
   "avenger": [
@@ -27,6 +29,12 @@
    "rigid_doors",
    "short_cab",
    "avenger"
+  ],
+  "losat": [
+   "rear_seats",
+   "rigid_doors",
+   "rear_doors",
+   "losat"
   ]
  },
  "triangles_by_kit": {
@@ -35,15 +43,17 @@
   "guard": 136,
   "rear_seats": 88,
   "rigid_doors": 208,
-  "crew": 364,
+  "rear_doors": 192,
+  "crew": 172,
   "short_cab": 164,
-  "avenger": 1160
+  "avenger": 1160,
+  "losat": 912
  },
  "heaviest_part": [
   "top_cab",
   284
  ],
- "parts": 207,
+ "parts": 228,
  "texture": 256,
  "bounds_units": [
   [
@@ -87,6 +97,16 @@
    0,
    -1.31,
    2.2
+  ],
+  "flap": [
+   0,
+   0.985,
+   1.907
+  ],
+  "sight": [
+   0,
+   -0.05,
+   2.36
   ],
   "door_front_l": [
    -1.105,

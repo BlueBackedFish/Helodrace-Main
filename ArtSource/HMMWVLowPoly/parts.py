@@ -1,4 +1,4 @@
-"""HMMWV M998A1 and its upgrade kits (soft top, four-door hard cab, Avenger), authored by hand from dimensions read off the reference renders and sections. No reference vertex is copied.
+"""HMMWV M998A1 and its upgrade kits (soft top, four-door hard cab, Avenger, LOSAT), authored by hand from dimensions read off the reference renders and sections. No reference vertex is copied.
 Metres, +X starboard, +Y nose, +Z up, origin on the ground under the middle of the reference. add(name, mesh, node, tone, kit): node = moving group, kit = can be taken off."""
 import numpy as np
 from geom import M, Soup, loft, prism, box, tube, rod, ring, recess, facing, inset, clip
@@ -7,6 +7,7 @@ PARTS = []
 AXLE = {'front': 1.807, 'back': -1.495}; HUB = .452
 PIVOT = {'hull': (0, 0, 0), 'hood': (0, 2.27, .88), 'tailgate': (0, -2.29, .855), 'steering_wheel': (-.78, .69, 1.29)}
 PIVOT['turret'] = (0, -1.0, 1.31); PIVOT['launcher'] = (0, -1.31, 2.20)
+PIVOT['flap'] = (0, .985, 1.907); PIVOT['sight'] = (0, -.05, 2.36)
 PARENT = {'launcher': 'turret'}                                           # every other node hangs from the root
 for k, s in (('l', -1), ('r', 1)):
     PIVOT[f'door_front_{k}'] = (s * 1.105, .915, 1.0); PIVOT[f'door_back_{k}'] = (s * 1.105, -.005, 1.0)
@@ -173,7 +174,7 @@ pair('hinge_front', on_side(.85, .915, .80, .845, .024).add(on_side(.85, .915, 1
 pair('door_gap', loft([[side(y, z, d) for y, d in ((-.03, .03), (.045, .03), (.045, -.003), (-.03, -.003))] for z in (.67, F, 1.835)]), 'dark:1', kit='doors')
 pair('door_gap_back', loft([[side(y + e, z, d) for e, d in ((-.045, .045), (.045, .045), (.045, .03), (-.045, .03))] for y, z in ((-.945, F - .02), (-.80, 1.83))]), 'dark:1', kit='doors')
 
-# ---------------------------------------------------------------- hard cabs. rigid_doors: front doors of both; crew: four doors, bed left open; short_cab: two doors, back half closed in
+# ---------------------------------------------------------------- hard cabs. rigid_doors: front doors of all hard cabs; rear_doors: back doors; crew: roof and back wall, bed left open; short_cab: two doors, back half closed in
 def roof(y0, y1): return loft([hide(ARC, IN, lambda x, z: (x, y, z)) for y in (y0, y1)])
 def rigid(P, window): return slab(P, window, .06, .02)
 pair('rigid_front_slab', rigid([(.03, .665), (.865, .665), (.915, .715), (.915, 1.79), (.875, 1.832), (.03, 1.832)], [(.14, 1.41), (.75, 1.41), (.73, 1.72), (.68, 1.765), (.14, 1.765)]), 'paint:2', 'door_front', 'rigid_doors')
@@ -182,10 +183,10 @@ pair('rigid_front_hinge', on_side(.85, .915, .80, .845, .03).add(on_side(.85, .9
 pair('rigid_gap', loft([[side(y, z, d) for y, d in ((-.03, .03), (.045, .03), (.045, -.003), (-.03, -.003))] for z in (.67, F, 1.835)]), 'dark:1', kit='rigid_doors')
 
 BACK = lambda z: -.93 - (1.92 - z) * .105                                  # back wall of the four-door cab
-pair('crew_back_slab', rigid([(-.61, .665), (-.02, .665), (-.02, 1.832), (-.80, 1.832), (-.945, 1.285 + 1e-3), (-.835, .895), (-.69, .70)], [(-.76, 1.41), (-.13, 1.41), (-.13, 1.765), (-.65, 1.765)]), 'paint:2', 'door_back', 'crew')
-pair('crew_back_handle', on_side(-.87, -.73, 1.20, 1.235, .045, .02), 'dark:1', 'door_back', 'crew')
-pair('crew_back_hinge', on_side(-.09, -.032, .80, .845, .03).add(on_side(-.09, -.032, 1.235, 1.28, .03)), 'paint:2', kit='crew')
-pair('crew_gap_back', loft([[side(y + e, z, d) for e, d in ((-.045, .045), (.045, .045), (.045, .03), (-.045, .03))] for y, z in ((-.945, F - .02), (-.80, 1.83))]), 'dark:1', kit='crew')
+pair('crew_back_slab', rigid([(-.61, .665), (-.02, .665), (-.02, 1.832), (-.80, 1.832), (-.945, 1.285 + 1e-3), (-.835, .895), (-.69, .70)], [(-.76, 1.41), (-.13, 1.41), (-.13, 1.765), (-.65, 1.765)]), 'paint:2', 'door_back', 'rear_doors')
+pair('crew_back_handle', on_side(-.87, -.73, 1.20, 1.235, .045, .02), 'dark:1', 'door_back', 'rear_doors')
+pair('crew_back_hinge', on_side(-.09, -.032, .80, .845, .03).add(on_side(-.09, -.032, 1.235, 1.28, .03)), 'paint:2', kit='rear_doors')
+pair('crew_gap_back', loft([[side(y + e, z, d) for e, d in ((-.045, .045), (.045, .045), (.045, .03), (-.045, .03))] for y, z in ((-.945, F - .02), (-.80, 1.83))]), 'dark:1', kit='rear_doors')
 pair('crew_pillar', loft([[side(y, z, d) for y, d in ((a, 0), (b, 0), (b, .05), (a, .05))] for a, b, z in ((BACK(F), -.957, F), (BACK(1.835), -.812, 1.835))]), 'paint:2', kit='crew')
 add('crew_roof', roof(.908, -.93), 'paint:3', kit='crew')
 add('crew_back_wall', slope(prism(both([(.68, .92), (.68, 1.24), (1.10, 1.24), (1.10, F), *ARC]), 'y', 0, .04), BACK), 'paint:2', kit='crew')
@@ -236,6 +237,31 @@ tur('back_column', box(-.50, -.31, -1.98, -1.78, 1.90, 2.22), 'paint:1')
 tur2('back_brace', rod((.525, -2.19, 1.86), (.525, -1.79, 2.28), .025, 6), 'dark:3')
 tur('antenna_mounts', many(tube((.47, -2.145, 2.28), (.47, -2.145, 2.58), [(0, .06), (.35, .06), (.36, .035), (1, .02)], 8), tube((-.44, -1.86, 2.20), (-.44, -1.86, 2.67), [(0, .06), (.35, .06), (.36, .035), (1, .02)], 8)), 'dark:2')
 tur('antenna_whips', many(rod((.47, -2.145, 2.57), (.47, -2.145, 4.77), .008, 4), rod((-.44, -1.86, 2.66), (-.44, -1.86, 4.86), .008, 4)), 'dark:2')
+
+# ---------------------------------------------------------------- LOSAT: raised roof box the length of the vehicle with four fixed tubes, front flap (X) that folds down over the windscreen, sight (Z)
+SHOULDER = [(1.082, 2.15), (1.055, 2.24), (.99, 2.295), (.88, 2.32)]
+def raised(y, z0, k=1.0): return [(x, y, 2.10 + (z - 2.10) * k if z > 2.10 else z) for x, z in both([(1.082, z0), *SHOULDER])]
+add('box_long', loft([raised(y, 1.834) for y in (-2.28, .85)]), 'paint:2', kit='losat')
+add('box_front', loft([raised(y, 1.90, k) for y, k in ((.85, 1), (.93, .93), (.96, .80))]), 'paint:2', kit='losat')
+add('box_back', loft([[(s * X(z), -.955 + (z - 1.238) * .235 if f else -2.28, z) for s, z in ((1, F), (1, 1.84), (-1, 1.84), (-1, F))] for f in (0, 1)]), 'paint:2', kit='losat')
+def stadium(x0, x1, z, r): return [(x0 - r * np.sin(a), z + r * np.cos(a)) for a in np.radians((0, 45, 90, 135, 180))] + [(x1 + r * np.sin(a), z - r * np.cos(a)) for a in np.radians((0, 45, 90, 135, 180))]
+TUBES, TZ, TR = (.565, .80), 2.085, .108
+pair('tube_mouth', prism(stadium(*TUBES, TZ, .145), 'y', .95, .962), 'dark:0', kit='losat'); pair('tube_tail', prism(stadium(*TUBES, TZ, .145), 'y', -2.292, -2.27), 'dark:0', kit='losat')
+for n, a, b in (('cap', .95, .9645), ('nozzle', -2.302, -2.27)): pair(f'tube_{n}', many(*(tube((x, a, TZ), (x, b, TZ), [(0, TR), (1, TR)], 10) for x in TUBES)), 'paint:2', kit='losat')
+pair('bay_door', box(.40, .97, -2.18, .74, 2.29, 2.334), 'paint:3', kit='losat')                  # over each pair of tubes: guessed, for the two-round packs
+def flap(x, top):
+    z = lambda k, d=0: 2.10 + (top - 2.10) * k + d
+    out = [(.991, 1.908), (.991, 2.10), (.985, z(.84, .012)), (.945, z(.97, .02)), (.85, z(1, .026)), (.80, z(1, .026))]; inn = [(.80, z(1, .006)), (.85, z(1, .004)), (.928, z(.93, .004)), (.966, z(.80, .002)), (.966, 2.10), (.966, 1.908)]
+    return [(x, *q) for q in out + inn]
+add('flap_panel', tagged(loft([flap(x, h) for x, h in ((-1.075, 2.17), (-1.05, 2.24), (-.985, 2.295), (-.88, 2.32), (.88, 2.32), (.985, 2.295), (1.05, 2.24), (1.075, 2.17))]), {j: 'inside' for j in range(6, 11)}), 'paint:3', 'flap', 'losat')
+c = PIVOT['sight']
+add('sight_ring', tube((0, c[1], 2.31), (0, c[1], 2.36), [(0, .38), (1, .36)], 16), 'dark:3', kit='losat')
+add('sight_base', tube((0, c[1], 2.35), (0, c[1], 2.395), [(0, .27), (1, .27)], 12), 'paint:1', 'sight', 'losat')
+g = box(-.245, .245, c[1] - .20, c[1] + .22, 2.39, 2.70); add('sight_head', g, 'paint:3', 'sight', 'losat')
+add('sight_back', prism([(c[1] - .19, 2.42), (c[1] - .36, 2.44), (c[1] - .34, 2.60), (c[1] - .19, 2.66)], 'x', -.17, .17), 'paint:1', 'sight', 'losat')
+add('sight_frame', box(-.225, .225, c[1] + .21, c[1] + .228, 2.42, 2.68), 'dark:1', 'sight', 'losat')
+pair('sight_window', box(.02, .205, c[1] + .21, c[1] + .236, 2.44, 2.66), 'glass:0', 'hull', 'losat')
+for p in PARTS[-2:]: p['node'] = 'sight'                                  # pair() names nodes by side; both windows sit on the one sight
 
 # ---------------------------------------------------------------- cabin
 for name, y in (('front', 0), ('back', -.90)):
