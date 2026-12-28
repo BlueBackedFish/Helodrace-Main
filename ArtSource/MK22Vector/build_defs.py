@@ -30,8 +30,8 @@ G = "g_mk22_"
 # nearer the viewer than the telescope's rings.
 LAYER = {
     "upper_inner": 1, "guide": 2, "barrel": 3, "barrel_338": 3, "barrel_762": 3, "bolt": 4, "bolt_lifted": 4.2, "guide_near_lifted": 4.4, "guide_near": 4.6,
-    "lower_inner": 5, "trigger_group": 6, "trigger": 7, "magazine_catch": 8, "magazine": 9, "magazine_a": 9, "magazine_c": 9, "upper": 10, "top_rail": 10.2, "rail_bottom": 11,
-    "lower": 12, "lower_pin": 12.2, "stock_inner": 13, "stock": 14, "bolt_handle": 16, "scope": 17,
+    "trigger_group": 6, "trigger": 7, "magazine_catch": 8, "magazine": 9, "magazine_a": 9, "magazine_c": 9, "upper": 10, "top_rail": 10.2, "rail_bottom": 11,
+    "lower": 12, "lower_pin": 12.2, "stock": 14, "bolt_handle": 16, "scope": 17,
     "scope_mount": 18, "bolt_handle_lifted": 18.5, "muzzle_brake": 19,
 }
 
@@ -112,7 +112,7 @@ PARTS = [
         defName="HDG_MK22_LowerReceiver", slot="lower_receiver", required=True, massKg=0.75, requiredResearch=RIFLE,
         label="MK22 lower receiver",
         description="Machined aluminum lower with the magazine well, trigger guard and a thumb safety that turns 45 degrees. Two pins join it to the upper, so the trigger lifts out for cleaning without tools.",
-        layers=[layer("lower_inner"), layer("magazine_catch"), layer("lower"), layer("lower_pin")],
+        layers=[layer("magazine_catch"), layer("lower"), layer("lower_pin")],
         sockets=[S("mk22_upper", UPPER_SEAT), S("mk22_trigger_group", TRIGGER_SEAT), S("mk22_magwell", MAGWELL),
                  S("ar15_grip_mount", GRIP_SEAT), S("mk22_stock", STOCK_SEAT)],
         extraXml=["<magwellGrip>1335,470</magwellGrip>"],
@@ -184,7 +184,7 @@ PARTS = [
         defName="HDG_MK22_Stock_Folding", slot="stock", massKg=1.05, requiredResearch=RIFLE,
         label="MK22 folding stock",
         description="Aluminum stock that folds to the right and latches around the bolt handle. The butt pad and cheek rest set to the shooter without tools, and a short rail under the toe takes a rear monopod.",
-        layers=[layer("stock_inner"), layer("stock")],
+        layers=[layer("stock")],
         parents=[P("mk22_stock", STOCK_SEAT, True)],
         stock=dict(adjustable=False, retractedSupport=0.95, extendedSupport=0.95, retractedLengthMeters=0.22, extendedLengthMeters=0.22),
         internalStats=dict(recoilImpulse=-0.8, muzzleRise=-0.6, aimStability=4.0),

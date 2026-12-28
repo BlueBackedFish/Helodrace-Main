@@ -80,12 +80,6 @@
         <pivot>1085.9,396.7</pivot>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M249/HDG_M249_TriggerGroupInner</texPath>
-        <offset>771,354</offset>
-        <size>404,312</size>
-        <layer>8.1</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/M249/HDG_M249_TriggerGroup</texPath>
         <offset>771,354</offset>
         <size>404,313</size>

@@ -169,12 +169,6 @@
     <stock><adjustable>false</adjustable><retractedSupport>0.9</retractedSupport><extendedSupport>0.9</extendedSupport><retractedLengthMeters>0.3</retractedLengthMeters><extendedLengthMeters>0.3</extendedLengthMeters></stock>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/M700/HDG_M700_StockFar</texPath>
-        <offset>111,246</offset>
-        <size>1821,384</size>
-        <layer>2</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/M700/HDG_M700_SlingStuds</texPath>
         <offset>227,272</offset>
         <size>1568,355</size>
@@ -225,12 +219,6 @@
     <requiredResearch><li>HelodSniperRifle</li><li>HelodLowAutomaticRifle</li></requiredResearch>
     <massKg>0.1</massKg>
     <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/M700/HDG_M700_BottomMetalFar</texPath>
-        <offset>830,324</offset>
-        <size>487,125</size>
-        <layer>8.2</layer>
-      </li>
       <li>
         <texPath>Weapons/ModularGraph/M700/HDG_M700_BottomMetal</texPath>
         <offset>830,324</offset>
@@ -585,12 +573,6 @@
     <internalStats><aimStability>1</aimStability><mechanicalPrecision>2</mechanicalPrecision></internalStats>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/M700/HDG_M700_StockFiberglassFar</texPath>
-        <offset>111,246</offset>
-        <size>1821,384</size>
-        <layer>2</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/M700/HDG_M700_SlingStuds</texPath>
         <offset>227,272</offset>
         <size>1568,355</size>
@@ -744,12 +726,6 @@
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
     <massKg>0.2</massKg>
     <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/M700/HDG_M700_BottomMetalFar</texPath>
-        <offset>830,324</offset>
-        <size>487,125</size>
-        <layer>8.2</layer>
-      </li>
       <li>
         <texPath>Weapons/ModularGraph/M700/HDG_M700_BottomMetal</texPath>
         <offset>830,324</offset>

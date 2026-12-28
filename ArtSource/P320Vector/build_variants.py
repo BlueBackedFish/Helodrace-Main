@@ -218,7 +218,6 @@ def main():
 
     for base_key, new_key, fname, cmap in [
         ("g_p320_grip", "g_p320_grip_m17tan", "HDG_P320_Grip_M17Tan.png", GRIP_TAN),
-        ("g_p320_grip_inner", "g_p320_grip_inner_m17tan", "HDG_P320_GripInner_M17Tan.png", GRIP_TAN),
         ("g_p320_slide", "g_p320_slide_m17tan", "HDG_P320_Slide_M17Tan.png", SLIDE_TAN),
         ("g_p320_slide_inner", "g_p320_slide_inner_m17tan", "HDG_P320_SlideInner_M17Tan.png", SLIDE_TAN),
         ("g_p320_optic_cover", "g_p320_optic_cover_m17tan", "HDG_P320_OpticCover_M17Tan.png", SLIDE_TAN),

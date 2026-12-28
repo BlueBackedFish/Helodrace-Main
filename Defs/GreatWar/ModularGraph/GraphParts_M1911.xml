@@ -16,12 +16,6 @@
     <internalStats><aimStability>1</aimStability></internalStats>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/M1911/HDG_M1911_ReceiverInner</texPath>
-        <offset>98,89</offset>
-        <size>437,303</size>
-        <layer>5</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_Safety</texPath>
         <offset>140,121</offset>
         <size>67,56</size>
@@ -119,16 +113,6 @@
     <muzzle>648.2,84</muzzle>
     <internalStats><mechanicalPrecision>1</mechanicalPrecision><momentOfInertia>0.001</momentOfInertia></internalStats>
     <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/M1911/HDG_M1911_BarrelInner</texPath>
-        <offset>315,60</offset>
-        <size>335,79</size>
-        <layer>1</layer>
-        <motion>TiltingBarrel</motion>
-        <pivot>630,84</pivot>
-        <swing>-1.6</swing>
-        <travel>3</travel>
-      </li>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_Barrel</texPath>
         <offset>315,60</offset>
@@ -436,16 +420,6 @@
     <internalStats><mechanicalPrecision>4</mechanicalPrecision><momentOfInertia>0.001</momentOfInertia></internalStats>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/M1911/HDG_M1911_BarrelInner</texPath>
-        <offset>315,60</offset>
-        <size>335,79</size>
-        <layer>1</layer>
-        <motion>TiltingBarrel</motion>
-        <pivot>630,84</pivot>
-        <swing>-1.6</swing>
-        <travel>3</travel>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_Barrel</texPath>
         <offset>315,60</offset>
         <size>335,86</size>
@@ -481,16 +455,6 @@
     <muzzle>676,84</muzzle>
     <internalStats><mechanicalPrecision>3</mechanicalPrecision><momentOfInertia>0.0013</momentOfInertia><aimSpeed>-0.2</aimSpeed><lengthExtensionMeters>0.012</lengthExtensionMeters></internalStats>
     <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/M1911/HDG_M1911_BarrelInner</texPath>
-        <offset>315,60</offset>
-        <size>335,79</size>
-        <layer>1</layer>
-        <motion>TiltingBarrel</motion>
-        <pivot>630,84</pivot>
-        <swing>-1.6</swing>
-        <travel>3</travel>
-      </li>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_Barrel</texPath>
         <offset>315,60</offset>

@@ -323,15 +323,6 @@
       "h": 313,
       "method": "W",
       "notes": "traced from the WOG model"
-    },
-    "g_m249_trigger_group_inner": {
-      "file": "HDG_M249_TriggerGroupInner.png",
-      "x": 771,
-      "y": 354,
-      "w": 404,
-      "h": 312,
-      "method": "W",
-      "notes": "traced from the WOG model"
     }
   }
 }

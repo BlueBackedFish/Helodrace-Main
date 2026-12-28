@@ -30,7 +30,7 @@ def at(x, y):
 
 # Lower layers first. The slide's front below the rails goes behind the frame when the slide is back.
 LAYER = {
-    "follower": 2, "rounds": 3, "recoil_guide": 4, "recoil_spring": 4.5, "receiver_inner": 5, "magazine": 6,
+    "follower": 2, "rounds": 3, "recoil_guide": 4, "recoil_spring": 4.5, "magazine": 6,
     "slide_inner": 7, "hammer_spring": 7.5, "hammer": 8, "barrel": 11, "slide_stop": 12, "trigger": 13,
     "trigger_group": 14, "slide_lower": 14.5, "receiver": 15, "grips": 16, "slide": 17, "safety": 18,
 }
@@ -68,7 +68,7 @@ def parts(slide):
     return [
         part("Frame", "receiver", 0.32, "Hi-Power frame",
              "A blued steel frame with a deep grip wide enough for a double-column magazine. The safety levers and the slide stop sit within reach of the thumb.",
-             [L("g_hipower_receiver_inner", "receiver_inner"), L("g_hipower_slide_stop", "slide_stop"),
+             [L("g_hipower_slide_stop", "slide_stop"),
               L("g_hipower_trigger_group", "trigger_group"), L("g_hipower_receiver", "receiver"), L("g_hipower_safety", "safety")],
              sockets=[S("hipower_slide", SLIDE_SEAT), S("hipower_barrel", BARREL_SEAT), S("hipower_recoil_spring", SPRING_SEAT),
                       S("hipower_hammer", HAMMER_AXIS), S("hipower_hammer_spring", MAINSPRING_SEAT), S("hipower_trigger", TRIGGER_AXIS),

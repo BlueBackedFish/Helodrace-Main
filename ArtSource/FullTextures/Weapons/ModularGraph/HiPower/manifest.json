@@ -78,15 +78,6 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
-    "g_hipower_receiver_inner": {
-      "file": "HDG_HiPower_ReceiverInner.png",
-      "x": 104,
-      "y": 135,
-      "w": 373,
-      "h": 263,
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
     "g_hipower_recoil_guide": {
       "file": "HDG_HiPower_RecoilGuide.png",
       "x": 333,

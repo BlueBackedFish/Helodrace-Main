@@ -167,12 +167,6 @@
     <internalStats><aimStability>1.5</aimStability></internalStats>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_HandguardInner</texPath>
-        <offset>1471,386</offset>
-        <size>463,115</size>
-        <layer>3</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/M1014/HDG_M1014_Handguard</texPath>
         <offset>1471,386</offset>
         <size>458,115</size>
@@ -231,34 +225,16 @@
     <internalStats><aimStability>6</aimStability><aimSpeed>2</aimSpeed><massPositionMeters>0.0535</massPositionMeters><momentOfInertia>0.0022</momentOfInertia></internalStats>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_StockInner</texPath>
+        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_Stock</texPath>
         <offset>209,436</offset>
         <size>471,320</size>
-        <layer>9</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_Stock</texPath>
-        <offset>209,439</offset>
-        <size>454,317</size>
         <layer>21</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_PistolGripInner</texPath>
-        <offset>808,380</offset>
-        <size>221,364</size>
-        <layer>4</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1014/HDG_M1014_PistolGrip</texPath>
         <offset>809,380</offset>
         <size>220,364</size>
         <layer>17</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_BufferTubeInner</texPath>
-        <offset>519,400</offset>
-        <size>486,178</size>
-        <layer>1</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M1014/HDG_M1014_BufferTube</texPath>
@@ -325,12 +301,6 @@
         <layer>1</layer>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_PistolGripInner</texPath>
-        <offset>808,380</offset>
-        <size>221,364</size>
-        <layer>4</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/M1014/HDG_M1014_PistolGrip</texPath>
         <offset>809,380</offset>
         <size>220,364</size>
@@ -384,12 +354,6 @@
     <massKg>0.36</massKg>
     <internalStats><aimStability>1</aimStability><momentOfInertia>0.001</momentOfInertia></internalStats>
     <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/M1014/HDG_M1014_HandguardInner</texPath>
-        <offset>1471,386</offset>
-        <size>463,115</size>
-        <layer>3</layer>
-      </li>
       <li>
         <texPath>Weapons/ModularGraph/M1014/HDG_M1014_HandguardRail</texPath>
         <offset>1471,386</offset>

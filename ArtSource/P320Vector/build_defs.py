@@ -26,7 +26,6 @@ FAMILY = "P320"
 
 # Draw order on the 640x490 P320 canvas (higher layers cover lower ones).
 LAYER = {
-    "grip_inner": 1,
     "front_mag": 3.5,
     "follower": 2,
     "magazine_rounds": 3,
@@ -162,7 +161,7 @@ PARTS = [
         requiredResearch=["HelodHighAutomaticRifle"],
         label="P320 Compact grip module",
         description="Textured polymer P320 Compact grip module with integrated reversible magazine catch and 3-slot underbarrel Picatinny rail.",
-        layers=[L("g_p320_grip_inner", "grip_inner"), L("g_p320_grip", "grip"), L("g_p320_mag_catch", "mag_catch")],
+        layers=[L("g_p320_grip", "grip"), L("g_p320_mag_catch", "mag_catch")],
         parents=[P("p320_grip_module", GRIP_SEAT, True)],
         sockets=_grip_sockets(),
         internalStats=dict(aimStability=1.5),
@@ -175,7 +174,7 @@ PARTS = [
         requiredResearch=["HelodHighAutomaticRifle"],
         label="M17 coyote tan grip module",
         description="Coyote tan M17 polymer grip module with integrated magazine catch and underbarrel Picatinny rail.",
-        layers=[L("g_p320_grip_inner_m17tan", "grip_inner"), L("g_p320_grip_m17tan", "grip"), L("g_p320_mag_catch", "mag_catch")],
+        layers=[L("g_p320_grip_m17tan", "grip"), L("g_p320_mag_catch", "mag_catch")],
         parents=[P("p320_grip_module", GRIP_SEAT, True)],
         sockets=_grip_sockets(),
         internalStats=dict(aimStability=1.6),

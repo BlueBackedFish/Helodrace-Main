@@ -45,5 +45,4 @@ if __name__ == "__main__":
     export("M700", {**PARTS, **traced})
     wood = {"#683f2e": OLIVE_DARK, "#925e48": OLIVE, "#3c3e41": POLYMER[2], "#313335": POLYMER[1]}
     recolor("M700", "stock", "stock_fiberglass", wood)
-    recolor("M700", "stock_far", "stock_fiberglass_far", {"#683f2e": "#3b3d2b", "#764a37": OLIVE_DARK, "#5c3a29": "#30321f", "#845440": "#4f523b"})
     recolor("M700", "trigger", "trigger_adjustable", {"#27282a": "#6b7077"})

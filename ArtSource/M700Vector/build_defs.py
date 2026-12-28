@@ -27,9 +27,9 @@ with open(os.path.join(TEX_DIR, "manifest.json"), encoding="utf-8") as _f:
 
 # Draw order, bottom first. A round pushed in by hand is drawn at 5.4 and a fired case at 5.7 (GraphWeapons_M700.xml).
 LAYER = {
-    "magazine": 1, "scope": 1.5, "stock_far": 2, "follower": 2.2, "barrel": 2.4, "muzzle": 2.5, "suppressor": 2.55, "bipod_far": 2.58, "sling_studs": 2.6,
+    "magazine": 1, "scope": 1.5, "follower": 2.2, "barrel": 2.4, "muzzle": 2.5, "suppressor": 2.55, "bipod_far": 2.58, "sling_studs": 2.6,
     "sling_loop_front": 3, "sling_loop_rear": 4, "bipod_leg": 4.2, "bipod_plate": 4.3, "bipod_spring": 4.4, "receiver_far": 5, "bolt": 6, "bolt_lifted": 7, "bolt_knob_lifted": 7.1, "safety": 8,
-    "bolt_stop_release": 8.1, "bottom_metal_far": 8.2, "trigger_housing": 8.3, "scope_mount": 8.5, "scope_base": 8.5, "top_rail": 8.5, "trigger": 9,
+    "bolt_stop_release": 8.1, "trigger_housing": 8.3, "scope_mount": 8.5, "scope_base": 8.5, "top_rail": 8.5, "trigger": 9,
     "bottom_metal": 9.5, "magazine_well": 9.6, "body": 10, "stock": 10.5, "inline_mount": 10.6, "bolt_handle": 11, "bolt_knob": 11.1,
 }
 SLOT, SLOTS, RAIL_MID, RAIL_Y = 24.05, 15, 1163.25, 198
@@ -92,14 +92,14 @@ PARTS = [
         requiredResearch=RIFLE, firingHand=(789.9, 375), stock=FIXED_STOCK,
         description="An oiled walnut stock with a raised comb. Damp air swells the wood until it presses on the receiver, so the "
                     "bedding needs regular care.",
-        layers=[layer("stock_far"), *SLING, layer("stock")], parents=[P("m700_stock", STOCK_SEAT, True)],
+        layers=[*SLING, layer("stock")], parents=[P("m700_stock", STOCK_SEAT, True)],
         sockets=[S("m700_bottom_metal", BOTTOM_SEAT), S("bipod_stud", (1784, 325))]),
     # Not required by itself: a chassis has its own, and without either there is no magazine.
     dict(
         defName="HDG_M700_BottomMetal", label="M700 hinged floorplate", slot="bottom_metal", massKg=0.1, requiredResearch=RIFLE,
         description="An aluminum trigger guard and hinged floorplate, screwed to the receiver through the stock. A button in the guard "
                     "drops the plate and lets the rounds fall out from below.",
-        layers=[layer("bottom_metal_far"), layer("bottom_metal")], parents=[P("m700_bottom_metal", BOTTOM_SEAT, True)],
+        layers=[layer("bottom_metal")], parents=[P("m700_bottom_metal", BOTTOM_SEAT, True)],
         sockets=[S("m700_magwell", MAGWELL)]),
     dict(
         defName="HDG_M700_Magazine", label="M700 internal magazine", slot="magazine", required=True, massKg=0.1, capacity=5,
@@ -171,7 +171,7 @@ PARTS += [
             description="A target trigger with screws for the weight of the pull and for how far the blade moves after it breaks. Set "
                         "light, it lets go before the shooter has time to flinch."),
     variant(PARTS, "HDG_M700_Stock_Walnut", "HDG_M700_Stock_Fiberglass", label="M700 fiberglass stock", massKg=0.95, requiredResearch=MID,
-            layers=[as_role("stock_fiberglass_far", "stock_far"), *SLING, as_role("stock_fiberglass", "stock")],
+            layers=[*SLING, as_role("stock_fiberglass", "stock")],
             internalStats=dict(aimStability=1.0, mechanicalPrecision=2.0),
             description="A green fiberglass stock in the shape of the walnut one, with the receiver bedded in epoxy. Marine armorers "
                         "turned to it after wooden stocks warped in the jungle and moved the point of impact."),
@@ -191,7 +191,7 @@ PARTS += [
         defName="HDG_M700_BottomMetal_Box", label="M700 box magazine well", slot="bottom_metal", massKg=0.2, requiredResearch=MID,
         description="A trigger guard and steel well that replace the hinged floorplate and take a detachable box magazine. A lever ahead "
                     "of the guard lets the magazine go.",
-        layers=[layer("bottom_metal_far"), layer("bottom_metal"), layer("magazine_well")], parents=[P("m700_bottom_metal", BOTTOM_SEAT, True)],
+        layers=[layer("bottom_metal"), layer("magazine_well")], parents=[P("m700_bottom_metal", BOTTOM_SEAT, True)],
         sockets=[S("m700_box_magwell", MAGWELL)]),
     *(dict(
         defName="HDG_M700_Magazine_" + name, label=label, slot="magazine", required=True, massKg=mass, capacity=n, detachableMagazine=True,

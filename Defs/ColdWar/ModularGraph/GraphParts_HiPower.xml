@@ -16,12 +16,6 @@
     <internalStats><aimStability>1</aimStability></internalStats>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/HiPower/HDG_HiPower_ReceiverInner</texPath>
-        <offset>104,135</offset>
-        <size>373,263</size>
-        <layer>5</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/HiPower/HDG_HiPower_SlideStop</texPath>
         <offset>251,145</offset>
         <size>132,33</size>

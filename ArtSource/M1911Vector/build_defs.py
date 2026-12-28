@@ -30,12 +30,10 @@ FAMILY = "M1911"
 # Slide near wall sits above the frame and grips; slide_inner sits behind the barrel so the
 # barrel hood is visible through the closed ejection port.
 LAYER = {
-    "barrel_inner": 1,
     "follower": 2,
     "magazine_rounds": 3,
     "recoil_guide": 4,
     "recoil_spring": 4.5,
-    "receiver_inner": 5,
     "magazine": 6,
     "slide_inner": 7,
     "hammer_spring": 7.5,
@@ -91,7 +89,6 @@ PARTS = [
         label="M1911 frame",
         description="Forged blued steel frame of the Ironfang M1911 service pistol, with arched mainspring housing, lanyard loop, slide stop, thumb safety, and sear assembly.",
         layers=[
-            L("g_m1911_receiver_inner", "receiver_inner"),
             L("g_m1911_safety", "safety"),
             L("g_m1911_slide_stop", "slide_stop"),
             L("g_m1911_trigger_group", "trigger_group"),
@@ -147,7 +144,6 @@ PARTS = [
         label="M1911 5-inch barrel",
         description="Five-inch .45 ACP steel barrel with dual locking lugs and swinging barrel link.",
         layers=[
-            L("g_m1911_barrel_inner", "barrel_inner", "TiltingBarrel", (630, 84), swing=-1.6, travel=3),
             L("g_m1911_barrel", "barrel", "TiltingBarrel", (630, 84), swing=-1.6, travel=3),
         ],
         parents=[P("m1911_barrel", BARREL_SEAT, True)],

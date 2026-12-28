@@ -23,12 +23,6 @@
     <stockSupport>300,575</stockSupport>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_LowerInner</texPath>
-        <offset>587,316</offset>
-        <size>783,291</size>
-        <layer>5</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/MK22/HDG_MK22_MagazineCatch</texPath>
         <offset>1034,535</offset>
         <size>50,84</size>
@@ -77,12 +71,6 @@
         <layer>7</layer>
         <motion>Trigger</motion>
         <pivot>955.8,494.3</pivot>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_StockInner</texPath>
-        <offset>98,329</offset>
-        <size>492,325</size>
-        <layer>13</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/MK22/HDG_MK22_Stock</texPath>

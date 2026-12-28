@@ -24,15 +24,6 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
-    "g_m1911_barrel_inner": {
-      "file": "HDG_M1911_BarrelInner.png",
-      "x": 315,
-      "y": 60,
-      "w": 335,
-      "h": 79,
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
     "g_m1911_barrel_thread": {
       "file": "HDG_M1911_BarrelThread.png",
       "x": 646,
@@ -192,15 +183,6 @@
       "y": 104,
       "w": 432,
       "h": 288,
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
-    "g_m1911_receiver_inner": {
-      "file": "HDG_M1911_ReceiverInner.png",
-      "x": 98,
-      "y": 89,
-      "w": 437,
-      "h": 303,
       "method": "W",
       "notes": "traced from the WOG model"
     },

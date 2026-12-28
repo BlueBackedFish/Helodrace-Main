@@ -29,17 +29,13 @@ FAMILY = "M1014"
 # Bolt body sits behind receiver near wall (visible in ejection port), while bolt_handle sits
 # above receiver near wall so the charging handle protrudes cleanly on the right side.
 LAYER = {
-    "buffer_tube_inner": 1,
     "stock_fixed": 1,
     "choke": 1.5,
     "gas_system": 2,
-    "handguard_inner": 3,
-    "pistol_grip_inner": 4,
     "receiver_inner": 5,
     "hammer": 6,
     "barrel_inner": 7,
     "magazine": 8,
-    "stock_inner": 9,
     "top_rail": 10,
     "trigger": 11,
     "trigger_group": 12,
@@ -228,7 +224,6 @@ PARTS = [
         label="M1014 polymer handguard",
         description="Two-piece textured polymer forearm enclosing the ARGO gas cylinders and forward magazine tube.",
         layers=[
-            L("g_m1014_handguard_inner", "handguard_inner"),
             L("g_m1014_handguard", "handguard"),
         ],
         parents=[P("m1014_handguard", HANDGUARD_SEAT, True)],
@@ -262,7 +257,6 @@ PARTS = [
         label="M1014 pistol grip",
         description="Contoured rubberized polymer pistol grip wrapping the receiver tang for recoil control.",
         layers=[
-            L("g_m1014_pistol_grip_inner", "pistol_grip_inner"),
             L("g_m1014_pistol_grip", "pistol_grip"),
         ],
         parents=[P("m1014_pistol_grip", PISTOL_GRIP_SEAT, True)],
@@ -280,7 +274,6 @@ PARTS = [
         label="M1014 recoil spring tube",
         description="Three-position notched steel receiver extension tube guiding the collapsible buttstock and housing the recoil spring.",
         layers=[
-            L("g_m1014_buffer_tube_inner", "buffer_tube_inner"),
             L("g_m1014_buffer_tube", "buffer_tube"),
         ],
         parents=[P("m1014_buffer_tube", BUFFER_TUBE_SEAT, True)],
@@ -316,7 +309,6 @@ PARTS = [
         label="M1014 collapsible stock",
         description="Telescoping polymer combat buttstock with raised cheek rest, locking release button, and thick rubber recoil pad.",
         layers=[
-            L("g_m1014_stock_inner", "stock_inner"),
             L("g_m1014_stock", "stock"),
         ],
         parents=[P("m1014_stock", STOCK_SEAT, True)],
@@ -336,7 +328,7 @@ next(p for p in PARTS if p["slot"] == "barrel")["sockets"] = [S("m1014_muzzle", 
 DEFAULT = [p["defName"] for p in PARTS]
 
 MID, HIGH = ["HelodMidAutomaticRifle"], ["HelodHighAutomaticRifle"]
-_grip = [L("g_m1014_pistol_grip_inner", "pistol_grip_inner"), L("g_m1014_pistol_grip", "pistol_grip")]
+_grip = [L("g_m1014_pistol_grip", "pistol_grip")]
 # The gun as sold to civilians, and what owners change first.
 PARTS += [
     variant(PARTS, "HDG_M1014_Magazine_7", "HDG_M1014_Magazine_5", massKg=0.29, capacity=5, layers=[L("g_m1014_magazine_5", "magazine")],
@@ -356,7 +348,7 @@ PARTS += [
     dict(
         defName="HDG_M1014_Handguard_Rail", slot="handguard", massKg=0.36, requiredResearch=HIGH, label="M1014 aluminum rail handguard",
         description="Slotted aluminum handguard with a MIL-STD-1913 rail along the bottom for a light or a grip. Air moves through the slots, though after a full tube the metal itself is too hot for a bare hand.",
-        layers=[L("g_m1014_handguard_inner", "handguard_inner"), L("g_m1014_handguard_rail", "handguard")],
+        layers=[L("g_m1014_handguard_rail", "handguard")],
         parents=[P("m1014_handguard", HANDGUARD_SEAT, True)],
         sockets=[S("picatinny_handguard_bottom", GUARD_RAIL, stepPixels=24.05, minStep=-8, maxStep=5, railTrack="hg_bottom", trackOriginStep=8)],
         internalStats=dict(aimStability=1.0, momentOfInertia=0.001)),

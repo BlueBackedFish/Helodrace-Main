@@ -76,15 +76,6 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
-    "g_m1014_buffer_tube_inner": {
-      "file": "HDG_M1014_BufferTubeInner.png",
-      "x": 519,
-      "y": 400,
-      "w": 486,
-      "h": 178,
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
     "g_m1014_choke_breaching": {
       "file": "HDG_M1014_ChokeBreaching.png",
       "x": 2522,
@@ -115,15 +106,6 @@
       "x": 1471,
       "y": 386,
       "w": 458,
-      "h": 115,
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
-    "g_m1014_handguard_inner": {
-      "file": "HDG_M1014_HandguardInner.png",
-      "x": 1471,
-      "y": 386,
-      "w": 463,
       "h": 115,
       "method": "W",
       "notes": "traced from the WOG model"
@@ -160,15 +142,6 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
-    "g_m1014_pistol_grip_inner": {
-      "file": "HDG_M1014_PistolGripInner.png",
-      "x": 808,
-      "y": 380,
-      "w": 221,
-      "h": 364,
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
     "g_m1014_receiver": {
       "file": "HDG_M1014_Receiver.png",
       "x": 963,
@@ -190,9 +163,9 @@
     "g_m1014_stock": {
       "file": "HDG_M1014_Stock.png",
       "x": 209,
-      "y": 439,
-      "w": 454,
-      "h": 317,
+      "y": 436,
+      "w": 471,
+      "h": 320,
       "method": "W",
       "notes": "traced from the WOG model"
     },
@@ -202,15 +175,6 @@
       "y": 398,
       "w": 791,
       "h": 352
-    },
-    "g_m1014_stock_inner": {
-      "file": "HDG_M1014_StockInner.png",
-      "x": 209,
-      "y": 436,
-      "w": 471,
-      "h": 320,
-      "method": "W",
-      "notes": "traced from the WOG model"
     },
     "g_m1014_top_rail": {
       "file": "HDG_M1014_TopRail.png",

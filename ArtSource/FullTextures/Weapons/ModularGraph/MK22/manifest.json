@@ -117,15 +117,6 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
-    "g_mk22_lower_inner": {
-      "file": "HDG_MK22_LowerInner.png",
-      "x": 587,
-      "y": 316,
-      "w": 783,
-      "h": 291,
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
     "g_mk22_lower_pin": {
       "file": "HDG_MK22_LowerPin.png",
       "x": 985,
@@ -213,15 +204,6 @@
       "y": 328,
       "w": 521,
       "h": 326,
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
-    "g_mk22_stock_inner": {
-      "file": "HDG_MK22_StockInner.png",
-      "x": 98,
-      "y": 329,
-      "w": 492,
-      "h": 325,
       "method": "W",
       "notes": "traced from the WOG model"
     },

@@ -49,15 +49,9 @@
         <layer>15</layer>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M60E3/HDG_M60E3_BarrelInner</texPath>
+        <texPath>Weapons/ModularGraph/M60E3/HDG_M60E3_Barrel</texPath>
         <offset>1164,148</offset>
         <size>1442,367</size>
-        <layer>2</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M60E3/HDG_M60E3_Barrel</texPath>
-        <offset>1164,326</offset>
-        <size>1442,189</size>
         <layer>8</layer>
       </li>
       <li>
@@ -85,12 +79,6 @@
         <size>539,42</size>
         <layer>11</layer>
         <motion>ChargingHandle</motion>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M60E3/HDG_M60E3_TriggerGroupInner</texPath>
-        <offset>754,470</offset>
-        <size>382,317</size>
-        <layer>5</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M60E3/HDG_M60E3_Trigger</texPath>
@@ -123,12 +111,6 @@
         <offset>140,417</offset>
         <size>1620,71</size>
         <layer>3</layer>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M60E3/HDG_M60E3_StockInner</texPath>
-        <offset>100,257</offset>
-        <size>351,389</size>
-        <layer>13</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M60E3/HDG_M60E3_Stock</texPath>

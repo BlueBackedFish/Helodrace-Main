@@ -18,15 +18,6 @@
     "g_m60e3_barrel": {
       "file": "HDG_M60E3_Barrel.png",
       "x": 1164,
-      "y": 326,
-      "w": 1442,
-      "h": 189,
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
-    "g_m60e3_barrel_inner": {
-      "file": "HDG_M60E3_BarrelInner.png",
-      "x": 1164,
       "y": 148,
       "w": 1442,
       "h": 367,
@@ -123,15 +114,6 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
-    "g_m60e3_stock_inner": {
-      "file": "HDG_M60E3_StockInner.png",
-      "x": 100,
-      "y": 257,
-      "w": 351,
-      "h": 389,
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
     "g_m60e3_top_cover": {
       "file": "HDG_M60E3_TopCover.png",
       "x": 289,
@@ -156,15 +138,6 @@
       "y": 491,
       "w": 382,
       "h": 296,
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
-    "g_m60e3_trigger_group_inner": {
-      "file": "HDG_M60E3_TriggerGroupInner.png",
-      "x": 754,
-      "y": 470,
-      "w": 382,
-      "h": 317,
       "method": "W",
       "notes": "traced from the WOG model"
     },

@@ -14,15 +14,6 @@
     "source": "Sig Sauer P320 RXP Compact 3D model"
   },
   "parts": {
-    "g_p320_grip_inner": {
-      "file": "HDG_P320_GripInner.png",
-      "x": 99,
-      "y": 169,
-      "w": 437,
-      "h": 258,
-      "method": "W",
-      "notes": "projected from P320 RXP Compact 3D model"
-    },
     "g_p320_follower": {
       "file": "HDG_P320_Follower.png",
       "x": 149,
@@ -193,15 +184,6 @@
       "h": 258,
       "method": "W",
       "notes": "M17 Coyote Tan flat recolor of HDG_P320_Grip.png"
-    },
-    "g_p320_grip_inner_m17tan": {
-      "file": "HDG_P320_GripInner_M17Tan.png",
-      "x": 99,
-      "y": 169,
-      "w": 437,
-      "h": 258,
-      "method": "W",
-      "notes": "M17 Coyote Tan flat recolor of HDG_P320_GripInner.png"
     },
     "g_p320_slide_m17tan": {
       "file": "HDG_P320_Slide_M17Tan.png",

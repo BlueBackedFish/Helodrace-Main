@@ -141,15 +141,6 @@
       "method": "K",
       "notes": "legacy shapes [38, 39, 40, 42, 43]"
     },
-    "g_m700_bottom_metal_far": {
-      "file": "HDG_M700_BottomMetalFar.png",
-      "x": 830,
-      "y": 324,
-      "w": 487,
-      "h": 125,
-      "method": "K",
-      "notes": "legacy shapes [32, 33, 34, 35]"
-    },
     "g_m700_brake": {
       "file": "HDG_M700_Brake.png",
       "x": 2497,
@@ -331,15 +322,6 @@
       "w": 2124,
       "h": 377
     },
-    "g_m700_stock_far": {
-      "file": "HDG_M700_StockFar.png",
-      "x": 111,
-      "y": 246,
-      "w": 1821,
-      "h": 384,
-      "method": "K",
-      "notes": "legacy shapes [6]"
-    },
     "g_m700_stock_fiberglass": {
       "file": "HDG_M700_StockFiberglass.png",
       "x": 98,
@@ -348,15 +330,6 @@
       "h": 384,
       "method": "K",
       "notes": "stock in other colors"
-    },
-    "g_m700_stock_fiberglass_far": {
-      "file": "HDG_M700_StockFiberglassFar.png",
-      "x": 111,
-      "y": 246,
-      "w": 1821,
-      "h": 384,
-      "method": "K",
-      "notes": "stock_far in other colors"
     },
     "g_m700_stock_pro700": {
       "file": "HDG_M700_StockPro700.png",

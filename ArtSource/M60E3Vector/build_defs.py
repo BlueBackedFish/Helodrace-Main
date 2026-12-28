@@ -29,10 +29,8 @@ FAMILY = "M60E3"
 # Draw order on the 2859x1009 WOG M60E3 canvas (higher layers cover lower ones).
 LAYER = {
     "magazine": 1,
-    "barrel_inner": 2,
     "buffer": 3,
     "receiver_inner": 4,
-    "trigger_group_inner": 5,
     "bolt": 6,
     "gas_system": 7,
     "barrel": 8,
@@ -40,7 +38,6 @@ LAYER = {
     "receiver": 10,
     "charging_handle": 11,
     "handguard": 12,
-    "stock_inner": 13,
     "stock": 14,
     "top_cover": 15,
     "trigger": 16,
@@ -126,7 +123,6 @@ PARTS = [
         label="M60E3 22-inch barrel",
         description="Chrome-lined 22-inch quick-change 7.62x51mm machine gun barrel with locking socket, gas cylinder bracket, and tall hooded front sight blade.",
         layers=[
-            L("g_m60e3_barrel_inner", "barrel_inner"),
             L("g_m60e3_barrel", "barrel"),
         ],
         parents=[P("m60e3_barrel", BARREL_SEAT, True)],
@@ -215,7 +211,6 @@ PARTS = [
         label="M60E3 trigger group",
         description="Detachable pistol-grip trigger housing with full-auto sear, ambidextrous safety lever, and curved trigger.",
         layers=[
-            L("g_m60e3_trigger_group_inner", "trigger_group_inner"),
             L("g_m60e3_trigger", "trigger", "Trigger", TRIGGER_PIVOT),
             L("g_m60e3_trigger_group", "trigger_group"),
         ],
@@ -284,7 +279,6 @@ PARTS = [
         label="M60E3 buttstock",
         description="Fixed molded polymer buttstock housing the rear of the buffer tube, fitted with a steel buttplate and hinged folding shoulder rest.",
         layers=[
-            L("g_m60e3_stock_inner", "stock_inner"),
             L("g_m60e3_stock", "stock"),
         ],
         parents=[P("m60e3_stock", STOCK_SEAT, True)],

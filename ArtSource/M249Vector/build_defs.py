@@ -32,7 +32,7 @@ G = "g_m249_"
 LAYER = {
     "receiver_inner": 1, "heat_shield_inner": 1.2, "barrel": 3, "barrel_e3": 3, "bolt": 4, "buffer": 4.2, "spring": 4.3, "gas_system": 4.5,
     "muzzle_e2": 5, "muzzle_e3": 5, "links": 5.5, "port_inner": 5.9, "magazine": 6, "feed_tray": 7, "backplate": 7.1, "stock_rods": 7.2, "stock_buffer": 7.3,
-    "stock_block": 7.5, "stock_e2": 7.5, "stock_e3": 7.6, "trigger": 8, "trigger_group_inner": 8.1, "trigger_group": 8.5, "receiver": 10,
+    "stock_block": 7.5, "stock_e2": 7.5, "stock_e3": 7.6, "trigger": 8, "trigger_group": 8.5, "receiver": 10,
     "gas_block": 11, "top_cover": 11.1, "rear_sight": 11.2, "cover_rail": 11.5, "heat_shield": 11.6, "bipod_inner": 11.9, "bipod": 12, "handguard_e2": 13,
     "handguard_e3": 13, "carry_handle": 13.5, "charging_handle": 14,
 }
@@ -127,7 +127,7 @@ PARTS = [
         label="M249 trigger group",
         description="Trigger housing with a ribbed pistol grip and a cross-bolt safety, held in the receiver by a single pin. It has no single-shot setting.",
         ko=("M249 방아쇠 뭉치", "골이 진 권총손잡이와 누름식 안전장치가 달린 방아쇠 뭉치입니다. 핀 하나로 총몸에 고정하며 단발 조정간은 없습니다."),
-        layers=[layer("trigger", "Trigger", TRIGGER_PIVOT), layer("trigger_group_inner"), layer("trigger_group")],
+        layers=[layer("trigger", "Trigger", TRIGGER_PIVOT), layer("trigger_group")],
         parents=[P("m249_trigger_group", TRIGGER_SEAT, True)], firingHand=FIRING_HAND,
     ),
     dict(

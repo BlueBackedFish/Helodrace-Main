@@ -20,7 +20,7 @@ DIMENSIONS = os.path.join(HERE, "dimensions.json")
 UNUSED = ("g_hipower_chamber_round", "g_hipower_magazine_rounds", "g_hipower_barrel_inner")
 # Open air on the gun too: the notch between the hammer spur and the slide, and the tip of the trigger over its guard.
 OPEN = [["g_hipower_hammer", "g_hipower_slide"], ["g_hipower_hammer", "g_hipower_slide_inner"],
-        ["g_hipower_trigger", "g_hipower_receiver"], ["g_hipower_trigger", "g_hipower_receiver_inner"]]
+        ["g_hipower_trigger", "g_hipower_receiver"]]
 GROOVE, FRONT, LOWER, EDGE = "#2a2d32", "#34373d", "#2a2d32", "#212428"
 # Deep side of the first groove at the slide's lower edge, x step to the next, lean (px right per px up), width, y range.
 GROOVES = dict(first=189.2, count=10, pitch=8.3, lean=0.2235, width=3.4, top=113, bottom=161)
