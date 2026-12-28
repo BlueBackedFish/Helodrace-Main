@@ -1,7 +1,7 @@
 # M8 AGS(XM8) 로우폴리
 
 2026-12-28 사용자 요청: "…ext에서 XM8도 재작업하자". 브래들리(`../M2A4LowPoly`)처럼 부품마다 온전한 그림과 파손 그림을 바꿔 끼울 수 있게 새로 만들었다.
-예전 결과물 `../M8AGS`는 그대로 두었다. 게임 연결은 아직 하지 않았다.
+예전 결과물 `../M8AGS`는 그대로 두었다. 2026-12-29에 아스널의 M8을 이 그림으로 바꾸었다(아래 게임 연결).
 
 ![장갑 단계](sprite/preview_levels.png)
 
@@ -138,7 +138,23 @@ python preview.py sprite ..\..\..\Helodrace-LobosArsenal\Textures\Vehicles\M2A4
 | `geom.py`, `style.py`, `raster.py` | 모델링 도구, 색, 그리기 |
 | `model/m8_level1.glb`, `m8_level3.glb`, `m8_damage.glb`, `m8_<단계>_<전손 상태>.glb`, `m8.blend`, `report.json` | 모델. 파손 GLB는 같은 좌표라 겹쳐 놓고 온전한 부품을 숨기면 된다 |
 
-### 확인한 것 (2026-12-28)
+## 게임 연결 (2026-12-29)
+
+```powershell
+python game_export.py ..\..\..\Helodrace-LobosArsenal
+```
+
+`game_export.py`가 `Textures/Vehicles/M8`과 `Defs/Vehicles/M8Art.xml`을 만든다. `--modules`는 `M8.xml`에 넣을 장갑 구획 41개를 출력한다. 그리는 코드는 차량 이름을 모르는 공용 코드(`VehicleLayerArt.cs`)이고, 형식과 규칙은 아스널 `Docs/VehicleVisuals.md`에 있다.
+
+- LEVEL 1이 기본 차체고 LEVEL 3은 차량 업그레이드다(사용자 결정). 구획이 부서지면 그 자리의 그림과 방호가 LEVEL 1로 돌아간다.
+- 스커트는 차량 부품이 아니라 LEVEL 3의 구획이다. 뒤의 궤도 대신 맞는다.
+- 연막탄 발사기 두 개를 차량 부품으로 더했다. 겉모습뿐이고 쏘는 기능은 없다.
+- 포수 조준경은 모델을 따라 오른쪽으로 옮겼다.
+- 열린 해치 그림은 넣지 않았다. 게임에 해치를 여는 동작이 없다.
+- 강하 팔레트와 줄 고리는 아스널 `Defs/Vehicles/HeavyDropArt.xml`에서 0.17칸 위로 옮겨 새 차체의 가운데에 맞췄다. `ArtSource/HeavyAirdrop/package.py`를 다시 돌리면 옛 위치로 돌아간다.
+- 게임 검사는 아스널 `Source.Vehicles.Tests/Run-ArmorGameChecks.ps1 -Case M8`이다.
+
+## 확인한 것 (2026-12-28)
 
 - 부품 197개에 열린 모서리, 뒤집힌 면, 넓이 0인 면이 없다.
 - 포를 수평으로 두고 포탑을 0.5° 간격으로 한 바퀴 돌려도 차체에 걸리지 않는다. 추가 장갑과 파손 부품을 한꺼번에 얹은 상태에서 가장 좁은 틈은 0.8 cm(포탑과 부서진 조종수 해치)다.
@@ -150,8 +166,7 @@ python preview.py sprite ..\..\..\Helodrace-LobosArsenal\Textures\Vehicles\M2A4
 - 전손을 넣으며 도구를 빠르게 고친 뒤에도 온전한 차량의 GLB는 바뀌지 않았다.
 - 미리보기 6장과 실제 해상도 조각을 직접 보았고, 완성된 M2A4 게임 그림과 같은 축척으로 나란히 놓고 보았다.
 
-### 확인하지 않은 것
+## 확인하지 않은 것
 
-- 게임 안에서의 모습과 동작. Def 연결도 하지 않았다. 전손 그림도 게임에 넣어 보지 않았다.
 - 실차 사진·도면과의 대조, 열린 해치의 각도.
 - 기관총을 뒤로 돌리면 모델에서는 포탑 뒤 왼쪽의 센서 기둥과 높이가 겹친다. 위에서 본 그림에서는 기관총이 위로 지나간다.
