@@ -1,6 +1,6 @@
 {
  "burnt": {
-  "triangles": 25686,
+  "triangles": 25758,
   "turret_pivot": [
    -0.2846,
    -0.0342,
@@ -12,14 +12,16 @@
    "brat_glacis_r": "3/17",
    "brat_side_l": "5/26",
    "brat_side_r": "5/30",
-   "brat_skirt_l": "3/14",
-   "brat_skirt_r": "3/14"
+   "brat_skirt_l_front": "0/7",
+   "brat_skirt_l_rear": "1/7",
+   "brat_skirt_r_front": "0/7",
+   "brat_skirt_r_rear": "1/7"
   },
   "turret_lies_on": [],
   "warnings": []
  },
  "blown": {
-  "triangles": 25181,
+  "triangles": 25217,
   "turret_pivot": [
    0.3354,
    -1.3342,
@@ -31,8 +33,10 @@
    "brat_glacis_r": "6/17",
    "brat_side_l": "19/26",
    "brat_side_r": "11/30",
-   "brat_skirt_l": "10/14",
-   "brat_skirt_r": "5/14"
+   "brat_skirt_l_front": "5/7",
+   "brat_skirt_l_rear": "5/7",
+   "brat_skirt_r_front": "2/7",
+   "brat_skirt_r_rear": "2/7"
   },
   "turret_lies_on": [
    [

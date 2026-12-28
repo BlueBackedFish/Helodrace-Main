@@ -51,6 +51,9 @@ STEP = {88: 1, 76: 1, 77: 0, 66: -1, 71: -1, 49: -1, 172: 1, 124: 1, 118: 1, 128
 SLOPES = (48,)                                                   # hull: every face that looks up at all is one slope, or slivers of wall tone stay on the shoulders
 NAMES = {169: 'turret', 163: 'gun', 168: 'coax', 154: 'tow_launcher', 158: 'tow_doors', 23: 'track_right', 47: 'track_left', 191: 'ramp_plate', 194: 'ramp_door', 48: 'hull', 88: 'turret_shell',
          161: 'gun_barrel', 101: 'civ_mount', 103: 'civ_head', 129: 'gunner_sight', 0: 'track_belt_right', 24: 'track_belt_left', 221: 'side_plate_right', 222: 'side_plate_left',
+         **{n: f'skirt_{s}_{e}_{i}' for s, e, l in (('right', 'front', (224, 223, 231)), ('right', 'rear', (232, 233, 234)), ('left', 'front', (225, 226, 227)), ('left', 'rear', (228, 229, 230))) for i, n in enumerate(l, 1)},
+         **{n: f'{k}_{s}_{i}' for s, k, l in (('right', 'wheel', (1, 3, 4, 5, 6, 7)), ('right', 'wheel_inner', (12, 14, 15, 16, 17, 18)), ('right', 'arm', (51, 52, 53, 55, 54, 56)),
+                                              ('left', 'wheel', (25, 26, 27, 32, 29, 28)), ('left', 'wheel_inner', (36, 37, 38, 43, 40, 39)), ('left', 'arm', (62, 60, 61, 59, 58, 57))) for i, n in enumerate(l, 1)},      # road wheels from the front
          113: 'antenna_right', 140: 'antenna_left', 143: 'antenna_stub', 77: 'bustle_basket', 172: 'exhaust_cover', 67: 'driver_hatch', 115: 'commander_hatch', 124: 'gunner_hatch'}
 
 # wrecks: paint burnt through, paint only scorched, and what is not paint

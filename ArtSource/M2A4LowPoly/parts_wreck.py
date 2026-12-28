@@ -7,7 +7,7 @@ from parts import GROUND, burst, join, plain, sheet
 STATES = ('burnt', 'blown')
 GONE = {                                                          # nodes (with all that hangs on them) that are not there any more
     'burnt': ['antenna_left', 'antenna_right', 'rear_antenna_whip'],
-    'blown': ['antenna_left', 'antenna_right', 'rear_antenna_whip', 'base_71', 'roof_hatch_hinge', 'base_227', 'base_228', 'base_236', 'gunner_hatch', 'base_126', 'rear_periscope_1', 'driver_hatch', 'base_69', 'civ'],
+    'blown': ['antenna_left', 'antenna_right', 'rear_antenna_whip', 'base_71', 'roof_hatch_hinge', 'skirt_left_front_3', 'skirt_left_rear_1', 'base_236', 'gunner_hatch', 'base_126', 'rear_periscope_1', 'driver_hatch', 'base_69', 'civ'],
 }
 BROKEN = {                                                        # broken parts of the damage model used here
     'burnt': ['tow_broken', 'gunner_sight_broken'],
@@ -15,10 +15,10 @@ BROKEN = {                                                        # broken parts
 }
 LOST = {                                                          # reactive cases gone: every so many-th, counted along the row; on the left side of the blown one a whole stretch
     'burnt': lambda name, i, c: (i * 7 + len(name)) % 11 < 2,
-    'blown': lambda name, i, c: (i * 7 + len(name)) % 11 < 4 or (name.endswith('_l') and -.6 < c[1] < 1.7),
+    'blown': lambda name, i, c: (i * 7 + len(name)) % 11 < 4 or ('_l' in name and -.6 < c[1] < 1.7),
 }
-CASES = ('brat_side_l', 'brat_side_r', 'brat_skirt_l', 'brat_skirt_r', 'brat_glacis_l', 'brat_glacis_r')
-SINGED = ('base_2', 'side_plate', 'brat_', 'tail_light', 'tow_shackle', 'tow_bracket_', 'base_18', 'cooling_unit')      # scorched only; everything else is burnt through. Names begin so.
+CASES = ('brat_side_l', 'brat_side_r', 'brat_skirt_l_front', 'brat_skirt_l_rear', 'brat_skirt_r_front', 'brat_skirt_r_rear', 'brat_glacis_l', 'brat_glacis_r')
+SINGED = ('base_2', 'skirt_', 'side_plate', 'brat_', 'tail_light', 'tow_shackle', 'tow_bracket_', 'base_18', 'cooling_unit')      # scorched only; everything else is burnt through. Names begin so.
 NOSE = 2.37                                                       # the glacis in front of this fold of the hull is only scorched
 TURRET = {'burnt': dict(tilt=(-2.0, -2.5), yaw=0, move=(0, 0, -.05)), 'blown': dict(tilt=(5, 9), yaw=-128, move=(.62, -1.30, 0))}      # degrees about x and y, then about z; the blown one is lowered until it lies on the hull
 GUN_DROP = {'burnt': -5, 'blown': 0}

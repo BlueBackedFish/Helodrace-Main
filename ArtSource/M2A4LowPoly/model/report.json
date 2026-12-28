@@ -5,25 +5,33 @@
   "triangles_kept_from_base": 20580,
   "triangles_new": 1768,
   "triangles_by_kit": {
-   "brat": 1888,
+   "brat": 1912,
    "turret_blocks": 24,
    "iron_fist": 1168,
    "cooling_unit": 88
   },
   "triangles_m2a4": 22348,
-  "triangles_full": 25516,
+  "triangles_full": 25540,
   "triangles_damage": {
    "gun_broken": 204,
    "gunner_sight_broken": 352,
    "ifl_launcher_l_broken": 272,
    "ifl_launcher_r_broken": 272,
+   "skirt_left_front_broken": 120,
+   "skirt_left_rear_broken": 128,
+   "skirt_right_front_broken": 144,
+   "skirt_right_rear_broken": 108,
+   "suspension_left_front_broken": 456,
+   "suspension_left_rear_broken": 856,
+   "suspension_right_front_broken": 456,
+   "suspension_right_rear_broken": 856,
    "tow_broken": 908,
    "track_left_front_broken": 1052,
    "track_left_rear_broken": 1116,
    "track_right_front_broken": 1084,
    "track_right_rear_broken": 1180
   },
-  "new_parts": 84,
+  "new_parts": 90,
   "warnings": []
  },
  "base_sha256": "8e460962d460cf56f56a77503b4b5cd8bd6388b0d2ff68574aca5d1393c09992",
@@ -126,6 +134,64 @@
   "ifl_launcher_l_broken": [
    "ifl_launcher_l_yoke",
    "ifl_launcher_l_tubes"
+  ],
+  "skirt_left_front_broken": [
+   "skirt_left_front_1",
+   "skirt_left_front_2",
+   "skirt_left_front_3",
+   "brat_skirt_l_front",
+   "brat_skirt_rail_l_front",
+   "brat_slats_l_front"
+  ],
+  "skirt_left_rear_broken": [
+   "skirt_left_rear_1",
+   "skirt_left_rear_2",
+   "skirt_left_rear_3",
+   "brat_skirt_l_rear",
+   "brat_skirt_rail_l_rear",
+   "brat_slats_l_rear"
+  ],
+  "skirt_right_front_broken": [
+   "skirt_right_front_1",
+   "skirt_right_front_2",
+   "skirt_right_front_3",
+   "brat_skirt_r_front",
+   "brat_skirt_rail_r_front",
+   "brat_slats_r_front"
+  ],
+  "skirt_right_rear_broken": [
+   "skirt_right_rear_1",
+   "skirt_right_rear_2",
+   "skirt_right_rear_3",
+   "brat_skirt_r_rear",
+   "brat_skirt_rail_r_rear",
+   "brat_slats_r_rear"
+  ],
+  "suspension_left_front_broken": [
+   "wheel_left_3",
+   "wheel_inner_left_3",
+   "arm_left_3"
+  ],
+  "suspension_left_rear_broken": [
+   "wheel_left_4",
+   "wheel_inner_left_4",
+   "arm_left_4",
+   "wheel_left_5",
+   "wheel_inner_left_5",
+   "arm_left_5"
+  ],
+  "suspension_right_front_broken": [
+   "wheel_right_3",
+   "wheel_inner_right_3",
+   "arm_right_3"
+  ],
+  "suspension_right_rear_broken": [
+   "wheel_right_4",
+   "wheel_inner_right_4",
+   "arm_right_4",
+   "wheel_right_5",
+   "wheel_inner_right_5",
+   "arm_right_5"
   ]
  },
  "pivots": {

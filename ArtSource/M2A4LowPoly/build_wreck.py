@@ -31,7 +31,7 @@ def build(state):
     for a in list(bpy.data.actions): bpy.data.actions.remove(a)
     upd = bpy.context.view_layer.update; turret = O['turret']; pivot = turret.matrix_world.translation.copy(); spin = {o.name for o in turret.children_recursive}; gun = O['gun'].matrix_world.translation.copy(); ramp = O['ramp'].matrix_world.translation.copy(); hinge = O['roof_hatch_hinge'].matrix_world.translation.copy()
     under = lambda n: {o.name for o in (O[n], *O[n].children_recursive)}; use = [k for k in W.BROKEN[state] if FULL or not k.startswith('ifl_')]
-    gone = {n for k in W.GONE[state] for n in under(k)} | {n for k in use for q in P.DAMAGE[k] for n in under(q)} | {k for k in P.DAMAGE if k not in use}; ids = {q['name']: q['node'] for q in P.PARTS}; spin |= {k for k in use if ids[k] != 'root'}
+    gone = {n for k in W.GONE[state] for n in under(k)} | {n for k in use for q in P.DAMAGE[k] if q in O for n in under(q)} | {k for k in P.DAMAGE if k not in use}; ids = {q['name']: q['node'] for q in P.PARTS}; spin |= {k for k in use if ids[k] != 'root'}
     of = {'barrel': under('gun_barrel'), 'ramp': under('ramp'), 'roof': under('roof_hatch_hinge'), 'lid': {'gunner_hatch', 'base_126'}}; mesh = [o for o in O if o.type == 'MESH' and o.name not in gone]
     im = bpy.data.images[0]; new, shift, pot = texture(im)
     # --- everything flat under two nodes, vertices in world coordinates

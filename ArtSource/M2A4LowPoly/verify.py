@@ -44,6 +44,8 @@ def damage(name):
         print('   round with the turret, contacts with the hull', swept(O['turret'].matrix_world.translation, [o], ht, hn, set()))
         if k.startswith('ifl_'): r = [q for q in rest if q in spin and q not in gone]; print('   round on its own foot, new contacts', swept(o.matrix_world.translation, [o], tree(r), [q.name for q in r for _ in q.data.polygons]))
 
+    names = sorted(P.DAMAGE); t = {k: tree([O[k]]) for k in names}; print('BROKEN PARTS that touch each other', [(a, b) for i, a in enumerate(names) for b in names[i + 1:] if t[a].overlap(t[b])])
+
 
 if args and args[0].endswith('_damage'): damage(args[0]); sys.exit()
 for colour in ('tan',):
@@ -61,7 +63,7 @@ for colour in ('tan',):
         mesh = [o for o in O if o.type == 'MESH']; spin = {o for o in O['turret'].children_recursive}; tris = sum(len(p.vertices) - 2 for o in mesh for p in o.data.polygons)
         assert tris == rep[colour]['triangles_full' if full else 'triangles_m2a4'], tris
         for q in P.PARTS:                                            # present or absent, right parent, closed, outward
-            if q['kit'] == 'damage': assert q['name'] not in O and all(n in O for n in P.DAMAGE[q['name']] if full or not n.startswith('ifl_')); continue
+            if q['kit'] == 'damage': assert q['name'] not in O and all(n in O for n in P.DAMAGE[q['name']] if full or not n.startswith(('ifl_', 'brat_'))); continue
             if q['kit'] and not full: assert q['name'] not in O; continue
             o = O[q['name']]; assert (o in spin) == (q['node'] in P.TURNS), q['name']
             key = lambda i: tuple(round(c, 5) for c in o.data.vertices[i].co); e = {}; vol = 0

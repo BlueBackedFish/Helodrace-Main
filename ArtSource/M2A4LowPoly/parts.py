@@ -158,9 +158,10 @@ for sd, k in ((1, 'r'), (-1, 'l')):
     side = [tile(c, 1, 1.50, c < first - 1) for c in range(15)] + [tile(c, 2, 1.50, True) for c in range(first, 15)]
     if first: side.append(lit_top(seams(prism([(up + GAP, Z[2] + GAP), (up + W - GAP, Z[2] + GAP), (up + GAP, Z[3])], 'x', 1.50, OUT), (1, 0, 0))))
     add(f'brat_side_{k}', f(join(*side)), kit='brat', step=1)
-    add(f'brat_skirt_rail_{k}', f(box(1.525, 1.55, back + .005, Y1 + .25, .475, .885)), kit='brat', tone='gap')
-    add(f'brat_skirt_{k}', f(join(*(tile(c, 0, 1.54) for c in range(14)))), kit='brat')
-    add(f'brat_slats_{k}', f(join(slats(Y1 + GAP, Y1 + .25), slats(back + GAP, back + W - GAP))), kit='brat', step=-2)
+    for e, y0, y1, cs, sl in (('front', Y1 - W * 7, Y1 + .25, range(7), (Y1 + GAP, Y1 + .25)), ('rear', back + .005, Y1 - W * 7, range(7, 14), (back + GAP, back + W - GAP))):      # the lowest row goes with the skirt behind it
+        add(f'brat_skirt_rail_{k}_{e}', f(box(1.525, 1.55, y0, y1, .475, .885)), kit='brat', tone='gap')
+        add(f'brat_skirt_{k}_{e}', f(join(*(tile(c, 0, 1.54) for c in cs))), kit='brat')
+        add(f'brat_slats_{k}_{e}', f(slats(*sl)), kit='brat', step=-2)
     # closing pieces: a wedge down to the hull in front, a point behind, and the plate that runs on along the nose
     zt = 1.50 if sd > 0 else 1.205
     add(f'brat_front_wedge_{k}', f(prism([(1.465, Y1), (OUT, Y1), (1.505, Y1 + .26), (1.465, Y1 + .26)], 'z', .895, zt)), kit='brat', step=1)
@@ -243,6 +244,8 @@ DAMAGE = {                                                        # broken part:
     **{f'track_{s}_{e}_broken': (f'track_{s}_{e}',) for s in ('left', 'right') for e in ('front', 'rear')},
     'gun_broken': ('gun_barrel',), 'tow_broken': ('tow_launcher',), 'gunner_sight_broken': ('gunner_sight', 'base_130', 'base_135'),
     **{f'ifl_launcher_{s}_broken': (f'ifl_launcher_{s}_yoke', f'ifl_launcher_{s}_tubes') for s in 'rl'},
+    **{f'skirt_{s}_{e}_broken': (*(f'skirt_{s}_{e}_{i}' for i in (1, 2, 3)), *(f'brat_{k}_{s[0]}_{e}' for k in ('skirt', 'skirt_rail', 'slats'))) for s in ('left', 'right') for e in ('front', 'rear')},
+    **{f'suspension_{s}_{e}_broken': tuple(f'{k}_{s}_{i}' for i in w for k in ('wheel', 'wheel_inner', 'arm')) for s in ('left', 'right') for e, w in (('front', (3,)), ('rear', (4, 5)))},
 }
 TRACK_SPLIT, GROUND = .83, -.063                                  # where the front half of a belt meets the rear half; underside of the belt
 
@@ -355,3 +358,54 @@ for name, yaw, rise in (('ifl_launcher_r', 0, .14), ('ifl_launcher_l', 180, 0)):
              burst(c - d * .06, c + d * .165, .055, .03, .055), sheet([(-.115, .04, .19), (-.115, 0, .29), (-.17, .05, .26)]), sheet([(.02, -.10, .21), (-.03, -.10, .33), (0, -.17, .30), (.03, -.15, .24)]),
              sheet([(-.05, .03, .16), (.0, .06, .16), (-.04, .10, .20)]))
     add(f'{name}_broken', m.move((0, 0, rise)).rot('z', yaw).move(PIVOT[name][0]), name, 'damage', step=1)
+
+
+# Track skirts: blown off their hinges, what is left of the plates hangs. The reactive cases of the lowest row and their rail go with them.
+def torn_strip(edge):
+    """What still sits on the hinges: ragged below, with a burnt rim. edge: (y, z) from the front end to the rear end."""
+    top = [(edge[-1][0], .845), (edge[0][0], .845)]
+    return join(prism([*top, *edge], 'x', 1.460, 1.50), prism([(y, .83) for y, _ in top] + [(y, z - .035 - .02 * (k % 2)) for k, (y, z) in enumerate(edge)], 'x', 1.472, 1.492, 'burnt'))
+
+
+def hanging(poly, hinge, drop, swing):
+    """Plate on one hinge (y, z): dropped by so many degrees in its own plane, its lower edge swung outward."""
+    m = join(prism(poly, 'x', 1.482, 1.508)); return m.rot('x', drop, (0, *hinge)).rot('y', -swing, (1.495, 0, hinge[1]))
+
+
+HINGE = .80
+SKIRTS = {                                                        # modelled on the right side; the left ones are different plates, only turned over
+    ('right', 'front'): ([(3.39, .80), (3.22, .60), (3.04, .66), (2.86, .50), (2.66, .68), (2.44, .73), (2.28, .79), (1.52, .795), (1.44, .70), (1.24, .56), (1.02, .69), (.84, .53), (.68, .60)],
+                         [([(2.24, .83), (1.52, .83), (1.52, .44), (1.70, .47), (1.84, .42), (2.24, .44)], (2.18, HINGE), 24, 20)]),
+    ('right', 'rear'): ([(.64, .795), (-.12, .79), (-.20, .72), (-.42, .74), (-.60, .58), (-.80, .64), (-.95, .46), (-1.40, .44), (-1.77, .44)],
+                        [([(.62, .83), (-.12, .83), (-.12, .52), (.02, .44), (.62, .44)], (.25, HINGE), 0, 42)]),
+    ('left', 'front'): ([(3.39, .80), (3.30, .795), (2.34, .79), (2.28, .60), (2.10, .52), (1.92, .64), (1.70, .57), (1.54, .70), (1.30, .74), (1.10, .79), (.68, .795)],
+                        [([(3.36, .83), (2.34, .83), (2.34, .44), (3.12, .44)], (2.44, HINGE), -17, 26)]),
+    ('left', 'rear'): ([(.64, .60), (.46, .50), (.28, .64), (.06, .72), (-.14, .79), (-.98, .795), (-1.04, .68), (-1.24, .56), (-1.46, .66), (-1.62, .52), (-1.77, .60)],
+                       [([(-.20, .83), (-.94, .83), (-.94, .44), (-.72, .48), (-.50, .43), (-.20, .44)], (-.88, HINGE), -28, 18)]),
+}
+FLAPS = {('right', 'front'): ((2.86, .50), (3.04, .66)), ('right', 'rear'): ((-.80, .64), (-.60, .58)), ('left', 'front'): ((1.92, .64), (2.10, .52)), ('left', 'rear'): ((-1.46, .66), (-1.24, .56))}
+for (sd, e), (edge, plates) in SKIRTS.items():
+    (ya, za), (yb, zb) = FLAPS[sd, e]
+    m = join(torn_strip(edge), *(hanging(*p) for p in plates), sheet([(1.483, ya, za), (1.483, yb, zb), (1.58, yb + .02, zb - .06), (1.62, ya + .05, za - .03)], .014, 'burnt'))
+    add(f'skirt_{sd}_{e}_broken', m if sd == 'right' else m.mirror(), kit='damage')
+
+
+# Suspension: the three wheels in the middle. One splayed outward on its snapped arm, one leaning, one fallen flat beside the track
+def road_wheel(w=.18, r=.25, at=(0, 0, 0), camber=0, toe=0):
+    """Outer face toward +x. camber: top leans inward; toe: turned about the upright."""
+    m = plain(tube((-w / 2, 0, 0), (w / 2, 0, 0), [(.28, r * .70), (0, r * .78), (0, r), (1, r), (1, r * .78), (.72, r * .70)], 12)); m.F = [(f, 'dark' if 12 <= i < 48 else '') for i, (f, _) in enumerate(m.F)]      # rubber round a dished disc
+    m.add(tube((-w * .5, 0, 0), (w * .56, 0, 0), [(0, .05), (.1, .06), (.9, .06), (1, .05)], 8, 'plate'))
+    return m.rot('y', camber).rot('z', toe).move(at)
+
+
+def stub(y, dy, dz):
+    """Torsion bar end and what is left of its swing arm."""
+    return join(plain(rod((.90, y, .375), (1.10, y, .375), .055, 8, 'metal')), rod((1.07, y, .375), (1.09, y + dy, .375 + dz), .04, 6, 'metal'), sheet([(1.04, y + dy, .34 + dz), (1.13, y + dy, .34 + dz), (1.11, y + dy * 1.4, .40 + dz * 1.2)], .02, 'burnt'))
+
+
+FLAT = GROUND + .102                                              # middle of a wheel that lies on its side, on its hub
+for sd, t in (('right', 1), ('left', -1)):
+    f = (lambda m: m) if t > 0 else (lambda m: m.mirror())
+    add(f'suspension_{sd}_front_broken', f(join(road_wheel(at=(1.56, 1.24 + .05 * t, .16), camber=-52, toe=10 * t), stub(1.26, -.10, -.09), road_wheel(.12, at=(1.10, 1.20, .27), camber=14, toe=-12 * t))), kit='damage')
+    add(f'suspension_{sd}_rear_broken', f(join(road_wheel(at=(1.24, .37, .275), camber=-15, toe=17 * t), road_wheel(.12, at=(1.07, .40, .275), camber=-6),
+                                               road_wheel(at=(1.84, -.30 - .10 * t, FLAT), camber=-90 + (0 if t > 0 else 180)), stub(-.24, .13, -.05), road_wheel(.12, at=(1.10, -.22, .27), camber=20, toe=8 * t))), kit='damage')
