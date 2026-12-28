@@ -66,7 +66,7 @@ python ArtSource/JLTVLowPoly/compare_sheet.py ArtSource/JLTVLowPoly/sprite ArtSo
 - 시점 64°, 1024px = 8칸, 윤곽선 차체 10px·포탑 6px. BearCat과 같다. 캔버스 중심은 차량 원점 위 1.3 m.
 - `HD_JLTV_<변형>_<색>_<방향>.png`와 포탑 `HD_JLTV_turret_<색>_<방향>.png`(바로 위에서 본 `top` 포함). 포탑 축은 캔버스 중심에서 동 (−55.3, +58.2), 서 (+55.3, +58.2), 북 (0, +8.5), 남 (0, +107.8)px(오른쪽, 위).
 - 안테나 채는 윤곽선보다 가늘어 그림에서 뺐고 모델에는 있다.
-- `tan`(따뜻한 FDE, 기본), `olive`, `mixed`(FDE 차체 + 올리브 포탑. 해병대 M1278 사진에 있는 조합). **색은 아직 사용자가 정하지 않았다.**
+- `tan`(따뜻한 FDE, 기본), `olive`, `mixed`(FDE 차체 + 올리브 포탑. 해병대 M1278 사진에 있는 조합). **2026-12-28 사용자가 `tan`(따뜻한 FDE)으로 정했다.** 게임에 연결할 때는 `_tan_` 그림을 쓴다. `.obj`와 `.blend`도 `tan`이 기본이다. `olive`와 `mixed`는 고르지 않은 시안이며 비교용으로 남겨 두었다.
 
 ## 검증 (2026-12-28)
 
