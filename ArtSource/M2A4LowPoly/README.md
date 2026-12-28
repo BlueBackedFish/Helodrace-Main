@@ -144,17 +144,27 @@ TOW 발사기는 브로큰 애로우의 경첩 축을 이 모델의 `tow_launche
 
 ## 기능 부품과 파손 모델
 
-게임의 부품 피해(`Helodrace-LobosArsenal`의 M2A4 부품 키)에 맞춰 온전한 부품을 나누고, 파손 부품을 같은 자리에 갈아끼운다(2026-12-28 사용자 요청). 지금은 궤도만 했다. `parts.py`의 `DAMAGE`가 "파손 부품 → 온전한 부품" 표다.
+게임의 부품 피해(`Helodrace-LobosArsenal`의 M2A4 부품 키)에 맞춰 온전한 부품을 나누고, 파손 부품을 같은 자리에 갈아끼운다(2026-12-28 사용자 요청). 지금은 궤도와 포탑 장비를 했다. `parts.py`의 `DAMAGE`가 "파손 부품 → 온전한 부품" 표다.
 
 | 게임 부품 키 | 온전한 노드 | 파손 노드 | 삼각형 |
 |---|---|---|---|
-| `leftTrackFront` | `track_left_front` | `track_left_front_broken` | 1,084 |
-| `leftTrackRear` | `track_left_rear` | `track_left_rear_broken` | 1,180 |
+| `leftTrackFront` | `track_left_front` | `track_left_front_broken` | 1,052 |
+| `leftTrackRear` | `track_left_rear` | `track_left_rear_broken` | 1,116 |
 | `rightTrackFront` | `track_right_front` | `track_right_front_broken` | 1,084 |
 | `rightTrackRear` | `track_right_rear` | `track_right_rear_broken` | 1,180 |
+| `m242` | `gun_barrel` | `gun_broken` | 204 |
+| `towLauncher` | `tow_launcher` 전체 | `tow_broken` | 908 |
+| `gunnerSight` | `gunner_sight`, `base_130`, `base_135` | `gunner_sight_broken` | 352 |
+| `ironFistFront` | `ifl_launcher_r_yoke`, `_tubes` | `ifl_launcher_r_broken` | 272 |
+| `ironFistRear` | `ifl_launcher_l_yoke`, `_tubes` | `ifl_launcher_l_broken` | 272 |
 
 - 온전한 궤도는 바탕 모델의 면을 그대로 두고 y = 0.83에서 앞뒤로 나누기만 했다. 네 군데를 어떤 조합으로 바꿔도 이어진다.
 - 파손 궤도는 마디를 이어 새로 만들었다. 앞쪽은 구동륜에서, 뒤쪽은 유동륜에서 벗겨져 아랫단이 차체 밖으로 펼쳐지고, 윗단은 보기륜 위로 내려앉는다. 좌우의 휘는 정도가 다르다. 실차 사진과 대조하지는 않았다.
+- 기관포: 포신이 옆으로 꺾이고 끝이 터져 절반만 남는다. 포방패는 그대로다. 회전축은 `gun`과 같다.
+- TOW 발사기: 지붕과 바깥 옆면이 뚫려 속과 끊긴 발사관이 보인다. 뒤쪽 경첩이 뜯겨 뒤가 바깥으로 벌어졌다. **접힘과 펼침 상태 모두 이 하나로 바꾼다.** 펼친 채 부서지면 내려앉은 것으로 본다.
+- 포수 조준경: 앞 왼쪽이 뚫리고 지붕이 젖혀졌다. 받침(`base_128`)과 뒤의 관 세 개는 남는다.
+- 아이언 피스트: 받침 원판만 남고 머리가 부서졌다. 부서질 때의 방향 그대로 둔다.
+- 포탑 장비 파손 모양은 상상으로 만들었고 실차 사진과 대조하지 않았다. 그을음(`soot`), 찢긴 철판(`burnt`)은 단색이다.
 - 구동륜, 유동륜, 보기륜은 궤도와 별개 노드이고 파손되어도 그대로 남는다.
 - 바탕 모델 이름 때문에 좌우가 뒤바뀌어 있던 궤도 노드 이름을 고쳤다. 이제 왼쪽은 차량 기준 왼쪽(-X)이다.
 
@@ -186,16 +196,19 @@ TOW 발사기는 브로큰 애로우의 경첩 축을 이 모델의 `tow_launche
 | `m2a4_turret`, `m2a4_full_turret` | 포탑 몸통. 아래 부품은 빠져 있다 |
 | `gun` | 포신. 뒤로 밀면 반동 |
 | `tow_stowed`, `tow_deployed` | TOW 발사기를 접은 상태와 펼친 상태. 둘 중 하나만 쓴다 |
+| `gunner_sight` | 포수 조준경. 움직이지 않지만 파손되면 바꿔야 해서 나눴다 |
 | `civ` | 전차장 조준경. 따로 돈다 |
 | `ifl_launcher_r`, `ifl_launcher_l` | 아이언 피스트 앞, 뒤 발사기. 따로 돈다. 풀 장착형에만 쓴다 |
+| `gun_broken`, `tow_broken`, `gunner_sight_broken`, `ifl_launcher_r_broken`, `ifl_launcher_l_broken` | 파손 모양. 같은 이름의 온전한 그림 대신 같은 자리에 그린다 |
 
-- 부품마다 채움(`이름.png`)과 검은 윤곽(`이름_outline.png`)이 있다. **윤곽을 모두 먼저 그리고 그 위에 채움을 그린다.** 그래야 부품이 돌아가도 이음새에 검은 선이 끼지 않는다. 채움 순서는 `gun` → 포탑 → TOW → 발사기 → `civ`.
+- 부품마다 채움(`이름.png`)과 검은 윤곽(`이름_outline.png`)이 있다. **윤곽을 모두 먼저 그리고 그 위에 채움을 그린다.** 그래야 부품이 돌아가도 이음새에 검은 선이 끼지 않는다. 채움 순서는 `gun` → 포탑 → `gunner_sight` → TOW → 발사기 → `civ`.
 - 부품 그림의 한가운데가 회전축이다. `layers.json`의 `offset_pixels`는 포탑 축에서 그 회전축까지의 거리(북향, 오른쪽·아래가 +), `rest_degrees`는 평소 각도(북쪽에서 반시계), `canvas`는 그림 크기다. 배율은 모두 1024px = 7.9 unit.
 - `layers.json`의 `turret_pivot_pixels`: 방향별로 포탑 축이 놓일 차체 그림의 픽셀 위치.
 - `m2a4[_full]_turret_<방향>.png`: 위 부품을 평소 자세로 합친 포탑. 나누어 쓰지 않을 때 쓴다.
 - `preview_…_moved.png`: 발사기, 조준경, TOW, 포신, 해치, 램프를 모두 움직인 미리보기.
+- `preview_…_turret_damage.png`: 포탑 장비를 하나씩, 그리고 한꺼번에 부순 미리보기.
 - 가는 채찍 안테나는 게임 크기에서 1px이 안 되고 윤곽선만 부풀려서 그림에서 뺀다. 뒤쪽 안테나는 받침만 보인다.
-- 나누는 방식은 `Helodrace-LobosArsenal`의 기존 M2A4 레이어를 참고했다. 그쪽에서 파괴 표현용으로 나눈 포수 조준경, 전조등, 타일은 움직이는 부품이 아니어서 나누지 않았다. 전차장·포수·조종수 해치도 닫힌 채로 두었고 경첩 축이 없다.
+- 나누는 방식은 `Helodrace-LobosArsenal`의 기존 M2A4 레이어를 참고했다. 그쪽에서 파괴 표현용으로 나눈 전조등과 타일은 아직 나누지 않았다. 전차장·포수·조종수 해치도 닫힌 채로 두었고 경첩 축이 없다.
 
 게임 Def, C#, `Textures/`에는 아직 연결하지 않았다.
 
@@ -206,5 +219,6 @@ TOW 발사기는 브로큰 애로우의 경첩 축을 이 모델의 `tow_launche
 - 포탑을 15°씩 한 바퀴 돌려 차체와 닿는 곳이 없음을 확인했다. 처음에는 포탑 연막탄 발사기가 새 지붕 해치에 닿아서 해치를 낮췄다.
 - 움직이는 부품을 하나씩 전체 범위로 움직여 다른 부품과 새로 닿는지 확인했다. 발사기 2기와 조준경은 15°씩 한 바퀴, TOW 발사기와 지붕 해치는 끝까지 걸리는 곳이 없다. **램프는 45°부터 뒤쪽 견인 고리(`tow_shackle_rear_*`, 바탕의 `base_242`)와 겹친다.** 고리가 램프 위에 얹힌 것처럼 보여 그대로 두었다.
 - 파손 궤도: 열린 모서리와 뒤집힌 면이 없고 땅 아래로 내려가지 않는다. 온전한 궤도를 레이어로 합친 그림은 나누기 전 그림과 같다(이미지당 최대 6픽셀 차이).
+- 파손된 포탑 장비: 열린 모서리와 뒤집힌 면이 없다. 포탑을 한 바퀴 돌려도 차체에 닿지 않고, 부서진 아이언 피스트를 어느 방향으로 돌려도 옆 부품에 걸리지 않는다.
 - `parts/`의 파일만으로 `layers.json`대로 조립하면 합친 포탑 그림과 픽셀까지 같다. 윤곽이 그림 밖으로 잘린 것도 없다.
 - 하지 않은 것: 게임 안 확인, Blockbench에서 열어 보기.

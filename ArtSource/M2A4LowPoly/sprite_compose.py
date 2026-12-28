@@ -64,12 +64,12 @@ def put(base, img, x, y, turn=0):
     t = Image.new('RGBA', base.size); t.paste(img, (round(x - img.width / 2), round(y - img.height / 2))); base.alpha_composite(t)
 
 
-def build(T, tow='tow_stowed', recoil=0, turn={}):
-    """The turret pointing north: every outline first, then the fills, gun lowest. turn: degrees from north, counter-clockwise."""
-    out = Image.new('RGBA', (C, C)); names = [n for n in ('gun', 'turret', tow, 'ifl_launcher_r', 'ifl_launcher_l', 'civ') if n in T]
+def build(T, tow='tow_stowed', recoil=0, turn={}, broken=()):
+    """The turret pointing north: every outline first, then the fills, gun lowest. turn: degrees from north, counter-clockwise. broken: parts to show shot up."""
+    out = Image.new('RGBA', (C, C)); names = [n + '_broken' if n in broken else n for n in ('gun', 'turret', 'gunner_sight', 'tow' if 'tow' in broken else tow, 'ifl_launcher_r', 'ifl_launcher_l', 'civ') if n in T or n == 'tow']
     for kind in (1, 0):
         for n in names:
-            q = L['parts'].get(n, dict(offset_pixels=(0, 0), rest_degrees=0)); put(out, T[n][kind], C / 2 + q['offset_pixels'][0], C / 2 + q['offset_pixels'][1] + (recoil if n == 'gun' else 0), turn.get(n, q['rest_degrees']))
+            q = L['parts'].get(n, dict(offset_pixels=(0, 0), rest_degrees=0)); put(out, T[n][kind], C / 2 + q['offset_pixels'][0], C / 2 + q['offset_pixels'][1] + (recoil if n.startswith('gun') and 'sight' not in n else 0), turn.get(n.replace('_broken', ''), q['rest_degrees']))
     return out
 
 
@@ -109,11 +109,14 @@ if __name__ == '__main__':
         if n != 'turret': L['parts'][n]['canvas'] = c
         k = f'{PRE}_turret' if n == 'turret' else n; save(fill.crop(box), os.path.join(PARTS, k + '.png')); save(line.crop(box), os.path.join(PARTS, k + '_outline.png'))
     rest = build(T); moved = build(T, 'tow_deployed', 18, {'ifl_launcher_r': -60, 'ifl_launcher_l': 120, 'civ': 75}); small = lambda i: i.resize((C // 2, C // 2), Image.LANCZOS); blank = lambda h: Image.new('RGBA', (2 * C, h), (138, 143, 128, 255))
-    sheet, s2, s3 = blank(C), blank(C // 2), blank(3 * C // 2)
+    sheet, s2, s3, s4 = blank(C), blank(C // 2), blank(3 * C // 2), blank(C)
+    GEAR = ('gun', 'tow', 'gunner_sight', 'ifl_launcher_r', 'ifl_launcher_l'); wreck = build(T, broken=GEAR)
+    for n, k in enumerate(('gun', 'tow', 'gunner_sight', 'ifl_launcher_r')): s4.alpha_composite(small(on_hull('', build(T, broken=(k,) if k in GEAR[:3] else GEAR[3:]), 'north')), (n * C // 2, 0))
     for n, d in enumerate(DIRS):
         save(rest.transpose(DIRS[d]) if DIRS[d] is not None else rest, os.path.join(OUT, f'{PRE}_turret_{d}.png')); f = on_hull('', rest, d); f.save(os.path.join(SRC, f'full_{d}.png'))
         sheet.alpha_composite(small(f), (n * C // 2, 0)); sheet.alpha_composite(f.resize((256, 256), Image.LANCZOS), (n * C // 2 + 128, C // 2 + 128))
         g = on_hull('roof_open_ramp_open_', moved, d); g.save(os.path.join(SRC, f'moved_{d}.png')); s2.alpha_composite(small(g), (n * C // 2, 0))
+        g = on_hull('', wreck, d); g.save(os.path.join(SRC, f'wreck_{d}.png')); s4.alpha_composite(small(g), (n * C // 2, C // 2))
         for r, b in enumerate((HALVES[:1], HALVES[3:], HALVES)): g = on_hull('', rest, d, b); g.save(os.path.join(SRC, f'broken{r}_{d}.png')); s3.alpha_composite(small(g), (n * C // 2, r * C // 2))
-    save(sheet.convert('RGB'), os.path.join(OUT, f'preview_{PRE}.png')); save(s2.convert('RGB'), os.path.join(OUT, f'preview_{PRE}_moved.png')); save(s3.convert('RGB'), os.path.join(OUT, f'preview_{PRE}_tracks.png'))
+    save(sheet.convert('RGB'), os.path.join(OUT, f'preview_{PRE}.png')); save(s2.convert('RGB'), os.path.join(OUT, f'preview_{PRE}_moved.png')); save(s3.convert('RGB'), os.path.join(OUT, f'preview_{PRE}_tracks.png')); save(s4.convert('RGB'), os.path.join(OUT, f'preview_{PRE}_turret_damage.png'))
     if full: json.dump(L, open(os.path.join(OUT, 'layers.json'), 'w'), indent=1)

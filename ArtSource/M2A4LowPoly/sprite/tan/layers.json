@@ -68,6 +68,54 @@
    ],
    "rest_degrees": 180,
    "canvas": 128
+  },
+  "gunner_sight": {
+   "offset_pixels": [
+    -60.39,
+    -69.24
+   ],
+   "rest_degrees": 0,
+   "canvas": 128
+  },
+  "gunner_sight_broken": {
+   "offset_pixels": [
+    -60.39,
+    -69.24
+   ],
+   "rest_degrees": 0,
+   "canvas": 128
+  },
+  "gun_broken": {
+   "offset_pixels": [
+    8.54,
+    -152.5
+   ],
+   "rest_degrees": 0,
+   "canvas": 512
+  },
+  "tow_broken": {
+   "offset_pixels": [
+    -99.35,
+    -67.66
+   ],
+   "rest_degrees": 0,
+   "canvas": 256
+  },
+  "ifl_launcher_r_broken": {
+   "offset_pixels": [
+    87.12,
+    -176.83
+   ],
+   "rest_degrees": 0,
+   "canvas": 128
+  },
+  "ifl_launcher_l_broken": {
+   "offset_pixels": [
+    -58.05,
+    129.07
+   ],
+   "rest_degrees": 180,
+   "canvas": 128
   }
  }
 }

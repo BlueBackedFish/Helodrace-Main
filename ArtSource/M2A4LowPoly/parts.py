@@ -239,7 +239,11 @@ add('cooling_unit_vents', g, kit='cooling_unit', tone='dark')
 
 
 # ---------------------------------------------------------------- damage: parts that take the place of an intact one (own GLB, never in the two variants)
-DAMAGE = {f'track_{s}_{e}_broken': f'track_{s}_{e}' for s in ('left', 'right') for e in ('front', 'rear')}
+DAMAGE = {                                                        # broken part: the intact nodes it stands in for (with all that hangs on them)
+    **{f'track_{s}_{e}_broken': (f'track_{s}_{e}',) for s in ('left', 'right') for e in ('front', 'rear')},
+    'gun_broken': ('gun_barrel',), 'tow_broken': ('tow_launcher',), 'gunner_sight_broken': ('gunner_sight', 'base_130', 'base_135'),
+    **{f'ifl_launcher_{s}_broken': (f'ifl_launcher_{s}_yoke', f'ifl_launcher_{s}_tubes') for s in 'rl'},
+}
 TRACK_SPLIT, GROUND = .83, -.063                                  # where the front half of a belt meets the rear half; underside of the belt
 
 
@@ -285,3 +289,69 @@ def thrown(d, straight, bend, turn):
 
 for s, e, *how in (('right', 'front', 1, 2.30, 1.10, 32), ('left', 'front', 1, 2.42, .85, 21), ('right', 'rear', -1, 2.15, 1.55, 30), ('left', 'rear', -1, 2.30, 1.22, 40)):
     m = thrown(*how); add(f'track_{s}_{e}_broken', m if s == 'right' else m.mirror(), kit='damage')
+
+
+def sheet(P, t=.008, tag='burnt', face=None):
+    """Bent or torn piece of plate: flat polygon P with thickness t, centred on it. face: tag of the side the points run counter-clockwise on."""
+    P = [np.array(p, float) for p in P]; n = newell(P) * t / 2; m = loft([[p - n for p in P], [p + n for p in P]], tag)
+    if face is not None: m.F = [(f, face if newell([m.V[i] for i in f]).dot(n) > .9 * t / 2 else k) for f, k in m.F]
+    return m
+
+
+def burst(p0, p1, r, flare, length, n=6, tag='metal', wall=.006):
+    """Tube torn open at p1: black inside, petals of its wall bent outward."""
+    p0, p1 = np.array(p0, float), np.array(p1, float); d = (p1 - p0) / np.linalg.norm(p1 - p0); u = np.cross((0, 0, 1.), d); u /= np.linalg.norm(u); w = np.cross(d, u); on = lambda a, q: q * (math.cos(a) * u + math.sin(a) * w)
+    m = plain(tube(p0, p1, [(0, r), (1, r), (1, r * .72), (.9, r * .72)], 10, tag)); m.F = [(f, 'black' if q >= 20 and q != len(m.F) - 2 else t) for q, (f, t) in enumerate(m.F)]
+    for k in range(n):
+        a = 2 * math.pi * (k + .25) / n; h = math.pi / n * .92; out = flare * (.75 + .5 * (k * 7 % 5) / 4); far = length * (.7 + .6 * (k * 3 % 4) / 3)
+        m.add(sheet([p1 + on(a - h, r), p1 + on(a + h, r), p1 + on(a + h * .25, r + out) + d * far, p1 + on(a - h * .4, r + out * .8) + d * far * .8], wall, tag))
+    return m
+
+
+# 25 mm gun: barrel knocked aside and burst, half its length gone
+gx, gz = .094, 1.994; bend = np.array((gx, 1.78, gz)); g = np.array((math.sin(math.radians(15)), math.cos(math.radians(15)), -.10)); end = bend + g * .44
+add('gun_broken', join(plain(tube((gx, 1.36, gz), (gx, 1.80, gz), [(0, .033), (.9, .031), (1, .033)], 10, 'barrel')), burst(bend - g * .015, end, .033, .035, .10, tag='barrel')), 'gun', 'damage')
+
+# TOW launcher: roof and outer side blown open, one tube cut through, cover gone; torn off the rear hinge, so the back end has swung outward
+X = lambda d: TX0 + d
+hole = [(X(0), .56), (X(.07), .50), (X(.05), .43), (X(.17), .40), (X(.205), .30), (X(.13), .24), (X(.19), .15), (X(.08), .12), (X(.10), .03), (X(0), -.02)]
+soot = [(X(.002), -.13), (X(.11), -.09), (X(.14), .02), (X(.235), .07), (X(.215), .20), (X(.252), .31), (X(.225), .46), (X(.12), .50), (X(.10), .61), (X(.002), .68)]
+tow = join(prism([(TX1, TY0), (TX1, TY1), (TX0, TY1), *hole, (TX0, TY0)], 'z', TZ1 - .02, TZ1),
+           prism([(TX0 + .002, .56), *hole[1:-1], (TX0 + .002, -.02), *soot], 'z', TZ1 - .01, TZ1 + .004, 'soot'),
+           prism([(TY0, TZ0), (TY1, TZ0), (TY1, TZ1 - .003), (.56, TZ1 - .003), (.50, 2.16), (.44, 2.19), (.36, 2.04), (.27, 2.10), (.18, 1.99), (.10, 2.13), (.04, 2.10), (-.02, TZ1 - .003), (TY0, TZ1 - .003)], 'x', TX0, TX0 + .02),
+           box(TX1 - .02, TX1, TY0, TY1, TZ0, TZ1 - .003), box(TX0, TX1, TY0, TY0 + .02, TZ0, TZ1 - .003),
+           prism([(TX0, TZ0), (TX1, TZ0), (TX1, TZ1 - .003), (X(.17), TZ1 - .003), (X(.15), 2.12), (X(.10), 2.16), (X(.07), 2.02), (X(0), 2.06)], 'y', TY1 - .02, TY1),
+           box(X(.015), TX1 - .015, TY0 + .015, TY1 - .015, TZ0 + .01, 2.02, 'black'),
+           burst((X(.13), TY0 + .01, 2.127), (X(.12), .06, 2.135), .075, .03, .07), burst((X(.13), .70, 2.127), (X(.15), .47, 2.10), .075, .02, .06),
+           *[box(X(-.034), X(.01), .42, .455, 1.839, 1.905), box(X(-.069), X(.01), -.175, -.06, 1.99, 2.066)],
+           prism([(TX1 - .01, .66), (TX1 - .01, .47), (TX1 + .03, .44), (HX - .03, .53), (HX + .02, .50), (HX + .02, .66)], 'z', HZ - .03, HZ + .01),
+           sheet([(X(.17), .40, TZ1), (X(.205), .30, TZ1), (X(.27), .31, TZ1 + .09), (X(.25), .40, TZ1 + .06)]), sheet([(X(.19), .15, TZ1), (X(.08), .12, TZ1), (X(.12), .03, TZ1 + .10)]),
+           sheet([(X(.0), .56, TZ1), (X(.07), .50, TZ1), (X(.07), .60, TZ1 + .08)]), sheet([(X(0), .36, 2.04), (X(0), .27, 2.10), (X(-.10), .29, 2.07), (X(-.09), .36, 2.03)]), sheet([(X(0), .10, 2.13), (X(0), .18, 1.99), (X(-.08), .13, 2.09)]))
+for n in ('upper', 'lower'):
+    q = next(p for p in PARTS if p['name'] == f'tow_tube_{n}')['mesh']; tow.add(q.copy())
+add('tow_broken', tow.rot('z', -7, (HX, .66, HZ)).rot('x', .8, (HX, .66, HZ)), 'tow_launcher', 'damage', step=1)
+
+# gunner's sight: head smashed from the front left, roof peeled back, optics lying open
+x0, x1, y0, y1, z0, z1 = -.688, -.188, .344, .656, 2.278, 2.432
+rim = [(-.50, y1), (-.47, .60), (-.40, .575), (-.42, .50), (-.33, .47), (-.36, .41), (-.47, .435), (-.53, .39), (-.60, .42), (x0, .385)]
+add('gunner_sight_broken', join(
+    prism([(x0, y0), (x1, y0), (x1, y1), *rim], 'z', z1 - .018, z1), prism([(-.50, y1 - .002), *rim[1:-1], (x0 + .002, .385), (x0 + .002, .362), (-.60, .385), (-.53, .358), (-.46, .40), (-.34, .372), (-.285, .47), (-.37, .52), (-.355, .595), (-.42, .63), (-.44, y1 - .002)], 'z', z1 - .01, z1 + .004, 'soot'),
+    box(x1 - .02, x1, y0, y1, z0, z1 - .003), box(x0, x1, y0, y0 + .02, z0, z1 - .003),
+    prism([(y0, z0), (y1, z0), (y1, 2.315), (.60, 2.33), (.56, 2.30), (.50, 2.36), (.45, 2.345), (.385, z1 - .003), (y0, z1 - .003)], 'x', x0, x0 + .02),
+    prism([(x0, z0), (x1, z0), (x1, z1 - .003), (-.50, z1 - .003), (-.51, 2.37), (-.55, 2.385), (-.58, 2.32), (-.64, 2.335), (x0, 2.315)], 'y', y1 - .02, y1),
+    box(x0 + .015, x1 - .015, y0 + .015, y1 - .015, z0, 2.30, 'black'),
+    plain(tube((-.60, .43, 2.335), (-.575, .58, 2.33), [(0, .045), (1, .05)], 8, 'metal')), plain(tube((-.46, .45, 2.335), (-.50, .57, 2.345), [(0, .035), (1, .04)], 8, 'metal')),
+    sheet([(-.655, .60, 2.31), (-.60, .585, 2.345), (-.625, .64, 2.33)], .006, 'glass'), sheet([(-.53, .60, 2.31), (-.46, .61, 2.32), (-.50, .645, 2.36)], .006, 'glass'), sheet([(-.44, .50, 2.31), (-.40, .53, 2.32), (-.45, .55, 2.34)], .006, 'glass'),
+    sheet([(-.60, .42, z1), (-.53, .39, z1), (-.47, .435, z1), (-.48, .33, z1 + .10), (-.60, .30, z1 + .12), (-.66, .345, z1 + .08)], .012, 'burnt', 'burnt'),
+    sheet([(-.33, .47, z1), (-.42, .50, z1), (-.40, .575, z1), (-.31, .585, z1 + .06), (-.29, .50, z1 + .07)], .012),
+    sheet([(-.70, .665, 2.29), (-.62, .74, 2.285), (-.60, .72, 2.40), (-.67, .655, 2.41)], .012, '')), 'turret', 'damage', step=2)
+
+# Iron Fist launchers: head shot away, stump of the yoke, one tube hanging loose. The foot stays, so the stump keeps the direction it had.
+for name, yaw, rise in (('ifl_launcher_r', 0, .14), ('ifl_launcher_l', 180, 0)):
+    a = math.radians(-58); d = np.array((-math.sin(a) * .97, math.cos(a) * .97, .10)); c = np.array((-.03, -.02, .245))
+    m = join(prism([(-.10, .14), (.09, .14), (.09, .21), (.04, .19), (0, .29), (-.05, .25), (-.10, .37)], 'x', -.115, -.075), prism([(-.075, .14), (.115, .14), (.115, .20), (.06, .25), (.02, .21), (-.03, .33), (-.075, .30)], 'y', -.10, -.06),
+             prism([(-.10, .14), (.02, .14), (-.02, .19), (-.06, .17), (-.10, .20)], 'x', .075, .115),
+             prism([(.105, -.02), (.085, .05), (.03, .06), (.02, .105), (-.05, .08), (-.07, .02), (-.07, -.05), (.03, -.055), (.07, -.055)], 'z', .14, .156, 'soot'),
+             burst(c - d * .06, c + d * .165, .055, .03, .055), sheet([(-.115, .04, .19), (-.115, 0, .29), (-.17, .05, .26)]), sheet([(.02, -.10, .21), (-.03, -.10, .33), (0, -.17, .30), (.03, -.15, .24)]),
+             sheet([(-.05, .03, .16), (.0, .06, .16), (-.04, .10, .20)]))
+    add(f'{name}_broken', m.move((0, 0, rise)).rot('z', yaw).move(PIVOT[name][0]), name, 'damage', step=1)

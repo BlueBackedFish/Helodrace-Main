@@ -14,7 +14,7 @@ def tones(hue, lo, hi, n=10):
 
 TAN = tones((1, .88, .70), 62, 238)
 GREEN = [rgb(h) for h in ('252525', '313733', '363d39', '393f3b', '3f4742', '434945', '484e4a', '4c534e', '536257', '606e64')]     # all found in the base textures
-FIXED = {'glass': '33424a', 'black': '1a1b1b', 'dark': '2b2b2b', 'plate': '4c534e', 'metal': '4a4a48', 'shoe': '5c5b57', 'cap': '2b2b2b', 'red': '8d3a30', 'amber': 'a88a50', 'lamp': 'b9b7ae'}
+FIXED = {'glass': '33424a', 'black': '1a1b1b', 'dark': '2b2b2b', 'plate': '4c534e', 'metal': '4a4a48', 'shoe': '5c5b57', 'soot': '6a6055', 'burnt': '4a443d', 'barrel': '383838', 'cap': '2b2b2b', 'red': '8d3a30', 'amber': 'a88a50', 'lamp': 'b9b7ae'}
 
 
 def swatch(colour, key, level):

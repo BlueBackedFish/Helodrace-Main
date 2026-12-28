@@ -104,7 +104,7 @@ def build(colour):
         o = O[f'track_belt_{side}']; two = o.copy(); two.data = o.data.copy(); col.objects.link(two); o.name = f'track_{side}_front'; two.name = f'track_{side}_rear'; base_objs.append(two)
         for q, front in ((o, True), (two, False)):
             bm = bmesh.new(); bm.from_mesh(q.data); w = q.matrix_world; bmesh.ops.delete(bm, geom=[f for f in bm.faces if ((w @ f.calc_center_median()).y > P.TRACK_SPLIT) != front], context='FACES'); bm.to_mesh(q.data); bm.free()
-    node = {'root': root, **{k: O[k] for k in ('turret', 'tow_launcher', 'tow_doors')}}; bpy.context.view_layer.update(); colls = {None: bpy.data.collections.new('m2a4_parts'), **{k: bpy.data.collections.new('kit_' + k) for k in P.KITS}, 'damage': bpy.data.collections.new('damage')}
+    node = {'root': root, **{k: O[k] for k in ('turret', 'gun', 'tow_launcher', 'tow_doors')}}; bpy.context.view_layer.update(); colls = {None: bpy.data.collections.new('m2a4_parts'), **{k: bpy.data.collections.new('kit_' + k) for k in P.KITS}, 'damage': bpy.data.collections.new('damage')}
     for c in colls.values(): col.children.link(c)
     def empty(name, at, parent, c):
         e = O.new(name, None); e.parent = parent; e.empty_display_size = .1; c.objects.link(e); bpy.context.view_layer.update(); e.matrix_world = Matrix.Translation(at); bpy.context.view_layer.update(); return e

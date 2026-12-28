@@ -21,16 +21,28 @@ def damage(name):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     for f in (name.replace('_damage', '_full'), name): bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, 'model', f + '.glb'))
     bpy.context.scene.frame_set(0); bpy.context.view_layer.update(); O = bpy.data.objects; assert {o.name for o in O if o.name.endswith('_broken')} == set(P.DAMAGE), 'broken parts missing'
-    for k, whole in P.DAMAGE.items():
-        o = O[k]; assert whole in O, whole; V = [o.matrix_world @ v.co for v in o.data.vertices]; key = [tuple(round(c, 5) for c in v) for v in V]; e = {}; vol = 0
+    out = lambda k: {q for n in P.DAMAGE[k] for q in (O[n], *O[n].children_recursive)}; ids = {q['name']: q['node'] for q in P.PARTS if q['kit'] == 'damage'}; gone = set().union(*(out(k) for k in P.DAMAGE)); onto = {q for q in O if q.type == 'MESH' and q.name not in P.DAMAGE}
+    spin = set(O['turret'].children_recursive); hull = [q for q in onto - spin]; hn = [q.name for q in hull for _ in q.data.polygons]; ht = tree(hull)
+    for k in P.DAMAGE:
+        o = O[k]; V = [o.matrix_world @ v.co for v in o.data.vertices]; key = [tuple(round(c, 5) for c in v) for v in V]; e = {}; vol = 0
         for p in o.data.polygons:
             f = [key[i] for i in p.vertices]; vol += sum(Vector(f[0]).dot(Vector(f[i]).cross(Vector(f[i + 1]))) for i in range(1, len(f) - 1))
             for a, b in zip(f, f[1:] + f[:1]): e[a, b] = e.get((a, b), 0) + 1
         assert vol > 0 and all(e.get((b, a), 0) == n for (a, b), n in e.items()), ('open or inside out', k)
         assert sum(len(p.vertices) - 2 for p in o.data.polygons) == rep['tan']['triangles_damage'][k]
         lo, hi = [min(v[i] for v in V) for i in range(3)], [max(v[i] for v in V) for i in range(3)]; assert lo[2] > P.GROUND - .002, (k, lo)
-        rest = [q for q in O if q.type == 'MESH' and q.name not in P.DAMAGE and q.name != whole]; names = [q.name for q in rest for _ in q.data.polygons]
+        rest = [q for q in O if q.type == 'MESH' and q.name not in P.DAMAGE and q not in out(k)]; names = [q.name for q in rest for _ in q.data.polygons]
         print('OK', k, 'y', round(lo[1], 2), round(hi[1], 2), 'x', round(lo[0] - P.CX, 2), round(hi[0] - P.CX, 2), 'touches', sorted({names[j] for _, j in tree([o]).overlap(tree(rest))}))
+        if ids[k] == 'root': continue
+        assert (o.matrix_world.translation - O[ids[k]].matrix_world.translation).length < 1e-4, ('not on its axis', k)
+        def swept(at, objs, t, names, first=None):                 # contacts while it goes round; first: contacts to leave out, by default those at rest
+            hit = {}
+            for a in range(0, 360, 15):
+                X = Matrix.Translation(at) @ Matrix.Rotation(math.radians(a), 4, 'Z') @ Matrix.Translation(-at); W = [X @ v for v in V]; h = {names[j] for _, j in BVHTree.FromPolygons(W, [list(p.vertices) for p in o.data.polygons]).overlap(t)}; first = h if first is None else first
+                if h - first: hit[a] = sorted(h - first)
+            return hit
+        print('   round with the turret, contacts with the hull', swept(O['turret'].matrix_world.translation, [o], ht, hn, set()))
+        if k.startswith('ifl_'): r = [q for q in rest if q in spin and q not in gone]; print('   round on its own foot, new contacts', swept(o.matrix_world.translation, [o], tree(r), [q.name for q in r for _ in q.data.polygons]))
 
 
 if args and args[0].endswith('_damage'): damage(args[0]); sys.exit()
@@ -49,7 +61,7 @@ for colour in ('tan',):
         mesh = [o for o in O if o.type == 'MESH']; spin = {o for o in O['turret'].children_recursive}; tris = sum(len(p.vertices) - 2 for o in mesh for p in o.data.polygons)
         assert tris == rep[colour]['triangles_full' if full else 'triangles_m2a4'], tris
         for q in P.PARTS:                                            # present or absent, right parent, closed, outward
-            if q['kit'] == 'damage': assert q['name'] not in O and P.DAMAGE[q['name']] in O; continue
+            if q['kit'] == 'damage': assert q['name'] not in O and all(n in O for n in P.DAMAGE[q['name']] if full or not n.startswith('ifl_')); continue
             if q['kit'] and not full: assert q['name'] not in O; continue
             o = O[q['name']]; assert (o in spin) == (q['node'] in P.TURNS), q['name']
             key = lambda i: tuple(round(c, 5) for c in o.data.vertices[i].co); e = {}; vol = 0

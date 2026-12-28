@@ -13,6 +13,11 @@
   "triangles_m2a4": 22348,
   "triangles_full": 25516,
   "triangles_damage": {
+   "gun_broken": 204,
+   "gunner_sight_broken": 352,
+   "ifl_launcher_l_broken": 272,
+   "ifl_launcher_r_broken": 272,
+   "tow_broken": 908,
    "track_left_front_broken": 1052,
    "track_left_rear_broken": 1116,
    "track_right_front_broken": 1084,
@@ -91,10 +96,37 @@
   ]
  },
  "damage": {
-  "track_left_front_broken": "track_left_front",
-  "track_left_rear_broken": "track_left_rear",
-  "track_right_front_broken": "track_right_front",
-  "track_right_rear_broken": "track_right_rear"
+  "track_left_front_broken": [
+   "track_left_front"
+  ],
+  "track_left_rear_broken": [
+   "track_left_rear"
+  ],
+  "track_right_front_broken": [
+   "track_right_front"
+  ],
+  "track_right_rear_broken": [
+   "track_right_rear"
+  ],
+  "gun_broken": [
+   "gun_barrel"
+  ],
+  "tow_broken": [
+   "tow_launcher"
+  ],
+  "gunner_sight_broken": [
+   "gunner_sight",
+   "base_130",
+   "base_135"
+  ],
+  "ifl_launcher_r_broken": [
+   "ifl_launcher_r_yoke",
+   "ifl_launcher_r_tubes"
+  ],
+  "ifl_launcher_l_broken": [
+   "ifl_launcher_l_yoke",
+   "ifl_launcher_l_tubes"
+  ]
  },
  "pivots": {
   "turret": [

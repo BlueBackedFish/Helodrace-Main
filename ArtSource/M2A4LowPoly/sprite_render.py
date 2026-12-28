@@ -13,14 +13,18 @@ s.render.resolution_x = s.render.resolution_y = 2 * C
 for o in O: o.animation_data_clear()
 def below(n): return {o for o in O[n].children_recursive if o.type == 'MESH'} | ({O[n]} if O[n].type == 'MESH' else set())
 turret = below('turret'); hull = {o for o in O if o.type == 'MESH'} - turret
-broken = {o for o in hull if o.name.endswith('_broken')}; whole = {O[o.name[:-7]] for o in broken}; hull -= broken | whole      # tracks: layers of their own
+broken = {o for o in hull if o.name.endswith('_broken')}; wrecks = {o for o in broken if not o.name.startswith('track')}; broken -= wrecks; whole = {O[o.name[:-7]] for o in broken}; hull -= broken | whole | wrecks      # tracks: layers of their own
 skip = {o for o in turret | hull if o.name in ('antenna_left', 'antenna_right', 'rear_antenna_whip')}      # wires thinner than a pixel only swell the outline
 # layers of the turret that move on their own: meshes, node they turn about, and how that node is turned for the picture (always pointing north)
 MOVING = {'gun': (below('gun_barrel'), 'gun', ()), 'civ': (below('civ'), 'civ', ()), 'tow_stowed': (below('tow_launcher'), 'tow_launcher', ()), 'tow_deployed': (below('tow_launcher'), 'tow_launcher', ('Y', 90))}
 for k, rest in (('ifl_launcher_r', 0), ('ifl_launcher_l', 180)):
     if k in O: MOVING[k] = ({o for o in below(k) if not o.name.endswith('_turntable')}, k, ('Z', rest))
+SIGHT = Vector((-.7505, .5, 2.3)); MOVING['gunner_sight'] = (below('gunner_sight') | below('base_130') | below('base_135'), SIGHT, ()); MOVING['gunner_sight_broken'] = ({O['gunner_sight_broken']}, SIGHT, ())      # does not turn: centred on itself
+MOVING['gun_broken'] = ({O['gun_broken']}, 'gun', ()); MOVING['tow_broken'] = ({O['tow_broken']}, 'tow_launcher', ())
+for k in ('ifl_launcher_r', 'ifl_launcher_l'):
+    if k in O: MOVING[k + '_broken'] = ({O[k + '_broken']}, k, MOVING[k][2])
 fixed = turret - skip - set().union(*(m for m, _, _ in MOVING.values()))
-every = turret | hull | broken | whole; ID = {}
+every = turret | hull | broken | whole | wrecks; ID = {}
 for i, o in enumerate(sorted(every, key=lambda o: o.name)): ID[o.name] = i; o.color = ((i % 16 + 1) / 17, (i // 16 % 16 + 1) / 17, (i // 256 + 1) / 17, 1)
 pivot = O['turret'].matrix_world.translation.copy()
 V = [o.matrix_world @ Vector(c) for o in hull | whole for c in o.bound_box]; mid = Vector(((min(v.x for v in V) + max(v.x for v in V)) / 2, .63, .9))
@@ -33,7 +37,7 @@ def shoot(name, shown, at, right, up):
     d = pivot - at; info[name] = [round(C / 2 + d.dot(r) * C / UNITS, 2), round(C / 2 - d.dot(u) * C / UNITS, 2)]
 def turned(node, axis=None, angle=0):
     o = O[node]; o.matrix_world = PLACE[node] @ Matrix.Rotation(math.radians(angle), 4, axis) if axis else PLACE[node]; bpy.context.view_layer.update()
-PLACE = {k: O[k].matrix_world.copy() for k in ('ramp', 'roof_hatch_hinge', *(n for _, n, _ in MOVING.values()))}
+PLACE = {k: O[k].matrix_world.copy() for k in ('ramp', 'roof_hatch_hinge', *(n for _, n, _ in MOVING.values() if isinstance(n, str)))}
 for state, (roof, ramp) in {'': (0, 0), 'roof_open_': (100, 0), 'ramp_open_': (0, 90), 'roof_open_ramp_open_': (100, 90)}.items():
     turned('roof_hatch_hinge', 'X', roof); turned('ramp', 'X', ramp)
     for name, (fx, fy) in {'north': (0, 1), 'east': (1, 0), 'south': (0, -1), 'west': (-1, 0)}.items():
@@ -44,6 +48,12 @@ for state, (roof, ramp) in {'': (0, 0), 'roof_open_': (100, 0), 'ramp_open_': (0
             for k, t in (('whole', whole), ('broken', broken)): shoot(f'track_{k}_{name}', hull - skip | t, mid, right, ground_up * math.sin(e) + Vector((0, 0, math.cos(e))))
 top = ((1, 0, 0), (0, 1, 0)); shoot('turret', fixed, pivot, *top); parts = {}
 for k, (m, node, turn) in MOVING.items():
-    at = PLACE[node].translation; turned(node, *turn); shoot(k, m, at, *top); turned(node)
+    if isinstance(node, str): at = PLACE[node].translation; turned(node, *turn); extra = {o: o.matrix_world.copy() for o in m & wrecks}
+    else: at, extra = node, {}
+    for o in extra:
+        if turn: o.matrix_world = Matrix.Translation(at) @ Matrix.Rotation(math.radians(turn[1]), 4, turn[0]) @ Matrix.Translation(-at) @ extra[o]
+    shoot(k, m, at, *top)
+    for o, w in extra.items(): o.matrix_world = w
+    if isinstance(node, str): turned(node)
     d = at - pivot; parts[k] = dict(offset_pixels=[round(d.x * C / UNITS, 2), round(-d.y * C / UNITS, 2)], rest_degrees=turn[1] if turn and turn[0] == 'Z' else 0)
 import json; json.dump(dict(canvas=C, units=UNITS, elevation=ELEVATION, turret_pivot_pixels={d: info['hull_' + d] for d in ('north', 'east', 'south', 'west')}, parts=parts, track_ids={o.name: ID[o.name] for o in whole | broken}), open(os.path.join(OUT, 'layers.json'), 'w'), indent=1)
