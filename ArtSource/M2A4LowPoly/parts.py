@@ -2,7 +2,7 @@
 Modelled by hand from photographs; see README.md for what each part is based on. x is measured from the hull centre line (CX)."""
 import math
 import numpy as np
-from geom import M, box, facing, loft, prism, recess, ring, rod, tube
+from geom import M, box, facing, loft, newell, prism, recess, ring, rod, tube
 
 CX = -.3125                                  # the base model is not centred on x = 0
 TURRET = (-.285 - CX, -.034, 1.522)          # turret pivot of the base model, relative to the centre line
@@ -236,3 +236,52 @@ add('cooling_unit_1', box(1.13, 1.43, -1.60, -1.14, 1.36, 1.68, ch=.03), kit='co
 add('cooling_unit_2', box(1.13, 1.43, -1.10, -.72, 1.36, 1.62, ch=.03), kit='cooling_unit', step=1)
 g = join(*(box(1.17, 1.39, y, y + .035, 1.675, 1.69) for y in (-1.52, -1.44, -1.36, -1.28)))
 add('cooling_unit_vents', g, kit='cooling_unit', tone='dark')
+
+
+# ---------------------------------------------------------------- damage: parts that take the place of an intact one (own GLB, never in the two variants)
+DAMAGE = {f'track_{s}_{e}_broken': f'track_{s}_{e}' for s in ('left', 'right') for e in ('front', 'rear')}
+TRACK_SPLIT, GROUND = .83, -.063                                  # where the front half of a belt meets the rear half; underside of the belt
+
+
+def curve(P, step=.02):
+    """Smooth line through P, as closely spaced points."""
+    P = [np.array(p, float) for p in P]; P = [2 * P[0] - P[1], *P, 2 * P[-1] - P[-2]]; o = []
+    for a, b, c, d in zip(P, P[1:], P[2:], P[3:]):
+        n = max(2, int(np.linalg.norm(c - b) / step))
+        o += [.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3) for t in (k / n for k in range(n))]
+    return o + [P[-2]]
+
+
+def links(line, horn, bare=()):
+    """Track links along a line of points: shoes on a dark core. horn: +1 guide horns on the upper face, -1 on the lower one. bare: stretches of y without horns (road wheels)."""
+    L = [0]
+    for a, b in zip(line, line[1:]): L.append(L[-1] + np.linalg.norm(b - a))
+    at = lambda s: np.array([np.interp(s, L, [p[i] for p in line]) for i in range(3)]); n = round(L[-1] / .125); pitch = L[-1] / n; m, core = M(), []
+    for k in range(n + 1):
+        s = k * pitch; t = at(min(s + .02, L[-1])) - at(max(s - .02, 0)); t /= np.linalg.norm(t); side = np.cross(t, (0, 0, 1.)); side /= np.linalg.norm(side); up = np.cross(side, t); c = at(s)
+        q = .10 if 0 < k < n else .06; core.append([c + side * a + up * b for a, b in ((.19, -.012), (.19, .012), (-.19, .012), (-.19, -.012))])
+    m.add(loft(core, 'black'))
+    for k in range(n):
+        s = (k + .5) * pitch; t = at(s + .03) - at(s - .03); t /= np.linalg.norm(t); side = np.cross(t, (0, 0, 1.)); side /= np.linalg.norm(side); up = np.cross(side, t); c = at(s)
+        def block(w0, w1, l, z0, z1, top, rest):
+            b = box(w0, w1, -l, l, z0, z1); b.V = [c + side * v[0] + t * v[1] + up * v[2] for v in b.V]; b.outward()
+            b.F = [(f, top if abs(newell([b.V[i] for i in f]).dot(up)) > .9 else rest) for f, _ in b.F]; m.add(b)
+        block(-.25, .25, .046, -.022, .022, 'metal', 'dark')
+        if not any(a < c[1] < b for a, b in bare): block(-.035, .035, .03, *((.02, .085) if horn > 0 else (-.085, -.02)), 'shoe', 'dark')
+    return m
+
+
+def thrown(d, straight, bend, turn):
+    """Half a belt come apart. d = 1: off the sprocket at the front, d = -1: off the idler at the rear. The lower run lies flat and wanders outward past the hull,
+    the upper run has dropped onto the road wheels."""
+    y0 = TRACK_SPLIT + .012 * d; low = [np.array((1.19, y0, GROUND + .022))]; n = 60
+    for k in range(1, n + 1):
+        s = (straight + bend) * k / n; f = max(0, (s - straight) / bend); a = math.radians(turn) * f * f * (3 - 2 * f); h = (straight + bend) / n
+        p = low[-1] + (math.sin(a) * h, d * math.cos(a) * h, 0); p[2] = GROUND + .022 + .05 * max(0, f - .6) / .4; low.append(p)
+    hang = [(.842, .97), (1.25, .985), (1.575, 1.01), (1.72, .945), (1.80, .77), (1.93, .56), (2.20, .50), (2.51, .55), (2.71, .465), (2.79, .30)] if d > 0 else \
+           [(.818, .97), (.45, .985), (.08, 1.01), (-.065, .945), (-.14, .77), (-.27, .56), (-.55, .50), (-.86, .55), (-1.06, .465), (-1.14, .30)]
+    return join(links(low, 1, [(-1.15, .68), (.98, 2.80)]), links(curve([(1.19, y, z) for y, z in hang]), -1, [(-1.3, .68), (.98, 2.95)]))
+
+
+for s, e, *how in (('right', 'front', 1, 2.30, 1.10, 32), ('left', 'front', 1, 2.42, .85, 21), ('right', 'rear', -1, 2.15, 1.55, 30), ('left', 'rear', -1, 2.30, 1.22, 40)):
+    m = thrown(*how); add(f'track_{s}_{e}_broken', m if s == 'right' else m.mirror(), kit='damage')

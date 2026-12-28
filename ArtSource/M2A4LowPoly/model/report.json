@@ -12,6 +12,12 @@
   },
   "triangles_m2a4": 22348,
   "triangles_full": 25516,
+  "triangles_damage": {
+   "track_left_front_broken": 1052,
+   "track_left_rear_broken": 1116,
+   "track_right_front_broken": 1084,
+   "track_right_rear_broken": 1180
+  },
   "new_parts": 84,
   "warnings": []
  },
@@ -83,6 +89,12 @@
    294,
    297
   ]
+ },
+ "damage": {
+  "track_left_front_broken": "track_left_front",
+  "track_left_rear_broken": "track_left_rear",
+  "track_right_front_broken": "track_right_front",
+  "track_right_rear_broken": "track_right_rear"
  },
  "pivots": {
   "turret": [

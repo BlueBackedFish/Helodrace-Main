@@ -3,7 +3,7 @@ Loads the untouched M3A3, takes off what an M2A4 does not have, adds parts.py an
 one .blend per colour (kits are collections) and report.json."""
 import json, math, os, shutil, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.dont_write_bytecode = True
-import bpy
+import bmesh, bpy
 import numpy as np
 from mathutils import Matrix, Vector
 import geom, style
@@ -100,7 +100,11 @@ def build(colour):
     for i, n in enumerate(N):
         o = O.get(f'n{i}')
         if o: o.name = style.NAMES.get(i, f'base_{i}'); o['base_node'] = i
-    node = {'root': root, **{k: O[k] for k in ('turret', 'tow_launcher', 'tow_doors')}}; bpy.context.view_layer.update(); colls = {None: bpy.data.collections.new('m2a4_parts'), **{k: bpy.data.collections.new('kit_' + k) for k in P.KITS}}
+    for side in ('left', 'right'):                               # each belt in two, so that either half can be swapped for a broken one
+        o = O[f'track_belt_{side}']; two = o.copy(); two.data = o.data.copy(); col.objects.link(two); o.name = f'track_{side}_front'; two.name = f'track_{side}_rear'; base_objs.append(two)
+        for q, front in ((o, True), (two, False)):
+            bm = bmesh.new(); bm.from_mesh(q.data); w = q.matrix_world; bmesh.ops.delete(bm, geom=[f for f in bm.faces if ((w @ f.calc_center_median()).y > P.TRACK_SPLIT) != front], context='FACES'); bm.to_mesh(q.data); bm.free()
+    node = {'root': root, **{k: O[k] for k in ('turret', 'tow_launcher', 'tow_doors')}}; bpy.context.view_layer.update(); colls = {None: bpy.data.collections.new('m2a4_parts'), **{k: bpy.data.collections.new('kit_' + k) for k in P.KITS}, 'damage': bpy.data.collections.new('damage')}
     for c in colls.values(): col.children.link(c)
     def empty(name, at, parent, c):
         e = O.new(name, None); e.parent = parent; e.empty_display_size = .1; c.objects.link(e); bpy.context.view_layer.update(); e.matrix_world = Matrix.Translation(at); bpy.context.view_layer.update(); return e
@@ -111,7 +115,7 @@ def build(colour):
         was = o.parent.matrix_world.copy(); o.parent = by; o.matrix_parent_inverse = by.matrix_world.inverted() @ was
     warn, tri = [], {None: sum(len(p.vertices) - 2 for o in base_objs for p in o.data.polygons)}; base_tri = tri[None]
     for q in P.PARTS:
-        m = q['mesh']; par = node[q['node']] if q['kit'] is None or q['node'] in P.PIVOT else holder[q['kit']]; inv = par.matrix_world.inverted()
+        m = q['mesh']; par = node[q['node']] if q['kit'] in (None, 'damage') or q['node'] in P.PIVOT else holder[q['kit']]; inv = par.matrix_world.inverted()
         V = [Vector((v[0] + P.CX, v[1], v[2])) for v in m.V]; me = bpy.data.meshes.new(q['name']); me.from_pydata([inv @ v for v in V], [], [f for f, _ in m.F]); lay = me.uv_layers.new(name='UVMap').data; strip = {}
         for i, (f, t) in enumerate(m.F):
             c = [m.V[j] for j in f]
@@ -141,19 +145,22 @@ def build(colour):
     scene.frame_set(0); bpy.context.view_layer.update()
     for o in O:
         if 'base_node' in o: d = max(abs(a - b) for r, s in zip(o.matrix_world, rest[f"n{o['base_node']}"]) for a, b in zip(r, s)); assert d < 1e-4, (o.name, d)
-    kit = {o for k in P.KITS for o in colls[k].objects}
+    kit = {o for k in P.KITS for o in colls[k].objects}; broken = set(colls['damage'].objects)
     for full in (False, True):
-        for o in O: o.select_set(full or o not in kit)
+        for o in O: o.select_set(o not in broken and (full or o not in kit))
         bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, f"m2a4_{colour}{'_full' if full else ''}.glb"), export_format='GLB', export_yup=True, use_selection=True, export_extras=True)
+    for o in O: o.select_set(o in broken)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, f'm2a4_{colour}_damage.glb'), export_format='GLB', export_yup=True, use_selection=True, export_extras=True, export_animations=False)
+    for o in broken: o.hide_set(True); o.hide_render = True
     bpy.context.preferences.filepaths.save_version = 0; bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, f'm2a4_{colour}.blend'), compress=True)
     report[colour] = dict(texture=W, triangles_base_model=sum(d for d in [sum(doc['accessors'][q['indices']]['count'] // 3 for q in doc['meshes'][n['mesh']]['primitives']) for n in N if 'mesh' in n]),
-                          triangles_kept_from_base=base_tri, triangles_new=tri[None] - base_tri, triangles_by_kit={k: tri[k] for k in P.KITS}, triangles_m2a4=tri[None], triangles_full=sum(tri.values()),
-                          new_parts=len(P.PARTS), warnings=warn)
+                          triangles_kept_from_base=base_tri, triangles_new=tri[None] - base_tri, triangles_by_kit={k: tri[k] for k in P.KITS}, triangles_m2a4=tri[None], triangles_full=sum(v for k, v in tri.items() if k != 'damage'), triangles_damage={o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in sorted(broken, key=lambda o: o.name)},
+                          new_parts=sum(q['kit'] != 'damage' for q in P.PARTS), warnings=warn)
     print('BUILT', colour, report[colour])
 
 
 KIND = {i: k for i, k in enumerate(json.load(open(SRC))['nodes'])}; KIND = {i: n.get('name', '') for i, n in KIND.items()}
 build(opt('--colour', 'tan'))
-report['base_sha256'] = SHA; report['removed_base_nodes'] = P.REMOVE
+report['base_sha256'] = SHA; report['removed_base_nodes'] = P.REMOVE; report['damage'] = P.DAMAGE
 report['pivots'] = {'turret': [-.285, -.034, 1.522], 'gun': [-.219, 1.142, 1.994], 'tow_launcher': [-1.051, .488, 2.258], 'ramp': [P.CX, -1.79, .38], **{k: [round(v[0] + P.CX, 4), v[1], v[2]] for k, (v, _, _) in P.PIVOT.items()}}
 json.dump(report, open(os.path.join(OUT, 'report.json'), 'w'), indent=1)

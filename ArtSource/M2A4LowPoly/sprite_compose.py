@@ -28,28 +28,34 @@ def holes(solid):
     return ~solid & ~grow(sea[1:-1, 1:-1].repeat(4, 0).repeat(4, 1), 14)
 
 
-def shrink(a, n):
-    """Premultiplied, so transparent pixels do not darken the edge."""
-    a = a.astype(np.float32); a[..., :3] *= a[..., 3:] / 255
-    a = np.stack([np.array(Image.fromarray(a[..., i]).resize((n, n), Image.LANCZOS)) for i in range(4)], -1); al = np.clip(a[..., 3:], 0, 255)
+def shrink(a, x, y):
+    """Half size, on a canvas of its own. Premultiplied, so transparent pixels do not darken the edge."""
+    a = a.astype(np.float32); a[..., :3] *= a[..., 3:] / 255; h, w = a.shape[:2]
+    a = np.stack([np.array(Image.fromarray(a[..., i]).resize((w // 2, h // 2), Image.LANCZOS)) for i in range(4)], -1); al = np.clip(a[..., 3:], 0, 255)
     a[..., :3] = np.where(al > .5, a[..., :3] * 255 / np.maximum(al, .5), 0); a[..., 3:] = al
-    return Image.fromarray(np.clip(a + .5, 0, 255).astype(np.uint8), 'RGBA')
+    o = Image.new('RGBA', (C, C)); o.paste(Image.fromarray(np.clip(a + .5, 0, 255).astype(np.uint8), 'RGBA'), (x // 2, y // 2)); return o
 
 
-def layer(name):
-    """Fill, and the black outline that belongs under every fill. The rim of the fill is a little darker, so it parts from what it lies on."""
-    p = np.array(Image.open(os.path.join(SRC, name + '_paint.png')).convert('RGBA')).astype(np.float32); i = np.array(Image.open(os.path.join(SRC, name + '_id.png')).convert('RGBA')).astype(np.int32)
+def layer(name, only=None):
+    """Fill, and the black outline that belongs under every fill. The rim of the fill is a little darker, so it parts from what it lies on.
+    only: number of the one part of the picture to keep, where it is visible."""
+    p = Image.open(os.path.join(SRC, name + '_paint.png')).convert('RGBA'); i = Image.open(os.path.join(SRC, name + '_id.png')).convert('RGBA')
+    q = np.array(i).astype(np.int32); mine = np.abs(q[..., :3] - [255 * (1.055 * ((k + 1) / 17) ** (1 / 2.4) - .055) for k in (only % 16, only // 16 % 16, only // 256)]).max(-1) < 4 if only is not None else np.array(p)[..., 3] > 0
+    if not mine.any(): return None
+    ys, xs = np.nonzero(mine.any(1))[0], np.nonzero(mine.any(0))[0]; m = 2 * EDGE; x0, y0 = max(0, xs[0] - m) // 4 * 4, max(0, ys[0] - m) // 4 * 4; x1, y1 = min(2 * C, (xs[-1] + m) // 4 * 4 + 4), min(2 * C, (ys[-1] + m) // 4 * 4 + 4)
+    cut = np.s_[y0:y1, x0:x1]; p = np.array(p)[cut].astype(np.float32); i = q[cut]; mine = mine[cut]; small = lambda a: shrink(a, x0, y0)
     k = i[..., 0] * 65536 + i[..., 1] * 256 + i[..., 2]; k[i[..., 3] < 128] = -1; b = np.zeros(k.shape, bool); on = k >= 0
     b[:, 1:] |= (k[:, 1:] != k[:, :-1]) & on[:, 1:] & on[:, :-1]; b[1:] |= (k[1:] != k[:-1]) & on[1:] & on[:-1]
     if name == 'tow_deployed' and FLOOR[0] > 100:                      # swung up: old walls are roofs now, the bevels above and below the bulge are alike, old roofs are walls
         T = np.array(style.TAN, np.float32); d = np.abs(p[..., None, :3] - T).max(-1); q = d.argmin(-1); up = np.array([3, 4, 5, 6, 8, 8, 9, 5, 8, 6]); p[..., :3] = np.where((d.min(-1) < 4)[..., None], T[up[q]], p[..., :3])
     p[..., :3][grow(b, LINE / 2)] *= SHADE
+    if only is not None: p[~mine] = 0
     solid = p[..., 3] > 127
     if name == 'turret': hole = holes(solid); p[hole] = (*FLOOR, 255); solid |= hole              # the open bustle basket gets a floor, not a black outline
-    if not name.startswith('hull'): p[..., :3][solid & grow(~solid, LINE)] *= RIM
+    if not name.startswith(('hull', 'track')): p[..., :3][solid & grow(~solid, LINE)] *= RIM
     o = np.zeros_like(p); o[..., 3] = grow(solid, EDGE) * 255.
-    if name.startswith('hull'): a = p[..., 3:] / 255; o[..., :3] = p[..., :3] * a; o[..., 3] = np.maximum(p[..., 3], o[..., 3]); return shrink(o, C), None
-    return shrink(p, C), shrink(o, C)
+    if name.startswith('hull'): a = p[..., 3:] / 255; o[..., :3] = p[..., :3] * a; o[..., 3] = np.maximum(p[..., 3], o[..., 3]); return small(o), None
+    return small(p), small(o)
 
 
 def put(base, img, x, y, turn=0):
@@ -77,26 +83,37 @@ def save(img, path):
 
 
 DIRS = {'north': None, 'east': Image.ROTATE_270, 'south': Image.ROTATE_180, 'west': Image.ROTATE_90}; STATES = '', 'roof_open_', 'ramp_open_', 'roof_open_ramp_open_'
-def on_hull(hull, t, d):
-    f = hull.copy(); put(f, t.transpose(DIRS[d]) if DIRS[d] is not None else t, *L['turret_pivot_pixels'][d]); return f
+HALVES = [f'track_{a}_{b}' for a in ('left', 'right') for b in ('front', 'rear')]
+def on_hull(state, t, d, broken=()):
+    """Outlines of the tracks, hull, tracks, turret."""
+    k = [K[n + ('_broken' if n in broken else ''), d] for n in HALVES]; f = Image.new('RGBA', (C, C))
+    for q in k: f.alpha_composite(q[1]) if q else None
+    f.alpha_composite(H[state + d])
+    for q in k: f.alpha_composite(q[0]) if q else None
+    put(f, t.transpose(DIRS[d]) if DIRS[d] is not None else t, *L['turret_pivot_pixels'][d]); return f
 
 
 if __name__ == '__main__':
     from concurrent.futures import ProcessPoolExecutor
-    names = ['turret', *L['parts']]; hulls = ['hull_' + s + d for s in STATES for d in DIRS]
-    with ProcessPoolExecutor(4) as pool: done = dict(zip(names + hulls, pool.map(layer, names + hulls)))
-    T = {n: done[n] for n in names}; H = {n[5:]: done[n][0] for n in hulls}; full = PRE.endswith('_full'); PARTS = os.path.join(OUT, 'parts'); os.makedirs(PARTS, exist_ok=True)
+    names = ['turret', *L['parts']]; hulls = ['hull_' + s + d for s in STATES for d in DIRS]; ids = L.pop('track_ids'); full = PRE.endswith('_full')
+    halves = [(n + b, d) for n in HALVES for b in ('', '_broken') for d in DIRS]; jobs = [(n, None) for n in names + hulls] + [(f"track_{'broken' if n.endswith('_broken') else 'whole'}_{d}", ids[n]) for n, d in halves]
+    with ProcessPoolExecutor(3) as pool: done = list(pool.map(layer, *zip(*jobs)))
+    T = dict(zip(names, done)); H = {n[5:]: r[0] for n, r in zip(hulls, done[len(names):])}; K = dict(zip(halves, done[len(names) + len(hulls):])); assert all(any(K[n, d] for d in DIRS) for n, _ in halves), 'a track is in no picture'; PARTS, TRACKS = os.path.join(OUT, 'parts'), os.path.join(OUT, 'tracks')
+    for d in (PARTS, TRACKS): os.makedirs(d, exist_ok=True)
     for n, h in H.items(): save(h, os.path.join(OUT, f'{PRE}_{n}.png'))
+    for (n, d), r in K.items():                                             # a half that the hull hides altogether has no picture
+        if r: save(r[0], os.path.join(TRACKS, f'{PRE}_{n}_{d}.png')); save(r[1], os.path.join(TRACKS, f'{PRE}_{n}_{d}_outline.png'))
     for n, (fill, line) in T.items():
         if n != 'turret' and not full: continue                              # the same parts serve both variants
         x0, y0, x1, y1 = line.getbbox(); half = max(C / 2 - x0, C / 2 - y0, x1 - C / 2, y1 - C / 2); c = next(k for k in (128, 256, 512, 1024) if k / 2 >= half + 2); box = ((C - c) // 2,) * 2 + ((C + c) // 2,) * 2
         if n != 'turret': L['parts'][n]['canvas'] = c
         k = f'{PRE}_turret' if n == 'turret' else n; save(fill.crop(box), os.path.join(PARTS, k + '.png')); save(line.crop(box), os.path.join(PARTS, k + '_outline.png'))
-    rest = build(T); moved = build(T, 'tow_deployed', 18, {'ifl_launcher_r': -60, 'ifl_launcher_l': 120, 'civ': 75})
-    sheet = Image.new('RGBA', (2 * C, C), (138, 143, 128, 255)); s2 = Image.new('RGBA', (2 * C, C // 2), (138, 143, 128, 255))
+    rest = build(T); moved = build(T, 'tow_deployed', 18, {'ifl_launcher_r': -60, 'ifl_launcher_l': 120, 'civ': 75}); small = lambda i: i.resize((C // 2, C // 2), Image.LANCZOS); blank = lambda h: Image.new('RGBA', (2 * C, h), (138, 143, 128, 255))
+    sheet, s2, s3 = blank(C), blank(C // 2), blank(3 * C // 2)
     for n, d in enumerate(DIRS):
-        save(rest.transpose(DIRS[d]) if DIRS[d] is not None else rest, os.path.join(OUT, f'{PRE}_turret_{d}.png')); f = on_hull(H[d], rest, d); f.save(os.path.join(SRC, f'full_{d}.png'))
-        sheet.alpha_composite(f.resize((C // 2, C // 2), Image.LANCZOS), (n * C // 2, 0)); sheet.alpha_composite(f.resize((256, 256), Image.LANCZOS), (n * C // 2 + 128, C // 2 + 128))
-        g = on_hull(H['roof_open_ramp_open_' + d], moved, d); g.save(os.path.join(SRC, f'moved_{d}.png')); s2.alpha_composite(g.resize((C // 2, C // 2), Image.LANCZOS), (n * C // 2, 0))
-    save(sheet.convert('RGB'), os.path.join(OUT, f'preview_{PRE}.png')); save(s2.convert('RGB'), os.path.join(OUT, f'preview_{PRE}_moved.png'))
+        save(rest.transpose(DIRS[d]) if DIRS[d] is not None else rest, os.path.join(OUT, f'{PRE}_turret_{d}.png')); f = on_hull('', rest, d); f.save(os.path.join(SRC, f'full_{d}.png'))
+        sheet.alpha_composite(small(f), (n * C // 2, 0)); sheet.alpha_composite(f.resize((256, 256), Image.LANCZOS), (n * C // 2 + 128, C // 2 + 128))
+        g = on_hull('roof_open_ramp_open_', moved, d); g.save(os.path.join(SRC, f'moved_{d}.png')); s2.alpha_composite(small(g), (n * C // 2, 0))
+        for r, b in enumerate((HALVES[:1], HALVES[3:], HALVES)): g = on_hull('', rest, d, b); g.save(os.path.join(SRC, f'broken{r}_{d}.png')); s3.alpha_composite(small(g), (n * C // 2, r * C // 2))
+    save(sheet.convert('RGB'), os.path.join(OUT, f'preview_{PRE}.png')); save(s2.convert('RGB'), os.path.join(OUT, f'preview_{PRE}_moved.png')); save(s3.convert('RGB'), os.path.join(OUT, f'preview_{PRE}_tracks.png'))
     if full: json.dump(L, open(os.path.join(OUT, 'layers.json'), 'w'), indent=1)
