@@ -1,5 +1,5 @@
-"""16 px per unit, no filtering. FDE paint in the colours of the Black Hawk sprites already in the mod (HD_MH60M_*):
-upward faces are the lightest, walls darker, undersides darkest; each part is a step or two off that by its role."""
+"""16 px per unit, no filtering. Warm FDE paint in few, flat tones: a curved surface is never toned facet by facet. All faces of
+one strip (geom.M.S, running along the part) share the tone picked from the strip's own normal; parts are a step apart by role."""
 import math
 import numpy as np
 SCALE = .875                     # units per metre, same as the Bradley work flow
@@ -7,13 +7,23 @@ PX = 1 / 16 / SCALE              # one texel in metres
 def rgb(*h): return [tuple(int(q[i:i + 2], 16) for i in (0, 2, 4)) for q in h]
 
 
+def tones(hue, lo, hi, n=10):
+    """Dark to light; darker paint is also greyer."""
+    out = []
+    for k in range(n):
+        v = lo + (hi - lo) * k / (n - 1); f = .55 + .45 * k / (n - 1)
+        out.append(tuple(round(v * (1 - (1 - h) * f)) for h in hue))
+    return out
+
+
 PALETTE = {
-    'paint': rgb('4f463d', '5b5147', '685c50', '716356', '796a5c', '7f6f60', '877665', '8e7c6a', '998774'),
-    'dark': rgb('101010', '1c1c1c', '2b2b2b', '3b3b3b', '4a4a4a', '5e5e5e', '6d6d6d', '7e7e7e', '969696'),
-    'glass': rgb('1c1c1c'), 'lamp': rgb('b8322a', 'c79a3a', 'd2d4d0'), 'yellow': rgb('a98718'),
+    'paint': tones((1, .862, .668), 58, 222),
+    'dark': rgb('161616', '1f1f1f', '2b2b2b', '383838', '454545', '555555', '636363', '4a4a4a', '7e7e7e'),
+    'glass': rgb('33424a'), 'lamp': rgb('8d3a30', 'a88a50', 'b9b7ae'), 'yellow': rgb('8f7a3c'),
 }
-FACING = ((.80, 6), (.45, 5), (.12, 4), (-.25, 3), (-.75, 2), (-9, 1))     # normal z -> paint step
-ROLE = (-2, -1, 0, 1, 1, 2, 2, 3)                                          # paint:N -> steps off the facing step
+ROLE = (-2, -1, 0, 0, 1, 1, 1, 2)                                          # paint:N -> steps off the strip's tone
+RAISED = ('gearbox_fairing', 'engine_deck', 'engine_intake', 'exhaust', 'jammer_base', 'fin', 'gearbox_tail', 'tail_rotor_mount')
+LOW = ('m299', 'm310', 'step_fairing', 'flir', 'strut_fairing', 'wing_strut')
 
 
 TAG = {'glass': 'glass:0', 'wall': 'dark:1', 'hole': 'dark:2', 'black': 'dark:0', 'cabin': 'dark:3', 'floor': 'dark:4', 'jamb': 'paint:0', 'vane': 'dark:4',
@@ -29,8 +39,8 @@ def frame(y, z, y0, y1, z0, z1):
     return 2 if cell(y) in (cell(y0), cell(y1) - 1) or cell(z) in (cell(z0), cell(z1) - 1) else 1
 
 
-def paint(part, tag, p, n):
-    """Tone of one texel. p = position in metres, n = face normal."""
+def paint(part, tag, p, n, s):
+    """Tone of one texel. p = position in metres, n = face normal, s = normal of the strip the face belongs to."""
     name = part['name']; base = name[:-2] if name[-2:] in ('_l', '_r') else name
     ramp, i = (TAG.get(tag) or part['tone']).split(':'); i = int(i)
     if tag == 'rim' and base in ('engine_intake', 'exhaust'): i = 5
@@ -76,7 +86,6 @@ def paint(part, tag, p, n):
         c = {'1': x, '2': -y, '3': -x, '4': y}[base[-1]]
         if n[2] > -.9 and c < -.10 and r < 7.4: i = 8
         if r < 1.35: i = 5
-        if top and (4.95 < r < 5.70 and (on(c, .02) or on(c, .19)) or c > -.10 and (on(r, 4.35) or on(r, 4.60)) or 1.75 < r < 2.55 and on(c, .10) or 7.55 < r < 7.80 and on(c, .30)): return PALETTE['yellow'][0]
     elif base.startswith('tail_blade'):
         q = np.array(p) - np.array((.375, -10.25, 3.79))
         if np.linalg.norm(q) < .62: i = 5
@@ -105,7 +114,11 @@ def paint(part, tag, p, n):
         if on(x if x > 0 else -x, 2.34): i = 2
     elif base == 'step_fairing' and top:
         i = 1
+    if ramp == 'paint' and n[2] > .05 and (tag == 'hull' or base in ('gearbox_fairing', 'engine_deck') and (side or not top)): i = 2   # from above, side details would be stubs on the slopes
     if ramp == 'paint':
-        lit = next(k for lo, k in FACING if n[2] > lo)
-        return PALETTE['paint'][min(8, max(0, lit + ROLE[i]))]
+        if base.startswith(('wing_root', 'wing_arm', 'wing_spar', 'wing_tip', 'pylon', 'stabilator')) and n[2] > .3: lit = 6
+        elif base in ('gearbox_fairing', 'engine_deck'): lit = 6 if s[2] > .74 else 3
+        elif tag == 'hull': lit = 6 if s[2] > .74 else 4 if s[2] > .05 else 1
+        else: lit = 6 if s[2] > .25 else 3 if s[2] > -.25 else 1
+        return PALETTE['paint'][min(9, max(0, lit + ROLE[i] + (1 if base.startswith(RAISED) else -1 if base.startswith(LOW) else 0)))]
     return PALETTE[ramp][i]

@@ -24,7 +24,8 @@ namespace Helodrace
         private const float MissileDrawSize = 2.28f;
         private const float MissileOutlineDrawSize = 2.85f;
         private const int RotorFrameTicks = 2;
-        // The transport's rotor frames were drawn for a camera at 64 degrees; stretched back to a circle here.
+        // The rotor frames are the transport's without the yellow bands, drawn for a camera at 64 degrees; stretched back
+        // to a circle here.
         private static readonly Vector2 RotorSize = new Vector2(16f, 17.802f);
         private static readonly Vector2 RotorTextureOffset = new Vector2(-1.312f, -1.2f);
         private static readonly Vector2 RotorHub = new Vector2(0f, 1.57f);
@@ -65,8 +66,8 @@ namespace Helodrace
         private static readonly Material MissileMaterial = Load("Weapons/ModernWar/Projectiles/HD_AGM114K_proj_off");
         private static readonly Material[] RotorMaterials =
         {
-            Load("Effects/Aircraft/MH60M/HD_MH60M_1Fly"), Load("Effects/Aircraft/MH60M/HD_MH60M_2Fly"),
-            Load("Effects/Aircraft/MH60M/HD_MH60M_3Fly"), Load("Effects/Aircraft/MH60M/HD_MH60M_4Fly")
+            Load(TextureRoot + "Rotor1"), Load(TextureRoot + "Rotor2"),
+            Load(TextureRoot + "Rotor3"), Load(TextureRoot + "Rotor4")
         };
 
         private static Material Load(string path) => MaterialPool.MatFrom(path, ShaderDatabase.Transparent);

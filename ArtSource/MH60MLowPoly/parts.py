@@ -59,15 +59,15 @@ def hull():
         for j in range(NJ - 1):
             if (i, j) in OPEN: continue
             if (i, j) == (14, 7):                 # centre windscreen is one pane
-                glass.append((len(m.F), .045)); m.F.append(((R(i, 7), L(i, 7), L(i + 1, 7), R(i + 1, 7))[::-1], 'hull')); continue
+                glass.append((len(m.F), .045)); m.S[len(m.F)] = (7,); m.F.append(((R(i, 7), L(i, 7), L(i + 1, 7), R(i + 1, 7))[::-1], 'hull')); continue
             if (i, j) in ((13, 7), (15, 7)):      # its neighbours keep the centre point only on their far edge
                 mid = (R(i, 7), R(i, 8), L(i, 7), L(i + 1, 7), R(i + 1, 7)) if i == 13 else (R(i, 7), L(i, 7), L(i + 1, 7), R(i + 1, 8), R(i + 1, 7))
-                m.F.append((mid[::-1], 'hull')); continue
+                m.S[len(m.F)] = (7,); m.F.append((mid[::-1], 'hull')); continue
             r = (R(i, j), R(i, j + 1), R(i + 1, j + 1), R(i + 1, j))
             l = (L(i, j), L(i, j + 1), L(i + 1, j + 1), L(i + 1, j))
             for f in (r[::-1], l):
                 if (i, j) in GLASS: glass.append((len(m.F), GLASS[i, j]))
-                m.F.append((f, 'hull'))
+                m.S[len(m.F)] = (j,); m.F.append((f, 'hull'))
     k = len(RINGS) - 1
     m.F.append((tuple(range(n)), 'hull')); m.F.append((tuple(k * n + j for j in range(n))[::-1], 'hull'))
     for f, mg in glass:

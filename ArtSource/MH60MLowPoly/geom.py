@@ -8,9 +8,10 @@ class M:
         s.V = [np.array(v, float) for v in V]
         s.F = [(tuple(f), t) for f, t in F]
         s.closed = closed
+        s.S = {}                                  # face -> strip: the faces that run on along one side of a loft
 
     def add(s, o):
-        k = len(s.V)
+        k = len(s.V); q = len(s.F); s.S.update({f + q: (q, *g) for f, g in o.S.items()})
         s.V += [v.copy() for v in o.V]
         s.F += [(tuple(i + k for i in f), t) for f, t in o.F]
         return s
@@ -31,12 +32,12 @@ class M:
         return s
 
     def mirror(s):
-        o = M(s.V, [(f[::-1], t) for f, t in s.F], s.closed)
+        o = M(s.V, [(f[::-1], t) for f, t in s.F], s.closed); o.S = dict(s.S)
         for v in o.V: v[0] *= -1
         return o
 
     def copy(s):
-        return M(s.V, s.F, s.closed)
+        o = M(s.V, s.F, s.closed); o.S = dict(s.S); return o
 
     def volume(s):
         t = 0
@@ -58,7 +59,7 @@ def loft(rings, tag='', caps=(True, True)):
         m.V += [np.array(p, float) for p in r]
     for i in range(len(rings) - 1):
         for j in range(n):
-            k = (j + 1) % n
+            k = (j + 1) % n; m.S[len(m.F)] = (j,)
             m.F.append(((i * n + j, i * n + k, (i + 1) * n + k, (i + 1) * n + j), tag))
     if caps[0]: m.F.append((tuple(range(n))[::-1], tag))
     if caps[1]: m.F.append((tuple((len(rings) - 1) * n + j for j in range(n)), tag))
@@ -121,8 +122,10 @@ def recess(m, k, margin, depth, rim=None, wall='wall', floor='glass'):
     m.F[k] = (tuple(range(b, b + L)), floor)
     for i in range(L):
         j = (i + 1) % L
+        if k in m.S and not rim: m.S[len(m.F)] = m.S[k]
         m.F.append(((f[i], f[j], a + j, a + i), rim or t))
         m.F.append(((a + i, a + j, b + j, b + i), wall))
+    if k in m.S: del m.S[k]
     return m
 
 

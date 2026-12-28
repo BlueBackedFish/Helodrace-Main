@@ -65,30 +65,41 @@ ROTOR = dict(size=(v['draw_size_cells'], round(v['draw_size_cells'] / squash, 3)
              at=(round((C / 2 - hub[0]) / CELL, 3), round((hub[1] - C / 2) / CELL / squash, 3)), hub=(0, round(-CENTRE_Y * M, 3)))
 
 
+def rotor_frame(k):
+    """Frame k of the transport's rotor without its yellow bands, for the DAP only."""
+    a = np.array(Image.open(os.path.join(T, f'Effects/Aircraft/MH60M/HD_MH60M_{k}Fly.png')).convert('RGBA')).astype(float); c = a[..., :3]
+    w = np.clip((c[..., 0] - c[..., 2] - 10) / 90, 0, 1)[..., None]; a[..., :3] = c * (1 - w) + 58 * w; a[..., 3] *= .9
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
+
+
+rotors = [rotor_frame(k) for k in (1, 2, 3, 4)]
+for k, im in enumerate(rotors, 1): im.save(os.path.join(OUT, f'HD_MH60M_DAP_Rotor{k}.png'))
+
+
 def put(dst, im, size, off):
     """What Graphics.DrawMesh does with a plane: size and offset in cells."""
     c = CELL * dst.width / C; w, h = (size if isinstance(size, tuple) else (size, size)); w, h = round(w * c), round(h * c)
     t = Image.new('RGBA', dst.size); t.paste(im.resize((w, h), Image.BICUBIC), (round(dst.width / 2 + off[0] * c - w / 2), round(dst.height / 2 - off[1] * c - h / 2))); dst.alpha_composite(t)
 
 
-def frame(fired, rotor=None, z=2):
+def frame(fired, rotor=False, z=2):
     f = Image.new('RGBA', (C * z, C * z)); S = v['draw_size_cells']; on = [r for r in rails if r['fire'] >= fired]
     for r in on: put(f, ring, RING, r['at'])
     put(f, L['Outline'], S, (0, 0))
     for r in on: put(f, MSL, SIZE, r['at'])
     put(f, L['Body'], S, (0, 0))
-    if rotor: put(f, Image.open(os.path.join(T, f'Effects/Aircraft/MH60M/HD_MH60M_{rotor}Fly.png')).convert('RGBA'), ROTOR['size'], (ROTOR['hub'][0] + ROTOR['at'][0], ROTOR['hub'][1] + ROTOR['at'][1]))
+    if rotor: put(f, rotors[0], ROTOR['size'], (ROTOR['hub'][0] + ROTOR['at'][0], ROTOR['hub'][1] + ROTOR['at'][1]))
     return f
 
 
 if __name__ == '__main__':
-    shrink(frame(0, 1), 256).save(os.path.join(OUT, 'HD_MH60M_DAP_UI.png'))
+    shrink(frame(0, True), 256).save(os.path.join(OUT, 'HD_MH60M_DAP_UI.png'))
     print('// x, y in cells at draw size', v['draw_size_cells'], '- bottom to top'); [print(f"new Rail({r['at'][0]}f, {r['at'][1]}f, {r['fire']}),") for r in rails]
     print('missile', SIZE, 'ring', RING, 'rotor', ROTOR)
     font = ImageFont.load_default(26); bg = (138, 143, 128, 255); tiles = []
     def tile(f, crop, size): t = Image.new('RGBA', f.size, bg); t.alpha_composite(f); return t.crop(crop).resize(size, Image.LANCZOS)
-    g = Image.new('RGB', (2400, 1200), bg[:3]); g.paste(tile(frame(0, 1), (0, 0, 2048, 2048), (1200, 1200)).convert('RGB'), (0, 0))
+    g = Image.new('RGB', (2400, 1200), bg[:3]); g.paste(tile(frame(0, True), (0, 0, 2048, 2048), (1200, 1200)).convert('RGB'), (0, 0))
     for i, fired in enumerate((0, 2, 4, 6, 8, 12)):
         t = tile(frame(fired), (664, 500, 1384, 1220), (400, 400)); ImageDraw.Draw(t).text((12, 8), f'{12 - fired} left', (0, 0, 0), font); g.paste(t.convert('RGB'), (1200 + i % 3 * 400, i // 3 * 400))
-    a = tile(frame(0, 1), (0, 0, 2048, 2048), (400, 400)); g.paste(a.convert('RGB'), (1200, 800))          # about the size on screen when zoomed in
+    a = tile(frame(0, True), (0, 0, 2048, 2048), (400, 400)); g.paste(a.convert('RGB'), (1200, 800))          # about the size on screen when zoomed in
     g.paste(a.resize((200, 200), Image.LANCZOS).convert('RGB'), (1700, 900)); g.save(os.path.join(HERE, 'sprite', 'preview_dap.png'))

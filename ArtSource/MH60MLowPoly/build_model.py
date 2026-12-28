@@ -16,7 +16,9 @@ S, PX = style.SCALE, style.PX
 # --- one chart per face, on a texel grid shared by the whole aircraft
 charts = []
 for pi, part in enumerate(P.PARTS):
-    m = part['mesh']
+    m = part['mesh']; strip = {}
+    for fi, g in m.S.items():
+        q = [m.V[i] for i in m.F[fi][0]]; strip[g] = strip.get(g, 0) + sum(np.cross(q[i] - q[0], q[i + 1] - q[0]) for i in range(1, len(q) - 1))
     for fi, (f, tag) in enumerate(m.F):
         pts = [m.V[i] for i in f]; n = geom.newell(pts)
         a = np.array((0, 1., 0)) if abs(n[1]) < .75 else np.array((1., 0, 0))
@@ -24,10 +26,10 @@ for pi, part in enumerate(P.PARTS):
         if (abs(v[2]) > .3 and v[2] < 0) or (abs(v[2]) <= .3 and v[0] < 0): v = -v
         uv = np.array([(p.dot(u) / PX, p.dot(v) / PX) for p in pts]); lo = np.floor(uv.min(0) + 1e-3); hi = np.maximum(np.ceil(uv.max(0) - 1e-3), lo + 1)
         o = sum(pts) / len(pts); o = o - u * o.dot(u) - v * o.dot(v)
-        charts.append(dict(p=pi, f=fi, uv=uv, lo=lo, w=int(hi[0] - lo[0]) + 2, h=int(hi[1] - lo[1]) + 2, u=u, v=v, o=o, n=n, tag=tag))
+        charts.append(dict(p=pi, f=fi, uv=uv, lo=lo, w=int(hi[0] - lo[0]) + 2, h=int(hi[1] - lo[1]) + 2, u=u, v=v, o=o, n=n, tag=tag, s=strip[m.S[fi]] / (np.linalg.norm(strip[m.S[fi]]) or 1) if fi in m.S else n))
 for c in charts:
     part = P.PARTS[c['p']]
-    c['img'] = [[style.paint(part, c['tag'], c['o'] + c['u'] * (c['lo'][0] + i - .5) * PX + c['v'] * (c['lo'][1] + j - .5) * PX, c['n']) for i in range(c['w'])] for j in range(c['h'])]
+    c['img'] = [[style.paint(part, c['tag'], c['o'] + c['u'] * (c['lo'][0] + i - .5) * PX + c['v'] * (c['lo'][1] + j - .5) * PX, c['n'], c['s']) for i in range(c['w'])] for j in range(c['h'])]
     # single-colour charts only need one texel block
     if len({q for r in c['img'] for q in r}) == 1: c['flat'] = c['img'][0][0]
 flat = sorted({c['flat'] for c in charts if 'flat' in c})
