@@ -115,7 +115,7 @@ def choose(ws):
 
 for k, ws in SETS.items():
     choose(ws); bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'mh60m.glb' if k == 'clean' else f'mh60m_{k}.glb'), export_format='GLB', export_yup=True, use_selection=True)
-choose(KIT); bpy.ops.wm.obj_export(filepath=os.path.join(OUT, 'mh60m.obj'), export_selected_objects=True, export_materials=True, path_mode='RELATIVE', forward_axis='NEGATIVE_Z', up_axis='Y', export_triangulated_mesh=False)
+choose(KIT); bpy.ops.wm.obj_export(filepath=os.path.join(OUT, 'mh60m.obj'), export_selected_objects=True, export_materials=True, path_mode='STRIP', forward_axis='NEGATIVE_Z', up_axis='Y', export_triangulated_mesh=False)
 for w in arms.WEAPONS: colls[w].hide_viewport = colls[w].hide_render = w not in arms.LOADOUTS['cannon']
 bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'mh60m.blend'), compress=True)
