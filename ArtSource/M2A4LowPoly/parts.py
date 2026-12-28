@@ -14,7 +14,7 @@ REMOVE = {                                   # base nodes (index in model.gltf) 
     'TOW launcher box with tapered sides, its tubes, cover and mount': [145, 146, 147, 148, 149, 150, 151, 152, 155, 156, 157],
     'missile, launch tube and spent tube lying beside the vehicle': [261, 262, 264, 266, 268, 270, 272, 274, 276, 279, 280, 282, 284, 286, 288, 290, 292, 294, 297],
 }
-KITS = {'brat': 'root', 'turret_blocks': 'turret', 'iron_fist': 'turret', 'cooling_unit': 'root'}         # detachable: node that carries it
+KITS = {'brat': 'root', 'turret_blocks': 'turret', 'iron_fist': 'turret', 'cooling_unit': 'root', 'brat_turret': 'turret'}         # detachable: node that carries it
 PIVOT = {                                    # new nodes that move on their own: where they turn (x from the centre line), what carries them, kit
     'ifl_launcher_r': ((.70, 1.33, 1.97), 'kit_iron_fist', 'iron_fist'), 'ifl_launcher_l': ((-.42, -1.03, 2.26), 'kit_iron_fist', 'iron_fist'),
     'civ': ((.689 - CX, -.75, 2.26), 'turret', None),                                                     # commander's viewer: takes over base node 109
@@ -200,6 +200,18 @@ def block(x0, x1): return box(x0, x1, -.02, .15, -.14, .14, ch=0).rot('x', 45).m
 add('turret_block_r', block(.42, .58), 'turret', 'turret_blocks', step=1)
 add('turret_block_l', block(-.40, -.20), 'turret', 'turret_blocks', step=1)
 
+# ---------------------------------------------------------------- turret: BRAT modules worn when Iron Fist is not fitted (own GLB: the two do not go together)
+def on_face(quad, u0, u1, v0, v1, t=.07):
+    """Tile on a flat face. quad: the face's corners (two low ones, the two high ones above them in reverse); it looks up; u, v: the part of it that the tile covers."""
+    a, b, c, d = (np.array(q, float) for q in quad); at = lambda u, v: (a * (1 - u) + b * u) * (1 - v) + (d * (1 - u) + c * u) * v
+    P = [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)]; P = P if newell(P)[2] > 0 else P[::-1]; n = newell(P); return seams(loft([[q - n * .01 for q in P], [q + n * t for q in P]]), n)
+CHEEK_L, CHEEK_R = [(-.78, 1.05, 1.91), (-.40, 1.32, 1.91), (-.40, 1.0, 2.24), (-.74, .73, 2.24)], [(.39, 1.33, 1.91), (1.14, 1.05, 1.84), (.83, .75, 2.24), (.40, 1.02, 2.24)]
+FLANK = [(1.14, 0, 1.84), (1.14, 1, 1.84), (.84, 1, 2.25), (.84, 0, 2.25)]                  # right side of the turret; u is y
+FACES = {2: (CHEEK_L, .52, .97, .08, .92), 4: (CHEEK_L, .03, .48, .08, .92), 5: (CHEEK_R, .31, .62, .10, .49), 6: (CHEEK_R, .65, .96, .10, .49), 7: (CHEEK_R, .31, .62, .53, .92), 8: (CHEEK_R, .65, .96, .53, .92),
+         9: (FLANK, .47, .69, .54, .95), 10: (FLANK, .47, .69, .07, .50), 11: (FLANK, .23, .45, .54, .95), 12: (FLANK, .23, .45, .07, .50), 13: (FLANK, -.21, .01, .07, .50), 14: (FLANK, -.45, -.23, .54, .95), 15: (FLANK, -.45, -.23, .07, .50)}
+for i in range(1, 16):                                                                      # 1 and 3 are the blocks beside the gun
+    add(f'BRAT_T_{i:02}', block(-.40, -.20) if i == 1 else block(.42, .58) if i == 3 else on_face(*FACES[i]), 'turret', 'brat_turret', step=1)
+
 # ---------------------------------------------------------------- Iron Fist Light: two launchers, four sensors
 def launcher(name, yaw, rise=0):
     """rise: taller foot, so that the head clears what stands next to it all the way round."""
@@ -259,7 +271,7 @@ DAMAGE = {                                                        # broken part:
     'smoke_launchers_broken': tuple(f'base_{i}' for i in (78, 79, 80, 81, 82, 83, 84, 85, 86, 87)),
 }
 BREAKS = {'brat_headlight_left': ('BRAT_F_02', 'BRAT_F_09', 'BRAT_F_17', 'BRAT_F_18'), 'brat_headlight_right': ('BRAT_F_01', 'BRAT_F_03', 'BRAT_F_10', 'BRAT_F_15')}      # what goes with a module that blows up: the four each headlight stands on
-ONE = (('hull', 'engine_deck', 'engine_deck_broken'), *((p,) for p in ('BRAT_L_', 'BRAT_R_', 'BRAT_LL_', 'BRAT_RL_', 'BRAT_F_')))      # names (beginnings, for the tiles) that count as one part when lines are drawn between parts
+ONE = (('hull', 'engine_deck', 'engine_deck_broken'), *((p,) for p in ('BRAT_L_', 'BRAT_R_', 'BRAT_LL_', 'BRAT_RL_', 'BRAT_F_', 'BRAT_T_')))      # names (beginnings, for the tiles) that count as one part when lines are drawn between parts
 def same(names): return [[n for n in names if n in g or len(g) == 1 and n.startswith(g[0])] for g in ONE]
 TRACK_SPLIT, GROUND = .83, -.063                                  # where the front half of a belt meets the rear half; underside of the belt
 

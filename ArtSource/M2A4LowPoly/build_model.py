@@ -154,17 +154,19 @@ def build(colour):
     scene.frame_set(0); bpy.context.view_layer.update()
     for o in O:
         if 'base_node' in o: d = max(abs(a - b) for r, s in zip(o.matrix_world, rest[f"n{o['base_node']}"]) for a, b in zip(r, s)); assert d < 1e-4, (o.name, d)
-    kit = {o for k in P.KITS for o in colls[k].objects}; broken = set(colls['damage'].objects)
+    kit = {o for k in P.KITS for o in colls[k].objects}; broken = set(colls['damage'].objects); other = set(colls['brat_turret'].objects)
     for full in (False, True):
-        for o in O: o.select_set(o not in broken and (full or o not in kit))
+        for o in O: o.select_set(o not in broken and o not in other and (full or o not in kit))
         bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, f"m2a4_{colour}{'_full' if full else ''}.glb"), export_format='GLB', export_yup=True, use_selection=True, export_extras=True)
     for o in O: o.select_set(o in broken)
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, f'm2a4_{colour}_damage.glb'), export_format='GLB', export_yup=True, use_selection=True, export_extras=True, export_animations=False)
-    for o in broken: o.hide_set(True); o.hide_render = True
+    for o in O: o.select_set(o in other and o.type == 'MESH')
+    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, f'm2a4_{colour}_brat_turret.glb'), export_format='GLB', export_yup=True, use_selection=True, export_extras=True, export_animations=False)
+    for o in broken | other: o.hide_set(True); o.hide_render = True
     bpy.context.preferences.filepaths.save_version = 0; bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, f'm2a4_{colour}.blend'), compress=True)
     report[colour] = dict(texture=W, triangles_base_model=sum(d for d in [sum(doc['accessors'][q['indices']]['count'] // 3 for q in doc['meshes'][n['mesh']]['primitives']) for n in N if 'mesh' in n]),
-                          triangles_kept_from_base=base_tri, triangles_new=tri[None] - base_tri, triangles_by_kit={k: tri[k] for k in P.KITS}, triangles_m2a4=tri[None], triangles_full=sum(v for k, v in tri.items() if k != 'damage'), triangles_damage={o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in sorted(broken, key=lambda o: o.name)},
-                          new_parts=sum(q['kit'] != 'damage' for q in P.PARTS), warnings=warn)
+                          triangles_kept_from_base=base_tri, triangles_new=tri[None] - base_tri, triangles_by_kit={k: tri[k] for k in P.KITS}, triangles_m2a4=tri[None], triangles_full=sum(v for k, v in tri.items() if k not in ('damage', 'brat_turret')), triangles_damage={o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in sorted(broken, key=lambda o: o.name)},
+                          new_parts=sum(q['kit'] not in ('damage', 'brat_turret') for q in P.PARTS), warnings=warn)
     print('BUILT', colour, report[colour])
 
 

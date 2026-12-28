@@ -65,12 +65,12 @@ for colour in ('tan',):
             if k in O: assert (O[k].matrix_world.translation - Vector(p)).length < 2e-3, (k, O[k].matrix_world.translation, p)
             else: assert k.startswith('ifl_') and not full, k
         assert O['gun'].parent == O['turret'] and len(bpy.data.materials) == 1
-        kits = [k for k in P.KITS if 'kit_' + k in O]; assert kits == (list(P.KITS) if full else []), kits
+        kits = [k for k in P.KITS if 'kit_' + k in O]; assert kits == ([k for k in P.KITS if k != 'brat_turret'] if full else []), kits
         mesh = [o for o in O if o.type == 'MESH']; spin = {o for o in O['turret'].children_recursive}; tris = sum(len(p.vertices) - 2 for o in mesh for p in o.data.polygons)
         assert tris == rep[colour]['triangles_full' if full else 'triangles_m2a4'], tris
         for q in P.PARTS:                                            # present or absent, right parent, closed, outward
             if q['kit'] == 'damage': assert q['name'] not in O and all(n in O for n in P.DAMAGE[q['name']] if full or not n.lower().startswith(('ifl_', 'brat_'))); continue
-            if q['kit'] and not full: assert q['name'] not in O; continue
+            if q['kit'] == 'brat_turret' or q['kit'] and not full: assert q['name'] not in O; continue
             o = O[q['name']]; assert (o in spin) == (q['node'] in P.TURNS), q['name']
             key = lambda i: tuple(round(c, 5) for c in o.data.vertices[i].co); e = {}; vol = 0
             for p in o.data.polygons:

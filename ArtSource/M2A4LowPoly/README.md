@@ -50,11 +50,13 @@ pwsh wrecks.ps1 -Temp <작업 폴더>
 | `compare.py` | `model/preview.png`: M3A3 → M2A4 → 풀 장착 |
 | `sprite_render.py`, `sprite_compose.py`, `sprites.ps1`, `sprite_sheet.py` | 림월드용 4방향 그림 |
 | `verify_layers.py` | 나눈 그림을 그리는 순서대로 합치면 통째로 찍은 그림과 같은지 검사. `sprites.ps1`이 함께 돌린다 |
+| `game.ps1`, `game_export.py` | 게임용 조각 그림을 렌더해 `Helodrace-LobosArsenal`의 M2A4에 바로 쓴다. 아래 "게임 연결" 참고 |
 | `parts_wreck.py`, `build_wreck.py`, `verify_wreck.py` | 전손 모델: 더할 형상과 뺄 부품, 만들기, 검사. `build_model.py`의 결과로 만든다 |
 | `wreck_render.py`, `wreck_compose.py`, `wrecks.ps1` | 전손 모델 빌드와 림월드용 그림을 한 번에 |
 | `model/m2a4_tan.glb`, `m2a4_tan_full.glb` | 기본형, 풀 장착형 |
 | `model/m2a4_tan[_full]_burnt.glb`, `…_blown.glb`, `…_wreck.json` | 전손 모델: 전소, 유폭. JSON은 삼각형 수와 포탑 자리 |
 | `model/m2a4_tan_damage.glb` | 파손 부품만 모은 파일. 차량과 같은 좌표라 그대로 겹쳐 놓고 온전한 부품을 숨기면 된다 |
+| `model/m2a4_tan_brat_turret.glb` | 포탑 반응장갑 `BRAT_T_01`~`15`. 아이언 피스트 대신 붙는 것이라 풀 장착형과 따로 둔다 |
 | `model/m2a4_tan.blend`, `.png`, `report.json` | 편집용 파일, 텍스처, 삼각형 수·피벗·뺀 노드 |
 
 | | 삼각형 |
@@ -120,7 +122,7 @@ pwsh wrecks.ps1 -Temp <작업 폴더>
 - 옆면 앞뒤 끝의 쐐기와 가로살은 게임처럼 끝 모듈에 붙였다. 앞 쐐기는 `BRAT_L_01`/`BRAT_R_01`, 뒤 마감은 `BRAT_L_27`/`BRAT_R_30`, 가로살은 아랫단의 `01`과 `15`다.
 - 타일이 빠지면 뒤의 어두운 받침판이 보인다. 받침판은 `brat_side_rail_*`, `brat_glacis_rail_*`, `brat_skirt_rail_*`이고 장착된 동안 남는다.
 - **전조등 주변 타일이 터지면 그 전조등도 함께 부서진다**(2026-12-28 사용자 결정). 전조등이 딛고 선 네 장씩이다. 왼쪽은 `BRAT_F_02`, `09`, `17`, `18`, 오른쪽은 `BRAT_F_01`, `03`, `10`, `15`이고 한 장만 터져도 부서진다. 반대로 전조등만 부서지면 타일은 남는다. 표는 `parts.py`의 `BREAKS`이고, `layers.json`의 `breaks`와 `modules.json`의 `breaks`로 나간다. 합성 미리보기와 전손 모델도 이 표를 따른다. 게임에서는 왼쪽이 `leftHeadlight`, 오른쪽이 `rightHeadlight` 부품이다.
-- 게임의 포탑 모듈 `BRAT_T_01`~`15`는 만들지 않았다. 게임에서도 아이언 피스트와 함께 쓰지 않는데 풀 장착형에는 아이언 피스트가 있다. 비활성 스커트 판 `SKIRT_L/R_…`도 따로 나누지 않았다.
+- 게임의 포탑 모듈 `BRAT_T_01`~`15`는 `m2a4_tan_brat_turret.glb`에 따로 있다(`parts.py`의 `brat_turret`). 아이언 피스트와 함께 쓰지 않아서 풀 장착형에는 없다. 01과 03은 포 양옆의 블록, 02와 04는 왼쪽 앞 경사면, 05~08은 오른쪽 앞 경사면, 09~15는 오른쪽 옆면이다. 비활성 스커트 판 `SKIRT_L/R_01`~`07`은 형상을 더하지 않고, 스커트 그림을 판 이음매에서 일곱 조각으로 나눈다.
 - 뺀 것: `Brat2`에 함께 든 전차장 보호판(BRAT가 아님), 타일 윗변의 작은 고정쇠(이 해상도에서 잡티가 됨).
 
 아이언 피스트와 냉방장치는 정확히는 **M2A4E1**의 장비다. 풀 장착형은 여기에 BRAT까지 더한 구성이며, 실제 차량이 이 셋을 동시에 달았는지는 확인하지 못했다.
@@ -288,7 +290,15 @@ TOW 발사기는 브로큰 애로우의 경첩 축을 이 모델의 `tow_launche
 - 가는 채찍 안테나는 게임 크기에서 1px이 안 되고 윤곽선만 부풀려서 그림에서 뺀다. 뒤쪽 안테나는 받침만 보인다.
 - 나누는 방식은 `Helodrace-LobosArsenal`의 기존 M2A4 레이어를 참고했다. 전차장·포수 해치는 닫힌 채로 두었고, 조종수 해치도 여는 상태 없이 온전과 파손뿐이다. 셋 다 경첩 축이 없다.
 
-게임 Def, C#, `Textures/`에는 아직 연결하지 않았다.
+## 게임 연결
+
+`Helodrace-LobosArsenal`의 M2A4(`HDA_M2A4Bradley`)가 이 그림을 쓴다. 모델이나 채색을 바꾸면 다시 빌드한 뒤 돌린다.
+
+```powershell
+pwsh game.ps1
+```
+
+`sprite_render.py --game`으로 기본형과 풀 장착형을 상태별로 렌더하고, `game_export.py`가 조각 그림, 잔해, 메뉴 그림, `M2A4Art.xml`을 쓰고 두 Def의 그리기 크기와 위치를 고친다. 앞의 `sprite/` 그림은 쓰지 않는다. 조각이 나오는 조건과 장갑 판정과의 차이는 그 저장소의 `Docs/M2A4/LOWPOLY-ART-20261228.md`에 있다. 옛 생성기 `../VehicleRuntime/package_bradley_kits.py`를 돌리면 이 그림을 덮어쓴다.
 
 ## 검사 결과 (2026-12-28)
 
@@ -305,4 +315,5 @@ TOW 발사기는 브로큰 애로우의 경첩 축을 이 모델의 `tow_launche
 - 파손된 포탑 장비: 열린 모서리와 뒤집힌 면이 없다. 포탑을 한 바퀴 돌려도 차체에 닿지 않고, 부서진 아이언 피스트를 어느 방향으로 돌려도 옆 부품에 걸리지 않는다.
 - `parts/`의 파일만으로 `layers.json`대로 조립하면 합친 포탑 그림과 픽셀까지 같다. 윤곽이 그림 밖으로 잘린 것도 없다.
 - 전손 모델 4개: 더한 부품에 열린 모서리 없음, 땅 아래로 내려간 부품 없음, 램프·지붕 해치·떨어진 반응장갑 말고는 제자리, 유폭 포탑은 차체 지붕에 닿아 있고 포탑 몸체 중심이 지붕 안쪽에 있음, 그림 밖으로 잘린 것 없음. 다시 빌드해도 GLB와 JSON이 바이트까지 같다.
-- 하지 않은 것: 게임 안 확인, Blockbench에서 열어 보기.
+- 게임 안 확인: `Helodrace-LobosArsenal`의 `Tools/Run-Game17Checks.ps1 -Case BradleyKits`. 결과는 아스널의 문서에 적었다.
+- 하지 않은 것: Blockbench에서 열어 보기.

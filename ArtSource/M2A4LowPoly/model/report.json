@@ -8,7 +8,8 @@
    "brat": 1912,
    "turret_blocks": 24,
    "iron_fist": 1168,
-   "cooling_unit": 88
+   "cooling_unit": 88,
+   "brat_turret": 180
   },
   "triangles_m2a4": 22348,
   "triangles_full": 25540,
