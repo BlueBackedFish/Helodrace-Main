@@ -1,0 +1,42 @@
+{
+ "m163": {
+  "meshes": 184,
+  "materials": 1,
+  "triangles": 16098,
+  "open_edges": 0,
+  "inside_out_parts": 0,
+  "pivots": {
+   "ramp": "14 meshes about x",
+   "ramp_door": "5 meshes about z",
+   "driver_hatch": "3 meshes about x",
+   "trim_vane": "3 meshes about x",
+   "wheel_r_1": "1 meshes about x",
+   "wheel_r_2": "1 meshes about x",
+   "wheel_r_3": "1 meshes about x",
+   "wheel_r_4": "1 meshes about x",
+   "wheel_r_5": "1 meshes about x",
+   "sprocket_r": "1 meshes about x",
+   "idler_r": "1 meshes about x",
+   "wheel_l_1": "1 meshes about x",
+   "wheel_l_2": "1 meshes about x",
+   "wheel_l_3": "1 meshes about x",
+   "wheel_l_4": "1 meshes about x",
+   "wheel_l_5": "1 meshes about x",
+   "sprocket_l": "1 meshes about x",
+   "idler_l": "1 meshes about x",
+   "rear_hatch": "2 meshes about y",
+   "turret": "42 meshes about z",
+   "gun": "14 meshes about x",
+   "barrels": "2 meshes about y",
+   "radar": "3 meshes about x",
+   "drum": "2 meshes about x"
+  }
+ },
+ "m163_damage": {
+  "meshes": 37,
+  "materials": 1,
+  "triangles": 8856,
+  "open_edges": 0,
+  "inside_out_parts": 0
+ }
+}

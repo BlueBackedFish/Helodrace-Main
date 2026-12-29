@@ -1,0 +1,585 @@
+{
+ "triangles": {
+  "m163": 16098,
+  "broken parts": 8856
+ },
+ "largest_part": [
+  400,
+  "road_wheel_5_r_broken"
+ ],
+ "parts": 184,
+ "broken_parts": {
+  "track_right_front_broken": [
+   "track_front_r",
+   "track_guide_front_r"
+  ],
+  "track_left_front_broken": [
+   "track_front_l",
+   "track_guide_front_l"
+  ],
+  "track_right_rear_broken": [
+   "track_rear_r",
+   "track_guide_rear_r"
+  ],
+  "track_left_rear_broken": [
+   "track_rear_l",
+   "track_guide_rear_l"
+  ],
+  "road_wheel_2_r_broken": [
+   "road_wheel_2_r"
+  ],
+  "swing_arm_2_r_broken": [
+   "swing_arm_2_r"
+  ],
+  "road_wheel_4_r_broken": [
+   "road_wheel_4_r"
+  ],
+  "swing_arm_4_r_broken": [
+   "swing_arm_4_r"
+  ],
+  "road_wheel_5_r_broken": [
+   "road_wheel_5_r"
+  ],
+  "swing_arm_5_r_broken": [
+   "swing_arm_5_r"
+  ],
+  "road_wheel_2_l_broken": [
+   "road_wheel_2_l"
+  ],
+  "swing_arm_2_l_broken": [
+   "swing_arm_2_l"
+  ],
+  "road_wheel_4_l_broken": [
+   "road_wheel_4_l"
+  ],
+  "swing_arm_4_l_broken": [
+   "swing_arm_4_l"
+  ],
+  "road_wheel_5_l_broken": [
+   "road_wheel_5_l"
+  ],
+  "swing_arm_5_l_broken": [
+   "swing_arm_5_l"
+  ],
+  "engine_broken": [
+   "grille_radiator",
+   "grille_exhaust",
+   "grille_side",
+   "filler_cap",
+   "filler_handle",
+   "exhaust_plate",
+   "exhaust"
+  ],
+  "engine_broken_2": [],
+  "driver_hatch_broken": [
+   "driver_lid",
+   "driver_sight",
+   "driver_hinge",
+   "driver_hinge_arms"
+  ],
+  "rear_hatch_broken": [
+   "rear_hatch_lid",
+   "rear_hatch_hinge",
+   "rear_hatch_arms"
+  ],
+  "ramp_broken": [
+   "ramp_plate",
+   "door_plate",
+   "door_box",
+   "door_latch",
+   "door_handle",
+   "door_hinges",
+   "tow_cable",
+   "tow_cable_eyes"
+  ],
+  "headlight_right_broken": [
+   "lights_r",
+   "light_guard_r",
+   "light_foot_r"
+  ],
+  "fuel_right_broken": [
+   "fuel_tank_r",
+   "tank_seam_r",
+   "tank_panel_r",
+   "fuel_cap_r",
+   "tail_light_r",
+   "tail_guard_r",
+   "light_cable_r"
+  ],
+  "headlight_left_broken": [
+   "lights_l",
+   "light_guard_l",
+   "light_foot_l"
+  ],
+  "fuel_left_broken": [
+   "fuel_tank_l",
+   "tank_seam_l",
+   "tank_panel_l",
+   "fuel_cap_l",
+   "tail_light_l",
+   "tail_guard_l",
+   "light_cable_l"
+  ],
+  "float_right_broken": [
+   "float_right",
+   "float_seams_right"
+  ],
+  "float_left_broken": [
+   "float_left",
+   "float_seams_left"
+  ],
+  "float_front_broken": [
+   "float_front",
+   "float_front_step"
+  ],
+  "gun_broken": [
+   "gun_cover",
+   "gun_cover_handles",
+   "gun_rotor",
+   "gun_equilibrators",
+   "sight_arms",
+   "sight_arm_joints"
+  ],
+  "gun_broken_2": [],
+  "barrels_broken": [
+   "gun_barrels",
+   "gun_barrel_clamps"
+  ],
+  "barrels_broken_2": [],
+  "sight_broken": [
+   "sight_plate",
+   "sight_night",
+   "sight_lead",
+   "sight_day"
+  ],
+  "radar_broken": [
+   "radar_arm",
+   "radar_drive",
+   "radar_yoke",
+   "radar_dish",
+   "radar_feed"
+  ],
+  "radar_broken_2": [],
+  "feed_broken": [
+   "feed_chute"
+  ],
+  "feed_broken_2": []
+ },
+ "units": {
+  "gear_left_front": [
+   "road_wheel_1_l",
+   "road_wheel_2_l",
+   "sprocket_gear_l",
+   "swing_arm_1_l",
+   "swing_arm_2_l",
+   "track_front_l",
+   "track_guide_front_l"
+  ],
+  "gear_left_rear": [
+   "road_wheel_3_l",
+   "road_wheel_4_l",
+   "road_wheel_5_l",
+   "idler_wheel_l",
+   "swing_arm_3_l",
+   "swing_arm_4_l",
+   "swing_arm_5_l",
+   "track_rear_l",
+   "track_guide_rear_l"
+  ],
+  "gear_right_front": [
+   "road_wheel_1_r",
+   "road_wheel_2_r",
+   "sprocket_gear_r",
+   "swing_arm_1_r",
+   "swing_arm_2_r",
+   "track_front_r",
+   "track_guide_front_r"
+  ],
+  "gear_right_rear": [
+   "road_wheel_3_r",
+   "road_wheel_4_r",
+   "road_wheel_5_r",
+   "idler_wheel_r",
+   "swing_arm_3_r",
+   "swing_arm_4_r",
+   "swing_arm_5_r",
+   "track_rear_r",
+   "track_guide_rear_r"
+  ],
+  "engine": [
+   "grille_radiator",
+   "grille_exhaust",
+   "grille_side",
+   "filler_cap",
+   "filler_handle",
+   "exhaust_plate",
+   "exhaust"
+  ],
+  "driver_hatch": [
+   "driver_lid",
+   "driver_sight",
+   "driver_hinge",
+   "driver_hinge_arms"
+  ],
+  "rear_hatch": [
+   "rear_hatch_lid",
+   "rear_hatch_hinge",
+   "rear_hatch_arms"
+  ],
+  "ramp": [
+   "ramp_plate",
+   "ramp_hinges",
+   "ramp_strap_r",
+   "ramp_strap_l",
+   "door_plate",
+   "door_box",
+   "door_latch",
+   "door_handle",
+   "door_hinges",
+   "tow_cable",
+   "tow_cable_eyes"
+  ],
+  "headlight_left": [
+   "lights_l",
+   "light_guard_l",
+   "light_foot_l"
+  ],
+  "headlight_right": [
+   "lights_r",
+   "light_guard_r",
+   "light_foot_r"
+  ],
+  "fuel_left": [
+   "fuel_tank_l",
+   "tank_seam_l",
+   "tank_panel_l",
+   "tail_light_l",
+   "tail_guard_l",
+   "fuel_cap_l",
+   "light_cable_l"
+  ],
+  "fuel_right": [
+   "fuel_tank_r",
+   "tank_seam_r",
+   "tank_panel_r",
+   "tail_light_r",
+   "tail_guard_r",
+   "fuel_cap_r",
+   "light_cable_r"
+  ],
+  "float_left": [
+   "float_left",
+   "float_seams_left"
+  ],
+  "float_right": [
+   "float_right",
+   "float_seams_right"
+  ],
+  "float_front": [
+   "float_front",
+   "float_front_step"
+  ],
+  "gun": [
+   "gun_cover",
+   "gun_cover_handles",
+   "gun_rotor",
+   "gun_equilibrators",
+   "sight_arms",
+   "sight_arm_joints"
+  ],
+  "barrels": [
+   "gun_barrels",
+   "gun_barrel_clamps"
+  ],
+  "sight": [
+   "sight_plate",
+   "sight_night",
+   "sight_lead",
+   "sight_day"
+  ],
+  "radar": [
+   "radar_mount",
+   "radar_arm",
+   "radar_drive",
+   "radar_yoke",
+   "radar_dish",
+   "radar_feed"
+  ],
+  "feed": [
+   "feed_chute"
+  ]
+ },
+ "texture": 128,
+ "colours": 24,
+ "bounds_m_without_aerials": [
+  [
+   -1.45,
+   -2.895,
+   0.0
+  ],
+  [
+   1.45,
+   2.475,
+   2.89
+  ]
+ ],
+ "nodes": {
+  "hull": {
+   "parent": null,
+   "pivot_m": [
+    0,
+    0,
+    0
+   ],
+   "frame": null,
+   "moves_about": null
+  },
+  "ramp": {
+   "parent": "hull",
+   "pivot_m": [
+    0,
+    -2.1,
+    0.45
+   ],
+   "frame": null,
+   "moves_about": "x"
+  },
+  "ramp_door": {
+   "parent": "ramp",
+   "pivot_m": [
+    0.095,
+    -2.25,
+    1.0
+   ],
+   "frame": [
+    "x",
+    9.369385096487482
+   ],
+   "moves_about": "z"
+  },
+  "driver_hatch": {
+   "parent": "hull",
+   "pivot_m": [
+    -0.785,
+    0.725,
+    1.97
+   ],
+   "frame": [
+    "z",
+    -14.5
+   ],
+   "moves_about": "x"
+  },
+  "trim_vane": {
+   "parent": "hull",
+   "pivot_m": [
+    0,
+    2.4,
+    1.04
+   ],
+   "frame": null,
+   "moves_about": "x"
+  },
+  "wheel_r_1": {
+   "parent": "hull",
+   "pivot_m": [
+    1.12,
+    1.457,
+    0.37
+   ],
+   "frame": null,
+   "moves_about": "x"
+  },
+  "wheel_r_2": {
+   "parent": "hull",
+   "pivot_m": [
+    1.12,
+    0.756,
+    0.37
+   ],
+   "frame": null,
+   "moves_about": "x"
+  },
+  "wheel_r_3": {
+   "parent": "hull",
+   "pivot_m": [
+    1.12,
+    0.072,
+    0.37
+   ],
+   "frame": null,
+   "moves_about": "x"
+  },
+  "wheel_r_4": {
+   "parent": "hull",
+   "pivot_m": [
+    1.12,
+    -0.622,
+    0.37
+   ],
+   "frame": null,
+   "moves_about": "x"
+  },
+  "wheel_r_5": {
+   "parent": "hull",
+   "pivot_m": [
+    1.12,
+    -1.315,
+    0.37
+   ],
+   "frame": null,
+   "moves_about": "x"
+  },
+  "sprocket_r": {
+   "parent": "hull",
+   "pivot_m": [
+    1.11,
+    2.137,
+    0.598
+   ],
+   "frame": null,
+   "moves_about": "x"
+  },
+  "idler_r": {
+   "parent": "hull",
+   "pivot_m": [
+    1.11,
+    -1.93,
+    0.48
+   ],
+   "frame": null,
+   "moves_about": "x"
+  },
+  "wheel_l_1": {
+   "parent": "hull",
+   "pivot_m": [
+    -1.12,
+    1.457,
+    0.37
+   ],
+   "frame": null,
+   "moves_about": "x"
+  },
+  "wheel_l_2": {
+   "parent": "hull",
+   "pivot_m": [
+    -1.12,
+    0.756,
+    0.37
+   ],
+   "frame": null,
+   "moves_about": "x"
+  },
+  "wheel_l_3": {
+   "parent": "hull",
+   "pivot_m": [
+    -1.12,
+    0.072,
+    0.37
+   ],
+   "frame": null,
+   "moves_about": "x"
+  },
+  "wheel_l_4": {
+   "parent": "hull",
+   "pivot_m": [
+    -1.12,
+    -0.622,
+    0.37
+   ],
+   "frame": null,
+   "moves_about": "x"
+  },
+  "wheel_l_5": {
+   "parent": "hull",
+   "pivot_m": [
+    -1.12,
+    -1.315,
+    0.37
+   ],
+   "frame": null,
+   "moves_about": "x"
+  },
+  "sprocket_l": {
+   "parent": "hull",
+   "pivot_m": [
+    -1.11,
+    2.137,
+    0.598
+   ],
+   "frame": null,
+   "moves_about": "x"
+  },
+  "idler_l": {
+   "parent": "hull",
+   "pivot_m": [
+    -1.11,
+    -1.93,
+    0.48
+   ],
+   "frame": null,
+   "moves_about": "x"
+  },
+  "rear_hatch": {
+   "parent": "hull",
+   "pivot_m": [
+    -0.035,
+    -1.5,
+    1.925
+   ],
+   "frame": null,
+   "moves_about": "y"
+  },
+  "turret": {
+   "parent": "hull",
+   "pivot_m": [
+    0,
+    -0.26,
+    1.89
+   ],
+   "frame": null,
+   "moves_about": "z"
+  },
+  "gun": {
+   "parent": "turret",
+   "pivot_m": [
+    0.066,
+    0.11,
+    2.27
+   ],
+   "frame": null,
+   "moves_about": "x"
+  },
+  "barrels": {
+   "parent": "gun",
+   "pivot_m": [
+    0.066,
+    0.52,
+    2.314
+   ],
+   "frame": null,
+   "moves_about": "y"
+  },
+  "radar": {
+   "parent": "turret",
+   "pivot_m": [
+    1.085,
+    -0.45,
+    2.565
+   ],
+   "frame": null,
+   "moves_about": "x"
+  },
+  "drum": {
+   "parent": "turret",
+   "pivot_m": [
+    0,
+    -0.42,
+    1.22
+   ],
+   "frame": null,
+   "moves_about": "x"
+  }
+ },
+ "warnings": []
+}

@@ -1,0 +1,1590 @@
+{
+ "note": "x, y: lower left corner on the canvas, from the lower left. Layers are listed back to front. component: when it is shown. The pictures barrels, barrels_spin1..3 are the gun at rest and its three steps of 15 degrees.",
+ "pixels_per_metre": 150,
+ "metres_per_cell": 1.34,
+ "cells_per_pixel": 0.0049751,
+ "elevation": 64,
+ "outline_pixels": 8,
+ "canvas": {
+  "hull": 1024,
+  "turret": 1024
+ },
+ "views": {
+  "north": {
+   "layers": [
+    {
+     "file": "hull/north/hull.png",
+     "x": 308,
+     "y": 186,
+     "width": 407,
+     "height": 703,
+     "unit": "hull"
+    },
+    {
+     "file": "hull/north/ramp.png",
+     "x": 386,
+     "y": 208,
+     "width": 252,
+     "height": 77,
+     "unit": "ramp",
+     "component": "ramp"
+    },
+    {
+     "file": "hull/north/ramp_broken.png",
+     "x": 386,
+     "y": 170,
+     "width": 254,
+     "height": 115,
+     "unit": "ramp",
+     "state": "broken",
+     "component": "!ramp"
+    },
+    {
+     "file": "hull/north/engine.png",
+     "x": 466,
+     "y": 702,
+     "width": 235,
+     "height": 100,
+     "unit": "engine",
+     "component": "engine+transmission"
+    },
+    {
+     "file": "hull/north/engine_broken.png",
+     "x": 452,
+     "y": 699,
+     "width": 250,
+     "height": 110,
+     "unit": "engine",
+     "state": "broken",
+     "component": "!engine+transmission"
+    },
+    {
+     "file": "hull/north/driver_hatch.png",
+     "x": 357,
+     "y": 693,
+     "width": 103,
+     "height": 110,
+     "unit": "driver_hatch",
+     "component": "driverHatch"
+    },
+    {
+     "file": "hull/north/driver_hatch_broken.png",
+     "x": 358,
+     "y": 697,
+     "width": 113,
+     "height": 101,
+     "unit": "driver_hatch",
+     "state": "broken",
+     "component": "!driverHatch"
+    },
+    {
+     "file": "hull/north/gear_right_front_broken.png",
+     "x": 705,
+     "y": 760,
+     "width": 59,
+     "height": 117,
+     "unit": "gear_right_front",
+     "state": "broken",
+     "component": "!rightTrackFront,rightSuspension"
+    },
+    {
+     "file": "hull/north/gear_right_front_suspension.png",
+     "x": 723,
+     "y": 546,
+     "width": 94,
+     "height": 96,
+     "unit": "gear_right_front",
+     "state": "suspension",
+     "component": "rightTrackFront,!rightSuspension"
+    },
+    {
+     "file": "hull/north/gear_right_front_broken_suspension.png",
+     "x": 705,
+     "y": 546,
+     "width": 112,
+     "height": 331,
+     "unit": "gear_right_front",
+     "state": "broken_suspension",
+     "component": "!rightTrackFront,!rightSuspension"
+    },
+    {
+     "file": "hull/north/gear_left_front_broken.png",
+     "x": 281,
+     "y": 773,
+     "width": 29,
+     "height": 80,
+     "unit": "gear_left_front",
+     "state": "broken",
+     "component": "!leftTrackFront,leftSuspension"
+    },
+    {
+     "file": "hull/north/gear_left_front_suspension.png",
+     "x": 207,
+     "y": 532,
+     "width": 94,
+     "height": 97,
+     "unit": "gear_left_front",
+     "state": "suspension",
+     "component": "leftTrackFront,!leftSuspension"
+    },
+    {
+     "file": "hull/north/gear_left_front_broken_suspension.png",
+     "x": 207,
+     "y": 532,
+     "width": 103,
+     "height": 321,
+     "unit": "gear_left_front",
+     "state": "broken_suspension",
+     "component": "!leftTrackFront,!leftSuspension"
+    },
+    {
+     "file": "hull/north/gear_right_rear.png",
+     "x": 648,
+     "y": 204,
+     "width": 57,
+     "height": 52,
+     "unit": "gear_right_rear",
+     "component": "rightTrackRear,rightSuspension"
+    },
+    {
+     "file": "hull/north/gear_right_rear_broken.png",
+     "x": 648,
+     "y": 56,
+     "width": 116,
+     "height": 200,
+     "unit": "gear_right_rear",
+     "state": "broken",
+     "component": "!rightTrackRear,rightSuspension"
+    },
+    {
+     "file": "hull/north/gear_right_rear_suspension.png",
+     "x": 648,
+     "y": 204,
+     "width": 182,
+     "height": 248,
+     "unit": "gear_right_rear",
+     "state": "suspension",
+     "component": "rightTrackRear,!rightSuspension"
+    },
+    {
+     "file": "hull/north/gear_right_rear_broken_suspension.png",
+     "x": 648,
+     "y": 56,
+     "width": 182,
+     "height": 396,
+     "unit": "gear_right_rear",
+     "state": "broken_suspension",
+     "component": "!rightTrackRear,!rightSuspension"
+    },
+    {
+     "file": "hull/north/gear_left_rear.png",
+     "x": 319,
+     "y": 204,
+     "width": 57,
+     "height": 52,
+     "unit": "gear_left_rear",
+     "component": "leftTrackRear,leftSuspension"
+    },
+    {
+     "file": "hull/north/gear_left_rear_broken.png",
+     "x": 254,
+     "y": 59,
+     "width": 122,
+     "height": 197,
+     "unit": "gear_left_rear",
+     "state": "broken",
+     "component": "!leftTrackRear,leftSuspension"
+    },
+    {
+     "file": "hull/north/gear_left_rear_suspension.png",
+     "x": 194,
+     "y": 204,
+     "width": 182,
+     "height": 221,
+     "unit": "gear_left_rear",
+     "state": "suspension",
+     "component": "leftTrackRear,!leftSuspension"
+    },
+    {
+     "file": "hull/north/gear_left_rear_broken_suspension.png",
+     "x": 194,
+     "y": 59,
+     "width": 182,
+     "height": 366,
+     "unit": "gear_left_rear",
+     "state": "broken_suspension",
+     "component": "!leftTrackRear,!leftSuspension"
+    },
+    {
+     "file": "hull/north/rear_hatch.png",
+     "x": 501,
+     "y": 351,
+     "width": 124,
+     "height": 98,
+     "unit": "rear_hatch",
+     "component": "cargoHatch"
+    },
+    {
+     "file": "hull/north/rear_hatch_broken.png",
+     "x": 499,
+     "y": 353,
+     "width": 154,
+     "height": 99,
+     "unit": "rear_hatch",
+     "state": "broken",
+     "component": "!cargoHatch"
+    },
+    {
+     "file": "hull/north/float_right.png",
+     "x": 704,
+     "y": 260,
+     "width": 26,
+     "height": 600,
+     "unit": "float_right",
+     "component": "rightFloat"
+    },
+    {
+     "file": "hull/north/float_right_broken.png",
+     "x": 705,
+     "y": 260,
+     "width": 57,
+     "height": 582,
+     "unit": "float_right",
+     "state": "broken",
+     "component": "!rightFloat"
+    },
+    {
+     "file": "hull/north/fuel_right.png",
+     "x": 641,
+     "y": 167,
+     "width": 65,
+     "height": 156,
+     "unit": "fuel_right",
+     "component": "fuelRight"
+    },
+    {
+     "file": "hull/north/fuel_right_broken.png",
+     "x": 640,
+     "y": 167,
+     "width": 86,
+     "height": 125,
+     "unit": "fuel_right",
+     "state": "broken",
+     "component": "!fuelRight"
+    },
+    {
+     "file": "hull/north/float_left.png",
+     "x": 294,
+     "y": 260,
+     "width": 26,
+     "height": 600,
+     "unit": "float_left",
+     "component": "leftFloat"
+    },
+    {
+     "file": "hull/north/float_left_broken.png",
+     "x": 262,
+     "y": 260,
+     "width": 57,
+     "height": 582,
+     "unit": "float_left",
+     "state": "broken",
+     "component": "!leftFloat"
+    },
+    {
+     "file": "hull/north/fuel_left.png",
+     "x": 318,
+     "y": 167,
+     "width": 65,
+     "height": 156,
+     "unit": "fuel_left",
+     "component": "fuelLeft"
+    },
+    {
+     "file": "hull/north/fuel_left_broken.png",
+     "x": 298,
+     "y": 167,
+     "width": 86,
+     "height": 125,
+     "unit": "fuel_left",
+     "state": "broken",
+     "component": "!fuelLeft"
+    },
+    {
+     "file": "hull/north/float_front.png",
+     "x": 376,
+     "y": 839,
+     "width": 272,
+     "height": 41,
+     "unit": "float_front",
+     "component": "frontFloat"
+    },
+    {
+     "file": "hull/north/float_front_broken.png",
+     "x": 376,
+     "y": 839,
+     "width": 272,
+     "height": 50,
+     "unit": "float_front",
+     "state": "broken",
+     "component": "!frontFloat"
+    },
+    {
+     "file": "hull/north/headlight_right.png",
+     "x": 645,
+     "y": 813,
+     "width": 58,
+     "height": 29,
+     "unit": "headlight_right",
+     "component": "rightHeadlight"
+    },
+    {
+     "file": "hull/north/headlight_right_broken.png",
+     "x": 645,
+     "y": 808,
+     "width": 57,
+     "height": 43,
+     "unit": "headlight_right",
+     "state": "broken",
+     "component": "!rightHeadlight"
+    },
+    {
+     "file": "hull/north/headlight_left.png",
+     "x": 319,
+     "y": 815,
+     "width": 86,
+     "height": 27,
+     "unit": "headlight_left",
+     "component": "leftHeadlight"
+    },
+    {
+     "file": "hull/north/headlight_left_broken.png",
+     "x": 322,
+     "y": 808,
+     "width": 57,
+     "height": 43,
+     "unit": "headlight_left",
+     "state": "broken",
+     "component": "!leftHeadlight"
+    }
+   ],
+   "turret_pivot": [
+    512.0,
+    458.279
+   ]
+  },
+  "east": {
+   "layers": [
+    {
+     "file": "hull/east/hull.png",
+     "x": 177,
+     "y": 305,
+     "width": 737,
+     "height": 444,
+     "unit": "hull"
+    },
+    {
+     "file": "hull/east/engine.png",
+     "x": 656,
+     "y": 406,
+     "width": 109,
+     "height": 209,
+     "unit": "engine",
+     "component": "engine+transmission"
+    },
+    {
+     "file": "hull/east/engine_broken.png",
+     "x": 646,
+     "y": 402,
+     "width": 121,
+     "height": 227,
+     "unit": "engine",
+     "state": "broken",
+     "component": "!engine+transmission"
+    },
+    {
+     "file": "hull/east/driver_hatch.png",
+     "x": 639,
+     "y": 626,
+     "width": 121,
+     "height": 94,
+     "unit": "driver_hatch",
+     "component": "driverHatch"
+    },
+    {
+     "file": "hull/east/driver_hatch_broken.png",
+     "x": 643,
+     "y": 620,
+     "width": 112,
+     "height": 101,
+     "unit": "driver_hatch",
+     "state": "broken",
+     "component": "!driverHatch"
+    },
+    {
+     "file": "hull/east/gear_right_front.png",
+     "x": 542,
+     "y": 272,
+     "width": 366,
+     "height": 68,
+     "unit": "gear_right_front",
+     "component": "rightTrackFront,rightSuspension"
+    },
+    {
+     "file": "hull/east/gear_right_front_broken.png",
+     "x": 542,
+     "y": 223,
+     "width": 441,
+     "height": 154,
+     "unit": "gear_right_front",
+     "state": "broken",
+     "component": "!rightTrackFront,rightSuspension"
+    },
+    {
+     "file": "hull/east/gear_right_front_suspension.png",
+     "x": 542,
+     "y": 178,
+     "width": 366,
+     "height": 162,
+     "unit": "gear_right_front",
+     "state": "suspension",
+     "component": "rightTrackFront,!rightSuspension"
+    },
+    {
+     "file": "hull/east/gear_right_front_broken_suspension.png",
+     "x": 542,
+     "y": 178,
+     "width": 441,
+     "height": 199,
+     "unit": "gear_right_front",
+     "state": "broken_suspension",
+     "component": "!rightTrackFront,!rightSuspension"
+    },
+    {
+     "file": "hull/east/gear_left_front_broken.png",
+     "x": 908,
+     "y": 582,
+     "width": 61,
+     "height": 95,
+     "unit": "gear_left_front",
+     "state": "broken",
+     "component": "!leftTrackFront,leftSuspension"
+    },
+    {
+     "file": "hull/east/gear_left_front_broken_suspension.png",
+     "x": 908,
+     "y": 582,
+     "width": 61,
+     "height": 95,
+     "unit": "gear_left_front",
+     "state": "broken_suspension",
+     "component": "!leftTrackFront,!leftSuspension"
+    },
+    {
+     "file": "hull/east/gear_right_rear.png",
+     "x": 206,
+     "y": 272,
+     "width": 392,
+     "height": 98,
+     "unit": "gear_right_rear",
+     "component": "rightTrackRear,rightSuspension"
+    },
+    {
+     "file": "hull/east/gear_right_rear_broken.png",
+     "x": 74,
+     "y": 223,
+     "width": 524,
+     "height": 143,
+     "unit": "gear_right_rear",
+     "state": "broken",
+     "component": "!rightTrackRear,rightSuspension"
+    },
+    {
+     "file": "hull/east/gear_right_rear_suspension.png",
+     "x": 206,
+     "y": 167,
+     "width": 392,
+     "height": 203,
+     "unit": "gear_right_rear",
+     "state": "suspension",
+     "component": "rightTrackRear,!rightSuspension"
+    },
+    {
+     "file": "hull/east/gear_right_rear_broken_suspension.png",
+     "x": 74,
+     "y": 167,
+     "width": 524,
+     "height": 199,
+     "unit": "gear_right_rear",
+     "state": "broken_suspension",
+     "component": "!rightTrackRear,!rightSuspension"
+    },
+    {
+     "file": "hull/east/gear_left_rear_broken.png",
+     "x": 77,
+     "y": 578,
+     "width": 111,
+     "height": 108,
+     "unit": "gear_left_rear",
+     "state": "broken",
+     "component": "!leftTrackRear,leftSuspension"
+    },
+    {
+     "file": "hull/east/gear_left_rear_suspension.png",
+     "x": 352,
+     "y": 746,
+     "width": 15,
+     "height": 3,
+     "unit": "gear_left_rear",
+     "state": "suspension",
+     "component": "leftTrackRear,!leftSuspension"
+    },
+    {
+     "file": "hull/east/gear_left_rear_broken_suspension.png",
+     "x": 77,
+     "y": 578,
+     "width": 290,
+     "height": 171,
+     "unit": "gear_left_rear",
+     "state": "broken_suspension",
+     "component": "!leftTrackRear,!leftSuspension"
+    },
+    {
+     "file": "hull/east/fuel_left.png",
+     "x": 107,
+     "y": 605,
+     "width": 126,
+     "height": 142,
+     "unit": "fuel_left",
+     "component": "fuelLeft"
+    },
+    {
+     "file": "hull/east/fuel_left_broken.png",
+     "x": 100,
+     "y": 605,
+     "width": 105,
+     "height": 164,
+     "unit": "fuel_left",
+     "state": "broken",
+     "component": "!fuelLeft"
+    },
+    {
+     "file": "hull/east/ramp.png",
+     "x": 176,
+     "y": 402,
+     "width": 29,
+     "height": 284,
+     "unit": "ramp",
+     "component": "ramp"
+    },
+    {
+     "file": "hull/east/ramp_broken.png",
+     "x": 140,
+     "y": 373,
+     "width": 65,
+     "height": 313,
+     "unit": "ramp",
+     "state": "broken",
+     "component": "!ramp"
+    },
+    {
+     "file": "hull/east/fuel_right.png",
+     "x": 107,
+     "y": 315,
+     "width": 126,
+     "height": 142,
+     "unit": "fuel_right",
+     "component": "fuelRight"
+    },
+    {
+     "file": "hull/east/fuel_right_broken.png",
+     "x": 100,
+     "y": 315,
+     "width": 121,
+     "height": 141,
+     "unit": "fuel_right",
+     "state": "broken",
+     "component": "!fuelRight"
+    },
+    {
+     "file": "hull/east/rear_hatch.png",
+     "x": 263,
+     "y": 473,
+     "width": 108,
+     "height": 114,
+     "unit": "rear_hatch",
+     "component": "cargoHatch"
+    },
+    {
+     "file": "hull/east/rear_hatch_broken.png",
+     "x": 264,
+     "y": 451,
+     "width": 106,
+     "height": 137,
+     "unit": "rear_hatch",
+     "state": "broken",
+     "component": "!cargoHatch"
+    },
+    {
+     "file": "hull/east/float_right.png",
+     "x": 225,
+     "y": 324,
+     "width": 667,
+     "height": 68,
+     "unit": "float_right",
+     "component": "rightFloat"
+    },
+    {
+     "file": "hull/east/float_right_broken.png",
+     "x": 225,
+     "y": 306,
+     "width": 647,
+     "height": 86,
+     "unit": "float_right",
+     "state": "broken",
+     "component": "!rightFloat"
+    },
+    {
+     "file": "hull/east/float_left.png",
+     "x": 225,
+     "y": 704,
+     "width": 648,
+     "height": 57,
+     "unit": "float_left",
+     "component": "leftFloat"
+    },
+    {
+     "file": "hull/east/float_left_broken.png",
+     "x": 225,
+     "y": 704,
+     "width": 647,
+     "height": 66,
+     "unit": "float_left",
+     "state": "broken",
+     "component": "!leftFloat"
+    },
+    {
+     "file": "hull/east/headlight_left.png",
+     "x": 797,
+     "y": 653,
+     "width": 17,
+     "height": 90,
+     "unit": "headlight_left",
+     "component": "leftHeadlight"
+    },
+    {
+     "file": "hull/east/headlight_left_broken.png",
+     "x": 782,
+     "y": 669,
+     "width": 55,
+     "height": 65,
+     "unit": "headlight_left",
+     "state": "broken",
+     "component": "!leftHeadlight"
+    },
+    {
+     "file": "hull/east/float_front.png",
+     "x": 821,
+     "y": 396,
+     "width": 89,
+     "height": 290,
+     "unit": "float_front",
+     "component": "frontFloat"
+    },
+    {
+     "file": "hull/east/float_front_broken.png",
+     "x": 821,
+     "y": 396,
+     "width": 89,
+     "height": 290,
+     "unit": "float_front",
+     "state": "broken",
+     "component": "!frontFloat"
+    },
+    {
+     "file": "hull/east/headlight_right.png",
+     "x": 782,
+     "y": 385,
+     "width": 32,
+     "height": 68,
+     "unit": "headlight_right",
+     "component": "rightHeadlight"
+    },
+    {
+     "file": "hull/east/headlight_right_broken.png",
+     "x": 782,
+     "y": 378,
+     "width": 55,
+     "height": 70,
+     "unit": "headlight_right",
+     "state": "broken",
+     "component": "!rightHeadlight"
+    }
+   ],
+   "turret_pivot": [
+    503.0,
+    450.19
+   ]
+  },
+  "south": {
+   "layers": [
+    {
+     "file": "hull/south/hull.png",
+     "x": 309,
+     "y": 130,
+     "width": 407,
+     "height": 739,
+     "unit": "hull"
+    },
+    {
+     "file": "hull/south/fuel_right.png",
+     "x": 318,
+     "y": 824,
+     "width": 65,
+     "height": 112,
+     "unit": "fuel_right",
+     "component": "fuelRight"
+    },
+    {
+     "file": "hull/south/fuel_right_broken.png",
+     "x": 298,
+     "y": 849,
+     "width": 86,
+     "height": 63,
+     "unit": "fuel_right",
+     "state": "broken",
+     "component": "!fuelRight"
+    },
+    {
+     "file": "hull/south/fuel_left.png",
+     "x": 641,
+     "y": 824,
+     "width": 65,
+     "height": 112,
+     "unit": "fuel_left",
+     "component": "fuelLeft"
+    },
+    {
+     "file": "hull/south/fuel_left_broken.png",
+     "x": 640,
+     "y": 849,
+     "width": 86,
+     "height": 63,
+     "unit": "fuel_left",
+     "state": "broken",
+     "component": "!fuelLeft"
+    },
+    {
+     "file": "hull/south/ramp.png",
+     "x": 386,
+     "y": 734,
+     "width": 252,
+     "height": 141,
+     "unit": "ramp",
+     "component": "ramp"
+    },
+    {
+     "file": "hull/south/ramp_broken.png",
+     "x": 386,
+     "y": 734,
+     "width": 252,
+     "height": 145,
+     "unit": "ramp",
+     "state": "broken",
+     "component": "!ramp"
+    },
+    {
+     "file": "hull/south/engine.png",
+     "x": 323,
+     "y": 345,
+     "width": 235,
+     "height": 99,
+     "unit": "engine",
+     "component": "engine+transmission"
+    },
+    {
+     "file": "hull/south/engine_broken.png",
+     "x": 322,
+     "y": 344,
+     "width": 250,
+     "height": 114,
+     "unit": "engine",
+     "state": "broken",
+     "component": "!engine+transmission"
+    },
+    {
+     "file": "hull/south/driver_hatch.png",
+     "x": 564,
+     "y": 356,
+     "width": 103,
+     "height": 111,
+     "unit": "driver_hatch",
+     "component": "driverHatch"
+    },
+    {
+     "file": "hull/south/driver_hatch_broken.png",
+     "x": 553,
+     "y": 360,
+     "width": 113,
+     "height": 103,
+     "unit": "driver_hatch",
+     "state": "broken",
+     "component": "!driverHatch"
+    },
+    {
+     "file": "hull/south/headlight_right.png",
+     "x": 321,
+     "y": 284,
+     "width": 58,
+     "height": 48,
+     "unit": "headlight_right",
+     "component": "rightHeadlight"
+    },
+    {
+     "file": "hull/south/headlight_right_broken.png",
+     "x": 322,
+     "y": 253,
+     "width": 57,
+     "height": 71,
+     "unit": "headlight_right",
+     "state": "broken",
+     "component": "!rightHeadlight"
+    },
+    {
+     "file": "hull/south/headlight_left.png",
+     "x": 619,
+     "y": 284,
+     "width": 86,
+     "height": 27,
+     "unit": "headlight_left",
+     "component": "leftHeadlight"
+    },
+    {
+     "file": "hull/south/headlight_left_broken.png",
+     "x": 645,
+     "y": 253,
+     "width": 57,
+     "height": 71,
+     "unit": "headlight_left",
+     "state": "broken",
+     "component": "!leftHeadlight"
+    },
+    {
+     "file": "hull/south/gear_right_front.png",
+     "x": 315,
+     "y": 131,
+     "width": 61,
+     "height": 16,
+     "unit": "gear_right_front",
+     "component": "rightTrackFront,rightSuspension"
+    },
+    {
+     "file": "hull/south/gear_right_front_broken.png",
+     "x": 260,
+     "y": 26,
+     "width": 116,
+     "height": 121,
+     "unit": "gear_right_front",
+     "state": "broken",
+     "component": "!rightTrackFront,rightSuspension"
+    },
+    {
+     "file": "hull/south/gear_right_front_suspension.png",
+     "x": 207,
+     "y": 131,
+     "width": 169,
+     "height": 240,
+     "unit": "gear_right_front",
+     "state": "suspension",
+     "component": "rightTrackFront,!rightSuspension"
+    },
+    {
+     "file": "hull/south/gear_right_front_broken_suspension.png",
+     "x": 207,
+     "y": 26,
+     "width": 169,
+     "height": 345,
+     "unit": "gear_right_front",
+     "state": "broken_suspension",
+     "component": "!rightTrackFront,!rightSuspension"
+    },
+    {
+     "file": "hull/south/gear_left_front.png",
+     "x": 648,
+     "y": 131,
+     "width": 61,
+     "height": 16,
+     "unit": "gear_left_front",
+     "component": "leftTrackFront,leftSuspension"
+    },
+    {
+     "file": "hull/south/gear_left_front_broken.png",
+     "x": 648,
+     "y": 39,
+     "width": 95,
+     "height": 108,
+     "unit": "gear_left_front",
+     "state": "broken",
+     "component": "!leftTrackFront,leftSuspension"
+    },
+    {
+     "file": "hull/south/gear_left_front_suspension.png",
+     "x": 648,
+     "y": 131,
+     "width": 169,
+     "height": 253,
+     "unit": "gear_left_front",
+     "state": "suspension",
+     "component": "leftTrackFront,!leftSuspension"
+    },
+    {
+     "file": "hull/south/gear_left_front_broken_suspension.png",
+     "x": 648,
+     "y": 39,
+     "width": 169,
+     "height": 345,
+     "unit": "gear_left_front",
+     "state": "broken_suspension",
+     "component": "!leftTrackFront,!leftSuspension"
+    },
+    {
+     "file": "hull/south/gear_right_rear_broken.png",
+     "x": 260,
+     "y": 724,
+     "width": 59,
+     "height": 123,
+     "unit": "gear_right_rear",
+     "state": "broken",
+     "component": "!rightTrackRear,rightSuspension"
+    },
+    {
+     "file": "hull/south/gear_right_rear_suspension.png",
+     "x": 194,
+     "y": 504,
+     "width": 116,
+     "height": 166,
+     "unit": "gear_right_rear",
+     "state": "suspension",
+     "component": "rightTrackRear,!rightSuspension"
+    },
+    {
+     "file": "hull/south/gear_right_rear_broken_suspension.png",
+     "x": 194,
+     "y": 504,
+     "width": 125,
+     "height": 343,
+     "unit": "gear_right_rear",
+     "state": "broken_suspension",
+     "component": "!rightTrackRear,!rightSuspension"
+    },
+    {
+     "file": "hull/south/gear_left_rear_broken.png",
+     "x": 705,
+     "y": 731,
+     "width": 65,
+     "height": 113,
+     "unit": "gear_left_rear",
+     "state": "broken",
+     "component": "!leftTrackRear,leftSuspension"
+    },
+    {
+     "file": "hull/south/gear_left_rear_suspension.png",
+     "x": 714,
+     "y": 547,
+     "width": 116,
+     "height": 96,
+     "unit": "gear_left_rear",
+     "state": "suspension",
+     "component": "leftTrackRear,!leftSuspension"
+    },
+    {
+     "file": "hull/south/gear_left_rear_broken_suspension.png",
+     "x": 705,
+     "y": 547,
+     "width": 125,
+     "height": 297,
+     "unit": "gear_left_rear",
+     "state": "broken_suspension",
+     "component": "!leftTrackRear,!leftSuspension"
+    },
+    {
+     "file": "hull/south/rear_hatch.png",
+     "x": 399,
+     "y": 701,
+     "width": 124,
+     "height": 99,
+     "unit": "rear_hatch",
+     "component": "cargoHatch"
+    },
+    {
+     "file": "hull/south/rear_hatch_broken.png",
+     "x": 371,
+     "y": 704,
+     "width": 154,
+     "height": 99,
+     "unit": "rear_hatch",
+     "state": "broken",
+     "component": "!cargoHatch"
+    },
+    {
+     "file": "hull/south/float_right.png",
+     "x": 294,
+     "y": 176,
+     "width": 26,
+     "height": 647,
+     "unit": "float_right",
+     "component": "rightFloat"
+    },
+    {
+     "file": "hull/south/float_right_broken.png",
+     "x": 262,
+     "y": 194,
+     "width": 57,
+     "height": 629,
+     "unit": "float_right",
+     "state": "broken",
+     "component": "!rightFloat"
+    },
+    {
+     "file": "hull/south/float_left.png",
+     "x": 704,
+     "y": 176,
+     "width": 26,
+     "height": 647,
+     "unit": "float_left",
+     "component": "leftFloat"
+    },
+    {
+     "file": "hull/south/float_left_broken.png",
+     "x": 705,
+     "y": 194,
+     "width": 57,
+     "height": 629,
+     "unit": "float_left",
+     "state": "broken",
+     "component": "!leftFloat"
+    },
+    {
+     "file": "hull/south/float_front.png",
+     "x": 376,
+     "y": 164,
+     "width": 272,
+     "height": 122,
+     "unit": "float_front",
+     "component": "frontFloat"
+    },
+    {
+     "file": "hull/south/float_front_broken.png",
+     "x": 376,
+     "y": 164,
+     "width": 272,
+     "height": 122,
+     "unit": "float_front",
+     "state": "broken",
+     "component": "!frontFloat"
+    }
+   ],
+   "turret_pivot": [
+    512.0,
+    442.101
+   ]
+  },
+  "west": {
+   "layers": [
+    {
+     "file": "hull/west/hull.png",
+     "x": 110,
+     "y": 305,
+     "width": 737,
+     "height": 444,
+     "unit": "hull"
+    },
+    {
+     "file": "hull/west/gear_right_front_broken.png",
+     "x": 41,
+     "y": 582,
+     "width": 75,
+     "height": 98,
+     "unit": "gear_right_front",
+     "state": "broken",
+     "component": "!rightTrackFront,rightSuspension"
+    },
+    {
+     "file": "hull/west/gear_right_front_broken_suspension.png",
+     "x": 41,
+     "y": 582,
+     "width": 75,
+     "height": 98,
+     "unit": "gear_right_front",
+     "state": "broken_suspension",
+     "component": "!rightTrackFront,!rightSuspension"
+    },
+    {
+     "file": "hull/west/gear_left_front.png",
+     "x": 116,
+     "y": 272,
+     "width": 366,
+     "height": 68,
+     "unit": "gear_left_front",
+     "component": "leftTrackFront,leftSuspension"
+    },
+    {
+     "file": "hull/west/gear_left_front_broken.png",
+     "x": 55,
+     "y": 241,
+     "width": 427,
+     "height": 136,
+     "unit": "gear_left_front",
+     "state": "broken",
+     "component": "!leftTrackFront,leftSuspension"
+    },
+    {
+     "file": "hull/west/gear_left_front_suspension.png",
+     "x": 116,
+     "y": 178,
+     "width": 366,
+     "height": 162,
+     "unit": "gear_left_front",
+     "state": "suspension",
+     "component": "leftTrackFront,!leftSuspension"
+    },
+    {
+     "file": "hull/west/gear_left_front_broken_suspension.png",
+     "x": 55,
+     "y": 178,
+     "width": 427,
+     "height": 199,
+     "unit": "gear_left_front",
+     "state": "broken_suspension",
+     "component": "!leftTrackFront,!leftSuspension"
+    },
+    {
+     "file": "hull/west/gear_right_rear_broken.png",
+     "x": 836,
+     "y": 580,
+     "width": 114,
+     "height": 100,
+     "unit": "gear_right_rear",
+     "state": "broken",
+     "component": "!rightTrackRear,rightSuspension"
+    },
+    {
+     "file": "hull/west/gear_right_rear_suspension.png",
+     "x": 687,
+     "y": 746,
+     "width": 15,
+     "height": 3,
+     "unit": "gear_right_rear",
+     "state": "suspension",
+     "component": "rightTrackRear,!rightSuspension"
+    },
+    {
+     "file": "hull/west/gear_right_rear_broken_suspension.png",
+     "x": 687,
+     "y": 580,
+     "width": 263,
+     "height": 169,
+     "unit": "gear_right_rear",
+     "state": "broken_suspension",
+     "component": "!rightTrackRear,!rightSuspension"
+    },
+    {
+     "file": "hull/west/fuel_right.png",
+     "x": 791,
+     "y": 605,
+     "width": 126,
+     "height": 142,
+     "unit": "fuel_right",
+     "component": "fuelRight"
+    },
+    {
+     "file": "hull/west/fuel_right_broken.png",
+     "x": 819,
+     "y": 605,
+     "width": 105,
+     "height": 164,
+     "unit": "fuel_right",
+     "state": "broken",
+     "component": "!fuelRight"
+    },
+    {
+     "file": "hull/west/ramp.png",
+     "x": 819,
+     "y": 402,
+     "width": 29,
+     "height": 284,
+     "unit": "ramp",
+     "component": "ramp"
+    },
+    {
+     "file": "hull/west/ramp_broken.png",
+     "x": 819,
+     "y": 402,
+     "width": 65,
+     "height": 284,
+     "unit": "ramp",
+     "state": "broken",
+     "component": "!ramp"
+    },
+    {
+     "file": "hull/west/gear_left_rear.png",
+     "x": 426,
+     "y": 272,
+     "width": 392,
+     "height": 98,
+     "unit": "gear_left_rear",
+     "component": "leftTrackRear,leftSuspension"
+    },
+    {
+     "file": "hull/west/gear_left_rear_broken.png",
+     "x": 426,
+     "y": 218,
+     "width": 521,
+     "height": 148,
+     "unit": "gear_left_rear",
+     "state": "broken",
+     "component": "!leftTrackRear,leftSuspension"
+    },
+    {
+     "file": "hull/west/gear_left_rear_suspension.png",
+     "x": 426,
+     "y": 167,
+     "width": 392,
+     "height": 203,
+     "unit": "gear_left_rear",
+     "state": "suspension",
+     "component": "leftTrackRear,!leftSuspension"
+    },
+    {
+     "file": "hull/west/gear_left_rear_broken_suspension.png",
+     "x": 426,
+     "y": 167,
+     "width": 521,
+     "height": 199,
+     "unit": "gear_left_rear",
+     "state": "broken_suspension",
+     "component": "!leftTrackRear,!leftSuspension"
+    },
+    {
+     "file": "hull/west/fuel_left.png",
+     "x": 791,
+     "y": 315,
+     "width": 126,
+     "height": 142,
+     "unit": "fuel_left",
+     "component": "fuelLeft"
+    },
+    {
+     "file": "hull/west/fuel_left_broken.png",
+     "x": 803,
+     "y": 315,
+     "width": 121,
+     "height": 141,
+     "unit": "fuel_left",
+     "state": "broken",
+     "component": "!fuelLeft"
+    },
+    {
+     "file": "hull/west/rear_hatch.png",
+     "x": 653,
+     "y": 565,
+     "width": 108,
+     "height": 113,
+     "unit": "rear_hatch",
+     "component": "cargoHatch"
+    },
+    {
+     "file": "hull/west/rear_hatch_broken.png",
+     "x": 654,
+     "y": 563,
+     "width": 106,
+     "height": 142,
+     "unit": "rear_hatch",
+     "state": "broken",
+     "component": "!cargoHatch"
+    },
+    {
+     "file": "hull/west/float_right.png",
+     "x": 149,
+     "y": 701,
+     "width": 650,
+     "height": 60,
+     "unit": "float_right",
+     "component": "rightFloat"
+    },
+    {
+     "file": "hull/west/float_right_broken.png",
+     "x": 152,
+     "y": 701,
+     "width": 647,
+     "height": 69,
+     "unit": "float_right",
+     "state": "broken",
+     "component": "!rightFloat"
+    },
+    {
+     "file": "hull/west/engine.png",
+     "x": 259,
+     "y": 531,
+     "width": 109,
+     "height": 221,
+     "unit": "engine",
+     "component": "engine+transmission"
+    },
+    {
+     "file": "hull/west/engine_broken.png",
+     "x": 257,
+     "y": 519,
+     "width": 121,
+     "height": 230,
+     "unit": "engine",
+     "state": "broken",
+     "component": "!engine+transmission"
+    },
+    {
+     "file": "hull/west/driver_hatch.png",
+     "x": 264,
+     "y": 440,
+     "width": 121,
+     "height": 94,
+     "unit": "driver_hatch",
+     "component": "driverHatch"
+    },
+    {
+     "file": "hull/west/driver_hatch_broken.png",
+     "x": 269,
+     "y": 443,
+     "width": 112,
+     "height": 103,
+     "unit": "driver_hatch",
+     "state": "broken",
+     "component": "!driverHatch"
+    },
+    {
+     "file": "hull/west/headlight_right.png",
+     "x": 210,
+     "y": 679,
+     "width": 32,
+     "height": 62,
+     "unit": "headlight_right",
+     "component": "rightHeadlight"
+    },
+    {
+     "file": "hull/west/headlight_right_broken.png",
+     "x": 187,
+     "y": 671,
+     "width": 55,
+     "height": 63,
+     "unit": "headlight_right",
+     "state": "broken",
+     "component": "!rightHeadlight"
+    },
+    {
+     "file": "hull/west/float_left.png",
+     "x": 132,
+     "y": 324,
+     "width": 667,
+     "height": 68,
+     "unit": "float_left",
+     "component": "leftFloat"
+    },
+    {
+     "file": "hull/west/float_left_broken.png",
+     "x": 152,
+     "y": 306,
+     "width": 647,
+     "height": 86,
+     "unit": "float_left",
+     "state": "broken",
+     "component": "!leftFloat"
+    },
+    {
+     "file": "hull/west/float_front.png",
+     "x": 114,
+     "y": 396,
+     "width": 89,
+     "height": 290,
+     "unit": "float_front",
+     "component": "frontFloat"
+    },
+    {
+     "file": "hull/west/float_front_broken.png",
+     "x": 114,
+     "y": 396,
+     "width": 89,
+     "height": 290,
+     "unit": "float_front",
+     "state": "broken",
+     "component": "!frontFloat"
+    },
+    {
+     "file": "hull/west/headlight_left.png",
+     "x": 210,
+     "y": 383,
+     "width": 17,
+     "height": 91,
+     "unit": "headlight_left",
+     "component": "leftHeadlight"
+    },
+    {
+     "file": "hull/west/headlight_left_broken.png",
+     "x": 187,
+     "y": 378,
+     "width": 55,
+     "height": 70,
+     "unit": "headlight_left",
+     "state": "broken",
+     "component": "!leftHeadlight"
+    }
+   ],
+   "turret_pivot": [
+    521.0,
+    450.19
+   ]
+  },
+  "turret": {
+   "layers": [
+    {
+     "file": "turret/turret.png",
+     "x": 394,
+     "y": 394,
+     "width": 232,
+     "height": 253,
+     "unit": "turret"
+    },
+    {
+     "file": "turret/radar.png",
+     "x": 590,
+     "y": 431,
+     "width": 130,
+     "height": 113,
+     "unit": "radar",
+     "component": "rangeRadar"
+    },
+    {
+     "file": "turret/radar_broken.png",
+     "x": 590,
+     "y": 422,
+     "width": 128,
+     "height": 91,
+     "unit": "radar",
+     "state": "broken",
+     "component": "!rangeRadar"
+    },
+    {
+     "file": "turret/barrels.png",
+     "x": 509,
+     "y": 629,
+     "width": 26,
+     "height": 216,
+     "unit": "barrels",
+     "component": "m168"
+    },
+    {
+     "file": "turret/barrels_broken.png",
+     "x": 505,
+     "y": 629,
+     "width": 65,
+     "height": 202,
+     "unit": "barrels",
+     "state": "broken",
+     "component": "!m168"
+    },
+    {
+     "file": "turret/barrels_spin1.png",
+     "x": 508,
+     "y": 629,
+     "width": 28,
+     "height": 216,
+     "unit": "barrels",
+     "state": "spin1",
+     "component": "m168"
+    },
+    {
+     "file": "turret/barrels_spin2.png",
+     "x": 509,
+     "y": 629,
+     "width": 26,
+     "height": 216,
+     "unit": "barrels",
+     "state": "spin2",
+     "component": "m168"
+    },
+    {
+     "file": "turret/barrels_spin3.png",
+     "x": 508,
+     "y": 629,
+     "width": 28,
+     "height": 216,
+     "unit": "barrels",
+     "state": "spin3",
+     "component": "m168"
+    },
+    {
+     "file": "turret/feed.png",
+     "x": 435,
+     "y": 491,
+     "width": 54,
+     "height": 104,
+     "unit": "feed",
+     "component": "ammoFeed"
+    },
+    {
+     "file": "turret/feed_broken.png",
+     "x": 429,
+     "y": 491,
+     "width": 58,
+     "height": 104,
+     "unit": "feed",
+     "state": "broken",
+     "component": "!ammoFeed"
+    },
+    {
+     "file": "turret/gun.png",
+     "x": 461,
+     "y": 475,
+     "width": 122,
+     "height": 187,
+     "unit": "gun",
+     "component": "m168"
+    },
+    {
+     "file": "turret/gun_broken.png",
+     "x": 461,
+     "y": 519,
+     "width": 126,
+     "height": 143,
+     "unit": "gun",
+     "state": "broken",
+     "component": "!m168"
+    },
+    {
+     "file": "turret/sight.png",
+     "x": 479,
+     "y": 491,
+     "width": 85,
+     "height": 101,
+     "unit": "sight",
+     "component": "gunnerSight"
+    },
+    {
+     "file": "turret/sight_broken.png",
+     "x": 488,
+     "y": 512,
+     "width": 85,
+     "height": 69,
+     "unit": "sight",
+     "state": "broken",
+     "component": "!gunnerSight"
+    }
+   ]
+  }
+ },
+ "muzzle_cells": {
+  "m168": [
+   0.04925,
+   1.65373
+  ],
+  "note": "right and forward of the turret axis, turret pointing north"
+ }
+}
