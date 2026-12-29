@@ -166,6 +166,168 @@ def height_values(mesh, part, style, pose=None):
     return values
 
 
+def vector_part(part, style):
+    """True when style `vector_paint` colours this part. Colour-rule exceptions keep the existing
+    rules: unpainted roles (rubber, track, metal, optics, recess), highlight accents, grille/grid
+    patterns, fixed `rgb`, and any part with `"vector_paint": false`."""
+    if "vector_paint" not in style or part.get("vector_paint") is False:
+        return False
+    if any(k in part for k in ("accent", "grille", "grid", "rgb")):
+        return False
+    return part["role"] in style["vector_paint"].get("roles", ["paint", "hatch", "equipment"])
+
+
+def vector_values(entries, occluders, style):
+    """VectorTrace paint (style `vector_paint`) over every painted part at once.
+
+    The colour rules measured from the hand-traced MH-60 (ArtSource/VectorTrace/rules.py, README
+    "자동 규칙"), applied to the vehicle's painted faces instead of a textured airframe:
+    1. Face patches: faces of one part joined across edges bending less than `crease_deg` (15).
+       Patches under `min_area_m2` merge into the same-part neighbour with the longest shared edge
+       (VectorTrace 60 px^2 at 50.3 px/m on 1024 = 0.0237 m^2).
+    2. Roof = area-weighted 80th percentile height of up-facing (normal z > .9) faces that see the sky.
+    3. Tone by patch height / roof (rules.tone_by_roof), pulled toward touching patches (harmonise,
+       shared-edge weighted, across parts), no dark-light-dark vertical sandwich, snapped to the
+       hand trace's 19 TAN fills.
+    4. Display value: with `value_range` [low, high] the TAN palette's darkest..lightest luminance
+       maps linearly onto it (wider contrast than the hand trace, same order and steps); otherwise
+       TAN luminance x `roof_value` / roof-level TAN luminance (the hand trace's brightness ratios).
+    Called once per `groups` entry (e.g. hull, turret): each group has its own roof, patches and
+    neighbours, and only its own meshes hide the sky.
+    entries: [(part, mesh, pose)]. occluders: [(mesh, pose)] that can hide the sky.
+    Returns (per-entry face value lists, report)."""
+    from collections import defaultdict
+    from mathutils.bvhtree import BVHTree
+    import numpy as np
+    sys.path.insert(0, str(ROOT.parent/"VectorTrace"))
+    import rules
+    spec = style["vector_paint"]
+    params = {k: spec[k] for k in ("tone_by_roof", "tan_palette", "harmonise", "harmonise_iterations",
+                                   "sandwich_gap_m", "sandwich_min_step") if k in spec}
+    t = {**rules.DEFAULTS, **params}
+    limit = math.cos(math.radians(spec.get("crease_deg", 15)))
+    min_area = spec.get("min_area_m2", 60/50.3**2)
+    key = lambda co: tuple(round(c, 5) for c in co)
+    owner, area, cz, nz, normal, offsets = [], [], [], [], [], []
+    edge_faces, edge_length = defaultdict(list), {}
+    for k, (part, mesh, pose) in enumerate(entries):
+        offsets.append(len(owner))
+        turn = pose.to_3x3()
+        verts = [pose @ v.co for v in mesh.vertices]
+        for poly in mesh.polygons:
+            g = len(owner)
+            owner.append(k)
+            area.append(poly.area)
+            cz.append((pose @ poly.center).z)
+            n = (turn @ poly.normal).normalized()
+            normal.append(n)
+            nz.append(n.z)
+            ids = list(poly.vertices)
+            for a, b in zip(ids, ids[1:]+ids[:1]):
+                e = tuple(sorted((key(verts[a]), key(verts[b]))))
+                edge_faces[e].append(g)
+                edge_length[e] = (verts[a]-verts[b]).length
+    n_faces = len(owner)
+    parent = list(range(n_faces))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    for faces in edge_faces.values():
+        for i in range(len(faces)):
+            for j in range(i+1, len(faces)):
+                a, b = faces[i], faces[j]
+                if owner[a] == owner[b] and normal[a].dot(normal[b]) >= limit:
+                    ra, rb = find(a), find(b)
+                    if ra != rb:
+                        parent[rb] = ra
+
+    def borders():
+        shared = defaultdict(float)
+        for e, faces in edge_faces.items():
+            roots = sorted({find(f) for f in faces})
+            for i in range(len(roots)):
+                for j in range(i+1, len(roots)):
+                    shared[(roots[i], roots[j])] += edge_length[e]
+        return shared
+    # Small patches merge into the same-part neighbour with the longest shared edge (smallest first).
+    for _ in range(6):
+        sizes = defaultdict(float)
+        for f in range(n_faces):
+            sizes[find(f)] += area[f]
+        small = {r for r, s in sizes.items() if s < min_area}
+        best = {}
+        for (a, b), s in borders().items():
+            if owner[a] != owner[b]:
+                continue
+            for x, y in ((a, b), (b, a)):
+                if x in small and s > best.get(x, (0, None))[0]:
+                    best[x] = (s, y)
+        merged = 0
+        for r in sorted(best, key=lambda r: sizes[r]):
+            x, y = find(r), find(best[r][1])
+            if x != y:
+                parent[x] = y
+                merged += 1
+        if not merged:
+            break
+    region = [find(f) for f in range(n_faces)]
+    members = defaultdict(list)
+    for f, r in enumerate(region):
+        members[r].append(f)
+    ids = sorted(members)
+
+    def wmedian(v, w):
+        o = np.argsort(v)
+        c = np.cumsum(np.asarray(w)[o])
+        return float(np.asarray(v)[o][min(len(v)-1, np.searchsorted(c, c[-1]/2))])
+    heights = [wmedian([cz[f] for f in members[r]], [area[f] for f in members[r]]) for r in ids]
+    areas = [sum(area[f] for f in members[r]) for r in ids]
+    # Roof from sky-facing up faces (the hull deck under the turret does not count).
+    points, polys = [], []
+    for mesh, pose in occluders:
+        base = len(points)
+        points += [pose @ v.co for v in mesh.vertices]
+        polys += [[base+i for i in p.vertices] for p in mesh.polygons]
+    tree = BVHTree.FromPolygons(points, polys, epsilon=0.0)
+    seen = np.zeros(n_faces)
+    for k, (part, mesh, pose) in enumerate(entries):
+        for poly in mesh.polygons:
+            g = offsets[k]+poly.index
+            if nz[g] > .9 and tree.ray_cast((pose @ poly.center)+Vector((0, 0, 1e-3)), Vector((0, 0, 1)))[0] is None:
+                seen[g] = area[g]
+    roof = spec.get("roof_m") or rules.roof_height(np.array(cz), np.array(nz), seen)
+    shared = borders()
+    pairs = np.array(list(shared.keys()), dtype=int).reshape(-1, 2)
+    weights = np.array(list(shared.values()))
+    flat = np.full(len(ids), 50.0)  # no texture: every face here is paint (unpainted materials are exception parts)
+    colours = rules.colour_regions(np.array(ids), flat, np.array(heights), np.array(areas), pairs, weights,
+                                   roof, 50.0, params)
+    tone = np.array(t["tone_by_roof"])
+    roof_lum = float(tone[max(0, int(np.searchsorted(tone[:, 0], 1.0, side="right"))-1), 1])
+    if "value_range" in spec:
+        low, high = spec["value_range"]
+        lums = [rules.hex_lum(h) for h in t["tan_palette"]]
+        scale = (high-low)/(max(lums)-min(lums))
+        to_value = lambda lum: low+(lum-min(lums))*scale
+    else:
+        scale = spec["roof_value"]/roof_lum
+        to_value = lambda lum: lum*scale
+    value_of = {r: int(round(to_value(rules.hex_lum(colours[r])))) for r in ids}
+    out = [[value_of[region[offsets[k]+p.index]] for p in mesh.polygons] for k, (part, mesh, pose) in enumerate(entries)]
+    hist = Counter()
+    for r, a in zip(ids, areas):
+        hist[value_of[r]] += a
+    report = {"roof_m": roof, "roof_value": int(round(to_value(roof_lum))), "roof_tan_luminance": roof_lum,
+              "scale": scale, "value_range": spec.get("value_range"),
+              "faces": n_faces, "patches": len(ids), "patch_borders": len(shared),
+              "area_m2_by_value": {str(v): round(a, 4) for v, a in sorted(hist.items())},
+              "rules": "ArtSource/VectorTrace/rules.py colour_regions (height/roof tone, harmonise, no sandwich)"}
+    return out, report
+
+
 def simplify_mesh(obj, part, style):
     """Opt-in polygon reduction (style `simplify`, per-part override or false).
 
@@ -482,6 +644,55 @@ def build(profile_path):
         return matrix
     objects, cache, paint_report = {}, {}, {}
     omitted, replaced, boxes, simplified = [], [], [], []
+    deferred, vector_parts, vector_report = [], [], None
+
+    def paint_part(part, obj, mesh, face_ids, preset, vector=False):
+        """Face materials from the part rules, or from `preset` values (height / vector paint)."""
+        slots, distribution, upward, walls = {}, Counter(), [], []
+        min_wall = style.get("min_wall_height", .03)
+        for poly in mesh.polygons:
+            value = value_for(poly.normal, part, levels[part["id"]], style)
+            if preset is not None:
+                value = preset[poly.index]
+            # Sub-pixel strips (plate edges, bevels) take the part's top colour instead of
+            # drawing hairline seams across flat armour (style section 4).
+            elif -.25 <= poly.normal.z < .78 and "accent" not in part and part["mode"] in {"armor", "two_tone"}:
+                zs = [(obj.matrix_world @ mesh.vertices[v].co).z for v in poly.vertices]
+                if max(zs)-min(zs) < min_wall:
+                    value = levels[part["id"]] if part["mode"] == "two_tone" else value_for(Vector((0, 0, 1)), part, levels[part["id"]], style)
+            if not style["minimum"] <= value <= style["maximum"]:
+                raise ValueError(f"Paint outside range: {part['id']} = {value}; fix its planes")
+            rgb = tuple(part["rgb"]) if "rgb" in part else paint_rgb(value, part["role"], {**style, "tint": part["tint"]} if "tint" in part else style)
+            mat = material(rgb, cache)
+            if mat.name not in slots:
+                slots[mat.name] = len(mesh.materials)
+                mesh.materials.append(mat)
+            poly.material_index = slots[mat.name]
+            distribution[value] += 1
+            if poly.normal.z >= .78:
+                upward.append(value)
+            elif poly.normal.z >= -.25:
+                walls.append(value)
+        if "smooth" in part and not vector:
+            if "accent" in part or "grille" in part or "grid" in part:
+                raise ValueError(f"Smooth gradient cannot combine with accent/grille: {part['id']}")
+            face_values = apply_smooth(obj, part, style)
+            distribution, upward, walls = Counter(round(v) for v in face_values), [], []
+            for poly, value in zip(mesh.polygons, face_values):
+                if poly.normal.z >= .78:
+                    upward.append(value)
+                elif poly.normal.z >= -.25:
+                    walls.append(value)
+        objects[part["id"]] = obj
+        paint_report[part["id"]] = {"top": levels[part["id"]], "luminances": dict(distribution),
+                                   "smooth": part.get("smooth"),
+                                   "area": sum(poly.area for poly in mesh.polygons),
+                                   "upward_min_max": [min(upward), max(upward)] if upward else None,
+                                   "wall_min_max": [min(walls), max(walls)] if walls else None,
+                                   "source_faces": len(face_ids)}
+        if vector:
+            paint_report[part["id"]]["vector_paint"] = True
+            vector_parts.append(part["id"])
     for part in profile["parts"]:
         face_ids = selection[part["id"]]
         if part.get("action") == "omit":
@@ -524,56 +735,40 @@ def build(profile_path):
             face = source["faces"][face_id]
             for loop_id, uv_id in zip(poly.loop_indices, face["uv"]):
                 original_uv.data[loop_id].uv = source["uv"][uv_id] if uv_id is not None else (0, 0)
-        slots, distribution, upward, walls = {}, Counter(), [], []
-        min_wall = style.get("min_wall_height", .03)
         by_height = None
         if "height_paint" in style:
             if "accent" in part or "smooth" in part:
                 raise ValueError(f"height_paint replaces accents and smooth gradients; remove them: {part['id']}")
             if part.get("height_paint") or part["role"] in style["height_paint"].get("roles", ["paint", "hatch", "equipment"]):
                 by_height = height_values(mesh, part, style, pose_matrix(part["id"]))
-        for poly in mesh.polygons:
-            value = value_for(poly.normal, part, levels[part["id"]], style)
-            if by_height is not None:
-                value = by_height[poly.index]
-            # Sub-pixel strips (plate edges, bevels) take the part's top colour instead of
-            # drawing hairline seams across flat armour (style section 4).
-            elif -.25 <= poly.normal.z < .78 and "accent" not in part and part["mode"] in {"armor", "two_tone"}:
-                zs = [(obj.matrix_world @ mesh.vertices[v].co).z for v in poly.vertices]
-                if max(zs)-min(zs) < min_wall:
-                    value = levels[part["id"]] if part["mode"] == "two_tone" else value_for(Vector((0, 0, 1)), part, levels[part["id"]], style)
-            if not style["minimum"] <= value <= style["maximum"]:
-                raise ValueError(f"Paint outside range: {part['id']} = {value}; fix its planes")
-            rgb = tuple(part["rgb"]) if "rgb" in part else paint_rgb(value, part["role"], {**style, "tint": part["tint"]} if "tint" in part else style)
-            mat = material(rgb, cache)
-            if mat.name not in slots:
-                slots[mat.name] = len(mesh.materials)
-                mesh.materials.append(mat)
-            poly.material_index = slots[mat.name]
-            distribution[value] += 1
-            if poly.normal.z >= .78:
-                upward.append(value)
-            elif poly.normal.z >= -.25:
-                walls.append(value)
-        if "smooth" in part:
-            if "accent" in part or "grille" in part or "grid" in part:
-                raise ValueError(f"Smooth gradient cannot combine with accent/grille: {part['id']}")
-            face_values = apply_smooth(obj, part, style)
-            distribution, upward, walls = Counter(round(v) for v in face_values), [], []
-            for poly, value in zip(mesh.polygons, face_values):
-                if poly.normal.z >= .78:
-                    upward.append(value)
-                elif poly.normal.z >= -.25:
-                    walls.append(value)
         objects[part["id"]] = obj
-        paint_report[part["id"]] = {"top": levels[part["id"]], "luminances": dict(distribution),
-                                   "smooth": part.get("smooth"),
-                                   "area": sum(poly.area for poly in mesh.polygons),
-                                   "upward_min_max": [min(upward), max(upward)] if upward else None,
-                                   "wall_min_max": [min(walls), max(walls)] if walls else None,
-                                   "source_faces": len(face_ids)}
+        if vector_part(part, style):
+            # VectorTrace paint needs every painted part (roof, touching patches): colour after the loop.
+            deferred.append((part, obj, face_ids))
+            continue
+        paint_part(part, obj, mesh, face_ids, by_height)
+    if deferred:
+        # `groups` paints e.g. hull and turret separately (own roof, patches, neighbours, sky
+        # occlusion); without it the whole vehicle is one group.
+        groups = style["vector_paint"].get("groups") or {"all": sorted({p["layer"] for p in profile["parts"]})}
+        group_of = {layer: g for g, layers in groups.items() for layer in layers}
+        vector_report = {}
+        for g in groups:
+            members = [d for d in deferred if group_of.get(d[0]["layer"]) == g]
+            if not members:
+                continue
+            occluders = [(o.data, pose_matrix(k)) for k, o in objects.items() if group_of.get(o["layer"]) == g]
+            values, vector_report[g] = vector_values([(p, o.data, pose_matrix(p["id"])) for p, o, f in members],
+                                                     occluders, style)
+            for (p, o, f), v in zip(members, values):
+                paint_part(p, o, o.data, f, v, vector=True)
+        missing = [d[0]["id"] for d in deferred if d[0]["layer"] not in group_of]
+        if missing:
+            raise ValueError(f"vector_paint groups leave these painted parts out: {missing[:5]}")
     contact_checks = []
-    for edge in profile["contacts"]:
+    # VectorTrace paint replaces the contact graph (tones follow height and touching patches),
+    # like height_paint; contacts stay recorded in vehicle.json for the other styles.
+    for edge in ([] if "vector_paint" in style else profile["contacts"]):
         if any("grid" in p for p in profile["parts"] if p["id"] in {edge["lower"], edge["upper"]}):
             raise ValueError("Patterned grid parts are not TAN contact nodes; select their solid support separately")
         lower = paint_report.get(edge["lower"], {}).get("upward_min_max")
@@ -602,7 +797,7 @@ def build(profile_path):
                 raise ValueError(f"'same' contact wall is not a step darker than its base {edge}: "
                                  f"{check['actual_wall_gap']}; darken the mounted part's walls")
         contact_checks.append(check)
-    accents = []
+    accents, accent_warnings = [], []
     total_area = sum(r["area"] for r in paint_report.values())
     for part in profile["parts"]:
         if "accent" not in part or part["id"] not in paint_report:
@@ -612,7 +807,10 @@ def build(profile_path):
         if not base:
             raise ValueError(f"Accent base needs visible upward faces: {part['accent']}")
         gap = top[0]-base[1]
-        if gap < style["contact_step"]-.001:
+        if gap < style["contact_step"]-.001 and "vector_paint" in style:
+            # The accent keeps its existing value; record (not fail) a VectorTrace base it no longer clears.
+            accent_warnings.append({"part": part["id"], "over": part["accent"]["over"], "gap_over_base": gap})
+        elif gap < style["contact_step"]-.001:
             raise ValueError(f"Accent {part['id']} is not a full step above its base: {gap}")
         accents.append({"part": part["id"], "over": part["accent"]["over"], "value": part["accent"]["value"],
                         "gap_over_base": gap, "area": paint_report[part["id"]]["area"], "reason": part["accent"]["reason"]})
@@ -1067,6 +1265,8 @@ def build(profile_path):
               "imported_models": {"specs": profile.get("imported_models", []), "objects": imported,
                                   "repainted_materials": repainted},
               "accents": accents, "accent_area_fraction": accent_fraction,
+              "vector_paint": None if vector_report is None else {**vector_report, "parts": vector_parts,
+                                                                   "accent_gap_warnings": accent_warnings},
               "degenerate_source_faces": degenerate, "source_coordinates_preserved": True,
               "unlit_glb": True, "glb_animation_count": animation_count,
               "mesh_count": len(objects), "paint": paint_report, "contact_checks": contact_checks,
