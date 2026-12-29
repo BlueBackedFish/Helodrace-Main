@@ -7,8 +7,9 @@
 
 ## 커밋 제외 목록
 
-- 다음은 디스크에만 두고 커밋하지 않는다: `ArtSource/`, `.texture/`, `outputs/`, `obj/`, `흑요석/`, `__pycache__/`, 파이썬으로 만든 도구(`Tools/`, 루트의 `*.py`와 `RunTranslationEditor.bat`).
+- 다음은 디스크에만 두고 커밋하지 않는다: `ArtSource/`, `.texture/`, `outputs/`, `obj/`, `Source/Benchmarks/*/Results/`, `흑요석/`, `__pycache__/`, 파이썬으로 만든 도구(`Tools/`, 루트의 `*.py`와 `RunTranslationEditor.bat`).
 - 목록은 `.gitignore`에 있다. `git add -f`로 우회해 넣지 않는다. 제외된 파일도 작업에는 그대로 쓰며, 커밋되지 않는다는 이유로 지우지 않는다.
+- 저장소에는 모드 실행과 공동 작업에 필요한 것만 넣는다. 측정 기록·미리보기·중간 산출물처럼 용량만 늘리는 파일이 새로 생기면 커밋하지 말고 이 목록에 추가한다.
 - `Source/` 안의 파이썬 테스트·검증 스크립트는 제외 대상이 아니다.
 
 ## 텍스트 규칙
