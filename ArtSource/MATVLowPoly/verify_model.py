@@ -5,7 +5,8 @@ import numpy as np
 from mathutils import Matrix
 HERE = os.path.dirname(os.path.abspath(__file__)); D = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else os.path.join(HERE, 'model')
 rep = json.load(open(os.path.join(D, 'report.json'))); bad = list(rep['warnings']); AXIS = {'wheel': 'X', 'hood': 'X'}; n = 0
-KIT = {'radios': ('jammer_', 'whip_base'), 'whips': 'whips', 'spare': 'spare_', 'cover': 'gpk_cover'}; WANT = {'ogpk': ('radios', 'whips', 'spare'), 'cover': tuple(KIT), 'slick': ()}
+KIT = {'gpk': 'gpk_wall', 'radios': ('jammer_', 'whip_base'), 'whips': 'whips', 'spare': 'spare_', 'cover': 'gpk_cover', 'crows': ('crows_ring', 'crows_hatch', 'crows_plinth')}
+WANT = {'ogpk': ('gpk', 'radios', 'whips', 'spare'), 'cover': ('gpk', 'radios', 'whips', 'spare', 'cover'), 'slick': ('gpk',), 'crows': ('radios', 'whips', 'spare', 'crows')}
 for f in sorted(glob.glob(os.path.join(D, 'matv_*.glb'))):
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=f); O = bpy.data.objects; name = os.path.basename(f)[:-4]; variant = name.split('_')[1]; n += 1
     M = [o for o in O if o.type == 'MESH']; t = sum(len(p.vertices) - 2 for o in M for p in o.data.polygons)
@@ -19,7 +20,7 @@ for f in sorted(glob.glob(os.path.join(D, 'matv_*.glb'))):
         e = O[k]; inside = [o for o in M if o in e.children_recursive]; bpy.context.view_layer.update()
         at = np.array(e.matrix_world.translation) / .875
         if abs(at - p).max() > 1e-4: bad.append(f'{name}: {k} pivot {at}')
-        if k == 'gun': continue                                        # empty mount point for a gun that has its own art
+        if k in ('gun', 'crows_mount') or (k == 'turret' and variant == 'crows'): continue      # empty mount points for guns that have their own art; no turret under a CROWS
         if not inside: bad.append(f'{name}: {k} moves nothing'); continue
         other = [o for o in M if o not in inside]; a, b = [world(o) for o in inside], [world(o) for o in other]; keep = e.matrix_world.copy()
         turn = Matrix.Translation(keep.translation) @ Matrix.Rotation(math.radians(30), 4, AXIS.get(k.split('_')[0], 'Z')) @ Matrix.Translation(-keep.translation)

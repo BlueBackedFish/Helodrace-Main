@@ -2,19 +2,22 @@
  "triangles_by_variant": {
   "ogpk": 5806,
   "cover": 5870,
-  "slick": 5190
+  "slick": 5190,
+  "crows": 5502
  },
  "triangles_by_kit": {
+  "gpk": 436,
   "radios": 276,
   "whips": 36,
   "spare": 304,
-  "cover": 64
+  "cover": 64,
+  "crows": 132
  },
  "heaviest_part": [
   "cab",
   302
  ],
- "parts": 153,
+ "parts": 156,
  "texture": 256,
  "bounds_units": [
   [
@@ -43,6 +46,11 @@
    0,
    0.18000000000000005,
    2.98
+  ],
+  "crows_mount": [
+   0,
+   0.1,
+   2.7
   ],
   "hood": [
    0,

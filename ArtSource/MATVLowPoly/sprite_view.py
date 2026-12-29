@@ -5,6 +5,7 @@ CANVAS, CELLS = 1024, 8               # master size in pixels, and how many map 
 PPM = CANVAS / CELLS * 50.25 / 64     # pixels per metre: the map scale of the MH-60M sprites (0.785 cells per metre)
 CENTRE = (0, .05, 1.25)               # vehicle point in the middle of every sprite
 TURRET, GUN = (0, -.38, 2.60), (0, .18, 2.98)       # parts.PIVOT: turret axis and gun pintle (turret facing the nose)
+CROWS = (0, .10, 2.70)                # parts.PIVOT['crows_mount']: axis of the CROWS on its wedge
 s, c = math.sin(math.radians(ELEVATION)), math.cos(math.radians(ELEVATION))
 # direction the nose points on the map: (screen right, screen up)
 VIEWS = {'east': ((0, 1, 0), (-s, 0, c)), 'west': ((0, -1, 0), (s, 0, c)), 'north': ((1, 0, 0), (0, s, c)), 'south': ((-1, 0, 0), (0, -s, c)),

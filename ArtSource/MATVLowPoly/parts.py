@@ -7,8 +7,8 @@ from geom import M, Soup, loft, prism, box, tube, rod, ring, recess, facing, ins
 
 PARTS = []
 AXLE = {'front': 1.965, 'back': -1.965}; HUB = .585; RING = -.38            # wheelbase 3.93 m; RING = y of the turret axis
-PIVOT = {'hull': (0, 0, 0), 'turret': (0, RING, 2.60), 'gun': (0, RING + .56, 2.98), 'hood': (0, 2.93, 1.17)}
-PARENT = {'gun': 'turret'}                                                # every other node hangs from the root; gun = pintle, empty on purpose
+PIVOT = {'hull': (0, 0, 0), 'turret': (0, RING, 2.60), 'gun': (0, RING + .56, 2.98), 'crows_mount': (0, .10, 2.70), 'hood': (0, 2.93, 1.17)}
+PARENT = {'gun': 'turret'}                                                # every other node hangs from the root; gun = pintle, crows_mount = foot of the CROWS; both empty on purpose
 for k, s in (('l', -1), ('r', 1)):
     PIVOT[f'door_front_{k}'] = (s * .88, .66, 1.8); PIVOT[f'door_back_{k}'] = (s * .88, -1.0, 1.8)
     PIVOT[f'steer_{k}'] = (s * .84, AXLE['front'], HUB)
@@ -255,8 +255,8 @@ def outward_check(m):
     for f, _ in m.F:
         for a, b in zip(f, f[1:] + f[:1]): e[a, b] = e.get((a, b), 0) + 1
     assert all(k == 1 and (b, a) in e for (a, b), k in e.items()); return m
-add('gpk_wall', outward_check(gpk()), 'paint:3', 'turret')
-add('gpk_floor', ring((0, RING, 2.63), 'z', .52, .40, .03, 16), 'paint:0', 'turret')
+add('gpk_wall', outward_check(gpk()), 'paint:3', 'turret', 'gpk')
+add('gpk_floor', ring((0, RING, 2.63), 'z', .52, .40, .03, 16), 'paint:0', 'turret', 'gpk')
 
 
 def shield():
@@ -265,8 +265,8 @@ def shield():
     P = [(0, 2.66), (1, 2.66), (1, 3.12), (.80, 3.22), (.28, 3.22), (.28, 3.02), (0, 2.96)]
     at = lambda s, z, d: a + u * s + n * (d - .10 * (z - 2.66)) + np.array((0, 0, z)); m = loft([[at(*p, 0) for p in P], [at(*p, .04) for p in P]]); m.S = {}
     return m, join(loft([[at(*p, d) for p in [(.34, 2.76), (.88, 2.76), (.88, 2.98), (.34, 2.98)]] for d in (-.006, .046)]))
-sh, gl = shield(); pair('gpk_shield', sh, 'paint:4', 'turret'); pair('gpk_shield_glass', gl, 'glass:0', 'turret')
-pair('gpk_arm', box(.20, .26, RING + .44, RING + .68, 2.66, 2.74), 'dark:2', 'turret'); add('gpk_pintle', join(box(-.05, .05, RING + .44, RING + .58, 2.62, 2.92), box(-.09, .09, RING + .40, RING + .62, 2.62, 2.68)), 'dark:2', 'turret')
+sh, gl = shield(); pair('gpk_shield', sh, 'paint:4', 'turret', 'gpk'); pair('gpk_shield_glass', gl, 'glass:0', 'turret', 'gpk')
+pair('gpk_arm', box(.20, .26, RING + .44, RING + .68, 2.66, 2.74), 'dark:2', 'turret', 'gpk'); add('gpk_pintle', join(box(-.05, .05, RING + .44, RING + .58, 2.62, 2.92), box(-.09, .09, RING + .40, RING + .62, 2.62, 2.68)), 'dark:2', 'turret', 'gpk')
 
 
 def cover():
@@ -277,6 +277,11 @@ def cover():
     for i in (2, 4): recess(m, i, .07, .02)
     return m
 add('gpk_cover', cover(), 'paint:3', 'turret', 'cover')
+
+# ---------------------------------------------------------------- roof of the M1277: the ring is plated over, with a low hatch, and the CROWS stands on a wedge ahead of it (README.md: measured on two side views)
+add('crows_ring_cover', tube((0, RING, 2.50), (0, RING, 2.65), [(0, .58), (.85, .58), (1, .555)], 16), 'paint:0', kit='crows')
+add('crows_hatch', box(-.24, .24, -.85, -.43, 2.64, 2.73, ch=.03), 'paint:2', kit='crows')
+add('crows_plinth', prism([(-.27, 2.56), (.34, 2.48), (.31, 2.58), (.21, 2.70), (-.15, 2.70), (-.27, 2.64)], 'x', -.23, .23), 'paint:3', kit='crows')
 
 # ---------------------------------------------------------------- running gear
 for a, y in AXLE.items():

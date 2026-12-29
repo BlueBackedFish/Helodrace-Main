@@ -3,7 +3,7 @@
 `../BearCatG3LowPoly`와 같은 방식의 M-ATV. 2026-12-28 사용자 요청: 받아 둔 모델을 레퍼런스로만 쓰고 **미군 사양으로 조정**한다.
 이 저장소의 `Textures/`와 Def, C#은 건드리지 않았다. 게임 연결은 Lobos Arsenal에 있다.
 
-- 기준 형식: **M1240A1, OGPK 유인 포탑**. 미 육군이 남긴 차량의 정비 기준(하부 방호 키트 포함)이고 사진 자료가 가장 많다. M153 CROWS를 단 M1277은 만들지 않았다.
+- 기준 형식: **M1240A1, OGPK 유인 포탑**. 미 육군이 남긴 차량의 정비 기준(하부 방호 키트 포함)이고 사진 자료가 가장 많다. 2026-12-29에 M153 CROWS를 단 M1277의 지붕(`crows`)을 더했다.
 - 레퍼런스: `Downloads/oshkosh-m-atv.zip`의 `matv.fbx`. 치수만 읽어 `parts.py`에 새로 적었다. 꼭짓점·면·텍스처는 복사하지 않았다.
 - 배율: 원본은 축거 4.207 m로 실차보다 크다. 폭 ×0.90, 길이와 높이 ×0.934로 맞춰 축거 3.93 m가 되게 했다.
 - 규격: 1 m = 0.875 unit, 1 unit = 16 px, 보간 없음. 축(Blender)은 앞 +Y, 우현 +X, 위 +Z, 원점은 두 차축 사이 지면이다.
@@ -75,13 +75,16 @@ python ArtSource/MATVLowPoly/compare_sheet.py ArtSource/MATVLowPoly/sprite ArtSo
 | `ogpk` | O | O | O | | 5,806 |
 | `cover` | O | O | O | O | 5,870 |
 | `slick` | | | | | 5,190 |
+| `crows` | O | O | O | | 5,502 |
+
+`crows`는 유인 포탑을 빼고 링을 덮개로 막은 M1277 지붕이다. CROWS 자체는 모델에 없고 빈 노드 `crows_mount`만 있다.
 
 ## 움직이는 부분
 
 - 문 `door_front_l/r`(앞쪽 경첩), `door_back_l/r`(뒤쪽 경첩)은 Z축. 안에 실내가 있다. 보닛 `hood`는 X축이고 앞으로 넘어간다.
 - 포탑 `turret`은 Z축 (0, -0.38, 2.60) m. 그 아래 `gun`은 빈 총 거치점 (0, 0.18, 2.98) m이다.
 - 조향 `steer_l/r`(Z)이 앞바퀴 `wheel_front_l/r`(X)을 싣는다. 뒷바퀴는 `wheel_back_l/r`(X).
-- CROWS를 얹는다면 같은 지붕 링 중심에 둔다. 사진에서는 받침이 더 앞(y 약 +0.1 m, 어림)에 있으므로 연결할 때 다시 확인한다.
+- CROWS 축 `crows_mount`는 (0, 0.10, 2.70) m로, 포탑 링 중심보다 0.48 m 앞이다. 축거 3.93 m를 자로 써서 [포트 어윈 2](https://commons.wikimedia.org/wiki/File:Fort_Irwin_National_Training_Center_-_M-ATV_-_2.jpg)와 [3](https://commons.wikimedia.org/wiki/File:Fort_Irwin_National_Training_Center_-_M-ATV_-_3.jpg)에서 재면 y 0.03~0.11 m, [앞 사진](https://commons.wikimedia.org/wiki/File:M153_CROWS_mounted_on_a_U.S._Army_M-ATV.jpg)에 카메라를 맞추면 0.15 m(오차 약 0.2 m)다. 덮개와 해치의 폭은 사진에 보이지 않아 어림했다.
 
 ## 채색
 
@@ -102,6 +105,13 @@ python ArtSource/MATVLowPoly/compare_sheet.py ArtSource/MATVLowPoly/sprite ArtSo
 | 총 거치점 | 13.1, 76.2 | -13.1, 76.2 | 0, 88.0 | 0, 64.5 | 0, 13.1 |
 
 게임에는 Lobos Arsenal의 `HDA_MATV`로 들어간다(`Helodrace-LobosArsenal/Docs/MATV/README.md`). `package_game.py`가 `tan` 그림을 옮기고, `gun_art.py`가 기존 M2HB 그림을 총 거치점에 얹는다.
+
+### 지붕 무기 (2026-12-29)
+
+- Mk 19와 M240B는 험비(`../HMMWVLowPoly`)의 총을 `../JLTVLowPoly/gun.py`의 `kit()`으로 불러 `gun` 거치점에 얹어 렌더한다. 그림은 `turret_mk19`, `turret_m240`이다. 총구는 포탑 축에서 1.015 m와 1.10 m 앞이다.
+- CROWS는 험비의 `m1151_turret_crows` 그림을 그대로 `hull_crows` 위에 겹친다. 기본 M2HB는 바뀌지 않았다.
+- `compare_guns.py`가 `sprite/preview_guns.png`를 만든다. 기존 그림 18장은 바이트까지 그대로다.
+- 남은 것: 탄통과 총 방패의 간섭 확인, `package_game.py`에 새 그림 넣기, 게임 연결.
 
 ## 검증 (2026-12-28)
 

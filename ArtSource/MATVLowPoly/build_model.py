@@ -11,8 +11,8 @@ import parts as P
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 OUT = args[0] if args else os.path.join(HERE, 'model'); os.makedirs(OUT, exist_ok=True)
 S, PX = style.SCALE, style.PX
-KITS = ('radios', 'whips', 'spare', 'cover')                              # what can be taken off
-VARIANTS = {'ogpk': ('radios', 'whips', 'spare'), 'cover': KITS, 'slick': ()}
+KITS = ('gpk', 'radios', 'whips', 'spare', 'cover', 'crows')               # what can be taken off
+VARIANTS = {'ogpk': ('gpk', 'radios', 'whips', 'spare'), 'cover': ('gpk', 'radios', 'whips', 'spare', 'cover'), 'slick': ('gpk',), 'crows': ('radios', 'whips', 'spare', 'crows')}
 
 # --- one chart per face, on a texel grid shared by the whole vehicle
 charts = []
