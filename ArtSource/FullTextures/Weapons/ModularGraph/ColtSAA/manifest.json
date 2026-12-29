@@ -60,15 +60,6 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
-    "g_coltsaa_frame_inner": {
-      "file": "HDG_ColtSAA_FrameInner.png",
-      "x": 98,
-      "y": 160,
-      "w": 327,
-      "h": 250,
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
     "g_coltsaa_grips": {
       "file": "HDG_ColtSAA_Grips.png",
       "x": 99,

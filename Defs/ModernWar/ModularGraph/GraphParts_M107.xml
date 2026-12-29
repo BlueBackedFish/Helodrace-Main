@@ -111,12 +111,6 @@
         <pivot>999.3,511.8</pivot>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M107/HDG_M107_TriggerGroup</texPath>
-        <offset>889,462</offset>
-        <size>176,111</size>
-        <layer>6</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/M107/HDG_M107_Stock</texPath>
         <offset>100,346</offset>
         <size>456,321</size>

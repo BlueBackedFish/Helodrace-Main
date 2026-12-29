@@ -31,7 +31,6 @@ RESEARCH = ["HelodSpecialOperationsWeapons"]
 LAYER = {
     "receiver_inner": 1,
     "magazine": 4,
-    "trigger_group": 5,
     "trigger": 6,
     "hammer": 7,
     "recoil_spring": 8,
@@ -180,7 +179,7 @@ PARTS = [
          parents=[P("mp7_charging_handle", HANDLE_SEAT, True)]),
     part("TriggerGroup", "trigger_group", "MP7 trigger group",
          "Trigger, hammer and sears for single shots and automatic fire. A small lever in the face of the trigger blocks it until a finger rests on it.",
-         [L("g_mp7_trigger_group", "trigger_group"), L("g_mp7_trigger", "trigger", "Trigger", TRIGGER_PIVOT),
+         [L("g_mp7_trigger", "trigger", "Trigger", TRIGGER_PIVOT),
           L("g_mp7_hammer", "hammer", "Hammer", HAMMER_PIVOT)], 0.1,
          required=True, burst=0,
          parents=[P("mp7_trigger_group", TRIGGER_SEAT, True)]),

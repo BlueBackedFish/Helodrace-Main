@@ -41,7 +41,6 @@ LAYER = {
     "barrel": 11,
     "slide_stop": 12,
     "trigger": 13,
-    "trigger_group": 14,
     "slide_lower": 14.5,
     "receiver": 15,
     "grips": 16,
@@ -99,7 +98,6 @@ PARTS = [
         layers=[
             L("g_m1911_safety", "safety"),
             L("g_m1911_slide_stop", "slide_stop"),
-            L("g_m1911_trigger_group", "trigger_group"),
             L("g_m1911_receiver", "receiver"),
         ],
         sockets=[

@@ -221,15 +221,6 @@
       "h": 101,
       "method": "W",
       "notes": "traced from the WOG model"
-    },
-    "g_mp7_trigger_group": {
-      "file": "HDG_MP7_TriggerGroup.png",
-      "x": 734,
-      "y": 263,
-      "w": 406,
-      "h": 80,
-      "method": "W",
-      "notes": "traced from the WOG model"
     }
   }
 }

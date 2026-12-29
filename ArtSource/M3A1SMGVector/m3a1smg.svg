@@ -37,7 +37,6 @@
     </g>
     <g id="g_m3a1smg_receiver_inner" inkscape:label="g_m3a1smg_receiver_inner">
       <rect id="inner_wall" fill="#1e1f21" x="1117.00" y="183.00" width="283.00" height="55.00" />
-      <rect id="inner_catch" fill="#27282a" x="1290.00" y="300.00" width="32.00" height="34.00" />
     </g>
     <g id="g_m3a1smg_bolt" inkscape:label="g_m3a1smg_bolt">
       <rect id="bolt_body" fill="#7b7e82" x="1118.00" y="185.00" width="281.00" height="51.00" />
@@ -213,6 +212,7 @@
         </g>
         <circle id="crank_hole_plug" fill="#4c4e52" cx="1160.50" cy="375.00" r="9.00" />
         <circle id="trigger_pin_end" fill="#292b2d" cx="898.00" cy="339.00" r="5.00" />
+        <circle id="catch_pin_end" fill="#27282a" cx="1301.50" cy="318.50" r="4.00" />
         <circle id="bracket_rivet_1252" fill="#6b6e72" cx="1252.00" cy="322.00" r="4.00" />
         <circle id="bracket_rivet_1283" fill="#6b6e72" cx="1283.00" cy="322.00" r="4.00" />
       </g>

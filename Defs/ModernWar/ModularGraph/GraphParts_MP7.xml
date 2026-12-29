@@ -75,12 +75,6 @@
         <motion>ChargingHandle</motion>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/MP7/HDG_MP7_TriggerGroup</texPath>
-        <offset>734,263</offset>
-        <size>406,80</size>
-        <layer>5</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/MP7/HDG_MP7_Trigger</texPath>
         <offset>1082,264</offset>
         <size>73,101</size>

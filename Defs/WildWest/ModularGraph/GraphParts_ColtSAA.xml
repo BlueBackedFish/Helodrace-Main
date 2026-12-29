@@ -16,12 +16,6 @@
     <firingHand>215,295</firingHand>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/ColtSAA/HDG_ColtSAA_FrameInner</texPath>
-        <offset>98,160</offset>
-        <size>327,250</size>
-        <layer>5</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/ColtSAA/HDG_ColtSAA_Frame</texPath>
         <offset>98,105</offset>
         <size>371,303</size>

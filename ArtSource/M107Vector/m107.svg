@@ -169,41 +169,6 @@
         <path id="m107_trigger__trigger_0" d="M1030.00,601.25 L1026.25,607.25 A70.76,70.76 0 0 1 996.25,527.75 L927.25,527.75 L926.25,526.75 L926.25,509.75 L927.25,508.75 L956.50,508.75 L956.50,506.25 L957.50,505.25 L983.50,505.25 L979.50,498.00 L979.50,495.50 L982.25,493.25 L998.25,493.25 L1000.25,494.50 L1018.25,522.25 L1018.25,533.00 A53.89,53.89 0 0 0 1030.00,601.25 Z M1001.91,511.83 A2.74,2.74 0 1 0 996.43,511.83 A2.74,2.74 0 1 0 1001.91,511.83 Z" style="fill:#484a4e;fill-rule:evenodd;stroke:none" />
       </g>
     </g>
-    <g id="g_m107_trigger_group" inkscape:label="g_m107_trigger_group">
-      <g id="m107_trigger_group__disconnector_spring" inkscape:label="disconnector_spring">
-        <path id="m107_trigger_group__disconnector_spring_0" d="M962.00,503.00 L966.75,503.00 L969.25,504.75 L968.25,506.25 L967.00,506.75 L969.25,508.50 L968.25,510.00 L967.00,510.50 L969.25,512.25 L968.25,513.75 L967.00,514.25 L969.25,516.00 L968.25,517.50 L967.00,518.00 L969.25,520.00 L968.25,521.25 L967.00,521.75 L969.25,524.00 L966.50,526.00 L962.25,526.00 L960.00,524.00 L960.25,523.25 L958.75,522.00 L960.00,520.50 L961.00,520.25 L958.75,518.25 L960.00,516.75 L961.00,516.50 L958.75,514.50 L960.75,512.75 L960.75,512.25 L958.75,510.75 L960.75,508.50 L958.75,506.75 L960.25,505.50 L960.00,504.75 Z" style="fill:#27282a;fill-rule:evenodd;stroke:none" />
-      </g>
-      <g id="m107_trigger_group__safity_spring" inkscape:label="safity_spring">
-        <path id="m107_trigger_group__safity_spring_0" d="M923.50,521.75 L927.75,521.75 L929.75,523.50 L927.75,525.50 L929.75,527.50 L927.75,529.25 L927.75,529.75 L929.75,531.25 L929.75,531.75 L927.75,533.25 L927.75,533.75 L929.75,535.25 L927.75,537.25 L929.75,539.25 L927.75,541.00 L927.75,541.50 L929.75,543.00 L929.75,543.50 L927.75,545.00 L927.75,545.50 L929.75,547.00 L927.75,549.00 L929.75,551.00 L927.75,552.75 L927.75,553.25 L929.75,554.75 L929.75,555.25 L927.75,556.75 L927.75,557.25 L929.75,558.75 L927.75,560.75 L929.75,562.75 L927.75,564.50 L927.75,565.00 L929.75,566.50 L929.75,567.00 L927.75,568.50 L929.75,570.75 L927.75,572.50 L923.50,572.50 L921.50,570.75 L922.50,569.75 L921.50,568.50 L923.50,567.00 L923.50,566.50 L921.50,565.00 L923.50,563.00 L923.50,562.50 L921.50,561.00 L923.50,559.00 L921.50,557.00 L923.50,555.25 L923.50,554.75 L921.50,553.25 L923.50,551.25 L923.50,550.75 L921.50,549.25 L923.50,547.25 L921.50,545.25 L923.50,543.50 L923.50,543.00 L921.50,541.50 L923.50,539.50 L923.50,539.00 L921.50,537.50 L923.50,535.50 L921.50,533.50 L923.50,531.75 L923.50,531.25 L921.50,529.75 L923.50,527.75 L921.50,525.75 L922.50,524.75 L921.50,523.50 Z" style="fill:#27282a;fill-rule:evenodd;stroke:none" />
-      </g>
-      <g id="m107_trigger_group__safity_detent" inkscape:label="safity_detent">
-        <path id="m107_trigger_group__safity_detent_0" d="M925.50,515.50 L930.50,519.75 L930.50,534.75 L929.50,535.75 L921.75,535.75 L920.75,534.75 L920.75,519.75 Z" style="fill:#27282a;fill-rule:evenodd;stroke:none" />
-      </g>
-      <g id="m107_trigger_group__spring_pin" inkscape:label="spring_pin">
-        <path id="m107_trigger_group__spring_pin_0" d="M905.25,469.50 L909.50,469.75 L910.50,470.75 L910.00,485.50 L909.00,486.50 L904.75,486.25 L903.75,485.25 L904.25,470.50 Z" style="fill:#27282a;fill-rule:evenodd;stroke:none" />
-      </g>
-      <g id="m107_trigger_group__headles_shulder_pin" inkscape:label="headles_shulder_pin">
-        <path id="m107_trigger_group__headles_shulder_pin_0" d="M899.50,472.75 L910.75,473.25 L911.75,474.25 L911.25,482.00 L910.25,483.00 L899.50,482.50 L898.50,481.25 L900.75,479.75 L901.50,478.00 L900.75,475.75 L898.50,474.25 Z" style="fill:#27282a;fill-rule:evenodd;stroke:none" />
-      </g>
-      <g id="m107_trigger_group__transfer_bar_spring" inkscape:label="transfer_bar_spring">
-        <path id="m107_trigger_group__transfer_bar_spring_0" d="M911.00,473.00 L912.00,474.00 L913.25,473.25 L914.75,474.75 L915.00,475.75 L917.25,473.25 L918.50,474.50 L919.00,476.00 L921.00,473.50 L922.50,474.75 L923.00,476.00 L925.25,473.75 L927.00,476.25 L929.25,474.00 L931.00,476.50 L933.25,474.00 L935.00,476.75 L937.00,474.25 L938.00,475.25 L939.25,474.25 L941.00,476.75 L940.75,482.25 L939.00,484.50 L937.75,483.50 L937.00,482.00 L934.75,484.25 L933.00,481.75 L930.75,484.00 L929.00,481.50 L927.00,484.00 L925.75,483.00 L925.00,481.50 L922.75,483.75 L921.00,481.25 L918.75,483.50 L917.00,481.00 L915.25,483.25 L913.50,482.00 L913.25,481.00 L910.75,483.25 L909.25,481.25 L909.25,475.25 Z" style="fill:#27282a;fill-rule:evenodd;stroke:none" />
-      </g>
-      <g id="m107_trigger_group__transfer_bar" inkscape:label="transfer_bar">
-        <path id="m107_trigger_group__transfer_bar_0" d="M1042.25,469.25 A48.23,48.23 0 0 1 1015.25,491.25 L987.00,490.00 L986.75,497.75 L985.75,498.75 L974.25,498.25 L973.25,497.25 L973.50,489.50 L894.75,486.50 L889.50,482.00 L889.75,470.75 L891.00,468.75 L1013.50,473.50 L1023.00,464.75 L1027.75,462.75 L1035.00,463.00 A6.69,6.69 0 0 1 1042.25,469.25 Z M895.75,478.00 L896.50,479.75 L899.50,480.75 L906.50,481.00 L908.50,480.25 L909.25,478.75 L908.50,476.00 L907.00,475.25 L904.50,475.00 L898.25,475.00 L896.75,475.50 Z" style="fill:#27282a;fill-rule:evenodd;stroke:none" />
-      </g>
-      <g id="m107_trigger_group__transfer_bar_pin" inkscape:label="transfer_bar_pin">
-        <circle id="m107_trigger_group__transfer_bar_pin_0" cx="898.60" cy="477.72" r="4.62" style="fill:#27282a;fill-rule:evenodd;stroke:none" />
-      </g>
-      <g id="m107_trigger_group__disconnector" inkscape:label="disconnector">
-        <path id="m107_trigger_group__disconnector_0" d="M998.25,481.75 L997.25,482.75 L995.25,483.25 L1006.00,503.25 L1015.25,517.50 L1015.75,519.00 L1014.75,520.00 L1001.75,520.00 L969.00,513.00 L967.25,511.75 L968.50,505.50 L961.00,504.25 L960.00,505.75 A2.61,2.61 0 0 1 956.50,504.50 L957.25,499.25 L958.50,498.00 L978.25,501.25 L979.25,501.50 L980.50,503.00 L982.25,503.25 L982.25,476.75 L975.50,476.75 L974.50,475.75 L974.50,473.00 A16.40,16.40 0 0 1 988.64,471.69 A16.40,16.40 0 0 1 998.25,481.75 Z M1001.91,511.91 A2.70,2.70 0 1 0 996.50,511.91 A2.70,2.70 0 1 0 1001.91,511.91 Z" style="fill:#27282a;fill-rule:evenodd;stroke:none" />
-      </g>
-      <g id="m107_trigger_group__trigger_spring_part" inkscape:label="trigger_spring_part">
-        <path id="m107_trigger_group__trigger_spring_part_0" d="M991.75,517.75 L1047.75,536.75 L1061.75,529.00 L1063.25,530.00 L1064.50,532.50 L1062.50,534.25 L1051.75,540.25 L1049.75,541.25 L1046.75,541.50 L996.50,524.50 L990.25,521.75 L989.00,520.50 L989.00,520.00 Z" style="fill:#27282a;fill-rule:evenodd;stroke:none" />
-      </g>
-      <g id="m107_trigger_group__trigger_spring" inkscape:label="trigger_spring">
-        <path id="m107_trigger_group__trigger_spring_0" d="M999.25,498.25 A13.12,13.12 0 0 1 1010.60,505.89 A13.12,13.12 0 0 1 1010.10,519.17 A13.12,13.12 0 0 1 998.25,525.25 L990.25,521.75 L988.50,520.00 L981.00,506.50 L979.75,503.00 L980.75,500.75 L982.00,499.75 L984.00,501.50 L987.25,507.75 A11.19,11.19 0 0 1 999.25,498.25 Z M1003.50,505.25 L1007.50,511.50 L1005.25,505.50 Z M990.50,512.00 L992.75,517.75 L999.00,520.50 L1005.00,518.25 L1005.50,517.50 L997.75,503.75 L992.75,506.00 Z" style="fill:#27282a;fill-rule:evenodd;stroke:none" />
-      </g>
-    </g>
     <g id="g_m107_upper_receiver_inner" inkscape:label="g_m107_upper_receiver_inner">
       <g id="m107_sight_foot" inkscape:label="sight_foot"><path d="M897.00,326.00 L935.00,326.00 L935.00,340.00 L897.00,340.00 Z" style="fill:#3c3e41;fill-rule:evenodd;stroke:none" /></g>
       <g id="m107_upper_receiver_inner__upper_far" inkscape:label="upper_far">
@@ -423,6 +388,9 @@
       </g>
     </g>
     <g id="g_m107_receiver" inkscape:label="g_m107_receiver">
+      <g id="m107_trigger_group__transfer_bar_pin" inkscape:label="transfer_bar_pin">
+        <circle id="m107_trigger_group__transfer_bar_pin_0" cx="898.60" cy="477.72" r="4.62" style="fill:#27282a;fill-rule:evenodd;stroke:none" />
+      </g>
       <g id="m107_receiver__grip_lug" inkscape:label="grip_lug">
         <path id="m107_receiver__grip_lug_0" d="M899,540 L899,560 L903,565 L949.5,594 L960,594 L960,540 Z M911,545 L948,545 L948,579 L911,556.5 Z" style="fill:#313335;fill-rule:evenodd;stroke:none" />
       </g>

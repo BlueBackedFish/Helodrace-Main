@@ -27,9 +27,9 @@
     "g_m1014_barrel_inner": {
       "file": "HDG_M1014_BarrelInner.png",
       "x": 1256,
-      "y": 307,
-      "w": 1274,
-      "h": 200,
+      "y": 356,
+      "w": 218,
+      "h": 61,
       "method": "W",
       "notes": "traced from the WOG model"
     },

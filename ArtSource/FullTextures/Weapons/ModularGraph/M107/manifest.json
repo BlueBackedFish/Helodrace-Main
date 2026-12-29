@@ -177,15 +177,6 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
-    "g_m107_trigger_group": {
-      "file": "HDG_M107_TriggerGroup.png",
-      "x": 889,
-      "y": 462,
-      "w": 176,
-      "h": 111,
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
     "g_m107_upper_receiver": {
       "file": "HDG_M107_UpperReceiver.png",
       "x": 182,

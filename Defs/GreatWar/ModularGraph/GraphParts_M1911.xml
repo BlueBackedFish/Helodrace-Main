@@ -28,12 +28,6 @@
         <layer>12</layer>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M1911/HDG_M1911_TriggerGroup</texPath>
-        <offset>121,100</offset>
-        <size>96,271</size>
-        <layer>14</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_Receiver</texPath>
         <offset>103,104</offset>
         <size>432,288</size>

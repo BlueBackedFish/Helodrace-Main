@@ -28,7 +28,6 @@ LAYER = {
     "cylinder": 2,
     "ejector_rod": 3,
     "ejector": 4,
-    "frame_inner": 5,
     "hammer": 6,
     "mainspring": 7,
     "trigger": 8,
@@ -64,7 +63,6 @@ PARTS = [
         label="Ironfang SAA frame",
         description="Solid-frame forged steel revolver receiver with top-strap rear sight groove, right-side hinged loading gate, trigger guard, and grip backstrap.",
         layers=[
-            L("g_coltsaa_frame_inner", "frame_inner"),
             L("g_coltsaa_frame", "frame"),
         ],
         sockets=[

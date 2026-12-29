@@ -88,7 +88,6 @@ def main():
 
     g = group("receiver_inner")
     shape(g, "rect", "inner_wall", STEEL[0], x=PORT[0] - 3, y=PORT[2] - 3, width=PORT[1] - PORT[0] + 6, height=PORT[3] - PORT[2] + 6)
-    shape(g, "rect", "inner_catch", STEEL[1], x=1290, y=300, width=32, height=34)
 
     g = group("bolt")
     # full length behind the port when closed; the finger hole sits so that it reaches the open port's rear when open
@@ -130,6 +129,7 @@ def main():
         (box(980, 270, 1320, 420), HOUSING), (box(1235, 300, 1320, 420), FRAME), (box(980, 270, 1236, 304), MAGWELL)])
     shape(g, "circle", "crank_hole_plug", HOUSING, cx=1160.5, cy=375, r=9)   # the M3 crank's hole; the M3A1 has none
     shape(g, "circle", "trigger_pin_end", DARK, cx=898, cy=339, r=5)   # the traced pin is a ring: close its middle
+    shape(g, "circle", "catch_pin_end", STEEL[1], cx=1301.5, cy=318.5, r=4)   # the magazine catch pin's hole
     for x in (1252, 1283):
         shape(g, "circle", "bracket_rivet_%d" % x, PLATE, cx=x, cy=322, r=4)
 
@@ -151,7 +151,7 @@ def main():
     ]
     notes = {
         "trigger": ("W", "traced"), "magazine": ("W", "traced"),
-        "receiver_inner": ("C", "far wall seen through the ejection port, and the magazine catch's slot"),
+        "receiver_inner": ("C", "far wall seen through the ejection port"),
         "bolt": ("C", "M3A1 bolt with its finger groove (rear end after legacy 36), full length behind the port"),
         "body": ("W", "still parts, outlines traced and toned part by part after the former drawing: receiver, barrel, collar, housing, magazine catch, guard and wire stock without the M3's crank; "
                       "M3A1 port cut to length, legacy open cover (7-10) and stock sling hook (38), swivel boss"),

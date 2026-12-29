@@ -106,8 +106,8 @@
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1014/HDG_M1014_BarrelInner</texPath>
-        <offset>1256,307</offset>
-        <size>1274,200</size>
+        <offset>1256,356</offset>
+        <size>218,61</size>
         <layer>7</layer>
       </li>
       <li>

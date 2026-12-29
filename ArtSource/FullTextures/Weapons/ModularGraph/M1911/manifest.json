@@ -259,15 +259,6 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
-    "g_m1911_trigger_group": {
-      "file": "HDG_M1911_TriggerGroup.png",
-      "x": 121,
-      "y": 100,
-      "w": 96,
-      "h": 271,
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
     "g_m1911_trigger_match": {
       "file": "HDG_M1911_TriggerMatch.png",
       "x": 193,
