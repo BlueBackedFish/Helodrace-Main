@@ -13,7 +13,21 @@ def load(name, file):
 A3 = load('m113a3_parts', 'parts.py'); join = A3.join
 
 TAG = {'burnt': 'dark:3', 'metal': 'dark:6', 'steel': 'dark:5', 'soot': 'paint:0', 'brass': 'brass:0'}
+ZONES = {'burnt': style.tones((1, .93, .85), 40, 122), 'scorched': style.tones((1, .90, .77), 52, 172)}      # wrecks, as on the M8 and the M2A4: paint burnt through, paint only scorched, and what is not paint
+WRECK = dict(zip(('black', 'hole', 'soot', 'burnt', 'rust', 'glass', 'metal'), style.rgb('121212', '121212', '34302c', '3d3731', '6b4e3b', '1c1e1f', '514840')))
 def paint(part, tag, p, n):
+    """Tone of a face; of a part with a zone, what the fire left of it."""
+    z = part.get('zone')
+    if z and tag in WRECK and tag != 'metal': return WRECK[tag]
+    c = whole(part, tag, p, n)
+    if not z: return c
+    if c in style.PALETTE['paint']: return ZONES[z][style.PALETTE['paint'].index(c)]
+    if c in style.PALETTE['wood'] + style.PALETTE['lamp']: return WRECK['burnt']
+    if c in style.PALETTE['glass']: return WRECK['glass']
+    return WRECK['metal'] if max(c) >= 70 else tuple(round(max(c) * k) for k in (.84, .80, .76))
+
+
+def whole(part, tag, p, n):
     """style.paint, and besides: '=5' as a tag is that paint tone whichever way the face looks."""
     if tag[:1] == '=': return style.PALETTE['paint'][int(tag[1:])]
     if tag in TAG: ramp, i = TAG[tag].split(':'); return style.PALETTE[ramp][int(i)]

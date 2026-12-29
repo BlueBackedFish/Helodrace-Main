@@ -1,0 +1,52 @@
+{
+ "canvas": 1024,
+ "cells_per_pixel": 0.0049751,
+ "elevation": 64,
+ "note": "turret_rest_degrees: counter-clockwise. A burnt turret may keep the angle it had.",
+ "wrecks": {
+  "m163_burnt": {
+   "turret_pivot_pixels": {
+    "north": [
+     512.0,
+     460.25
+    ],
+    "east": [
+     503.0,
+     452.16
+    ],
+    "south": [
+     512.0,
+     444.07
+    ],
+    "west": [
+     521.0,
+     452.16
+    ]
+   },
+   "turret_rest_degrees": 0,
+   "turret_canvas": 1024
+  },
+  "m163_blown": {
+   "turret_pivot_pixels": {
+    "north": [
+     488.0,
+     554.5
+    ],
+    "east": [
+     365.0,
+     400.81
+    ],
+    "south": [
+     536.0,
+     290.26
+    ],
+    "west": [
+     659.0,
+     443.95
+    ]
+   },
+   "turret_rest_degrees": 146,
+   "turret_canvas": 1024
+  }
+ }
+}

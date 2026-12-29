@@ -2,7 +2,7 @@
 
 `../M113A3LowPoly`의 차체를 그대로 불러와 M163의 포탑, 6열 20 mm 포, 거리측정 레이더, 조준경, 탄통, 부력재를 얹은 대공 장갑차. 2026-12-28 사용자 요청: "m113a3의 m163 바리에이션".
 
-**상태(2026-12-29): 외형 확인 대기.** 전손 그림과 Lobos Arsenal 연결은 외형 승인 뒤에 한다.
+**상태(2026-12-29): 외형을 사용자가 확정했다**("이대로 확정"). 전손 그림까지 만들었고, Lobos Arsenal 연결이 남았다.
 
 - 레퍼런스: `m163_vulcan_0.obj`(사용자 제공, 저장소 밖). 모양, 비율, 배치만 재서 `parts.py`에 적었다. 꼭짓점, 면, 텍스처는 복사하지 않았다.
 - 축, 배율, 색은 M113A3와 같다. 앞 +Y, 우현 +X, 위 +Z, 원점은 차체 중앙 지면, 1 m = 0.875 unit, 1 unit = 16 px, 색 `fde`.
@@ -28,6 +28,8 @@ $b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"; $d = "ArtSou
 python $d/verify.py
 python $d/sprite.py
 python $d/preview.py
+python $d/wreck_sprite.py
+python $d/verify_wreck.py
 python -I $d/compare_reference.py <레퍼런스 obj>
 ```
 
@@ -38,6 +40,7 @@ python -I $d/compare_reference.py <레퍼런스 obj>
 | `raster.py` | numpy 렌더러. Blender 없이 그림을 만든다 |
 | `sprite.py` | 게임용 층 그림과 `sprite/layers.json`. 합성 검사를 함께 한다 |
 | `verify.py`, `check_model.py`, `compare_reference.py` | 메시와 선회 간섭 / 내보낸 GLB와 피벗 / 레퍼런스와 윤곽 비교 |
+| `parts_wreck.py`, `wreck_sprite.py`, `verify_wreck.py` | 전손의 형상, 그림, 검사 |
 | `model/` | `m163.glb`, `m163_damage.glb`(파손 부품만), `.obj`, `.blend`, `report.json`, `check.json` |
 | `sprite/preview_*.png` | 네 방향, 파손, 포탑, M113A3와 비교, 게임 크기, 입체 |
 
@@ -65,6 +68,14 @@ python -I $d/compare_reference.py <레퍼런스 obj>
 파손 그림이 있는 부품: 궤도 4곳과 현가 2쪽, 엔진, 조종수 해치, 뒤 해치, 램프, 전조등 2, 연료탱크 2, 부력재 3, 포와 포신, 조준경, 레이더, 급탄부.
 파손 모양은 사진을 본 것이 아니라 지어낸 것이다. `leftFloat`, `rightFloat`, `frontFloat`, `m168`, `gunnerSight`, `rangeRadar`, `ammoFeed`는 연결할 때 쓸 제안 이름이고 게임에는 아직 없다. 뒤 해치는 M113A3의 `cargoHatch` 키를 쓴다.
 
+## 전손 그림
+
+`sprite/wreck/`에 있다. 규격과 색은 `../M8AGSLowPoly`의 전손과 같고, 캔버스와 중심은 온전한 차량과 같다. 온전한 차량의 층과 달리 차체 그림에 윤곽선이 들어 있다. 모양은 지어낸 것이다.
+
+- **전소**(`burnt`): 선 자리에서 다 탔다. 포탑이 링에 3 cm 주저앉았다. 포탑은 부서질 때의 각도로 그려도 된다.
+- **유폭**(`blown`): 탄통의 20 mm 탄이 터졌다. 포탑 링 둘레 지붕이 찢어지고, 포탑은 146° 돌아 차체 뒤쪽에 얹혔다. 뒤 해치 뚜껑, 포탑판, 부력재 조각이 땅에 흩어졌다.
+- `wrecks.json`: 방향별 포탑 자리와 그릴 각도(반시계). 전손의 GLB는 만들지 않았다.
+
 채색은 M113A3와 같은 사용자 결정(이어진 면은 한 색, 네 단계 톤)을 따른다. `../AGENTS.md`의 높이 채색과 곡면 명도 보간은 이 결정과 부딪쳐 쓰지 않았고, `ART_BRIEF.md` 대신 이 문서에 적는다.
 
 ## 검증 (2026-12-29)
@@ -77,7 +88,9 @@ python -I $d/compare_reference.py <레퍼런스 obj>
 - 같은 렌더러로 M113A3를 그려 기존 그림과 비교했다. 윤곽 일치 0.997(북), 0.9998(동), 경계를 뺀 픽셀의 색은 모두 같다(허용 3/255).
 - 레퍼런스 포탑과 윤곽 일치도(IoU): 옆 0.922, 앞 0.936, 위 0.783. 위가 낮은 것은 주로 열린 포탑 안쪽의 좌석과 급탄부 때문이다. 이 둘은 비교한 레퍼런스 부품 묶음에 없다.
 
+- 전손 두 벌: 부품이 모두 닫혀 있고 부품당 400 삼각형을 넘지 않는다. 떨어진 조각은 땅에 놓였고, 온전한 차량의 색이 남지 않았다. 포탑의 무게중심은 차체 위에 있고, 다섯 방향에서 지붕의 구멍으로 바닥 너머가 비치지 않는다.
+
 ## 남은 것
 
 - 휘어진 파손 포신은 포를 -5°로 내리면 조종수 잠망경과 겹친다(약 7.5 cm). 게임 그림은 포 고각을 나타내지 않아 보이지 않는다.
-- 하지 않은 것: 게임 안 확인, 전손 그림, Lobos Arsenal 연결. 대공 사격 범위는 연결할 때 사용자가 정한다.
+- 하지 않은 것: 게임 안 확인, Lobos Arsenal 연결. 대공 사격 범위는 연결할 때 사용자가 정한다.
