@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <HD_Bullet_338NM_Proj.label>.338 노르마 매그넘 탄자</HD_Bullet_338NM_Proj.label>
-  <HD_Ammunition_338NM_Ammo.label>.338 노르마 매그넘 탄약 (OTM)</HD_Ammunition_338NM_Ammo.label>
-  <HD_Ammunition_338NM_Ammo.description>무거운 장거리 정밀 사격용 탄약입니다. 300그레인 오픈팁 탄자가 .300 노르마 매그넘보다 멀리까지 큰 힘을 싣고 가고 얇은 엄폐물도 잘 뚫지만, 그만큼 반동이 셉니다.</HD_Ammunition_338NM_Ammo.description>
+  <HD_Bullet_338NM_Proj.label>.338 노르디아 매그넘 탄자</HD_Bullet_338NM_Proj.label>
+  <HD_Ammunition_338NM_Ammo.label>.338 노르디아 매그넘 탄약 (OTM)</HD_Ammunition_338NM_Ammo.label>
+  <HD_Ammunition_338NM_Ammo.description>무거운 장거리 정밀 사격용 탄약입니다. 300그레인 오픈팁 탄자가 .300 노르디아 매그넘보다 멀리까지 큰 힘을 싣고 가고 얇은 엄폐물도 잘 뚫지만, 그만큼 반동이 셉니다.</HD_Ammunition_338NM_Ammo.description>
   <HD_Ammunition_338NM_Ammo.comps.0.ammunitionType>.338 NM (OTM)</HD_Ammunition_338NM_Ammo.comps.0.ammunitionType>
 </LanguageData>

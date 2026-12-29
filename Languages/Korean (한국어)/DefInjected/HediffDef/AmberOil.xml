@@ -2,7 +2,7 @@
 <LanguageData>
   <HD_AmberOilPoisoning.label>앰버 오일 중독</HD_AmberOilPoisoning.label>
   <HD_AmberOilPoisoning.labelNoun>앰버 오일 중독</HD_AmberOilPoisoning.labelNoun>
-  <HD_AmberOilPoisoning.description>신경작용제가 신경과 근육 사이의 신호를 막고 있다. 동공 축소, 땀과 근육 떨림으로 시작해 경련으로 이어지고, 끝내 호흡 근육이 마비된다. 피부에 남은 작용제는 계속 스며든다. 치료는 그 일부를 씻어내고 중독을 되돌리며, 몸도 천천히 스스로 회복한다.</HD_AmberOilPoisoning.description>
+  <HD_AmberOilPoisoning.description>신경작용제가 신경과 근육 사이의 신호를 막고 있습니다. 동공 축소, 땀과 근육 떨림으로 시작해 경련으로 이어지고, 끝내 호흡 근육이 마비됩니다. 피부에 남은 작용제는 계속 스며듭니다. 치료는 그 일부를 씻어내고 중독을 되돌리며, 몸도 천천히 스스로 회복합니다.</HD_AmberOilPoisoning.description>
   <HD_AmberOilPoisoning.stages.0.label>노출</HD_AmberOilPoisoning.stages.0.label>
   <HD_AmberOilPoisoning.stages.1.label>동공 축소</HD_AmberOilPoisoning.stages.1.label>
   <HD_AmberOilPoisoning.stages.2.label>근육 떨림</HD_AmberOilPoisoning.stages.2.label>

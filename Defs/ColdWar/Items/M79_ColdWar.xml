@@ -34,7 +34,7 @@
     <projectileWhenLoaded>HD_40mmM381HE_Proj</projectileWhenLoaded>
     <graphicData><texPath>Weapons/ColdWar/Ammo/40mmLow/HD_40MMLowM381HE</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.55,0.55)</drawSize></graphicData>
     <statBases><MarketValue>32</MarketValue></statBases>
-    <costList><Steel>2</Steel><Chemfuel>4</Chemfuel></costList>
+    <costList><Steel>2</Steel><HD_RDX>2</HD_RDX></costList>
   </ThingDef>
 
   <ThingDef ParentName="HD_M79AmmoBase">
@@ -44,7 +44,7 @@
     <projectileWhenLoaded>HD_40mmM441HE_Proj</projectileWhenLoaded>
     <graphicData><texPath>Weapons/ColdWar/Ammo/40mmLow/HD_40MMLowM441</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.55,0.55)</drawSize></graphicData>
     <statBases><MarketValue>32</MarketValue></statBases>
-    <costList><Steel>2</Steel><Chemfuel>4</Chemfuel></costList>
+    <costList><Steel>2</Steel><HD_RDX>2</HD_RDX></costList>
   </ThingDef>
 
   <ThingDef ParentName="HD_M79AmmoBase">
@@ -54,7 +54,7 @@
     <projectileWhenLoaded>HD_40mmXM1060_Proj</projectileWhenLoaded>
     <graphicData><texPath>Weapons/ColdWar/Ammo/40mmLow/HD_40MMLowXM1060</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.55,0.55)</drawSize></graphicData>
     <statBases><MarketValue>48</MarketValue></statBases>
-    <costList><Steel>3</Steel><Chemfuel>6</Chemfuel></costList>
+    <costList><Steel>3</Steel><HD_RDX>2</HD_RDX><Chemfuel>2</Chemfuel></costList>
   </ThingDef>
 
   <ThingDef ParentName="HD_M79AmmoBase">
@@ -64,7 +64,7 @@
     <projectileWhenLoaded>HD_40mmM433HEDP_Proj</projectileWhenLoaded>
     <graphicData><texPath>Weapons/ColdWar/Ammo/40mmLow/HD_40MMLowM433DP</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.55,0.55)</drawSize></graphicData>
     <statBases><MarketValue>42</MarketValue></statBases>
-    <costList><Steel>3</Steel><Chemfuel>4</Chemfuel></costList>
+    <costList><Steel>3</Steel><HD_RDX>3</HD_RDX></costList>
   </ThingDef>
 
   <ThingDef ParentName="HD_M79AmmoBase">

@@ -83,7 +83,7 @@
     <resourceReadoutPriority>Middle</resourceReadoutPriority>
     <soundInteract>Standard_Drop</soundInteract>
     <soundDrop>Standard_Drop</soundDrop>
-    <stackLimit>75</stackLimit>
+    <stackLimit>300</stackLimit>
     <drawGUIOverlay>true</drawGUIOverlay>
     <techLevel>Industrial</techLevel>
     <equipmentType>Primary</equipmentType>
@@ -189,7 +189,7 @@
       <EquipDelay>1.0</EquipDelay>
     </statBases>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelTactical</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -261,7 +261,7 @@
       <EquipDelay>2.5</EquipDelay>
     </statBases>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelTactical</li>
     </thingCategories>
     <apparel>
       <layers>
@@ -363,7 +363,7 @@
       </li>
     </comps>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelTactical</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -444,7 +444,7 @@
       </li>
     </comps>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelTactical</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -524,7 +524,7 @@
       <WorkSpeedGlobal>-0.05</WorkSpeedGlobal>
     </equippedStatOffsets>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelTactical</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -592,7 +592,7 @@
       <Insulation_Heat>3.6</Insulation_Heat>
     </statBases>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelHelod</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -664,7 +664,7 @@
       <Insulation_Heat>2.7</Insulation_Heat>
     </statBases>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelHelod</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -732,7 +732,7 @@
       <Insulation_Heat>3.6</Insulation_Heat>
     </statBases>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelHelod</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -800,7 +800,7 @@
       <Insulation_Heat>2.7</Insulation_Heat>
     </statBases>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelHelod</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -863,7 +863,7 @@
       <EquipDelay>1.2</EquipDelay>
     </statBases>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelTactical</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -1239,7 +1239,7 @@
       <Insulation_Heat>0.5</Insulation_Heat>
     </statBases>
     <thingCategories>
-      <li>Headgear</li>
+      <li>HD_ApparelHelod</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>

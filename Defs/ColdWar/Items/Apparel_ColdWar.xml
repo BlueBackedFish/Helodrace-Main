@@ -32,7 +32,7 @@
       <MoveSpeed>-0.05</MoveSpeed>
     </equippedStatOffsets>
     <thingCategories>
-      <li>ApparelArmor</li>
+      <li>HD_ApparelTactical</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>

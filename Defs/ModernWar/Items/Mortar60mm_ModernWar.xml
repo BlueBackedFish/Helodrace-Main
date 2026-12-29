@@ -37,7 +37,7 @@
     </thingCategories>
     <costList>
       <Steel>10</Steel>
-      <Chemfuel>7</Chemfuel>
+      <HD_RDX>5</HD_RDX>
     </costList>
     <recipeMaker>
       <workSpeedStat>GeneralLaborSpeed</workSpeedStat>

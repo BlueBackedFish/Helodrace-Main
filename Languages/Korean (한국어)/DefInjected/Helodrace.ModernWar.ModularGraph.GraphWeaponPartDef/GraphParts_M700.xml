@@ -52,28 +52,28 @@
   <HDG_M700_BottomMetal_Box.label>M700 탈착식 탄창 삽입구</HDG_M700_BottomMetal_Box.label>
   <HDG_M700_BottomMetal_Box.description>경첩식 바닥판을 떼고 다는 방아쇠울과 강철 탄창 삽입구입니다. 방아쇠울 앞의 멈치를 누르면 탄창이 빠집니다.</HDG_M700_BottomMetal_Box.description>
 
-  <HDG_M700_Stock_Pro700.label>맥풀 프로 700 섀시</HDG_M700_Stock_Pro700.label>
+  <HDG_M700_Stock_Pro700.label>필드폼 프로 700 섀시</HDG_M700_Stock_Pro700.label>
   <HDG_M700_Stock_Pro700.description>알루미늄 뼈대에 합성수지 껍데기를 씌운 섀시로, 경첩이 있어 개머리판이 왼쪽으로 접힙니다. 길이와 높이, 볼 받침을 공구 없이 맞추고, 총대 앞쪽 아래의 홈에는 양각대를 답니다.</HDG_M700_Stock_Pro700.description>
 
   <HDG_M700_Stock_AICS.label>AICS 접이식 섀시</HDG_M700_Stock_AICS.label>
-  <HDG_M700_Stock_AICS.description>애큐러시 인터내셔널이 만든 M700용 섀시입니다. 알루미늄 등뼈 양쪽에 모래색 나일론 판을 붙였고, 총몸은 접착제로 자리를 채우지 않고 볼트로 바로 죕니다. 이 영국 회사의 저격소총도 같은 구조입니다.</HDG_M700_Stock_AICS.description>
+  <HDG_M700_Stock_AICS.description>프리시전 인터내셔널이 만든 M700용 섀시입니다. 알루미늄 등뼈 양쪽에 모래색 나일론 판을 붙였고, 총몸은 접착제로 자리를 채우지 않고 볼트로 바로 죕니다. 이 영국 회사의 저격소총도 같은 구조입니다.</HDG_M700_Stock_AICS.description>
 
   <HDG_M700_Stock_Archangel.label>아크에인절 정밀 총대</HDG_M700_Stock_Archangel.label>
   <HDG_M700_Stock_Archangel.description>탄소섬유를 섞은 합성수지 총대입니다. 손잡이가 가파르게 서 있고, 볼 받침과 개머리판을 손잡이 바퀴로 조절합니다. 알루미늄 섀시보다 훨씬 싸지만 총몸은 금속 기둥이 받칩니다.</HDG_M700_Stock_Archangel.description>
 
   <HDG_M700_Magazine_PMAG10.label>10발 PMAG AC 탄창</HDG_M700_Magazine_PMAG10.label>
-  <HDG_M700_Magazine_PMAG10.description>애큐러시 인터내셔널의 강철 탄창과 규격이 같은 맥풀의 합성수지 탄창입니다. 콘크리트에 떨어뜨려도 멀쩡하고, 겉의 골이 언 손에도 잘 잡힙니다.</HDG_M700_Magazine_PMAG10.description>
+  <HDG_M700_Magazine_PMAG10.description>프리시전 인터내셔널의 강철 탄창과 규격이 같은 필드폼의 합성수지 탄창입니다. 콘크리트에 떨어뜨려도 멀쩡하고, 겉의 골이 언 손에도 잘 잡힙니다.</HDG_M700_Magazine_PMAG10.description>
 
-  <HDG_M700_Magazine_ProMag20.label>20발 프로맥 AA70 탄창</HDG_M700_Magazine_ProMag20.label>
+  <HDG_M700_Magazine_ProMag20.label>20발 맥스맥 AA70 탄창</HDG_M700_Magazine_ProMag20.label>
   <HDG_M700_Magazine_ProMag20.description>아크에인절 총대와 같은 규격의 삽입구에 끼우는 긴 합성수지 탄창입니다. 볼트액션 사수가 단숨에 20발을 쏠 일은 드물고, 탄창이 길어 총을 바닥에 바짝 붙일 수 없습니다.</HDG_M700_Magazine_ProMag20.description>
 
-  <HDG_M700_Barrel_26_Stainless.label>실렌 26인치 스테인리스 총열</HDG_M700_Barrel_26_Stainless.label>
+  <HDG_M700_Barrel_26_Stainless.label>샤일로 26인치 스테인리스 총열</HDG_M700_Barrel_26_Stainless.label>
   <HDG_M700_Barrel_26_Stainless.description>스테인리스강을 깎아 속을 손으로 연마한 경기용 총열입니다. 수천 발을 쏴도 정밀도가 유지되고 탄도 조금 더 빨라지지만, 총이 길어지고 앞이 무거워집니다.</HDG_M700_Barrel_26_Stainless.description>
 
-  <HDG_M700_FlashHider_QDC.label>KAC QDC 소염기</HDG_M700_FlashHider_QDC.label>
-  <HDG_M700_FlashHider_QDC.description>앞이 트인 갈래로 타오르는 가스를 흩는 나이츠 아머먼트의 소염기입니다. 갈래 뒤의 돌기에 같은 회사의 탈착식 소음기를 물립니다.</HDG_M700_FlashHider_QDC.description>
+  <HDG_M700_FlashHider_QDC.label>HAC QDC 소염기</HDG_M700_FlashHider_QDC.label>
+  <HDG_M700_FlashHider_QDC.description>앞이 트인 갈래로 타오르는 가스를 흩는 HAC의 소염기입니다. 갈래 뒤의 돌기에 같은 회사의 탈착식 소음기를 물립니다.</HDG_M700_FlashHider_QDC.description>
 
-  <HDG_M700_Suppressor_PRS.label>KAC PRS QDC 소음기</HDG_M700_Suppressor_PRS.label>
+  <HDG_M700_Suppressor_PRS.label>HAC PRS QDC 소음기</HDG_M700_Suppressor_PRS.label>
   <HDG_M700_Suppressor_PRS.description>정밀 소총에 쓰는 긴 7.62mm 소음기입니다. 소염기 위로 밀어 넣고 고리를 돌려 잠급니다. 매번 같은 자리에 물리므로 떼었다 달아도 탄착점이 옮겨 가지 않습니다.</HDG_M700_Suppressor_PRS.description>
 
   <HDG_M700_TopRail_Extended.label>M700 연장 피카티니 레일</HDG_M700_TopRail_Extended.label>
@@ -82,18 +82,18 @@
   <HDG_M700_ScopeMount_30.label>M700 일체형 30mm 조준경 받침</HDG_M700_ScopeMount_30.label>
   <HDG_M700_ScopeMount_30.description>받침과 링 두 개를 쇳덩이 하나에서 깎아 총몸에 바로 죄는 받침입니다. 이음매가 없어 풀릴 곳이 없지만 30mm 경통만 받습니다.</HDG_M700_ScopeMount_30.description>
 
-  <HDG_M700_Optic_Mark4.label>류폴드 마크 4 6.5-20×50 조준경</HDG_M700_Optic_Mark4.label>
+  <HDG_M700_Optic_Mark4.label>린덴 마크 4 6.5-20×50 조준경</HDG_M700_Optic_Mark4.label>
   <HDG_M700_Optic_Mark4.description>30mm 경통을 쓴 6.5~20배율 장거리 조준경입니다. 높은 조절 손잡이에 눈금이 있어 손으로 돌려 탄착을 맞춥니다. 배율을 끝까지 올리면 시야가 좁아져 움직이는 표적을 찾는 데 숙련이 필요합니다.</HDG_M700_Optic_Mark4.description>
 
   <HDG_M700_InlineMount.label>프로 700 총열 앞 레일</HDG_M700_InlineMount.label>
   <HDG_M700_InlineMount.description>조준경 앞에서 총열 위를 건너질러 총몸 레일과 높이를 맞춘 레일입니다. 여기에 야간투시 장비를 달면 조준경과 일직선이 됩니다.</HDG_M700_InlineMount.description>
 
-  <HDG_M700_Bipod_Harris.label>해리스 양각대</HDG_M700_Bipod_Harris.label>
+  <HDG_M700_Bipod_Harris.label>홀리스 양각대</HDG_M700_Bipod_Harris.label>
   <HDG_M700_Bipod_Harris.description>앞쪽 멜빵 고리 나사에 물리는 접이식 양각대입니다. 용수철이 든 다리가 한순간에 펴져, 엎드린 사수의 총을 땅에서 살짝 띄웁니다.</HDG_M700_Bipod_Harris.description>
 
   <HDG_M700_Magazine_AI5.label>5발 AI 강철 탄창</HDG_M700_Magazine_AI5.label>
-  <HDG_M700_Magazine_AI5.description>애큐러시 인터내셔널이 강판을 접어 만든 짧은 탄창입니다. 탄이 두 줄로 쌓였다가 입구에서 한 줄로 모입니다. 총대 밖으로 거의 나오지 않아 바닥에 바짝 엎드리기 좋습니다.</HDG_M700_Magazine_AI5.description>
+  <HDG_M700_Magazine_AI5.description>프리시전 인터내셔널이 강판을 접어 만든 짧은 탄창입니다. 탄이 두 줄로 쌓였다가 입구에서 한 줄로 모입니다. 총대 밖으로 거의 나오지 않아 바닥에 바짝 엎드리기 좋습니다.</HDG_M700_Magazine_AI5.description>
 
   <HDG_M700_Magazine_AI10.label>10발 AI 강철 탄창</HDG_M700_Magazine_AI10.label>
-  <HDG_M700_Magazine_AI10.description>애큐러시 인터내셔널이 자사 소총용으로 만든 강철 탄창입니다. 수많은 총대 회사가 이 탄창에 맞춰 삽입구를 파면서 사실상 표준이 됐습니다. 양옆을 길게 눌러 낸 골이 몸통을 잡아 주며, 합성수지 탄창보다 무겁습니다.</HDG_M700_Magazine_AI10.description>
+  <HDG_M700_Magazine_AI10.description>프리시전 인터내셔널이 자사 소총용으로 만든 강철 탄창입니다. 수많은 총대 회사가 이 탄창에 맞춰 삽입구를 파면서 사실상 표준이 됐습니다. 양옆을 길게 눌러 낸 골이 몸통을 잡아 주며, 합성수지 탄창보다 무겁습니다.</HDG_M700_Magazine_AI10.description>
 </LanguageData>

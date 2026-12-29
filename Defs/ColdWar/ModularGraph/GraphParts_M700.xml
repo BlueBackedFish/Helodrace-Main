@@ -610,7 +610,7 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M700_Stock_Pro700</defName>
-    <label>Magpul Pro 700 chassis</label>
+    <label>FieldForm Pro 700 chassis</label>
     <description>An aluminum frame inside a polymer shell, with a hinge that folds the stock along the left side. The butt adjusts for length, height and cheek without tools, and slots under the fore-end take a bipod.</description>
     <family>M700</family>
     <slot>stock</slot>
@@ -646,7 +646,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M700_Stock_AICS</defName>
     <label>AICS chassis with folding stock</label>
-    <description>Accuracy International's chassis for the M700: sand-colored nylon side panels on an aluminum spine that the receiver is bolted to without any bedding. The British maker's own sniper rifles are built the same way.</description>
+    <description>Precision International's chassis for the M700: sand-colored nylon side panels on an aluminum spine that the receiver is bolted to without any bedding. The British maker's own sniper rifles are built the same way.</description>
     <family>M700</family>
     <slot>stock</slot>
     <actsAs><li>pistol_grip</li><li>handguard</li><li>bottom_metal</li></actsAs>
@@ -748,7 +748,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M700_Magazine_AI5</defName>
     <label>5-round AI steel magazine</label>
-    <description>Accuracy International's short magazine, folded from sheet steel. The rounds lie in two columns that merge into one at the lips. It barely shows below the stock and leaves room to lie flat.</description>
+    <description>Precision International's short magazine, folded from sheet steel. The rounds lie in two columns that merge into one at the lips. It barely shows below the stock and leaves room to lie flat.</description>
     <family>M700</family>
     <slot>magazine</slot>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
@@ -778,7 +778,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M700_Magazine_AI10</defName>
     <label>10-round AI steel magazine</label>
-    <description>The steel magazine Accuracy International made for its own rifles. So many stock makers cut their wells to fit it that it became the common pattern. A long bead pressed into each side stiffens the box, and it weighs more than a polymer one.</description>
+    <description>The steel magazine Precision International made for its own rifles. So many stock makers cut their wells to fit it that it became the common pattern. A long bead pressed into each side stiffens the box, and it weighs more than a polymer one.</description>
     <family>M700</family>
     <slot>magazine</slot>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
@@ -808,7 +808,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M700_Magazine_PMAG10</defName>
     <label>10-round PMAG AC magazine</label>
-    <description>A Magpul polymer magazine made to the pattern of the Accuracy International steel ones. It shrugs off a drop on concrete, and the ribs give a cold hand something to pull on.</description>
+    <description>A FieldForm polymer magazine made to the pattern of the Precision International steel ones. It shrugs off a drop on concrete, and the ribs give a cold hand something to pull on.</description>
     <family>M700</family>
     <slot>magazine</slot>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
@@ -837,7 +837,7 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M700_Magazine_ProMag20</defName>
-    <label>20-round ProMag AA70 magazine</label>
+    <label>20-round MaxMag AA70 magazine</label>
     <description>A long polymer magazine for the Archangel stock and other wells of the same pattern. Twenty rounds are more than most bolt-action shooters ever need between breaths, and the rifle can no longer lie low.</description>
     <family>M700</family>
     <slot>magazine</slot>
@@ -867,7 +867,7 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M700_Barrel_26_Stainless</defName>
-    <label>Shilen 26-inch stainless barrel</label>
+    <label>Shiloh 26-inch stainless barrel</label>
     <description>A match barrel cut from stainless steel and lapped by hand. It holds its accuracy through thousands of rounds and gives the bullet a little more speed, at the price of a long, front-heavy rifle.</description>
     <family>M700</family>
     <slot>barrel</slot>
@@ -896,8 +896,8 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M700_FlashHider_QDC</defName>
-    <label>KAC QDC flash hider</label>
-    <description>Knight's Armament flash hider with open prongs that break up the burning gas. Lugs behind the prongs take the maker's quick-change suppressor.</description>
+    <label>HAC QDC flash hider</label>
+    <description>HAC flash hider with open prongs that break up the burning gas. Lugs behind the prongs take the maker's quick-change suppressor.</description>
     <family>M700</family>
     <slot>muzzle</slot>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>
@@ -931,7 +931,7 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M700_Suppressor_PRS</defName>
-    <label>KAC PRS QDC suppressor</label>
+    <label>HAC PRS QDC suppressor</label>
     <description>A long 7.62 mm suppressor for precision rifles. It slips over the flash hider and locks with a collar, returning to the same seat each time so the point of impact stays put.</description>
     <family>M700</family>
     <slot>suppressor</slot>
@@ -1021,7 +1021,7 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M700_Optic_Mark4</defName>
-    <label>Leupold Mark 4 6.5-20x50 telescope</label>
+    <label>Linden Mark 4 6.5-20x50 telescope</label>
     <description>A long-range telescope of 6.5 to 20 power in a 30 mm tube, with tall turrets marked for correcting the aim by hand. At full power the view is narrow, and finding a moving target in it takes practice.</description>
     <family>M700</family>
     <shared>true</shared>
@@ -1078,7 +1078,7 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M700_Bipod_Harris</defName>
-    <label>Harris bipod</label>
+    <label>Hollis bipod</label>
     <description>A folding bipod with spring-loaded legs that clamps to the front sling stud. The legs flick down in a second and lift the rifle just clear of the ground for a shooter lying flat.</description>
     <family>M700</family>
     <shared>true</shared>

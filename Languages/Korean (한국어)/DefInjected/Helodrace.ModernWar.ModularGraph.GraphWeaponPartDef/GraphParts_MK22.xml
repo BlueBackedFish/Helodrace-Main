@@ -2,22 +2,22 @@
 <LanguageData>
   <HDG_MK22_LowerReceiver.label>MK22 섀시</HDG_MK22_LowerReceiver.label>
   <HDG_MK22_LowerReceiver.description>알루미늄을 깎아 만든 상하부 총몸에 총열덮개, 방아쇠 뭉치, 오른쪽으로 접히는 개머리판을 갖춘 몸체입니다. 옆에서 조이는 나사 하나가 총열을 붙들고 있어 야전에서도 총열과 구경을 바꿀 수 있습니다. 윗면 레일은 앞으로 20분각 기울어 있어, 먼 거리를 겨눌 때 조준경을 조절할 여유가 남습니다.</HDG_MK22_LowerReceiver.description>
-  <HDG_MK22_Barrel_26.label>MK22 26인치 총열 (.300 노르마 매그넘)</HDG_MK22_Barrel_26.label>
-  <HDG_MK22_Barrel_26.description>8인치에 한 바퀴 도는 강선을 판 26인치 홈 총열로, 무거운 .300 노르마 매그넘 정밀탄에 맞췄습니다. 총몸 고정부에만 물리고 총열덮개 안에서는 어디에도 닿지 않습니다.</HDG_MK22_Barrel_26.description>
-  <HDG_MK22_Barrel_24.label>MK22 24인치 총열 (.300 노르마 매그넘)</HDG_MK22_Barrel_24.label>
+  <HDG_MK22_Barrel_26.label>MK22 26인치 총열 (.300 노르디아 매그넘)</HDG_MK22_Barrel_26.label>
+  <HDG_MK22_Barrel_26.description>8인치에 한 바퀴 도는 강선을 판 26인치 홈 총열로, 무거운 .300 노르디아 매그넘 정밀탄에 맞췄습니다. 총몸 고정부에만 물리고 총열덮개 안에서는 어디에도 닿지 않습니다.</HDG_MK22_Barrel_26.description>
+  <HDG_MK22_Barrel_24.label>MK22 24인치 총열 (.300 노르디아 매그넘)</HDG_MK22_Barrel_24.label>
   <HDG_MK22_Barrel_24.description>10인치에 한 바퀴 도는 강선을 판 가벼운 24인치 총열입니다. 들고 다니기 편하고 총구를 빨리 돌릴 수 있지만 탄속이 조금 떨어집니다.</HDG_MK22_Barrel_24.description>
   <HDG_MK22_MuzzleBrake.label>MK22 제퇴기</HDG_MK22_MuzzleBrake.label>
   <HDG_MK22_MuzzleBrake.description>추진 가스를 양옆으로 꺾어 매그넘탄의 반동을 줄이는 2단 강철 제퇴기입니다. 대신 옆에 있는 사람이 거센 폭풍을 맞습니다. 구멍 뒤쪽 고정 고리에는 소음기를 끼울 수 있습니다.</HDG_MK22_MuzzleBrake.description>
-  <HDG_MK22_Bolt.label>MK22 노리쇠 (노르마 매그넘)</HDG_MK22_Bolt.label>
-  <HDG_MK22_Bolt.description>세 줄로 늘어선 폐쇄 돌기 아홉 개가 총열에 맞물리는 회전식 노리쇠입니다. 손잡이를 60도 들어 올리면 열리면서 공이까지 젖혀집니다. 기름칠이 필요 없는 폴리머 안내통 속을 오가므로 모래가 덜 낍니다. 탄피 밑면 크기가 같은 .300과 .338 노르마 매그넘에 함께 씁니다.</HDG_MK22_Bolt.description>
-  <HDG_MK22_Magazine_10.label>MK22 D형 10발 탄창 (노르마 매그넘)</HDG_MK22_Magazine_10.label>
-  <HDG_MK22_Magazine_10.description>어깨가 짧은 .300과 .338 노르마 매그넘탄에 맞춘 폴리머 탄창으로, 10발을 두 줄로 담습니다. 옆면 아래에 글자 D가 새겨져 있고, 앞면의 돌기 여섯 줄이 손에 걸려 잡기 쉽습니다.</HDG_MK22_Magazine_10.description>
+  <HDG_MK22_Bolt.label>MK22 노리쇠 (노르디아 매그넘)</HDG_MK22_Bolt.label>
+  <HDG_MK22_Bolt.description>세 줄로 늘어선 폐쇄 돌기 아홉 개가 총열에 맞물리는 회전식 노리쇠입니다. 손잡이를 60도 들어 올리면 열리면서 공이까지 젖혀집니다. 기름칠이 필요 없는 폴리머 안내통 속을 오가므로 모래가 덜 낍니다. 탄피 밑면 크기가 같은 .300과 .338 노르디아 매그넘에 함께 씁니다.</HDG_MK22_Bolt.description>
+  <HDG_MK22_Magazine_10.label>MK22 D형 10발 탄창 (노르디아 매그넘)</HDG_MK22_Magazine_10.label>
+  <HDG_MK22_Magazine_10.description>어깨가 짧은 .300과 .338 노르디아 매그넘탄에 맞춘 폴리머 탄창으로, 10발을 두 줄로 담습니다. 옆면 아래에 글자 D가 새겨져 있고, 앞면의 돌기 여섯 줄이 손에 걸려 잡기 쉽습니다.</HDG_MK22_Magazine_10.description>
   <HDG_MK22_Optic_5x25.label>5-25x56 망원 조준경</HDG_MK22_Optic_5x25.label>
   <HDG_MK22_Optic_5x25.description>35mm 경통에 56mm 대물렌즈를 단 5~25배율 가변 조준경입니다. 조준망이 제1초점면에 있어 배율을 바꿔도 오조준 눈금이 어긋나지 않습니다. 링 두 개로 상부 총몸 레일에 고정합니다.</HDG_MK22_Optic_5x25.description>
   <HDG_MK22_RailSection.label>9칸 레일 토막</HDG_MK22_RailSection.label>
   <HDG_MK22_RailSection.description>총열덮개 아래 M-LOK 홈에 나사로 고정하는 알루미늄 MIL-STD-1913 레일입니다. 앞손잡이 같은 레일 부착물을 달 수 있습니다.</HDG_MK22_RailSection.description>
-  <HDG_MK22_Barrel_338_27.label>MK22 27인치 총열 (.338 노르마 매그넘)</HDG_MK22_Barrel_338_27.label>
-  <HDG_MK22_Barrel_338_27.description>300그레인 .338 노르마 매그넘 탄자에 맞춰 9.4인치에 한 바퀴 도는 강선을 판 27인치 홈 총열입니다. .300 노르마 매그넘과 같은 노리쇠와 탄창을 씁니다. 먼 거리에서 더 큰 힘을 내지만 반동도 셉니다.</HDG_MK22_Barrel_338_27.description>
+  <HDG_MK22_Barrel_338_27.label>MK22 27인치 총열 (.338 노르디아 매그넘)</HDG_MK22_Barrel_338_27.label>
+  <HDG_MK22_Barrel_338_27.description>300그레인 .338 노르디아 매그넘 탄자에 맞춰 9.4인치에 한 바퀴 도는 강선을 판 27인치 홈 총열입니다. .300 노르디아 매그넘과 같은 노리쇠와 탄창을 씁니다. 먼 거리에서 더 큰 힘을 내지만 반동도 셉니다.</HDG_MK22_Barrel_338_27.description>
   <HDG_MK22_Barrel_762_20.label>MK22 20인치 총열 (7.62x51mm)</HDG_MK22_Barrel_762_20.label>
   <HDG_MK22_Barrel_762_20.description>8인치에 한 바퀴 도는 강선을 판 짧은 20인치 총열입니다. 저격수들이 흔한 7.62x51mm탄으로 훈련하거나 가까운 거리에서 작전할 때 끼웁니다. 7.62mm용 노리쇠와 탄창이 함께 필요합니다.</HDG_MK22_Barrel_762_20.description>
   <HDG_MK22_Bolt_762.label>MK22 노리쇠 (7.62x51mm)</HDG_MK22_Bolt_762.label>
@@ -25,5 +25,5 @@
   <HDG_MK22_Magazine_762_10.label>MK22 C형 10발 탄창 (7.62x51mm)</HDG_MK22_Magazine_762_10.label>
   <HDG_MK22_Magazine_762_10.description>7.62x51mm탄 10발이 들어가는 폴리머 탄창입니다. 매그넘용과 같은 삽입구에 맞지만 길이가 조금 짧고 앞면 돌기가 세 줄뿐이라, 어두운 곳에서도 손으로 구별할 수 있습니다.</HDG_MK22_Magazine_762_10.description>
   <HDG_MK22_Magazine_A_10.label>MK22 A형 10발 탄창 (.338)</HDG_MK22_Magazine_A_10.label>
-  <HDG_MK22_Magazine_A_10.description>탄피가 더 긴 .338 라푸아 매그넘에 맞춰 먼저 나온 폴리머 탄창입니다. .338 노르마 매그넘탄도 10발 들어가지만 .300은 쓸 수 없습니다. 겉으로는 새겨진 글자 A만 D형과 다릅니다.</HDG_MK22_Magazine_A_10.description>
+  <HDG_MK22_Magazine_A_10.description>탄피가 더 긴 .338 카렐리아 매그넘에 맞춰 먼저 나온 폴리머 탄창입니다. .338 노르디아 매그넘탄도 10발 들어가지만 .300은 쓸 수 없습니다. 겉으로는 새겨진 글자 A만 D형과 다릅니다.</HDG_MK22_Magazine_A_10.description>
 </LanguageData>

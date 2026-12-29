@@ -8,12 +8,12 @@
     <modExtensions><li Class="Helodrace.AmmoCaliberExtension"><caliber>11×59mmR</caliber></li></modExtensions>
   </ThingCategoryDef>
 
-  <!-- No recipe and no trader stock: it comes only from HD_M1914HotchkissShipment. One item is one round;
+  <!-- No recipe and no trader stock: it comes only from the first field trial (HD_Quest_WeaponTrial_Pt1). One item is one round;
        the strip order set on the gun decides whether it fires as ball or incendiary. -->
   <ThingDef ParentName="ResourceBase">
     <defName>HD_11x59mmRMixedRound</defName>
     <label>11x59mmR ammunition</label>
-    <description>Rimmed 11mm cartridges for the M1914 heavy machine gun, clipped to rigid 24-round feed strips. The old black-powder rifle case carries an improved load behind heavy ball bullets and jacketed bullets with an incendiary filling.</description>
+    <description>Rimmed 11mm cartridges for the Hodgkiss heavy machine gun, clipped to rigid 24-round feed strips. The old black-powder rifle case carries an improved load behind heavy ball bullets and jacketed bullets with an incendiary filling.</description>
     <graphicData>
       <texPath>Weapons/GreatWar/Ammo/11x59mmR/Strips</texPath>
       <graphicClass>Graphic_StackCount</graphicClass>

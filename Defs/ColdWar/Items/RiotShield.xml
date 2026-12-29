@@ -25,7 +25,7 @@
       <AimingDelayFactor>0.20</AimingDelayFactor>
     </equippedStatOffsets>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelTactical</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>

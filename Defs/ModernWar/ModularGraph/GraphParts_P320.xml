@@ -348,8 +348,8 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_P320_OpticMount_T2Low</defName>
-    <label>PointSight T2 low Picatinny mount</label>
-    <description>Low-profile Picatinny rail mount with Aimpoint Micro T2 footprint.</description>
+    <label>Arclight T2 low Picatinny mount</label>
+    <description>Low-profile Picatinny rail mount with Arclight Micro T2 footprint.</description>
     <family>P320</family>
     <shared>true</shared>
     <slot>optic_mount</slot>
@@ -378,8 +378,8 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_P320_Optic_T2</defName>
-    <label>PointSight T2 reflex sight</label>
-    <description>Compact tube reflex sight mounting onto an Aimpoint Micro T2 footprint mount.</description>
+    <label>Arclight T2 reflex sight</label>
+    <description>Compact tube reflex sight mounting onto a Arclight Micro T2 footprint mount.</description>
     <family>P320</family>
     <shared>true</shared>
     <slot>optic</slot>
@@ -693,7 +693,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_P320_Barrel</defName>
     <label>P320 3.9-inch barrel</label>
-    <description>Compact 3.9-inch 9x19mm carbon-steel barrel with Nitron finish and Browning tilting lockup hood.</description>
+    <description>Compact 3.9-inch 9x19mm carbon-steel barrel with Nitron finish and Hartmann tilting lockup hood.</description>
     <family>P320</family>
     <slot>barrel</slot>
     <requiredResearch><li>HelodHighAutomaticRifle</li></requiredResearch>

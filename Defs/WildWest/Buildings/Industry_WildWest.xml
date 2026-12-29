@@ -1689,7 +1689,7 @@
       <WorkToBuild>2200</WorkToBuild>
       <Flammability>0.5</Flammability>
       <Mass>90</Mass>
-      <WorkTableWorkSpeedFactor>1.0</WorkTableWorkSpeedFactor>
+      <WorkTableWorkSpeedFactor>1.45</WorkTableWorkSpeedFactor>
     </statBases>
     <stuffCategories>
       <li>Metallic</li>

@@ -87,8 +87,8 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_MK22_Barrel_26</defName>
-    <label>MK22 26-inch barrel (.300 Norma Magnum)</label>
-    <description>Fluted 26-inch barrel with one turn of rifling in eight inches, cut for heavy .300 Norma Magnum match bullets. It touches only the receiver clamp and hangs free inside the handguard.</description>
+    <label>MK22 26-inch barrel (.300 Nordia Magnum)</label>
+    <description>Fluted 26-inch barrel with one turn of rifling in eight inches, cut for heavy .300 Nordia Magnum match bullets. It touches only the receiver clamp and hangs free inside the handguard.</description>
     <family>MK22</family>
     <slot>barrel</slot>
     <requiredResearch><li>HelodSniperRifle</li><li>HelodHighAutomaticRifle</li></requiredResearch>
@@ -120,7 +120,7 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_MK22_Barrel_24</defName>
-    <label>MK22 24-inch barrel (.300 Norma Magnum)</label>
+    <label>MK22 24-inch barrel (.300 Nordia Magnum)</label>
     <description>Lighter 24-inch barrel with one turn of rifling in ten inches. It is easier to carry and swings faster, but gives up some muzzle velocity.</description>
     <family>MK22</family>
     <slot>barrel</slot>
@@ -161,8 +161,8 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_MK22_Barrel_338_27</defName>
-    <label>MK22 27-inch barrel (.338 Norma Magnum)</label>
-    <description>Fluted 27-inch barrel with one turn of rifling in 9.4 inches for 300-grain .338 Norma Magnum bullets. It takes the same bolt and magazine as .300 Norma Magnum and hits harder at long range, with more recoil.</description>
+    <label>MK22 27-inch barrel (.338 Nordia Magnum)</label>
+    <description>Fluted 27-inch barrel with one turn of rifling in 9.4 inches for 300-grain .338 Nordia Magnum bullets. It takes the same bolt and magazine as .300 Nordia Magnum and hits harder at long range, with more recoil.</description>
     <family>MK22</family>
     <slot>barrel</slot>
     <requiredResearch><li>HelodSniperRifle</li><li>HelodHighAutomaticRifle</li></requiredResearch>
@@ -264,8 +264,8 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_MK22_Bolt</defName>
-    <label>MK22 bolt (Norma Magnum)</label>
-    <description>Turn bolt with nine locking lugs in three rows, opened by a 60-degree lift that also cocks the striker. It slides in a polymer guide that needs no oil and keeps sand out of the action. Its face fits the .300 and .338 Norma Magnum, which share a case head.</description>
+    <label>MK22 bolt (Nordia Magnum)</label>
+    <description>Turn bolt with nine locking lugs in three rows, opened by a 60-degree lift that also cocks the striker. It slides in a polymer guide that needs no oil and keeps sand out of the action. Its face fits the .300 and .338 Nordia Magnum, which share a case head.</description>
     <family>MK22</family>
     <slot>bolt</slot>
     <requiredResearch><li>HelodSniperRifle</li><li>HelodHighAutomaticRifle</li></requiredResearch>
@@ -337,8 +337,8 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_MK22_Magazine_10</defName>
-    <label>10-round MK22 magazine, type D (Norma Magnum)</label>
-    <description>Polymer box magazine shaped for the short shoulder of the .300 and .338 Norma Magnum, holding ten rounds in two columns. The letter D is molded low on its side, and six ribs down the front give the hand a grip.</description>
+    <label>10-round MK22 magazine, type D (Nordia Magnum)</label>
+    <description>Polymer box magazine shaped for the short shoulder of the .300 and .338 Nordia Magnum, holding ten rounds in two columns. The letter D is molded low on its side, and six ribs down the front give the hand a grip.</description>
     <family>MK22</family>
     <slot>magazine</slot>
     <requiredResearch><li>HelodSniperRifle</li><li>HelodHighAutomaticRifle</li></requiredResearch>
@@ -543,7 +543,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_MK22_Magazine_A_10</defName>
     <label>10-round MK22 magazine, type A (.338)</label>
-    <description>Polymer magazine first made for the longer .338 Lapua Magnum case. It also feeds ten .338 Norma Magnum rounds, but not the .300. Only the molded letter A sets it apart from the type D outside.</description>
+    <description>Polymer magazine first made for the longer .338 Karelia Magnum case. It also feeds ten .338 Nordia Magnum rounds, but not the .300. Only the molded letter A sets it apart from the type D outside.</description>
     <family>MK22</family>
     <slot>magazine</slot>
     <requiredResearch><li>HelodSniperRifle</li><li>HelodHighAutomaticRifle</li></requiredResearch>

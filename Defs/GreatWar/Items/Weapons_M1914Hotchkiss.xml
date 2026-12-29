@@ -42,7 +42,7 @@
 
   <ThingDef ParentName="BaseWeaponTurret">
     <defName>HD_Gun_M1914Hotchkiss_TurretGun</defName>
-    <label>M1914 11mm heavy machine gun</label>
+    <label>Hodgkiss 11mm heavy machine gun</label>
     <description>An air-cooled heavy machine gun in 11x59mmR, fed by rigid metal strips. It is too heavy to use as a carried weapon and is intended for fixed defensive mounts.</description>
     <graphicData>
       <!-- CompFeedStripTurret on the turret draws the gun. -->

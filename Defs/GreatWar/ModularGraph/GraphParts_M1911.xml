@@ -831,7 +831,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M1911_Slide_M45A1</defName>
     <label>M45A1 slide</label>
-    <description>Tan slide with slanted grooves at both ends and Novak sights. The rear sight is ramped so that it does not snag on a holster, and three pale dots line up in poor light.</description>
+    <description>Tan slide with slanted grooves at both ends and Novik sights. The rear sight is ramped so that it does not snag on a holster, and three pale dots line up in poor light.</description>
     <family>M1911</family>
     <slot>slide</slot>
     <actsAs><li>bolt</li></actsAs>

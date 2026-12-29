@@ -1022,6 +1022,8 @@
     </building>
   </ThingDef>
 
+  <!-- HD_Gun_M1Garand_Weapon moved to Defs/GreatWar/ModularGraph/GraphWeapons_M1Rifle.xml -->
+
   <ThingDef ParentName="BaseMeleeWeapon_Sharp_Quality">
     <defName>HD_M1902Saber</defName>
     <label>M1902 officer saber</label>
@@ -1105,7 +1107,7 @@
       <EquipDelay>0.5</EquipDelay>
     </statBases>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelTactical</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>

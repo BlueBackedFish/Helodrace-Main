@@ -33,9 +33,9 @@
   <HDG_P320_FrontMag30.label>Flux Raider 30발 전방 예비 탄창</HDG_P320_FrontMag30.label>
   <HDG_P320_FrontMag30.description>Flux Raider 섀시 전방 탄창 삽입구에 장착하는 30발 대용량 9x19mm 예비 탄창입니다.</HDG_P320_FrontMag30.description>
 
-  <HDG_P320_OpticMount_T2Low.label>PointSight T2 로우 피카티니 마운트</HDG_P320_OpticMount_T2Low.label>
-  <HDG_P320_OpticMount_T2Low.description>에임포인트 마이크로 T2 규격 조준경을 피카티니 레일에 장착하는 저상형 마운트입니다.</HDG_P320_OpticMount_T2Low.description>
-  <HDG_P320_Optic_T2.label>PointSight T2 반사 조준경</HDG_P320_Optic_T2.label>
+  <HDG_P320_OpticMount_T2Low.label>아크라이트 T2 로우 피카티니 마운트</HDG_P320_OpticMount_T2Low.label>
+  <HDG_P320_OpticMount_T2Low.description>아크라이트 정밀의 마이크로 T2 규격 조준경을 피카티니 레일에 장착하는 저상형 마운트입니다.</HDG_P320_OpticMount_T2Low.description>
+  <HDG_P320_Optic_T2.label>아크라이트 T2 반사 조준경</HDG_P320_Optic_T2.label>
   <HDG_P320_Optic_T2.description>T2 규격 마운트 위에 장착하는 소형 경통형 반사 조준경입니다.</HDG_P320_Optic_T2.description>
 
   <HDG_P320_Slide.label>P320 RXP 콤팩트 슬라이드</HDG_P320_Slide.label>
@@ -63,7 +63,7 @@
   <HDG_P320_RearSight.description>슬라이드 장착 반사 조준경과 공조준되는 2점식 화이트 도트 강철 도브테일 가늠자입니다.</HDG_P320_RearSight.description>
 
   <HDG_P320_Barrel.label>P320 3.9인치 총열</HDG_P320_Barrel.label>
-  <HDG_P320_Barrel.description>나이트론 마감과 브라우닝 틸팅 폐쇄 후드를 갖춘 3.9인치 9x19mm 탄소강 콤팩트 총열입니다.</HDG_P320_Barrel.description>
+  <HDG_P320_Barrel.description>나이트론 마감과 하트먼 틸팅 폐쇄 후드를 갖춘 3.9인치 9x19mm 탄소강 콤팩트 총열입니다.</HDG_P320_Barrel.description>
 
   <HDG_P320_Barrel39Threaded.label>P320 3.9인치 나사산 총열</HDG_P320_Barrel39Threaded.label>
   <HDG_P320_Barrel39Threaded.description>9mm 소음기 및 나사산 보호캡 장착용 1/2x28 총구 나사산이 가공된 콤팩트 총열입니다.</HDG_P320_Barrel39Threaded.description>

@@ -5,7 +5,7 @@
        .300 Norma Magnum (21, 0.38) and 12.7mm M8 (28, 0.42). Art: ArtSource/MK22Vector/make_ammo338nm.py. -->
   <ThingDef ParentName="BaseBullet">
     <defName>HD_Bullet_338NM_Proj</defName>
-    <label>.338 Norma Magnum bullet</label>
+    <label>.338 Nordia Magnum bullet</label>
     <thingClass>Helodrace.Projectile_BallisticBullet</thingClass>
     <graphicData><texPath>Things/Projectile/Bullet_Small</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>19.44</projectileMassGrams><referenceVelocityMetersPerSecond>823</referenceVelocityMetersPerSecond><referenceBarrelInches>24</referenceBarrelInches><velocityHalfDistance>135</velocityHalfDistance><diameterMillimeters>8.6</diameterMillimeters><penetratorClass>Soft</penetratorClass></li></modExtensions>
@@ -14,8 +14,8 @@
 
   <ThingDef ParentName="HD_RifleAmmunitionBase">
     <defName>HD_Ammunition_338NM_Ammo</defName>
-    <label>.338 Norma Magnum cartridge (OTM)</label>
-    <description>Heavy long-range match cartridge. Its 300-grain open-tip bullet carries more energy downrange than the .300 Norma Magnum and pierces light cover more easily, at the cost of recoil.</description>
+    <label>.338 Nordia Magnum cartridge (OTM)</label>
+    <description>Heavy long-range match cartridge. Its 300-grain open-tip bullet carries more energy downrange than the .300 Nordia Magnum and pierces light cover more easily, at the cost of recoil.</description>
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_338NM</texPath></graphicData>
     <statBases><Mass>0.052</Mass><MarketValue>7</MarketValue></statBases>
     <comps><li Class="Helodrace.ModernWar.CompProperties_ModularAmmunition">

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingCategoryDef>
+    <defName>HD_ApparelHelod</defName>
+    <label>Helod apparel</label>
+    <parent>Apparel</parent>
+  </ThingCategoryDef>
+  <ThingCategoryDef>
+    <defName>HD_ApparelTactical</defName>
+    <label>tactical gear apparel</label>
+    <parent>Apparel</parent>
+  </ThingCategoryDef>
+</Defs>

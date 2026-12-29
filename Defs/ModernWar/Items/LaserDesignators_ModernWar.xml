@@ -4,7 +4,7 @@
   <ThingDef Name="HD_LaserDesignatorBase" ParentName="ApparelNoQualityBase" Abstract="True">
     <techLevel>Industrial</techLevel>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelTactical</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -182,7 +182,7 @@
     <description>A handheld laser rangefinder with a magnified sight and a digital compass. It measures the distance and bearing to a distant point so that guns firing out of sight can be laid on it.</description>
     <techLevel>Industrial</techLevel>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelTactical</li>
     </thingCategories>
     <graphicData>
       <texPath>Weapons/ModernWar/HD_LaserRangefinder</texPath>

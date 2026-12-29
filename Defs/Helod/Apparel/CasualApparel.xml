@@ -20,7 +20,7 @@
       <StuffEffectMultiplierInsulation_Heat>0.11</StuffEffectMultiplierInsulation_Heat>
       <EquipDelay>1.5</EquipDelay>
     </statBases>
-    <thingCategories><li>Apparel</li></thingCategories>
+    <thingCategories><li>HD_ApparelHelod</li></thingCategories>
     <apparel>
       <developmentalStageFilter>Child, Adult</developmentalStageFilter>
       <bodyPartGroups><li>Torso</li><li>Shoulders</li><li>Arms</li></bodyPartGroups>
@@ -58,7 +58,7 @@
       <StuffEffectMultiplierInsulation_Heat>0.22</StuffEffectMultiplierInsulation_Heat>
       <EquipDelay>0.5</EquipDelay>
     </statBases>
-    <thingCategories><li>Headgear</li></thingCategories>
+    <thingCategories><li>HD_ApparelHelod</li></thingCategories>
     <apparel>
       <bodyPartGroups><li>UpperHead</li></bodyPartGroups>
       <wornGraphicPath>Helod/BodyVariants/Apparel/HD_Baseballcap_Muji/HD_Baseballcap_Muji</wornGraphicPath>

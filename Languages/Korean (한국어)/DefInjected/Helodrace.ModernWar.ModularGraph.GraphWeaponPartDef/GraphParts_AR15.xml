@@ -1,225 +1,225 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HDG_AR15_Lower_M4A1.label>M4A1 하부 총몸</HDG_AR15_Lower_M4A1.label>
-  <HDG_AR15_Lower_M4A1.description>자동 격발 뭉치 수납부를 갖춘 카빈의 단조 알루미늄 하부 총몸. 방아쇠 뭉치, 탄창, 권총손잡이, 버퍼 튜브를 받치며 상부 총몸이 이 위에 핀으로 결합된다.</HDG_AR15_Lower_M4A1.description>
+  <HDG_AR15_Lower_M4A1.description>자동 격발 뭉치 수납부를 갖춘 카빈의 단조 알루미늄 하부 총몸입니다. 방아쇠 뭉치, 탄창, 권총손잡이, 버퍼 튜브를 받치며 상부 총몸이 이 위에 핀으로 결합됩니다.</HDG_AR15_Lower_M4A1.description>
   <HDG_AR15_Lower_M16A1.label>M16A1 하부 총몸</HDG_AR15_Lower_M16A1.label>
-  <HDG_AR15_Lower_M16A1.description>탄창 멈치 둘레에 보호벽이 없는 초기형 소총 하부 총몸.</HDG_AR15_Lower_M16A1.description>
+  <HDG_AR15_Lower_M16A1.description>탄창 멈치 둘레에 보호벽이 없는 초기형 소총 하부 총몸입니다.</HDG_AR15_Lower_M16A1.description>
   <HDG_AR15_Lower_M16A2.label>M16A2 하부 총몸</HDG_AR15_Lower_M16A2.label>
-  <HDG_AR15_Lower_M16A2.description>탄창 멈치를 감싸는 보호벽이 솟아 있는 후기형 소총 하부 총몸.</HDG_AR15_Lower_M16A2.description>
+  <HDG_AR15_Lower_M16A2.description>탄창 멈치를 감싸는 보호벽이 솟아 있는 후기형 소총 하부 총몸입니다.</HDG_AR15_Lower_M16A2.description>
   <HDG_AR15_Trigger_Auto.label>자동 방아쇠 뭉치</HDG_AR15_Trigger_Auto.label>
-  <HDG_AR15_Trigger_Auto.description>안전, 반자동, 자동 사격을 위한 공이치기, 방아쇠, 분리기, 자동 멈치 묶음.</HDG_AR15_Trigger_Auto.description>
+  <HDG_AR15_Trigger_Auto.description>안전, 반자동, 자동 사격을 위한 공이치기, 방아쇠, 분리기, 자동 멈치 묶음입니다.</HDG_AR15_Trigger_Auto.description>
   <HDG_AR15_Trigger_AutoA1.label>M16A1 방아쇠 뭉치</HDG_AR15_Trigger_AutoA1.label>
-  <HDG_AR15_Trigger_AutoA1.description>연마하지 않은 회색 마감의 초기형 자동 격발 뭉치.</HDG_AR15_Trigger_AutoA1.description>
+  <HDG_AR15_Trigger_AutoA1.description>연마하지 않은 회색 마감의 초기형 자동 격발 뭉치입니다.</HDG_AR15_Trigger_AutoA1.description>
   <HDG_AR15_Trigger_Burst.label>3점사 방아쇠 뭉치</HDG_AR15_Trigger_Burst.label>
-  <HDG_AR15_Trigger_Burst.description>방아쇠를 한 번 당길 때마다 점사 캠이 세 발째에서 사격을 멈추는 격발 뭉치.</HDG_AR15_Trigger_Burst.description>
+  <HDG_AR15_Trigger_Burst.description>방아쇠를 한 번 당길 때마다 점사 캠이 세 발째에서 사격을 멈추는 격발 뭉치입니다.</HDG_AR15_Trigger_Burst.description>
   <HDG_AR15_Grip_A1.label>A1 권총손잡이</HDG_AR15_Grip_A1.label>
-  <HDG_AR15_Grip_A1.description>손가락 받침이 없는 매끈한 초기형 권총손잡이.</HDG_AR15_Grip_A1.description>
+  <HDG_AR15_Grip_A1.description>손가락 받침이 없는 매끈한 초기형 권총손잡이입니다.</HDG_AR15_Grip_A1.description>
   <HDG_AR15_Grip_A2.label>A2 권총손잡이</HDG_AR15_Grip_A2.label>
-  <HDG_AR15_Grip_A2.description>손가락 받침과 체커링 표면을 갖춘 권총손잡이.</HDG_AR15_Grip_A2.description>
+  <HDG_AR15_Grip_A2.description>손가락 받침과 체커링 표면을 갖춘 권총손잡이입니다.</HDG_AR15_Grip_A2.description>
   <HDG_AR15_Grip_MOE.label>MOE 권총손잡이</HDG_AR15_Grip_MOE.label>
-  <HDG_AR15_Grip_MOE.description>총몸 뒤에서 손아귀를 받치는 꼬리가 달린 일체형 폴리머 권총손잡이. 옆면은 오돌토돌하고 앞뒤에는 가로 홈이 있으며, 바닥 마개 안에 작은 수납공간이 있다.</HDG_AR15_Grip_MOE.description>
+  <HDG_AR15_Grip_MOE.description>총몸 뒤에서 손아귀를 받치는 꼬리가 달린 일체형 폴리머 권총손잡이입니다. 옆면은 오돌토돌하고 앞뒤에는 가로 홈이 있으며, 바닥 마개 안에 작은 수납공간이 있습니다.</HDG_AR15_Grip_MOE.description>
   <HDG_AR15_Buffer_Carbine.label>카빈 버퍼 튜브</HDG_AR15_Buffer_Carbine.label>
-  <HDG_AR15_Buffer_Carbine.description>신축식 개머리판용 고정 홈이 난 짧은 총몸 연장관. 안에 카빈 버퍼와 복좌 스프링이 들어간다.</HDG_AR15_Buffer_Carbine.description>
+  <HDG_AR15_Buffer_Carbine.description>신축식 개머리판용 고정 홈이 난 짧은 총몸 연장관입니다. 안에 카빈 버퍼와 복좌 스프링이 들어갑니다.</HDG_AR15_Buffer_Carbine.description>
   <HDG_AR15_Buffer_Rifle.label>소총 버퍼 튜브</HDG_AR15_Buffer_Rifle.label>
-  <HDG_AR15_Buffer_Rifle.description>고정식 개머리판 안에 들어가는 전장 총몸 연장관. 안에 소총 버퍼와 긴 복좌 스프링이 들어간다.</HDG_AR15_Buffer_Rifle.description>
+  <HDG_AR15_Buffer_Rifle.description>고정식 개머리판 안에 들어가는 전장 총몸 연장관입니다. 안에 소총 버퍼와 긴 복좌 스프링이 들어갑니다.</HDG_AR15_Buffer_Rifle.description>
   <HDG_AR15_Stock_M4.label>M4 신축식 개머리판</HDG_AR15_Stock_M4.label>
-  <HDG_AR15_Stock_M4.description>카빈 버퍼 튜브를 따라 미끄러지는 4단 신축식 개머리판.</HDG_AR15_Stock_M4.description>
+  <HDG_AR15_Stock_M4.description>카빈 버퍼 튜브를 따라 미끄러지는 4단 신축식 개머리판입니다.</HDG_AR15_Stock_M4.description>
   <HDG_AR15_Stock_A1.label>A1 고정식 개머리판</HDG_AR15_Stock_A1.label>
-  <HDG_AR15_Stock_A1.description>개머리 끝 덮개 안에 손질 도구를 넣는 초기형 고정식 소총 개머리판.</HDG_AR15_Stock_A1.description>
+  <HDG_AR15_Stock_A1.description>개머리 끝 덮개 안에 손질 도구를 넣는 초기형 고정식 소총 개머리판입니다.</HDG_AR15_Stock_A1.description>
   <HDG_AR15_Stock_A2.label>A2 고정식 개머리판</HDG_AR15_Stock_A2.label>
-  <HDG_AR15_Stock_A2.description>강화 폴리머로 길이와 강도를 늘린 고정식 소총 개머리판.</HDG_AR15_Stock_A2.description>
-  <HDG_AR15_Upper_M4A1.label>M4A1 평면형 상부 총몸</HDG_AR15_Upper_M4A1.label>
-  <HDG_AR15_Upper_M4A1.description>상단에 레일을 두고 총열 결합부에 M4 급탄 경사로 홈을 낸 평면형 상부 총몸.</HDG_AR15_Upper_M4A1.description>
+  <HDG_AR15_Stock_A2.description>강화 폴리머로 길이와 강도를 늘린 고정식 소총 개머리판입니다.</HDG_AR15_Stock_A2.description>
+  <HDG_AR15_Upper_M4A1.label>M4A1 플랫탑 상부 총몸</HDG_AR15_Upper_M4A1.label>
+  <HDG_AR15_Upper_M4A1.description>상단에 레일을 두고 총열 결합부에 M4 급탄 경사로 홈을 낸 플랫탑 상부 총몸입니다.</HDG_AR15_Upper_M4A1.description>
   <HDG_AR15_Upper_M16A1.label>M16A1 상부 총몸</HDG_AR15_Upper_M16A1.label>
-  <HDG_AR15_Upper_M16A1.description>고정식 운반 손잡이와 단순한 전환식 가늠자를 갖춘 상부 총몸.</HDG_AR15_Upper_M16A1.description>
+  <HDG_AR15_Upper_M16A1.description>고정식 운반 손잡이와 단순한 전환식 가늠자를 갖춘 상부 총몸입니다.</HDG_AR15_Upper_M16A1.description>
   <HDG_AR15_Upper_M16A2.label>M16A2 상부 총몸</HDG_AR15_Upper_M16A2.label>
-  <HDG_AR15_Upper_M16A2.description>고정식 운반 손잡이, 조절식 가늠자, 탄피 편향판을 갖춘 상부 총몸.</HDG_AR15_Upper_M16A2.description>
+  <HDG_AR15_Upper_M16A2.description>고정식 운반 손잡이, 조절식 가늠자, 탄피 편향판을 갖춘 상부 총몸입니다.</HDG_AR15_Upper_M16A2.description>
   <HDG_AR15_CarryHandle.label>분리식 운반 손잡이</HDG_AR15_CarryHandle.label>
-  <HDG_AR15_CarryHandle.description>평면형 레일에 물려 고정하는 조절식 가늠자 달린 운반 손잡이.</HDG_AR15_CarryHandle.description>
+  <HDG_AR15_CarryHandle.description>플랫탑 레일에 물려 고정하는 조절식 가늠자 달린 운반 손잡이입니다.</HDG_AR15_CarryHandle.description>
   <HDG_AR15_Barrel_145.label>14.5인치 카빈 총열</HDG_AR15_Barrel_145.label>
-  <HDG_AR15_Barrel_145.description>M4 급탄 경사로, 카빈 길이 가스 구멍, 총열 하부 발사기용 단차 홈을 갖춘 카빈 총열.</HDG_AR15_Barrel_145.description>
+  <HDG_AR15_Barrel_145.description>M4 급탄 경사로, 카빈 길이 가스 구멍, 총열 하부 발사기용 단차 홈을 갖춘 카빈 총열입니다.</HDG_AR15_Barrel_145.description>
   <HDG_AR15_Barrel_20A2.label>20인치 A2 소총 총열</HDG_AR15_Barrel_20A2.label>
-  <HDG_AR15_Barrel_20A2.description>총구 쪽을 두껍게 만든 소총 길이 가스 구멍의 소총 총열.</HDG_AR15_Barrel_20A2.description>
+  <HDG_AR15_Barrel_20A2.description>총구 쪽을 두껍게 만든 소총 길이 가스 구멍의 소총 총열입니다.</HDG_AR15_Barrel_20A2.description>
   <HDG_AR15_Barrel_20Pencil.label>20인치 펜슬 총열</HDG_AR15_Barrel_20Pencil.label>
-  <HDG_AR15_Barrel_20Pencil.description>소총 길이 가스 구멍을 둔 얇은 초기형 소총 총열.</HDG_AR15_Barrel_20Pencil.description>
+  <HDG_AR15_Barrel_20Pencil.description>소총 길이 가스 구멍을 둔 얇은 초기형 소총 총열입니다.</HDG_AR15_Barrel_20Pencil.description>
   <HDG_AR15_FrontSightBlock.label>가늠쇠 가스 블록</HDG_AR15_FrontSightBlock.label>
-  <HDG_AR15_FrontSightBlock.description>총열 가스 구멍 위에 핀으로 고정한 단조 가늠쇠 겸 가스 블록.</HDG_AR15_FrontSightBlock.description>
+  <HDG_AR15_FrontSightBlock.description>총열 가스 구멍 위에 핀으로 고정한 단조 가늠쇠 겸 가스 블록입니다.</HDG_AR15_FrontSightBlock.description>
   <HDG_AR15_GasTube_Carbine.label>카빈 가스 튜브</HDG_AR15_GasTube_Carbine.label>
-  <HDG_AR15_GasTube_Carbine.description>카빈 길이 가스 블록에서 상부 총몸까지 이어지는 짧은 가스 튜브.</HDG_AR15_GasTube_Carbine.description>
+  <HDG_AR15_GasTube_Carbine.description>카빈 길이 가스 블록에서 상부 총몸까지 이어지는 짧은 가스 튜브입니다.</HDG_AR15_GasTube_Carbine.description>
   <HDG_AR15_GasTube_Rifle.label>소총 가스 튜브</HDG_AR15_GasTube_Rifle.label>
-  <HDG_AR15_GasTube_Rifle.description>소총 길이 가스 블록에서 상부 총몸까지 이어지는 긴 가스 튜브.</HDG_AR15_GasTube_Rifle.description>
+  <HDG_AR15_GasTube_Rifle.description>소총 길이 가스 블록에서 상부 총몸까지 이어지는 긴 가스 튜브입니다.</HDG_AR15_GasTube_Rifle.description>
   <HDG_AR15_Handguard_M4.label>M4 카빈 총열덮개</HDG_AR15_Handguard_M4.label>
-  <HDG_AR15_Handguard_M4.description>골이 진 두 조각짜리 카빈 총열덮개의 위쪽 조각.</HDG_AR15_Handguard_M4.description>
+  <HDG_AR15_Handguard_M4.description>골이 진 두 조각짜리 카빈 총열덮개의 위쪽 조각입니다.</HDG_AR15_Handguard_M4.description>
   <HDG_AR15_Handguard_A1.label>A1 삼각 총열덮개</HDG_AR15_Handguard_A1.label>
-  <HDG_AR15_Handguard_A1.description>좌우 반쪽으로 만든 초기형 삼각 단면 소총 총열덮개.</HDG_AR15_Handguard_A1.description>
+  <HDG_AR15_Handguard_A1.description>좌우 반쪽으로 만든 초기형 삼각 단면 소총 총열덮개입니다.</HDG_AR15_Handguard_A1.description>
   <HDG_AR15_Handguard_A2.label>A2 원형 총열덮개</HDG_AR15_Handguard_A2.label>
-  <HDG_AR15_Handguard_A2.description>골이 진 원형 소총 총열덮개의 위쪽 조각.</HDG_AR15_Handguard_A2.description>
+  <HDG_AR15_Handguard_A2.description>골이 진 원형 소총 총열덮개의 위쪽 조각입니다.</HDG_AR15_Handguard_A2.description>
   <HDG_AR15_Muzzle_A2.label>A2 소염기</HDG_AR15_Muzzle_A2.label>
-  <HDG_AR15_Muzzle_A2.description>엎드려 쏠 때 먼지가 일지 않도록 아래쪽을 막은 새장형 소염기.</HDG_AR15_Muzzle_A2.description>
+  <HDG_AR15_Muzzle_A2.description>엎드려 쏠 때 먼지가 일지 않도록 아래쪽을 막은 새장형 소염기입니다.</HDG_AR15_Muzzle_A2.description>
   <HDG_AR15_Muzzle_A1.label>A1 소염기</HDG_AR15_Muzzle_A1.label>
-  <HDG_AR15_Muzzle_A1.description>사방이 트인 슬롯을 낸 새장형 소염기.</HDG_AR15_Muzzle_A1.description>
+  <HDG_AR15_Muzzle_A1.description>사방이 트인 슬롯을 낸 새장형 소염기입니다.</HDG_AR15_Muzzle_A1.description>
   <HDG_AR15_Magazine_30.label>30발 STANAG 탄창</HDG_AR15_Magazine_30.label>
-  <HDG_AR15_Magazine_30.description>5.56mm탄 서른 발을 담는 휜 알루미늄 상자형 탄창.</HDG_AR15_Magazine_30.description>
+  <HDG_AR15_Magazine_30.description>5.56mm탄 서른 발을 담는 휜 알루미늄 상자형 탄창입니다.</HDG_AR15_Magazine_30.description>
   <HDG_AR15_Magazine_20.label>20발 STANAG 탄창</HDG_AR15_Magazine_20.label>
-  <HDG_AR15_Magazine_20.description>5.56mm탄 스무 발을 담는 곧은 알루미늄 상자형 탄창.</HDG_AR15_Magazine_20.description>
+  <HDG_AR15_Magazine_20.description>5.56mm탄 스무 발을 담는 곧은 알루미늄 상자형 탄창입니다.</HDG_AR15_Magazine_20.description>
   <HDG_AR15_ActionBuffer_Carbine.label>카빈 버퍼와 복좌 스프링</HDG_AR15_ActionBuffer_Carbine.label>
-  <HDG_AR15_ActionBuffer_Carbine.description>가벼운 추가 든 버퍼와, 운반체를 되돌려 보내는 짧은 복좌 스프링.</HDG_AR15_ActionBuffer_Carbine.description>
+  <HDG_AR15_ActionBuffer_Carbine.description>가벼운 추를 넣은 버퍼와, 운반체를 되돌리는 짧은 복좌 스프링입니다.</HDG_AR15_ActionBuffer_Carbine.description>
   <HDG_AR15_ActionBuffer_Rifle.label>소총 버퍼와 복좌 스프링</HDG_AR15_ActionBuffer_Rifle.label>
-  <HDG_AR15_ActionBuffer_Rifle.description>더 무거운 소총 버퍼와, 전장 총몸 연장관을 채우는 긴 복좌 스프링.</HDG_AR15_ActionBuffer_Rifle.description>
+  <HDG_AR15_ActionBuffer_Rifle.description>더 무거운 소총 버퍼와, 전장 총몸 연장관을 채우는 긴 복좌 스프링입니다.</HDG_AR15_ActionBuffer_Rifle.description>
   <HDG_AR15_Stock_B5.label>B5 SOPMOD 개머리판</HDG_AR15_Stock_B5.label>
-  <HDG_AR15_Stock_B5.description>넓은 뺨받침과 고무 개머리판 패드를 갖춘 신축식 카빈 개머리판.</HDG_AR15_Stock_B5.description>
+  <HDG_AR15_Stock_B5.description>넓은 뺨받침과 고무 개머리판 패드를 갖춘 신축식 카빈 개머리판입니다.</HDG_AR15_Stock_B5.description>
   <HDG_AR15_Optic_EXPS3.label>홀로그램 조준경</HDG_AR15_Optic_EXPS3.label>
-  <HDG_AR15_Optic_EXPS3.description>레이저로 비춘 조준선을 창 너머로 보는 반사식 조준경. 각진 하우징에 레일 신속 분리 고정구가 달려 있다.</HDG_AR15_Optic_EXPS3.description>
+  <HDG_AR15_Optic_EXPS3.description>레이저로 비춘 조준선을 창 너머로 보는 반사식 조준경입니다. 각진 하우징에 레일 신속 분리 고정구가 달려 있습니다.</HDG_AR15_Optic_EXPS3.description>
   <HDG_AR15_Magnifier_G33.label>3배율 확대경</HDG_AR15_Magnifier_G33.label>
-  <HDG_AR15_Magnifier_G33.description>반사식 조준경 뒤에 두는 짧은 확대 망원경. 배율 없는 시야가 필요하면 고정구째 옆으로 젖혀 둔다.</HDG_AR15_Magnifier_G33.description>
+  <HDG_AR15_Magnifier_G33.description>반사식 조준경 뒤에 두는 짧은 확대 망원경입니다. 배율 없는 시야가 필요하면 고정구째 옆으로 젖혀 둡니다.</HDG_AR15_Magnifier_G33.description>
   <HDG_AR15_Barrel_103.label>10.3인치 단총신</HDG_AR15_Barrel_103.label>
-  <HDG_AR15_Barrel_103.description>근접전용 짧은 카빈 총열. 카빈 길이 가스 구멍이 총구 가까이에 있어 운반체를 세게 밀어낸다.</HDG_AR15_Barrel_103.description>
+  <HDG_AR15_Barrel_103.description>근접전용 짧은 카빈 총열입니다. 카빈 길이 가스 구멍이 총구 가까이에 있어 운반체를 세게 밀어냅니다.</HDG_AR15_Barrel_103.description>
   <HDG_AR15_GasBlock_LowProfile.label>로우 프로파일 가스 블록</HDG_AR15_GasBlock_LowProfile.label>
-  <HDG_AR15_GasBlock_LowProfile.description>가스 구멍 위에 조여 고정하는 작은 가스 블록. 자유 부동식 레일 아래에 들어갈 만큼 낮다.</HDG_AR15_GasBlock_LowProfile.description>
+  <HDG_AR15_GasBlock_LowProfile.description>가스 구멍 위에 조여 고정하는 작은 가스 블록입니다. 자유 부동식 레일 아래에 들어갈 만큼 낮습니다.</HDG_AR15_GasBlock_LowProfile.description>
   <HDG_AR15_Handguard_RIS2.label>자유 부동식 레일 총열덮개</HDG_AR15_Handguard_RIS2.label>
-  <HDG_AR15_Handguard_RIS2.description>총열에 닿지 않고 총열 고정 너트에 물리는 알루미늄 레일 체계의 위쪽 조각. 로우 프로파일 가스 블록 위를 덮는다.</HDG_AR15_Handguard_RIS2.description>
+  <HDG_AR15_Handguard_RIS2.description>총열에 닿지 않고 총열 고정 너트에 물리는 알루미늄 레일 체계의 위쪽 조각입니다. 로우 프로파일 가스 블록 위를 덮습니다.</HDG_AR15_Handguard_RIS2.description>
   <HDG_AR15_Foregrip_TDVG.label>수직 앞손잡이</HDG_AR15_Foregrip_TDVG.label>
-  <HDG_AR15_Foregrip_TDVG.description>총열덮개 아래 레일에 물리는 짧은 홈 무늬 폴리머 손잡이.</HDG_AR15_Foregrip_TDVG.description>
+  <HDG_AR15_Foregrip_TDVG.description>총열덮개 아래 레일에 물리는 짧은 홈 무늬 폴리머 손잡이입니다.</HDG_AR15_Foregrip_TDVG.description>
   <HDG_AR15_Suppressor_RC2.label>소음기</HDG_AR15_Suppressor_RC2.label>
-  <HDG_AR15_Suppressor_RC2.description>황갈색 관 안에 스테인리스 격벽을 쌓은 소음기. 4갈래 소염기의 깃에 씌워 잠그며, 격벽이 추진 가스를 가두고 늦춘다.</HDG_AR15_Suppressor_RC2.description>
+  <HDG_AR15_Suppressor_RC2.description>황갈색 관 안에 스테인리스 격벽을 쌓은 소음기입니다. 4갈래 소염기의 깃에 씌워 잠그며, 격벽이 추진 가스를 가두고 늦춥니다.</HDG_AR15_Suppressor_RC2.description>
   <HDG_AR15_Muzzle_NT4.label>QDSS-NT4 소염기</HDG_AR15_Muzzle_NT4.label>
-  <HDG_AR15_Muzzle_NT4.description>외부에 얕은 원주 홈과 후방 결합 홈을 가공한 A2 계열 신속 탈착 소염기. QDSS-NT4 소음기를 장착할 수 있다.</HDG_AR15_Muzzle_NT4.description>
+  <HDG_AR15_Muzzle_NT4.description>외부에 얕은 원주 홈과 후방 결합 홈을 가공한 A2 계열 신속 탈착 소염기입니다. QDSS-NT4 소음기를 장착할 수 있습니다.</HDG_AR15_Muzzle_NT4.description>
   <HDG_AR15_Suppressor_NT4.label>QDSS-NT4 5.56mm 소음기</HDG_AR15_Suppressor_NT4.label>
-  <HDG_AR15_Suppressor_NT4.description>타공 방열 커버를 두른 5.56mm 신속 탈착 소음기. QDSS-NT4 소염기 위에 씌운 뒤 후방 게이트 래치로 잠가 장착한다.</HDG_AR15_Suppressor_NT4.description>
+  <HDG_AR15_Suppressor_NT4.description>타공 방열 커버를 두른 5.56mm 신속 탈착 소음기입니다. QDSS-NT4 소염기 위에 씌운 뒤 후방 게이트 래치로 잠가 장착합니다.</HDG_AR15_Suppressor_NT4.description>
   <HDG_AR15_Muzzle_556_CharlieASR.label>Charlie ASR 제퇴기 (5.56mm)</HDG_AR15_Muzzle_556_CharlieASR.label>
-  <HDG_AR15_Muzzle_556_CharlieASR.description>Hybrid 46M 소음기 장착용 외부 ASR 테이퍼 결합부를 갖춘 3실 구조 5.56mm 제퇴기.</HDG_AR15_Muzzle_556_CharlieASR.description>
+  <HDG_AR15_Muzzle_556_CharlieASR.description>Hybrid 46M 소음기 장착용 외부 ASR 테이퍼 결합부를 갖춘 3실 구조 5.56mm 제퇴기입니다.</HDG_AR15_Muzzle_556_CharlieASR.description>
   <HDG_AR15_Muzzle_9mm_CharlieASR.label>Charlie ASR 제퇴기 (9mm)</HDG_AR15_Muzzle_9mm_CharlieASR.label>
-  <HDG_AR15_Muzzle_9mm_CharlieASR.description>Hybrid 46M 소음기 장착용 외부 ASR 테이퍼 결합부를 갖춘 소형 2실 구조 9x19mm 제퇴기.</HDG_AR15_Muzzle_9mm_CharlieASR.description>
+  <HDG_AR15_Muzzle_9mm_CharlieASR.description>Hybrid 46M 소음기 장착용 외부 ASR 테이퍼 결합부를 갖춘 소형 2실 구조 9x19mm 제퇴기입니다.</HDG_AR15_Muzzle_9mm_CharlieASR.description>
   <HDG_AR15_Upper_M16A4.label>M16A4 플랫탑 상부 총몸</HDG_AR15_Upper_M16A4.label>
-  <HDG_AR15_Upper_M16A4.description>고정식 운반 손잡이 대신 윗면에 레일이 달리고, 배출구 뒤에 탄피 편향판이 있는 소총 상부 총몸. 레일에 가늠자, 운반 손잡이, 조준경을 물린다.</HDG_AR15_Upper_M16A4.description>
+  <HDG_AR15_Upper_M16A4.description>고정식 운반 손잡이 대신 윗면에 레일이 달리고, 배출구 뒤에 탄피 편향판이 있는 소총 상부 총몸입니다. 레일에 가늠자, 운반 손잡이, 조준경을 물립니다.</HDG_AR15_Upper_M16A4.description>
   <HDG_AR15_Optic_Vudu.label>가변 배율 조준경</HDG_AR15_Optic_Vudu.label>
-  <HDG_AR15_Optic_Vudu.description>30mm 경통에 조절 다이얼과 조명 십자선을 갖춘 망원 조준경. 배율을 가장 낮추면 도트 사이트처럼 두 눈을 뜨고 쓸 수 있다. 접안부가 상부 총몸 뒤쪽 위로 뻗는다.</HDG_AR15_Optic_Vudu.description>
+  <HDG_AR15_Optic_Vudu.description>30mm 경통에 조절 다이얼과 조명 십자선을 갖춘 망원 조준경입니다. 배율을 가장 낮추면 도트 사이트처럼 두 눈을 뜨고 쓸 수 있습니다. 접안부가 상부 총몸 뒤쪽 위로 뻗습니다.</HDG_AR15_Optic_Vudu.description>
   <HDG_AR15_ScopeMount_30Low.label>저상형 30mm 조준경 링</HDG_AR15_ScopeMount_30Low.label>
-  <HDG_AR15_ScopeMount_30Low.description>피카티니 레일에 조여 붙이고 30mm 경통을 감싸는 따로 떨어진 링 두 개. 조준경을 총몸 가까이 낮게 잡아 주어 뺨을 개머리판에 붙인 채 조준할 수 있다.</HDG_AR15_ScopeMount_30Low.description>
+  <HDG_AR15_ScopeMount_30Low.description>피카티니 레일에 조여 붙이고 30mm 경통을 감싸는 따로 떨어진 링 두 개입니다. 조준경을 총몸 가까이 낮게 잡아 주어 뺨을 개머리판에 붙인 채 조준할 수 있습니다.</HDG_AR15_ScopeMount_30Low.description>
   <HDG_AR15_OpticMount_TA51.label>루미콘 TA51 레일 마운트</HDG_AR15_OpticMount_TA51.label>
-  <HDG_AR15_OpticMount_TA51.description>고정 배율 소형 조준경을 평면형 상부 레일에 고정하는 낮은 받침형 마운트. 조준경의 장착 돌기를 받침 안에 볼트로 물린다.</HDG_AR15_OpticMount_TA51.description>
+  <HDG_AR15_OpticMount_TA51.description>고정 배율 소형 조준경을 플랫탑 상부 레일에 고정하는 낮은 받침형 마운트입니다. 조준경의 장착 돌기를 받침 안에 볼트로 물립니다.</HDG_AR15_OpticMount_TA51.description>
   <HDG_AR15_Optic_TA11.label>루미콘 TA11 3.5배 조준경</HDG_AR15_Optic_TA11.label>
-  <HDG_AR15_Optic_TA11.description>고정 3.5배율에 35mm 대물렌즈를 갖춘 소형 프리즘 조준경. 단조 알루미늄 하우징에 들어 있다. 낮에는 빛을 모으는 광섬유 띠가, 밤에는 트리튬 광원이 조준선을 밝히며, 중앙 아래 눈금으로 먼 거리의 탄 낙차를 보정한다. 장착 돌기는 레일 마운트에도, 운반 손잡이 위 홈에도 볼트로 고정된다.</HDG_AR15_Optic_TA11.description>
+  <HDG_AR15_Optic_TA11.description>고정 3.5배율에 35mm 대물렌즈를 갖춘 소형 프리즘 조준경입니다. 단조 알루미늄 하우징에 들어 있습니다. 낮에는 빛을 모으는 광섬유 띠가, 밤에는 트리튬 광원이 조준선을 밝히며, 중앙 아래 눈금으로 먼 거리의 탄 낙차를 보정합니다. 장착 돌기는 레일 마운트에도, 운반 손잡이 위 홈에도 볼트로 고정됩니다.</HDG_AR15_Optic_TA11.description>
   <HDG_AR15_GasBlock_SLRSentry.label>센트리 가스 블록</HDG_AR15_GasBlock_SLRSentry.label>
-  <HDG_AR15_GasBlock_SLRSentry.description>낮은 가늠쇠 기둥이 달린 작은 가스 블록. 소총 길이 가스 구멍 위에 조여 고정하며, 그 둘레로 레일 체계가 닫힐 수 있다. 옆면의 나사로 가스관에 보내는 가스의 양을 조절한다.</HDG_AR15_GasBlock_SLRSentry.description>
+  <HDG_AR15_GasBlock_SLRSentry.description>낮은 가늠쇠 기둥이 달린 작은 가스 블록입니다. 소총 길이 가스 구멍 위에 조여 고정하며, 그 둘레로 레일 체계가 닫힐 수 있습니다. 옆면의 나사로 가스관에 보내는 가스의 양을 조절합니다.</HDG_AR15_GasBlock_SLRSentry.description>
   <HDG_AR15_Handguard_M5RAS.label>소총용 레일 체계 총열덮개</HDG_AR15_Handguard_M5RAS.label>
-  <HDG_AR15_Handguard_M5RAS.description>소총 길이 총열의 델타 링 앞을 감싸 조이는 두 조각짜리 알루미늄 레일 체계의 위쪽 조각. 윗면과 옆면에 레일이 달린다.</HDG_AR15_Handguard_M5RAS.description>
+  <HDG_AR15_Handguard_M5RAS.description>소총 길이 총열의 델타 링 앞을 감싸 조이는 두 조각짜리 알루미늄 레일 체계의 위쪽 조각입니다. 윗면과 옆면에 레일이 달립니다.</HDG_AR15_Handguard_M5RAS.description>
   <HDG_AR15_Underbarrel_M203.label>40mm 유탄 발사기</HDG_AR15_Underbarrel_M203.label>
-  <HDG_AR15_Underbarrel_M203.description>총열덮개 아래 조각 자리를 대신하는 단발 40mm 발사기. 장전할 때 총열이 앞으로 미끄러져 나오며, 뒤에 방아쇠울과 접이식 가늠자가 붙어 있다.</HDG_AR15_Underbarrel_M203.description>
+  <HDG_AR15_Underbarrel_M203.description>총열덮개 아래 조각 자리를 대신하는 단발 40mm 발사기입니다. 장전할 때 총열이 앞으로 미끄러져 나오며, 뒤에 방아쇠울과 접이식 가늠자가 붙어 있습니다.</HDG_AR15_Underbarrel_M203.description>
   <HDG_AR15_Muzzle_SF4F.label>4갈래 소염기</HDG_AR15_Muzzle_SF4F.label>
-  <HDG_AR15_Muzzle_SF4F.description>나사부 앞에 깃이 있고 홈 난 갈래 넷이 길게 뻗은 소염기. 깃에 소음기를 물려 잠근다.</HDG_AR15_Muzzle_SF4F.description>
+  <HDG_AR15_Muzzle_SF4F.description>나사부 앞에 깃이 있고 홈 난 갈래 넷이 길게 뻗은 소염기입니다. 깃에 소음기를 물려 잠급니다.</HDG_AR15_Muzzle_SF4F.description>
   <HDG_AR15_Magazine_PMAG30.label>30발 폴리머 탄창</HDG_AR15_Magazine_PMAG30.label>
-  <HDG_AR15_Magazine_PMAG30.description>옆면에 골이 진 창이 난 충격에 강한 폴리머 상자형 탄창. 5.56mm탄 서른 발을 담는다.</HDG_AR15_Magazine_PMAG30.description>
+  <HDG_AR15_Magazine_PMAG30.description>옆면에 골이 진 창이 난 충격에 강한 폴리머 상자형 탄창입니다. 5.56mm탄 서른 발을 담습니다.</HDG_AR15_Magazine_PMAG30.description>
   <HDG_AR15_Carrier_M4A1.label>노리쇠 운반체</HDG_AR15_Carrier_M4A1.label>
-  <HDG_AR15_Carrier_M4A1.description>윗면에 가스 키가 붙고 노리쇠가 들어가는 약실이 파인 강철 운반체. 상부 총몸 안을 달리며 버퍼를 복좌 스프링 쪽으로 밀어낸다.</HDG_AR15_Carrier_M4A1.description>
+  <HDG_AR15_Carrier_M4A1.description>윗면에 가스 키가 붙고 노리쇠가 들어가는 구멍이 파인 강철 운반체입니다. 상부 총몸 안을 달리며 버퍼를 복좌 스프링 쪽으로 밀어냅니다.</HDG_AR15_Carrier_M4A1.description>
   <HDG_AR15_Carrier_M16A1.label>M16A1 노리쇠 운반체</HDG_AR15_Carrier_M16A1.label>
-  <HDG_AR15_Carrier_M16A1.description>마감하지 않은 회색의 초기형 노리쇠 운반체.</HDG_AR15_Carrier_M16A1.description>
+  <HDG_AR15_Carrier_M16A1.description>마감하지 않은 회색의 초기형 노리쇠 운반체입니다.</HDG_AR15_Carrier_M16A1.description>
   <HDG_AR15_Carrier_M16A2.label>M16A2 노리쇠 운반체</HDG_AR15_Carrier_M16A2.label>
-  <HDG_AR15_Carrier_M16A2.description>인산염 피막을 입힌 후기형 소총의 노리쇠 운반체.</HDG_AR15_Carrier_M16A2.description>
+  <HDG_AR15_Carrier_M16A2.description>인산염 피막을 입힌 후기형 소총의 노리쇠 운반체입니다.</HDG_AR15_Carrier_M16A2.description>
   <HDG_AR15_Bolt_Standard.label>노리쇠</HDG_AR15_Bolt_Standard.label>
-  <HDG_AR15_Bolt_Standard.description>돌기 일곱 개로 돌아 잠기며 추출기와 가스 링이 달린 노리쇠. 약실 확장부에 잠기고 운반체 안에서 움직인다.</HDG_AR15_Bolt_Standard.description>
+  <HDG_AR15_Bolt_Standard.description>돌기 일곱 개로 돌아 잠기며 추출기와 가스 링이 달린 노리쇠입니다. 총열 연장부에 잠기고 운반체 안에서 움직입니다.</HDG_AR15_Bolt_Standard.description>
   <HDG_AR15_Bolt_M16A1.label>M16A1 노리쇠</HDG_AR15_Bolt_M16A1.label>
-  <HDG_AR15_Bolt_M16A1.description>마감하지 않은 회색의 초기형 회전 노리쇠.</HDG_AR15_Bolt_M16A1.description>
+  <HDG_AR15_Bolt_M16A1.description>마감하지 않은 회색의 초기형 회전 노리쇠입니다.</HDG_AR15_Bolt_M16A1.description>
   <HDG_AR15_ChargingHandle_M4A1.label>장전 손잡이</HDG_AR15_ChargingHandle_M4A1.label>
-  <HDG_AR15_ChargingHandle_M4A1.description>상부 총몸 윗면을 따라 미끄러지는 걸쇠 달린 손잡이. 뒤로 당기면 노리쇠가 물러나 약실에 탄이 들어간다.</HDG_AR15_ChargingHandle_M4A1.description>
+  <HDG_AR15_ChargingHandle_M4A1.description>상부 총몸 윗면을 따라 미끄러지는 걸쇠 달린 손잡이입니다. 뒤로 당기면 노리쇠가 물러나 약실에 탄이 들어갑니다.</HDG_AR15_ChargingHandle_M4A1.description>
   <HDG_AR15_ChargingHandle_M16A1.label>M16A1 장전 손잡이</HDG_AR15_ChargingHandle_M16A1.label>
-  <HDG_AR15_ChargingHandle_M16A1.description>마감하지 않은 회색의 초기형 장전 손잡이.</HDG_AR15_ChargingHandle_M16A1.description>
+  <HDG_AR15_ChargingHandle_M16A1.description>마감하지 않은 회색의 초기형 장전 손잡이입니다.</HDG_AR15_ChargingHandle_M16A1.description>
   <HDG_AR15_ChargingHandle_M16A2.label>M16A2 장전 손잡이</HDG_AR15_ChargingHandle_M16A2.label>
-  <HDG_AR15_ChargingHandle_M16A2.description>인산염 피막을 입힌 후기형 소총의 장전 손잡이.</HDG_AR15_ChargingHandle_M16A2.description>
+  <HDG_AR15_ChargingHandle_M16A2.description>인산염 피막을 입힌 후기형 소총의 장전 손잡이입니다.</HDG_AR15_ChargingHandle_M16A2.description>
   <HDG_AR15_ChargingHandle_M16A4.label>M16A4 장전 손잡이</HDG_AR15_ChargingHandle_M16A4.label>
-  <HDG_AR15_ChargingHandle_M16A4.description>플랫탑 소총의 장전 손잡이. 걸쇠가 레일 위로 솟아 있다.</HDG_AR15_ChargingHandle_M16A4.description>
+  <HDG_AR15_ChargingHandle_M16A4.description>플랫탑 소총의 장전 손잡이입니다. 걸쇠가 레일 위로 솟아 있습니다.</HDG_AR15_ChargingHandle_M16A4.description>
   <HDG_AR15_HandguardLower_M4.label>M4 카빈 총열덮개 아래 조각</HDG_AR15_HandguardLower_M4.label>
-  <HDG_AR15_HandguardLower_M4.description>골이 진 두 조각짜리 카빈 총열덮개의 아래쪽 조각.</HDG_AR15_HandguardLower_M4.description>
+  <HDG_AR15_HandguardLower_M4.description>골이 진 두 조각짜리 카빈 총열덮개의 아래쪽 조각입니다.</HDG_AR15_HandguardLower_M4.description>
   <HDG_AR15_HandguardLower_A2.label>A2 원형 총열덮개 아래 조각</HDG_AR15_HandguardLower_A2.label>
-  <HDG_AR15_HandguardLower_A2.description>골이 진 원형 소총 총열덮개의 아래쪽 조각. 위아래 조각은 서로 바꿔 끼울 수 있다.</HDG_AR15_HandguardLower_A2.description>
+  <HDG_AR15_HandguardLower_A2.description>골이 진 원형 소총 총열덮개의 아래쪽 조각입니다. 위아래 조각은 서로 바꿔 끼울 수 있습니다.</HDG_AR15_HandguardLower_A2.description>
   <HDG_AR15_HandguardLower_RIS2.label>자유 부동식 레일 총열덮개 아래 조각</HDG_AR15_HandguardLower_RIS2.label>
-  <HDG_AR15_HandguardLower_RIS2.description>자유 부동식 레일 체계의 아래쪽 조각. 밑면 레일에 손잡이와 조명을 단다.</HDG_AR15_HandguardLower_RIS2.description>
+  <HDG_AR15_HandguardLower_RIS2.description>자유 부동식 레일 체계의 아래쪽 조각입니다. 밑면 레일에 손잡이와 조명을 답니다.</HDG_AR15_HandguardLower_RIS2.description>
   <HDG_AR15_HandguardLower_M5RAS.label>소총용 레일 체계 총열덮개 아래 조각</HDG_AR15_HandguardLower_M5RAS.label>
-  <HDG_AR15_HandguardLower_M5RAS.description>소총용 레일 체계의 아래쪽 조각. 밑면 레일에 손잡이와 조명을 단다.</HDG_AR15_HandguardLower_M5RAS.description>
+  <HDG_AR15_HandguardLower_M5RAS.description>소총용 레일 체계의 아래쪽 조각입니다. 밑면 레일에 손잡이와 조명을 답니다.</HDG_AR15_HandguardLower_M5RAS.description>
   <HDG_AR15_Magazine_EPM30.label>30발 강화 성능 탄창</HDG_AR15_Magazine_EPM30.label>
-  <HDG_AR15_Magazine_EPM30.description>휜 몸통을 따라 깊은 골이 지고 단단한 급탄판을 넣은 황갈색 상자형 탄창. 5.56mm탄 서른 발을 담는다.</HDG_AR15_Magazine_EPM30.description>
+  <HDG_AR15_Magazine_EPM30.description>휜 몸통을 따라 깊은 골이 지고 단단한 급탄판을 넣은 황갈색 상자형 탄창입니다. 5.56mm탄 서른 발을 담습니다.</HDG_AR15_Magazine_EPM30.description>
   <HDG_AR15_Upper_M4A1_458.label>.458 SOCOM 플랫탑 상부 총몸</HDG_AR15_Upper_M4A1_458.label>
-  <HDG_AR15_Upper_M4A1_458.description>.458 SOCOM 탄피가 걸리지 않도록 탄피 배출구를 넓게 깎은 플랫탑 카빈 상부 총몸.</HDG_AR15_Upper_M4A1_458.description>
+  <HDG_AR15_Upper_M4A1_458.description>.458 SOCOM 탄피가 걸리지 않도록 탄피 배출구를 넓게 깎은 플랫탑 카빈 상부 총몸입니다.</HDG_AR15_Upper_M4A1_458.description>
   <HDG_AR15_Bolt_458.label>.458 SOCOM 노리쇠</HDG_AR15_Bolt_458.label>
-  <HDG_AR15_Bolt_458.description>.458 SOCOM 탄약에 맞춰 0.473인치 노리쇠 면과 추출기를 넓힌 일곱 돌기 회전 노리쇠.</HDG_AR15_Bolt_458.description>
+  <HDG_AR15_Bolt_458.description>.458 SOCOM 탄약에 맞춰 0.473인치 노리쇠 면과 추출기를 넓힌 일곱 돌기 회전 노리쇠입니다.</HDG_AR15_Bolt_458.description>
   <HDG_AR15_Barrel_458_105.label>10.5인치 .458 SOCOM 거너 총열</HDG_AR15_Barrel_458_105.label>
-  <HDG_AR15_Barrel_458_105.description>카빈 길이 0.875인치 가스 블록 장착부를 갖춘 .458 SOCOM 구경 단축형 대구경 카빈 총열.</HDG_AR15_Barrel_458_105.description>
+  <HDG_AR15_Barrel_458_105.description>카빈 길이 0.875인치 가스 블록 장착부를 갖춘 .458 SOCOM 구경 단축형 대구경 카빈 총열입니다.</HDG_AR15_Barrel_458_105.description>
   <HDG_AR15_Barrel_458_16.label>16인치 .458 SOCOM 거너 총열</HDG_AR15_Barrel_458_16.label>
-  <HDG_AR15_Barrel_458_16.description>카빈 길이 0.875인치 가스 블록 장착부를 갖춘 .458 SOCOM 구경 16인치 거너 프로파일 총열.</HDG_AR15_Barrel_458_16.description>
+  <HDG_AR15_Barrel_458_16.description>카빈 길이 0.875인치 가스 블록 장착부를 갖춘 .458 SOCOM 구경 16인치 거너 프로파일 총열입니다.</HDG_AR15_Barrel_458_16.description>
   <HDG_AR15_GasBlock_LowProfile875.label>.875 저상형 가스 블록</HDG_AR15_GasBlock_LowProfile875.label>
-  <HDG_AR15_GasBlock_LowProfile875.description>두꺼운 .458 SOCOM 총열에 맞춰 내경을 0.875인치로 넓힌 저상형 가스 블록. 자유 부동식 레일 아래에 들어간다.</HDG_AR15_GasBlock_LowProfile875.description>
+  <HDG_AR15_GasBlock_LowProfile875.description>두꺼운 .458 SOCOM 총열에 맞춰 내경을 0.875인치로 넓힌 저상형 가스 블록입니다. 자유 부동식 레일 아래에 들어갑니다.</HDG_AR15_GasBlock_LowProfile875.description>
   <HDG_AR15_GasBlock_SLRSentry8.label>Sentry 8 조절식 가스 블록 (.875)</HDG_AR15_GasBlock_SLRSentry8.label>
-  <HDG_AR15_GasBlock_SLRSentry8.description>레일 아래에 들어가며 나사로 가스압을 조절해 강한 .458 SOCOM 장약을 다스리는 0.875인치 조절식 가스 블록.</HDG_AR15_GasBlock_SLRSentry8.description>
+  <HDG_AR15_GasBlock_SLRSentry8.description>레일 아래에 들어가며 나사로 가스압을 조절해 강한 .458 SOCOM 장약을 다스리는 0.875인치 조절식 가스 블록입니다.</HDG_AR15_GasBlock_SLRSentry8.description>
   <HDG_AR15_GasTube_Carbine875.label>.875 카빈 가스 튜브</HDG_AR15_GasTube_Carbine875.label>
-  <HDG_AR15_GasTube_Carbine875.description>0.875인치 중총열용 가스 블록에서 상부 총몸까지 이어지는 카빈 길이 가스 튜브.</HDG_AR15_GasTube_Carbine875.description>
+  <HDG_AR15_GasTube_Carbine875.description>0.875인치 중총열용 가스 블록에서 상부 총몸까지 이어지는 카빈 길이 가스 튜브입니다.</HDG_AR15_GasTube_Carbine875.description>
   <HDG_AR15_Muzzle_458_CharlieASR.label>Charlie ASR 제퇴기 (.458)</HDG_AR15_Muzzle_458_CharlieASR.label>
-  <HDG_AR15_Muzzle_458_CharlieASR.description>양측 배플과 .458 소음기용 외부 테이퍼 결합부를 갖춘 대구경 제퇴기.</HDG_AR15_Muzzle_458_CharlieASR.description>
+  <HDG_AR15_Muzzle_458_CharlieASR.description>양측 배플과 .458 소음기용 외부 테이퍼 결합부를 갖춘 대구경 제퇴기입니다.</HDG_AR15_Muzzle_458_CharlieASR.description>
   <HDG_AR15_Muzzle_458_KVPLinear.label>KVP 리니어 컴펜세이터 (.458)</HDG_AR15_Muzzle_458_KVPLinear.label>
-  <HDG_AR15_Muzzle_458_KVPLinear.description>총구 폭풍과 소음을 전방으로 보내도록 .458 SOCOM 구경에 맞춰 뚫은 전방 지향식 리니어 컴펜세이터.</HDG_AR15_Muzzle_458_KVPLinear.description>
+  <HDG_AR15_Muzzle_458_KVPLinear.description>총구 폭풍과 소음을 전방으로 보내도록 .458 SOCOM 구경에 맞춰 뚫은 전방 지향식 리니어 컴펜세이터입니다.</HDG_AR15_Muzzle_458_KVPLinear.description>
   <HDG_AR15_Suppressor_Hybrid46M.label>Hybrid 46M 소음기</HDG_AR15_Suppressor_Hybrid46M.label>
-  <HDG_AR15_Suppressor_Hybrid46M.description>실렌서코 ASR 마운트에 잠기는 .458 SOCOM 및 7.62×51mm 대응 모듈형 다구경 소음기입니다.</HDG_AR15_Suppressor_Hybrid46M.description>
+  <HDG_AR15_Suppressor_Hybrid46M.description>샤일로서코 ASR 마운트에 잠기는 .458 SOCOM 및 7.62×51mm 대응 모듈형 다구경 소음기입니다.</HDG_AR15_Suppressor_Hybrid46M.description>
   <HDG_AR15_Handguard_M4RAS.label>M4 카빈 레일 체계 총열덮개</HDG_AR15_Handguard_M4RAS.label>
-  <HDG_AR15_Handguard_M4RAS.description>델타 링과 카빈 총열덮개 캡 사이에 고정되는 두 조각 알루미늄 카빈 레일 체계의 위쪽 조각. 상부와 측면에 레일이 달렸다.</HDG_AR15_Handguard_M4RAS.description>
+  <HDG_AR15_Handguard_M4RAS.description>델타 링과 카빈 총열덮개 캡 사이에 고정되는 두 조각 알루미늄 카빈 레일 체계의 위쪽 조각입니다. 상부와 측면에 레일이 달려 있습니다.</HDG_AR15_Handguard_M4RAS.description>
   <HDG_AR15_HandguardLower_M4RAS.label>M4 카빈 레일 체계 총열덮개 아래 조각</HDG_AR15_HandguardLower_M4RAS.label>
-  <HDG_AR15_HandguardLower_M4RAS.description>카빈 레일 체계의 아래쪽 조각. 밑면 레일에 앞손잡이와 레일 패널을 달 수 있다.</HDG_AR15_HandguardLower_M4RAS.description>
+  <HDG_AR15_HandguardLower_M4RAS.description>카빈 레일 체계의 아래쪽 조각입니다. 밑면 레일에 앞손잡이와 레일 패널을 달 수 있습니다.</HDG_AR15_HandguardLower_M4RAS.description>
   <HDG_AR15_RailPanel_Side_11Rib.label>11-rib 측면 레일 패널</HDG_AR15_RailPanel_Side_11Rib.label>
-  <HDG_AR15_RailPanel_Side_11Rib.description>측면 피카티니 레일에 끼워 열기를 막고 파지감을 높이는 KAC 규격 풀사이즈(6.125인치) 폴리머 레일 커버.</HDG_AR15_RailPanel_Side_11Rib.description>
+  <HDG_AR15_RailPanel_Side_11Rib.description>측면 피카티니 레일에 끼워 열기를 막고 파지감을 높이는 HAC 규격 풀사이즈(6.125인치) 폴리머 레일 커버입니다.</HDG_AR15_RailPanel_Side_11Rib.description>
   <HDG_AR15_RailPanel_Side_6Rib.label>6-rib 단축 측면 레일 패널</HDG_AR15_RailPanel_Side_6Rib.label>
-  <HDG_AR15_RailPanel_Side_6Rib.description>측면 레일 앞쪽에 전술 조명을 달 공간을 남기는 KAC 규격 단축형(3.5인치) 폴리머 레일 커버.</HDG_AR15_RailPanel_Side_6Rib.description>
+  <HDG_AR15_RailPanel_Side_6Rib.description>측면 레일 앞쪽에 전술 조명을 달 공간을 남기는 HAC 규격 단축형(3.5인치) 폴리머 레일 커버입니다.</HDG_AR15_RailPanel_Side_6Rib.description>
   <HDG_AR15_RailPanel_Top_11Rib.label>11-rib 상부 레일 패널</HDG_AR15_RailPanel_Top_11Rib.label>
-  <HDG_AR15_RailPanel_Top_11Rib.description>총열덮개 상부 피카티니 레일을 덮어 보호하는 KAC 규격 풀사이즈(6.125인치) 폴리머 레일 커버.</HDG_AR15_RailPanel_Top_11Rib.description>
+  <HDG_AR15_RailPanel_Top_11Rib.description>총열덮개 상부 피카티니 레일을 덮어 보호하는 HAC 규격 풀사이즈(6.125인치) 폴리머 레일 커버입니다.</HDG_AR15_RailPanel_Top_11Rib.description>
   <HDG_AR15_RailPanel_Top_6Rib.label>6-rib 단축 상부 레일 패널</HDG_AR15_RailPanel_Top_6Rib.label>
-  <HDG_AR15_RailPanel_Top_6Rib.description>상부 레일 앞쪽에 표적지시기를 달 공간을 남기는 KAC 규격 단축형(3.5인치) 폴리머 레일 커버.</HDG_AR15_RailPanel_Top_6Rib.description>
+  <HDG_AR15_RailPanel_Top_6Rib.description>상부 레일 앞쪽에 표적지시기를 달 공간을 남기는 HAC 규격 단축형(3.5인치) 폴리머 레일 커버입니다.</HDG_AR15_RailPanel_Top_6Rib.description>
   <HDG_AR15_RailPanel_Bottom_11Rib.label>11-rib 하부 레일 패널</HDG_AR15_RailPanel_Bottom_11Rib.label>
-  <HDG_AR15_RailPanel_Bottom_11Rib.description>앞손잡이가 없을 때 하부 레일을 덮어 파지감을 높이는 KAC 규격 풀사이즈(6.125인치) 폴리머 레일 커버.</HDG_AR15_RailPanel_Bottom_11Rib.description>
+  <HDG_AR15_RailPanel_Bottom_11Rib.description>앞손잡이가 없을 때 하부 레일을 덮어 파지감을 높이는 HAC 규격 풀사이즈(6.125인치) 폴리머 레일 커버입니다.</HDG_AR15_RailPanel_Bottom_11Rib.description>
   <HDG_AR15_RailPanel_Bottom_6Rib.label>6-rib 단축 하부 레일 패널</HDG_AR15_RailPanel_Bottom_6Rib.label>
-  <HDG_AR15_RailPanel_Bottom_6Rib.description>수직 손잡이 뒤쪽의 하부 레일을 덮는 KAC 규격 단축형(3.5인치) 폴리머 레일 커버.</HDG_AR15_RailPanel_Bottom_6Rib.description>
+  <HDG_AR15_RailPanel_Bottom_6Rib.description>수직 손잡이 뒤쪽의 하부 레일을 덮는 HAC 규격 단축형(3.5인치) 폴리머 레일 커버입니다.</HDG_AR15_RailPanel_Bottom_6Rib.description>
   <HDG_AR15_Laser_ANPEQ15.label>AN/PEQ-15 표적지시기</HDG_AR15_Laser_ANPEQ15.label>
-  <HDG_AR15_Laser_ANPEQ15.description>총열덮개 상부 레일에 장착하는 가시·적외선 레이저 표적지시기 및 조명 모듈.</HDG_AR15_Laser_ANPEQ15.description>
+  <HDG_AR15_Laser_ANPEQ15.description>총열덮개 상부 레일에 장착하는 가시·적외선 레이저 표적지시기 및 조명 모듈입니다.</HDG_AR15_Laser_ANPEQ15.description>
   <HDG_AR15_Laser_ANPEQ15_Side.label>AN/PEQ-15 표적지시기 (측면)</HDG_AR15_Laser_ANPEQ15_Side.label>
-  <HDG_AR15_Laser_ANPEQ15_Side.description>총열덮개 측면 레일에 장착하는 가시·적외선 레이저 표적지시기 및 조명 모듈.</HDG_AR15_Laser_ANPEQ15_Side.description>
+  <HDG_AR15_Laser_ANPEQ15_Side.description>총열덮개 측면 레일에 장착하는 가시·적외선 레이저 표적지시기 및 조명 모듈입니다.</HDG_AR15_Laser_ANPEQ15_Side.description>
   <HDG_AR15_Laser_ANPEQ15_Bottom.label>AN/PEQ-15 표적지시기 (하부)</HDG_AR15_Laser_ANPEQ15_Bottom.label>
-  <HDG_AR15_Laser_ANPEQ15_Bottom.description>총열덮개 하부 레일 아래에 거꾸로 장착하는 가시·적외선 레이저 표적지시기 및 조명 모듈.</HDG_AR15_Laser_ANPEQ15_Bottom.description>
+  <HDG_AR15_Laser_ANPEQ15_Bottom.description>총열덮개 하부 레일 아래에 거꾸로 장착하는 가시·적외선 레이저 표적지시기 및 조명 모듈입니다.</HDG_AR15_Laser_ANPEQ15_Bottom.description>
   <HDG_AR15_Light_M600.label>M600 스카웃 전술 조명</HDG_AR15_Light_M600.label>
-  <HDG_AR15_Light_M600.description>원격 압력 스위치가 연결된 측면 레일 장착형 고출력 LED 전술 조명.</HDG_AR15_Light_M600.description>
+  <HDG_AR15_Light_M600.description>원격 압력 스위치가 연결된 측면 레일 장착형 고출력 LED 전술 조명입니다.</HDG_AR15_Light_M600.description>
   <HDG_AR15_Light_M600_Top.label>M600 스카웃 전술 조명 (상부)</HDG_AR15_Light_M600_Top.label>
-  <HDG_AR15_Light_M600_Top.description>원격 압력 스위치가 연결된 상부 레일 장착형 고출력 LED 전술 조명.</HDG_AR15_Light_M600_Top.description>
+  <HDG_AR15_Light_M600_Top.description>원격 압력 스위치가 연결된 상부 레일 장착형 고출력 LED 전술 조명입니다.</HDG_AR15_Light_M600_Top.description>
   <HDG_AR15_Light_M600_Bottom.label>M600 스카웃 전술 조명 (하부)</HDG_AR15_Light_M600_Bottom.label>
-  <HDG_AR15_Light_M600_Bottom.description>원격 압력 스위치가 연결된 하부 레일 장착형 고출력 LED 전술 조명.</HDG_AR15_Light_M600_Bottom.description>
-  <HDG_AR15_Lower_BansheeMkGs.label>CMMG Banshee MkGs 9mm 하부 총몸</HDG_AR15_Lower_BansheeMkGs.label>
-  <HDG_AR15_Lower_BansheeMkGs.description>각진 글록 규격 탄창 삽입구와 일체형 방아쇠울, 연장형 탄창 멈치를 갖춘 CMMG Banshee MkGs 9x19mm 전용 하부 총몸.</HDG_AR15_Lower_BansheeMkGs.description>
-  <HDG_AR15_Grip_Zeroed.label>CMMG ZEROED 권총손잡이</HDG_AR15_Grip_Zeroed.label>
-  <HDG_AR15_Grip_Zeroed.description>가파른 현대식 파지 각도와 기하학적 측면 미끄럼 방지 패턴을 적용한 전술 권총손잡이.</HDG_AR15_Grip_Zeroed.description>
-  <HDG_AR15_Stock_RipStock.label>CMMG RipStock 초단축 개머리판</HDG_AR15_Stock_RipStock.label>
-  <HDG_AR15_Stock_RipStock.description>미니멀한 개머리 패드와 신속 전개 P3 래치를 갖춘 5단 신축식 초단축 카빈 개머리판.</HDG_AR15_Stock_RipStock.description>
-  <HDG_AR15_Upper_9mm.label>CMMG Banshee 9mm 슬릭사이드 상부 총몸</HDG_AR15_Upper_9mm.label>
-  <HDG_AR15_Upper_9mm.description>노리쇠 전진기를 없애고 각진 절삭 라인, 방사형 지연 블로우백(RDB)용 확대 배출구, 저상형 탄피 편향기, ZEROED 먼지 덮개를 갖춘 CMMG Banshee 9mm 상부 총몸.</HDG_AR15_Upper_9mm.description>
-  <HDG_AR15_Carrier_9mm.label>CMMG 9mm RDB 노리쇠 운반체</HDG_AR15_Carrier_9mm.label>
-  <HDG_AR15_Carrier_9mm.description>가스 튜브 없이 회전 캠 홈으로 작동하는 CMMG Banshee 9x19mm 방사형 지연 블로우백 노리쇠 운반체. 단순 블로우백 대비 반동이 크게 부드럽다.</HDG_AR15_Carrier_9mm.description>
-  <HDG_AR15_Bolt_9mm.label>CMMG 9mm RDB 회전 노리쇠</HDG_AR15_Bolt_9mm.label>
-  <HDG_AR15_Bolt_9mm.description>약실 압력 하에서 개방을 기계적으로 지연시키는 경사형 폐쇄 돌기를 갖춘 다돌기 9x19mm 회전 노리쇠.</HDG_AR15_Bolt_9mm.description>
-  <HDG_AR15_Barrel_9mm_5.label>CMMG Banshee 5인치 9mm RDB 총열</HDG_AR15_Barrel_9mm_5.label>
-  <HDG_AR15_Barrel_9mm_5.description>가스 구멍 없이 1/2x28 총구 나사산을 깎은 초단축 5인치 미디엄 테이퍼 4140CM 9x19mm RDB 총열.</HDG_AR15_Barrel_9mm_5.description>
-  <HDG_AR15_Barrel_9mm_8.label>CMMG Banshee 8인치 9mm RDB 총열</HDG_AR15_Barrel_9mm_8.label>
-  <HDG_AR15_Barrel_9mm_8.description>가스 구멍 없이 1/2x28 총구 나사산을 깎은 균형형 8인치 미디엄 테이퍼 4140CM 9x19mm RDB 총열.</HDG_AR15_Barrel_9mm_8.description>
-  <HDG_AR15_Handguard_EML4.label>CMMG EML4 M-LOK 총열덮개</HDG_AR15_Handguard_EML4.label>
-  <HDG_AR15_Handguard_EML4.description>5인치 Banshee 총열에 맞춘 4.25인치 자유 부동식 알루미늄 M-LOK 총열덮개. 연속 상부 피카티니 레일과 전방 각진 핸드스톱 립을 갖췄다.</HDG_AR15_Handguard_EML4.description>
-  <HDG_AR15_Handguard_EML7.label>CMMG EML7 M-LOK 총열덮개</HDG_AR15_Handguard_EML7.label>
-  <HDG_AR15_Handguard_EML7.description>8인치 Banshee 총열에 맞춘 7인치 자유 부동식 알루미늄 M-LOK 총열덮개. 경량 분할 상부 레일, 측면 3칸 M-LOK 슬롯, 전방 핸드스톱 립을 갖췄다.</HDG_AR15_Handguard_EML7.description>
-  <HDG_AR15_Muzzle_9mm_ZeroedLinear.label>CMMG ZEROED 9mm 리니어 컴펜세이터</HDG_AR15_Muzzle_9mm_ZeroedLinear.label>
-  <HDG_AR15_Muzzle_9mm_ZeroedLinear.description>총구 폭풍과 소음을 전방으로 집중 배출하는 CMMG Banshee 순정 플루티드 9mm 리니어 컴펜세이터.</HDG_AR15_Muzzle_9mm_ZeroedLinear.description>
+  <HDG_AR15_Light_M600_Bottom.description>원격 압력 스위치가 연결된 하부 레일 장착형 고출력 LED 전술 조명입니다.</HDG_AR15_Light_M600_Bottom.description>
+  <HDG_AR15_Lower_BansheeMkGs.label>미드웨스트 암즈 Banshee MkGs 9mm 하부 총몸</HDG_AR15_Lower_BansheeMkGs.label>
+  <HDG_AR15_Lower_BansheeMkGs.description>각진 알펜 규격 탄창 삽입구와 일체형 방아쇠울, 연장형 탄창 멈치를 갖춘 미드웨스트 암즈 Banshee MkGs 9x19mm 전용 하부 총몸입니다.</HDG_AR15_Lower_BansheeMkGs.description>
+  <HDG_AR15_Grip_Zeroed.label>미드웨스트 암즈 ZEROED 권총손잡이</HDG_AR15_Grip_Zeroed.label>
+  <HDG_AR15_Grip_Zeroed.description>가파른 현대식 파지 각도와 기하학적 측면 미끄럼 방지 패턴을 적용한 전술 권총손잡이입니다.</HDG_AR15_Grip_Zeroed.description>
+  <HDG_AR15_Stock_RipStock.label>미드웨스트 암즈 RipStock 초단축 개머리판</HDG_AR15_Stock_RipStock.label>
+  <HDG_AR15_Stock_RipStock.description>미니멀한 개머리 패드와 신속 전개 P3 래치를 갖춘 5단 신축식 초단축 카빈 개머리판입니다.</HDG_AR15_Stock_RipStock.description>
+  <HDG_AR15_Upper_9mm.label>미드웨스트 암즈 Banshee 9mm 슬릭사이드 상부 총몸</HDG_AR15_Upper_9mm.label>
+  <HDG_AR15_Upper_9mm.description>노리쇠 전진기를 없애고 각진 절삭 라인, 방사형 지연 블로우백(RDB)용 확대 배출구, 저상형 탄피 편향기, ZEROED 먼지 덮개를 갖춘 미드웨스트 암즈 Banshee 9mm 상부 총몸입니다.</HDG_AR15_Upper_9mm.description>
+  <HDG_AR15_Carrier_9mm.label>미드웨스트 암즈 9mm RDB 노리쇠 운반체</HDG_AR15_Carrier_9mm.label>
+  <HDG_AR15_Carrier_9mm.description>가스 튜브 없이 회전 캠 홈으로 작동하는 미드웨스트 암즈 Banshee 9x19mm 방사형 지연 블로우백 노리쇠 운반체입니다. 단순 블로우백 대비 반동이 크게 부드럽습니다.</HDG_AR15_Carrier_9mm.description>
+  <HDG_AR15_Bolt_9mm.label>미드웨스트 암즈 9mm RDB 회전 노리쇠</HDG_AR15_Bolt_9mm.label>
+  <HDG_AR15_Bolt_9mm.description>약실 압력 하에서 개방을 기계적으로 지연시키는 경사형 폐쇄 돌기를 갖춘 다돌기 9x19mm 회전 노리쇠입니다.</HDG_AR15_Bolt_9mm.description>
+  <HDG_AR15_Barrel_9mm_5.label>미드웨스트 암즈 Banshee 5인치 9mm RDB 총열</HDG_AR15_Barrel_9mm_5.label>
+  <HDG_AR15_Barrel_9mm_5.description>가스 구멍 없이 1/2x28 총구 나사산을 깎은 초단축 5인치 미디엄 테이퍼 4140CM 9x19mm RDB 총열입니다.</HDG_AR15_Barrel_9mm_5.description>
+  <HDG_AR15_Barrel_9mm_8.label>미드웨스트 암즈 Banshee 8인치 9mm RDB 총열</HDG_AR15_Barrel_9mm_8.label>
+  <HDG_AR15_Barrel_9mm_8.description>가스 구멍 없이 1/2x28 총구 나사산을 깎은 균형형 8인치 미디엄 테이퍼 4140CM 9x19mm RDB 총열입니다.</HDG_AR15_Barrel_9mm_8.description>
+  <HDG_AR15_Handguard_EML4.label>미드웨스트 암즈 EML4 M-LOK 총열덮개</HDG_AR15_Handguard_EML4.label>
+  <HDG_AR15_Handguard_EML4.description>5인치 Banshee 총열에 맞춘 4.25인치 자유 부동식 알루미늄 M-LOK 총열덮개입니다. 연속 상부 피카티니 레일과 전방 각진 핸드스톱 립을 갖췄습니다.</HDG_AR15_Handguard_EML4.description>
+  <HDG_AR15_Handguard_EML7.label>미드웨스트 암즈 EML7 M-LOK 총열덮개</HDG_AR15_Handguard_EML7.label>
+  <HDG_AR15_Handguard_EML7.description>8인치 Banshee 총열에 맞춘 7인치 자유 부동식 알루미늄 M-LOK 총열덮개입니다. 경량 분할 상부 레일, 측면 3칸 M-LOK 슬롯, 전방 핸드스톱 립을 갖췄습니다.</HDG_AR15_Handguard_EML7.description>
+  <HDG_AR15_Muzzle_9mm_ZeroedLinear.label>미드웨스트 암즈 ZEROED 9mm 리니어 컴펜세이터</HDG_AR15_Muzzle_9mm_ZeroedLinear.label>
+  <HDG_AR15_Muzzle_9mm_ZeroedLinear.description>총구 폭풍과 소음을 전방으로 집중 배출하는 미드웨스트 암즈 Banshee 순정 플루티드 9mm 리니어 컴펜세이터입니다.</HDG_AR15_Muzzle_9mm_ZeroedLinear.description>
   <HDG_AR15_Muzzle_9mm_3Lug.label>9mm 3-Lug 퀵디태치 마운트</HDG_AR15_Muzzle_9mm_3Lug.label>
-  <HDG_AR15_Muzzle_9mm_3Lug.description>9x19mm 기관단총 소음기를 빠르게 착탈할 수 있는 3-Lug 총구 어댑터와 널링 나사산 보호 캡.</HDG_AR15_Muzzle_9mm_3Lug.description>
+  <HDG_AR15_Muzzle_9mm_3Lug.description>9x19mm 기관단총 소음기를 빠르게 착탈할 수 있는 3-Lug 총구 어댑터와 널링 나사산 보호 캡입니다.</HDG_AR15_Muzzle_9mm_3Lug.description>
   <HDG_AR15_Suppressor_9mm.label>Obsidian 9 모듈형 9mm 소음기</HDG_AR15_Suppressor_9mm.label>
-  <HDG_AR15_Suppressor_9mm.description>3-Lug 퀵디태치 마운트에 잠기는 7.8인치 슬림 모듈형 9x19mm 소음기. 렌치 플랫이 있는 블래스트 챔버와 ADAPT 모듈 결합부, 착탈식 전방 엔드캡을 갖췄다.</HDG_AR15_Suppressor_9mm.description>
-  <HDG_AR15_Magazine_Glock33.label>글록 33발 9mm 스틱 탄창</HDG_AR15_Magazine_Glock33.label>
-  <HDG_AR15_Magazine_Glock33.description>CMMG Banshee MkGs 하부 총몸에 장착하는 33발 연장형 복열 9x19mm 글록 스틱 탄창.</HDG_AR15_Magazine_Glock33.description>
-  <HDG_AR15_Magazine_Glock17.label>글록 17발 9mm 탄창</HDG_AR15_Magazine_Glock17.label>
-  <HDG_AR15_Magazine_Glock17.description>컴팩트한 CMMG Banshee MkGs 세팅을 위한 표준 길이 17발 9x19mm 글록 탄창.</HDG_AR15_Magazine_Glock17.description>
-  <HDG_AR15_Magazine_9mm_ARC33.label>CMMG Gen II 33발 9mm AR 컨버전 탄창</HDG_AR15_Magazine_9mm_ARC33.label>
-  <HDG_AR15_Magazine_9mm_ARC33.description>별도의 매그웰 어댑터 없이 일반 AR-15(Mk4) 하부 총몸에서 CMMG RDB 9mm 상부 총몸으로 급탄할 수 있는 33발 곡면 폴리머 컨버전 탄창.</HDG_AR15_Magazine_9mm_ARC33.description>
+  <HDG_AR15_Suppressor_9mm.description>3-Lug 퀵디태치 마운트에 잠기는 7.8인치 슬림 모듈형 9x19mm 소음기입니다. 렌치 플랫이 있는 블래스트 챔버와 ADAPT 모듈 결합부, 착탈식 전방 엔드캡을 갖췄습니다.</HDG_AR15_Suppressor_9mm.description>
+  <HDG_AR15_Magazine_Glock33.label>알펜 33발 9mm 스틱 탄창</HDG_AR15_Magazine_Glock33.label>
+  <HDG_AR15_Magazine_Glock33.description>미드웨스트 암즈 Banshee MkGs 하부 총몸에 장착하는 33발 연장형 복열 9x19mm 알펜 스틱 탄창입니다.</HDG_AR15_Magazine_Glock33.description>
+  <HDG_AR15_Magazine_Glock17.label>알펜 17발 9mm 탄창</HDG_AR15_Magazine_Glock17.label>
+  <HDG_AR15_Magazine_Glock17.description>컴팩트한 미드웨스트 암즈 Banshee MkGs 세팅을 위한 표준 길이 17발 9x19mm 알펜 탄창입니다.</HDG_AR15_Magazine_Glock17.description>
+  <HDG_AR15_Magazine_9mm_ARC33.label>미드웨스트 암즈 Gen II 33발 9mm AR 컨버전 탄창</HDG_AR15_Magazine_9mm_ARC33.label>
+  <HDG_AR15_Magazine_9mm_ARC33.description>별도의 매그웰 어댑터 없이 일반 AR-15(Mk4) 하부 총몸에서 미드웨스트 암즈 RDB 9mm 상부 총몸으로 급탄할 수 있는 33발 곡면 폴리머 컨버전 탄창입니다.</HDG_AR15_Magazine_9mm_ARC33.description>
   <HDG_AR15_Magazine_Surefire60.label>60발 4열 탄창</HDG_AR15_Magazine_Surefire60.label>
-  <HDG_AR15_Magazine_Surefire60.description>하부를 4열 구조로 넓히고 상부는 표준 AR-15 탄창삽입구에 맞게 좁힌 아노다이징 알루미늄제 슈어파이어 MAG5-60 대용량 5.56x45mm 60발 탄창입니다.</HDG_AR15_Magazine_Surefire60.description>
+  <HDG_AR15_Magazine_Surefire60.description>하부를 4열 구조로 넓히고 상부는 표준 AR-15 탄창삽입구에 맞게 좁힌 아노다이징 알루미늄제 브라이트스트라이크 MAG5-60 대용량 5.56x45mm 60발 탄창입니다.</HDG_AR15_Magazine_Surefire60.description>
   <HDG_AR15_Lower_M27IAR.label>M27 IAR / HK416D 하부총몸</HDG_AR15_Lower_M27IAR.label>
   <HDG_AR15_Lower_M27IAR.description>미 해병대 M27 IAR용 직선형 STANAG 매그웰, 동계용 대형 방아쇠울, 양손잡이 셀렉터를 갖춘 HK416D 규격 단조 알루미늄 하부총몸입니다.</HDG_AR15_Lower_M27IAR.description>
   <HDG_AR15_Upper_M27IAR.label>M27 IAR / HK416 상부총몸</HDG_AR15_Upper_M27IAR.label>
@@ -245,37 +245,37 @@
   <HDG_AR15_Bolt_HK416.label>HK416 강화 노리쇠</HDG_AR15_Bolt_HK416.label>
   <HDG_AR15_Bolt_HK416.description>쇼트 스트로크 피스톤 작동과 지속 자동사격에 맞춰 가스 링을 생략하고 고강도 흑착색 강재로 제작한 HK416 전용 7러그 회전 노리쇠입니다.</HDG_AR15_Bolt_HK416.description>
   <HDG_AR15_Optic_RMR_RM35.label>RM35 받침 위 루미콘 RMR</HDG_AR15_Optic_RMR_RM35.label>
-  <HDG_AR15_Optic_RMR_RM35.description>TA11 조준경의 접안부를 감싸 조이는 받침에 올린 아주 작은 반사식 조준경. 가까운 적은 고개를 살짝 들어 점으로 겨누고, 먼 표적은 다시 조준경으로 내려다본다.</HDG_AR15_Optic_RMR_RM35.description>
+  <HDG_AR15_Optic_RMR_RM35.description>TA11 조준경의 접안부를 감싸 조이는 받침에 올린 아주 작은 반사식 조준경입니다. 가까운 적은 고개를 살짝 들어 점으로 겨누고, 먼 표적은 다시 조준경으로 내려다봅니다.</HDG_AR15_Optic_RMR_RM35.description>
   <HDG_AR15_Optic_Razor.label>Razor 1-6배 조준경</HDG_AR15_Optic_Razor.label>
-  <HDG_AR15_Optic_Razor.description>청동빛 30mm 경통의 가변 배율 조준경. 등배에서 6배까지 바꿀 수 있고 십자선 한가운데에 밝은 점이 켜진다. 접안부가 넓어 머리 위치를 덜 가린다.</HDG_AR15_Optic_Razor.description>
+  <HDG_AR15_Optic_Razor.description>청동빛 30mm 경통의 가변 배율 조준경입니다. 등배에서 6배까지 바꿀 수 있고 십자선 한가운데에 밝은 점이 켜집니다. 접안부가 넓어 머리 위치를 덜 가립니다.</HDG_AR15_Optic_Razor.description>
   <HDG_AR15_Optic_Tango6T.label>Tango6T 1-6배 조준경</HDG_AR15_Optic_Tango6T.label>
-  <HDG_AR15_Optic_Tango6T.description>황갈색 30mm 경통의 튼튼한 가변 배율 조준경. 1배에서 6배까지, 접안부 앞의 골진 고리를 돌려 배율을 바꾼다. 십자선에 탄 낙차 눈금이 있다.</HDG_AR15_Optic_Tango6T.description>
+  <HDG_AR15_Optic_Tango6T.description>황갈색 30mm 경통의 튼튼한 가변 배율 조준경입니다. 1배에서 6배까지, 접안부 앞의 골진 고리를 돌려 배율을 바꿉니다. 십자선에 탄 낙차 눈금이 있습니다.</HDG_AR15_Optic_Tango6T.description>
   <HDG_AR15_Optic_M157.label>M157 사격통제 조준경</HDG_AR15_Optic_M157.label>
-  <HDG_AR15_Optic_M157.description>등배에서 8배까지 바꿀 수 있는 가변 배율 조준경에 레이저 거리측정기와 소형 계산기를 한 몸으로 묶었다. 표적까지의 거리와 주변 공기를 재고 탄이 떨어질 양을 계산해, 겨눌 곳을 시야 안에 표시한다. 마운트는 몸통과 하나이며, 전지가 떨어져도 유리에 새긴 눈금으로 조준할 수 있다.</HDG_AR15_Optic_M157.description>
-  <HDG_AR15_ScopeMount_Geissele.label>가이슬리 30mm 조준경 마운트</HDG_AR15_ScopeMount_Geissele.label>
-  <HDG_AR15_ScopeMount_Geissele.description>다리처럼 이어진 몸통 위의 링 두 개로 30mm 경통을 잡는 일체형 알루미늄 마운트. 앞쪽 링이 고정쇠보다 앞으로 뻗어, 고개를 세운 채 볼 수 있을 만큼 조준경을 앞쪽 높이 올려 준다.</HDG_AR15_ScopeMount_Geissele.description>
-  <HDG_AR15_ScopeMount_SIG.label>SIG 알파4 30mm 조준경 마운트</HDG_AR15_ScopeMount_SIG.label>
-  <HDG_AR15_ScopeMount_SIG.description>30mm 경통용 링 두 개를 갖춘 황갈색 일체형 마운트. 몸통에 창을 뚫어 무게를 줄였다. 고개를 세운 자세에 맞는 높이로 조준경을 잡아 준다.</HDG_AR15_ScopeMount_SIG.description>
-  <HDG_AR15_RearSight_KAC.label>KAC 접이식 가늠자</HDG_AR15_RearSight_KAC.label>
-  <HDG_AR15_RearSight_KAC.description>레일에 물리는 가늠자. 가늠구멍을 눕혀 조준경을 가리지 않는다. 쓰려면 먼저 세워야 한다.</HDG_AR15_RearSight_KAC.description>
-  <HDG_AR15_RearSight_KAC_Up.label>KAC 접이식 가늠자 (세움)</HDG_AR15_RearSight_KAC_Up.label>
-  <HDG_AR15_RearSight_KAC_Up.description>레일에 물리는 가늠자. 가늠구멍을 세워 둔 상태로, 옆의 다이얼로 사거리를 맞춘다. 조준하려면 가늠쇠가 있어야 한다.</HDG_AR15_RearSight_KAC_Up.description>
-  <HDG_AR15_FrontSight_KAC.label>KAC 접이식 가늠쇠</HDG_AR15_FrontSight_KAC.label>
-  <HDG_AR15_FrontSight_KAC.description>레일에 물리는 가늠쇠. 기둥을 눕혀 조준경 시야에 걸리지 않는다. 쓰려면 먼저 세워야 한다.</HDG_AR15_FrontSight_KAC.description>
-  <HDG_AR15_FrontSight_KAC_Up.label>KAC 접이식 가늠쇠 (세움)</HDG_AR15_FrontSight_KAC_Up.label>
-  <HDG_AR15_FrontSight_KAC_Up.description>레일에 물리는 가늠쇠. 총열덮개 끝에 기둥을 세워 둔 상태다. 조준하려면 가늠자가 있어야 한다.</HDG_AR15_FrontSight_KAC_Up.description>
+  <HDG_AR15_Optic_M157.description>등배에서 8배까지 바꿀 수 있는 가변 배율 조준경에 레이저 거리측정기와 소형 계산기를 한 몸으로 묶었습니다. 표적까지의 거리와 주변 공기를 재고 탄이 떨어질 양을 계산해, 겨눌 곳을 시야 안에 표시합니다. 마운트는 몸통과 하나이며, 전지가 떨어져도 유리에 새긴 눈금으로 조준할 수 있습니다.</HDG_AR15_Optic_M157.description>
+  <HDG_AR15_ScopeMount_Geissele.label>게스너 30mm 조준경 마운트</HDG_AR15_ScopeMount_Geissele.label>
+  <HDG_AR15_ScopeMount_Geissele.description>다리처럼 이어진 몸통 위의 링 두 개로 30mm 경통을 잡는 일체형 알루미늄 마운트입니다. 앞쪽 링이 고정쇠보다 앞으로 뻗어, 고개를 세운 채 볼 수 있을 만큼 조준경을 앞쪽 높이 올려 줍니다.</HDG_AR15_ScopeMount_Geissele.description>
+  <HDG_AR15_ScopeMount_SIG.label>헬베틱 알파4 30mm 조준경 마운트</HDG_AR15_ScopeMount_SIG.label>
+  <HDG_AR15_ScopeMount_SIG.description>30mm 경통용 링 두 개를 갖춘 황갈색 일체형 마운트입니다. 몸통에 창을 뚫어 무게를 줄였습니다. 고개를 세운 자세에 맞는 높이로 조준경을 잡아 줍니다.</HDG_AR15_ScopeMount_SIG.description>
+  <HDG_AR15_RearSight_KAC.label>HAC 접이식 가늠자</HDG_AR15_RearSight_KAC.label>
+  <HDG_AR15_RearSight_KAC.description>레일에 물리는 가늠자입니다. 가늠구멍을 눕혀 조준경을 가리지 않습니다. 쓰려면 먼저 세워야 합니다.</HDG_AR15_RearSight_KAC.description>
+  <HDG_AR15_RearSight_KAC_Up.label>HAC 접이식 가늠자 (세움)</HDG_AR15_RearSight_KAC_Up.label>
+  <HDG_AR15_RearSight_KAC_Up.description>레일에 물리는 가늠자입니다. 가늠구멍을 세워 둔 상태로, 옆의 다이얼로 사거리를 맞춥니다. 조준하려면 가늠쇠가 있어야 합니다.</HDG_AR15_RearSight_KAC_Up.description>
+  <HDG_AR15_FrontSight_KAC.label>HAC 접이식 가늠쇠</HDG_AR15_FrontSight_KAC.label>
+  <HDG_AR15_FrontSight_KAC.description>레일에 물리는 가늠쇠입니다. 기둥을 눕혀 조준경 시야에 걸리지 않습니다. 쓰려면 먼저 세워야 합니다.</HDG_AR15_FrontSight_KAC.description>
+  <HDG_AR15_FrontSight_KAC_Up.label>HAC 접이식 가늠쇠 (세움)</HDG_AR15_FrontSight_KAC_Up.label>
+  <HDG_AR15_FrontSight_KAC_Up.description>레일에 물리는 가늠쇠입니다. 총열덮개 끝에 기둥을 세워 둔 상태입니다. 조준하려면 가늠자가 있어야 합니다.</HDG_AR15_FrontSight_KAC_Up.description>
   <HDG_AR15_FrontSight_HK416.label>HK416 가늠쇠</HDG_AR15_FrontSight_HK416.label>
-  <HDG_AR15_FrontSight_HK416.description>총열덮개 앞에서 총열을 감싼 강철 고리 위에 서는 높은 접이식 가늠쇠. M27의 긴 총열에 자리가 있다. 조준하려면 가늠자가 있어야 한다.</HDG_AR15_FrontSight_HK416.description>
-  <HDG_AR15_BipodAdapter_KAC.label>KAC 양각대 어댑터</HDG_AR15_BipodAdapter_KAC.label>
-  <HDG_AR15_BipodAdapter_KAC.description>총열덮개 아래 레일에 물려 멜빵 고리 나사를 달아 주는 강철 토막. 사냥총용 양각대를 레일에 달 수 있게 해 준다.</HDG_AR15_BipodAdapter_KAC.description>
+  <HDG_AR15_FrontSight_HK416.description>총열덮개 앞에서 총열을 감싼 강철 고리 위에 서는 높은 접이식 가늠쇠입니다. M27의 긴 총열에 자리가 있습니다. 조준하려면 가늠자가 있어야 합니다.</HDG_AR15_FrontSight_HK416.description>
+  <HDG_AR15_BipodAdapter_KAC.label>HAC 양각대 어댑터</HDG_AR15_BipodAdapter_KAC.label>
+  <HDG_AR15_BipodAdapter_KAC.description>총열덮개 아래 레일에 물려 멜빵 고리 나사를 달아 주는 강철 토막입니다. 사냥총용 양각대를 레일에 달 수 있게 해 줍니다.</HDG_AR15_BipodAdapter_KAC.description>
   <HDG_AR15_Muzzle_3Prong.label>세 갈래 소염기</HDG_AR15_Muzzle_3Prong.label>
-  <HDG_AR15_Muzzle_3Prong.description>길게 트인 갈래 세 개로 된 초기형 소염기. 화염은 잘 흩어 주지만 트인 갈래가 수풀에 잘 걸린다.</HDG_AR15_Muzzle_3Prong.description>
+  <HDG_AR15_Muzzle_3Prong.description>길게 트인 갈래 세 개로 된 초기형 소염기입니다. 화염은 잘 흩어 주지만 트인 갈래가 수풀에 잘 걸립니다.</HDG_AR15_Muzzle_3Prong.description>
   <HDG_AR15_Magazine_PMAG40.label>40발 폴리머 탄창</HDG_AR15_Magazine_PMAG40.label>
-  <HDG_AR15_Magazine_PMAG40.description>보통 탄창보다 긴 황갈색 폴리머 상자형 탄창. 옆면에 격자 무늬가 눌려 있다. 5.56mm탄 마흔 발을 담는다.</HDG_AR15_Magazine_PMAG40.description>
+  <HDG_AR15_Magazine_PMAG40.description>보통 탄창보다 긴 황갈색 폴리머 상자형 탄창입니다. 옆면에 격자 무늬가 눌려 있습니다. 5.56mm탄 마흔 발을 담습니다.</HDG_AR15_Magazine_PMAG40.description>
   <HDG_AR15_Magazine_D60.label>60발 폴리머 드럼 탄창</HDG_AR15_Magazine_D60.label>
-  <HDG_AR15_Magazine_D60.description>절반 용량의 상자형 탄창보다 아래로 더 나오지 않는 폴리머 드럼 탄창. 옆의 레버로 용수철 힘을 풀어 두고 장전한다. 5.56mm탄 예순 발을 담는다.</HDG_AR15_Magazine_D60.description>
-  <HDG_AR15_Grip_SIG.label>SIG 권총손잡이</HDG_AR15_Grip_SIG.label>
-  <HDG_AR15_Grip_SIG.description>각도가 가파른 황갈색 폴리머 권총손잡이. 손등 받침이 높고 옆면이 거칠게 처리되어 있다.</HDG_AR15_Grip_SIG.description>
+  <HDG_AR15_Magazine_D60.description>절반 용량의 상자형 탄창보다 아래로 더 나오지 않는 폴리머 드럼 탄창입니다. 옆의 레버로 용수철 힘을 풀어 두고 장전합니다. 5.56mm탄 예순 발을 담습니다.</HDG_AR15_Magazine_D60.description>
+  <HDG_AR15_Grip_SIG.label>헬베틱 권총손잡이</HDG_AR15_Grip_SIG.label>
+  <HDG_AR15_Grip_SIG.description>각도가 가파른 황갈색 폴리머 권총손잡이입니다. 손등 받침이 높고 옆면이 거칠게 처리되어 있습니다.</HDG_AR15_Grip_SIG.description>
   <HDG_AR15_Stock_SLK.label>SL-K 소형 개머리판</HDG_AR15_Stock_SLK.label>
-  <HDG_AR15_Stock_SLK.description>짧은 황갈색 신축식 개머리판. 뺨받침이 비스듬하고 고무 패드가 붙어 있다. 덮개가 있어 조절 레버가 장비에 걸리지 않는다.</HDG_AR15_Stock_SLK.description>
+  <HDG_AR15_Stock_SLK.description>짧은 황갈색 신축식 개머리판입니다. 뺨받침이 비스듬하고 고무 패드가 붙어 있습니다. 덮개가 있어 조절 레버가 장비에 걸리지 않습니다.</HDG_AR15_Stock_SLK.description>
 </LanguageData>

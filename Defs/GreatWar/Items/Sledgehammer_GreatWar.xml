@@ -18,7 +18,7 @@
       <DeteriorationRate>0</DeteriorationRate>
       <EquipDelay>1.2</EquipDelay>
     </statBases>
-    <thingCategories><li>Apparel</li></thingCategories>
+    <thingCategories><li>HD_ApparelTactical</li></thingCategories>
     <apparel>
       <careIfWornByCorpse>false</careIfWornByCorpse>
       <bodyPartGroups><li>Waist</li></bodyPartGroups>

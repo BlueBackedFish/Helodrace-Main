@@ -46,6 +46,10 @@
     <graphicData>
       <texPath>Weapons/ModernWar/HD_M67</texPath>
     </graphicData>
+    <costList Inherit="False">
+      <Steel>18</Steel>
+      <HD_RDX>15</HD_RDX>
+    </costList>
     <recipeMaker><researchPrerequisite>HelodColdWarTech</researchPrerequisite>  <recipeUsers Inherit="False"><li>HD_BasicWorkbench</li><li>HD_GunSmithTable</li></recipeUsers>
     </recipeMaker>
     <verbs Inherit="False">

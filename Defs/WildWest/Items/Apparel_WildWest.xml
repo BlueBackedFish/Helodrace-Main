@@ -30,7 +30,7 @@
       <MeleeHitChance>1.5</MeleeHitChance>
     </equippedStatOffsets>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelHelod</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -93,7 +93,7 @@
       <MeleeDodgeChance>0.08</MeleeDodgeChance>
     </equippedStatOffsets>
     <thingCategories>
-      <li>Headgear</li>
+      <li>HD_ApparelHelod</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -156,7 +156,7 @@
       <ShootingAccuracyPawn>1</ShootingAccuracyPawn>
     </equippedStatOffsets>
     <thingCategories>
-      <li>Headgear</li>
+      <li>HD_ApparelHelod</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -229,7 +229,7 @@
       <SocialImpact>0.05</SocialImpact>
     </equippedStatOffsets>
     <thingCategories>
-      <li>Headgear</li>
+      <li>HD_ApparelHelod</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -279,7 +279,7 @@
       <EquipDelay>0.8</EquipDelay>
     </statBases>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelTactical</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -336,7 +336,7 @@
       <EquipDelay>1.5</EquipDelay>
     </statBases>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelHelod</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -405,7 +405,7 @@
       <EquipDelay>1.5</EquipDelay>
     </statBases>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelHelod</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -481,7 +481,7 @@
       <MentalBreakThreshold>-0.03</MentalBreakThreshold>
     </equippedStatOffsets>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelHelod</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -545,7 +545,7 @@
       <MentalBreakThreshold>-0.04</MentalBreakThreshold>
     </equippedStatOffsets>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelHelod</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -601,7 +601,7 @@
       <EquipDelay>1.0</EquipDelay>
     </statBases>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelHelod</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -659,7 +659,7 @@
       <Insulation_Heat>0.5</Insulation_Heat>
     </statBases>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelHelod</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>

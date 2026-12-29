@@ -5,7 +5,7 @@
        bullet keeps its speed far better than M80. Art: ArtSource/MK22Vector/make_ammo300nm.py. -->
   <ThingDef ParentName="BaseBullet">
     <defName>HD_Bullet_300NM_Proj</defName>
-    <label>.300 Norma Magnum bullet</label>
+    <label>.300 Nordia Magnum bullet</label>
     <thingClass>Helodrace.Projectile_BallisticBullet</thingClass>
     <graphicData><texPath>Things/Projectile/Bullet_Small</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <modExtensions><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>14.9</projectileMassGrams><referenceVelocityMetersPerSecond>904</referenceVelocityMetersPerSecond><referenceBarrelInches>26</referenceBarrelInches><velocityHalfDistance>125</velocityHalfDistance><diameterMillimeters>7.8</diameterMillimeters><penetratorClass>Soft</penetratorClass></li></modExtensions>
@@ -14,7 +14,7 @@
 
   <ThingDef ParentName="HD_RifleAmmunitionBase">
     <defName>HD_Ammunition_300NM_Ammo</defName>
-    <label>.300 Norma Magnum cartridge (OTM)</label>
+    <label>.300 Nordia Magnum cartridge (OTM)</label>
     <description>Long-range match cartridge with a heavy, slender open-tip bullet. It stays supersonic past 1,500 meters and drifts little in the wind.</description>
     <graphicData><texPath>Weapons/Modular/Ammunition/HD_Ammunition_300NM</texPath></graphicData>
     <statBases><Mass>0.047</Mass><MarketValue>6</MarketValue></statBases>

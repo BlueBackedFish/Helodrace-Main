@@ -138,6 +138,10 @@
       <WorkToMake>13000</WorkToMake>
       <MarketValue>280</MarketValue>
     </statBases>
+    <costList Inherit="False">
+      <Steel>16</Steel>
+      <HD_TNT>18</HD_TNT>
+    </costList>
     <weaponTags><li>GrenadeDestructive</li></weaponTags>
     <verbs Inherit="False">
       <li>
@@ -177,9 +181,9 @@
       <WorkToMake>14500</WorkToMake>
       <MarketValue>320</MarketValue>
     </statBases>
-    <costList>
+    <costList Inherit="False">
       <Steel>8</Steel>
-      <Chemfuel>65</Chemfuel>
+      <HD_TNT>26</HD_TNT>
     </costList>
     <weaponTags><li>GrenadeDestructive</li></weaponTags>
     <verbs Inherit="False">

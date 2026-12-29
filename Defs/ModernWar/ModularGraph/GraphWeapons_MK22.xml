@@ -5,7 +5,7 @@
   <ThingDef ParentName="BaseMakeableGun">
     <defName>HD_Gun_MK22_Weapon</defName>
     <label>MK22 MRAD</label>
-    <description>A bolt-action sniper rifle in .300 Norma Magnum, built on an aluminum chassis with a folding stock. Loosening one clamp screw frees the barrel, so a team in the field can change barrel and caliber on the same rifle. It took over the work of several older sniper rifles at once.</description>
+    <description>A bolt-action sniper rifle in .300 Nordia Magnum, built on an aluminum chassis with a folding stock. Loosening one clamp screw frees the barrel, so a team in the field can change barrel and caliber on the same rifle. It took over the work of several older sniper rifles at once.</description>
     <weaponTags>
       <li>HD_ModernSniper</li>
     </weaponTags>

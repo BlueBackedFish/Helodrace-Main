@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HD_Gun_M2Carbine_Weapon.label>M2 카빈</HD_Gun_M2Carbine_Weapon.label>
-  <HD_Gun_M2Carbine_Weapon.description>가벼운 제식 카빈을 선택사격식으로 발전시킨 무기입니다. 통제하기 쉬운 탄약과 작은 크기 덕분에 근접전에서 효과적이지만, 연속 자동사격 시 장거리 명중률이 빠르게 떨어집니다.</HD_Gun_M2Carbine_Weapon.description>
+  <HD_Gun_M2Carbine_Weapon.description>가벼운 제식 카빈을 선택사격식으로 개량한 소총입니다. 반동이 약하고 몸체가 작아 근접전에서 다루기 좋지만, 연사할수록 장거리 명중률이 빠르게 떨어집니다.</HD_Gun_M2Carbine_Weapon.description>
   <HD_Gun_M2Carbine_Weapon.tools.0.label>개머리판</HD_Gun_M2Carbine_Weapon.tools.0.label>
 </LanguageData>

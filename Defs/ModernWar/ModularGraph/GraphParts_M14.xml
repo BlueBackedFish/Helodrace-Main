@@ -62,7 +62,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_M14_TriggerGroup</defName>
     <label>M14 trigger group</label>
-    <description>Detachable Garand-pattern trigger housing with a selective-fire sear and hinged trigger guard that locks the action into the stock.</description>
+    <description>Detachable Hartwell-pattern trigger housing with a selective-fire sear and hinged trigger guard that locks the action into the stock.</description>
     <family>M14</family>
     <slot>trigger_group</slot>
     <requiredResearch><li>HelodLowAutomaticRifle</li></requiredResearch>

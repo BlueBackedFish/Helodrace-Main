@@ -24,7 +24,7 @@
       <EquipDelay>0.8</EquipDelay>
     </statBases>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelTactical</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -84,7 +84,7 @@
       <EquipDelay>0.8</EquipDelay>
     </statBases>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelTactical</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -128,7 +128,7 @@
       <WorkToMake>6000</WorkToMake>
     </statBases>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelTactical</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -196,7 +196,7 @@
       <MoveSpeed>-0.06</MoveSpeed>
     </equippedStatOffsets>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelTactical</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -314,7 +314,7 @@
       <Insulation_Cold>3.6</Insulation_Cold>
       <Insulation_Heat>4.5</Insulation_Heat>
     </statBases>
-    <thingCategories><li>Apparel</li></thingCategories>
+    <thingCategories><li>HD_ApparelHelod</li></thingCategories>
     <apparel>
       <bodyPartGroups><li>Torso</li><li>Shoulders</li><li>Arms</li></bodyPartGroups>
       <wornGraphicPath>Helod/Apparel/HD_ACSUpper/HD_ACSUpper</wornGraphicPath>
@@ -352,7 +352,7 @@
       <Insulation_Cold>6.3</Insulation_Cold>
       <Insulation_Heat>3.6</Insulation_Heat>
     </statBases>
-    <thingCategories><li>Apparel</li></thingCategories>
+    <thingCategories><li>HD_ApparelHelod</li></thingCategories>
     <apparel>
       <bodyPartGroups><li>Torso</li><li>Shoulders</li><li>Arms</li></bodyPartGroups>
       <wornGraphicPath>Helod/Apparel/HD_UCPBlouse/HD_UCPBlouse</wornGraphicPath>
@@ -390,7 +390,7 @@
       <Insulation_Cold>3.6</Insulation_Cold>
       <Insulation_Heat>1.44</Insulation_Heat>
     </statBases>
-    <thingCategories><li>Apparel</li></thingCategories>
+    <thingCategories><li>HD_ApparelHelod</li></thingCategories>
     <apparel>
       <bodyPartGroups><li>Waist</li><li>Legs</li></bodyPartGroups>
       <wornGraphicPath>Helod/Apparel/HD_UCPPants/HD_UCPPants</wornGraphicPath>
@@ -433,7 +433,7 @@
       <Flammability>0.35</Flammability>
       <EquipDelay>1.5</EquipDelay>
     </statBases>
-    <thingCategories><li>Apparel</li></thingCategories>
+    <thingCategories><li>HD_ApparelTactical</li></thingCategories>
     <apparel>
       <bodyPartGroups><li>Waist</li></bodyPartGroups>
       <wornGraphicPath>Helod/Apparel/HD_MOLLEBattleBelt/HD_MOLLEBattleBelt_Female</wornGraphicPath>
@@ -498,7 +498,7 @@
       <Insulation_Heat>0.5</Insulation_Heat>
     </statBases>
     <thingCategories>
-      <li>Headgear</li>
+      <li>HD_ApparelTactical</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -607,7 +607,7 @@
       <AimingDelayFactor>0.10</AimingDelayFactor>
     </equippedStatOffsets>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelTactical</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>
@@ -712,7 +712,7 @@
       <AimingDelayFactor>0.35</AimingDelayFactor>
     </equippedStatOffsets>
     <thingCategories>
-      <li>Apparel</li>
+      <li>HD_ApparelTactical</li>
     </thingCategories>
     <apparel>
       <bodyPartGroups>

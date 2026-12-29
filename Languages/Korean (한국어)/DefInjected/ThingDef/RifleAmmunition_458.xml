@@ -12,7 +12,7 @@
 
   <HD_Bullet_458SocomTacTx_Proj.label>.458 SOCOM 300그레인 TAC-TX 탄자</HD_Bullet_458SocomTacTx_Proj.label>
   <HD_Ammunition_458SocomTacTx_Ammo.label>.458 SOCOM 300그레인 탄약 (TAC-TX)</HD_Ammunition_458SocomTacTx_Ammo.label>
-  <HD_Ammunition_458SocomTacTx_Ammo.description>파란 폴리머 팁을 얹은 단일체 동탄 .458 SOCOM 탄약입니다. 장애물을 통과하면서도 질량을 잃지 않고 안정적으로 확장되도록 설계되었습니다.</HD_Ammunition_458SocomTacTx_Ammo.description>
+  <HD_Ammunition_458SocomTacTx_Ammo.description>파란 폴리머 팁을 얹은 단일체 동탄 .458 SOCOM 탄약입니다. 장애물을 뚫고도 질량을 유지한 채 일정하게 팽창합니다.</HD_Ammunition_458SocomTacTx_Ammo.description>
   <HD_Ammunition_458SocomTacTx_Ammo.comps.0.ammunitionType>.458 SOCOM TAC-TX</HD_Ammunition_458SocomTacTx_Ammo.comps.0.ammunitionType>
 
   <HD_Bullet_458Socom325Ftx_Proj.label>.458 SOCOM 325그레인 FTX 탄자</HD_Bullet_458Socom325Ftx_Proj.label>

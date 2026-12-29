@@ -67,8 +67,8 @@
 
   <ThingDef ParentName="BaseHumanMakeableGun">
     <defName>HD_Gun_Glock19Gen5_Weapon</defName>
-    <label>Glock 19 Gen5</label>
-    <description>A tan fifth-generation Glock 19 fitted with a slide-mounted reflex sight and a weapon light. Its compact frame, illuminated aiming point, and light make it exceptionally quick to bring onto close targets.</description>
+    <label>Alpen 19 Gen5</label>
+    <description>A tan fifth-generation Alpen 19 fitted with a slide-mounted reflex sight and a weapon light. Its compact frame, illuminated aiming point, and light make it exceptionally quick to bring onto close targets.</description>
     <graphicData>
       <texPath>Weapons/ModernWar/HD_Glock19</texPath>
       <graphicClass>Graphic_Single</graphicClass>

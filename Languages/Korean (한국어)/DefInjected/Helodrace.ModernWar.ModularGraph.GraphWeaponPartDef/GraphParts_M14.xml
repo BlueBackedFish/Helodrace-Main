@@ -4,7 +4,7 @@
   <HDG_M14_Receiver.description>회전 노리쇠와, 오른쪽을 따라 노리쇠를 움직이는 작동봉이 달린 단조 강철 총몸입니다. 구멍 가늠자는 거리와 바람에 맞춰 조절합니다. 그 앞의 클립 홈에 클립을 꽂으면 낱알로 묶은 탄을 탄창에 바로 밀어 넣을 수 있습니다.</HDG_M14_Receiver.description>
 
   <HDG_M14_TriggerGroup.label>M14 방아쇠 뭉치</HDG_M14_TriggerGroup.label>
-  <HDG_M14_TriggerGroup.description>조정간 격발 기구와 경첩식 방아쇠울을 갖추고 총몸을 개머리판에 고정하는 탈착식 개런드형 방아쇠 뭉치입니다.</HDG_M14_TriggerGroup.description>
+  <HDG_M14_TriggerGroup.description>조정간 격발 기구와 경첩식 방아쇠울을 갖추고 총몸을 개머리판에 고정하는 탈착식 하츠웰형 방아쇠 뭉치입니다.</HDG_M14_TriggerGroup.description>
 
   <HDG_M14_Barrel_22.label>M14 22인치 총열</HDG_M14_Barrel_22.label>
   <HDG_M14_Barrel_22.description>충분한 포구 초속과 긴 조준선 거리를 확보하는 표준 22인치 7.62×51mm 제식 총열입니다.</HDG_M14_Barrel_22.description>
@@ -24,8 +24,8 @@
   <HDG_M14_Muzzle_Vortex.label>SEI 보텍스 소염기</HDG_M14_Muzzle_Vortex.label>
   <HDG_M14_Muzzle_Vortex.description>MK14 EBR에 장착되는 4갈래 나선형 소염기로, 강한 측풍을 늘리지 않고 총구 화염을 효과적으로 분산시킵니다.</HDG_M14_Muzzle_Vortex.description>
 
-  <HDG_M14_Muzzle_762_ASRBrake.label>실렌서코 ASR 머즐 브레이크 (7.62mm)</HDG_M14_Muzzle_762_ASRBrake.label>
-  <HDG_M14_Muzzle_762_ASRBrake.description>실렌서코 Hybrid 46M 소음기 장착용 외부 ASR 테이퍼 마운트를 갖춘 3포트 5/8×24 강철 머즐 브레이크(AC591)입니다. 발사 가스를 좌우로 배출해 반동과 총구 들림을 크게 억제합니다.</HDG_M14_Muzzle_762_ASRBrake.description>
+  <HDG_M14_Muzzle_762_ASRBrake.label>샤일로서코 ASR 머즐 브레이크 (7.62mm)</HDG_M14_Muzzle_762_ASRBrake.label>
+  <HDG_M14_Muzzle_762_ASRBrake.description>샤일로서코 Hybrid 46M 소음기 장착용 외부 ASR 테이퍼 마운트를 갖춘 3포트 5/8×24 강철 머즐 브레이크(AC591)입니다. 발사 가스를 좌우로 배출해 반동과 총구 들림을 크게 억제합니다.</HDG_M14_Muzzle_762_ASRBrake.description>
 
   <HDG_M14_Stock_Wood.label>M14 호두나무 개머리판</HDG_M14_Stock_Wood.label>
   <HDG_M14_Stock_Wood.description>경첩식 강철 개머리판 바닥과 전·후방 멜빵 고리를 갖춘 일체형 아메리칸 월넛 소총 개머리판입니다.</HDG_M14_Stock_Wood.description>

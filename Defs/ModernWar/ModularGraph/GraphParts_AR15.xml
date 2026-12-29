@@ -1155,7 +1155,7 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_ScopeMount_Geissele</defName>
-    <label>Geissele 30 mm scope mount</label>
+    <label>Gessner 30 mm scope mount</label>
     <description>One-piece aluminium mount that holds a 30 mm tube in two rings over a bridge. The front ring reaches ahead of the clamp, so the scope sits forward and high enough for an upright head.</description>
     <family>AR15</family>
     <slot>optic_mount</slot>
@@ -1188,7 +1188,7 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_ScopeMount_SIG</defName>
-    <label>SIG Alpha4 30 mm scope mount</label>
+    <label>Helvetic Alpha4 30 mm scope mount</label>
     <description>One-piece tan mount with two rings for a 30 mm tube and windows cut through its bridge to save weight. It holds the scope at the height of a head-up stance.</description>
     <family>AR15</family>
     <slot>optic_mount</slot>
@@ -1221,7 +1221,7 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_RearSight_KAC</defName>
-    <label>KAC folding rear sight</label>
+    <label>HAC folding rear sight</label>
     <description>Rail-mounted rear sight with its aperture folded down flat, out of the way of a scope. It has to be raised before it can be used.</description>
     <family>AR15</family>
     <slot>rear_sight</slot>
@@ -1256,7 +1256,7 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_RearSight_KAC_Up</defName>
-    <label>KAC folding rear sight, raised</label>
+    <label>HAC folding rear sight, raised</label>
     <description>Rail-mounted rear sight with its aperture standing up. A drum on its side sets the range. It needs a front sight to aim with.</description>
     <family>AR15</family>
     <slot>rear_sight</slot>
@@ -1293,7 +1293,7 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_FrontSight_KAC</defName>
-    <label>KAC folding front sight</label>
+    <label>HAC folding front sight</label>
     <description>Rail-mounted front sight with its post folded down flat, so that it does not show in a scope. It has to be raised before it can be used.</description>
     <family>AR15</family>
     <slot>front_sight</slot>
@@ -1323,7 +1323,7 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_FrontSight_KAC_Up</defName>
-    <label>KAC folding front sight, raised</label>
+    <label>HAC folding front sight, raised</label>
     <description>Rail-mounted front sight with its post standing up at the end of the handguard. It needs a rear sight to aim with.</description>
     <family>AR15</family>
     <slot>front_sight</slot>
@@ -3125,7 +3125,7 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_BipodAdapter_KAC</defName>
-    <label>KAC bipod adapter</label>
+    <label>HAC bipod adapter</label>
     <description>Steel block that clamps under a handguard rail and carries a sling stud, so that a bipod made for hunting rifles fits a rail.</description>
     <family>AR15</family>
     <slot>rail_handguard_bottom</slot>
@@ -3731,7 +3731,7 @@
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Magazine_Surefire60</defName>
     <label>60-round quad-stack magazine</label>
-    <description>High-capacity SureFire MAG5-60 anodized aluminium quad-stack casket magazine holding sixty 5.56x45mm rounds in a wider lower body that tapers into a standard AR-15 magwell.</description>
+    <description>High-capacity BrightStrike MAG5-60 anodized aluminium quad-stack casket magazine holding sixty 5.56x45mm rounds in a wider lower body that tapers into a standard AR-15 magwell.</description>
     <family>AR15</family>
     <slot>magazine</slot>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
@@ -3888,7 +3888,7 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Grip_SIG</defName>
-    <label>SIG pistol grip</label>
+    <label>Helvetic pistol grip</label>
     <description>Tan polymer pistol grip with a steep angle, a high beavertail and roughened side panels.</description>
     <family>AR15</family>
     <slot>pistol_grip</slot>
@@ -3944,8 +3944,8 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Lower_BansheeMkGs</defName>
-    <label>CMMG Banshee MkGs 9mm lower receiver</label>
-    <description>Billet-style 9x19mm AR lower receiver with an angled, flared Glock-pattern magazine well, integrated trigger guard, and extended magazine release.</description>
+    <label>Midwest Arms Banshee MkGs 9mm lower receiver</label>
+    <description>Billet-style 9x19mm AR lower receiver with an angled, flared Alpen-pattern magazine well, integrated trigger guard, and extended magazine release.</description>
     <family>AR15</family>
     <slot>lower_receiver</slot>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
@@ -3972,7 +3972,7 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Grip_Zeroed</defName>
-    <label>CMMG ZEROED pistol grip</label>
+    <label>Midwest Arms ZEROED pistol grip</label>
     <description>Modern tactical pistol grip with a steeper ergonomic angle, high beavertail, and stippled grip surface.</description>
     <family>AR15</family>
     <slot>pistol_grip</slot>
@@ -3999,7 +3999,7 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Stock_RipStock</defName>
-    <label>CMMG RipStock compact stock</label>
+    <label>Midwest Arms RipStock compact stock</label>
     <description>Ultra-compact five-position telescoping carbine stock with a minimalist buttpad and fast-deploying P3 latch.</description>
     <family>AR15</family>
     <slot>stock</slot>
@@ -4028,8 +4028,8 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Upper_9mm</defName>
-    <label>CMMG Banshee 9mm slick-side upper receiver</label>
-    <description>Faceted flat-top CMMG Banshee 9mm upper receiver with an enlarged Radial Delayed Blowback ejection port, low-profile angular brass deflector, and no forward assist.</description>
+    <label>Midwest Arms Banshee 9mm slick-side upper receiver</label>
+    <description>Faceted flat-top Midwest Arms Banshee 9mm upper receiver with an enlarged Radial Delayed Blowback ejection port, low-profile angular brass deflector, and no forward assist.</description>
     <family>AR15</family>
     <slot>upper_receiver</slot>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
@@ -4072,8 +4072,8 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Carrier_9mm</defName>
-    <label>CMMG 9mm RDB bolt carrier</label>
-    <description>Radial Delayed Blowback steel bolt carrier for CMMG Banshee 9x19mm uppers. Runs without a gas tube and uses a rotating cam slot for significantly softer recoil than straight blowback.</description>
+    <label>Midwest Arms 9mm RDB bolt carrier</label>
+    <description>Radial Delayed Blowback steel bolt carrier for Midwest Arms Banshee 9x19mm uppers. Runs without a gas tube and uses a rotating cam slot for significantly softer recoil than straight blowback.</description>
     <family>AR15</family>
     <slot>bolt_carrier</slot>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
@@ -4107,7 +4107,7 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Bolt_9mm</defName>
-    <label>CMMG 9mm RDB rotating bolt</label>
+    <label>Midwest Arms 9mm RDB rotating bolt</label>
     <description>Multi-lug rotating 9x19mm bolt with beveled locking lugs that mechanically delay unlocking under chamber pressure.</description>
     <family>AR15</family>
     <slot>bolt</slot>
@@ -4137,7 +4137,7 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Barrel_9mm_5</defName>
-    <label>CMMG Banshee 5-inch 9mm RDB barrel</label>
+    <label>Midwest Arms Banshee 5-inch 9mm RDB barrel</label>
     <description>Ultra-compact 5-inch medium-taper 4140CM steel barrel chambered in 9x19mm Parabellum for Radial Delayed Blowback uppers, threaded 1/2x28 with no gas port.</description>
     <family>AR15</family>
     <slot>barrel</slot>
@@ -4177,7 +4177,7 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Barrel_9mm_8</defName>
-    <label>CMMG Banshee 8-inch 9mm RDB barrel</label>
+    <label>Midwest Arms Banshee 8-inch 9mm RDB barrel</label>
     <description>Balanced 8-inch medium-taper 4140CM steel barrel chambered in 9x19mm Parabellum for Radial Delayed Blowback uppers, threaded 1/2x28 with no gas port.</description>
     <family>AR15</family>
     <slot>barrel</slot>
@@ -4217,7 +4217,7 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Handguard_EML4</defName>
-    <label>CMMG EML4 M-LOK handguard</label>
+    <label>Midwest Arms EML4 M-LOK handguard</label>
     <description>Compact 4.25-inch free-floating aluminium M-LOK handguard with a full top Picatinny rail and an integrated angled front handstop lip, sized for 5-inch Banshee barrels.</description>
     <family>AR15</family>
     <slot>handguard</slot>
@@ -4251,7 +4251,7 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Handguard_EML7</defName>
-    <label>CMMG EML7 M-LOK handguard</label>
+    <label>Midwest Arms EML7 M-LOK handguard</label>
     <description>Seven-inch free-floating aluminium M-LOK handguard with split front and rear top Picatinny rails, three M-LOK slots per side, and an integrated front handstop lip, sized for 8-inch Banshee barrels.</description>
     <family>AR15</family>
     <slot>handguard</slot>
@@ -4285,8 +4285,8 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Muzzle_9mm_ZeroedLinear</defName>
-    <label>CMMG ZEROED 9mm linear compensator</label>
-    <description>Compact fluted 9mm linear compensator that directs muzzle blast and noise forward downrange, standard on CMMG Banshee pistols and SBRs.</description>
+    <label>Midwest Arms ZEROED 9mm linear compensator</label>
+    <description>Compact fluted 9mm linear compensator that directs muzzle blast and noise forward downrange, standard on Midwest Arms Banshee pistols and SBRs.</description>
     <family>AR15</family>
     <slot>muzzle</slot>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
@@ -4428,8 +4428,8 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Magazine_Glock33</defName>
-    <label>Glock 33-round 9mm magazine</label>
-    <description>Extended polymer-over-steel 33-round double-stack 9x19mm Glock stick magazine for CMMG Banshee MkGs lower receivers.</description>
+    <label>Alpen 33-round 9mm magazine</label>
+    <description>Extended polymer-over-steel 33-round double-stack 9x19mm Alpen stick magazine for Midwest Arms Banshee MkGs lower receivers.</description>
     <family>AR15</family>
     <slot>magazine</slot>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
@@ -4460,8 +4460,8 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Magazine_Glock17</defName>
-    <label>Glock 17-round 9mm magazine</label>
-    <description>Standard-length polymer-over-steel 17-round 9x19mm Glock magazine for compact CMMG Banshee MkGs builds.</description>
+    <label>Alpen 17-round 9mm magazine</label>
+    <description>Standard-length polymer-over-steel 17-round 9x19mm Alpen magazine for compact Midwest Arms Banshee MkGs builds.</description>
     <family>AR15</family>
     <slot>magazine</slot>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>
@@ -4492,8 +4492,8 @@
 
   <Helodrace.ModernWar.ModularGraph.GraphWeaponPartDef>
     <defName>HDG_AR15_Magazine_9mm_ARC33</defName>
-    <label>CMMG Gen II 33-round 9mm AR magazine</label>
-    <description>Curved polymer 9x19mm AR conversion magazine holding thirty-three rounds, allowing standard AR-15 Mk4 lower receivers to feed CMMG Radial Delayed Blowback uppers without a magwell adapter.</description>
+    <label>Midwest Arms Gen II 33-round 9mm AR magazine</label>
+    <description>Curved polymer 9x19mm AR conversion magazine holding thirty-three rounds, allowing standard AR-15 Mk4 lower receivers to feed Midwest Arms Radial Delayed Blowback uppers without a magwell adapter.</description>
     <family>AR15</family>
     <slot>magazine</slot>
     <requiredResearch><li>HelodMidAutomaticRifle</li></requiredResearch>

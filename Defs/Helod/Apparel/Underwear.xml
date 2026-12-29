@@ -25,7 +25,7 @@
       <StuffEffectMultiplierInsulation_Heat>0.05</StuffEffectMultiplierInsulation_Heat>
       <EquipDelay>1</EquipDelay>
     </statBases>
-    <thingCategories><li>Apparel</li></thingCategories>
+    <thingCategories><li>HD_ApparelHelod</li></thingCategories>
     <apparel>
       <bodyPartGroups><li>Torso</li><li>Legs</li></bodyPartGroups>
       <wornGraphicPath>Helod/BodyVariants/Apparel/HD_Underwear_Sport/None/HD_Underwear_Sport</wornGraphicPath>
