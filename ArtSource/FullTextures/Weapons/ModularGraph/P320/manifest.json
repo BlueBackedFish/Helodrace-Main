@@ -14,15 +14,6 @@
     "source": "Sig Sauer P320 RXP Compact 3D model"
   },
   "parts": {
-    "g_p320_follower": {
-      "file": "HDG_P320_Follower.png",
-      "x": 149,
-      "y": 167,
-      "w": 128,
-      "h": 252,
-      "method": "W",
-      "notes": "projected from P320 RXP Compact 3D model"
-    },
     "g_p320_magazine": {
       "file": "HDG_P320_Mag15.png",
       "x": 132,

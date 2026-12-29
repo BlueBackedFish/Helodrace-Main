@@ -30,7 +30,7 @@ def at(x, y):
 
 # Lower layers first. The slide's front below the rails goes behind the frame when the slide is back.
 LAYER = {
-    "follower": 2, "rounds": 3, "recoil_guide": 4, "recoil_spring": 4.5, "magazine": 6,
+    "rounds": 3, "recoil_guide": 4, "recoil_spring": 4.5, "magazine": 6,
     "slide_inner": 7, "hammer_spring": 7.5, "hammer": 8, "barrel": 11, "slide_stop": 12, "trigger": 13,
     "trigger_group": 14, "slide_lower": 14.5, "receiver": 15, "grips": 16, "slide": 17, "safety": 18,
 }
@@ -109,7 +109,7 @@ def parts(slide):
              required=False, parents=seat("grip", GRIP_SEAT), internalStats=dict(aimSpeed=2.5, aimStability=3.0)),
         part("Magazine_13", "magazine", 0.08, "13-round Hi-Power magazine",
              "A steel magazine that holds thirteen 9x19mm rounds in two staggered columns.",
-             [L("g_hipower_follower", "follower"), L("g_hipower_magazine", "magazine")],
+             [L("g_hipower_magazine", "magazine")],
              required=False, capacity=13, parents=seat("magwell", MAGWELL), magazineRound=round_at(TOP_ROUND),
              magazineStackSpec=dict(top_center=TOP_ROUND, bottom_center=LAST_ROUND, angle=0.0),
              internalStats=dict(momentOfInertia=0.001)),

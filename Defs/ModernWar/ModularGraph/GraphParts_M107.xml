@@ -182,12 +182,6 @@
     <required>true</required>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/M107/HDG_M107_Follower</texPath>
-        <offset>1128,457</offset>
-        <size>330,305</size>
-        <layer>3</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/M107/HDG_M107_Magazine</texPath>
         <offset>1115,428</offset>
         <size>369,374</size>
@@ -214,12 +208,6 @@
     <capacity>5</capacity>
     <required>true</required>
     <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/M107/HDG_M107_Follower5</texPath>
-        <offset>1128,457</offset>
-        <size>330,150</size>
-        <layer>3</layer>
-      </li>
       <li>
         <texPath>Weapons/ModularGraph/M107/HDG_M107_Magazine5</texPath>
         <offset>1115,428</offset>

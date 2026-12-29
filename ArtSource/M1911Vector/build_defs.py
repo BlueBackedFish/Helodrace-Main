@@ -30,7 +30,6 @@ FAMILY = "M1911"
 # Slide near wall sits above the frame and grips; slide_inner sits behind the barrel so the
 # barrel hood is visible through the closed ejection port.
 LAYER = {
-    "follower": 2,
     "magazine_rounds": 3,
     "recoil_guide": 4,
     "recoil_spring": 4.5,
@@ -261,7 +260,6 @@ PARTS = [
         label="7-round M1911 magazine",
         description="Single-column steel box magazine holding seven .45 ACP rounds, with side witness holes and a flush base plate.",
         layers=[
-            L("g_m1911_follower", "follower"),
             L("g_m1911_magazine_rounds", "magazine_rounds"),
             L("g_m1911_magazine", "magazine"),
         ],
@@ -346,7 +344,7 @@ PARTS += [
             layers=[L("g_m1911_grips_pachmayr", "grips")], internalStats=dict(aimSpeed=1.8, aimStability=4.6), label="Pachmayr grips",
             description="Wood panels joined by black rubber that wraps around the front of the grip, with ridges between the fingers. The hand always lands in the same place, if it is the right size."),
     variant(PARTS, "HDG_M1911_Magazine_7", "HDG_M1911_Magazine_11", massKg=0.24, capacity=11, requiredResearch=MID,
-            layers=[L("g_m1911_follower", "follower"), L("g_m1911_magazine_rounds", "magazine_rounds"), L("g_m1911_magazine_11", "magazine")],
+            layers=[L("g_m1911_magazine_rounds", "magazine_rounds"), L("g_m1911_magazine_11", "magazine")],
             internalStats=dict(aimSpeed=-0.9, momentOfInertia=0.001), label="11-round M1911 magazine",
             description="Long steel magazine that stands well out of the grip. It holds four rounds more than the one the pistol came with, and makes it awkward to carry in a holster."),
 ]

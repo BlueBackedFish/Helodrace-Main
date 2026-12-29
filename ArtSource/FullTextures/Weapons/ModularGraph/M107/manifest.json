@@ -60,24 +60,6 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
-    "g_m107_follower": {
-      "file": "HDG_M107_Follower.png",
-      "x": 1128,
-      "y": 457,
-      "w": 330,
-      "h": 305,
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
-    "g_m107_follower_5": {
-      "file": "HDG_M107_Follower5.png",
-      "x": 1128,
-      "y": 457,
-      "w": 330,
-      "h": 150,
-      "method": "H",
-      "notes": "drawn by shade_parts.py"
-    },
     "g_m107_magazine": {
       "file": "HDG_M107_Magazine.png",
       "x": 1115,

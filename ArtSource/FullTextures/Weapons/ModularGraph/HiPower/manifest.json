@@ -24,15 +24,6 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
-    "g_hipower_follower": {
-      "file": "HDG_HiPower_Follower.png",
-      "x": 143,
-      "y": 160,
-      "w": 125,
-      "h": 247,
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
     "g_hipower_grips": {
       "file": "HDG_HiPower_Grips.png",
       "x": 109,

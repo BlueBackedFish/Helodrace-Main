@@ -42,24 +42,6 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
-    "g_mp7_follower": {
-      "file": "HDG_MP7_Follower.png",
-      "x": 963,
-      "y": 283,
-      "w": 105,
-      "h": 258,
-      "method": "W",
-      "notes": "plate traced, spring drawn"
-    },
-    "g_mp7_follower_40": {
-      "file": "HDG_MP7_Follower40.png",
-      "x": 963,
-      "y": 283,
-      "w": 117,
-      "h": 460,
-      "method": "H",
-      "notes": "drawn"
-    },
     "g_mp7_foregrip": {
       "file": "HDG_MP7_Foregrip.png",
       "x": 1395,

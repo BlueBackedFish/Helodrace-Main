@@ -30,7 +30,6 @@ RESEARCH = ["HelodSpecialOperationsWeapons"]
 # Draw order, bottom first. A chambered round and a fired case lie at 9.5 (frame chamberLayer), under the bolt carrier.
 LAYER = {
     "receiver_inner": 1,
-    "follower": 3,
     "magazine": 4,
     "trigger_group": 5,
     "trigger": 6,
@@ -233,13 +232,13 @@ PARTS = [
          sockets=[S("picatinny_handguard_side", SIDE_SEAT, stepPixels=24, minStep=-3, maxStep=3, railTrack="mp7_side", trackOriginStep=3)]),
     part("Magazine_20", "magazine", "MP7 20-round magazine",
          "Sheet steel magazine for twenty 4.6mm cartridges in two columns. It ends flush with the bottom of the pistol grip.",
-         [L("g_mp7_follower", "follower"), L("g_mp7_magazine", "magazine")], 0.1,
+         [L("g_mp7_magazine", "magazine")], 0.1,
          required=True, capacity=20, magazineRound=corner(*STACK_20[0][:2]),
          extraXml=[stack_xml(STACK_20)],
          parents=[P("mp7_magwell", MAGWELL, True)]),
     part("Magazine_40", "magazine", "MP7 40-round magazine",
          "Long sheet steel magazine for forty 4.6mm cartridges. It reaches a hand's breadth below the pistol grip.",
-         [L("g_mp7_follower_40", "follower"), L("g_mp7_magazine_40", "magazine")], 0.2, default=False,
+         [L("g_mp7_magazine_40", "magazine")], 0.2, default=False,
          required=True, capacity=40, magazineRound=corner(*STACK_40[0][:2]),
          internalStats=dict(aimSpeed=-0.6, momentOfInertia=0.001),
          extraXml=[stack_xml(STACK_40)],

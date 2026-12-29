@@ -155,15 +155,6 @@
       "w": 184,
       "h": 72
     },
-    "g_m700_follower": {
-      "file": "HDG_M700_Follower.png",
-      "x": 1057,
-      "y": 272,
-      "w": 167,
-      "h": 21,
-      "method": "K",
-      "notes": "legacy shapes [7]"
-    },
     "g_m700_inline_mount": {
       "file": "HDG_M700_InlineMount.png",
       "x": 1680,

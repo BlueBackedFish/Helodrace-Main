@@ -1012,12 +1012,6 @@
     </magazineStack>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/P320/HDG_P320_Follower</texPath>
-        <offset>149,167</offset>
-        <size>128,252</size>
-        <layer>2</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_Mag15</texPath>
         <offset>132,164</offset>
         <size>146,267</size>
@@ -1069,12 +1063,6 @@
       </rounds>
     </magazineStack>
     <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/P320/HDG_P320_Follower</texPath>
-        <offset>149,167</offset>
-        <size>128,252</size>
-        <layer>2</layer>
-      </li>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_Mag17</texPath>
         <offset>129,164</offset>
@@ -1131,12 +1119,6 @@
       </rounds>
     </magazineStack>
     <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/P320/HDG_P320_Follower</texPath>
-        <offset>149,167</offset>
-        <size>128,252</size>
-        <layer>2</layer>
-      </li>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_Mag21</texPath>
         <offset>116,164</offset>
@@ -1202,12 +1184,6 @@
       </rounds>
     </magazineStack>
     <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/P320/HDG_P320_Follower</texPath>
-        <offset>149,167</offset>
-        <size>128,252</size>
-        <layer>2</layer>
-      </li>
       <li>
         <texPath>Weapons/ModularGraph/P320/HDG_P320_Mag30</texPath>
         <offset>78,164</offset>

@@ -171,18 +171,6 @@ def band(points, half):
     return poly(*([(x + half, y) for x, y in points] + [(x - half, y) for x, y in reversed(points)]))
 
 
-def follower(part, turns, foot):
-    """Zigzag spring under the follower plate, down to the floor plate at ``foot`` (x, y)."""
-    near, far, w = [], [], 5.0
-    top = 10.4
-    for k in range(turns):
-        a, b, c = [top + (foot[1] - top) * q / turns for q in (k, k + .5, k + 1)]
-        m = [3.4 + (foot[0] - 3.4) * max(0, (8.5 - y) / (8.5 - foot[1])) ** 1.5 for y in (a, b, c)]
-        far.append(line([p(m[0] + 1.6, a), p(m[1] - 1.6, b)]))
-        near.append(line([p(m[1] - 1.6, b), p(m[2] + 1.6, c)]))
-    return obj(part, "spring_far", [(" ".join(far), wire(1, w))]) + obj(part, "spring_near", [(" ".join(near), wire(5, w))])
-
-
 def suppressor():
     y = 12.68
 
@@ -265,12 +253,6 @@ def main():
     for part, g, r in (("magazine", groove, rib), ("magazine_40", far(groove), far(rib))):
         s = shade(s, "mp7_%s__magazine" % part, 4, [(band(g, 0.19), 2), (band(r, 0.08), 2)])
         s = shade(s, "mp7_%s__magazine_cap" % part, 1)
-    for part, turns, foot in (("follower", 7, (3.0, 1.1)), ("follower_40", 12, (2.4, -7.3))):
-        if part == "follower_40":
-            plate = plate.replace("mp7_follower__", "mp7_follower_40__")
-        else:
-            plate = obj_re("mp7_follower__follower").search(s).group(0)
-        s = set_group(s, part, follower(part, turns, foot) + plate, before="magazine")
 
     # --- foregrip, sights ---------------------------------------------------------------------------
     for name, t in (("front_grip", 3), ("front_grip_base", 1), ("front_grip_clip", 1), ("front_grip_clip1", 1), ("front_grip_release", 4), ("front_grip_axle", 5), ("front_grip_base_pin", 5)):

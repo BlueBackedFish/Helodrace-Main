@@ -315,12 +315,6 @@
     </magazineStack>
     <layers>
       <li>
-        <texPath>Weapons/ModularGraph/HiPower/HDG_HiPower_Follower</texPath>
-        <offset>143,160</offset>
-        <size>125,247</size>
-        <layer>2</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/HiPower/HDG_HiPower_Magazine</texPath>
         <offset>140,148</offset>
         <size>133,259</size>

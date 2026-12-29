@@ -54,15 +54,6 @@
       "w": 68,
       "h": 94
     },
-    "g_m1911_follower": {
-      "file": "HDG_M1911_Follower.png",
-      "x": 146,
-      "y": 106,
-      "w": 164,
-      "h": 276,
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
     "g_m1911_frame_rail": {
       "file": "HDG_M1911_FrameRail.png",
       "x": 418,

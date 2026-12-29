@@ -142,18 +142,6 @@ def main_spring():
             + obj("recoil_spring", "main_spring_near", [(" ".join(near), wire(NEAR, w))]))
 
 
-def follower(part, turns):
-    """Zigzag magazine spring, 52 px a turn, under the follower plate."""
-    near, far, w = [], [], 8
-    for k in range(turns):
-        y = 499 + 51.8 * k
-        far.append(line([(1140, y), (1348, y + 26)]))
-        near.append(line([(1348, y + 26), (1140, y + 51.8)]))
-    plate = "M1128,484 L1156,457 L1278,457 L1306,484 L1458,484 L1458,494 L1206,494 L1206,532 L1145,532 L1145,494 L1128,494 Z"
-    return (obj(part, "magazine_spring_far", [(" ".join(far), wire(FAR, w))]) + obj(part, "magazine_fallower", [(plate, BUFFER)])
-            + obj(part, "magazine_spring_near", [(" ".join(near), wire(NEAR, w))]))
-
-
 def shorten(d, by):
     """Move the floor of the magazine (everything under y 700) up."""
     return re.sub(r"(-?[\d.]+),(-?[\d.]+)", lambda m: "%s,%.2f" % (m.group(1), float(m.group(2)) - by) if float(m.group(2)) > 700 else m.group(0), d)
@@ -185,8 +173,6 @@ def main():
     wall, floor = outline(s, "m107_magazine__magazine"), outline(s, "m107_magazine__magazine_floor_plate")
     s = set_group(s, "magazine_5", obj("magazine_5", "magazine_floor_plate", [(shorten(floor, SHORTER), 1)])
                   + obj("magazine_5", "magazine", [(shorten(wall, SHORTER), 4)]), before="magazine")
-    s = set_group(s, "follower_5", follower("follower_5", 2), before="magazine_5")
-    s = set_group(s, "follower", follower("follower", 5))
     for part, up in (("magazine", 0), ("magazine_5", SHORTER)):
         s = shade(s, "m107_%s__magazine_floor_plate" % part, 1, [])
         s = shade(s, "m107_%s__magazine" % part, 4, [

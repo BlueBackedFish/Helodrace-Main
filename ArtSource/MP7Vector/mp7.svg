@@ -26,17 +26,6 @@
         <path id="mp7_charging_handle__charging_handle_1" d="M679.99,146.50 L705.24,146.50 L705.24,199.40 L679.99,199.40 Z" clip-path="url(#clip_mp7_charging_handle__charging_handle)" style="fill:#57595d;fill-rule:evenodd;stroke:none" />
       </g>
     </g>
-    <g id="g_mp7_follower" inkscape:label="g_mp7_follower">
-      <g id="mp7_follower__spring_far" inkscape:label="spring_far">
-        <path id="mp7_follower__spring_far_0" d="M978.16,314.82 L1055.10,330.80 M978.16,346.77 L1055.12,362.74 M978.47,378.72 L1055.91,394.69 M979.60,410.66 L1057.28,426.64 M981.17,442.61 L1059.04,458.58 M983.09,474.56 L1061.11,490.53 M985.31,506.51 L1063.46,522.48" style="fill:none;stroke:#27282a;stroke-width:5.0;stroke-linecap:round;stroke-linejoin:round" />
-      </g>
-      <g id="mp7_follower__spring_near" inkscape:label="spring_near">
-        <path id="mp7_follower__spring_near_0" d="M1055.10,330.80 L978.16,346.77 M1055.12,362.74 L978.47,378.72 M1055.91,394.69 L979.60,410.66 M1057.28,426.64 L981.17,442.61 M1059.04,458.58 L983.09,474.56 M1061.11,490.53 L985.31,506.51 M1063.46,522.48 L987.78,538.45" style="fill:none;stroke:#57595d;stroke-width:5.0;stroke-linecap:round;stroke-linejoin:round" />
-      </g>
-      <g id="mp7_follower__follower" inkscape:label="follower">
-        <path id="mp7_follower__follower_0" d="M977.00,283.25 L1029.75,283.25 L1057.00,293.00 L1067.00,293.00 L1068.00,294.00 L1068.00,325.00 L1067.00,326.00 L1058.25,326.00 L1057.00,324.75 L1051.25,301.50 L1045.25,301.50 L1045.25,315.50 L1043.00,338.00 L1041.75,340.00 L1010.25,340.00 A6.69,6.69 0 0 0 1006.55,333.74 A6.69,6.69 0 0 0 999.57,333.73 A6.69,6.69 0 0 0 995.75,340.00 L987.50,340.00 L986.50,339.00 L986.25,337.50 L984.00,315.00 L984.00,301.50 L964.50,301.50 L963.50,300.50 L963.50,294.00 L964.50,293.00 L973.25,293.00 L974.50,285.75 L977.00,283.25 Z" style="fill:#484a4e;fill-rule:evenodd;stroke:none" />
-      </g>
-    </g>
     <g id="g_mp7_gas_system" inkscape:label="g_mp7_gas_system">
       <g id="mp7_gas_system__gas_piston" inkscape:label="gas_piston">
         <path id="mp7_gas_system__gas_piston_0" d="M1404.25,200.00 L1405.25,201.00 L1405.25,202.00 L1409.00,202.00 L1409.00,201.00 L1410.00,200.00 A12.42,12.42 0 0 1 1418.75,204.25 L1419.00,224.25 A12.32,12.32 0 0 1 1410.00,229.00 L1409.00,228.00 L1409.00,227.00 L1405.25,227.00 L1405.25,228.00 L1404.25,229.00 A6.28,6.28 0 0 1 1399.58,227.20 A6.28,6.28 0 0 1 1397.50,222.50 L1396.25,222.50 L1396.00,223.00 L1371.00,223.00 L1369.00,220.75 L1369.00,208.25 L1371.00,206.25 L1397.50,206.50 A6.33,6.33 0 0 1 1399.58,201.82 A6.33,6.33 0 0 1 1404.25,200.00 Z" style="fill:#484a4e;fill-rule:evenodd;stroke:none" />
@@ -132,17 +121,6 @@
       </g>
       <g id="mp7_magazine_40__magazine_cap" inkscape:label="magazine_cap">
         <path id="mp7_magazine_40__magazine_cap_0" d="M985.66,739.99 L1100.66,739.99 L1101.66,740.99 L1101.66,754.74 L1100.66,755.74 L985.66,755.74 L984.66,754.74 L984.66,740.99 Z" style="fill:#27282a;fill-rule:evenodd;stroke:none" />
-      </g>
-    </g>
-    <g id="g_mp7_follower_40" inkscape:label="g_mp7_follower_40">
-      <g id="mp7_follower_40__spring_far" inkscape:label="spring_far">
-        <path id="mp7_follower_40__spring_far_0" d="M978.16,314.82 L1055.10,332.56 M978.16,350.29 L1055.17,368.03 M978.57,385.76 L1056.02,403.49 M979.69,421.23 L1057.36,438.96 M981.22,456.70 L1059.05,474.43 M983.06,492.16 L1061.03,509.90 M985.17,527.63 L1063.26,545.36 M987.52,563.10 L1065.72,580.83 M990.08,598.57 L1068.39,616.30 M992.85,634.03 L1071.24,651.77 M995.79,669.50 L1074.28,687.24 M998.92,704.97 L1077.49,722.70" style="fill:none;stroke:#27282a;stroke-width:5.0;stroke-linecap:round;stroke-linejoin:round" />
-      </g>
-      <g id="mp7_follower_40__spring_near" inkscape:label="spring_near">
-        <path id="mp7_follower_40__spring_near_0" d="M1055.10,332.56 L978.16,350.29 M1055.17,368.03 L978.57,385.76 M1056.02,403.49 L979.69,421.23 M1057.36,438.96 L981.22,456.70 M1059.05,474.43 L983.06,492.16 M1061.03,509.90 L985.17,527.63 M1063.26,545.36 L987.52,563.10 M1065.72,580.83 L990.08,598.57 M1068.39,616.30 L992.85,634.03 M1071.24,651.77 L995.79,669.50 M1074.28,687.24 L998.92,704.97 M1077.49,722.70 L1002.20,740.44" style="fill:none;stroke:#57595d;stroke-width:5.0;stroke-linecap:round;stroke-linejoin:round" />
-      </g>
-      <g id="mp7_follower_40__follower" inkscape:label="follower">
-        <path id="mp7_follower_40__follower_0" d="M977.00,283.25 L1029.75,283.25 L1057.00,293.00 L1067.00,293.00 L1068.00,294.00 L1068.00,325.00 L1067.00,326.00 L1058.25,326.00 L1057.00,324.75 L1051.25,301.50 L1045.25,301.50 L1045.25,315.50 L1043.00,338.00 L1041.75,340.00 L1010.25,340.00 A6.69,6.69 0 0 0 1006.55,333.74 A6.69,6.69 0 0 0 999.57,333.73 A6.69,6.69 0 0 0 995.75,340.00 L987.50,340.00 L986.50,339.00 L986.25,337.50 L984.00,315.00 L984.00,301.50 L964.50,301.50 L963.50,300.50 L963.50,294.00 L964.50,293.00 L973.25,293.00 L974.50,285.75 L977.00,283.25 Z" style="fill:#484a4e;fill-rule:evenodd;stroke:none" />
       </g>
     </g>
     <g id="g_mp7_magazine" inkscape:label="g_mp7_magazine">

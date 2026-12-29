@@ -256,12 +256,6 @@
         <size>223,68</size>
         <layer>1</layer>
       </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M700/HDG_M700_Follower</texPath>
-        <offset>1057,272</offset>
-        <size>167,21</size>
-        <layer>2.2</layer>
-      </li>
     </layers>
     <parents>
       <li>

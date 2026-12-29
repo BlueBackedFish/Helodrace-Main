@@ -27,7 +27,7 @@ with open(os.path.join(TEX_DIR, "manifest.json"), encoding="utf-8") as _f:
 
 # Draw order, bottom first. A round pushed in by hand is drawn at 5.4 and a fired case at 5.7 (GraphWeapons_M700.xml).
 LAYER = {
-    "magazine": 1, "scope": 1.5, "follower": 2.2, "barrel": 2.4, "muzzle": 2.5, "suppressor": 2.55, "bipod_far": 2.58, "sling_studs": 2.6,
+    "magazine": 1, "scope": 1.5, "barrel": 2.4, "muzzle": 2.5, "suppressor": 2.55, "bipod_far": 2.58, "sling_studs": 2.6,
     "sling_loop_front": 3, "sling_loop_rear": 4, "bipod_leg": 4.2, "bipod_plate": 4.3, "bipod_spring": 4.4, "receiver_far": 5, "bolt": 6, "bolt_lifted": 7, "bolt_knob_lifted": 7.1, "safety": 8,
     "bolt_stop_release": 8.1, "trigger_housing": 8.3, "scope_mount": 8.5, "scope_base": 8.5, "top_rail": 8.5, "trigger": 9,
     "bottom_metal": 9.5, "magazine_well": 9.6, "body": 10, "stock": 10.5, "inline_mount": 10.6, "bolt_handle": 11, "bolt_knob": 11.1,
@@ -105,7 +105,7 @@ PARTS = [
         defName="HDG_M700_Magazine", label="M700 internal magazine", slot="magazine", required=True, massKg=0.1, capacity=5,
         description="A five-round magazine inside the stock, closed below by the floorplate. The scope base covers the receiver, so "
                     "rounds are pressed in singly through the open bolt.",
-        requiredResearch=RIFLE, magazineRound=BOX_TOP, layers=[layer("magazine"), layer("follower")],
+        requiredResearch=RIFLE, magazineRound=BOX_TOP, layers=[layer("magazine")],
         parents=[P("m700_magwell", MAGWELL, True)]),
     dict(
         defName="HDG_M700_ScopeBase", label="M700 one-inch scope mount", slot="top_rail", massKg=0.22,

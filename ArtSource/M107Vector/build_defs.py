@@ -37,7 +37,6 @@ LAYER = {
     "upper_receiver_inner": 1,
     "optic": 1.5,     # behind its rings; in the other rifles that take it, behind the bolt handle too
     "receiver_inner": 2,
-    "follower": 3,
     "magazine": 4,
     "trigger": 5,
     "trigger_group": 6,
@@ -175,13 +174,13 @@ PARTS = [
     part("Magazine_10", "magazine", "M107 10-round magazine",
          "Sheet steel box magazine that holds ten 12.7mm cartridges in two columns. Its front edge hooks into the magazine well "
          "and its rear swings up to the catch.",
-         [L("g_m107_follower", "follower"), L("g_m107_magazine", "magazine")], 0.45,
+         [L("g_m107_magazine", "magazine")], 0.45,
          required=True, capacity=10,
          parents=[P("m107_magwell", MAGWELL, True)]),
     part("Magazine_5", "magazine", "M107 5-round magazine",
          "Short sheet steel magazine for five 12.7mm cartridges. It barely shows below the magazine well, so the rifle lies "
          "lower on its bipod.",
-         [L("g_m107_follower_5", "follower"), L("g_m107_magazine_5", "magazine")], 0.3,
+         [L("g_m107_magazine_5", "magazine")], 0.3,
          required=True, capacity=5, default=False,
          parents=[P("m107_magwell", MAGWELL, True)]),
     part("CarryHandle", "carry_handle", "M107 carrying handle",
