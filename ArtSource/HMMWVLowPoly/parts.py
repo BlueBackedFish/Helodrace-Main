@@ -8,8 +8,8 @@ AXLE = {'front': 1.807, 'back': -1.495}; HUB = .452
 PIVOT = {'hull': (0, 0, 0), 'hood': (0, 2.27, .88), 'tailgate': (0, -2.29, .855), 'steering_wheel': (-.78, .69, 1.29)}
 PIVOT['turret'] = (0, -1.0, 1.31); PIVOT['launcher'] = (0, -1.31, 2.20)
 PIVOT['flap'] = (0, .985, 1.907); PIVOT['sight'] = (0, -.05, 2.36)
-PIVOT['gpk'] = (0, -.10, 2.0); PIVOT['gun'] = (0, .48, 2.40); PIVOT['crows'] = (0, -.10, 2.0); PIVOT['crowsgun'] = (0, -.10, 2.64)      # M1151: manned turret and its gun, CROWS and its gun
-PARENT = {'launcher': 'turret', 'gun': 'gpk', 'crowsgun': 'crows'}                                           # every other node hangs from the root
+PIVOT['gpk'] = (0, -.10, 2.0); PIVOT['gun'] = (0, .48, 2.40); PIVOT['crows'] = (0, -.10, 2.0); PIVOT['crowsgun'] = (0, -.10, 2.64); PIVOT['towgun'] = (0, -.10, 2.66)      # M1151: manned turret and its gun, CROWS and its gun
+PARENT = {'launcher': 'turret', 'gun': 'gpk', 'crowsgun': 'crows', 'towgun': 'gpk'}                                           # every other node hangs from the root
 for k, s in (('l', -1), ('r', 1)):
     PIVOT[f'door_front_{k}'] = (s * 1.105, .915, 1.0); PIVOT[f'door_back_{k}'] = (s * 1.105, -.005, 1.0)
     PIVOT[f'steer_{k}'] = PIVOT[f'wheel_front_{k}'] = (s * .95, AXLE['front'], HUB); PIVOT[f'wheel_back_{k}'] = (s * .95, AXLE['back'], HUB); PARENT[f'wheel_front_{k}'] = f'steer_{k}'
@@ -22,7 +22,7 @@ def add(name, m, tone, node='hull', kit=None):
 
 def pair(name, m, tone, node='hull', kit=None):
     """m is the starboard (+X) part."""
-    one = node in ('hull', 'hood', 'tailgate', 'gpk', 'gun', 'crows', 'crowsgun')
+    one = node in ('hull', 'hood', 'tailgate', 'gpk', 'gun', 'crows', 'crowsgun', 'towgun')
     add(name + '_r', m, tone, node if one else node + '_r', kit); add(name + '_l', m.mirror(), tone, node if one else node + '_l', kit)
 
 
@@ -246,9 +246,9 @@ add('box_long', loft([raised(y, 1.834) for y in (-2.28, .85)]), 'paint:2', kit='
 add('box_front', loft([raised(y, 1.90, k) for y, k in ((.85, 1), (.93, .93), (.96, .80))]), 'paint:2', kit='losat')
 add('box_back', loft([[(s * X(z), -.955 + (z - 1.238) * .235 if f else -2.28, z) for s, z in ((1, F), (1, 1.84), (-1, 1.84), (-1, F))] for f in (0, 1)]), 'paint:2', kit='losat')
 def stadium(x0, x1, z, r): return [(x0 - r * np.sin(a), z + r * np.cos(a)) for a in np.radians((0, 45, 90, 135, 180))] + [(x1 + r * np.sin(a), z - r * np.cos(a)) for a in np.radians((0, 45, 90, 135, 180))]
-TUBES, TZ, TR = (.565, .80), 2.085, .108
+TUBES, TZ, TR = (.565, .80), 2.085, .1125                     # the sealed tube of ../MGM166LosatII: 2.98 m x 0.225 m
 pair('tube_mouth', prism(stadium(*TUBES, TZ, .145), 'y', .95, .962), 'dark:0', kit='losat'); pair('tube_tail', prism(stadium(*TUBES, TZ, .145), 'y', -2.292, -2.27), 'dark:0', kit='losat')
-for n, a, b in (('cap', .95, .9645), ('nozzle', -2.302, -2.27)): pair(f'tube_{n}', many(*(tube((x, a, TZ), (x, b, TZ), [(0, TR), (1, TR)], 10) for x in TUBES)), 'paint:2', kit='losat')
+for n, a, b in (('cap', .95, .9645), ('nozzle', -2.302, -2.27)): pair(f'tube_{n}', many(*(tube((x, a, TZ), (x, b, TZ), [(0, TR), (1, TR)], 10) for x in TUBES)), 'canister:0', kit='losat')
 pair('bay_door', box(.40, .97, -2.18, .74, 2.29, 2.334), 'paint:3', kit='losat')                  # over each pair of tubes: guessed, for the two-round packs
 def flap(x, top):
     z = lambda k, d=0: 2.10 + (top - 2.10) * k + d
@@ -319,10 +319,10 @@ def shield():
     P = [(.05, .02), (.47, .02), (.47, .46), (.40, .68), (.15, .68), (.15, .38), (.05, .30)]; f = lambda x, z, d: (x, RY + .86 - .24 * x - .10 * z + d, Z0 + z)
     m = loft([[f(*p, 0) for p in P], [f(*p, .035) for p in P]]).outward(); q = [(.17, .08), (.42, .08), (.42, .33), (.17, .33)]
     g = loft([[f(*p, .02) for p in q], [f(*p, .07) for p in q]]).outward(); recess(g, facing(g, (.2, 1, 0)), .035, .02, floor='glass'); g.S = {}; return m, g
-p, g = shield(); pair('gpk_shield', p, 'paint:4', 'gpk', 'gpk'); pair('gpk_shield_window', g, 'paint:3', 'gpk', 'gpk')
+p, g = shield(); pair('gpk_shield', p, 'paint:4', 'gpk', 'gun_shield'); pair('gpk_shield_window', g, 'paint:3', 'gpk', 'gun_shield')
 pair('gpk_cheek', prism([(RY + .40, Z0), (RY + .745, Z0), (RY + .70, Z0 + .44), (RY + .37, Z0 + .48)], 'x', .435, .468), 'paint:2', 'gpk', 'gpk')
-pair('gpk_shield_arm', box(.20, .27, RY + .42, RY + .80, Z0, Z0 + .07), 'dark:2', 'gpk', 'gpk')
-c = np.array(PIVOT['gun']); add('gpk_pintle', many(box(-.05, .05, c[1] - .07, c[1] + .07, Z0, c[2] - .03), box(-.27, .27, c[1] - .08, c[1] + .02, Z0, Z0 + .06)), 'dark:2', 'gpk', 'gpk')
+pair('gpk_shield_arm', box(.20, .27, RY + .42, RY + .80, Z0, Z0 + .07), 'dark:2', 'gpk', 'gun_shield')
+c = np.array(PIVOT['gun']); add('gpk_pintle', many(box(-.05, .05, c[1] - .07, c[1] + .07, Z0, c[2] - .03), box(-.27, .27, c[1] - .08, c[1] + .02, Z0, Z0 + .06)), 'dark:2', 'gpk', 'gun_shield')
 
 # ---------------------------------------------------------------- guns, origin at the pintle, muzzle to +Y: published lengths, barrels a little thicker than life so they survive the outline
 def grips(y, z, w=.06): return many(*(rod((s * w, y, z - .055), (s * w, y, z + .055), .017, 6) for s in (1, -1)), box(-w, w, y, y + .05, z - .05, z - .03), box(-w, w, y, y + .05, z + .03, z + .05))
@@ -342,6 +342,25 @@ on_gun('gun_m240', ('m240_receiver', box(-.038, .038, -.46, .02, 0, .10), 'dark:
        ('m240_barrel', tube((0, .20, .06), (0, .54, .06), [(0, .021), (.8, .021), (.81, .028), (1, .028)], 8), 'dark:3'), ('m240_front_sight', box(-.008, .008, .40, .425, .07, .12), 'dark:1'),
        ('m240_stock', prism([(-.45, .02), (-.45, .10), (-.53, .06), (-.62, .055), (-.72, .07), (-.71, -.045), (-.58, -.02)], 'x', -.021, .021), 'dark:1'), ('m240_grip', prism([(-.33, .01), (-.37, .01), (-.42, -.11), (-.38, -.11)], 'x', -.017, .017), 'dark:1'),
        ('m240_ammo', box(-.24, -.07, -.20, -.02, -.13, .045, ch=.012), 'paint:1'), ('m240_cradle', box(-.05, .05, -.22, .10, -.035, .005), 'dark:1'))
+
+# ---------------------------------------------------------------- TOW launcher on the ring (Z), tube and sight (X): layout of the M220 sprite in ../../Textures/Buildings/Security, 2.21 m tube
+T = np.array(PIVOT['towgun'])
+def tow(n, m, t, node='towgun'): add('tow_' + n, m.move(T if node == 'towgun' else (0, RY, Z0)), t, node, 'gun_tow')
+tow('beam', many(box(-.50, .50, -.07, .07, -.01, .05), tube((0, 0, .04), (0, 0, .50), [(0, .10), (1, .085)], 10)), 'dark:2', 'gpk')
+tow('traverse', box(-.13, .13, -.20, .20, -.22, -.10, ch=.012), 'dark:2')
+tow('missile_tail', tube((0, -.875, 0), (0, -.80, 0), [(0, .142), (.8, .142), (1, .128)], 14), 'dark:2')      # flange of the loaded round
+tow('bridge', tube((0, -.80, 0), (0, .20, 0), [(0, .132), (.86, .132), (1, .113)], 14), 'paint:0')
+tow('tube', tube((0, .195, 0), (0, 1.335, 0), [(0, .112), (.94, .112), (.95, .122), (1, .122)], 14), 'paint:2')
+tow('muzzle', tube((0, 1.33, 0), (0, 1.338, 0), [(0, .10), (1, .10)], 14), 'dark:0')
+tow('sight', box(-.50, -.135, -.36, .16, -.17, .17, ch=.012), 'paint:3'); tow('night_sight', box(-.45, -.20, -.28, .10, .165, .27, ch=.012), 'paint:1')
+tow('sight_window', box(-.46, -.18, .155, .172, -.12, .12), 'glass:0'); tow('eyepiece', tube((-.32, -.355, .02), (-.32, -.50, .02), [(0, .06), (.6, .055), (.61, .075), (1, .07)], 10), 'dark:1')
+tow('grips', many(rod((.13, -.12, -.15), (.24, -.36, -.17), .02, 6), rod((-.13, -.14, -.19), (-.22, -.40, -.21), .02, 6)), 'dark:1')
+def tow_shield(s):
+    """Half of the shield with a gap for the tube; the sight looks through the port side, so that half is lower."""
+    top = .68 if s > 0 else .34; f = lambda x, z, d: (s * x, RY + .86 - .24 * x - .10 * z + d, Z0 + z); P = [(.17, .02), (.47, .02), (.47, min(.46, top)), (.40, top), (.17, top)]
+    return loft([[f(*p, 0) for p in P], [f(*p, .035) for p in P]]).outward()
+add('tow_shield_r', tow_shield(1), 'paint:4', 'gpk', 'gun_tow'); add('tow_shield_l', tow_shield(-1), 'paint:4', 'gpk', 'gun_tow')
+pair('tow_shield_arm', box(.20, .27, RY + .42, RY + .80, Z0, Z0 + .07), 'dark:2', 'gpk', 'gun_tow')
 
 # ---------------------------------------------------------------- CROWS on the ring instead of the protection kit: station (Z), gun with its optics (X)
 def cro(n, m, t, node='crows'): add('crows_' + n, m.move((0, RY, Z0)), t, node, 'crows')

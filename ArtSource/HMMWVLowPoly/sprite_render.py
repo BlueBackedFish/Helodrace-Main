@@ -8,7 +8,7 @@ from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.dont_write_bytecode = True
 from sprite_view import CANVAS, CENTRE, PPM, VIEWS
 OUT, SCHEME, *VARIANTS = sys.argv[sys.argv.index('--') + 1:]; os.makedirs(OUT, exist_ok=True)
-for variant in VARIANTS or (('soft', 'open', 'crew', 'avenger', 'losat', 'm1151_m2', 'm1151_mk19', 'm1151_m240', 'm1151_crows') if SCHEME == 'tan' else ('soft', 'open')):
+for variant in VARIANTS or (('soft', 'open', 'crew', 'avenger', 'losat', 'm1151_m2', 'm1151_mk19', 'm1151_m240', 'm1151_tow', 'm1151_crows') if SCHEME == 'tan' else ('soft', 'open')):
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, 'model', f'hmmwv_{variant}_{SCHEME}.glb')); O = bpy.data.objects; s = bpy.context.scene
     O['hmmwv'].scale = (1 / .875,) * 3
     s.render.engine = 'BLENDER_WORKBENCH'; sh = s.display.shading; sh.light = 'FLAT'; sh.color_type = 'TEXTURE'; sh.show_backface_culling = True

@@ -11,11 +11,11 @@ import parts as P
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 OUT = args[0] if args else os.path.join(HERE, 'model'); os.makedirs(OUT, exist_ok=True)
 S, PX = style.SCALE, style.PX
-KITS = ('top', 'doors', 'guard', 'rear_seats', 'rigid_doors', 'rear_doors', 'crew', 'short_cab', 'avenger', 'losat', 'm1151', 'gpk', 'gun_m2', 'gun_mk19', 'gun_m240', 'crows')      # what can be taken off; everything else is the common vehicle
+KITS = ('top', 'doors', 'guard', 'rear_seats', 'rigid_doors', 'rear_doors', 'crew', 'short_cab', 'avenger', 'losat', 'm1151', 'gpk', 'gun_shield', 'gun_m2', 'gun_mk19', 'gun_m240', 'gun_tow', 'crows')      # what can be taken off; everything else is the common vehicle
 VARIANTS = {'soft': ('top', 'doors', 'guard', 'rear_seats'), 'open': ('guard', 'rear_seats'),
             'crew': ('guard', 'rear_seats', 'rigid_doors', 'rear_doors', 'crew'), 'avenger': ('guard', 'rigid_doors', 'short_cab', 'avenger'),
             'losat': ('rear_seats', 'rigid_doors', 'rear_doors', 'losat'),
-            **{f'm1151_{g}': ('rear_seats', 'm1151', 'gpk', f'gun_{g}') for g in ('m2', 'mk19', 'm240')}, 'm1151_crows': ('rear_seats', 'm1151', 'crows')}
+            **{f'm1151_{g}': ('rear_seats', 'm1151', 'gpk', 'gun_shield', f'gun_{g}') for g in ('m2', 'mk19', 'm240')}, 'm1151_tow': ('rear_seats', 'm1151', 'gpk', 'gun_tow'), 'm1151_crows': ('rear_seats', 'm1151', 'crows')}
 PROPOSALS = ('soft', 'open')                                        # variants that also exist in the colours that were not chosen
 
 # --- one chart per face, on a texel grid shared by the whole vehicle

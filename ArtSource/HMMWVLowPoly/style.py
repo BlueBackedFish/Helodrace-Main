@@ -14,7 +14,8 @@ def tones(hue, lo, hi, n=10):
     return out
 
 
-COMMON = {'dark': rgb('161616', '1f1f1f', '2b2b2b', '383838', '4a4a4a', '5c5c5c'), 'glass': rgb('33424a'), 'lamp': rgb('8d3a30', 'a87a44', 'b9b7ae')}
+COMMON = {'dark': rgb('161616', '1f1f1f', '2b2b2b', '383838', '4a4a4a', '5c5c5c'), 'glass': rgb('33424a'), 'lamp': rgb('8d3a30', 'a87a44', 'b9b7ae'),
+          'canister': rgb('5c6346')}                                                           # olive LOSAT II tube, the colour of ../MGM166LosatII
 FDE, OLIVE = tones((1, .862, .668), 58, 222), tones((.965, 1, .74), 42, 148)                         # FDE of ../MH60MLowPoly, olive of ../BearCatG3LowPoly
 OLIVE_CANVAS = tones((.985, 1, .77), 38, 134)
 SCHEMES = {                                                                                          # canvas = soft top and doors, a shade duller than the paint

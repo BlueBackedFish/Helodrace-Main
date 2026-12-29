@@ -8,6 +8,7 @@
   "m1151_m2": 7080,
   "m1151_mk19": 7072,
   "m1151_m240": 7016,
+  "m1151_tow": 7292,
   "m1151_crows": 6952
  },
  "kits_by_variant": {
@@ -44,19 +45,28 @@
    "rear_seats",
    "m1151",
    "gpk",
+   "gun_shield",
    "gun_m2"
   ],
   "m1151_mk19": [
    "rear_seats",
    "m1151",
    "gpk",
+   "gun_shield",
    "gun_mk19"
   ],
   "m1151_m240": [
    "rear_seats",
    "m1151",
    "gpk",
+   "gun_shield",
    "gun_m240"
+  ],
+  "m1151_tow": [
+   "rear_seats",
+   "m1151",
+   "gpk",
+   "gun_tow"
   ],
   "m1151_crows": [
    "rear_seats",
@@ -76,17 +86,19 @@
   "avenger": 1160,
   "losat": 912,
   "m1151": 1128,
-  "gpk": 592,
+  "gpk": 440,
+  "gun_shield": 152,
   "gun_m2": 248,
   "gun_mk19": 240,
   "gun_m240": 184,
+  "gun_tow": 612,
   "crows": 712
  },
  "heaviest_part": [
   "top_cab",
   284
  ],
- "parts": 323,
+ "parts": 338,
  "texture": 256,
  "bounds_units": [
   [
@@ -161,6 +173,11 @@
    -0.1,
    2.64
   ],
+  "towgun": [
+   0,
+   -0.1,
+   2.66
+  ],
   "door_front_l": [
    -1.105,
    0.915,
@@ -216,6 +233,7 @@
   "launcher": "turret",
   "gun": "gpk",
   "crowsgun": "crows",
+  "towgun": "gpk",
   "wheel_front_l": "steer_l",
   "wheel_front_r": "steer_r"
  },
