@@ -17,7 +17,7 @@ def tones(hue, lo, hi, n=10):
 
 
 PALETTE = {
-    'paint': tones((1, .862, .668), 58, 222),
+    'paint': tones((1, .84, .62), 52, 198),
     'dark': rgb('161616', '1f1f1f', '2b2b2b', '383838', '454545', '555555', '636363', '4a4a4a', '7e7e7e'),
     'glass': rgb('33424a'), 'lamp': rgb('8d3a30', 'a88a50', 'b9b7ae'), 'yellow': rgb('8f7a3c'),
 }
