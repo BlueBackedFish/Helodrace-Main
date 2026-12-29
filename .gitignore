@@ -37,5 +37,5 @@ ArtSource/*/states/
 __pycache__/
 *.pyc
 /Tools/
-/*.py
+*.py
 /RunTranslationEditor.bat
