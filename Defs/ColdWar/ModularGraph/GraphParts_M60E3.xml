@@ -107,12 +107,6 @@
         <layer>18</layer>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M60E3/HDG_M60E3_Buffer</texPath>
-        <offset>140,417</offset>
-        <size>1620,71</size>
-        <layer>3</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/M60E3/HDG_M60E3_Stock</texPath>
         <offset>100,253</offset>
         <size>351,397</size>

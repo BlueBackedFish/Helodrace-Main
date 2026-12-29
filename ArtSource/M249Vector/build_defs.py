@@ -30,10 +30,10 @@ G = "g_m249_"
 # Draw order, bottom first. The belt climbs on the far side, behind the box, the tray and the receiver; its rounds are drawn
 # 0.15 under the links (GraphMagazineStackUtility). A fired case is drawn at 9 (GraphWeapons_M249.xml), behind the receiver.
 LAYER = {
-    "receiver_inner": 1, "heat_shield_inner": 1.2, "barrel": 3, "barrel_e3": 3, "bolt": 4, "buffer": 4.2, "spring": 4.3, "gas_system": 4.5,
-    "muzzle_e2": 5, "muzzle_e3": 5, "links": 5.5, "port_inner": 5.9, "magazine": 6, "feed_tray": 7, "backplate": 7.1, "stock_rods": 7.2, "stock_buffer": 7.3,
+    "receiver_inner": 1, "heat_shield_inner": 1.2, "barrel": 3, "barrel_e3": 3, "bolt": 4, "spring": 4.3, "gas_system": 4.5,
+    "muzzle_e2": 5, "muzzle_e3": 5, "links": 5.5, "magazine": 6, "feed_tray": 7, "backplate": 7.1, "stock_rods": 7.2, "stock_buffer": 7.3,
     "stock_block": 7.5, "stock_e2": 7.5, "stock_e3": 7.6, "trigger": 8, "trigger_group": 8.5, "receiver": 10,
-    "gas_block": 11, "top_cover": 11.1, "rear_sight": 11.2, "cover_rail": 11.5, "heat_shield": 11.6, "bipod_inner": 11.9, "bipod": 12, "handguard_e2": 13,
+    "gas_block": 11, "top_cover": 11.1, "rear_sight": 11.2, "cover_rail": 11.5, "heat_shield": 11.6, "bipod": 12, "handguard_e2": 13,
     "handguard_e3": 13, "carry_handle": 13.5, "charging_handle": 14,
 }
 
@@ -70,7 +70,7 @@ PARTS = [
         label="M249 receiver",
         description="Receiver of folded sheet steel, riveted and welded around a steel trunnion. The bolt group runs on rails welded inside it, and spent cases drop out of a covered port low on the right side.",
         ko=("M249 총몸", "강판을 접어 강철 약실 받침에 리벳과 용접으로 이어 붙인 총몸입니다. 안쪽에 용접한 레일 위로 노리쇠 뭉치가 오가고, 탄피는 오른쪽 아래의 덮개 달린 구멍으로 빠집니다."),
-        layers=[layer("receiver_inner"), layer("port_inner"), layer("receiver")],
+        layers=[layer("receiver_inner"), layer("receiver")],
         sockets=[S("m249_barrel", CHAMBER), S("m249_bolt", p2(0, 29.7)), S("m249_buffer", p2(-16, 28.2)), S("m249_charging_handle", p2(3.5, 29.6)),
                  S("m249_trigger_group", TRIGGER_SEAT), S("m249_feed_tray", HINGE), S("m249_top_cover", HINGE), S("m249_gas_system", GAS_SEAT),
                  S("m249_handguard", HANDGUARD_SEAT), S("m249_stock", STOCK_SEAT), S("m249_bipod", BIPOD_SEAT), S("m249_magazine", BOX_SEAT)],
@@ -113,7 +113,7 @@ PARTS = [
         label="M249 main spring and buffer",
         description="Operating spring on its guide rod, seated against a buffer at the back of the receiver.",
         ko=("M249 복좌용수철과 완충기", "안내봉에 끼운 복좌용수철로, 총몸 뒤쪽의 완충기에 기대어 있습니다."),
-        layers=[layer("buffer"), layer("spring", "Spring")], parents=[P("m249_buffer", p2(-16, 28.2), True)],
+        layers=[layer("spring", "Spring")], parents=[P("m249_buffer", p2(-16, 28.2), True)],
     ),
     dict(
         defName="HDG_M249_ChargingHandle", slot="charging_handle", required=True, massKg=0.08, requiredResearch=MID,
@@ -229,7 +229,7 @@ PARTS = [
         label="M249 bipod",
         description="Folding bipod with telescoping steel legs, hung from the gas cylinder.",
         ko=("M249 양각대", "다리 길이를 조절하는 접이식 강철 양각대입니다. 가스 실린더에 매달려 있습니다."),
-        layers=[layer("bipod_inner"), layer("bipod")], parents=[P("m249_bipod", BIPOD_SEAT, True)], extraXml=["<gripKind>Bipod</gripKind>"],
+        layers=[layer("bipod")], parents=[P("m249_bipod", BIPOD_SEAT, True)], extraXml=["<gripKind>Bipod</gripKind>"],
     ),
     dict(
         defName="HDG_M249_Magazine_200", slot="magazine", massKg=0.35, capacity=200, requiredResearch=MID,

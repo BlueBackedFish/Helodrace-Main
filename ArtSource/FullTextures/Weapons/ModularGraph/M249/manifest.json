@@ -54,30 +54,12 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
-    "g_m249_bipod_inner": {
-      "file": "HDG_M249_BipodInner.png",
-      "x": 1986,
-      "y": 430,
-      "w": 20,
-      "h": 24,
-      "method": "W",
-      "notes": "drawn in make_map.py: a surface the model's near side hides"
-    },
     "g_m249_bolt": {
       "file": "HDG_M249_Bolt.png",
       "x": 1156,
       "y": 204,
       "w": 873,
       "h": 150,
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
-    "g_m249_buffer": {
-      "file": "HDG_M249_Buffer.png",
-      "x": 763,
-      "y": 294,
-      "w": 606,
-      "h": 66,
       "method": "W",
       "notes": "traced from the WOG model"
     },
@@ -206,15 +188,6 @@
       "h": 54,
       "method": "W",
       "notes": "drawn in make_map.py: E3 part, not in the model; after the old picture and published lengths"
-    },
-    "g_m249_port_inner": {
-      "file": "HDG_M249_PortInner.png",
-      "x": 1206,
-      "y": 311,
-      "w": 22,
-      "h": 16,
-      "method": "W",
-      "notes": "drawn in make_map.py: a surface the model's near side hides"
     },
     "g_m249_rear_sight": {
       "file": "HDG_M249_RearSight.png",

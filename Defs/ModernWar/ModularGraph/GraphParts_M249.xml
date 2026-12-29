@@ -27,12 +27,6 @@
         <layer>1</layer>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/M249/HDG_M249_PortInner</texPath>
-        <offset>1206,311</offset>
-        <size>22,16</size>
-        <layer>5.9</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/M249/HDG_M249_Receiver</texPath>
         <offset>712,157</offset>
         <size>1305,258</size>
@@ -50,12 +44,6 @@
         <size>873,150</size>
         <layer>4</layer>
         <motion>BoltCarrier</motion>
-      </li>
-      <li>
-        <texPath>Weapons/ModularGraph/M249/HDG_M249_Buffer</texPath>
-        <offset>763,294</offset>
-        <size>606,66</size>
-        <layer>4.2</layer>
       </li>
       <li>
         <texPath>Weapons/ModularGraph/M249/HDG_M249_Spring</texPath>
@@ -486,12 +474,6 @@
     <massKg>0.5</massKg>
     <gripKind>Bipod</gripKind>
     <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/M249/HDG_M249_BipodInner</texPath>
-        <offset>1986,430</offset>
-        <size>20,24</size>
-        <layer>11.9</layer>
-      </li>
       <li>
         <texPath>Weapons/ModularGraph/M249/HDG_M249_Bipod</texPath>
         <offset>1957,287</offset>

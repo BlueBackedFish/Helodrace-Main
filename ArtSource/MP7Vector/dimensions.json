@@ -27,9 +27,7 @@
   "assemblies": {
     "default": [
       "g_mp7_receiver_inner",
-      "g_mp7_follower",
       "g_mp7_magazine",
-      "g_mp7_trigger_group",
       "g_mp7_trigger",
       "g_mp7_hammer",
       "g_mp7_recoil_spring",
@@ -49,9 +47,7 @@
     ],
     "suppressed_40": [
       "g_mp7_receiver_inner",
-      "g_mp7_follower_40",
       "g_mp7_magazine_40",
-      "g_mp7_trigger_group",
       "g_mp7_trigger",
       "g_mp7_hammer",
       "g_mp7_recoil_spring",
@@ -109,10 +105,6 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
-    "g_mp7_trigger_group": {
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
     "g_mp7_hammer": {
       "method": "W",
       "notes": "traced from the WOG model"
@@ -145,10 +137,6 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
-    "g_mp7_follower": {
-      "method": "W",
-      "notes": "plate traced, spring drawn"
-    },
     "g_mp7_receiver_cover": {
       "method": "W",
       "notes": "rear hood of the frame, drawn over the stock rods"
@@ -156,10 +144,6 @@
     "g_mp7_magazine_40": {
       "method": "W",
       "notes": "the 20-round magazine lengthened by twenty rounds"
-    },
-    "g_mp7_follower_40": {
-      "method": "H",
-      "notes": "drawn"
     },
     "g_mp7_foregrip_folded": {
       "method": "W",

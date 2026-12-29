@@ -59,12 +59,6 @@
         <layer>10.2</layer>
       </li>
       <li>
-        <texPath>Weapons/ModularGraph/MK22/HDG_MK22_TriggerGroup</texPath>
-        <offset>833,412</offset>
-        <size>182,95</size>
-        <layer>6</layer>
-      </li>
-      <li>
         <texPath>Weapons/ModularGraph/MK22/HDG_MK22_Trigger</texPath>
         <offset>847,444</offset>
         <size>122,151</size>

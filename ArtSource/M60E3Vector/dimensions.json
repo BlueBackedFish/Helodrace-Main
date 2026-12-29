@@ -27,10 +27,7 @@
   "assemblies": {
     "default": [
       "g_m60e3_magazine",
-      "g_m60e3_barrel_inner",
-      "g_m60e3_buffer",
       "g_m60e3_receiver_inner",
-      "g_m60e3_trigger_group_inner",
       "g_m60e3_bolt",
       "g_m60e3_gas_system",
       "g_m60e3_barrel",
@@ -38,7 +35,6 @@
       "g_m60e3_receiver",
       "g_m60e3_charging_handle",
       "g_m60e3_handguard",
-      "g_m60e3_stock_inner",
       "g_m60e3_stock",
       "g_m60e3_top_cover",
       "g_m60e3_trigger",
@@ -88,27 +84,11 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
-    "g_m60e3_buffer": {
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
     "g_m60e3_stock": {
       "method": "W",
       "notes": "traced from the WOG model"
     },
-    "g_m60e3_barrel_inner": {
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
     "g_m60e3_receiver_inner": {
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
-    "g_m60e3_trigger_group_inner": {
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
-    "g_m60e3_stock_inner": {
       "method": "W",
       "notes": "traced from the WOG model"
     },

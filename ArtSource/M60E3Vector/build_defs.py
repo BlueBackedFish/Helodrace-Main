@@ -29,7 +29,6 @@ FAMILY = "M60E3"
 # Draw order on the 2859x1009 WOG M60E3 canvas (higher layers cover lower ones).
 LAYER = {
     "magazine": 1,
-    "buffer": 3,
     "receiver_inner": 4,
     "bolt": 6,
     "gas_system": 7,
@@ -264,7 +263,6 @@ PARTS = [
         label="M60E3 drive spring and buffer",
         description="Full-length operating-rod drive spring, guide rod, and rear recoil buffer seated inside the receiver and buttstock.",
         layers=[
-            L("g_m60e3_buffer", "buffer"),
         ],
         parents=[P("m60e3_buffer", BUFFER_SEAT, True)],
     ),

@@ -26,10 +26,8 @@
   },
   "assemblies": {
     "default": [
-      "g_hipower_follower",
       "g_hipower_hammer_spring",
       "g_hipower_magazine",
-      "g_hipower_receiver_inner",
       "g_hipower_recoil_guide",
       "g_hipower_recoil_spring",
       "g_hipower_slide_inner",
@@ -47,10 +45,6 @@
   },
   "parts": {
     "g_hipower_barrel": {
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
-    "g_hipower_follower": {
       "method": "W",
       "notes": "traced from the WOG model"
     },
@@ -105,10 +99,6 @@
     "g_hipower_trigger_group": {
       "method": "W",
       "notes": "traced from the WOG model"
-    },
-    "g_hipower_receiver_inner": {
-      "method": "W",
-      "notes": "traced from the WOG model"
     }
   },
   "allowGaps": [
@@ -123,10 +113,6 @@
     [
       "g_hipower_trigger",
       "g_hipower_receiver"
-    ],
-    [
-      "g_hipower_trigger",
-      "g_hipower_receiver_inner"
     ]
   ]
 }

@@ -33,15 +33,6 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
-    "g_m60e3_buffer": {
-      "file": "HDG_M60E3_Buffer.png",
-      "x": 140,
-      "y": 417,
-      "w": 1620,
-      "h": 71,
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
     "g_m60e3_charging_handle": {
       "file": "HDG_M60E3_ChargingHandle.png",
       "x": 564,

@@ -33,25 +33,21 @@
       "g_m249_heat_shield_inner",
       "g_m249_barrel",
       "g_m249_bolt",
-      "g_m249_buffer",
       "g_m249_spring",
       "g_m249_gas_system",
       "g_m249_muzzle_e2",
       "g_m249_links",
-      "g_m249_port_inner",
       "g_m249_magazine",
       "g_m249_feed_tray",
       "g_m249_backplate",
       "g_m249_stock_e2",
       "g_m249_trigger",
-      "g_m249_trigger_group_inner",
       "g_m249_trigger_group",
       "g_m249_receiver",
       "g_m249_gas_block",
       "g_m249_top_cover",
       "g_m249_rear_sight",
       "g_m249_heat_shield",
-      "g_m249_bipod_inner",
       "g_m249_bipod",
       "g_m249_handguard_e2",
       "g_m249_carry_handle",
@@ -61,12 +57,10 @@
       "g_m249_receiver_inner",
       "g_m249_barrel_e3",
       "g_m249_bolt",
-      "g_m249_buffer",
       "g_m249_spring",
       "g_m249_gas_system",
       "g_m249_muzzle_e3",
       "g_m249_links",
-      "g_m249_port_inner",
       "g_m249_magazine",
       "g_m249_feed_tray",
       "g_m249_backplate",
@@ -75,14 +69,12 @@
       "g_m249_stock_block",
       "g_m249_stock_e3",
       "g_m249_trigger",
-      "g_m249_trigger_group_inner",
       "g_m249_trigger_group",
       "g_m249_receiver",
       "g_m249_gas_block",
       "g_m249_top_cover",
       "g_m249_rear_sight",
       "g_m249_cover_rail",
-      "g_m249_bipod_inner",
       "g_m249_bipod",
       "g_m249_handguard_e3",
       "g_m249_carry_handle",
@@ -112,10 +104,6 @@
       "notes": "traced from the WOG model"
     },
     "g_m249_spring": {
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
-    "g_m249_buffer": {
       "method": "W",
       "notes": "traced from the WOG model"
     },
@@ -187,14 +175,6 @@
       "method": "W",
       "notes": "drawn in make_map.py: a surface the model's near side hides"
     },
-    "g_m249_bipod_inner": {
-      "method": "W",
-      "notes": "drawn in make_map.py: a surface the model's near side hides"
-    },
-    "g_m249_port_inner": {
-      "method": "W",
-      "notes": "drawn in make_map.py: a surface the model's near side hides"
-    },
     "g_m249_barrel_e3": {
       "method": "W",
       "notes": "drawn in make_map.py: E3 part, not in the model; after the old picture and published lengths"
@@ -219,10 +199,6 @@
       "method": "W",
       "notes": "drawn in make_map.py: E3 part, not in the model; after the old picture and published lengths"
     },
-    "g_m249_trigger_group_inner": {
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
     "g_m249_cover_rail": {
       "method": "W",
       "notes": "drawn in make_map.py: E3 part, not in the model; after the old picture and published lengths"
@@ -240,24 +216,20 @@
         "g_m249_heat_shield_inner",
         "g_m249_barrel",
         "g_m249_bolt",
-        "g_m249_buffer",
         "g_m249_gas_system",
         "g_m249_muzzle_e2",
         "g_m249_links",
-        "g_m249_port_inner",
         "g_m249_magazine",
         "g_m249_feed_tray",
         "g_m249_backplate",
         "g_m249_stock_e2",
         "g_m249_trigger",
-        "g_m249_trigger_group_inner",
         "g_m249_trigger_group",
         "g_m249_receiver",
         "g_m249_gas_block",
         "g_m249_top_cover",
         "g_m249_rear_sight",
         "g_m249_heat_shield",
-        "g_m249_bipod_inner",
         "g_m249_bipod",
         "g_m249_handguard_e2",
         "g_m249_carry_handle",
@@ -282,19 +254,11 @@
     ],
     [
       "g_m249_magazine",
-      "g_m249_trigger_group_inner"
-    ],
-    [
-      "g_m249_magazine",
       "g_m249_trigger_group"
     ],
     [
       "g_m249_magazine",
       "g_m249_receiver"
-    ],
-    [
-      "g_m249_trigger_group_inner",
-      "g_m249_trigger_group"
     ]
   ],
   "allowGapsNote": "real openings: the notch under the carry handle's pivot, the clearance between gas tube and gas block, the space between the belt box and the trigger guard and receiver floor, and the corner where the grip meets the trigger guard"

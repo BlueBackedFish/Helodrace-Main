@@ -35,8 +35,6 @@
    "g_mk22_bolt",
    "g_mk22_guide_near_lifted",
    "g_mk22_guide_near",
-   "g_mk22_lower_inner",
-   "g_mk22_trigger_group",
    "g_mk22_trigger",
    "g_mk22_magazine_catch",
    "g_mk22_magazine",
@@ -45,7 +43,6 @@
    "g_mk22_rail_bottom",
    "g_mk22_lower",
    "g_mk22_lower_pin",
-   "g_mk22_stock_inner",
    "g_mk22_stock",
    "g_mk22_bolt_handle",
    "g_mk22_scope",
@@ -91,10 +88,6 @@
    "method": "W",
    "notes": "traced from the WOG model"
   },
-  "g_mk22_trigger_group": {
-   "method": "W",
-   "notes": "traced from the WOG model"
-  },
   "g_mk22_trigger": {
    "method": "W",
    "notes": "traced from the WOG model"
@@ -115,15 +108,7 @@
    "method": "W",
    "notes": "traced from the WOG model"
   },
-  "g_mk22_stock_inner": {
-   "method": "W",
-   "notes": "traced from the WOG model"
-  },
   "g_mk22_upper_inner": {
-   "method": "W",
-   "notes": "traced from the WOG model"
-  },
-  "g_mk22_lower_inner": {
    "method": "W",
    "notes": "traced from the WOG model"
   },
@@ -175,8 +160,6 @@
     "g_mk22_barrel",
     "g_mk22_bolt_lifted",
     "g_mk22_guide_near_lifted",
-    "g_mk22_lower_inner",
-    "g_mk22_trigger_group",
     "g_mk22_trigger",
     "g_mk22_magazine_catch",
     "g_mk22_magazine",
@@ -185,7 +168,6 @@
     "g_mk22_rail_bottom",
     "g_mk22_lower",
     "g_mk22_lower_pin",
-    "g_mk22_stock_inner",
     "g_mk22_stock",
     "g_mk22_scope",
     "g_mk22_scope_mount",
@@ -208,8 +190,6 @@
     "g_mk22_barrel",
     "g_mk22_bolt_lifted",
     "g_mk22_guide_near_lifted",
-    "g_mk22_lower_inner",
-    "g_mk22_trigger_group",
     "g_mk22_trigger",
     "g_mk22_magazine_catch",
     "g_mk22_magazine",
@@ -218,7 +198,6 @@
     "g_mk22_rail_bottom",
     "g_mk22_lower",
     "g_mk22_lower_pin",
-    "g_mk22_stock_inner",
     "g_mk22_stock",
     "g_mk22_scope",
     "g_mk22_scope_mount",
@@ -245,8 +224,6 @@
     "g_mk22_bolt",
     "g_mk22_guide_near_lifted",
     "g_mk22_guide_near",
-    "g_mk22_lower_inner",
-    "g_mk22_trigger_group",
     "g_mk22_trigger",
     "g_mk22_magazine_catch",
     "g_mk22_magazine",
@@ -255,7 +232,6 @@
     "g_mk22_rail_bottom",
     "g_mk22_lower",
     "g_mk22_lower_pin",
-    "g_mk22_stock_inner",
     "g_mk22_stock",
     "g_mk22_bolt_handle",
     "g_mk22_scope",
@@ -278,8 +254,6 @@
     "g_mk22_bolt",
     "g_mk22_guide_near_lifted",
     "g_mk22_guide_near",
-    "g_mk22_lower_inner",
-    "g_mk22_trigger_group",
     "g_mk22_trigger",
     "g_mk22_magazine_catch",
     "g_mk22_magazine",
@@ -288,7 +262,6 @@
     "g_mk22_rail_bottom",
     "g_mk22_lower",
     "g_mk22_lower_pin",
-    "g_mk22_stock_inner",
     "g_mk22_stock",
     "g_mk22_bolt_handle",
     "g_mk22_scope",
@@ -320,8 +293,6 @@
     "g_mk22_bolt",
     "g_mk22_guide_near_lifted",
     "g_mk22_guide_near",
-    "g_mk22_lower_inner",
-    "g_mk22_trigger_group",
     "g_mk22_trigger",
     "g_mk22_magazine_catch",
     "g_mk22_magazine_a",
@@ -330,7 +301,6 @@
     "g_mk22_rail_bottom",
     "g_mk22_lower",
     "g_mk22_lower_pin",
-    "g_mk22_stock_inner",
     "g_mk22_stock",
     "g_mk22_bolt_handle",
     "g_mk22_scope",
@@ -347,8 +317,6 @@
     "g_mk22_bolt",
     "g_mk22_guide_near_lifted",
     "g_mk22_guide_near",
-    "g_mk22_lower_inner",
-    "g_mk22_trigger_group",
     "g_mk22_trigger",
     "g_mk22_magazine_catch",
     "g_mk22_magazine_c",
@@ -357,7 +325,6 @@
     "g_mk22_rail_bottom",
     "g_mk22_lower",
     "g_mk22_lower_pin",
-    "g_mk22_stock_inner",
     "g_mk22_stock",
     "g_mk22_bolt_handle",
     "g_mk22_scope",
@@ -374,10 +341,6 @@
   [
    "g_mk22_barrel",
    "g_mk22_upper"
-  ],
-  [
-   "g_mk22_stock_inner",
-   "g_mk22_stock"
   ],
   [
    "g_mk22_upper_inner",

@@ -225,15 +225,6 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
-    "g_mk22_trigger_group": {
-      "file": "HDG_MK22_TriggerGroup.png",
-      "x": 833,
-      "y": 412,
-      "w": 182,
-      "h": 95,
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
     "g_mk22_upper": {
       "file": "HDG_MK22_Upper.png",
       "x": 631,

@@ -30,7 +30,7 @@ G = "g_mk22_"
 # nearer the viewer than the telescope's rings.
 LAYER = {
     "upper_inner": 1, "guide": 2, "barrel": 3, "barrel_338": 3, "barrel_762": 3, "bolt": 4, "bolt_lifted": 4.2, "guide_near_lifted": 4.4, "guide_near": 4.6,
-    "trigger_group": 6, "trigger": 7, "magazine_catch": 8, "magazine": 9, "magazine_a": 9, "magazine_c": 9, "upper": 10, "top_rail": 10.2, "rail_bottom": 11,
+    "trigger": 7, "magazine_catch": 8, "magazine": 9, "magazine_a": 9, "magazine_c": 9, "upper": 10, "top_rail": 10.2, "rail_bottom": 11,
     "lower": 12, "lower_pin": 12.2, "stock": 14, "bolt_handle": 16, "scope": 17,
     "scope_mount": 18, "bolt_handle_lifted": 18.5, "muzzle_brake": 19,
 }
@@ -168,7 +168,7 @@ PARTS = [
         defName="HDG_MK22_TriggerGroup", slot="trigger_group", required=True, massKg=0.12, burst=1, requiredResearch=RIFLE,
         label="MK22 trigger module",
         description="Self-contained trigger module, adjustable for weight and travel, that drops out of the lower receiver in one piece.",
-        layers=[layer("trigger_group"), layer("trigger", "Trigger", TRIGGER_PIVOT)],
+        layers=[layer("trigger", "Trigger", TRIGGER_PIVOT)],
         parents=[P("mk22_trigger_group", TRIGGER_SEAT, True)],
     ),
     dict(
