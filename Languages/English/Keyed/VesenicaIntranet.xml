@@ -15,7 +15,7 @@
   <HD_Intranet_Tab_Mail>Mail</HD_Intranet_Tab_Mail>
   <HD_Intranet_Tab_Vanguard>Vanguard</HD_Intranet_Tab_Vanguard>
   <HD_Intranet_Tab_GridCore>GridCore</HD_Intranet_Tab_GridCore>
-  <HD_Intranet_Tab_ForwardDynamics>Forward Dynamics</HD_Intranet_Tab_ForwardDynamics>
+  <HD_Intranet_Tab_ForwardDynamics>Forward Logistics</HD_Intranet_Tab_ForwardDynamics>
   <HD_Intranet_Tab_Halberd>Halberd</HD_Intranet_Tab_Halberd>
   <HD_Intranet_Tab_Loomwing>Loomwing</HD_Intranet_Tab_Loomwing>
   <HD_Intranet_Tab_HarvestMart>HarvestMart</HD_Intranet_Tab_HarvestMart>
@@ -76,9 +76,9 @@
   <!-- Automated Mail Templates -->
   <HD_Intranet_Mail_AdminName>ProvNet Telecom</HD_Intranet_Mail_AdminName>
   <HD_Intranet_Mail_WelcomeSubject>Intranet Account Activated</HD_Intranet_Mail_WelcomeSubject>
-  <HD_Intranet_Mail_WelcomeBody>Welcome to the Providence State Intranet, {0}.\n\nYour colony terminal is now authenticated on the ProvNet Telecom corporate backbone. Select a site from the Portal to open it in a browser tab — including WebMail, GridCore utility telemetry, HarvestMart groceries, Forward Dynamics or Halberd Aerospace storefronts, Loomwing unmanned aircraft, and Vanguard Expeditionary contracts.\n\nBilling statements, dispatch notices, quest proposals, and delivery confirmations will arrive automatically in this inbox.</HD_Intranet_Mail_WelcomeBody>
+  <HD_Intranet_Mail_WelcomeBody>Welcome to the Providence State Intranet, {0}.\n\nYour colony terminal is now authenticated on the ProvNet Telecom corporate backbone. Select a site from the Portal to open it in a browser tab — including WebMail, GridCore utility telemetry, HarvestMart groceries, Forward Logistics or Halberd Aerospace storefronts, Loomwing unmanned aircraft, and Vanguard Expeditionary contracts.\n\nBilling statements, dispatch notices, quest proposals, and delivery confirmations will arrive automatically in this inbox.</HD_Intranet_Mail_WelcomeBody>
   <HD_Intranet_Mail_DirectorySubject>Corporate Service Directory &amp; Security Notice</HD_Intranet_Mail_DirectorySubject>
-  <HD_Intranet_Mail_DirectoryBody>Notice for {0}:\n\n• Vanguard Expeditionary handles forward base deployments and A4 contract filings.\n• GridCore Energy provides metered and capped power ports settled weekly in Sthaler.\n• HarvestMart Provisions, Forward Dynamics, Halberd Aerospace, and Loomwing dispatch orders via CQ-10B SnowGoose or ferry flight.\n\nKeep sufficient Sthaler accessible on your home map to prevent automatic GridCore service suspension.</HD_Intranet_Mail_DirectoryBody>
+  <HD_Intranet_Mail_DirectoryBody>Notice for {0}:\n\n• Vanguard Expeditionary handles forward base deployments and A4 contract filings.\n• GridCore Energy provides metered and capped power ports settled weekly in Sthaler.\n• HarvestMart Provisions, Forward Logistics, Halberd Aerospace, and Loomwing dispatch orders via CQ-10B SnowGoose or ferry flight.\n\nKeep sufficient Sthaler accessible on your home map to prevent automatic GridCore service suspension.</HD_Intranet_Mail_DirectoryBody>
   <HD_Intranet_Mail_GridCoreSignedSubject>GridCore Contract Activated ({0})</HD_Intranet_Mail_GridCoreSignedSubject>
   <HD_Intranet_Mail_GridCoreSignedBody>Your GridCore Energy service contract ({0}) is now active.\n\nInitial charge: {1} Sthaler (includes your first power port).\nEstimated arrival of first port: {2}.</HD_Intranet_Mail_GridCoreSignedBody>
   <HD_Intranet_Mail_GridCorePortSubject>Additional Power Port Dispatched</HD_Intranet_Mail_GridCorePortSubject>

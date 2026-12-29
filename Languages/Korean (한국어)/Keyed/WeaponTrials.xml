@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_WeaponTrial_ProgressLine>{0}: {1}/{2}</HD_WeaponTrial_ProgressLine>
+  <HD_WeaponTrial_SeriousHarm>- 유효한 피해: 체력의 {0} 이상을 깎거나, 팔다리를 절단하거나, 중요 부위를 파괴하거나, 사살하면 인정합니다.</HD_WeaponTrial_SeriousHarm>
+  <HD_WeaponTrial_Rules>- 정착지에 적대적인 대상만 집계합니다. 광란 상태이거나 스카리아에 걸린 동물은 제외합니다.</HD_WeaponTrial_Rules>
+  <HD_WeaponTrial_Reward>{0} 스탈러\n휘트모어 신뢰도 +{1}</HD_WeaponTrial_Reward>
+  <HD_WeaponTrial_StoppedLabel>시험 중단: {0}</HD_WeaponTrial_StoppedLabel>
+  <HD_WeaponTrial_StoppedText>'{0}' 시험을 계속할 수 없습니다.\n\n{1}\n\n스탈러를 내면 십장이 다시 보내 줍니다. 무기와 탄약의 값은 따로 받습니다. 지금까지의 기록은 유지됩니다.</HD_WeaponTrial_StoppedText>
+  <HD_WeaponTrial_StoppedNote>시험이 중단되었습니다. 편지나 퀘스트라인 창에서 재지급을 요청할 수 있습니다.</HD_WeaponTrial_StoppedNote>
+  <HD_WeaponTrial_WeaponLost>- 시험 무기를 잃었습니다.</HD_WeaponTrial_WeaponLost>
+  <HD_WeaponTrial_AmmunitionGone>- 지급받은 탄약을 모두 썼습니다.</HD_WeaponTrial_AmmunitionGone>
+  <HD_WeaponTrial_BuyWeapon>무기 다시 받기: {0} ({1} 스탈러)</HD_WeaponTrial_BuyWeapon>
+  <HD_WeaponTrial_BuyAmmunition>탄약 다시 받기: {0} ({1} 스탈러)</HD_WeaponTrial_BuyAmmunition>
+  <HD_WeaponTrial_Resupply>재지급 요청</HD_WeaponTrial_Resupply>
+</LanguageData>

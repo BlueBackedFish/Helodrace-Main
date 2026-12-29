@@ -278,6 +278,7 @@ public sealed class GameComponent_CommercialUnionProtection : GameComponent
             "HD_UnionProtection_FireSupportCalled".Translate(),
             new LookTargets(cell, map),
             MessageTypeDefOf.PositiveEvent);
+        Questlines.GameComponent_FrontierProgram.NotifyFireSupportCalled(map);
     }
 
     public bool HasFreeInitialCaravanCall(TelegraphCompany company)
@@ -373,6 +374,7 @@ public sealed class GameComponent_CommercialUnionProtection : GameComponent
             "HD_UnionProtection_InitialCaravanCalled".Translate(TelegraphCompanies.Name(company)),
             actor,
             MessageTypeDefOf.PositiveEvent);
+        Questlines.GameComponent_FrontierProgram.NotifyCaravanCalled(company);
         return true;
     }
 
@@ -400,6 +402,7 @@ public sealed class GameComponent_CommercialUnionProtection : GameComponent
         }
 
         EnsureRadioWorn(pawn);
+        pawn.apparel?.LockAll();
         pawn.SetFaction(Faction.OfPlayer);
         GenSpawn.Spawn(pawn, spawnCell, map);
         liaisonPawn = pawn;
@@ -411,6 +414,9 @@ public sealed class GameComponent_CommercialUnionProtection : GameComponent
             LetterDefOf.PositiveEvent,
             new LookTargets(pawn));
     }
+
+    /// <summary>The observer is alive and on loan to the colony, so its gear stays with it.</summary>
+    public bool IsServingLiaison(Pawn pawn) => pawn == liaisonPawn && !liaisonDeparted && !pawn.Dead;
 
     private static void EnsureRadioWorn(Pawn pawn)
     {

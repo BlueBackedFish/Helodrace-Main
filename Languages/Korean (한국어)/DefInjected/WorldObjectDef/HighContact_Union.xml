@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HD_HighContactUnion_RelayPoint.label>중계 지점</HD_HighContactUnion_RelayPoint.label>
-  <HD_HighContactUnion_RelayPoint.description>외지인 연합이 표시해 둔 길목의 한 지점. 그 국가의 교역 대역을 잇는 중계기가 이곳에 서야 한다.</HD_HighContactUnion_RelayPoint.description>
+  <HD_HighContactUnion_RelayPoint.description>외지인 연합이 표시해 둔 길목의 한 지점입니다. 그 국가의 교역 대역을 잇는 중계기가 이곳에 서야 합니다.</HD_HighContactUnion_RelayPoint.description>
 </LanguageData>

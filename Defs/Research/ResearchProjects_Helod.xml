@@ -48,7 +48,7 @@
         <defName>HelodSteamEngine</defName>
         <label>Harnessing the fire</label>
         <description>Develops steam engines that supply rotary power to industrial machinery.</description>
-        <baseCost>400</baseCost>
+        <baseCost>250</baseCost>
         <techLevel>Industrial</techLevel>
         <prerequisites>
             <li>HelodIronMaking</li>
@@ -64,7 +64,7 @@
         <defName>HelodBasicMachineTool</defName>
         <label>Machine That Makes Machine</label>
         <description>Develops hand-powered machine tools for shaping and machining basic components.</description>
-        <baseCost>500</baseCost>
+        <baseCost>300</baseCost>
         <techLevel>Industrial</techLevel>
         <prerequisites>
             <li>HelodIronMaking</li>
@@ -94,7 +94,7 @@
         <defName>HelodPrimaryCell</defName>
         <label>Lightning in a bottle</label>
         <description>Develops disposable cells that convert chemical energy into electrical power.</description>
-        <baseCost>200</baseCost>
+        <baseCost>150</baseCost>
         <techLevel>Industrial</techLevel>
         <prerequisites>
             <li>HelodExperimentalAnalysis</li>
@@ -108,7 +108,7 @@
         <defName>HelodBasicOilDevelopment</defName>
         <label>Blood of the Iron Age</label>
         <description>Develops early oilfield prospecting, drilling and well equipment for extracting crude oil.</description>
-        <baseCost>400</baseCost>
+        <baseCost>250</baseCost>
         <techLevel>Industrial</techLevel>
         <prerequisites>
             <li>HelodSteamEngine</li>
@@ -124,7 +124,7 @@
         <defName>HelodLineShaft</defName>
         <label>One engine, Many machines</label>
         <description>Transmits rotary power between machines through shared shafts and belts.</description>
-        <baseCost>600</baseCost>
+        <baseCost>350</baseCost>
         <techLevel>Industrial</techLevel>
         <prerequisites>
             <li>HelodSteamEngine</li>
@@ -141,7 +141,7 @@
         <defName>HelodTelegraph</defName>
         <label>The Victorian internet</label>
         <description>Carries coded messages over wires using Morse signals.</description>
-        <baseCost>300</baseCost>
+        <baseCost>200</baseCost>
         <techLevel>Industrial</techLevel>
         <prerequisites>
             <li>HelodPrimaryCell</li>
@@ -187,7 +187,7 @@
         <defName>HelodBreechLoadingGun</defName>
         <label>Loading from the back</label>
         <description>Develops firearms loaded through the rear of the barrel rather than through the muzzle.</description>
-        <baseCost>500</baseCost>
+        <baseCost>300</baseCost>
         <techLevel>Industrial</techLevel>
         <prerequisites>
             <li>HelodLineShaft</li>
@@ -201,7 +201,7 @@
         <defName>HelodIronMaking</defName>
         <label>The Bones of the Machine</label>
         <description>Unlocks the basic processes needed to smelt and refine iron for frontier industry.</description>
-        <baseCost>300</baseCost>
+        <baseCost>200</baseCost>
         <techLevel>Industrial</techLevel>
         <prerequisites>
             <li>HelodMechanicalEngineering</li>
@@ -464,6 +464,7 @@
         <prerequisites>
             <li>HelodBasicElectronics</li>
             <li>HelodBasicMotor</li>
+                    <li>HelodGreatWarTech</li>
         </prerequisites>
         <tab>HelodTechTab</tab>
         <researchViewX>9</researchViewX>
@@ -653,6 +654,7 @@ Develops the M1902 saber and service dress.</description>
         <techLevel>Industrial</techLevel>
         <prerequisites>
             <li>HelodWireless</li>
+                    <li>HelodColdWarTech</li>
         </prerequisites>
         <tab>HelodTechTab</tab>
         <researchViewX>13</researchViewX>
@@ -728,6 +730,7 @@ Develops the M1902 saber and service dress.</description>
         <techLevel>Industrial</techLevel>
         <prerequisites>
             <li>HelodRespectForPatrioticMartyrs</li>
+                    <li>HelodHighElectronics</li>
         </prerequisites>
         <tab>HelodTechTab</tab>
         <researchViewX>13</researchViewX>

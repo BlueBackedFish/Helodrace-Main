@@ -59,11 +59,11 @@
   <HD_Raven_Recall_Desc>Fly the RQ-11 back to its operator, who catches it.</HD_Raven_Recall_Desc>
   <HD_Raven_BatteryFlat>An RQ-11 Raven's battery has run flat. It is gliding down.</HD_Raven_BatteryFlat>
   <HD_Mq1_Hellfire_Label>Hellfire ({0})</HD_Mq1_Hellfire_Label>
-  <HD_Mq1_Hellfire_Desc>Fire an AGM-114 Hellfire at a target. The drone lines up and launches when the target is {0}–{1} cells away and ahead of it. Choosing a laser spot, or a point next to one, attacks what the spot marks: an AGM-114K then rides that ground laser and keeps homing even if the MQ-1 is lost, as long as the spot stays on.</HD_Mq1_Hellfire_Desc>
+  <HD_Mq1_Hellfire_Desc>Fire an AGM-114 Hellfire at a target. The drone lines up and launches when the target is {0}–{1} cells away and ahead of it. Choosing a laser spot, or a point next to one, attacks what the spot marks: an AGM-114K then rides that ground laser and keeps homing even if the MQ-1C is lost, as long as the spot stays on.</HD_Mq1_Hellfire_Desc>
   <HD_Mq1_NoHellfire>No Hellfire missiles left.</HD_Mq1_NoHellfire>
   <HD_Mq1_Hellfires>Hellfire rails: {0}</HD_Mq1_Hellfires>
   <HD_Mq1_Return_Label>Return and land</HD_Mq1_Return_Label>
-  <HD_Mq1_Return_Desc>Fly the MQ-1 back to its parking spot, line it up and land it there. Over another map, it first flies back across the world.</HD_Mq1_Return_Desc>
+  <HD_Mq1_Return_Desc>Fly the MQ-1C back to its parking spot, line it up and land it there. Over another map, it first flies back across the world.</HD_Mq1_Return_Desc>
   <HD_Mq1_EnduranceOut>The MQ-1C Gray Eagle is low on fuel and is returning to land.</HD_Mq1_EnduranceOut>
   <HD_FpvModule_None>no module</HD_FpvModule_None>
   <HD_FpvModule_Heat>HEAT</HD_FpvModule_Heat>
@@ -77,7 +77,7 @@
   <HD_FpvModule_NoneNearby>No {0} module within {1} cells.</HD_FpvModule_NoneNearby>
   <HD_FpvFiber_Fit_Label>Fit fiber spool</HD_FpvFiber_Fit_Label>
   <HD_FpvFiber_Remove_Label>Remove fiber spool</HD_FpvFiber_Remove_Label>
-  <HD_FpvFiber_Desc>Fit or remove a fiber-optic spool from items within {0} cells. The drone pays the glass thread out behind it along the path it flies, and the fiber is spent on each flight. A drone trailing fiber cannot go on a long-range recon.</HD_FpvFiber_Desc>
+  <HD_FpvFiber_Desc>Fit or remove a fiber-optic spool from items within {0} cells. The drone pays the glass thread out behind it along the path it flies, and the fiber is spent on each flight. A drone trailing fiber cannot go on an expedition.</HD_FpvFiber_Desc>
   <HD_FpvFiber_None>No fiber-optic spool within {0} cells.</HD_FpvFiber_None>
   <HD_FpvDrop_Load_Label>Load mortar round</HD_FpvDrop_Load_Label>
   <HD_FpvDrop_Load_Desc>Load one 40–60 mm round with an explosive or gas filling (a 60mm mortar shell or a 40mm grenade) from items within {0} cells onto the drop release.</HD_FpvDrop_Load_Desc>
@@ -123,7 +123,7 @@
   <HD_Mq1_NoComputer>Needs a powered computer on this map to fly it.</HD_Mq1_NoComputer>
   <HD_Mq1_NoFuel>Not enough fuel to fly.</HD_Mq1_NoFuel>
   <HD_Mq1_LoadHellfire_Label>Load Hellfire ({0}/{1})</HD_Mq1_LoadHellfire_Label>
-  <HD_Mq1_LoadHellfire_Desc>Choose a Hellfire type and load missiles of it lying within {0} cells onto the free wing rails, up to {1}. AGM-114K homes on a laser: on the MQ-1's own, which needs the aircraft to stay in the air until it strikes, or on a ground laser spot it was fired at, which must stay on; AGM-114L has its own radar and needs nothing once fired. Rails fire in the order they were loaded.</HD_Mq1_LoadHellfire_Desc>
+  <HD_Mq1_LoadHellfire_Desc>Choose a Hellfire type and load missiles of it lying within {0} cells onto the free wing rails, up to {1}. AGM-114K homes on a laser: on the MQ-1C's own, which needs the aircraft to stay in the air until it strikes, or on a ground laser spot it was fired at, which must stay on; AGM-114L has its own radar and needs nothing once fired. Rails fire in the order they were loaded.</HD_Mq1_LoadHellfire_Desc>
   <HD_Mq1_HellfireOption>{0} ({1} nearby)</HD_Mq1_HellfireOption>
   <HD_Mq1_HellfireFull>All four rails are loaded.</HD_Mq1_HellfireFull>
   <HD_Mq1_UnloadHellfire_Label>Unload Hellfire</HD_Mq1_UnloadHellfire_Label>
@@ -131,7 +131,7 @@
   <HD_Mq1_NoHellfireNearby>No Hellfire missiles within {0} cells.</HD_Mq1_NoHellfireNearby>
   <HD_Mq1_Lost>An MQ-1C Gray Eagle ran out of fuel in the air and was lost.</HD_Mq1_Lost>
   <HD_Mq1_Expedition_Label>Expedition</HD_Mq1_Expedition_Label>
-  <HD_Mq1_Expedition_Desc>Send the MQ-1 to another place on the world: a map that is already open, such as another colony or a caravan's encounter, or a site or hostile settlement, whose map its arrival opens ahead of any caravan. It flies out over the map edge, crosses the world at {0} per tile and circles the centre of the map it reaches. It needs fuel for the way there, an hour over the target and the way home; the computer at home keeps flying it. Choose the home colony to fly it back.</HD_Mq1_Expedition_Desc>
+  <HD_Mq1_Expedition_Desc>Send the MQ-1C to another place on the world: a map that is already open, such as another colony or a caravan's encounter, or a site or hostile settlement, whose map its arrival opens ahead of any caravan. It flies out over the map edge, crosses the world at {0} per tile and circles the centre of the map it reaches. It needs fuel for the way there, an hour over the target and the way home; the computer at home keeps flying it. Choose the home colony to fly it back.</HD_Mq1_Expedition_Desc>
   <HD_Mq1_Expedition_NoTarget>Choose a colony, open map, site or hostile settlement on this layer.</HD_Mq1_Expedition_NoTarget>
   <HD_Mq1_Expedition_Here>The aircraft is already over this map.</HD_Mq1_Expedition_Here>
   <HD_Mq1_Expedition_NoMap>This place has no map to fly over.</HD_Mq1_Expedition_NoMap>
@@ -140,8 +140,8 @@
   <HD_Mq1_Expedition_Preload>Open the map on arrival</HD_Mq1_Expedition_Preload>
   <HD_Mq1_Expedition_Flight>Flight: {0} (fuel left {1})</HD_Mq1_Expedition_Flight>
   <HD_Mq1_Expedition_Inspect>Flying to {0}: {1} left</HD_Mq1_Expedition_Inspect>
-  <HD_Mq1_ShowAway_Label>Find MQ-1</HD_Mq1_ShowAway_Label>
-  <HD_Mq1_ShowAway_Desc>Select this station's MQ-1 where it is now, over another map or in the world. Its commands are there.</HD_Mq1_ShowAway_Desc>
+  <HD_Mq1_ShowAway_Label>Find MQ-1C</HD_Mq1_ShowAway_Label>
+  <HD_Mq1_ShowAway_Desc>Select this station's MQ-1C where it is now, over another map or in the world. Its commands are there.</HD_Mq1_ShowAway_Desc>
   <HD_Laser_Designate_Label>Lase target</HD_Laser_Designate_Label>
   <HD_Laser_Designate_Desc>Hold the laser designator's spot on a person, object or cell in sight. The spot stays on until it is lost from sight or other orders are given. Laser-guided close air support and AGM-114K Hellfires attack the spot.</HD_Laser_Designate_Desc>
   <HD_Laser_Stop_Label>Stop lasing</HD_Laser_Stop_Label>
@@ -160,7 +160,7 @@
   <HD_Acquire_OutOfRange>More than {0} cells from the device.</HD_Acquire_OutOfRange>
   <HD_Acquire_DroneNotReady>The drone cannot observe right now.</HD_Acquire_DroneNotReady>
   <HD_Acquire_CannotReachStation>Cannot reach the ground station.</HD_Acquire_CannotReachStation>
-  <HD_Acquire_NoStation>Needs a powered ground station computer on the MQ-1's home map.</HD_Acquire_NoStation>
+  <HD_Acquire_NoStation>Needs a powered ground station computer on the MQ-1C's home map.</HD_Acquire_NoStation>
   <HD_Acquire_Failed>{0} could not finish acquiring the target: {1}</HD_Acquire_Failed>
   <HD_Acquire_Done>{0} acquired the target. Quality: {1}.</HD_Acquire_Done>
   <!-- CQ-10B SnowGoose -->

@@ -232,22 +232,22 @@ internal static class Program
         var book = new CompanyDispatchBook();
         Check(book.TrySchedule(0, bank, new[] { 60000 }, false), "Financial caravan can be requested at game start");
         Check(book.CanRequest(0, shop), "Financial request does not block the commercial company");
-        Check(book.TrySchedule(0, shop, new[] { 120000 }, true), "Companies can be requested at the same tick with independent safe conduct");
+        Check(book.TrySchedule(0, shop, new[] { 90000 }, true), "Companies can be requested at the same tick with independent safe conduct");
         var financial = book.Schedule(bank[0]); var commercial = book.Schedule(shop[0]);
-        Check(financial.ArrivalTick == 60000 && commercial.ArrivalTick == 120000 && !financial.SafeConduct && commercial.SafeConduct,
+        Check(financial.ArrivalTick == 60000 && commercial.ArrivalTick == 90000 && !financial.SafeConduct && commercial.SafeConduct,
             "Each caravan retains its arrival and paid safe-conduct status");
         Check(!book.TrySchedule(1, both, new[] { 60000, 60000 }, false), "In-transit caravans cannot be requested twice");
         financial.Complete();
-        Check(!financial.CanRequest(239999) && financial.CanRequest(240000), "Arrival does not skip the exact four-day cooldown");
-        Check(commercial.Pending && commercial.ArrivalTick == 120000, "Completing one caravan does not change another");
+        Check(!financial.CanRequest(149999) && financial.CanRequest(150000), "Arrival does not skip the exact 2.5-day cooldown");
+        Check(commercial.Pending && commercial.ArrivalTick == 90000, "Completing one caravan does not change another");
         int before = financial.LastRequestTick;
-        Check(!book.TrySchedule(240000, both, new[] { 60000, 120000 }, false) && financial.LastRequestTick == before && !financial.Pending,
+        Check(!book.TrySchedule(150000, both, new[] { 60000, 90000 }, false) && financial.LastRequestTick == before && !financial.Pending,
             "A rejected combined request does not partially schedule or reset cooldowns");
         commercial.Complete();
-        Check(book.TrySchedule(240000, both, new[] { 60000, 120000 }, true), "Companies can be scheduled atomically after their cooldowns");
-        Check(financial.Retry(300000) && financial.ArrivalTick == 302500 && commercial.ArrivalTick == 360000,
+        Check(book.TrySchedule(150000, both, new[] { 60000, 90000 }, true), "Companies can be scheduled atomically after their cooldowns");
+        Check(financial.Retry(210000) && financial.ArrivalTick == 212500 && commercial.ArrivalTick == 240000,
             "One caravan retries after an hour without moving another arrival");
-        Check(!financial.Retry(480000) && !financial.Pending, "Impossible arrivals expire");
+        Check(!financial.Retry(300000) && !financial.Pending, "Impossible arrivals expire");
         var invalid = new CompanyDispatchBook();
         Check(!invalid.TrySchedule(0, Array.Empty<TelegraphCompany>(), Array.Empty<int>(), false), "Empty requests are rejected");
         Check(!invalid.TrySchedule(0, both, new[] { 60000, 59999 }, true) && !invalid.Schedule(bank[0]).Pending,
@@ -261,13 +261,13 @@ internal static class Program
         all.Schedule(TelegraphCompany.WhitmoreArms).Complete();
         Check(all.Schedule(TelegraphCompany.ContinentalPetroleum).Pending && all.Schedule(TelegraphCompany.NationalIndustrialCredit).Pending,
             "Completing the arms caravan does not clear petroleum or financial requests");
-        Check(!TelegraphTradeRules.CanRequest(49.5f, false, 1) && TelegraphTradeRules.CanRequest(50f, false, 1), "Non-hostile caravans require 50 financial reputation");
-        Check(!TelegraphTradeRules.CanRequest(79.5f, true, 1) && TelegraphTradeRules.CanRequest(80f, true, 1), "Hostile caravans require 80 financial reputation");
-        Check(TelegraphTradeRules.Cost(false, 2) == 0 && TelegraphTradeRules.Cost(true, 2) == 40, "Only hostile caravans charge 20 financial points per company");
-        Check(!TelegraphTradeRules.CanRequest(80f, true, 2) && TelegraphTradeRules.CanRequest(100f, true, 2),
+        Check(!TelegraphTradeRules.CanRequest(29.5f, false, 1) && TelegraphTradeRules.CanRequest(30f, false, 1), "Non-hostile caravans require 30 financial reputation");
+        Check(!TelegraphTradeRules.CanRequest(59.5f, true, 1) && TelegraphTradeRules.CanRequest(60f, true, 1), "Hostile caravans require 60 financial reputation");
+        Check(TelegraphTradeRules.Cost(false, 2) == 0 && TelegraphTradeRules.Cost(true, 2) == 30, "Only hostile caravans charge 15 financial points per company");
+        Check(!TelegraphTradeRules.CanRequest(60f, true, 2) && TelegraphTradeRules.CanRequest(75f, true, 2),
             "Combining requests cannot bypass the per-caravan hostile threshold");
-        Check(!TelegraphTradeRules.CanRequest(100f, true, 3), "A third hostile caravan cannot bypass the reduced balance");
-        Check(TelegraphTradeRules.CanRequest(50f, false, 4) && !TelegraphTradeRules.CanRequest(100f, false, 0), "Normal bulk requests preserve the 50-point threshold and reject zero selections");
+        Check(!TelegraphTradeRules.CanRequest(75f, true, 3), "A third hostile caravan cannot bypass the reduced balance");
+        Check(TelegraphTradeRules.CanRequest(30f, false, 4) && !TelegraphTradeRules.CanRequest(100f, false, 0), "Normal bulk requests preserve the 30-point threshold and reject zero selections");
     }
 
     private static void NewCaravanDefinitions()

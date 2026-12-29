@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <QuestScriptDef>
+    <defName>HD_Quest_WeaponTrial_Pt1</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Field Trial Pt. 1</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"Hey, got a gig for you. Whitmore needs field numbers for the army. First up is a Hodgkiss 11mm—an interim gun chambered in that old 11x59mmR anti-aircraft round. They want to test it on ground targets first before deciding whether to build a belt-fed version.\n\nSending the gun and ten 24-round strips. Set it up where raiders come through and drop five. Run dry or break it, I'll send more for a fee."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_WeaponTrial">
+      <equipment>
+        <HD_Building_M1914Hotchkiss>1</HD_Building_M1914Hotchkiss>
+      </equipment>
+      <ammunition>
+        <HD_11x59mmRMixedRound>240</HD_11x59mmRMixedRound>
+      </ammunition>
+      <objectives>
+        <li>
+          <label>Hostiles killed with the Hodgkiss</label>
+          <weapons>
+            <li>HD_Building_M1914Hotchkiss</li>
+            <li>HD_Gun_M1914Hotchkiss_TurretGun</li>
+          </weapons>
+          <count>5</count>
+        </li>
+      </objectives>
+      <rewardSilver>60</rewardSilver>
+      <rewardTrust>1</rewardTrust>
+      <usage>- Set it up facing the way the enemy will come. It covers 45° to the front. "Re-lay mount" turns the whole mount, and "Free traverse" allows all-round fire at lower accuracy.\n- It holds one strip of 24 rounds and does not fire empty. Keep the cartridges in a stockpile zone within 2 cells of the gun, and the gunner feeds in the next strip.\n- It needs a gunner. Select a colonist and right-click the gun to man it.\n- This cartridge cannot be made at the settlement. When the rounds run out or the gun is destroyed, replacements can be bought and the record is kept.</usage>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_WeaponTrial_Pt2</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Field Trial Pt. 2</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"Got your Hodgkiss numbers. Next up is an Auto-5 shotgun. Tired of guys getting dropped working a pump, so they want to see how fast a semi-auto clears a room up close.\n\nSending it over. Get in close and drop eight. Bring me the numbers and I'll pay up."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_WeaponTrial">
+      <equipment>
+        <HD_Gun_Auto5_Weapon>1</HD_Gun_Auto5_Weapon>
+      </equipment>
+      <objectives>
+        <li>
+          <label>Hostiles killed with the Auto-5</label>
+          <weapons>
+            <li>HD_Gun_Auto5_Weapon</li>
+          </weapons>
+          <count>8</count>
+        </li>
+      </objectives>
+      <rewardSilver>60</rewardSilver>
+      <rewardTrust>1</rewardTrust>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_WeaponTrial_Pt3</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Field Trial Pt. 3</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"Next is the M1941 rifle. Still fires .30-06, holds ten rounds, tops off mid-fight, and shoots tighter than an M1. They figured it's worth testing on a defending settlement against mechanoids.\n\nDrop five of them. If it doesn't hold up, pull back and write that down too. Lose the rifle and you're paying for the next one."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_WeaponTrial">
+      <equipment>
+        <HD_Gun_M1941_Weapon>1</HD_Gun_M1941_Weapon>
+      </equipment>
+      <objectives>
+        <li>
+          <label>Mechanoids killed with the M1941</label>
+          <weapons>
+            <li>HD_Gun_M1941_Weapon</li>
+          </weapons>
+          <target>Mechanoid</target>
+          <count>5</count>
+        </li>
+      </objectives>
+      <rewardSilver>80</rewardSilver>
+      <rewardTrust>2</rewardTrust>
+      <rewardItems>
+        <HD_ResearchDoc_Ordnance>1</HD_ResearchDoc_Ordnance>
+      </rewardItems>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_WeaponTrial_Pt4</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Field Trial Pt. 4</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"New toy's in—the M14. Army's tired of juggling rifles and squad automatics, so they're trying to roll everything into one 20-round rifle firing 7.62x51mm. Shorter cartridge, supposedly keeps the same reach and punch.\n\nGive it to your best shot and drop three past thirty paces. Don't fake the distance, they check."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_WeaponTrial">
+      <equipment>
+        <HD_Gun_M14_Weapon>1</HD_Gun_M14_Weapon>
+      </equipment>
+      <objectives>
+        <li>
+          <label>Hostiles killed with the M14 beyond 30 tiles</label>
+          <weapons>
+            <li>HD_Gun_M14_Weapon</li>
+          </weapons>
+          <beyondDistance>30</beyondDistance>
+          <count>3</count>
+        </li>
+      </objectives>
+      <rewardSilver>80</rewardSilver>
+      <rewardTrust>1</rewardTrust>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_WeaponTrial_Pt5</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Field Trial Pt. 5</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"Ammo test this time—9mm. The brass wants to ditch a perfectly good M1911 for the Hi-Power. More rounds and less kick, sure, though if you ask me it feels like a peashooter. Either way, they want proof 9mm puts a man down like .45.\n\nSending a Hi-Power, though any 9mm gun counts. Three kills within eight paces."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_WeaponTrial">
+      <equipment>
+        <HD_Gun_HiPower_Weapon>1</HD_Gun_HiPower_Weapon>
+      </equipment>
+      <objectives>
+        <li>
+          <label>Hostiles killed with 9mm within 8 tiles</label>
+          <weapons>
+            <li>HD_Gun_HiPower_Weapon</li>
+            <li>HD_Gun_P320_Weapon</li>
+            <li>HD_Gun_MP5_Weapon</li>
+          </weapons>
+          <projectiles>
+            <li>HD_Bullet_919M882_Proj</li>
+            <li>HD_Bullet_919GoldDot_Proj</li>
+            <li>HD_Bullet_919HST_Proj</li>
+            <li>HD_Bullet_919CriticalDuty_Proj</li>
+            <li>HD_Bullet_919AP_Proj</li>
+            <li>HD_Bullet_919JHP_Proj</li>
+            <li>HD_Bullet_919Tracer_Proj</li>
+          </projectiles>
+          <withinDistance>8</withinDistance>
+          <count>3</count>
+        </li>
+      </objectives>
+      <rewardSilver>80</rewardSilver>
+      <rewardTrust>2</rewardTrust>
+      <rewardItems>
+        <HD_ResearchDoc_Tactical>1</HD_ResearchDoc_Tactical>
+      </rewardItems>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_WeaponTrial_Pt6</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Field Trial Pt. 6</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"M67 grenades this time. The old pineapple ones split unevenly, so they scored these on the inside for better shrapnel.\n\nSending twelve. Don't even have to kill them—just mess up five bad enough they stay down. Watch your own people."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_WeaponTrial">
+      <ammunition>
+        <HD_Grenade_M67_Item>12</HD_Grenade_M67_Item>
+      </ammunition>
+      <objectives>
+        <li>
+          <label>Hostiles seriously harmed with the M67</label>
+          <weapons>
+            <li>HD_Grenade_M67_Item</li>
+          </weapons>
+          <seriousHarm>true</seriousHarm>
+          <count>5</count>
+        </li>
+      </objectives>
+      <rewardSilver>100</rewardSilver>
+      <rewardTrust>2</rewardTrust>
+      <rewardItems>
+        <HD_ResearchDoc_Chemistry>1</HD_ResearchDoc_Chemistry>
+      </rewardItems>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_WeaponTrial_Pt7</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Field Trial Pt. 7</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"Last one—the M79 launcher, testing 40x46mm grenades. They need something for the gap too far to throw and too close for a mortar.\n\nSending fifteen HE and ten armor-piercing rounds. Three people, two mechanoids. That wraps up everything from Whitmore. Good work."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_WeaponTrial">
+      <equipment>
+        <HD_Gun_M79_Weapon>1</HD_Gun_M79_Weapon>
+      </equipment>
+      <ammunition>
+        <HD_40mmM381HE_Round>15</HD_40mmM381HE_Round>
+        <HD_40mmM433HEDP_Round>10</HD_40mmM433HEDP_Round>
+      </ammunition>
+      <objectives>
+        <li>
+          <label>Humanlikes killed with the M79</label>
+          <weapons>
+            <li>HD_Gun_M79_Weapon</li>
+          </weapons>
+          <target>Humanlike</target>
+          <count>3</count>
+        </li>
+        <li>
+          <label>Mechanoids killed with the M79</label>
+          <weapons>
+            <li>HD_Gun_M79_Weapon</li>
+          </weapons>
+          <target>Mechanoid</target>
+          <count>2</count>
+        </li>
+      </objectives>
+      <rewardSilver>120</rewardSilver>
+      <rewardTrust>2</rewardTrust>
+    </root>
+  </QuestScriptDef>
+</Defs>

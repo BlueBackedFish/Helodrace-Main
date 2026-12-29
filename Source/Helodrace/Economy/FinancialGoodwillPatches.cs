@@ -12,7 +12,7 @@ namespace Helodrace.Economy
     public static class Patch_FinancialEconomicReward
     {
         [HarmonyPrefix]
-        public static bool Prefix(Faction __instance, Faction other, int goodwillChange, HistoryEventDef reason, ref float __state, ref bool __result)
+        public static bool Prefix(Faction __instance, Faction other, ref int goodwillChange, HistoryEventDef reason, ref float __state, ref bool __result)
         {
             __state = 0f;
             if (GameComponent_FinancialGoodwill.Current == null || other == null
@@ -21,7 +21,11 @@ namespace Helodrace.Economy
                 || !__instance.CanChangeGoodwillFor(other, goodwillChange)) return true;
             Faction recipient = __instance.IsPlayer ? other : __instance;
             if (!GameComponent_FinancialGoodwill.Supports(recipient)) return true;
-            __state = FinancialGoodwillRules.HalfReward(__instance.CalculateAdjustedGoodwillChange(other, goodwillChange));
+            bool isLow = recipient.def.defName == "HD_HelodCivilLowFaction";
+            if (isLow)
+                goodwillChange = FinancialGoodwillRules.LowDiplomaticBonus(goodwillChange);
+            int adjusted = __instance.CalculateAdjustedGoodwillChange(other, goodwillChange);
+            __state = isLow ? FinancialGoodwillRules.LowReward(adjusted) : FinancialGoodwillRules.HalfReward(adjusted);
             if (reason == HistoryEventDefOf.Traded && TradeSession.trader is Pawn trader
                 && trader.Faction == recipient && FinancialCaravanUtility.IsProtected(trader))
             {

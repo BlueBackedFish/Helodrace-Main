@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Contact_ContinentalPetroleum>Francesca Donato</HD_Contact_ContinentalPetroleum>
+  <HD_Contact_CentralHardwareSupply>Otto Lindgren</HD_Contact_CentralHardwareSupply>
+  <HD_Contact_NationalIndustrialCredit>Margaret Wells</HD_Contact_NationalIndustrialCredit>
+  <HD_Contact_WhitmoreArms>Ruth O'Connor</HD_Contact_WhitmoreArms>
+  <HD_Contact_HarringtonProtective>Raymond Cole</HD_Contact_HarringtonProtective>
+  <HD_Contact_RedwoodSurplus>Roy Campbell</HD_Contact_RedwoodSurplus>
+  <HD_ContactAlias_ContinentalPetroleum>The Jobber</HD_ContactAlias_ContinentalPetroleum>
+  <HD_ContactAlias_CentralHardwareSupply>The Ironmonger</HD_ContactAlias_CentralHardwareSupply>
+  <HD_ContactAlias_NationalIndustrialCredit>The Auditor</HD_ContactAlias_NationalIndustrialCredit>
+  <HD_ContactAlias_WhitmoreArms>The Gunsmith</HD_ContactAlias_WhitmoreArms>
+  <HD_ContactAlias_HarringtonProtective>The Doorman</HD_ContactAlias_HarringtonProtective>
+  <HD_ContactAlias_RedwoodSurplus>The Outfitter</HD_ContactAlias_RedwoodSurplus>
+  <HD_Company_Name_RedwoodSurplus>Redwood Surplus &amp; Outfitters</HD_Company_Name_RedwoodSurplus>
+  <HD_Company_RedwoodDesc>Frontier military surplus, workwear, and field kit broker run by Roy Campbell.</HD_Company_RedwoodDesc>
+  <HD_Company_Service_Redwood>Surplus clothing and field gear brokerage</HD_Company_Service_Redwood>
+  <HD_CompanyErrand_Client>{0}, of {1}</HD_CompanyErrand_Client>
+  <HD_CompanyErrand_Traded>Market value so far: {0} of {1} silver</HD_CompanyErrand_Traded>
+  <HD_CompanyErrand_Paid>Paid so far: {0} of {1} Sthaler</HD_CompanyErrand_Paid>
+  <HD_CompanyErrand_Trust>Company trust +{0}</HD_CompanyErrand_Trust>
+  <HD_Questline_Cond_FrontierProgram>Enrolled in the Overseas Settlement Incentive Program</HD_Questline_Cond_FrontierProgram>
+  <HD_Questline_StepNeedsCompany>Waiting to do business with: {0}</HD_Questline_StepNeedsCompany>
+  <HD_Courier_Coming>Couriers from the Straw Boss are on their way in with: {0}</HD_Courier_Coming>
+  <HD_Courier_Delivered>The couriers have set down their delivery.</HD_Courier_Delivered>
+  <HD_Courier_Waiting>The couriers are waiting for the enemies to leave before they set out with: {0}</HD_Courier_Waiting>
+  <HD_Courier_Collecting>Somebody from the Straw Boss is on the way in to collect {0} x{1}.</HD_Courier_Collecting>
+  <HD_Courier_Fleeing>The Straw Boss's people have met danger and are running.</HD_Courier_Fleeing>
+  <HD_Courier_Threat>Nobody will come while there are enemies on the map.</HD_Courier_Threat>
+  <HD_Courier_NoRoute>There is no safe way into the settlement.</HD_Courier_NoRoute>
+  <HD_OilRigGuard_SiteLabel>Continental Petroleum drilling site</HD_OilRigGuard_SiteLabel>
+  <HD_OilRigGuard_DispatchButton>Dispatch guards ({0})</HD_OilRigGuard_DispatchButton>
+  <HD_OilRigGuard_JumpButton>Jump to drilling site</HD_OilRigGuard_JumpButton>
+  <HD_OilRigGuard_ReturnButton>Return to colony</HD_OilRigGuard_ReturnButton>
+  <HD_OilRigGuard_ReadyLabel>Guard dispatch ready: {0}</HD_OilRigGuard_ReadyLabel>
+  <HD_OilRigGuard_ReadyText>Continental Petroleum is ready to receive {0} colonists for a {1}-day guard shift. Select who to send.</HD_OilRigGuard_ReadyText>
+  <HD_OilRigGuard_Dispatched>{0} colonists have departed for a {1}-day guard shift at the drilling site.</HD_OilRigGuard_Dispatched>
+  <HD_OilRigGuard_RaidLabel>Drilling site under attack: {0}</HD_OilRigGuard_RaidLabel>
+  <HD_OilRigGuard_RaidText>Raiders from {0} are attacking the Continental Petroleum drilling site! Take direct command of your guards and repel the attackers.{1}</HD_OilRigGuard_RaidText>
+  <HD_OilRigGuard_RaidWavesNote>\n\nScouts report a second wave of raiders is not far behind.</HD_OilRigGuard_RaidWavesNote>
+  <HD_OilRigGuard_NextWave>Enemy reinforcements are closing in on the drilling site!</HD_OilRigGuard_NextWave>
+  <HD_OilRigGuard_SecuredLabel>Drilling site secured: {0}</HD_OilRigGuard_SecuredLabel>
+  <HD_OilRigGuard_SecuredText>All attackers at the drilling site have been defeated. Tend any wounds and return your colonists to the settlement when ready.</HD_OilRigGuard_SecuredText>
+  <HD_OilRigGuard_Status_Awaiting>Awaiting dispatch: select {0} colonists from the letter or questline window.</HD_OilRigGuard_Status_Awaiting>
+  <HD_OilRigGuard_Status_OnDuty>Guards on duty ({0}): {1} remaining.</HD_OilRigGuard_Status_OnDuty>
+  <HD_OilRigGuard_Status_Encounter>Active raid at the drilling site — defeat all attackers.</HD_OilRigGuard_Status_Encounter>
+  <HD_OilRigGuard_Status_ReadyReturn>Drilling site secured — press 'Return to colony' when ready.</HD_OilRigGuard_Status_ReadyReturn>
+  <HD_OilRigGuard_Note_Quiet>Dispatched colonists are lent to Continental Petroleum and return automatically when the shift ends.</HD_OilRigGuard_Note_Quiet>
+  <HD_OilRigGuard_Note_Raid>Dispatched colonists should be well armed. If raiders attack, an encounter map opens and you control them directly.</HD_OilRigGuard_Note_Raid>
+  <HD_OilRigGuard_DialogTitle>Select {0} colonists to dispatch</HD_OilRigGuard_DialogTitle>
+  <HD_OilRigGuard_DialogCount>Selected: {0} / {1}</HD_OilRigGuard_DialogCount>
+  <HD_OilRigGuard_NotEnoughColonists>Need at least {0} healthy colonists capable of violence.</HD_OilRigGuard_NotEnoughColonists>
+  <HD_OilRigGuard_Confirm>Dispatch</HD_OilRigGuard_Confirm>
+  <HD_DebtGuard_SiteLabel>National Industrial Credit foreclosure site</HD_DebtGuard_SiteLabel>
+  <HD_Delivery_ArriveOption>Deliver hardware order</HD_Delivery_ArriveOption>
+  <HD_Delivery_ArriveReport>Delivering hardware order</HD_Delivery_ArriveReport>
+  <HD_Delivery_GoodsLine>Required goods: {0}</HD_Delivery_GoodsLine>
+  <HD_Delivery_Note>Form a caravan carrying the required goods and right-click the marked delivery point on the world map.</HD_Delivery_Note>
+  <HD_Delivery_MissingGoods>Missing required goods: {0}</HD_Delivery_MissingGoods>
+  <HD_Debt_ArriveOptionPt1>Collect overdue debt</HD_Debt_ArriveOptionPt1>
+  <HD_Debt_ArriveOptionPt2>Recover account ledger</HD_Debt_ArriveOptionPt2>
+  <HD_Debt_ArriveReport>Visiting debtor site</HD_Debt_ArriveReport>
+  <HD_Debt_CollectedProgress>Debt collected ({0}/{1}).</HD_Debt_CollectedProgress>
+  <HD_Debt_CollectedAll>All overdue debts have been collected.</HD_Debt_CollectedAll>
+  <HD_Debt_RecoveredQuiet>The depot was empty. Your caravan recovered the ledger without incident.</HD_Debt_RecoveredQuiet>
+  <HD_Debt_RefusalSiteLabel>Hostile debtor camp</HD_Debt_RefusalSiteLabel>
+  <HD_Debt_AmbushSiteLabel>Guarded debtor depot</HD_Debt_AmbushSiteLabel>
+  <HD_Debt_RefusalLabel>Payment refused: {0}</HD_Debt_RefusalLabel>
+  <HD_Debt_RefusalText>The debtor at the final collection point refused to pay and called in armed thugs from {0}! Defeat them to seize the overdue balance.</HD_Debt_RefusalText>
+  <HD_Debt_AmbushLabel>Depot guarded: {0}</HD_Debt_AmbushLabel>
+  <HD_Debt_AmbushText>The abandoned depot is not empty—hostiles from {0} are guarding the ledger! Clear them out to recover the books.</HD_Debt_AmbushText>
+  <HD_Debt_RefusalWon>The hostile debtors have been defeated and the overdue balance seized.</HD_Debt_RefusalWon>
+  <HD_Debt_AmbushWon>The depot is clear and the account ledger has been recovered.</HD_Debt_AmbushWon>
+  <HD_Debt_StatusProgress>Visited: {0}/{1}</HD_Debt_StatusProgress>
+  <HD_Debt_StatusCombat>Defeat all hostiles at the debtor site.</HD_Debt_StatusCombat>
+  <HD_Debt_NotePt1>Send an armed caravan to each marked collection point. The final stop may refuse to pay.</HD_Debt_NotePt1>
+  <HD_Debt_NotePt2>Send a caravan to the marked depot to recover the ledger. Bring weapons in case guards remain.</HD_Debt_NotePt2>
+  <HD_SettlementDelivery_ArriveOption>Deliver order: {0}</HD_SettlementDelivery_ArriveOption>
+  <HD_SettlementDelivery_ArriveReport>Delivering firearm order</HD_SettlementDelivery_ArriveReport>
+  <HD_SettlementDelivery_None>This caravan carries none of the accepted firearms: {0}</HD_SettlementDelivery_None>
+  <HD_SettlementDelivery_Partial>Delivered {0} firearms ({1}/{2}).</HD_SettlementDelivery_Partial>
+  <HD_SettlementDelivery_Progress>Delivered: {0}/{1}</HD_SettlementDelivery_Progress>
+  <HD_SettlementDelivery_Accepted>Accepted firearms: {0}</HD_SettlementDelivery_Accepted>
+  <HD_SettlementDelivery_Note>Deliver to any non-hostile Helod Mercantile Association settlement by caravan. Partial deliveries are accepted.</HD_SettlementDelivery_Note>
+  <HD_Harrington_EscortSiteLabel>Caravan ambush site</HD_Harrington_EscortSiteLabel>
+  <HD_Harrington_SettlementSiteLabel>Mercantile Association outpost under attack</HD_Harrington_SettlementSiteLabel>
+  <HD_Harrington_CannotTouchAllied>Cannot claim, deconstruct, or uninstall Mercantile Association structures.</HD_Harrington_CannotTouchAllied>
+  <HD_Harrington_Note_ProtectedSite>Your guards defend an allied Mercantile Association outpost. Allied structures cannot be claimed or deconstructed, and only your colonists' original gear returns with them.</HD_Harrington_Note_ProtectedSite>
+</LanguageData>

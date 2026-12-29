@@ -1,0 +1,1282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <QuestScriptDef>
+    <defName>HD_Quest_Contact_ContinentalPetroleum</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>true</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>false</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Lamps Before Supper</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"Francesca Donato, purchasing at Continental Petroleum. The Straw Boss tells me you have a still running.\n\nAsphalt is fine, but what the towns around here are actually short on is kerosene and diesel. I have three accounts waiting on deliveries. Sell eighty Sthaler's worth of either to our caravan. You'll get market rate, plus a bonus if you fill the order."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_CompanyErrand">
+      <company>ContinentalPetroleum</company>
+      <kind>Sell</kind>
+      <goods>
+        <li>HD_Kerosene</li>
+        <li>HD_Diesel</li>
+      </goods>
+      <amount>400</amount>
+      <rewardSilver>60</rewardSilver>
+      <rewardTrust>1</rewardTrust>
+      <objective>Sell kerosene or diesel to a Continental Petroleum caravan.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_Contact_CentralHardwareSupply</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>true</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>false</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Down to the Last Nail</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"Otto Lindgren, Central Hardware. The Straw Boss says you're worth dealing with. I take his recommendations with a grain of salt, so I'd rather see for myself.\n\nTrade eighty Sthaler's worth with our caravan—buying or selling, either counts. Just bring a proper list with exact counts and sizes. I have no patience for people asking for 'a few screws.' Do this cleanly and we'll keep doing business."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_CompanyErrand">
+      <company>CentralHardwareSupply</company>
+      <kind>Trade</kind>
+      <amount>400</amount>
+      <rewardSilver>60</rewardSilver>
+      <rewardTrust>1</rewardTrust>
+      <objective>Buy from or sell to a Central Hardware caravan.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_Contact_NationalIndustrialCredit</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>true</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>false</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->On Record</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"Margaret Wells, credit assessment at National Industrial Credit. I received the Straw Boss's recommendation, but we do not open credit lines on word of mouth alone.\n\nWhen our caravan visits, buy or sell eighty Sthaler's worth of gold or bonds. Exchanging silver and Sthaler does not count as a credit record. We need a real asset or bond transaction on the books before we can assess your settlement."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_CompanyErrand">
+      <company>NationalIndustrialCredit</company>
+      <kind>Trade</kind>
+      <amount>400</amount>
+      <rewardSilver>60</rewardSilver>
+      <rewardTrust>1</rewardTrust>
+      <objective>Trade gold or bonds with a National Industrial Credit caravan. Exchanging silver and Sthaler does not count.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_Contact_WhitmoreArms</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>true</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>false</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Hard of Hearing</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"O'Connor, Whitmore's back workshop. I read your Hodgkiss report. Feed jam on the strip, right? Thought so. The army never buys anything I prototype, so it's nice to see someone actually put rounds through it.\n\nHeard you've got a proper machine shop running. I'd rather inspect the work myself—sell eighty Sthaler's worth of guns to our caravan. I'll tear them down when they come back and see how clean your machining is."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_CompanyErrand">
+      <company>WhitmoreArms</company>
+      <kind>Sell</kind>
+      <rangedWeapons>true</rangedWeapons>
+      <amount>400</amount>
+      <rewardSilver>60</rewardSilver>
+      <rewardTrust>1</rewardTrust>
+      <objective>Sell guns to a Whitmore Arms caravan.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_Contact_HarringtonProtective</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>true</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>false</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->One Door</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"Cole, Harrington Protective.\n\nThe Straw Boss reports your perimeter is in order, but a manpower shortage is only a matter of time. Trial contract is six guards for five hundred Sthaler. Do not call us on a quiet day; call when hostiles are inbound. Once my personnel know your layout, future deployments will run without delay.\n\nPart of the fee is refunded on an initial contract. Review the terms and advise when required."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_CompanyErrand">
+      <company>HarringtonProtective</company>
+      <kind>Pay</kind>
+      <amount>500</amount>
+      <rewardSilver>200</rewardSilver>
+      <rewardTrust>1</rewardTrust>
+      <objective>Hire Harrington Protective's guards by telegraph or radio.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_OilRigGuard_1</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Night Shift Pt. 1</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Jobber here. One of our cable-tool rigs is short on night watchmen while our regular crew rotates out. Nothing's stirred out there lately, we just can't leave the site unguarded while the well's open.\n\nLend me [colonistCount] hands for [durationDays] days. Quiet shift, full pay, and I'll throw in some field dossiers from our engineers when they come back."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_OilRigGuard">
+      <company>ContinentalPetroleum</company>
+      <requiredColonists>2</requiredColonists>
+      <durationDays>4</durationDays>
+      <hasRaid>false</hasRaid>
+      <rewardSilver>60</rewardSilver>
+      <rewardTrust>1</rewardTrust>
+      <objective>Dispatch 2 colonists to guard the drilling site for 4 days.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_OilRigGuard_2</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Night Shift Pt. 2</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Jobber again. Thanks for covering the last shift. This time it's Rig Four, further out on the road. Our drivers spotted scouts hanging around the ridge, so send people who know how to shoot.\n\nI need [colonistCount] guards for [durationDays] days. If trouble shows up, they'll have to hold the rig themselves until it's clear. Pay's better this time, and I set aside extra research dossiers for you."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_OilRigGuard">
+      <company>ContinentalPetroleum</company>
+      <requiredColonists>3</requiredColonists>
+      <durationDays>5</durationDays>
+      <hasRaid>true</hasRaid>
+      <heavyRig>false</heavyRig>
+      <raidTriggerDay>2</raidTriggerDay>
+      <raidPoints>450</raidPoints>
+      <raidWaves>1</raidWaves>
+      <rewardSilver>100</rewardSilver>
+      <rewardTrust>2</rewardTrust>
+      <objective>Dispatch 3 armed colonists to guard Rig Four and repel any raid.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_OilRigGuard_3</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Night Shift Pt. 3</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Jobber. Word got out about our new rotary drill site, and the local raiders are planning a proper hit on the fuel stores. Harrington's tied up on another contract, so I'm calling you first.\n\nSend [colonistCount] of your best fighters for [durationDays] days. Expect more than one push. Keep the site standing and I'll make it worth your while with Sthaler and top standing with Continental."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_OilRigGuard">
+      <company>ContinentalPetroleum</company>
+      <requiredColonists>4</requiredColonists>
+      <durationDays>6</durationDays>
+      <hasRaid>true</hasRaid>
+      <heavyRig>true</heavyRig>
+      <raidTriggerDay>2.5</raidTriggerDay>
+      <raidPoints>800</raidPoints>
+      <raidWaves>2</raidWaves>
+      <rewardSilver>160</rewardSilver>
+      <rewardTrust>3</rewardTrust>
+      <objective>Dispatch 4 armed colonists to defend the rotary drill site against a heavy raid.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <!-- Central Hardware Supply: Backorder Pt.1~3 -->
+  <QuestScriptDef>
+    <defName>HD_Quest_Backorder_1</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Backorder Pt. 1</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Ironmonger here. One of our local haulers broke an axle, and I have a client waiting on basic stock near your road.\n\nLoad up [goodsList] and drop it at the marked delivery point. Count every piece before you leave. Deliver it intact and I'll send Sthaler and a pair of workshop dossiers."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_CaravanDelivery">
+      <company>CentralHardwareSupply</company>
+      <requiredGoods>
+        <Steel>150</Steel>
+        <HD_GeneralMachinePart>8</HD_GeneralMachinePart>
+      </requiredGoods>
+      <tileDistance>3~6</tileDistance>
+      <rewardSilver>70</rewardSilver>
+      <rewardTrust>1</rewardTrust>
+      <objective>Deliver the requested hardware stock to the marked delivery point by caravan.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_Backorder_2</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Backorder Pt. 2</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Ironmonger. The last drop arrived without a single piece missing, so I'm giving you the next one. A telegraph station up the line ran dry on cells and spare parts.\n\nDeliver [goodsList] to the drop-off point. Pay is better, and I'm adding two electrical manuals from our supplier."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_CaravanDelivery">
+      <company>CentralHardwareSupply</company>
+      <requiredGoods>
+        <HD_PrimaryCell>8</HD_PrimaryCell>
+        <ComponentIndustrial>6</ComponentIndustrial>
+      </requiredGoods>
+      <tileDistance>4~8</tileDistance>
+      <rewardSilver>100</rewardSilver>
+      <rewardTrust>2</rewardTrust>
+      <objective>Deliver primary cells and components to the marked delivery point by caravan.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_Backorder_3</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Backorder Pt. 3</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Ironmonger. Big workshop order backed up this month, and you're the closest outfit that can actually fill the list.\n\nHaul [goodsList] out to the regional drop-off point. Heavy load, so pack enough animals. Get it there on count and I'll pay well plus three technical dossiers."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_CaravanDelivery">
+      <company>CentralHardwareSupply</company>
+      <requiredGoods>
+        <Steel>250</Steel>
+        <HD_GeneralMachinePart>16</HD_GeneralMachinePart>
+        <HD_PrimaryCell>10</HD_PrimaryCell>
+      </requiredGoods>
+      <tileDistance>5~10</tileDistance>
+      <rewardSilver>150</rewardSilver>
+      <rewardTrust>3</rewardTrust>
+      <objective>Deliver the bulk industrial order to the regional delivery point by caravan.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <!-- National Industrial Credit: Bad Debt Pt.1~3 -->
+  <QuestScriptDef>
+    <defName>HD_Quest_BadDebt_1</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Bad Debt Pt. 1</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Auditor, National Industrial Credit. Three nearby accounts are past due and ignoring our notices.\n\nSend a caravan to all three collection points and collect what is owed. Most debtors pay when someone shows up in person, though the last account on the route may refuse. Bring armed escorts just in case."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_DebtCollection">
+      <company>NationalIndustrialCredit</company>
+      <pointCount>3</pointCount>
+      <isPart1>true</isPart1>
+      <combatChance>0.5</combatChance>
+      <raidPoints>380</raidPoints>
+      <tileDistance>2~6</tileDistance>
+      <rewardSilver>80</rewardSilver>
+      <rewardTrust>1</rewardTrust>
+      <objective>Visit all 3 nearby collection points by caravan to collect overdue debts.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_BadDebt_2</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Bad Debt Pt. 2</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Auditor. One of our defaulted borrowers cleared out overnight and left their account books at an outlying depot.\n\nSend a caravan to retrieve the ledger. The site should be empty, though squatters or leftover guards are always possible. Bring it back and I will issue payment and two tactical dossiers."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_DebtCollection">
+      <company>NationalIndustrialCredit</company>
+      <pointCount>1</pointCount>
+      <isPart1>false</isPart1>
+      <fallbackCombatChance>0.2</fallbackCombatChance>
+      <raidPoints>450</raidPoints>
+      <tileDistance>3~7</tileDistance>
+      <rewardSilver>100</rewardSilver>
+      <rewardTrust>2</rewardTrust>
+      <objective>Send a caravan to the abandoned depot and recover the debtor's ledger.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_BadDebt_3</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Bad Debt Pt. 3</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Auditor. We are foreclosing on a commercial storehouse and moving the collateral out over the next [durationDays] days. The former owner has hired gunmen to take it back.\n\nLend [colonistCount] armed colonists to hold the compound while our clerks clear the inventory. If the hired guns show up, repel them on site."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_OilRigGuard">
+      <company>NationalIndustrialCredit</company>
+      <requiredColonists>3</requiredColonists>
+      <durationDays>5</durationDays>
+      <hasRaid>true</hasRaid>
+      <heavyRig>false</heavyRig>
+      <isOilRig>false</isOilRig>
+      <raidTriggerDay>2</raidTriggerDay>
+      <raidPoints>550</raidPoints>
+      <raidWaves>1</raidWaves>
+      <rewardSilver>150</rewardSilver>
+      <rewardTrust>3</rewardTrust>
+      <objective>Dispatch 3 armed colonists for 5 days to guard the foreclosure site and repel attackers.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <!-- Whitmore Arms: Hunting Season Pt.1~3 -->
+  <QuestScriptDef>
+    <defName>HD_Quest_HuntingOrder_1</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Hunting Season Pt. 1</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Gunsmith here. The front office took too many sporting orders before winter, and my shop is buried in prototypes. I'm farming the frontier batch out to you.\n\nMake [requiredCount] frontier hunting guns—any mix of [weaponList]—and haul them to any Mercantile Association settlement. Get them off my back and I'll send Sthaler plus workshop dossiers."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_SettlementDelivery">
+      <company>WhitmoreArms</company>
+      <acceptedWeapons>
+        <li>HD_Gun_WinM1873_Weapon</li>
+        <li>HD_Gun_WinM1887_Weapon</li>
+        <li>HD_Gun_SprMThreeHigh_Weapon</li>
+      </acceptedWeapons>
+      <requiredCount>10</requiredCount>
+      <rewardSilver>120</rewardSilver>
+      <rewardTrust>1</rewardTrust>
+      <rewardItems>
+        <HD_ResearchDoc_Mechanical>1</HD_ResearchDoc_Mechanical>
+      </rewardItems>
+      <objective>Craft and deliver 10 lever-action or single-shot hunting guns to any Mercantile Association settlement.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_HuntingOrder_2</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Hunting Season Pt. 2</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Gunsmith again. The Association stores liked your machining on the last batch, so they asked for heavier sporting rifles and repeaters.\n\nPut together [requiredCount] guns—any mix of [weaponList]—and drop them off at any Mercantile Association settlement. Better pay this time, and more technical dossiers."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_SettlementDelivery">
+      <company>WhitmoreArms</company>
+      <acceptedWeapons>
+        <li>HD_Gun_KragJorgensen_Weapon</li>
+        <li>HD_Gun_M1897_Weapon</li>
+        <li>HD_Gun_Auto5_Weapon</li>
+      </acceptedWeapons>
+      <requiredCount>10</requiredCount>
+      <rewardSilver>180</rewardSilver>
+      <rewardTrust>2</rewardTrust>
+      <rewardItems>
+        <HD_ResearchDoc_Ordnance>1</HD_ResearchDoc_Ordnance>
+      </rewardItems>
+      <objective>Craft and deliver 10 older bolt-action rifles or repeating shotguns to any Mercantile Association settlement.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_HuntingOrder_3</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Hunting Season Pt. 3</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Gunsmith. Big sporting-goods contract came in from the Association towns for precision bolt-actions and pump shotguns, and my bench is still booked solid.\n\nTurn out [requiredCount] guns—any mix of [weaponList]—and deliver them to any Mercantile Association settlement. Fill the whole lot and I'll clear out a stack of ordnance and shop dossiers for you."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_SettlementDelivery">
+      <company>WhitmoreArms</company>
+      <acceptedWeapons>
+        <li>HD_Gun_M700_Weapon</li>
+        <li>HD_Gun_M870_Weapon</li>
+        <li>HD_Gun_M500_Weapon</li>
+      </acceptedWeapons>
+      <requiredCount>10</requiredCount>
+      <rewardSilver>240</rewardSilver>
+      <rewardTrust>3</rewardTrust>
+      <rewardItems>
+        <HD_ResearchDoc_Ordnance>1</HD_ResearchDoc_Ordnance>
+        <HD_ResearchDoc_Mechanical>1</HD_ResearchDoc_Mechanical>
+      </rewardItems>
+      <objective>Craft and deliver 10 precision bolt-action rifles or pump shotguns to any Mercantile Association settlement.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <!-- Harrington Protective: Filling the Line Pt.1~3 -->
+  <QuestScriptDef>
+    <defName>HD_Quest_Harrington_1</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Filling the Line Pt. 1</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Doorman here.\n\nTwo of my personnel are down with flu and unfit for duty. Requesting [colonistCount] replacements to hold a warehouse gate for [durationDays] days. Quiet sector. Complete the rotation without incident and you receive Sthaler plus contract standing."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_OilRigGuard">
+      <company>HarringtonProtective</company>
+      <requiredColonists>2</requiredColonists>
+      <durationDays>3</durationDays>
+      <hasRaid>false</hasRaid>
+      <isOilRig>false</isOilRig>
+      <siteStyle>Foreclosure</siteStyle>
+      <rewardSilver>80</rewardSilver>
+      <rewardTrust>1</rewardTrust>
+      <objective>Dispatch 2 colonists for 3 days of warehouse guard duty.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_Harrington_2</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Filling the Line Pt. 2</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Doorman here.\n\nWe have a merchant convoy transiting a hostile stretch of road. Requesting [colonistCount] armed personnel for [durationDays] days. If the column is ambushed, hold the perimeter until hostiles break. Full pay and contract standing upon safe return."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_OilRigGuard">
+      <company>HarringtonProtective</company>
+      <requiredColonists>3</requiredColonists>
+      <durationDays>4</durationDays>
+      <hasRaid>true</hasRaid>
+      <isOilRig>false</isOilRig>
+      <siteStyle>CaravanEscort</siteStyle>
+      <raidTriggerDay>2</raidTriggerDay>
+      <raidPoints>500</raidPoints>
+      <raidWaves>1</raidWaves>
+      <rewardSilver>120</rewardSilver>
+      <rewardTrust>2</rewardTrust>
+      <objective>Dispatch 3 armed colonists for 4 days of caravan escort duty and repel any ambush.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_Harrington_3</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Filling the Line Pt. 3</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Doorman here.\n\nScouts report a heavy raid inbound on a Mercantile Association outpost under our response contract. My teams are stretched thin. Requesting [colonistCount] armed fighters on standby for [durationDays] days. When the alert drops, deploy, hold the outpost alongside the locals, and leave all local property untouched. Full pay and contract standing on completion."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_OilRigGuard">
+      <company>HarringtonProtective</company>
+      <requiredColonists>4</requiredColonists>
+      <durationDays>5</durationDays>
+      <hasRaid>true</hasRaid>
+      <isOilRig>false</isOilRig>
+      <siteStyle>AlliedSettlement</siteStyle>
+      <protectAlliedSite>true</protectAlliedSite>
+      <raidTriggerDay>2</raidTriggerDay>
+      <raidPoints>850</raidPoints>
+      <raidWaves>2</raidWaves>
+      <rewardSilver>190</rewardSilver>
+      <rewardTrust>3</rewardTrust>
+      <objective>Dispatch 4 armed colonists on standby to defend a Mercantile Association outpost against a heavy raid.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <!-- Continental Pharma Division: Marco Donato (The Apothecary) -->
+  <QuestScriptDef>
+    <defName>HD_Quest_Pharma_1</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Field Medkits</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"Marco Donato, Continental's pharmaceutical division. My sister passed your name along. Her standard is whether the barrels match the invoice; mine is whether the medicine arrives clean and dry.\n\nOne of our outer drilling camps ran through its medkits. Pack [goodsList] and deliver them to the marked depot. Keep it sealed on the road and I'll send Sthaler and put in a good word."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_CaravanDelivery">
+      <company>ContinentalPetroleum</company>
+      <requiredGoods>
+        <li>
+          <thingDef>MedicineIndustrial</thingDef>
+          <count>12</count>
+        </li>
+        <li>
+          <thingDef>MedicineHerbal</thingDef>
+          <count>15</count>
+        </li>
+      </requiredGoods>
+      <tileDistance>3~7</tileDistance>
+      <rewardSilver>70</rewardSilver>
+      <rewardTrust>1</rewardTrust>
+      <objective>Deliver industrial and herbal medicine by caravan to the marked Continental depot.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_Pharma_2</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Fever Ward</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Apothecary. That last shipment held up fine—my sister wasn't exaggerating for once.\n\nSeasonal fever hit one of our outer rigs and half the crew is flat on their backs. I need [colonistCount] extra hands for [durationDays] days to hand out doses and keep the ward clean. Quiet post, no fighting expected. Sthaler and company standing when they get back."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_OilRigGuard">
+      <company>ContinentalPetroleum</company>
+      <requiredColonists>2</requiredColonists>
+      <durationDays>4</durationDays>
+      <hasRaid>false</hasRaid>
+      <isOilRig>true</isOilRig>
+      <rewardSilver>90</rewardSilver>
+      <rewardTrust>2</rewardTrust>
+      <objective>Dispatch 2 colonists for 4 days to assist the fever ward at an outer oil camp.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_Pharma_3</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Broken Vials</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Apothecary. A wagon carrying a month's worth of distilled reagents broke an axle at our outer rig, and word travels fast among local raiders when medicine is sitting in the open.\n\nSend [colonistCount] armed colonists for [durationDays] days until my replacement wagon clears the crates out. If raiders show up, hold the crates intact. Good pay and company standing."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_OilRigGuard">
+      <company>ContinentalPetroleum</company>
+      <requiredColonists>3</requiredColonists>
+      <durationDays>4</durationDays>
+      <hasRaid>true</hasRaid>
+      <isOilRig>true</isOilRig>
+      <raidTriggerDay>2</raidTriggerDay>
+      <raidPoints>450</raidPoints>
+      <raidWaves>1</raidWaves>
+      <rewardSilver>120</rewardSilver>
+      <rewardTrust>3</rewardTrust>
+      <objective>Dispatch 3 armed colonists for 4 days to guard a stranded reagent shipment and repel raiders.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_Pharma_4</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Off-Hours Formula</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Apothecary. Company business is settled for now—this one is off my sister's books and strictly personal curiosity.\n\nI've been wondering what happens if you co-refine neutroamine with raw psychoid extract under controlled heat. Nothing to put on a Continental invoice, just bench work after hours. Bring [goodsList] to the drop-off point I marked. I'll pay out of my own pocket and throw in two chemistry dossiers."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_CaravanDelivery">
+      <company>ContinentalPetroleum</company>
+      <requiredGoods>
+        <li>
+          <thingDef>Neutroamine</thingDef>
+          <count>15</count>
+        </li>
+        <li>
+          <thingDef>PsychoidLeaves</thingDef>
+          <count>40</count>
+        </li>
+      </requiredGoods>
+      <tileDistance>3~7</tileDistance>
+      <rewardSilver>150</rewardSilver>
+      <rewardTrust>4</rewardTrust>
+      <rewardItems>
+        <HD_ResearchDoc_Chemistry>2</HD_ResearchDoc_Chemistry>
+      </rewardItems>
+      <objective>Deliver neutroamine and psychoid leaves by caravan to Marco's private drop-off point.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <!-- Continental Petroleum: Line Pressure (Francesca Donato / The Jobber) -->
+  <QuestScriptDef>
+    <defName>HD_Quest_Pipeline_1</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Dry Pumps</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"It's the Jobber. One of our outer booster pump stations burned through its fuel reserve because the supply wagon got stuck in mud.\n\nLoad [goodsList] onto a caravan and drop it at the marked pump station before the line loses pressure. Full pay plus company standing once the tanks are topped off."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_CaravanDelivery">
+      <company>ContinentalPetroleum</company>
+      <requiredGoods>
+        <li>
+          <thingDef>HD_Kerosene</thingDef>
+          <count>60</count>
+        </li>
+        <li>
+          <thingDef>HD_Diesel</thingDef>
+          <count>60</count>
+        </li>
+      </requiredGoods>
+      <tileDistance>3~7</tileDistance>
+      <rewardSilver>80</rewardSilver>
+      <rewardTrust>1</rewardTrust>
+      <objective>Deliver kerosene and diesel by caravan to the marked Continental pump station.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_Pipeline_2</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Split Pipe</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Jobber again. A joint on our feeder pipeline split open overnight, and the repair crew is sitting out there with nothing to seal it.\n\nHaul [goodsList] to the drop-off point by caravan so they can weld the sleeve and tar the seam. Good pay plus company standing when the line holds pressure."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_CaravanDelivery">
+      <company>ContinentalPetroleum</company>
+      <requiredGoods>
+        <li>
+          <thingDef>HD_Asphalt</thingDef>
+          <count>40</count>
+        </li>
+        <li>
+          <thingDef>Steel</thingDef>
+          <count>60</count>
+        </li>
+        <li>
+          <thingDef>ComponentIndustrial</thingDef>
+          <count>4</count>
+        </li>
+      </requiredGoods>
+      <tileDistance>3~8</tileDistance>
+      <rewardSilver>110</rewardSilver>
+      <rewardTrust>2</rewardTrust>
+      <objective>Deliver asphalt, steel, and components by caravan to the ruptured pipeline drop-off.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_Pipeline_3</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Stranded Tanker</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"It's the Jobber. Our main fuel tanker wagon threw a wheel on the outer road, and local raiders already spotted the drums sitting out in the open.\n\nLend me [colonistCount] armed fighters for [durationDays] days until our relief convoy can siphon the load out. If raiders move in, hold the tanker until they break. Top pay and company standing when it's done."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_OilRigGuard">
+      <company>ContinentalPetroleum</company>
+      <requiredColonists>3</requiredColonists>
+      <durationDays>4</durationDays>
+      <hasRaid>true</hasRaid>
+      <isOilRig>true</isOilRig>
+      <raidTriggerDay>2</raidTriggerDay>
+      <raidPoints>500</raidPoints>
+      <raidWaves>1</raidWaves>
+      <rewardSilver>150</rewardSilver>
+      <rewardTrust>3</rewardTrust>
+      <objective>Dispatch 3 armed colonists for 4 days to defend a stranded Continental fuel tanker against raiders.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <!-- Central Hardware: To Tolerance (Otto Lindgren / The Ironmonger) -->
+  <QuestScriptDef>
+    <defName>HD_Quest_ToTolerance_1</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Turned Parts</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Ironmonger. One of our machine-shop accounts needs spare stock cut to spec, and my own storeroom is short.\n\nLoad [goodsList] onto a caravan and drop them at the marked point. Check every piece before you pack it. Clean count gets you Sthaler plus two mechanical engineering dossiers."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_CaravanDelivery">
+      <company>CentralHardwareSupply</company>
+      <requiredGoods>
+        <li>
+          <thingDef>HD_CarbonSteel</thingDef>
+          <count>40</count>
+        </li>
+        <li>
+          <thingDef>HD_GeneralMachinePart</thingDef>
+          <count>8</count>
+        </li>
+      </requiredGoods>
+      <tileDistance>3~7</tileDistance>
+      <rewardSilver>90</rewardSilver>
+      <rewardTrust>1</rewardTrust>
+      <rewardItems>
+        <HD_ResearchDoc_Mechanical>2</HD_ResearchDoc_Mechanical>
+      </rewardItems>
+      <objective>Deliver carbon steel and general machine parts by caravan to Central Hardware's drop-off point.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_ToTolerance_2</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Shafts and Gears</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Ironmonger again. Your last lot measured clean, so I'm handing you a mill client's transmission order.\n\nHaul [goodsList] to the drop-off point by caravan. No bent shafts, no short counts. Fill the order and I'll send Sthaler and two mechanical dossiers."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_CaravanDelivery">
+      <company>CentralHardwareSupply</company>
+      <requiredGoods>
+        <li>
+          <thingDef>HD_Shaft</thingDef>
+          <count>6</count>
+        </li>
+        <li>
+          <thingDef>HD_GeneralMachinePart</thingDef>
+          <count>12</count>
+        </li>
+      </requiredGoods>
+      <tileDistance>3~8</tileDistance>
+      <rewardSilver>130</rewardSilver>
+      <rewardTrust>2</rewardTrust>
+      <rewardItems>
+        <HD_ResearchDoc_Mechanical>2</HD_ResearchDoc_Mechanical>
+      </rewardItems>
+      <objective>Deliver drive shafts and general machine parts by caravan to Central Hardware's drop-off point.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_ToTolerance_3</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Boiler Plate</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Ironmonger. Heavy steam-shop order came in for boiler plate and press spares—more than my regular suppliers can cover this quarter.\n\nDeliver [goodsList] to the drop-off point by caravan. Bring pack animals; it rides heavy. Exact tally gets you top Sthaler and three mechanical engineering dossiers."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_CaravanDelivery">
+      <company>CentralHardwareSupply</company>
+      <requiredGoods>
+        <li>
+          <thingDef>HD_UniformRolledSteelPlate</thingDef>
+          <count>12</count>
+        </li>
+        <li>
+          <thingDef>HD_PressComponent</thingDef>
+          <count>8</count>
+        </li>
+        <li>
+          <thingDef>ComponentIndustrial</thingDef>
+          <count>6</count>
+        </li>
+      </requiredGoods>
+      <tileDistance>4~8</tileDistance>
+      <rewardSilver>180</rewardSilver>
+      <rewardTrust>3</rewardTrust>
+      <rewardItems>
+        <HD_ResearchDoc_Mechanical>3</HD_ResearchDoc_Mechanical>
+      </rewardItems>
+      <objective>Deliver rolled steel plate, press components, and industrial components by caravan to Central Hardware's drop-off point.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <!-- Whitmore Arms: Shop Floor (Ruth O'Connor / The Gunsmith) -->
+  <QuestScriptDef>
+    <defName>HD_Quest_ShopFloor_1</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Barrel Stock</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Gunsmith here. I burned through my good steel bar stock turning test barrels, and the front office forgot to reorder.\n\nBring [goodsList] to the drop-off point I marked. Keep me from stalling out and I'll send Sthaler plus two mechanical dossiers from my workbench."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_CaravanDelivery">
+      <company>WhitmoreArms</company>
+      <requiredGoods>
+        <li>
+          <thingDef>HD_CarbonSteel</thingDef>
+          <count>50</count>
+        </li>
+        <li>
+          <thingDef>Steel</thingDef>
+          <count>120</count>
+        </li>
+      </requiredGoods>
+      <tileDistance>3~7</tileDistance>
+      <rewardSilver>90</rewardSilver>
+      <rewardTrust>1</rewardTrust>
+      <rewardItems>
+        <HD_ResearchDoc_Mechanical>2</HD_ResearchDoc_Mechanical>
+      </rewardItems>
+      <objective>Deliver carbon steel and steel stock by caravan to Whitmore's drop-off point.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_ShopFloor_2</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Press Spares</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Gunsmith. One of the overhead shafts in my back shop finally sheared, and the stamping press is spitting out cracked dies.\n\nHaul [goodsList] to the drop-off point by caravan so I can rebuild the bench. Good Sthaler and two mechanical engineering dossiers waiting on delivery."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_CaravanDelivery">
+      <company>WhitmoreArms</company>
+      <requiredGoods>
+        <li>
+          <thingDef>HD_PressComponent</thingDef>
+          <count>10</count>
+        </li>
+        <li>
+          <thingDef>HD_Shaft</thingDef>
+          <count>6</count>
+        </li>
+      </requiredGoods>
+      <tileDistance>3~8</tileDistance>
+      <rewardSilver>140</rewardSilver>
+      <rewardTrust>2</rewardTrust>
+      <rewardItems>
+        <HD_ResearchDoc_Mechanical>2</HD_ResearchDoc_Mechanical>
+      </rewardItems>
+      <objective>Deliver press components and drive shafts by caravan to Whitmore's drop-off point.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_ShopFloor_3</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Jigs and Fixtures</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Gunsmith. I'm retooling the whole back bench for tighter receiver tolerances, which means fresh jigs and plate stock.\n\nLoad [goodsList] onto a caravan and drop them at the marked point. Fill the whole list and I'll clear top Sthaler plus three mechanical dossiers."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_CaravanDelivery">
+      <company>WhitmoreArms</company>
+      <requiredGoods>
+        <li>
+          <thingDef>HD_GeneralMachinePart</thingDef>
+          <count>16</count>
+        </li>
+        <li>
+          <thingDef>HD_UniformRolledSteelPlate</thingDef>
+          <count>10</count>
+        </li>
+      </requiredGoods>
+      <tileDistance>4~8</tileDistance>
+      <rewardSilver>190</rewardSilver>
+      <rewardTrust>3</rewardTrust>
+      <rewardItems>
+        <HD_ResearchDoc_Mechanical>3</HD_ResearchDoc_Mechanical>
+      </rewardItems>
+      <objective>Deliver general machine parts and uniform rolled steel plate by caravan to Whitmore's drop-off point.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <!-- Redwood Surplus & Outfitters: Patch and Stitch (Roy Campbell / The Outfitter) -->
+  <QuestScriptDef>
+    <defName>HD_Quest_Redwood_1</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Bolt of Cloth</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"Roy Campbell, Redwood Surplus. If you're looking for brand-new tailoring, walk down the street—half my stock came out of an army warehouse. Still holds up in the dirt once I patch the seams.\n\nMy sewing yard is running low on patch stock. Bring [goodsList] to the drop-off point by caravan. Dry cloth, solid hides—deliver clean and I'll pay Sthaler and put your name on my books."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_CaravanDelivery">
+      <company>RedwoodSurplus</company>
+      <requiredGoods>
+        <li>
+          <thingDef>Cloth</thingDef>
+          <count>150</count>
+        </li>
+        <li>
+          <thingDef>Leather_Plain</thingDef>
+          <count>80</count>
+        </li>
+      </requiredGoods>
+      <tileDistance>3~7</tileDistance>
+      <rewardSilver>80</rewardSilver>
+      <rewardTrust>1</rewardTrust>
+      <objective>Deliver cloth and plainleather by caravan to Redwood Surplus's drop-off point.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_Redwood_2</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Mothballed Crates</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Outfitter here. I bought out an old surplus warehouse full of gas masks, wool coats, and webbing—trouble is, local scavengers have been sniffing around the yard since we broke the lock.\n\nLend me [colonistCount] armed colonists for [durationDays] days while my crew hauls the crates out. Keep the scavengers off the pallets and I'll pay well plus good standing."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_OilRigGuard">
+      <company>RedwoodSurplus</company>
+      <requiredColonists>3</requiredColonists>
+      <durationDays>4</durationDays>
+      <hasRaid>true</hasRaid>
+      <isOilRig>false</isOilRig>
+      <siteStyle>Foreclosure</siteStyle>
+      <raidTriggerDay>2</raidTriggerDay>
+      <raidPoints>450</raidPoints>
+      <raidWaves>1</raidWaves>
+      <rewardSilver>130</rewardSilver>
+      <rewardTrust>2</rewardTrust>
+      <objective>Dispatch 3 armed colonists for 4 days to guard Redwood's surplus warehouse clearance against raiders.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_Redwood_3</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Winter Issue</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Outfitter. Cold snap is coming and every settlement on the outer road wants lined coats, webbing, and vest plates before the snow hits.\n\nHaul [goodsList] to my drop-off point by caravan so I can finish the winter batch. Fill the whole order and you get top Sthaler, standing on my ledger, and a tactical manual I pulled out of an old officer's footlocker."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_CaravanDelivery">
+      <company>RedwoodSurplus</company>
+      <requiredGoods>
+        <li>
+          <thingDef>Cloth</thingDef>
+          <count>200</count>
+        </li>
+        <li>
+          <thingDef>Leather_Plain</thingDef>
+          <count>100</count>
+        </li>
+        <li>
+          <thingDef>Steel</thingDef>
+          <count>80</count>
+        </li>
+      </requiredGoods>
+      <tileDistance>4~8</tileDistance>
+      <rewardSilver>170</rewardSilver>
+      <rewardTrust>3</rewardTrust>
+      <rewardItems>
+        <HD_ResearchDoc_Tactical>1</HD_ResearchDoc_Tactical>
+      </rewardItems>
+      <objective>Deliver cloth, plainleather, and steel by caravan to Redwood Surplus's drop-off point.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_Redwood_Tainted</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Secondhand Cut</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Outfitter here. Half the settlers on the frontier won't touch dead men's coats, which suits me fine—once I boil the cloth, strip the brass buttons, and re-cut the panels, nobody can tell the difference.\n\nRound up any [requiredCount] pieces of tainted apparel after a fight and haul them to my drop-off point. Doesn't matter what kind. Sthaler and standing on my ledger once they're in."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_TaintedApparelDelivery">
+      <company>RedwoodSurplus</company>
+      <requiredCount>10</requiredCount>
+      <tileDistance>3~7</tileDistance>
+      <rewardSilver>90</rewardSilver>
+      <rewardTrust>2</rewardTrust>
+      <objective>Collect any 10 pieces of tainted apparel and deliver them by caravan to Redwood Surplus's drop-off point.</objective>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef>
+    <defName>HD_Quest_Redwood_M1Bulk</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>false</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>true</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Stamped by the Crate</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Outfitter. An Association militia garrison put in a rush order for [requiredCount] [productLabel]s, and my back room doesn't have a hydraulic press.\n\nI can ship you [materialCount] [materialLabel] at a steep discount (check your letters) so you aren't paying market steel rates. Press out [requiredCount] clean helmets and haul them to my drop-off point in batches or all at once. Big Sthaler, top standing, and a tactical manual on completion."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_DiscountedBulkOrder">
+      <company>RedwoodSurplus</company>
+      <targetProduct>HD_Apparel_GreatWarM1Helmet</targetProduct>
+      <requiredCount>50</requiredCount>
+      <discountMaterial>HD_UniformRolledSteelPlate</discountMaterial>
+      <discountMaterialCount>250</discountMaterialCount>
+      <discountPriceSilver>400</discountPriceSilver>
+      <tileDistance>3~8</tileDistance>
+      <rewardSilver>300</rewardSilver>
+      <rewardTrust>3</rewardTrust>
+      <rewardItems>
+        <HD_ResearchDoc_Tactical>1</HD_ResearchDoc_Tactical>
+      </rewardItems>
+      <objective>Buy discounted rolled steel plate if desired, craft 50 M1 helmets, and deliver them by caravan to Redwood Surplus.</objective>
+    </root>
+  </QuestScriptDef>
+</Defs>

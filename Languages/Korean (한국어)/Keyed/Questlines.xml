@@ -5,7 +5,10 @@
   <HD_QuestlineDesk_Open_Desc>퀘스트라인 그래프를 열어 연계 선행 관계, 해금 조건, 현재 진행 상황을 확인합니다.</HD_QuestlineDesk_Open_Desc>
 
   <HD_Questline_WindowTitle>퀘스트라인</HD_Questline_WindowTitle>
-  <HD_Questline_WindowSubtitle>퀘스트라인을 클릭하면 확대되어 진행 단계와 완료한 퀘스트를 확인할 수 있습니다. 배경을 드래그해 이동하세요.</HD_Questline_WindowSubtitle>
+  <HD_Questline_WindowSubtitle>퀘스트라인을 클릭하면 진행 단계를 확인할 수 있습니다. 드래그로 이동, 마우스 휠로 확대·축소하세요.</HD_Questline_WindowSubtitle>
+  <HD_Questline_ZoomReset>화면 초기화</HD_Questline_ZoomReset>
+  <HD_Questline_FogTitle>???</HD_Questline_FogTitle>
+  <HD_Questline_FogDesc>안개 너머의 퀘스트 — 앞선 단계를 진행하면 드러납니다.</HD_Questline_FogDesc>
   <HD_Questline_Empty>등록된 퀘스트라인이 없습니다.</HD_Questline_Empty>
   <HD_Questline_BackToOverview>← 전체 퀘스트라인</HD_Questline_BackToOverview>
   <HD_Questline_Breadcrumb>퀘스트라인  ›  {0}</HD_Questline_Breadcrumb>
@@ -48,6 +51,8 @@
   <HD_Questline_PreludeHeader>진입 단계</HD_Questline_PreludeHeader>
   <HD_Questline_BranchHint>서브 루트 중 하나를 완료하면 최종 보상이 해금됩니다.</HD_Questline_BranchHint>
   <HD_Questline_SubLinesFooter>서브 루트 {0}개 · 택1 완료</HD_Questline_SubLinesFooter>
+  <HD_Questline_ParallelLinesHint>각 인물마다 독립된 의뢰 라인이 진행됩니다.</HD_Questline_ParallelLinesHint>
+  <HD_Questline_ParallelLinesFooter>인물별 라인 {0}개</HD_Questline_ParallelLinesFooter>
   <HD_Questline_ActiveSubLineSummary>{0} — {1}</HD_Questline_ActiveSubLineSummary>
   <HD_Questline_ShortLineOpen>단축 라인 (즉시 개방)</HD_Questline_ShortLineOpen>
   <HD_Questline_SubLine_Low>상업조합 루트</HD_Questline_SubLine_Low>
@@ -63,6 +68,8 @@
   <HD_Questline_EntryConditionLabel>루트 진입 조건: {0}</HD_Questline_EntryConditionLabel>
   <HD_Questline_PrereqLink>← {0}</HD_Questline_PrereqLink>
   <HD_Questline_NextLink>{0} →</HD_Questline_NextLink>
+  <HD_Questline_StepLinkTo>다른 퀘스트라인으로 연계: {0}</HD_Questline_StepLinkTo>
+  <HD_Questline_StepLinkFrom>다른 퀘스트라인에서 연계됨: {0}</HD_Questline_StepLinkFrom>
   <HD_Questline_StepNumber>{0}단계</HD_Questline_StepNumber>
   <HD_Questline_NoConditions>선행 조건 없음 (상시 진행 가능).</HD_Questline_NoConditions>
   <HD_Questline_NoSteps>아직 기록된 단계가 없습니다.</HD_Questline_NoSteps>
@@ -83,6 +90,7 @@
 
   <HD_Questline_Cond_Prereq>선행 퀘스트라인 완료: {0}</HD_Questline_Cond_Prereq>
   <HD_Questline_Cond_PrereqAny>연계 퀘스트라인 중 하나 완료: {0}</HD_Questline_Cond_PrereqAny>
+  <HD_Questline_Cond_Step>선행 과제 완료: {0}</HD_Questline_Cond_Step>
   <HD_Questline_Cond_Research>연구 완료: {0}</HD_Questline_Cond_Research>
   <HD_Questline_Cond_Building>본거지 보유 건물: {0}</HD_Questline_Cond_Building>
   <HD_Questline_Cond_Power>정격 발전 용량 {0} W 초과 (현재: {1} W)</HD_Questline_Cond_Power>
@@ -90,6 +98,82 @@
   <HD_Questline_Cond_Wealth>기지 가치 {0} 이상 (현재: {1})</HD_Questline_Cond_Wealth>
   <HD_Questline_Cond_FactionGoodwill>{0} 우호도 {1} 이상 (현재: {2})</HD_Questline_Cond_FactionGoodwill>
   <HD_Questline_Cond_Intranet>베세니카 인트라넷 접속 권한 획득</HD_Questline_Cond_Intranet>
+  <HD_Questline_Cond_CompanyUnlocked>기업 해금: {0}</HD_Questline_Cond_CompanyUnlocked>
+  <HD_Questline_Cond_CompanyTrust>{0} 신뢰도 {1} 이상 (현재: {2})</HD_Questline_Cond_CompanyTrust>
+  <HD_Questline_Cond_CompanyBaseTrust>{0} 기준 신뢰도 {1} 이상 (현재: {2})</HD_Questline_Cond_CompanyBaseTrust>
+  <HD_Questline_Cond_CompanyActivityTrust>{0} 일반 신뢰도 변화값 {1} 이상 (현재: {2})</HD_Questline_Cond_CompanyActivityTrust>
+  <HD_Questline_StepRewardLine>단계 보상: {0}</HD_Questline_StepRewardLine>
+  <HD_Questline_Cond_StartDelay3h>시나리오 시작 후 3시간 경과</HD_Questline_Cond_StartDelay3h>
+
+  <HD_Questline_FP_PendingTrigger>개시까지 {0} 남음</HD_Questline_FP_PendingTrigger>
+  <HD_Questline_FP_UnlockReward>{0} 해금</HD_Questline_FP_UnlockReward>
+  <HD_Questline_FP_Education_Label>졸지 말고 들어</HD_Questline_FP_Education_Label>
+  <HD_Questline_FP_Education_Desc>출발 전에 받은 쪽지대로 BTX와 전신 회선비를 저장하고 작전 기획 책상을 놓습니다.</HD_Questline_FP_Education_Desc>
+  <HD_Questline_FP_OilInspection_Label>씹을 거리</HD_Questline_FP_OilInspection_Label>
+  <HD_Questline_FP_OilInspection_Desc>나프타와 가죽으로 무첨가 개껌을 만들고, 석유 생산 검사에 쓰도록 수거를 맡깁니다. 검사가 끝나면 돌려받습니다.</HD_Questline_FP_OilInspection_Desc>
+  <HD_Questline_FP_CommLink_Label>거기 누구 있나</HD_Questline_FP_CommLink_Label>
+  <HD_Questline_FP_CommLink_Desc>전신기를 짓고 상업조합 상인에게 맡겨 회선을 개통합니다. 무전기를 건설해도 됩니다.</HD_Questline_FP_CommLink_Desc>
+  <HD_Questline_FP_FireMission_Label>골치 아픈 이웃</HD_Questline_FP_FireMission_Label>
+  <HD_Questline_FP_FireMission_Desc>본거지 밖으로 정찰을 나가 그곳에서 박격포나 포병 사격을 한 차례 요청합니다.</HD_Questline_FP_FireMission_Desc>
+  <HD_Questline_FP_RefinedOrder_Label>검은 손</HD_Questline_FP_RefinedOrder_Label>
+  <HD_Questline_FP_RefinedOrder_Desc>콘티넨탈 석유회사의 상단을 요청해 주문받은 아스팔트와 나프타를 판매합니다.</HD_Questline_FP_RefinedOrder_Desc>
+  <HD_Questline_FP_Gunsmith_Label>쇳밥</HD_Questline_FP_Gunsmith_Label>
+  <HD_Questline_FP_Gunsmith_Desc>작업대에 연결된 생산 설비가 필요한 총기를 제작합니다.</HD_Questline_FP_Gunsmith_Desc>
+  <HD_Questline_FP_WeaponTrial_Label>시범 운용 Pt.1</HD_Questline_FP_WeaponTrial_Label>
+  <HD_Questline_FP_WeaponTrial_Desc>휘트모어가 첫 시범 운용에 지급하는 중기관총을 설치하고, 그 총으로 정착지를 방어합니다.</HD_Questline_FP_WeaponTrial_Desc>
+  <HD_Questline_FP_FinalRewardWaiting>모든 개척 과제 완료 시 인가</HD_Questline_FP_FinalRewardWaiting>
+  <HD_Questline_FP_DebtNote>채무 {0} 스탈러, 기한 {1} 남음</HD_Questline_FP_DebtNote>
+  <HD_Questline_FP_DebtOverdue>채무 연체: {0} 스탈러</HD_Questline_FP_DebtOverdue>
+  <HD_FrontierProgram_StartText>{0} 국외개척장려프로그램에 등록할 때 받은 쪽지가 짐에서 나왔습니다. 전신이나 무전이 정착지에 연결되기 전에 해 둘 일이 적혀 있습니다.\n\n첫 항목은 '{1}'입니다. 쪽지는 통신을 연결하는 일까지만 다루며, 이후 과제는 통신이 연결된 뒤 파이오니어의 코월스키가 직접 맡깁니다.</HD_FrontierProgram_StartText>
+  <HD_FrontierProgram_StartDebt>등록 서류에 적힌 정착 채무는 {0} 스탈러입니다. 이자는 없으며 상환 기한은 도착 후 {1}입니다. 모든 과제를 마치면 상업조합이 이 채무를 없애 줍니다.</HD_FrontierProgram_StartDebt>
+  <HD_FrontierProgram_StepDoneLabel>과제 완료: {0}</HD_FrontierProgram_StepDoneLabel>
+  <HD_FrontierProgram_StepDoneText>국외개척장려프로그램에 과제 '{0}'의 완료가 기록되었습니다.</HD_FrontierProgram_StepDoneText>
+  <HD_FrontierProgram_StepDoneRewardDoc>보상 발송: {0}</HD_FrontierProgram_StepDoneRewardDoc>
+  <HD_FrontierProgram_StepDoneUnlocks>이제 전신기와 무전기 연락처에서 이용할 수 있는 회사: {0}</HD_FrontierProgram_StepDoneUnlocks>
+  <HD_FrontierProgram_NextStepText>다음 과제: {0}\n{1}</HD_FrontierProgram_NextStepText>
+  <HD_FrontierProgram_AllDoneText>모든 과제를 마쳐 상업조합의 정식 개척지 인가를 받았습니다.</HD_FrontierProgram_AllDoneText>
+  <HD_FrontierProgram_DebtCancelled>남아 있던 정착 채무 {0} 스탈러가 소멸했습니다.</HD_FrontierProgram_DebtCancelled>
+  <HD_FrontierProgram_Status_Done>과제를 완료했습니다.</HD_FrontierProgram_Status_Done>
+  <HD_Questline_FP_ProgramOnly>국외개척장려프로그램 시나리오 전용</HD_Questline_FP_ProgramOnly>
+  <HD_Questline_Cond_ProgramScenario>도금시대 개척자들 또는 대전 참전용사들 시나리오</HD_Questline_Cond_ProgramScenario>
+  <HD_Questline_FP_OilInspection_Desc_Veterans>싣고 온 무첨가 개껌을 석유 생산 검사에 쓰도록 수거를 맡깁니다. 검사가 끝나면 돌려받습니다.</HD_Questline_FP_OilInspection_Desc_Veterans>
+  <HD_FrontierProgram_Note_Education_Veterans>암페타민에 중독된 정착민은 벤제드린이 없으면 금단 증상을 겪습니다.</HD_FrontierProgram_Note_Education_Veterans>
+  <HD_FrontierProgram_NoteDoneText>쪽지에 적힌 '{0}' 항목을 마쳤습니다.</HD_FrontierProgram_NoteDoneText>
+  <HD_Questline_NeedsCommLink>정착지의 전신 회선이나 무전기 연결 대기</HD_Questline_NeedsCommLink>
+  <HD_StrawBoss>십장</HD_StrawBoss>
+  <HD_StrawBoss_Note>코월스키, 출발 전에 받은 쪽지</HD_StrawBoss_Note>
+  <HD_QuestBrief_Client>의뢰인</HD_QuestBrief_Client>
+  <HD_QuestBrief_Goals>목표</HD_QuestBrief_Goals>
+  <HD_QuestBrief_Notes>참고</HD_QuestBrief_Notes>
+  <HD_QuestBrief_Rewards>보상</HD_QuestBrief_Rewards>
+  <HD_QuestBrief_Silver>{0} 스탈러</HD_QuestBrief_Silver>
+  <HD_Delivery_RewardSilver>{0} 스탈러</HD_Delivery_RewardSilver>
+  <HD_FrontierProgram_Goal_Education>저장 구역에 BTX 물품 보관(나프타, 무첨가 개껌 등): {0}\n저장 구역에 전신 회선 설치비 보관(스탈러): {1}\n{2} 건설: {3}</HD_FrontierProgram_Goal_Education>
+  <HD_FrontierProgram_Note_Education>헤로드는 3세부터 BTX를 섭취해야 합니다. 욕구가 30% 미만인 상태로 열흘이 지나면 사망합니다.\nBTX가 부족해진 정착민은 보관한 물품을 스스로 섭취합니다.\n상업조합의 첫 보급 상단은 일러도 도착 {0}일 뒤에 오며, 돈이나 팔 물건을 충분히 갖춘 정착지에만 들릅니다.\n퀘스트라인 화면은 {1}에서 엽니다.</HD_FrontierProgram_Note_Education>
+  <HD_FrontierProgram_Goal_CommLink>둘 중 하나: 본거지에 전신기를 건설하고, 방문한 상업조합 상인에게 회선 설치 맡기기({0} 스탈러)\n둘 중 하나: 본거지에 무전기 건설</HD_FrontierProgram_Goal_CommLink>
+  <HD_FrontierProgram_Note_CommLink>회선은 설치를 맡긴 뒤 2~3일이 지나면 개통됩니다.\n전신기에 필요한 연구: {0}. 무전기에 필요한 연구: {1}.\n전신기로 송신하려면 일차 전지가 필요합니다. 무전기는 전력만 사용합니다.\n다음 과제부터는 전신 회선이나 무전기가 연결되어 있어야 시작됩니다.</HD_FrontierProgram_Note_CommLink>
+  <HD_FrontierProgram_Goal_OilInspection>본거지에 {0} 보관: {1}/{2}\n준비되면 알림이나 퀘스트라인 화면에서 '수거 요청'을 누르기</HD_FrontierProgram_Goal_OilInspection>
+  <HD_FrontierProgram_Goal_OilInspectionRunning>제출한 {0}의 검사 대기</HD_FrontierProgram_Goal_OilInspectionRunning>
+  <HD_FrontierProgram_Note_OilInspection>수거인은 저장 구역이나 거주 구역에 있는 물품을 가져갑니다.\n지역에 적이 있으면 수거인이 오지 않습니다. 오는 길에 적을 만나면 달아나며, 다시 부를 수 있습니다.\n가져간 물품은 검사가 끝나면 돌려받습니다.</HD_FrontierProgram_Note_OilInspection>
+  <HD_FrontierProgram_Goal_RefinedOrder>전신기나 무전기로 콘티넨탈 석유회사 상단 요청: {0}\n상단에 아스팔트와 나프타 판매(시장 가치 기준 은): {1}/{2}</HD_FrontierProgram_Goal_RefinedOrder>
+  <HD_FrontierProgram_Note_RefinedOrder>여러 상단에 나누어 팔아도 됩니다.\n주문을 받은 동안에는 금융 우호도가 부족해도 콘티넨탈 상단을 부를 수 있습니다.</HD_FrontierProgram_Note_RefinedOrder>
+  <HD_FrontierProgram_Goal_Gunsmith>선삭이나 밀링처럼 작업대에 연결된 생산 설비가 필요한 총기 한 정 제작</HD_FrontierProgram_Goal_Gunsmith>
+  <HD_FrontierProgram_Goal_FireMission>SCR-300 무전기를 갖춘 정착민을 본거지가 아닌 맵으로 보내 박격포나 포병 사격 한 차례 요청</HD_FrontierProgram_Goal_FireMission>
+  <HD_FrontierProgram_Note_FireMission>상업조합의 105mm 포격과 계약한 전진기지의 포격을 모두 인정합니다.\n야영지가 사라졌다면 본거지가 아닌 다른 맵에서 요청해도 됩니다.</HD_FrontierProgram_Note_FireMission>
+  <HD_FrontierProgram_Reward_Debt>정착 채무 소멸</HD_FrontierProgram_Reward_Debt>
+  <HD_FrontierProgram_SampleRecipe>{0} 제작 장소: {1} (필요 연구: {2})</HD_FrontierProgram_SampleRecipe>
+  <HD_FrontierProgram_Goal_OilInspectionCollecting>수거인이 {0}을(를) 가지고 떠날 때까지 대기</HD_FrontierProgram_Goal_OilInspectionCollecting>
+  <HD_FrontierProgram_Collect>수거 요청: {0} {1}개</HD_FrontierProgram_Collect>
+  <HD_FrontierProgram_SamplesReadyLabel>수거 준비 완료: {0}</HD_FrontierProgram_SamplesReadyLabel>
+  <HD_FrontierProgram_SamplesReadyText>검사에 낼 {0} {1}개가 준비되었습니다. 십장에게 수거할 사람을 보내 달라고 할 수 있습니다.</HD_FrontierProgram_SamplesReadyText>
+  <HD_FrontierProgram_SamplesTaken>수거인이 {0} {1}개를 가지고 떠났습니다. 검사가 시작됩니다.</HD_FrontierProgram_SamplesTaken>
+  <HD_FrontierProgram_SamplesFailed>수거인이 {0}을(를) 가져가지 못했습니다. 퀘스트라인 화면에서 다시 부를 수 있습니다.</HD_FrontierProgram_SamplesFailed>
+  <HD_FrontierProgram_SamplesReturned>검사를 통과했습니다. 돌아오는 물품: {0} {1}개</HD_FrontierProgram_SamplesReturned>
+  <HD_FrontierProgram_InspectionLeft>검사 종료까지 {0}</HD_FrontierProgram_InspectionLeft>
+  <HD_FrontierProgram_InspectionLeftTip>검사가 끝나면 가져간 물품을 정착지로 돌려보냅니다.</HD_FrontierProgram_InspectionLeftTip>
+  <HD_FrontierProgram_Mark_Done>완료</HD_FrontierProgram_Mark_Done>
+  <HD_FrontierProgram_Mark_Open>미완료</HD_FrontierProgram_Mark_Open>
+  <HD_FrontierProgram_OrderPaid>정유 주문을 모두 납품했습니다. 장려금: {0} 스탈러.</HD_FrontierProgram_OrderPaid>
 
   <HD_Questline_HC_Watching>산업 신호 관측 중</HD_Questline_HC_Watching>
   <HD_Questline_HC_Contacted>정찰기 통과 확인</HD_Questline_HC_Contacted>
@@ -131,4 +215,77 @@
   <HD_Questline_Intranet_Locked>접속 권한 대기 중</HD_Questline_Intranet_Locked>
   <HD_Questline_Intranet_Step>인트라넷 접속</HD_Questline_Intranet_Step>
   <HD_Questline_Intranet_StepDesc>컴퓨터 단말기에서 이메일과 기업 웹사이트를 이용할 수 있게 됩니다.</HD_Questline_Intranet_StepDesc>
+  <HD_Questline_FP_Title_Veterans>명단에 끼워 넣은 이름</HD_Questline_FP_Title_Veterans>
+  <HD_Questline_FP_Summary_Veterans>국외개척장려프로그램은 젊고 몸 성한 사람만 뽑았지만, 장교 한 사람의 도움으로 명단에 이름이 올랐습니다. 파이오니어 해외용역회사는 똑같이 과제를 맡깁니다. 과제를 마칠수록 정착지와 거래하는 회사가 늘어나고, 모두 마치면 정착 채무가 사라집니다.</HD_Questline_FP_Summary_Veterans>
+
+  <!-- 국외개척장려프로그램 확장: 중반 동시 개방 과제 및 최종 실사단 방문 -->
+  <HD_Questline_GateHint>개방된 {2}개 과제 중 {1}개 완료 시 합류 ({0}/{1})</HD_Questline_GateHint>
+  <HD_Questline_FP_MidTasksSummary>현장 실적: {0}/{1} 완료</HD_Questline_FP_MidTasksSummary>
+  <HD_Questline_FP_Courier_Label>묻지 마</HD_Questline_FP_Courier_Label>
+  <HD_Questline_FP_Courier_Desc>십장이 내려보낸 약품 화물을 캐러밴으로 아무 헤로드 상업조합 정착지에 전달합니다.</HD_Questline_FP_Courier_Desc>
+  <HD_Questline_FP_Survey_Label>측량 말뚝</HD_Questline_FP_Survey_Label>
+  <HD_Questline_FP_Survey_Desc>표시된 외곽 측량 지점 2곳에 캐러밴을 보내 지질 기록을 남깁니다.</HD_Questline_FP_Survey_Desc>
+  <HD_Questline_FP_RelayRepair_Label>끊긴 전신선</HD_Questline_FP_RelayRepair_Label>
+  <HD_Questline_FP_RelayRepair_Desc>부품과 강철을 캐러밴으로 실어 가 고장 난 외곽 전신 중계소를 수리합니다.</HD_Questline_FP_RelayRepair_Desc>
+  <HD_Questline_FP_Inspection_Label>실사단 방문</HD_Questline_FP_Inspection_Label>
+  <HD_Questline_FP_Inspection_Desc>최종 인가 서명을 위해 방문한 상업조합 실사단을 이틀 동안 무사히 맞이합니다.</HD_Questline_FP_Inspection_Desc>
+  <HD_FrontierProgram_MidTasksOpened>중반 개척 과제 {1}건이 동시에 열렸습니다. 이 중 아무거나 {0}건을 마치면 최종 실사 단계로 넘어갑니다. (남은 과제도 원하면 마저 깨서 보수와 연구 문서를 받을 수 있습니다.)</HD_FrontierProgram_MidTasksOpened>
+  <HD_FrontierProgram_MidTaskProgress>개척 실적: {0}/{1} 완료. {1}건을 채우면 최종 실사가 시작됩니다.</HD_FrontierProgram_MidTaskProgress>
+  <HD_FrontierProgram_GateMet>개척 실적 기준을 충족했습니다 ({0}/{1}). 최종 실사 단계로 넘어갑니다.</HD_FrontierProgram_GateMet>
+
+  <HD_FrontierProgram_Goal_Courier>아무 상업조합 정착지에 {0} 전달: {1}/{2}</HD_FrontierProgram_Goal_Courier>
+  <HD_FrontierProgram_Note_Courier>화물은 과제 시작 시 정착지로 배달됩니다. 여러 번 나누어 전달할 수 있습니다.</HD_FrontierProgram_Note_Courier>
+  <HD_FrontierProgram_Courier_Gizmo>화물 전달 ({0} {1}개 남음)</HD_FrontierProgram_Courier_Gizmo>
+  <HD_FrontierProgram_Courier_GizmoDesc>{0}에 십장의 화물을 넘깁니다 ({1}/{2} 전달됨).</HD_FrontierProgram_Courier_GizmoDesc>
+  <HD_FrontierProgram_Courier_Missing>캐러밴에 전달할 {0}이(가) 없습니다 ({1}개 남음).</HD_FrontierProgram_Courier_Missing>
+  <HD_FrontierProgram_Courier_Progress>화물 일부 전달 완료: {0}/{1} ({2}개 남음).</HD_FrontierProgram_Courier_Progress>
+  <HD_FrontierProgram_Courier_Done>{0}에 화물을 모두 전달했습니다. {1} 스탈러를 받았습니다.</HD_FrontierProgram_Courier_Done>
+
+  <HD_FrontierProgram_Goal_Survey>표시된 외곽 측량 지점 방문 및 측량: {0}/{1}</HD_FrontierProgram_Goal_Survey>
+  <HD_FrontierProgram_Survey_Gizmo>측량 실시</HD_FrontierProgram_Survey_Gizmo>
+  <HD_FrontierProgram_Survey_GizmoDesc>이 지점에 말뚝을 박고 지질 기록을 남깁니다.</HD_FrontierProgram_Survey_GizmoDesc>
+  <HD_FrontierProgram_Survey_Report>외곽 지점 측량 중</HD_FrontierProgram_Survey_Report>
+  <HD_FrontierProgram_Survey_Progress>측량 기록 완료 ({0}/{1} 지점).</HD_FrontierProgram_Survey_Progress>
+  <HD_FrontierProgram_Survey_Done>모든 측량 지점을 조사했습니다. {0} 스탈러를 받았습니다.</HD_FrontierProgram_Survey_Done>
+
+  <HD_FrontierProgram_Goal_RelayRepair>캐러밴으로 {0}을(를) 가져가 고장 난 전신 중계소 수리</HD_FrontierProgram_Goal_RelayRepair>
+  <HD_FrontierProgram_Relay_Gizmo>중계소 수리</HD_FrontierProgram_Relay_Gizmo>
+  <HD_FrontierProgram_Relay_GizmoDesc>캐러밴의 부품과 강철을 사용해 외곽 전신 중계소를 복구합니다.</HD_FrontierProgram_Relay_GizmoDesc>
+  <HD_FrontierProgram_Relay_Report>전신 중계소 수리 중</HD_FrontierProgram_Relay_Report>
+  <HD_FrontierProgram_Relay_Done>전신 중계소를 복구했습니다. {0} 스탈러를 받았습니다.</HD_FrontierProgram_Relay_Done>
+
+  <HD_FrontierProgram_Goal_Inspection>상업조합 실사단 무사 체류 ({0}/{1}명 생존)\n남은 시간: {2}</HD_FrontierProgram_Goal_Inspection>
+  <HD_FrontierProgram_Inspection_Failed>상업조합 실사단이 전원 사망했습니다. 상황이 정리되면 십장이 실사를 다시 잡을 것입니다.</HD_FrontierProgram_Inspection_Failed>
+  <HD_FrontierProgram_GrudgeRaid_Label>원한에 찬 갱단 습격</HD_FrontierProgram_GrudgeRaid_Label>
+  <HD_FrontierProgram_GrudgeRaid_Text>상업조합 실사단에게 묵은 원한을 품은 무법자 갱단 {0}명이 실사단의 행적을 쫓아 정착지까지 들이닥쳤습니다!\n\n개인적인 보복을 벌이는 무법자들이므로, 이들을 격퇴해도 상업조합과의 우호도는 떨어지지 않습니다.</HD_FrontierProgram_GrudgeRaid_Text>
+
+  <HD_OutlawCamp_SpottedLabel>임시 갱단 정착지 출현</HD_OutlawCamp_SpottedLabel>
+  <HD_OutlawCamp_SpottedText>정착지 인근에 무법자 갱단이 임시 거점을 차렸다는 보고가 들어왔습니다. 이 거점은 약 {0}일 뒤에 철수할 것으로 보입니다.\n\n독자적으로 움직이는 무법자 갱단이므로, 거점을 소탕해도 상업조합과의 우호도는 떨어지지 않습니다.</HD_OutlawCamp_SpottedText>
+
+  <!-- 퀘스트라인 순차 해금 조건 -->
+  <HD_Questline_Cond_MinDays>정착지 경과 일수 {0}일 이상 (현재: {1}일)</HD_Questline_Cond_MinDays>
+  <HD_Questline_Cond_ProtectionEnded>헤로드 상업조합 60일 초기 보호 종료</HD_Questline_Cond_ProtectionEnded>
+
+  <!-- 레드우드 상회 특수 퀘스트 (유품 의류 수거 · 할인 자재 대량 생산) -->
+  <HD_Redwood_DeliverAction>레드우드 상회에 납품</HD_Redwood_DeliverAction>
+  <HD_Redwood_DeliverReport>레드우드 상회 납품 중</HD_Redwood_DeliverReport>
+  <HD_Redwood_TaintedGoal>캐러밴으로 아무 유품 의류 전달: {0}/{1}</HD_Redwood_TaintedGoal>
+  <HD_Redwood_TaintedGizmo>유품 의류 전달 ({0}벌 남음)</HD_Redwood_TaintedGizmo>
+  <HD_Redwood_TaintedGizmoDesc>캐러밴에 실린 유품 의류를 넘깁니다 ({0}/{1}벌 전달됨).</HD_Redwood_TaintedGizmoDesc>
+  <HD_Redwood_NoTaintedApparel>캐러밴에 전달할 유품 의류가 없습니다 ({0}벌 남음).</HD_Redwood_NoTaintedApparel>
+  <HD_Redwood_TaintedProgress>유품 의류 일부 전달: {0}/{1} ({2}벌 남음).</HD_Redwood_TaintedProgress>
+  <HD_Redwood_TaintedDone>유품 의류를 모두 전달했습니다. {0} 스탈러를 받았습니다.</HD_Redwood_TaintedDone>
+
+  <HD_Redwood_BulkGoal>{0} 제작 및 납품: {1}/{2}</HD_Redwood_BulkGoal>
+  <HD_Redwood_BulkNoteOffer>편지함에서 할인 자재({0} x{1}, 은 {2})를 구매해 제작에 쓸 수 있습니다.</HD_Redwood_BulkNoteOffer>
+  <HD_Redwood_BulkGizmo>{0} 납품 ({1}개 남음)</HD_Redwood_BulkGizmo>
+  <HD_Redwood_BulkGizmoDesc>제작한 {0}을(를) 납품합니다 ({1}/{2}개 전달됨).</HD_Redwood_BulkGizmoDesc>
+  <HD_Redwood_NoProducts>캐러밴에 납품할 깨끗한 {0}이(가) 없습니다 ({1}개 남음).</HD_Redwood_NoProducts>
+  <HD_Redwood_BulkProgress>{0} 일부 납품: {1}/{2} ({3}개 남음).</HD_Redwood_BulkProgress>
+  <HD_Redwood_BulkDone>{0} 대량 납품을 완료했습니다. {1} 스탈러를 받았습니다.</HD_Redwood_BulkDone>
+  <HD_Redwood_DiscountLetterLabel>할인 자재 공급: {0} x{1}</HD_Redwood_DiscountLetterLabel>
+  <HD_Redwood_DiscountLetterText>{0}에서 {4} {5}개 대량 제작을 지원하기 위해 {1} {2}개를 할인가(은 {3})에 1회 공급합니다.\n\n지금 바로 구매하거나 은화가 모일 때까지 보류해 둘 수 있습니다.</HD_Redwood_DiscountLetterText>
+  <HD_Redwood_DiscountBuyBtn>{0} x{1} 할인 구매 (은 {2})</HD_Redwood_DiscountBuyBtn>
+  <HD_Redwood_NotEnoughSilver>본거지에 은화가 부족합니다 (필요: 은 {0}).</HD_Redwood_NotEnoughSilver>
+  <HD_Redwood_DiscountBought>{0} x{1}을(를) 은 {2}에 구매했습니다. 곧 정착지로 배달됩니다.</HD_Redwood_DiscountBought>
 </LanguageData>

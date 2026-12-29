@@ -28,7 +28,7 @@
   <HD_HighContact_DebugPickLine>시작할 HIGH 접촉 라인</HD_HighContact_DebugPickLine>
   <HD_HighContact_DebugPickRoute>열 HIGH 접촉 경로</HD_HighContact_DebugPickRoute>
 
-  <HD_SettlementFireSupport_Label>포격 접근</HD_SettlementFireSupport_Label>
+  <HD_SettlementFireSupport_Label>포격 경보</HD_SettlementFireSupport_Label>
   <HD_SettlementFireSupport_Text>{0} 정착지의 수비대가 지평선 너머의 포대에 지원을 요청했습니다. 곧 우리 사람들이 모여 있는 곳에 {1}이(가) 떨어집니다.\n\n포대는 자기 편 사람이나 건물 가까이에는 쏘지 않습니다. 흩어지거나 수비대에 바짝 붙으십시오.</HD_SettlementFireSupport_Text>
   <HD_SettlementFireSupport_Message>{0} 포병이 다시 우리 사람들에게 포격합니다.</HD_SettlementFireSupport_Message>
 </LanguageData>

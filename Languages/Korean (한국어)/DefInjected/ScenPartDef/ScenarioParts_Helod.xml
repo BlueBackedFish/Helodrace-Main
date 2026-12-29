@@ -2,11 +2,12 @@
 <LanguageData>
   <HD_ResearchTechBaseline.label>중세 연구 기준</HD_ResearchTechBaseline.label>
   <HD_HelodResearchLinks.label>헤로드 연구 연결</HD_HelodResearchLinks.label>
-  <HD_HighContactLine.label>HIGH 접촉 라인</HD_HighContactLine.label>
+  <HD_HighContactLine.label>프로비던스 주 접촉 라인</HD_HighContactLine.label>
+  <HD_FrontierSettlementProgram.label>국외개척장려프로그램</HD_FrontierSettlementProgram.label>
   <HD_StarterSupplyCaravan.label>개척자 보급 상단</HD_StarterSupplyCaravan.label>
   <HD_CommercialUnionProtection.label>상업조합 1년 보호 협정</HD_CommercialUnionProtection.label>
   <HD_HelodStartingRelations.label>헤로드 초기 관계</HD_HelodStartingRelations.label>
   <HD_StartingLoan.label>시작 대출</HD_StartingLoan.label>
   <HD_StartingModularWeapon.label>구성된 무기로 시작</HD_StartingModularWeapon.label>
-  <HD_XenotypeForcedHediff.label>종족 한정 강제 건강 상태</HD_XenotypeForcedHediff.label>
+  <HD_XenotypeForcedHediff.label>제노타입 한정 강제 건강 상태</HD_XenotypeForcedHediff.label>
 </LanguageData>

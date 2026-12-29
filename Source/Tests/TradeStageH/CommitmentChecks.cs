@@ -67,9 +67,10 @@ public sealed partial class Checks
             TradeSession.deal.UpdateCurrencyCount(); Check(TradeSession.deal.TryExecute(out bool traded) && traded, "Actual currency exchange executes"); TradeSession.Close();
             Check(Math.Abs(c.Turnover - value) < .01f, "Sthaler/silver exchange contributes zero goods turnover");
             TradeSession.SetupWith(c.Merchant, actor, true);
-            var silver = TradeSession.deal.AllTradeables.First(t => t.ThingDef == ThingDefOf.Silver && t.CountHeldBy(Transactor.Colony) > 0); silver.AdjustTo(100);
+            var silver = TradeSession.deal.AllTradeables.First(t => t.ThingDef == ThingDefOf.Silver && t.CountHeldBy(Transactor.Colony) > 0); silver.AdjustTo(-100);
             Check(TradeSession.deal.TryExecute(out _), "Actual gift executes"); TradeSession.Close();
-            Check(Math.Abs(c.Turnover - value) < .01f, "Gifts do not satisfy contract");
+            Check(c.Turnover > value, "Gifts count toward commitment turnover");
+            value = c.Turnover;
             Save(4); yield return 1; yield break;
         }
         var loaded = Companies.ActiveCommitment(Hardware);

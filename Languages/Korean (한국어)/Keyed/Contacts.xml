@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Contact_ContinentalPetroleum>프란체스카 도나토</HD_Contact_ContinentalPetroleum>
+  <HD_Contact_CentralHardwareSupply>오토 린드그렌</HD_Contact_CentralHardwareSupply>
+  <HD_Contact_NationalIndustrialCredit>마거릿 웰스</HD_Contact_NationalIndustrialCredit>
+  <HD_Contact_WhitmoreArms>루스 오코너</HD_Contact_WhitmoreArms>
+  <HD_Contact_HarringtonProtective>레이먼드 콜</HD_Contact_HarringtonProtective>
+  <HD_Contact_RedwoodSurplus>로이 캠벨</HD_Contact_RedwoodSurplus>
+  <HD_ContactAlias_ContinentalPetroleum>유류상</HD_ContactAlias_ContinentalPetroleum>
+  <HD_ContactAlias_CentralHardwareSupply>철물상</HD_ContactAlias_CentralHardwareSupply>
+  <HD_ContactAlias_NationalIndustrialCredit>심사관</HD_ContactAlias_NationalIndustrialCredit>
+  <HD_ContactAlias_WhitmoreArms>총기공</HD_ContactAlias_WhitmoreArms>
+  <HD_ContactAlias_HarringtonProtective>문지기</HD_ContactAlias_HarringtonProtective>
+  <HD_ContactAlias_RedwoodSurplus>군장상</HD_ContactAlias_RedwoodSurplus>
+  <HD_Company_Name_RedwoodSurplus>레드우드 피복·군장 상회</HD_Company_Name_RedwoodSurplus>
+  <HD_Company_RedwoodDesc>로이 캠벨이 운영하는 변경 군수 불하품·피복·야전 군장 잡화상입니다.</HD_Company_RedwoodDesc>
+  <HD_Company_Service_Redwood>군수 불하품·피복·야전 장구 중개</HD_Company_Service_Redwood>
+  <HD_CompanyErrand_Client>{0}, {1}</HD_CompanyErrand_Client>
+  <HD_CompanyErrand_Traded>지금까지 거래한 금액: 은 {0}/{1}</HD_CompanyErrand_Traded>
+  <HD_CompanyErrand_Paid>지금까지 지불한 금액: {0}/{1} 스탈러</HD_CompanyErrand_Paid>
+  <HD_CompanyErrand_Trust>회사 신뢰도 +{0}</HD_CompanyErrand_Trust>
+  <HD_Questline_Cond_FrontierProgram>국외개척장려프로그램 참가</HD_Questline_Cond_FrontierProgram>
+  <HD_Questline_StepNeedsCompany>거래 개시 대기: {0}</HD_Questline_StepNeedsCompany>
+  <HD_Courier_Coming>십장이 보낸 배달원이 오고 있습니다. 배달 물품: {0}</HD_Courier_Coming>
+  <HD_Courier_Delivered>배달원이 물건을 내려놓았습니다.</HD_Courier_Delivered>
+  <HD_Courier_Waiting>배달원이 적이 물러가기를 기다리고 있습니다. 배달 물품: {0}</HD_Courier_Waiting>
+  <HD_Courier_Collecting>십장이 보낸 수거인이 오고 있습니다. 수거 물품: {0} {1}개</HD_Courier_Collecting>
+  <HD_Courier_Fleeing>십장이 보낸 사람이 위험을 만나 달아나고 있습니다.</HD_Courier_Fleeing>
+  <HD_Courier_Threat>지역에 적이 있어 아무도 오려 하지 않습니다.</HD_Courier_Threat>
+  <HD_Courier_NoRoute>정착지까지 안전하게 올 수 있는 길이 없습니다.</HD_Courier_NoRoute>
+  <HD_OilRigGuard_SiteLabel>콘티넨탈 석유회사 시추시설</HD_OilRigGuard_SiteLabel>
+  <HD_OilRigGuard_DispatchButton>경비 인원 파병 ({0}명 선택)</HD_OilRigGuard_DispatchButton>
+  <HD_OilRigGuard_JumpButton>시추시설로 이동</HD_OilRigGuard_JumpButton>
+  <HD_OilRigGuard_ReturnButton>정착지로 귀환</HD_OilRigGuard_ReturnButton>
+  <HD_OilRigGuard_ReadyLabel>경비 파병 대기: {0}</HD_OilRigGuard_ReadyLabel>
+  <HD_OilRigGuard_ReadyText>콘티넨탈 석유회사 시추시설에 {0}명을 {1}일간 파병할 수 있습니다. 보낼 정착민을 선택하십시오.</HD_OilRigGuard_ReadyText>
+  <HD_OilRigGuard_Dispatched>정착민 {0}명이 {1}일간의 시추시설 경비 임무를 위해 출발했습니다.</HD_OilRigGuard_Dispatched>
+  <HD_OilRigGuard_RaidLabel>시추시설 습격: {0}</HD_OilRigGuard_RaidLabel>
+  <HD_OilRigGuard_RaidText>{0} 소속 습격대가 콘티넨탈 석유회사 시추시설을 공격하고 있습니다! 파병된 정착민들을 직접 지휘해 습격을 격퇴하십시오.{1}</HD_OilRigGuard_RaidText>
+  <HD_OilRigGuard_RaidWavesNote>\n\n정찰 보고에 따르면 뒤이어 추가 증원군이 접근 중입니다.</HD_OilRigGuard_RaidWavesNote>
+  <HD_OilRigGuard_NextWave>적 증원군이 시추시설로 접근하고 있습니다!</HD_OilRigGuard_NextWave>
+  <HD_OilRigGuard_SecuredLabel>시추시설 방어 성공: {0}</HD_OilRigGuard_SecuredLabel>
+  <HD_OilRigGuard_SecuredText>시추시설을 노린 습격대를 모두 격퇴했습니다. 부상자를 치료한 뒤 준비되면 정착지로 귀환하십시오.</HD_OilRigGuard_SecuredText>
+  <HD_OilRigGuard_Status_Awaiting>파병 대기 중: 알림 편지나 퀘스트라인 창에서 정착민 {0}명을 선택하십시오.</HD_OilRigGuard_Status_Awaiting>
+  <HD_OilRigGuard_Status_OnDuty>시추시설 경비 중 ({0}명): {1} 남음.</HD_OilRigGuard_Status_OnDuty>
+  <HD_OilRigGuard_Status_Encounter>시추시설 교전 중 — 모든 습격자를 격퇴하십시오.</HD_OilRigGuard_Status_Encounter>
+  <HD_OilRigGuard_Status_ReadyReturn>시추시설 안전 확보 — 준비되면 '정착지로 귀환'을 누르십시오.</HD_OilRigGuard_Status_ReadyReturn>
+  <HD_OilRigGuard_Note_Quiet>파병된 정착민은 임무 기간 동안 콘티넨탈 석유회사에 배속되며, 기간이 끝나면 자동으로 복귀합니다.</HD_OilRigGuard_Note_Quiet>
+  <HD_OilRigGuard_Note_Raid>파병 인원에게 무장을 잘 챙겨 주십시오. 습격이 발생하면 시추시설 맵이 열리며 직접 지휘해 방어합니다.</HD_OilRigGuard_Note_Raid>
+  <HD_OilRigGuard_DialogTitle>파병할 정착민 {0}명 선택</HD_OilRigGuard_DialogTitle>
+  <HD_OilRigGuard_DialogCount>선택됨: {0} / {1}명</HD_OilRigGuard_DialogCount>
+  <HD_OilRigGuard_NotEnoughColonists>전투 가능한 건강한 정착민이 최소 {0}명 필요합니다.</HD_OilRigGuard_NotEnoughColonists>
+  <HD_OilRigGuard_Confirm>파병</HD_OilRigGuard_Confirm>
+  <HD_DebtGuard_SiteLabel>전국산업신용회사 압류 현장</HD_DebtGuard_SiteLabel>
+  <HD_Delivery_ArriveOption>발주 물품 전달</HD_Delivery_ArriveOption>
+  <HD_Delivery_ArriveReport>발주 물품 전달 중</HD_Delivery_ArriveReport>
+  <HD_Delivery_GoodsLine>필요 물품: {0}</HD_Delivery_GoodsLine>
+  <HD_Delivery_Note>필요 물품을 실은 캐러밴을 편성해 월드맵의 배달 지점을 우클릭하십시오.</HD_Delivery_Note>
+  <HD_Delivery_MissingGoods>부족한 물품: {0}</HD_Delivery_MissingGoods>
+  <HD_Debt_ArriveOptionPt1>미수금 수금</HD_Debt_ArriveOptionPt1>
+  <HD_Debt_ArriveOptionPt2>장부 회수</HD_Debt_ArriveOptionPt2>
+  <HD_Debt_ArriveReport>채무자 지점 방문 중</HD_Debt_ArriveReport>
+  <HD_Debt_CollectedProgress>미수금을 수금했습니다({0}/{1}).</HD_Debt_CollectedProgress>
+  <HD_Debt_CollectedAll>모든 지점의 미수금을 수금했습니다.</HD_Debt_CollectedAll>
+  <HD_Debt_RecoveredQuiet>창고는 비어 있었습니다. 캐러밴이 교전 없이 장부를 회수했습니다.</HD_Debt_RecoveredQuiet>
+  <HD_Debt_RefusalSiteLabel>지불 거부 채무자 거점</HD_Debt_RefusalSiteLabel>
+  <HD_Debt_AmbushSiteLabel>무장 경비 채무자 창고</HD_Debt_AmbushSiteLabel>
+  <HD_Debt_RefusalLabel>지불 거부: {0}</HD_Debt_RefusalLabel>
+  <HD_Debt_RefusalText>마지막 수금 지점의 채무자가 지불을 거부하며 {0} 소속 무장 인원들을 불러들였습니다! 적을 제압하고 미수금을 회수하십시오.</HD_Debt_RefusalText>
+  <HD_Debt_AmbushLabel>창고 매복: {0}</HD_Debt_AmbushLabel>
+  <HD_Debt_AmbushText>비어 있을 줄 알았던 창고에 {0} 소속 적들이 남아 장부를 지키고 있습니다! 적을 정리하고 장부를 회수하십시오.</HD_Debt_AmbushText>
+  <HD_Debt_RefusalWon>지불을 거부한 적을 제압하고 미수금을 회수했습니다.</HD_Debt_RefusalWon>
+  <HD_Debt_AmbushWon>창고의 적을 정리하고 미수 장부를 회수했습니다.</HD_Debt_AmbushWon>
+  <HD_Debt_StatusProgress>방문 진행: {0}/{1}</HD_Debt_StatusProgress>
+  <HD_Debt_StatusCombat>채무자 지점의 적을 모두 제압하십시오.</HD_Debt_StatusCombat>
+  <HD_Debt_NotePt1>표시된 수금 지점에 캐러밴을 보내십시오. 마지막 지점에서는 지불을 거부하며 교전이 벌어질 수 있습니다.</HD_Debt_NotePt1>
+  <HD_Debt_NotePt2>표시된 창고에 캐러밴을 보내 장부를 회수하십시오. 적이 남아 있을 수 있으니 무장을 챙기십시오.</HD_Debt_NotePt2>
+  <HD_SettlementDelivery_ArriveOption>납품 전달: {0}</HD_SettlementDelivery_ArriveOption>
+  <HD_SettlementDelivery_ArriveReport>총기 납품 전달 중</HD_SettlementDelivery_ArriveReport>
+  <HD_SettlementDelivery_None>이 캐러밴에는 인정되는 사냥용 총기가 없습니다: {0}</HD_SettlementDelivery_None>
+  <HD_SettlementDelivery_Partial>총기 {0}정을 납품했습니다({1}/{2}).</HD_SettlementDelivery_Partial>
+  <HD_SettlementDelivery_Progress>납품 진행: {0}/{1}정</HD_SettlementDelivery_Progress>
+  <HD_SettlementDelivery_Accepted>인정 총기: {0}</HD_SettlementDelivery_Accepted>
+  <HD_SettlementDelivery_Note>적대적이지 않은 아무 헤로드 상업조합 정착지에 캐러밴으로 전달하십시오. 여러 번 나누어 납품할 수 있습니다.</HD_SettlementDelivery_Note>
+  <HD_Harrington_EscortSiteLabel>상단 매복 현장</HD_Harrington_EscortSiteLabel>
+  <HD_Harrington_SettlementSiteLabel>습격받는 상업조합 정착지</HD_Harrington_SettlementSiteLabel>
+  <HD_Harrington_CannotTouchAllied>상업조합 정착지의 시설은 점유·해체·철거할 수 없습니다.</HD_Harrington_CannotTouchAllied>
+  <HD_Harrington_Note_ProtectedSite>우호 상업조합 정착지를 방어하는 임무입니다. 현장 시설은 점유·해체할 수 없으며, 파병 시 원래 지참한 장비만 정착지로 돌아옵니다.</HD_Harrington_Note_ProtectedSite>
+</LanguageData>

@@ -7,4 +7,8 @@
   <HD_DebugQuest_CannotRunTag>{0} (cannot run now)</HD_DebugQuest_CannotRunTag>
   <HD_DebugQuest_CannotRun>{0} cannot start here now (threat points {1}). Check what it needs: production contracts need a built workbench that can make the product, a non-hostile client and supplier faction and a client settlement nearby; recon needs a non-hostile faction leader to ask and a hostile camp site within reach.</HD_DebugQuest_CannotRun>
   <HD_DebugQuest_CannotFire>{0} cannot fire here now (threat points {1}).</HD_DebugQuest_CannotFire>
+  <HD_DebugQuest_PickCompletion>Quest to complete</HD_DebugQuest_PickCompletion>
+  <HD_DebugQuest_PickStep>Questline step to complete</HD_DebugQuest_PickStep>
+  <HD_DebugQuest_NothingToComplete>There is nothing to complete.</HD_DebugQuest_NothingToComplete>
+  <HD_DebugQuest_CompleteButton>DEV: Complete</HD_DebugQuest_CompleteButton>
 </LanguageData>

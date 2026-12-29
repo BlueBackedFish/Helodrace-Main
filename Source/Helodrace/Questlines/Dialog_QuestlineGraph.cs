@@ -48,9 +48,14 @@ namespace Helodrace.Questlines
         private const float StepCardWidthMin = 180f;
         private const float StepGapMin = 26f;
         private const float StepPadX = 24f;
+        private const float StepLinkDrop = 12f;
+        private const float StepLinkHeight = 24f;
 
         // Zoom transition timing (seconds, Waylith realtime clock)
         private const double ZoomDuration = 0.18d;
+        private const float MinOverviewZoom = 0.50f;
+        private const float MaxOverviewZoom = 1.60f;
+        private const float ZoomStep = 0.12f;
 
         // State colours of labels and node strips; surfaces and wires come from GraphUi.
         private static readonly Color MutedText = GraphUi.MutedText;
@@ -61,10 +66,16 @@ namespace Helodrace.Questlines
         private static readonly Color CompletedColor = new(0.3f, 0.8f, 0.6f, 1f);
         private static readonly Color FailedColor = new(0.88f, 0.36f, 0.32f, 1f);
         private static readonly Color RewardColor = GraphUi.MarkedBorder;
+        private static readonly Color DialogueFill = new(0.15f, 0.14f, 0.12f, 1f);
+        private static readonly Color BriefFill = new(0.12f, 0.14f, 0.17f, 1f);
+        private string briefStep;
+        private float briefHeight;
+        private Vector2 detailBriefScroll;
 
         private sealed class NodeLayout
         {
             public QuestlineDef Def;
+            public int Column;
             public Rect Box;
             public QuestlineProgressSnapshot Snapshot;
         }
@@ -79,6 +90,9 @@ namespace Helodrace.Questlines
         private int selectedStepIndex = -1;
 
         private Vector2 overviewScroll;
+        private Vector2 overviewPan;
+        private float overviewZoom = 1f;
+        private bool overviewInitialized;
         private Vector2 canvasSize;
         private Vector2 lastOverviewOffset;
         private Rect lastOverviewRect;
@@ -90,6 +104,7 @@ namespace Helodrace.Questlines
         private Vector2 detailLinksScroll;
         private Vector2 detailStepsScroll;
         private Vector2 detailStepBodyScroll;
+        private bool scrollToSelected = true;
 
         private bool zoomingIn;
         private double zoomAnimStart = -1d;
@@ -110,7 +125,7 @@ namespace Helodrace.Questlines
         }
 
         public override UnityEngine.Vector2 InitialSize =>
-            new Vector2(Math.Min(1380f, UI.screenWidth - 40f), Math.Min(820f, UI.screenHeight - 40f)).ToGame();
+            new Vector2(Math.Min(1640f, UI.screenWidth - 32f), Math.Min(940f, UI.screenHeight - 32f)).ToGame();
 
         public override void OnCancelKeyPressed()
         {
@@ -189,6 +204,7 @@ namespace Helodrace.Questlines
                     NodeLayout layout = new NodeLayout
                     {
                         Def = def,
+                        Column = col,
                         Box = new Rect(x, y, NodeWidth, NodeHeight),
                         Snapshot = manager?.GetSnapshot(def)
                     };
@@ -238,13 +254,33 @@ namespace Helodrace.Questlines
             pressingOverview = false;
         }
 
-        private void SwitchExpandedQuestline(QuestlineDef nextDef)
+        private void SwitchExpandedQuestline(QuestlineDef nextDef, string stepId = null)
         {
-            if (nextDef == null || !layoutByDef.ContainsKey(nextDef)) return;
+            if (nextDef == null || !layoutByDef.TryGetValue(nextDef, out NodeLayout layout)) return;
             expandedDef = nextDef;
             animatingDef = null;
             zoomAnimStart = -1d;
             ResetDetailState();
+            if (stepId != null)
+            {
+                SelectStep(layout.Snapshot, stepId);
+            }
+        }
+
+        private void SelectStep(QuestlineProgressSnapshot snap, string stepId)
+        {
+            bool Select(DetailNodeKind kind, List<QuestlineStepSnapshot> steps, int subLine = -1)
+            {
+                int index = steps.FindIndex(s => s.Id == stepId);
+                if (index < 0) return false;
+                selectedKind = kind;
+                selectedSubLineIndex = subLine;
+                selectedStepIndex = index;
+                return true;
+            }
+
+            if (snap == null || Select(DetailNodeKind.LinearStep, snap.Steps) || Select(DetailNodeKind.Prelude, snap.PreludeSteps)) return;
+            for (int i = 0; i < snap.SubLines.Count && !Select(DetailNodeKind.SubLineStep, snap.SubLines[i].Steps, i); i++) { }
         }
 
         private void ResetDetailState()
@@ -256,6 +292,7 @@ namespace Helodrace.Questlines
             detailLinksScroll = Vector2.Zero;
             detailStepsScroll = Vector2.Zero;
             detailStepBodyScroll = Vector2.Zero;
+            scrollToSelected = true;
         }
 
         private Rect ResolveNodeScreenRect(QuestlineDef def)
@@ -357,14 +394,105 @@ namespace Helodrace.Questlines
             Text.Font = GameFont.Medium;
             Text.Anchor = UnityEngine.TextAnchor.UpperLeft;
             GUI.color = Color.white.ToGame();
-            Widgets.Label(new Rect(rect.x, rect.y, rect.width - 430f, 32f).ToGame(), "HD_Questline_WindowTitle".Translate());
+            Widgets.Label(new Rect(rect.x, rect.y, rect.width - 660f, 32f).ToGame(), "HD_Questline_WindowTitle".Translate());
 
             Text.Font = GameFont.Tiny;
             GUI.color = MutedText.ToGame();
-            Widgets.Label(new Rect(rect.x, rect.y + 32f, rect.width - 430f, 22f).ToGame(), "HD_Questline_WindowSubtitle".Translate());
+            Widgets.Label(new Rect(rect.x, rect.y + 32f, rect.width - 660f, 22f).ToGame(), "HD_Questline_WindowSubtitle".Translate());
             GUI.color = Color.white.ToGame();
 
+            // Zoom controls to the left of the legend
+            float zx = rect.xMax - 650f;
+            float zy = rect.y + 12f;
+            Text.Font = GameFont.Tiny;
+            if (Widgets.ButtonText(new Rect(zx, zy, 26f, 26f).ToGame(), "-"))
+            {
+                SetOverviewZoom(overviewZoom - ZoomStep, lastOverviewRect);
+            }
+            if (Widgets.ButtonText(new Rect(zx + 30f, zy, 54f, 26f).ToGame(), $"{MathF.Round(overviewZoom * 100f):0}%"))
+            {
+                SetOverviewZoom(1f, lastOverviewRect);
+            }
+            if (Widgets.ButtonText(new Rect(zx + 88f, zy, 26f, 26f).ToGame(), "+"))
+            {
+                SetOverviewZoom(overviewZoom + ZoomStep, lastOverviewRect);
+            }
+            if (Widgets.ButtonText(new Rect(zx + 118f, zy, 88f, 26f).ToGame(), "HD_Questline_ZoomReset".Translate()))
+            {
+                ResetOverviewCamera(lastOverviewRect);
+            }
+
             DrawLegend(new Rect(rect.xMax - 430f, rect.y + 12f, 400f, 28f));
+        }
+
+        private void ResetOverviewCamera(Rect outRect)
+        {
+            overviewZoom = 1f;
+            float ox = canvasSize.X < outRect.width ? MathF.Floor((outRect.width - canvasSize.X) * 0.5f) : 24f;
+            float oy = canvasSize.Y < outRect.height ? MathF.Floor((outRect.height - canvasSize.Y) * 0.5f) : 24f;
+            overviewPan = new Vector2(ox, oy);
+            overviewInitialized = true;
+        }
+
+        private void SetOverviewZoom(float nextZoom, Rect outRect, Vector2? screenPivot = null)
+        {
+            float clamped = Math.Clamp(nextZoom, MinOverviewZoom, MaxOverviewZoom);
+            if (MathF.Abs(clamped - overviewZoom) < 0.001f)
+            {
+                return;
+            }
+
+            Vector2 localPivot = screenPivot.HasValue
+                ? new Vector2(screenPivot.Value.X - outRect.x, screenPivot.Value.Y - outRect.y)
+                : new Vector2(outRect.width * 0.5f, outRect.height * 0.5f);
+            Vector2 canvasBefore = (localPivot - overviewPan) / overviewZoom;
+            overviewZoom = clamped;
+            overviewPan = localPivot - canvasBefore * overviewZoom;
+        }
+
+        private bool IsFogged(NodeLayout layout)
+        {
+            if (layout == null) return false;
+            QuestlineState st = layout.Snapshot?.State ?? QuestlineState.Locked;
+            if (st != QuestlineState.Locked) return false;
+
+            // Frontier Program root is always visible as the starting anchor.
+            if (layout.Def.IsFrontierProgram) return false;
+
+            // Reveal locked questlines that are directly adjacent (1 hop) to any already-unlocked questline.
+            if (layout.Def.prerequisites != null)
+            {
+                foreach (QuestlineDef pre in layout.Def.prerequisites)
+                {
+                    if (pre != null && layoutByDef.TryGetValue(pre, out NodeLayout src) && (src.Snapshot?.State ?? QuestlineState.Locked) != QuestlineState.Locked)
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            if (layout.Def.requiredCompletedSteps != null)
+            {
+                foreach (QuestlineStepRequirement req in layout.Def.requiredCompletedSteps)
+                {
+                    if (req?.questline != null && layoutByDef.TryGetValue(req.questline, out NodeLayout src) && (src.Snapshot?.State ?? QuestlineState.Locked) != QuestlineState.Locked)
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            for (int i = 0; i < layouts.Count; i++)
+            {
+                NodeLayout other = layouts[i];
+                if ((other.Snapshot?.State ?? QuestlineState.Locked) == QuestlineState.Locked) continue;
+                if (other.Def.stepLinks != null && other.Def.stepLinks.Any(l => l.questline == layout.Def))
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         private void DrawExpandedHeader(Rect rect, NodeLayout layout)
@@ -401,7 +529,7 @@ namespace Helodrace.Questlines
             float titleW = MathF.Max(120f, right - rect.x - 8f);
             Text.Font = GameFont.Medium;
             Text.Anchor = UnityEngine.TextAnchor.UpperLeft;
-            Widgets.Label(new Rect(rect.x, rect.y, titleW, 32f).ToGame(), "HD_Questline_Breadcrumb".Translate(def.LabelCap));
+            Widgets.Label(new Rect(rect.x, rect.y, titleW, 32f).ToGame(), "HD_Questline_Breadcrumb".Translate(def.Title));
 
             Text.Font = GameFont.Tiny;
             GUI.color = ColorForState(state).ToGame();
@@ -462,65 +590,113 @@ namespace Helodrace.Questlines
                 return;
             }
 
-            bool needsScrollX = canvasSize.X > outRect.width - 4f;
-            bool needsScrollY = canvasSize.Y > outRect.height - 4f;
-            float viewW = MathF.Max(outRect.width - (needsScrollY ? 18f : 4f), canvasSize.X);
-            float viewH = MathF.Max(outRect.height - (needsScrollX ? 18f : 4f), canvasSize.Y);
-            float offsetX = canvasSize.X < viewW ? MathF.Floor((viewW - canvasSize.X) * 0.5f) : 0f;
-            float offsetY = canvasSize.Y < viewH ? MathF.Floor((viewH - canvasSize.Y) * 0.5f) : 0f;
-            lastOverviewOffset = new Vector2(offsetX, offsetY);
-
-            Rect viewRect = new Rect(0f, 0f, viewW, viewH);
-            UnityEngine.Vector2 scroll = overviewScroll.ToGame();
-            Widgets.BeginScrollView(outRect.ToGame(), ref scroll, viewRect.ToGame());
-            overviewScroll = scroll.ToNative();
-
-            HandleOverviewDrag(viewRect);
-
-            // Draw prerequisite wires between top-level questlines
-            for (int i = 0; i < layouts.Count; i++)
+            if (!overviewInitialized)
             {
-                NodeLayout target = layouts[i];
-                List<QuestlineDef> prereqs = target.Def.prerequisites;
-                if (prereqs == null || prereqs.Count == 0) continue;
+                ResetOverviewCamera(outRect);
+            }
 
-                Rect targetBox = OffsetRect(target.Box, offsetX, offsetY);
-                float mergeMidX = float.NaN;
+            HandleOverviewPanAndZoom(outRect);
 
-                for (int p = 0; p < prereqs.Count; p++)
+            lastOverviewOffset = overviewPan;
+            overviewScroll = Vector2.Zero;
+
+            UnityEngine.GUI.BeginGroup(outRect.ToGame());
+            UnityEngine.Matrix4x4 prevMatrix = GUI.matrix;
+            try
+            {
+                GUI.matrix = prevMatrix * UnityEngine.Matrix4x4.TRS(
+                    new UnityEngine.Vector3(overviewPan.X, overviewPan.Y, 0f),
+                    UnityEngine.Quaternion.identity,
+                    new UnityEngine.Vector3(overviewZoom, overviewZoom, 1f));
+
+                // Draw prerequisite wires between top-level questlines
+                for (int i = 0; i < layouts.Count; i++)
                 {
-                    if (prereqs[p] == null || !layoutByDef.TryGetValue(prereqs[p], out NodeLayout source))
+                    NodeLayout target = layouts[i];
+                    List<QuestlineDef> prereqs = target.Def.prerequisites;
+                    if (prereqs == null || prereqs.Count == 0) continue;
+
+                    bool targetFog = IsFogged(target);
+                    Rect targetBox = target.Box;
+                    float mergeMidX = float.NaN;
+
+                    for (int p = 0; p < prereqs.Count; p++)
                     {
-                        continue;
+                        if (prereqs[p] == null || !layoutByDef.TryGetValue(prereqs[p], out NodeLayout source))
+                        {
+                            continue;
+                        }
+
+                        Rect sourceBox = source.Box;
+                        QuestlineState srcState = source.Snapshot?.State ?? QuestlineState.Locked;
+                        Color wireCol = targetFog || IsFogged(source)
+                            ? new Color(0.22f, 0.24f, 0.28f, 0.35f)
+                            : WireColorForState(srcState);
+                        DrawWire(sourceBox, targetBox, wireCol);
+                        mergeMidX = (sourceBox.xMax + targetBox.x) * 0.5f;
                     }
 
-                    Rect sourceBox = OffsetRect(source.Box, offsetX, offsetY);
-                    QuestlineState srcState = source.Snapshot?.State ?? QuestlineState.Locked;
-                    DrawWire(sourceBox, targetBox, WireColorForState(srcState));
-                    mergeMidX = (sourceBox.xMax + targetBox.x) * 0.5f;
+                    if (!targetFog && target.Def.requireAnyPrerequisite && prereqs.Count > 1 && !float.IsNaN(mergeMidX))
+                    {
+                        DrawOrBadge(mergeMidX, targetBox.y + targetBox.height * 0.5f, MutedText);
+                    }
                 }
 
-                if (target.Def.requireAnyPrerequisite && prereqs.Count > 1 && !float.IsNaN(mergeMidX))
+                // Broken wires for steps played in another questline
+                for (int i = 0; i < layouts.Count; i++)
                 {
-                    DrawOrBadge(mergeMidX, targetBox.y + targetBox.height * 0.5f, MutedText);
+                    bool srcFog = IsFogged(layouts[i]);
+                    foreach (QuestlineDef linked in layouts[i].Def.stepLinks.Select(l => l.questline).Distinct())
+                    {
+                        if (linked != null && layoutByDef.TryGetValue(linked, out NodeLayout other))
+                        {
+                            if (srcFog || IsFogged(other))
+                            {
+                                DrawWire(layouts[i].Box, other.Box, new Color(0.22f, 0.24f, 0.28f, 0.30f));
+                            }
+                            else
+                            {
+                                DrawLinkWire(layouts[i].Box, other.Box);
+                            }
+                        }
+                    }
+                }
+
+                // Draw questline cards (revealed or fogged by prerequisite reachability, no stage walls)
+                for (int i = 0; i < layouts.Count; i++)
+                {
+                    if (IsFogged(layouts[i]))
+                    {
+                        DrawFoggedCard(layouts[i], outRect);
+                    }
+                    else
+                    {
+                        DrawOverviewCard(layouts[i], 0f, 0f, outRect);
+                    }
                 }
             }
-
-            // Draw questline cards
-            for (int i = 0; i < layouts.Count; i++)
+            finally
             {
-                DrawOverviewCard(layouts[i], offsetX, offsetY, outRect);
+                GUI.matrix = prevMatrix;
+                UnityEngine.GUI.EndGroup();
             }
-
-            Widgets.EndScrollView();
         }
 
-        private void HandleOverviewDrag(Rect viewRect)
+        private void HandleOverviewPanAndZoom(Rect outRect)
         {
             UnityEngine.Event e = UnityEngine.Event.current;
             if (e == null) return;
 
-            if (e.type == UnityEngine.EventType.MouseDown && e.button == 0 && viewRect.Contains(e.mousePosition.ToNative()))
+            Vector2 mouse = e.mousePosition.ToNative();
+            if (e.type == UnityEngine.EventType.ScrollWheel && outRect.Contains(mouse))
+            {
+                float step = e.delta.y > 0f ? -ZoomStep : ZoomStep;
+                SetOverviewZoom(overviewZoom + step, outRect, mouse);
+                e.Use();
+                return;
+            }
+
+            if (e.type == UnityEngine.EventType.MouseDown && (e.button == 0 || e.button == 2) && outRect.Contains(mouse))
             {
                 pressingOverview = true;
                 dragDistance = 0f;
@@ -529,12 +705,44 @@ namespace Helodrace.Questlines
             {
                 Vector2 delta = e.delta.ToNative();
                 dragDistance += delta.Length();
-                overviewScroll = new Vector2(MathF.Max(0f, overviewScroll.X - delta.X), MathF.Max(0f, overviewScroll.Y - delta.Y));
+                overviewPan = new Vector2(overviewPan.X + delta.X, overviewPan.Y + delta.Y);
                 e.Use();
             }
             else if (e.type == UnityEngine.EventType.MouseUp)
             {
                 pressingOverview = false;
+            }
+        }
+
+        private void DrawFoggedCard(NodeLayout layout, Rect outRect)
+        {
+            Rect box = layout.Box;
+            // Soft local mist halo around each shrouded node instead of a rigid stage wall.
+            Widgets.DrawBoxSolid(box.ToGame().ExpandedBy(16f), new Color(0.06f, 0.07f, 0.09f, 0.28f).ToGame());
+            Widgets.DrawBoxSolid(box.ToGame().ExpandedBy(7f), new Color(0.06f, 0.07f, 0.09f, 0.42f).ToGame());
+            Color fogFill = new Color(0.09f, 0.10f, 0.12f, 0.88f);
+            Color fogBorder = new Color(0.28f, 0.30f, 0.35f, 0.55f);
+            GraphUi.Node(box, fogFill, fogBorder, selected: false);
+
+            Text.Font = GameFont.Medium;
+            Text.Anchor = UnityEngine.TextAnchor.MiddleCenter;
+            GUI.color = new Color(0.48f, 0.51f, 0.56f, 0.85f).ToGame();
+            Widgets.Label(new Rect(box.x + 10f, box.y + 20f, box.width - 20f, 32f).ToGame(), "HD_Questline_FogTitle".Translate());
+
+            Text.Font = GameFont.Tiny;
+            GUI.color = new Color(0.42f, 0.45f, 0.50f, 0.8f).ToGame();
+            Widgets.Label(new Rect(box.x + 14f, box.y + 56f, box.width - 28f, 44f).ToGame(), "HD_Questline_FogDesc".Translate());
+            Text.Anchor = UnityEngine.TextAnchor.UpperLeft;
+            GUI.color = Color.white.ToGame();
+
+            if (Prefs.DevMode && Widgets.ButtonInvisible(box.ToGame()) && dragDistance < 6f)
+            {
+                Rect screenRect = new Rect(
+                    outRect.x + overviewPan.X + box.x * overviewZoom,
+                    outRect.y + overviewPan.Y + box.y * overviewZoom,
+                    box.width * overviewZoom,
+                    box.height * overviewZoom);
+                StartZoomIn(layout.Def, screenRect);
             }
         }
 
@@ -560,7 +768,7 @@ namespace Helodrace.Questlines
             Text.Font = GameFont.Small;
             Text.Anchor = UnityEngine.TextAnchor.UpperLeft;
             GUI.color = Color.white.ToGame();
-            Widgets.Label(new Rect(x, box.y + 9f, w - 68f, 24f).ToGame(), layout.Def.LabelCap.Resolve().Truncate(w - 68f));
+            Widgets.Label(new Rect(x, box.y + 9f, w - 68f, 24f).ToGame(), layout.Def.Title.Truncate(w - 68f));
 
             Text.Font = GameFont.Tiny;
             Text.Anchor = UnityEngine.TextAnchor.UpperRight;
@@ -616,7 +824,9 @@ namespace Helodrace.Questlines
             }
             else if (snap?.HasSubLines == true)
             {
-                footer = "HD_Questline_SubLinesFooter".Translate(snap.SubLines.Count).ToString();
+                footer = snap.FinalRewardStep != null
+                    ? "HD_Questline_SubLinesFooter".Translate(snap.SubLines.Count).ToString()
+                    : "HD_Questline_ParallelLinesFooter".Translate(snap.SubLines.Count).ToString();
             }
             else
             {
@@ -633,10 +843,10 @@ namespace Helodrace.Questlines
             if (Widgets.ButtonInvisible(box.ToGame()) && dragDistance < 6f)
             {
                 Rect screenRect = new Rect(
-                    outRect.x + box.x - overviewScroll.X,
-                    outRect.y + box.y - overviewScroll.Y,
-                    box.width,
-                    box.height);
+                    outRect.x + overviewPan.X + box.x * overviewZoom,
+                    outRect.y + overviewPan.Y + box.y * overviewZoom,
+                    box.width * overviewZoom,
+                    box.height * overviewZoom);
                 StartZoomIn(layout.Def, screenRect);
             }
         }
@@ -676,7 +886,8 @@ namespace Helodrace.Questlines
             y += band1H + gap;
 
             // Band 2: Quest Progression Flowchart (Converging Branch or Linear)
-            float band2H = 392f;
+            // The row of steps leaves more room than the branches for the words and goals of the selected one.
+            float band2H = snap.HasSubLines ? 392f : 332f;
             DrawStepFlowBand(new Rect(innerX, y, innerW, band2H), snap);
             y += band2H + gap;
 
@@ -696,7 +907,7 @@ namespace Helodrace.Questlines
             Text.Font = GameFont.Small;
             Text.Anchor = UnityEngine.TextAnchor.UpperLeft;
             GUI.color = Color.white.ToGame();
-            string desc = def.description ?? string.Empty;
+            string desc = def.Summary;
             if (!desc.NullOrEmpty())
             {
                 string fitted = FitTextToBox(desc, w, 42f);
@@ -725,7 +936,9 @@ namespace Helodrace.Questlines
             {
                 rightText = !snap.StatusSummary.NullOrEmpty()
                     ? snap.StatusSummary
-                    : "HD_Questline_SubLinesFooter".Translate(snap.SubLines.Count).ToString();
+                    : (snap.FinalRewardStep != null
+                        ? "HD_Questline_SubLinesFooter".Translate(snap.SubLines.Count).ToString()
+                        : "HD_Questline_ParallelLinesFooter".Translate(snap.SubLines.Count).ToString());
             }
             else
             {
@@ -746,6 +959,9 @@ namespace Helodrace.Questlines
 
             List<QuestlineDef> prereqs = def.prerequisites ?? new List<QuestlineDef>();
             List<QuestlineDef> dependents = GameComponent_Questlines.GetDependentQuestlines(def);
+            List<QuestlineDef> leadsTo = def.stepLinks.Select(l => l.questline).Where(q => q != null).ToList();
+            prereqs = prereqs.Concat(layouts.Select(l => l.Def).Where(d => d.stepLinks.Any(l => l.questline == def))).Distinct().ToList();
+            dependents = dependents.Concat(leadsTo).Distinct().ToList();
             bool hasLinks = prereqs.Count > 0 || dependents.Count > 0;
 
             float x = rect.x + 12f;
@@ -809,7 +1025,7 @@ namespace Helodrace.Questlines
             for (int i = 0; i < prereqs.Count; i++)
             {
                 if (prereqs[i] == null) continue;
-                string lbl = "HD_Questline_PrereqLink".Translate(prereqs[i].LabelCap).ToString();
+                string lbl = "HD_Questline_PrereqLink".Translate(prereqs[i].Title).ToString();
                 float cw = MathF.Max(82f, Text.CalcSize(lbl).x + 18f);
                 chips.Add((prereqs[i], lbl, cw));
                 totalChipW += cw + 6f;
@@ -818,7 +1034,7 @@ namespace Helodrace.Questlines
             for (int i = 0; i < dependents.Count; i++)
             {
                 if (dependents[i] == null) continue;
-                string lbl = "HD_Questline_NextLink".Translate(dependents[i].LabelCap).ToString();
+                string lbl = "HD_Questline_NextLink".Translate(dependents[i].Title).ToString();
                 float cw = MathF.Max(82f, Text.CalcSize(lbl).x + 18f);
                 chips.Add((dependents[i], lbl, cw));
                 totalChipW += cw + 6f;
@@ -871,9 +1087,18 @@ namespace Helodrace.Questlines
             Widgets.Label(new Rect(rect.x + 12f, rect.y + 6f, rect.width * 0.45f, 22f).ToGame(), "HD_Questline_Section_StepFlow".Translate());
 
             string rightHint;
-            if (snap.HasSubLines)
+            if (snap.HasSubLines && snap.RequiredSubLineCompletions > 0)
+            {
+                int doneSubs = snap.SubLines.Count(s => s.State == QuestlineState.Completed);
+                rightHint = "HD_Questline_GateHint".Translate(doneSubs, snap.RequiredSubLineCompletions, snap.SubLines.Count).ToString();
+            }
+            else if (snap.HasSubLines && snap.FinalRewardStep != null)
             {
                 rightHint = "HD_Questline_BranchHint".Translate().ToString();
+            }
+            else if (snap.HasSubLines)
+            {
+                rightHint = "HD_Questline_ParallelLinesHint".Translate().ToString();
             }
             else
             {
@@ -905,11 +1130,17 @@ namespace Helodrace.Questlines
         {
             int subCount = snap.SubLines.Count;
             bool hasPrelude = snap.PreludeSteps != null && snap.PreludeSteps.Count > 0;
+            bool hasPostMerge = snap.Steps != null && snap.Steps.Count > 0;
             bool hasReward = snap.FinalRewardStep != null;
 
             float preludeBlockW = hasPrelude ? PreludeWidth + FanOutWidth : 0f;
-            float rewardBlockW = hasReward ? FanInWidth + RewardWidth : 0f;
-            float contentW = BranchPadX * 2f + preludeBlockW + SwimlaneWidth + rewardBlockW;
+            float postMergeCardW = 160f;
+            float postMergeGapX = 28f;
+            float postMergeBlockW = hasPostMerge
+                ? FanInWidth + snap.Steps.Count * postMergeCardW + Math.Max(0, snap.Steps.Count - 1) * postMergeGapX
+                : 0f;
+            float rewardBlockW = hasReward ? (hasPostMerge ? 32f : FanInWidth) + RewardWidth : 0f;
+            float contentW = BranchPadX * 2f + preludeBlockW + SwimlaneWidth + postMergeBlockW + rewardBlockW;
             float lanesTotalH = subCount * SwimlaneHeight + Math.Max(0, subCount - 1) * SwimlaneGapY;
             float contentH = lanesTotalH + 24f;
 
@@ -927,7 +1158,10 @@ namespace Helodrace.Questlines
 
             float preludeX = offsetX + BranchPadX;
             float swimX = preludeX + preludeBlockW;
-            float rewardX = swimX + SwimlaneWidth + FanInWidth;
+            float postMergeX = swimX + SwimlaneWidth + FanInWidth;
+            float rewardX = hasPostMerge
+                ? swimX + SwimlaneWidth + postMergeBlockW + 32f
+                : swimX + SwimlaneWidth + FanInWidth;
 
             Rect lastPreludeRect = default;
             if (hasPrelude)
@@ -982,8 +1216,54 @@ namespace Helodrace.Questlines
                 DrawSubLineSwimlane(swimRects[s], snap.SubLines[s], s);
             }
 
-            // Fan-in merge wires + Final Reward card
-            if (hasReward)
+            // Fan-in merge wires -> optional Post-Merge steps -> Final Reward card
+            if (hasPostMerge)
+            {
+                float pmH = RewardHeight;
+                float pmY = swimStartY + MathF.Floor((lanesTotalH - pmH) * 0.5f);
+                Rect firstPostRect = new Rect(postMergeX, pmY, postMergeCardW, pmH);
+                int doneSubs = snap.SubLines.Count(s => s.State == QuestlineState.Completed);
+                bool gateMet = snap.RequiredSubLineCompletions > 0
+                    ? doneSubs >= snap.RequiredSubLineCompletions
+                    : snap.Steps[0].State == QuestlineStepState.Active || snap.Steps[0].State == QuestlineStepState.Completed;
+
+                QuestlineState[] order = { QuestlineState.Locked, QuestlineState.Available, QuestlineState.Failed, QuestlineState.Active, QuestlineState.Completed };
+                foreach (QuestlineState state in order)
+                {
+                    for (int s = 0; s < subCount; s++)
+                    {
+                        if (snap.SubLines[s].State == state) DrawWire(swimRects[s], firstPostRect, WireColorForState(state));
+                    }
+                }
+
+                float mergeMidX = (swimX + SwimlaneWidth + postMergeX) * 0.5f;
+                string badgeText = snap.RequiredSubLineCompletions > 0
+                    ? $"{doneSubs}/{snap.RequiredSubLineCompletions}"
+                    : "HD_Questline_OrBadge".Translate().ToString();
+                DrawMergeBadge(mergeMidX, firstPostRect.y + firstPostRect.height * 0.5f, gateMet ? CompletedColor : MutedText, badgeText);
+
+                Rect lastPostRect = firstPostRect;
+                for (int i = 0; i < snap.Steps.Count; i++)
+                {
+                    Rect pRect = new Rect(postMergeX + i * (postMergeCardW + postMergeGapX), pmY, postMergeCardW, pmH);
+                    if (i > 0)
+                    {
+                        DrawWire(lastPostRect, pRect, WireColorForStep(snap.Steps[i - 1].State));
+                    }
+
+                    DrawPostMergeStepCard(pRect, snap.Steps[i], i);
+                    lastPostRect = pRect;
+                }
+
+                if (hasReward)
+                {
+                    float rY = swimStartY + MathF.Floor((lanesTotalH - RewardHeight) * 0.5f);
+                    Rect rewardRect = new Rect(rewardX, rY, RewardWidth, RewardHeight);
+                    DrawWire(lastPostRect, rewardRect, WireColorForStep(snap.Steps[snap.Steps.Count - 1].State));
+                    DrawRewardCard(rewardRect, snap.FinalRewardStep);
+                }
+            }
+            else if (hasReward)
             {
                 float rY = swimStartY + MathF.Floor((lanesTotalH - RewardHeight) * 0.5f);
                 Rect rewardRect = new Rect(rewardX, rY, RewardWidth, RewardHeight);
@@ -1255,7 +1535,18 @@ namespace Helodrace.Questlines
             float viewW = MathF.Max(flowOut.width - 4f, contentW);
             float viewH = flowOut.height - (needsScrollX ? 18f : 4f);
             float offsetX = contentW < viewW ? MathF.Floor((viewW - contentW) * 0.5f) : 0f;
-            float startY = MathF.Max(6f, MathF.Floor((viewH - StepCardHeight) * 0.5f));
+            float rowH = StepCardHeight + (snap.Steps.Any(s => s.Links.Count > 0) ? StepLinkDrop + StepLinkHeight : 0f);
+            float startY = MathF.Max(4f, MathF.Floor((viewH - rowH) * 0.5f));
+
+            if (scrollToSelected)
+            {
+                scrollToSelected = false;
+                if (selectedKind == DetailNodeKind.LinearStep)
+                {
+                    float center = offsetX + StepPadX + selectedStepIndex * (cardW + gap) + cardW * 0.5f;
+                    detailStepsScroll = new Vector2(Math.Clamp(center - flowOut.width * 0.5f, 0f, MathF.Max(0f, viewW - flowOut.width)), 0f);
+                }
+            }
 
             Rect viewRect = new Rect(0f, 0f, viewW, viewH);
             UnityEngine.Vector2 scroll = detailStepsScroll.ToGame();
@@ -1315,13 +1606,25 @@ namespace Helodrace.Questlines
             Widgets.Label(new Rect(tx, cy, tw, titleH).ToGame(), step.Label);
             cy += 46f;
 
+            bool hasReward = !step.RewardSummary.NullOrEmpty();
+            float descMaxH = hasReward ? 64f : 86f;
             Text.Font = GameFont.Tiny;
             GUI.color = MutedText.ToGame();
             if (!step.Description.NullOrEmpty())
             {
-                Widgets.Label(new Rect(tx, cy, tw, 86f).ToGame(), FitTextToBox(step.Description, tw, 86f));
+                Widgets.Label(new Rect(tx, cy, tw, descMaxH).ToGame(), FitTextToBox(step.Description, tw, descMaxH));
             }
-            cy += 92f;
+
+            if (hasReward)
+            {
+                GUI.color = (step.State == QuestlineStepState.Completed ? CompletedColor : RewardColor).ToGame();
+                Widgets.Label(new Rect(tx, box.y + 150f, tw, 20f).ToGame(), ("★ " + step.RewardSummary).Truncate(tw));
+                cy = box.y + 174f;
+            }
+            else
+            {
+                cy += 92f;
+            }
 
             if (!step.StatusNote.NullOrEmpty())
             {
@@ -1348,6 +1651,39 @@ namespace Helodrace.Questlines
                 selectedSubLineIndex = -1;
                 selectedStepIndex = index;
                 detailStepBodyScroll = Vector2.Zero;
+            }
+
+            DrawStepLinkTab(box, step);
+        }
+
+        /// <summary>A tab hanging below the card of a step that is played in another questline. The detail bar lists every link.</summary>
+        private void DrawStepLinkTab(Rect card, QuestlineStepSnapshot step)
+        {
+            QuestlineStepLinkSnapshot link = step.Links.FirstOrDefault();
+            if (link == null)
+            {
+                return;
+            }
+
+            Rect tab = new Rect(card.x, card.yMax + StepLinkDrop, card.width, StepLinkHeight);
+            float cx = MathF.Round(card.x + card.width * 0.5f);
+            for (float wy = card.yMax + 1f; wy < tab.y; wy += 4f)
+            {
+                Widgets.DrawBoxSolid(new Rect(cx, wy, 1f, 2f).ToGame(), AvailableColor.ToGame());
+            }
+
+            bool hovered = Mouse.IsOver(tab.ToGame());
+            Widgets.DrawBoxSolid(tab.ToGame(), (hovered ? GraphUi.SelectedFill : GraphUi.OpenFill).ToGame());
+            GraphUi.Outline(tab, AvailableColor);
+            Text.Font = GameFont.Tiny;
+            Text.Anchor = UnityEngine.TextAnchor.MiddleCenter;
+            GUI.color = Color.white.ToGame();
+            Widgets.Label(tab.ToGame(), link.ShortLabel.Truncate(tab.width - 12f));
+            Text.Anchor = UnityEngine.TextAnchor.UpperLeft;
+            TooltipHandler.TipRegion(tab.ToGame(), link.Label);
+            if (Widgets.ButtonInvisible(tab.ToGame()))
+            {
+                SwitchExpandedQuestline(link.Target, link.TargetStepId);
             }
         }
 
@@ -1380,22 +1716,74 @@ namespace Helodrace.Questlines
             Widgets.Label(new Rect(x, y, MathF.Max(180f, w - 320f), 18f).ToGame(), contextLabel);
             y += 20f;
 
-            // Optional right-side Open Quest button
-            float btnAreaW = 0f;
-            if (step.LinkedQuest != null)
+            // Buttons in one row at the top right
+            float buttonRight = rect.xMax - 14f;
+            bool Button(string label)
             {
-                float btnW = MathF.Min(300f, MathF.Max(180f, w * 0.28f));
-                Rect btnRect = new Rect(rect.xMax - 14f - btnW, rect.y + 12f, btnW, 30f);
                 Text.Font = GameFont.Tiny;
                 GUI.color = Color.white.ToGame();
-                string btnLabel = "HD_Questline_OpenQuest".Translate(step.LinkedQuest.name.Truncate(btnW - 96f));
-                if (Widgets.ButtonText(btnRect.ToGame(), btnLabel))
+                float width = MathF.Min(280f, Text.CalcSize(label).x + 28f);
+                Rect button = new Rect(buttonRight - width, rect.y + 11f, width, 30f);
+                buttonRight = button.x - 8f;
+                return Widgets.ButtonText(button.ToGame(), label.Truncate(width - 12f));
+            }
+
+            if (step.LinkedQuest != null && Button("HD_Questline_OpenQuestShort".Translate()))
+            {
+                OpenQuestInVanillaTab(step.LinkedQuest);
+                return;
+            }
+
+            QuestPart_FrontierOilInspection inspection = step.LinkedQuest?.PartsListForReading.OfType<QuestPart_FrontierOilInspection>().FirstOrDefault();
+            if (inspection?.CollectLabel is string collect && Button(collect))
+            {
+                inspection.Collect();
+                return;
+            }
+
+            QuestPart_WeaponTrial stopped = step.LinkedQuest?.PartsListForReading.OfType<QuestPart_WeaponTrial>().FirstOrDefault(t => t.Stopped);
+            if (stopped != null && Button("HD_WeaponTrial_Resupply".Translate()))
+            {
+                WeaponTrialResupply.Open(stopped);
+                return;
+            }
+
+            QuestPart_OilRigGuard guard = step.LinkedQuest?.PartsListForReading.OfType<QuestPart_OilRigGuard>().FirstOrDefault();
+            if (guard?.ActionLabel is string guardAction && Button(guardAction))
+            {
+                guard.InvokeAction();
+                return;
+            }
+
+            foreach (QuestlineStepLinkSnapshot link in step.Links)
+            {
+                if (Button(link.Label))
                 {
-                    OpenQuestInVanillaTab(step.LinkedQuest);
+                    SwitchExpandedQuestline(link.Target, link.TargetStepId);
                     return;
                 }
-                btnAreaW = btnW + 16f;
             }
+
+            if (Prefs.DevMode)
+            {
+                // Steps of the contact routes have no record of their own; their quest is completed instead.
+                bool current = expandedDef != null && GameComponent_Questlines.Current?.CurrentStepId(expandedDef) == step.Id;
+                if ((current || QuestForceCompletion.Completable(step.LinkedQuest)) && Button("HD_DebugQuest_CompleteButton".Translate()))
+                {
+                    if (current)
+                    {
+                        GameComponent_Questlines.Current.ForceCompleteStep(expandedDef);
+                    }
+                    else
+                    {
+                        QuestForceCompletion.Complete(step.LinkedQuest);
+                    }
+
+                    return;
+                }
+            }
+
+            float btnAreaW = rect.xMax - 14f - buttonRight;
 
             // Title & status badge
             Text.Font = GameFont.Small;
@@ -1415,12 +1803,19 @@ namespace Helodrace.Questlines
 
             // Full wrapped description + status note + sub-line entry condition
             float bodyH = MathF.Max(24f, rect.yMax - 10f - y);
+            if (step.Brief != null)
+            {
+                DrawQuestBrief(new Rect(x, y, w, bodyH), step, stateCol);
+                return;
+            }
+
             Rect bodyOut = new Rect(x, y, w, bodyH);
             Text.Font = GameFont.Small;
             float descH = step.Description.NullOrEmpty() ? 0f : Text.CalcHeight(step.Description, w - 16f);
+            float rewardH = step.RewardSummary.NullOrEmpty() ? 0f : 22f;
             float noteH = step.StatusNote.NullOrEmpty() ? 0f : 22f;
             float entryH = (parentSub != null && !parentSub.EntryRequirement.NullOrEmpty()) ? 20f : 0f;
-            float viewH = MathF.Max(bodyH, descH + noteH + entryH + 8f);
+            float viewH = MathF.Max(bodyH, descH + rewardH + noteH + entryH + 8f);
             Rect bodyView = new Rect(0f, 0f, w - (viewH > bodyH ? 16f : 2f), viewH);
 
             UnityEngine.Vector2 sScroll = detailStepBodyScroll.ToGame();
@@ -1434,6 +1829,14 @@ namespace Helodrace.Questlines
                 float h = Text.CalcHeight(step.Description, bodyView.width);
                 Widgets.Label(new Rect(0f, sy, bodyView.width, h).ToGame(), step.Description);
                 sy += h + 6f;
+            }
+
+            if (!step.RewardSummary.NullOrEmpty())
+            {
+                Text.Font = GameFont.Tiny;
+                GUI.color = (step.State == QuestlineStepState.Completed ? CompletedColor : RewardColor).ToGame();
+                Widgets.Label(new Rect(0f, sy, bodyView.width, 20f).ToGame(), "HD_Questline_StepRewardLine".Translate(step.RewardSummary));
+                sy += 20f;
             }
 
             if (!step.StatusNote.NullOrEmpty())
@@ -1453,6 +1856,84 @@ namespace Helodrace.Questlines
             }
 
             Widgets.EndScrollView();
+            GUI.color = Color.white.ToGame();
+        }
+
+        /// <summary>The giver's words on the left; goals, notes and rewards in a panel of their own on the right.</summary>
+        private void DrawQuestBrief(Rect rect, QuestlineStepSnapshot step, Color stateColor)
+        {
+            if (briefStep != step.Label)
+            {
+                briefStep = step.Label;
+                detailStepBodyScroll = detailBriefScroll = Vector2.Zero;
+            }
+
+            const float gap = 10f;
+            float leftW = MathF.Floor((rect.width - gap) * 0.5f);
+            Rect words = new Rect(rect.x, rect.y, leftW, rect.height);
+            Rect tasks = new Rect(words.xMax + gap, rect.y, rect.width - leftW - gap, rect.height);
+
+            Widgets.DrawBoxSolid(words.ToGame(), DialogueFill.ToGame());
+            Widgets.DrawBoxSolid(new Rect(words.x, words.y, 3f, words.height).ToGame(), RewardColor.ToGame());
+            Text.Anchor = UnityEngine.TextAnchor.MiddleLeft;
+            Text.Font = GameFont.Tiny;
+            GUI.color = RewardColor.ToGame();
+            Widgets.Label(new Rect(words.x + 14f, words.y + 4f, words.width - 24f, 22f).ToGame(), step.Brief.Client.Truncate(words.width - 24f));
+            Text.Anchor = UnityEngine.TextAnchor.UpperLeft;
+            GUI.color = GraphUi.Border.ToGame();
+            Widgets.DrawLineHorizontal(words.x + 14f, words.y + 28f, words.width - 24f);
+
+            Rect wordsOut = new Rect(words.x + 14f, words.y + 34f, words.width - 20f, words.height - 40f);
+            Text.Font = GameFont.Small;
+            float wordsW = wordsOut.width - 18f;
+            float wordsH = Text.CalcHeight(step.Dialogue, wordsW);
+            UnityEngine.Vector2 scroll = detailStepBodyScroll.ToGame();
+            Widgets.BeginScrollView(wordsOut.ToGame(), ref scroll, new Rect(0f, 0f, wordsW, MathF.Max(wordsH, wordsOut.height - 1f)).ToGame());
+            detailStepBodyScroll = scroll.ToNative();
+            GUI.color = Color.white.ToGame();
+            Widgets.Label(new Rect(0f, 0f, wordsW, wordsH).ToGame(), step.Dialogue);
+            Widgets.EndScrollView();
+
+            Widgets.DrawBoxSolid(tasks.ToGame(), BriefFill.ToGame());
+            Widgets.DrawBoxSolid(new Rect(tasks.x, tasks.y, 3f, tasks.height).ToGame(), stateColor.ToGame());
+            Rect tasksOut = new Rect(tasks.x + 14f, tasks.y + 6f, tasks.width - 20f, tasks.height - 12f);
+            float tasksW = tasksOut.width - 18f;
+            scroll = detailBriefScroll.ToGame();
+            Widgets.BeginScrollView(tasksOut.ToGame(), ref scroll, new Rect(0f, 0f, tasksW, MathF.Max(briefHeight, tasksOut.height - 1f)).ToGame());
+            detailBriefScroll = scroll.ToNative();
+            float y = 0f;
+            void Section(string key, string text, Color heading, Color body, GameFont font)
+            {
+                if (text.NullOrEmpty())
+                {
+                    return;
+                }
+
+                Text.Font = GameFont.Tiny;
+                GUI.color = heading.ToGame();
+                Widgets.Label(new Rect(0f, y, tasksW, 18f).ToGame(), key.Translate());
+                y += 19f;
+                Text.Font = font;
+                GUI.color = body.ToGame();
+                foreach (string line in QuestBrief.Lines(text))
+                {
+                    // The dash stands apart so that wrapped lines stay aligned.
+                    string item = line.Substring(2);
+                    float h = Text.CalcHeight(item, tasksW - 14f);
+                    Widgets.Label(new Rect(2f, y, 12f, h).ToGame(), "-");
+                    Widgets.Label(new Rect(14f, y, tasksW - 14f, h).ToGame(), item);
+                    y += h + 1f;
+                }
+
+                y += 7f;
+            }
+
+            Section("HD_QuestBrief_Goals", step.Brief.Goals, stateColor, Color.white, GameFont.Small);
+            Section("HD_QuestBrief_Rewards", step.Brief.Rewards, RewardColor, RewardColor, GameFont.Tiny);
+            Section("HD_QuestBrief_Notes", step.Brief.Notes, MutedText, MutedText, GameFont.Tiny);
+            briefHeight = y;
+            Widgets.EndScrollView();
+            Text.Font = GameFont.Small;
             GUI.color = Color.white.ToGame();
         }
 
@@ -1654,6 +2135,29 @@ namespace Helodrace.Questlines
             }
         }
 
+        /// <summary>A broken wire to the questline a step leads into.</summary>
+        private static void DrawLinkWire(Rect from, Rect to)
+        {
+            UnityEngine.Color gc = AvailableColor.ToGame();
+            float y1 = MathF.Round(from.y + from.height * 0.5f);
+            float y2 = MathF.Round(to.y + to.height * 0.5f);
+            float mid = MathF.Round((from.xMax + to.x) * 0.5f);
+            for (float x = from.xMax; x < to.x - 6f; x += 8f)
+            {
+                Widgets.DrawBoxSolid(new Rect(x, x < mid ? y1 : y2, 4f, 1f).ToGame(), gc);
+            }
+
+            for (float y = MathF.Min(y1, y2); y < MathF.Max(y1, y2); y += 8f)
+            {
+                Widgets.DrawBoxSolid(new Rect(mid, y, 1f, 4f).ToGame(), gc);
+            }
+
+            for (int i = 0; i < 4; i++)
+            {
+                Widgets.DrawBoxSolid(new Rect(to.x - 2f - i, y2 - i, 1f, i * 2f + 1f).ToGame(), gc);
+            }
+        }
+
         private static void DrawVerticalWire(Rect from, Rect to, Color color)
         {
             UnityEngine.Color gc = color.ToGame();
@@ -1665,7 +2169,41 @@ namespace Helodrace.Questlines
             }
         }
 
+        private void DrawPostMergeStepCard(Rect box, QuestlineStepSnapshot step, int index)
+        {
+            Color stateCol = ColorForStepState(step.State);
+            bool selected = selectedKind == DetailNodeKind.LinearStep && selectedStepIndex == index;
+            GraphUi.Node(box, FillForStep(step.State), stateCol, selected);
+
+            float tx = box.x + 10f;
+            float tw = box.width - 16f;
+
+            Text.Font = GameFont.Tiny;
+            Text.Anchor = UnityEngine.TextAnchor.UpperLeft;
+            GUI.color = stateCol.ToGame();
+            Widgets.Label(new Rect(tx, box.y + 6f, tw, 16f).ToGame(), StepGlyph(step.State) + GameComponent_Questlines.StepStateLabel(step.State));
+
+            Text.Font = GameFont.Small;
+            GUI.color = (step.State == QuestlineStepState.Locked ? MutedText : Color.white).ToGame();
+            Widgets.Label(new Rect(tx, box.y + 24f, tw, 38f).ToGame(), FitTextToBox(step.Label, tw, 38f));
+
+            Text.Font = GameFont.Tiny;
+            GUI.color = MutedText.ToGame();
+            Widgets.Label(new Rect(tx, box.yMax - 20f, tw, 16f).ToGame(), FitTextToBox(step.StatusNote ?? string.Empty, tw, 16f));
+
+            GUI.color = Color.white.ToGame();
+            if (Widgets.ButtonInvisible(box.ToGame()))
+            {
+                selectedKind = DetailNodeKind.LinearStep;
+                selectedSubLineIndex = -1;
+                selectedStepIndex = index;
+            }
+        }
+
         private static void DrawOrBadge(float centerX, float centerY, Color borderCol)
+            => DrawMergeBadge(centerX, centerY, borderCol, "HD_Questline_OrBadge".Translate().ToString());
+
+        private static void DrawMergeBadge(float centerX, float centerY, Color borderCol, string label)
         {
             Rect badge = new Rect(centerX - 18f, centerY - 9f, 36f, 18f);
             Widgets.DrawBoxSolid(badge.ToGame(), GraphUi.LockedFill.ToGame());
@@ -1673,7 +2211,7 @@ namespace Helodrace.Questlines
             Text.Font = GameFont.Tiny;
             Text.Anchor = UnityEngine.TextAnchor.MiddleCenter;
             GUI.color = borderCol.ToGame();
-            Widgets.Label(badge.ToGame(), "HD_Questline_OrBadge".Translate());
+            Widgets.Label(badge.ToGame(), label);
             GUI.color = Color.white.ToGame();
             Text.Anchor = UnityEngine.TextAnchor.UpperLeft;
         }

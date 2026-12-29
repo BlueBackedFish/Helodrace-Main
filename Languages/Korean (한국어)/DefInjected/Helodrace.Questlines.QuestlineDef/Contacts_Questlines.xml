@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Questline_Contacts.label>알아 두면 좋은 사람들</HD_Questline_Contacts.label>
+  <HD_Questline_Contacts.description>거래할 수 있는 회사가 늘 때마다 십장이 그 회사의 담당자를 한 사람씩 소개합니다. 담당자마다 독립된 의뢰 라인이 열립니다.</HD_Questline_Contacts.description>
+
+  <HD_Questline_Contacts.subLines.0.label>프란체스카 도나토 — 콘티넨탈 석유회사</HD_Questline_Contacts.subLines.0.label>
+  <HD_Questline_Contacts.subLines.0.shortLabel>도나토</HD_Questline_Contacts.subLines.0.shortLabel>
+  <HD_Questline_Contacts.subLines.0.steps.0.label>저녁보다 등불</HD_Questline_Contacts.subLines.0.steps.0.label>
+  <HD_Questline_Contacts.subLines.0.steps.0.description>콘티넨탈 석유회사 상단에 등유나 디젤을 판매하십시오.</HD_Questline_Contacts.subLines.0.steps.0.description>
+  <HD_Questline_Contacts.subLines.0.steps.0.rewardSummary>60 스탈러 콘티넨탈 석유회사 신뢰도 +1</HD_Questline_Contacts.subLines.0.steps.0.rewardSummary>
+  <HD_Questline_Contacts.subLines.0.steps.0.introLabel>소개: 프란체스카 도나토</HD_Questline_Contacts.subLines.0.steps.0.introLabel>
+  <HD_Questline_Contacts.subLines.0.steps.0.introText>"전에 아스팔트 사 갔던 콘티넨탈 있지? 거기 구매 담당 프란체스카 도나토야. 이 바닥에선 그냥 유류상으로 통해. 자네들 이름 묻길래 알려 줬다. 말은 살갑게 할 텐데, 통 숫자는 직접 세어 보고 넘겨."</HD_Questline_Contacts.subLines.0.steps.0.introText>
+
+  <HD_Questline_Contacts.subLines.1.label>오토 린드그렌 — 센트럴 철물상사</HD_Questline_Contacts.subLines.1.label>
+  <HD_Questline_Contacts.subLines.1.shortLabel>린드그렌</HD_Questline_Contacts.subLines.1.shortLabel>
+  <HD_Questline_Contacts.subLines.1.steps.0.label>못 하나까지</HD_Questline_Contacts.subLines.1.steps.0.label>
+  <HD_Questline_Contacts.subLines.1.steps.0.description>센트럴 철물상사 상단과 물건을 사고파십시오.</HD_Questline_Contacts.subLines.1.steps.0.description>
+  <HD_Questline_Contacts.subLines.1.steps.0.rewardSummary>60 스탈러 센트럴 철물상사 신뢰도 +1</HD_Questline_Contacts.subLines.1.steps.0.rewardSummary>
+  <HD_Questline_Contacts.subLines.1.steps.0.introLabel>소개: 오토 린드그렌</HD_Questline_Contacts.subLines.1.steps.0.introLabel>
+  <HD_Questline_Contacts.subLines.1.steps.0.introText>"정착지 굴리다 보면 철물 떨어질 날이 꼭 와. 센트럴 철물상사의 오토 린드그렌, 다들 철물상이라고 부르는 양반이야. 나사 하나 속여 먹는 법은 없는데 수량 틀리는 걸 못 참아. 좀 까다로워도 맞춰 주면 다음부턴 잘 챙겨 줄 거야."</HD_Questline_Contacts.subLines.1.steps.0.introText>
+
+  <HD_Questline_Contacts.subLines.2.label>마거릿 웰스 — 전국산업신용회사</HD_Questline_Contacts.subLines.2.label>
+  <HD_Questline_Contacts.subLines.2.shortLabel>웰스</HD_Questline_Contacts.subLines.2.shortLabel>
+  <HD_Questline_Contacts.subLines.2.steps.0.label>기록에 남는 사람</HD_Questline_Contacts.subLines.2.steps.0.label>
+  <HD_Questline_Contacts.subLines.2.steps.0.description>전국산업신용회사 상단과 금이나 채권을 거래하십시오. 은과 스탈러의 교환은 제외합니다.</HD_Questline_Contacts.subLines.2.steps.0.description>
+  <HD_Questline_Contacts.subLines.2.steps.0.rewardSummary>60 스탈러 전국산업신용회사 신뢰도 +1</HD_Questline_Contacts.subLines.2.steps.0.rewardSummary>
+  <HD_Questline_Contacts.subLines.2.steps.0.introLabel>소개: 마거릿 웰스</HD_Questline_Contacts.subLines.2.steps.0.introLabel>
+  <HD_Questline_Contacts.subLines.2.steps.0.introText>"전국산업신용에서 뜸 들이더니 드디어 자네들 서류를 본 모양이야. 담당자가 마거릿 웰스, 거기 심사관이야. 말로 하는 건 하나도 안 믿고 서류하고 숫자만 봐. 괜히 친한 척해 봐야 안 통하니까 장부만 깔끔하게 보여 줘. 신용만 잡히면 급할 때 돈 빌리기 제일 확실한 곳이야."</HD_Questline_Contacts.subLines.2.steps.0.introText>
+
+  <HD_Questline_Contacts.subLines.3.label>루스 오코너 — 휘트모어 총포·사냥용품 회사</HD_Questline_Contacts.subLines.3.label>
+  <HD_Questline_Contacts.subLines.3.shortLabel>오코너</HD_Questline_Contacts.subLines.3.shortLabel>
+  <HD_Questline_Contacts.subLines.3.steps.0.label>귀가 먹먹한 사람들</HD_Questline_Contacts.subLines.3.steps.0.label>
+  <HD_Questline_Contacts.subLines.3.steps.0.description>휘트모어 총포·사냥용품 회사 상단에 총기를 판매하십시오.</HD_Questline_Contacts.subLines.3.steps.0.description>
+  <HD_Questline_Contacts.subLines.3.steps.0.rewardSummary>60 스탈러 휘트모어 신뢰도 +1</HD_Questline_Contacts.subLines.3.steps.0.rewardSummary>
+  <HD_Questline_Contacts.subLines.3.steps.0.introLabel>소개: 루스 오코너</HD_Questline_Contacts.subLines.3.steps.0.introLabel>
+  <HD_Questline_Contacts.subLines.3.steps.0.introText>"자네들한테 시험용 고물 보내던 사람이 직접 보자는군. 휘트모어 뒤쪽 공방 총기공 루스 오코너야. 만드는 물건 절반은 정식 채용도 못 되는 시제품인데, 자네들 시범 운용 기록은 두 번이나 챙겨 봤대. 귀가 좀 어두우니까 얘기할 땐 목소리 크게 해."</HD_Questline_Contacts.subLines.3.steps.0.introText>
+
+  <HD_Questline_Contacts.subLines.4.label>레이먼드 콜 — 해링턴 경비회사</HD_Questline_Contacts.subLines.4.label>
+  <HD_Questline_Contacts.subLines.4.shortLabel>콜</HD_Questline_Contacts.subLines.4.shortLabel>
+  <HD_Questline_Contacts.subLines.4.steps.0.label>문은 하나</HD_Questline_Contacts.subLines.4.steps.0.label>
+  <HD_Questline_Contacts.subLines.4.steps.0.description>전신기나 무전기로 해링턴 경비회사의 경비대를 고용하십시오.</HD_Questline_Contacts.subLines.4.steps.0.description>
+  <HD_Questline_Contacts.subLines.4.steps.0.rewardSummary>200 스탈러 해링턴 경비회사 신뢰도 +1</HD_Questline_Contacts.subLines.4.steps.0.rewardSummary>
+  <HD_Questline_Contacts.subLines.4.steps.0.introLabel>소개: 레이먼드 콜</HD_Questline_Contacts.subLines.4.steps.0.introLabel>
+  <HD_Questline_Contacts.subLines.4.steps.0.introText>"마지막이다. 정작 급할 때 찾으면 늦으니까 미리 알아 둬. 해링턴 경비회사의 레이먼드 콜, 별명은 문지기야. 예전에 창고 문 하나를 이틀 밤 동안 혼자 막아 냈대. 말수는 거의 없고 일은 확실해. 고용비가 좀 세긴 한데, 첫 번은 얼마 돌려주기로 내가 미리 얘기해 뒀어."</HD_Questline_Contacts.subLines.4.steps.0.introText>
+
+  <HD_Questline_NightShift.label>야간 교대</HD_Questline_NightShift.label>
+  <HD_Questline_NightShift.description>콘티넨탈 석유회사 유류상(프란체스카 도나토)이 외곽 시추시설 경비 인력을 요청합니다. 후반 교대에서는 습격이 발생해 현장에서 직접 방어해야 합니다.</HD_Questline_NightShift.description>
+  <HD_Questline_NightShift.steps.0.label>Pt.1</HD_Questline_NightShift.steps.0.label>
+  <HD_Questline_NightShift.steps.0.description>정착민 2명을 4일간 콘티넨탈 석유회사 시추시설 경비로 파병하십시오.</HD_Questline_NightShift.steps.0.description>
+  <HD_Questline_NightShift.steps.0.rewardSummary>60 스탈러 콘티넨탈 석유회사 신뢰도 +10, 화학·의학 연구 문서 x1, 기계·산업공학 연구 문서 x1</HD_Questline_NightShift.steps.0.rewardSummary>
+  <HD_Questline_NightShift.steps.1.label>Pt.2</HD_Questline_NightShift.steps.1.label>
+  <HD_Questline_NightShift.steps.1.description>정착민 3명을 5일간 시추시설 경비로 파병하십시오. 습격이 발생하면 현장에서 직접 방어해야 합니다.</HD_Questline_NightShift.steps.1.description>
+  <HD_Questline_NightShift.steps.1.rewardSummary>100 스탈러 콘티넨탈 석유회사 신뢰도 +12, 화학·의학 연구 문서 x2, 기계·산업공학 연구 문서 x1</HD_Questline_NightShift.steps.1.rewardSummary>
+  <HD_Questline_NightShift.steps.2.label>Pt.3</HD_Questline_NightShift.steps.2.label>
+  <HD_Questline_NightShift.steps.2.description>정착민 4명을 6일간 대형 시추시설 경비로 파병하십시오. 대규모 습격을 현장에서 격퇴해야 합니다.</HD_Questline_NightShift.steps.2.description>
+  <HD_Questline_NightShift.steps.2.rewardSummary>160 스탈러 콘티넨탈 석유회사 신뢰도 +15, 화학·의학 연구 문서 x2, 기계·산업공학 연구 문서 x2, 전술·방호·민사 연구 문서 x1</HD_Questline_NightShift.steps.2.rewardSummary>
+
+  <HD_Questline_Backorder.label>밀린 발주서</HD_Questline_Backorder.label>
+  <HD_Questline_Backorder.description>센트럴 철물상사 철물상(오토 린드그렌)이 밀린 철물·전기 자재 배달을 정착지에 하청으로 맡깁니다.</HD_Questline_Backorder.description>
+  <HD_Questline_Backorder.steps.0.label>Pt.1</HD_Questline_Backorder.steps.0.label>
+  <HD_Questline_Backorder.steps.0.description>인근 배달 지점에 캐러밴으로 강철과 범용 기계 부품을 전달하십시오.</HD_Questline_Backorder.steps.0.description>
+  <HD_Questline_Backorder.steps.0.rewardSummary>70 스탈러 센트럴 철물상사 신뢰도 +1</HD_Questline_Backorder.steps.0.rewardSummary>
+  <HD_Questline_Backorder.steps.1.label>Pt.2</HD_Questline_Backorder.steps.1.label>
+  <HD_Questline_Backorder.steps.1.description>인근 배달 지점에 캐러밴으로 일차 전지와 부품을 전달하십시오.</HD_Questline_Backorder.steps.1.description>
+  <HD_Questline_Backorder.steps.1.rewardSummary>100 스탈러 센트럴 철물상사 신뢰도 +2</HD_Questline_Backorder.steps.1.rewardSummary>
+  <HD_Questline_Backorder.steps.2.label>Pt.3</HD_Questline_Backorder.steps.2.label>
+  <HD_Questline_Backorder.steps.2.description>지역 배달 지점에 캐러밴으로 강철, 범용 기계 부품, 일차 전지 대량 발주분을 전달하십시오.</HD_Questline_Backorder.steps.2.description>
+  <HD_Questline_Backorder.steps.2.rewardSummary>150 스탈러 센트럴 철물상사 신뢰도 +3</HD_Questline_Backorder.steps.2.rewardSummary>
+
+  <HD_Questline_BadDebt.label>미수금 정리</HD_Questline_BadDebt.label>
+  <HD_Questline_BadDebt.description>전국산업신용회사 심사관(마거릿 웰스)이 현장 수금, 채무자 장부 회수, 압류 현장 호위를 외주로 맡깁니다.</HD_Questline_BadDebt.description>
+  <HD_Questline_BadDebt.steps.0.label>Pt.1</HD_Questline_BadDebt.steps.0.label>
+  <HD_Questline_BadDebt.steps.0.description>인근 수금 지점 3곳을 캐러밴으로 돌며 미수금을 받아 오십시오. 마지막 지점에서는 지불을 거부하며 교전이 벌어질 수 있습니다.</HD_Questline_BadDebt.steps.0.description>
+  <HD_Questline_BadDebt.steps.0.rewardSummary>80 스탈러 전국산업신용회사 신뢰도 +10, 전기·전자·통신 연구 문서 x2</HD_Questline_BadDebt.steps.0.rewardSummary>
+  <HD_Questline_BadDebt.steps.1.label>Pt.2</HD_Questline_BadDebt.steps.1.label>
+  <HD_Questline_BadDebt.steps.1.description>채무자가 버리고 간 창고에 캐러밴을 보내 미수 장부를 회수하십시오.</HD_Questline_BadDebt.steps.1.description>
+  <HD_Questline_BadDebt.steps.1.rewardSummary>100 스탈러 전국산업신용회사 신뢰도 +12, 전술·방호·민사 연구 문서 x2</HD_Questline_BadDebt.steps.1.rewardSummary>
+  <HD_Questline_BadDebt.steps.2.label>Pt.3</HD_Questline_BadDebt.steps.2.label>
+  <HD_Questline_BadDebt.steps.2.description>무장한 정착민 3명을 5일간 채무자 압류 현장에 파병하고 습격을 격퇴하십시오.</HD_Questline_BadDebt.steps.2.description>
+  <HD_Questline_BadDebt.steps.2.rewardSummary>150 스탈러 전국산업신용회사 신뢰도 +3</HD_Questline_BadDebt.steps.2.rewardSummary>
+
+  <HD_Questline_HuntingOrder.label>사냥철 납품</HD_Questline_HuntingOrder.label>
+  <HD_Questline_HuntingOrder.description>휘트모어 공방 총기공(루스 오코너)이 등급별 사냥용 총기 제작을 하청 맡기며, 아무 헤로드 상업조합 정착지에 납품하도록 요청합니다.</HD_Questline_HuntingOrder.description>
+  <HD_Questline_HuntingOrder.steps.0.label>Pt.1</HD_Questline_HuntingOrder.steps.0.label>
+  <HD_Questline_HuntingOrder.steps.0.description>레버액션·단발 사냥총 10정을 제작해 아무 헤로드 상업조합 정착지에 납품하십시오.</HD_Questline_HuntingOrder.steps.0.description>
+  <HD_Questline_HuntingOrder.steps.0.rewardSummary>120 스탈러 휘트모어 신뢰도 +1, 기계·산업공학 연구 문서 x1</HD_Questline_HuntingOrder.steps.0.rewardSummary>
+  <HD_Questline_HuntingOrder.steps.1.label>Pt.2</HD_Questline_HuntingOrder.steps.1.label>
+  <HD_Questline_HuntingOrder.steps.1.description>구형 볼트액션 소총·연발 산탄총 10정을 제작해 아무 헤로드 상업조합 정착지에 납품하십시오.</HD_Questline_HuntingOrder.steps.1.description>
+  <HD_Questline_HuntingOrder.steps.1.rewardSummary>180 스탈러 휘트모어 신뢰도 +2, 화기·병기·탄약 연구 문서 x1</HD_Questline_HuntingOrder.steps.1.rewardSummary>
+  <HD_Questline_HuntingOrder.steps.2.label>Pt.3</HD_Questline_HuntingOrder.steps.2.label>
+  <HD_Questline_HuntingOrder.steps.2.description>정밀 볼트액션 소총·펌프 산탄총 10정을 제작해 아무 헤로드 상업조합 정착지에 납품하십시오.</HD_Questline_HuntingOrder.steps.2.description>
+  <HD_Questline_HuntingOrder.steps.2.rewardSummary>240 스탈러 휘트모어 신뢰도 +3, 화기·병기·탄약 연구 문서 x1, 기계·산업공학 연구 문서 x1</HD_Questline_HuntingOrder.steps.2.rewardSummary>
+
+  <HD_Questline_FillingTheLine.label>빈자리 메우기</HD_Questline_FillingTheLine.label>
+  <HD_Questline_FillingTheLine.description>해링턴 경비회사 레이먼드 콜(문지기)이 경비 대타, 상단 호위, 상업조합 정착지 긴급 방어 임무를 맡깁니다.</HD_Questline_FillingTheLine.description>
+  <HD_Questline_FillingTheLine.steps.0.label>Pt.1</HD_Questline_FillingTheLine.steps.0.label>
+  <HD_Questline_FillingTheLine.steps.0.description>정착민 2명을 3일간 해링턴 경비회사 창고 경비 대타로 파병하십시오.</HD_Questline_FillingTheLine.steps.0.description>
+  <HD_Questline_FillingTheLine.steps.0.rewardSummary>80 스탈러 해링턴 경비회사 신뢰도 +1</HD_Questline_FillingTheLine.steps.0.rewardSummary>
+  <HD_Questline_FillingTheLine.steps.1.label>Pt.2</HD_Questline_FillingTheLine.steps.1.label>
+  <HD_Questline_FillingTheLine.steps.1.description>무장한 정착민 3명을 4일간 상단 호위로 파병하고 노상 매복을 격퇴하십시오.</HD_Questline_FillingTheLine.steps.1.description>
+  <HD_Questline_FillingTheLine.steps.1.rewardSummary>120 스탈러 해링턴 경비회사 신뢰도 +2</HD_Questline_FillingTheLine.steps.1.rewardSummary>
+  <HD_Questline_FillingTheLine.steps.2.label>Pt.3</HD_Questline_FillingTheLine.steps.2.label>
+  <HD_Questline_FillingTheLine.steps.2.description>무장한 정착민 4명을 5일간 대기 파병해 습격받는 헤로드 상업조합 정착지를 방어하십시오.</HD_Questline_FillingTheLine.steps.2.description>
+  <HD_Questline_FillingTheLine.steps.2.rewardSummary>190 스탈러 해링턴 경비회사 신뢰도 +3</HD_Questline_FillingTheLine.steps.2.rewardSummary>
+
+  <HD_Questline_PipelineLeak.label>파이프 누수</HD_Questline_PipelineLeak.label>
+  <HD_Questline_PipelineLeak.description>콘티넨탈 석유회사 프란체스카 도나토(유류상)가 외곽 펌프장 긴급 연료 보급, 송유관 보수 자재 운송, 고립된 유조 마차 방어 임무를 맡깁니다.</HD_Questline_PipelineLeak.description>
+  <HD_Questline_PipelineLeak.steps.0.label>마른 펌프</HD_Questline_PipelineLeak.steps.0.label>
+  <HD_Questline_PipelineLeak.steps.0.description>연료가 바닥난 외곽 콘티넨탈 펌프장에 캐러밴으로 등유와 디젤을 전달하십시오.</HD_Questline_PipelineLeak.steps.0.description>
+  <HD_Questline_PipelineLeak.steps.0.rewardSummary>80 스탈러 콘티넨탈 석유회사 신뢰도 +1</HD_Questline_PipelineLeak.steps.0.rewardSummary>
+  <HD_Questline_PipelineLeak.steps.1.label>구멍 난 관로</HD_Questline_PipelineLeak.steps.1.label>
+  <HD_Questline_PipelineLeak.steps.1.description>터진 송유관 보수를 위해 아스팔트, 강철, 부품을 캐러밴으로 배달 지점에 전달하십시오.</HD_Questline_PipelineLeak.steps.1.description>
+  <HD_Questline_PipelineLeak.steps.1.rewardSummary>110 스탈러 콘티넨탈 석유회사 신뢰도 +2</HD_Questline_PipelineLeak.steps.1.rewardSummary>
+  <HD_Questline_PipelineLeak.steps.2.label>멈춘 유조 마차</HD_Questline_PipelineLeak.steps.2.label>
+  <HD_Questline_PipelineLeak.steps.2.description>무장한 정착민 3명을 4일간 파병해 외곽 노선에 고립된 유조 마차를 약탈자로부터 지키십시오.</HD_Questline_PipelineLeak.steps.2.description>
+  <HD_Questline_PipelineLeak.steps.2.rewardSummary>150 스탈러 콘티넨탈 석유회사 신뢰도 +3</HD_Questline_PipelineLeak.steps.2.rewardSummary>
+
+  <HD_Questline_ContinentalPharma.label>콘티넨탈 제약사업부</HD_Questline_ContinentalPharma.label>
+  <HD_Questline_ContinentalPharma.description>콘티넨탈 석유회사의 두 현장 라인(야간 교대 · 파이프 누수) 중 하나를 마치면 프란체스카 도나토의 가족 소개로 열리는 남동생 마르코 도나토(약제사)의 소규모 제약사업부 의뢰입니다.</HD_Questline_ContinentalPharma.description>
+  <HD_Questline_ContinentalPharma.steps.0.label>구급낭 배달</HD_Questline_ContinentalPharma.steps.0.label>
+  <HD_Questline_ContinentalPharma.steps.0.description>외곽 시추 보급소 배달 지점에 약품과 약초를 캐러밴으로 전달하십시오.</HD_Questline_ContinentalPharma.steps.0.description>
+  <HD_Questline_ContinentalPharma.steps.0.rewardSummary>70 스탈러 콘티넨탈 석유회사 신뢰도 +1</HD_Questline_ContinentalPharma.steps.0.rewardSummary>
+  <HD_Questline_ContinentalPharma.steps.0.introLabel>가족 소개: 마르코 도나토</HD_Questline_ContinentalPharma.steps.0.introLabel>
+  <HD_Questline_ContinentalPharma.steps.0.introText>"유류상이에요. 일 처리가 깔끔해서 우리 집안사람 하나 소개해 드릴게요. 제 남동생 마르코인데, 정유소 뒤쪽에서 작은 제약사업부를 맡고 있어요. 기름 찌꺼기에서 약 뽑는다고 맨날 실험실에 처박혀 사는 애라 말은 좀 까칠해도, 물건값은 제때 쳐 줄 거예요."</HD_Questline_ContinentalPharma.steps.0.introText>
+  <HD_Questline_ContinentalPharma.steps.1.label>열병 돌던 날</HD_Questline_ContinentalPharma.steps.1.label>
+  <HD_Questline_ContinentalPharma.steps.1.description>정착민 2명을 4일간 외곽 유정 작업장에 파병해 열병 환자 구호와 방역을 지원하십시오.</HD_Questline_ContinentalPharma.steps.1.description>
+  <HD_Questline_ContinentalPharma.steps.1.rewardSummary>90 스탈러 콘티넨탈 석유회사 신뢰도 +2</HD_Questline_ContinentalPharma.steps.1.rewardSummary>
+  <HD_Questline_ContinentalPharma.steps.2.label>깨진 시약병</HD_Questline_ContinentalPharma.steps.2.label>
+  <HD_Questline_ContinentalPharma.steps.2.description>무장한 정착민 3명을 4일간 외곽 시추장에 파병해 발이 묶인 시약 화물을 지키고 습격을 격퇴하십시오.</HD_Questline_ContinentalPharma.steps.2.description>
+  <HD_Questline_ContinentalPharma.steps.2.rewardSummary>120 스탈러 콘티넨탈 석유회사 신뢰도 +3</HD_Questline_ContinentalPharma.steps.2.rewardSummary>
+  <HD_Questline_ContinentalPharma.steps.3.label>사적인 처방</HD_Questline_ContinentalPharma.steps.3.label>
+  <HD_Questline_ContinentalPharma.steps.3.description>마르코의 개인 실험을 위해 뉴트로아민과 사이카이트 잎을 캐러밴으로 지정 지점에 전달하십시오.</HD_Questline_ContinentalPharma.steps.3.description>
+  <HD_Questline_ContinentalPharma.steps.3.rewardSummary>150 스탈러 콘티넨탈 석유회사 신뢰도 +4, 화학·의학 연구 문서 x2</HD_Questline_ContinentalPharma.steps.3.rewardSummary>
+
+  <HD_Questline_ToTolerance.label>정확한 치수</HD_Questline_ToTolerance.label>
+  <HD_Questline_ToTolerance.description>센트럴 철물상사 오토 린드그렌(철물상)이 탄소강, 범용 기계 부품, 동력축, 균일 압연 강판 등 정밀 기계 자재 납품을 맡깁니다.</HD_Questline_ToTolerance.description>
+  <HD_Questline_ToTolerance.steps.0.label>선반 가공품</HD_Questline_ToTolerance.steps.0.label>
+  <HD_Questline_ToTolerance.steps.0.description>센트럴 철물상사 배달 지점에 캐러밴으로 탄소강과 범용 기계 부품을 전달하십시오.</HD_Questline_ToTolerance.steps.0.description>
+  <HD_Questline_ToTolerance.steps.0.rewardSummary>90 스탈러 센트럴 철물상사 신뢰도 +1, 기계·산업공학 연구 문서 x2</HD_Questline_ToTolerance.steps.0.rewardSummary>
+  <HD_Questline_ToTolerance.steps.1.label>축과 기어</HD_Questline_ToTolerance.steps.1.label>
+  <HD_Questline_ToTolerance.steps.1.description>센트럴 철물상사 거래처 배달 지점에 캐러밴으로 동력축과 범용 기계 부품을 전달하십시오.</HD_Questline_ToTolerance.steps.1.description>
+  <HD_Questline_ToTolerance.steps.1.rewardSummary>130 스탈러 센트럴 철물상사 신뢰도 +2, 기계·산업공학 연구 문서 x2</HD_Questline_ToTolerance.steps.1.rewardSummary>
+  <HD_Questline_ToTolerance.steps.2.label>보일러 강판</HD_Questline_ToTolerance.steps.2.label>
+  <HD_Questline_ToTolerance.steps.2.description>센트럴 철물상사 중작업장 배달 지점에 캐러밴으로 균일 압연 강판, 프레스 부품, 부품을 전달하십시오.</HD_Questline_ToTolerance.steps.2.description>
+  <HD_Questline_ToTolerance.steps.2.rewardSummary>180 스탈러 센트럴 철물상사 신뢰도 +3, 기계·산업공학 연구 문서 x3</HD_Questline_ToTolerance.steps.2.rewardSummary>
+
+  <HD_Questline_ShopFloor.label>공방 설비 보충</HD_Questline_ShopFloor.label>
+  <HD_Questline_ShopFloor.description>휘트모어 총포·사냥용품 루스 오코너(총기공)가 뒤쪽 공방 가동에 필요한 총열 소재, 프레스 예비품, 치공구 자재를 요청합니다.</HD_Questline_ShopFloor.description>
+  <HD_Questline_ShopFloor.steps.0.label>총열 소재</HD_Questline_ShopFloor.steps.0.label>
+  <HD_Questline_ShopFloor.steps.0.description>휘트모어 배달 지점에 캐러밴으로 탄소강과 강철을 전달하십시오.</HD_Questline_ShopFloor.steps.0.description>
+  <HD_Questline_ShopFloor.steps.0.rewardSummary>90 스탈러 휘트모어 신뢰도 +1, 기계·산업공학 연구 문서 x2</HD_Questline_ShopFloor.steps.0.rewardSummary>
+  <HD_Questline_ShopFloor.steps.1.label>프레스 예비품</HD_Questline_ShopFloor.steps.1.label>
+  <HD_Questline_ShopFloor.steps.1.description>휘트모어 배달 지점에 캐러밴으로 프레스 부품과 동력축을 전달하십시오.</HD_Questline_ShopFloor.steps.1.description>
+  <HD_Questline_ShopFloor.steps.1.rewardSummary>140 스탈러 휘트모어 신뢰도 +2, 기계·산업공학 연구 문서 x2</HD_Questline_ShopFloor.steps.1.rewardSummary>
+  <HD_Questline_ShopFloor.steps.2.label>대량 치공구</HD_Questline_ShopFloor.steps.2.label>
+  <HD_Questline_ShopFloor.steps.2.description>휘트모어 배달 지점에 캐러밴으로 범용 기계 부품과 균일 압연 강판을 전달하십시오.</HD_Questline_ShopFloor.steps.2.description>
+  <HD_Questline_ShopFloor.steps.2.rewardSummary>190 스탈러 휘트모어 신뢰도 +3, 기계·산업공학 연구 문서 x3</HD_Questline_ShopFloor.steps.2.rewardSummary>
+
+  <HD_Questline_RedwoodSurplus.label>헌 옷 수거</HD_Questline_RedwoodSurplus.label>
+  <HD_Questline_RedwoodSurplus.description>레드우드 피복·군장 상회 로이 캠벨(군장상)이 불하품 수선용 원단 조달, 유품 의류 수거, 구 군수 창고 정리 경비를 맡깁니다.</HD_Questline_RedwoodSurplus.description>
+  <HD_Questline_RedwoodSurplus.steps.0.label>원단 한 필</HD_Questline_RedwoodSurplus.steps.0.label>
+  <HD_Questline_RedwoodSurplus.steps.0.description>레드우드 상회 배달 지점에 캐러밴으로 천과 일반 가죽을 전달하십시오.</HD_Questline_RedwoodSurplus.steps.0.description>
+  <HD_Questline_RedwoodSurplus.steps.0.rewardSummary>80 스탈러 레드우드 피복·군장 상회 신뢰도 +1</HD_Questline_RedwoodSurplus.steps.0.rewardSummary>
+  <HD_Questline_RedwoodSurplus.steps.0.introLabel>소개: 로이 캠벨</HD_Questline_RedwoodSurplus.steps.0.introLabel>
+  <HD_Questline_RedwoodSurplus.steps.0.introText>"옷이며 군장이며 언제까지 누더기 걸치고 다닐 수는 없지. 레드우드 상회의 로이 캠벨이라고, 다들 군장상이라고 부르는 양반이야. 군수 창고 떨이부터 방독면, 파편조끼까지 안 만지는 게 없어. 겉모양은 좀 낡았어도 쓸 만한 걸로 골라 주니까 한번 거래를 터 둬."</HD_Questline_RedwoodSurplus.steps.0.introText>
+  <HD_Questline_RedwoodSurplus.steps.1.label>유품 수거</HD_Questline_RedwoodSurplus.steps.1.label>
+  <HD_Questline_RedwoodSurplus.steps.1.description>아무 유품 의류 10벌을 모아 캐러밴으로 레드우드 상회 인도 지점에 전달하십시오.</HD_Questline_RedwoodSurplus.steps.1.description>
+  <HD_Questline_RedwoodSurplus.steps.1.rewardSummary>90 스탈러 레드우드 피복·군장 상회 신뢰도 +2</HD_Questline_RedwoodSurplus.steps.1.rewardSummary>
+  <HD_Questline_RedwoodSurplus.steps.2.label>창고 정리</HD_Questline_RedwoodSurplus.steps.2.label>
+  <HD_Questline_RedwoodSurplus.steps.2.description>무장한 정착민 3명을 4일간 파병해 구 군수 불하 창고 반출 작업 중 약탈자 습격을 격퇴하십시오.</HD_Questline_RedwoodSurplus.steps.2.description>
+  <HD_Questline_RedwoodSurplus.steps.2.rewardSummary>130 스탈러 레드우드 피복·군장 상회 신뢰도 +2</HD_Questline_RedwoodSurplus.steps.2.rewardSummary>
+
+  <HD_Questline_RedwoodBulk.label>철모 대량 압연</HD_Questline_RedwoodBulk.label>
+  <HD_Questline_RedwoodBulk.description>로이 캠벨의 신뢰를 얻고 프레스 가공 기술을 갖춘 뒤 열리는 대량 보급 라인입니다. 동계 보급 자재와 할인 강판을 활용한 M1 헬멧 50개 대량 제작을 맡깁니다.</HD_Questline_RedwoodBulk.description>
+  <HD_Questline_RedwoodBulk.steps.0.label>동계 보급</HD_Questline_RedwoodBulk.steps.0.label>
+  <HD_Questline_RedwoodBulk.steps.0.description>레드우드 상회 배달 지점에 캐러밴으로 천, 일반 가죽, 강철을 전달하십시오.</HD_Questline_RedwoodBulk.steps.0.description>
+  <HD_Questline_RedwoodBulk.steps.0.rewardSummary>170 스탈러 레드우드 피복·군장 상회 신뢰도 +3, 전술·방호·민사 연구 문서 x1</HD_Questline_RedwoodBulk.steps.0.rewardSummary>
+  <HD_Questline_RedwoodBulk.steps.1.label>철모 대량 압연</HD_Questline_RedwoodBulk.steps.1.label>
+  <HD_Questline_RedwoodBulk.steps.1.description>할인 강판을 구매하거나 직접 조달해 M1 헬멧 50개를 제작하고 캐러밴으로 레드우드 상회에 납품하십시오.</HD_Questline_RedwoodBulk.steps.1.description>
+  <HD_Questline_RedwoodBulk.steps.1.rewardSummary>300 스탈러 레드우드 피복·군장 상회 신뢰도 +3, 전술·방호·민사 연구 문서 x1</HD_Questline_RedwoodBulk.steps.1.rewardSummary>
+</LanguageData>

@@ -7,11 +7,13 @@
     <defName>HD_Turning</defName>
     <label>turning</label>
     <order>10</order>
+    <requiresOperational>true</requiresOperational>
   </Helodrace.FacilityFieldDef>
   <Helodrace.FacilityFieldDef>
     <defName>HD_Milling</defName>
     <label>milling</label>
     <order>20</order>
+    <requiresOperational>true</requiresOperational>
   </Helodrace.FacilityFieldDef>
   <Helodrace.FacilityFieldDef>
     <defName>HD_Pressing</defName>
@@ -24,6 +26,7 @@
     <defName>HD_SteelConverting</defName>
     <label>steel converting</label>
     <order>40</order>
+    <requiresOperational>true</requiresOperational>
   </Helodrace.FacilityFieldDef>
   <Helodrace.FacilityFieldDef>
     <defName>HD_ChemicalReaction</defName>

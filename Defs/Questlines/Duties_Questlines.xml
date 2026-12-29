@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Somebody sent to fetch goods for a quest takes them from the settlement's stores (LordJob_QuestCollector). -->
+  <DutyDef>
+    <defName>HD_QuestCollect</defName>
+    <thinkNode Class="ThinkNode_Priority">
+      <subNodes>
+        <li Class="Helodrace.Questlines.JobGiver_QuestCollect" />
+        <li Class="JobGiver_WanderAnywhere">
+          <wanderRadius>3</wanderRadius>
+        </li>
+      </subNodes>
+    </thinkNode>
+  </DutyDef>
+
+  <!-- The way out of everybody sent for a quest, clear of hostile positions (LordJob_QuestVisitor). -->
+  <DutyDef>
+    <defName>HD_QuestLeave</defName>
+    <thinkNode Class="Helodrace.Questlines.JobGiver_QuestLeave">
+      <defaultLocomotion>Walk</defaultLocomotion>
+      <canFlyOutOfMap>false</canFlyOutOfMap>
+    </thinkNode>
+  </DutyDef>
+</Defs>

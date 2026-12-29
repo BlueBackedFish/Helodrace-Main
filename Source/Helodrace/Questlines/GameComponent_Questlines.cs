@@ -31,14 +31,31 @@ namespace Helodrace.Questlines
         public bool Met;
     }
 
+    /// <summary>A link of a step to a step of another questline, seen from either end.</summary>
+    public sealed class QuestlineStepLinkSnapshot
+    {
+        public QuestlineDef Target;
+        public string TargetStepId;
+        /// <summary>The other questline leads here, rather than this step leading there.</summary>
+        public bool Incoming;
+
+        public string ShortLabel => (Incoming ? "HD_Questline_PrereqLink" : "HD_Questline_NextLink").Translate(Target.Title).ToString();
+        public string Label => (Incoming ? "HD_Questline_StepLinkFrom" : "HD_Questline_StepLinkTo").Translate(Target.Title).ToString();
+    }
+
     public sealed class QuestlineStepSnapshot
     {
         public string Id;
         public string Label;
         public string Description;
+        public string RewardSummary;
         public QuestlineStepState State;
         public Quest LinkedQuest;
         public string StatusNote;
+        /// <summary>The quest's own words, and what it asks for. Null until the step's quest has been given.</summary>
+        public string Dialogue;
+        public QuestBrief Brief;
+        public List<QuestlineStepLinkSnapshot> Links = new List<QuestlineStepLinkSnapshot>();
     }
 
     public sealed class QuestlineSubLineSnapshot
@@ -50,6 +67,7 @@ namespace Helodrace.Questlines
         public bool EntryMet;
         public QuestlineState State;
         public bool IsSuperseded;
+        public int RequiredSubLineCompletions;
         public string StatusSummary;
         public List<QuestlineStepSnapshot> Steps = new List<QuestlineStepSnapshot>();
         public int CompletedStepCount;
@@ -71,6 +89,7 @@ namespace Helodrace.Questlines
         public int CompletedStepCount;
         public int TotalStepCount;
         public bool IsSuperseded;
+        public int RequiredSubLineCompletions;
 
         public bool HasSubLines => SubLines != null && SubLines.Count > 0;
 
@@ -88,6 +107,20 @@ namespace Helodrace.Questlines
         public int startedTick = -1;
         public int completedTick = -1;
         public List<string> completedStepIds = new List<string>();
+        public List<QuestlineRecord> subLineRecords = new List<QuestlineRecord>();
+
+        public QuestlineRecord GetOrCreateSubLine(string subLineId)
+        {
+            subLineRecords ??= new List<QuestlineRecord>();
+            QuestlineRecord sub = subLineRecords.Find(r => r.defName == subLineId);
+            if (sub == null)
+            {
+                sub = new QuestlineRecord { defName = subLineId, state = QuestlineState.Locked };
+                subLineRecords.Add(sub);
+            }
+
+            return sub;
+        }
 
         public void ExposeData()
         {
@@ -98,7 +131,9 @@ namespace Helodrace.Questlines
             Scribe_Values.Look(ref startedTick, "startedTick", -1);
             Scribe_Values.Look(ref completedTick, "completedTick", -1);
             Scribe_Collections.Look(ref completedStepIds, "completedStepIds", LookMode.Value);
+            Scribe_Collections.Look(ref subLineRecords, "subLineRecords", LookMode.Deep);
             completedStepIds ??= new List<string>();
+            subLineRecords ??= new List<QuestlineRecord>();
         }
     }
 
@@ -108,6 +143,7 @@ namespace Helodrace.Questlines
 
         private List<QuestlineRecord> records = new List<QuestlineRecord>();
         private int nextCheckTick;
+        public bool badDebtPt1HadCombat;
 
         public static GameComponent_Questlines Current => Verse.Current.Game?.GetComponent<GameComponent_Questlines>();
 
@@ -117,6 +153,7 @@ namespace Helodrace.Questlines
         {
             Scribe_Collections.Look(ref records, "questlineRecords", LookMode.Deep);
             Scribe_Values.Look(ref nextCheckTick, "questlineNextCheckTick", 0);
+            Scribe_Values.Look(ref badDebtPt1HadCombat, "badDebtPt1HadCombat", false);
             records ??= new List<QuestlineRecord>();
         }
 
@@ -139,7 +176,7 @@ namespace Helodrace.Questlines
             for (int i = 0; i < defs.Count; i++)
             {
                 QuestlineDef def = defs[i];
-                if (def == null || def.IsHighContactBridge)
+                if (def == null || def.IsBridge)
                 {
                     continue;
                 }
@@ -152,6 +189,12 @@ namespace Helodrace.Questlines
         {
             QuestlineRecord record = GetOrCreateRecord(def);
 
+            if (def.HasSubLines)
+            {
+                EvaluateSubLineQuestline(def, record, now);
+                return;
+            }
+
             if (record.state == QuestlineState.Active && record.activeQuest != null)
             {
                 QuestState qs = record.activeQuest.State;
@@ -160,7 +203,11 @@ namespace Helodrace.Questlines
                     MarkCurrentStepCompleted(def, record, now);
                     if (record.state == QuestlineState.Active)
                     {
-                        TryAutoStartCurrentStep(def, record, now);
+                        // Waits as available when the next step cannot start yet.
+                        if (!TryAutoStartCurrentStep(def, record, now))
+                        {
+                            record.state = QuestlineState.Available;
+                        }
                     }
                 }
                 else if (qs == QuestState.EndedFailed)
@@ -194,6 +241,128 @@ namespace Helodrace.Questlines
             }
         }
 
+        private void EvaluateSubLineQuestline(QuestlineDef def, QuestlineRecord record, int now)
+        {
+            if (record.state == QuestlineState.Locked)
+            {
+                if (!ArePrerequisitesMet(def) || !AreIndependentConditionsMet(def))
+                {
+                    return;
+                }
+
+                record.state = QuestlineState.Available;
+                if (record.startedTick < 0)
+                {
+                    record.startedTick = now;
+                }
+            }
+
+            bool anyActive = false;
+            bool allCompleted = true;
+            for (int i = 0; i < def.subLines.Count; i++)
+            {
+                QuestlineSubLineDef subDef = def.subLines[i];
+                if (subDef == null)
+                {
+                    continue;
+                }
+
+                QuestlineRecord sub = record.GetOrCreateSubLine(subDef.id);
+                EvaluateSubLineTrack(def, subDef, sub, now);
+                if (sub.state == QuestlineState.Active)
+                {
+                    anyActive = true;
+                }
+
+                if (sub.state != QuestlineState.Completed)
+                {
+                    allCompleted = false;
+                }
+            }
+
+            if (allCompleted && def.subLines.Count > 0)
+            {
+                if (record.state != QuestlineState.Completed)
+                {
+                    record.state = QuestlineState.Completed;
+                    record.completedTick = now;
+                    Messages.Message("HD_Questline_Completed".Translate(def.Title), MessageTypeDefOf.PositiveEvent);
+                }
+            }
+            else
+            {
+                record.state = anyActive ? QuestlineState.Active : QuestlineState.Available;
+            }
+        }
+
+        private static void EvaluateSubLineTrack(QuestlineDef def, QuestlineSubLineDef subDef, QuestlineRecord sub, int now)
+        {
+            List<QuestlineStepDef> steps = subDef.steps;
+            if (steps == null || steps.Count == 0)
+            {
+                sub.state = QuestlineState.Completed;
+                return;
+            }
+
+            if (sub.state == QuestlineState.Active && sub.activeQuest != null)
+            {
+                QuestState qs = sub.activeQuest.State;
+                if (qs == QuestState.EndedSuccess)
+                {
+                    if (sub.currentStepIndex >= 0 && sub.currentStepIndex < steps.Count)
+                    {
+                        string stepId = steps[sub.currentStepIndex].id;
+                        if (!stepId.NullOrEmpty() && !sub.completedStepIds.Contains(stepId))
+                        {
+                            sub.completedStepIds.Add(stepId);
+                        }
+                    }
+
+                    sub.activeQuest = null;
+                    sub.currentStepIndex++;
+                    if (sub.currentStepIndex >= steps.Count)
+                    {
+                        sub.state = QuestlineState.Completed;
+                        sub.completedTick = now;
+                        return;
+                    }
+
+                    if (!TryStartSubLineStep(def, steps, sub, now))
+                    {
+                        sub.state = QuestlineState.Available;
+                    }
+                }
+                else if (qs == QuestState.EndedFailed || qs == QuestState.EndedOfferExpired || qs == QuestState.EndedUnknownOutcome || qs == QuestState.EndedInvalid)
+                {
+                    sub.activeQuest = null;
+                    sub.state = qs == QuestState.EndedFailed ? QuestlineState.Failed : QuestlineState.Available;
+                }
+
+                return;
+            }
+
+            if (sub.state == QuestlineState.Locked)
+            {
+                sub.state = QuestlineState.Available;
+            }
+
+            if (sub.state == QuestlineState.Available && sub.activeQuest == null)
+            {
+                TryStartSubLineStep(def, steps, sub, now);
+            }
+        }
+
+        private static bool TryStartSubLineStep(QuestlineDef def, List<QuestlineStepDef> steps, QuestlineRecord sub, int now)
+        {
+            if (sub.currentStepIndex < 0 || sub.currentStepIndex >= steps.Count)
+            {
+                return false;
+            }
+
+            QuestlineStepDef step = steps[sub.currentStepIndex];
+            return step != null && step.autoStart && step.questScript != null && StartStepQuest(def, sub, step, now, out _);
+        }
+
         private void MarkCurrentStepCompleted(QuestlineDef def, QuestlineRecord record, int now)
         {
             if (def.steps != null && record.currentStepIndex >= 0 && record.currentStepIndex < def.steps.Count)
@@ -212,7 +381,7 @@ namespace Helodrace.Questlines
             {
                 record.state = QuestlineState.Completed;
                 record.completedTick = now;
-                Messages.Message("HD_Questline_Completed".Translate(def.LabelCap), MessageTypeDefOf.PositiveEvent);
+                Messages.Message("HD_Questline_Completed".Translate(def.Title), MessageTypeDefOf.PositiveEvent);
             }
         }
 
@@ -242,12 +411,19 @@ namespace Helodrace.Questlines
             QuestlineRecord record,
             QuestlineStepDef step,
             int now,
-            out string reason)
+            out string reason,
+            bool force = false)
         {
             reason = null;
             if (step?.questScript == null)
             {
                 reason = "HD_Questline_NoQuestScript".Translate();
+                return false;
+            }
+
+            if (!force && WaitingFor(def, step) is string waiting)
+            {
+                reason = waiting;
                 return false;
             }
 
@@ -270,6 +446,11 @@ namespace Helodrace.Questlines
                 QuestUtility.SendLetterQuestAvailable(quest);
             }
 
+            if (!step.introText.NullOrEmpty())
+            {
+                Find.LetterStack.ReceiveLetter(step.introLabel, step.introText, LetterDefOf.PositiveEvent, null, GameComponent_HighContact.LowFaction, quest);
+            }
+
             record.activeQuest = quest;
             record.state = QuestlineState.Active;
             if (record.startedTick < 0)
@@ -277,8 +458,60 @@ namespace Helodrace.Questlines
                 record.startedTick = now;
             }
 
-            Messages.Message("HD_Questline_Started".Translate(def.LabelCap), MessageTypeDefOf.PositiveEvent);
+            Messages.Message("HD_Questline_Started".Translate(def.Title), MessageTypeDefOf.PositiveEvent);
             return true;
+        }
+
+        /// <summary>What the step still waits for before its quest can be given, or null.</summary>
+        private static string WaitingFor(QuestlineDef def, QuestlineStepDef step) =>
+            def.needsCommLink && !GameComponent_FrontierProgram.HasCommLink() ? "HD_Questline_NeedsCommLink".Translate().Resolve()
+            : step.MissingCompanies.Any() ? "HD_Questline_StepNeedsCompany".Translate(string.Join(", ", step.MissingCompanies.Select(TelegraphCompanies.Name))).Resolve()
+            : null;
+
+        private QuestlineStepDef CurrentStep(QuestlineDef def)
+        {
+            QuestlineRecord record = FindRecord(def.defName);
+            int index = record?.currentStepIndex ?? 0;
+            return record?.state != QuestlineState.Completed && def.steps != null && index < def.steps.Count ? def.steps[index] : null;
+        }
+
+        /// <summary>The id of the step that <see cref="ForceCompleteStep"/> would complete, or null.</summary>
+        public string CurrentStepId(QuestlineDef def) => def.IsFrontierProgram ? CurrentProgramStep()?.Key : def.IsBridge ? null : CurrentStep(def)?.id;
+
+        public string CurrentStepLabel(QuestlineDef def) => def.IsFrontierProgram ? CurrentProgramStep()?.Label : def.IsBridge ? null : CurrentStep(def)?.label;
+
+        private static FrontierProgramStep CurrentProgramStep()
+        {
+            GameComponent_FrontierProgram program = GameComponent_FrontierProgram.Current;
+            return program == null ? null : program.Stage <= FrontierProgramStage.PendingTrigger ? FrontierProgramStep.All[0] : program.CurrentStep;
+        }
+
+        /// <summary>Completes the current step for debugging. A step whose quest is not out yet is given and completed at once.</summary>
+        public void ForceCompleteStep(QuestlineDef def)
+        {
+            if (def.IsFrontierProgram)
+            {
+                GameComponent_FrontierProgram.Current?.ForceCompleteStep();
+                return;
+            }
+
+            QuestlineStepDef step = def.IsBridge ? null : CurrentStep(def);
+            if (step == null)
+            {
+                return;
+            }
+
+            int now = Find.TickManager.TicksGame;
+            QuestlineRecord record = GetOrCreateRecord(def);
+            if (record.activeQuest?.Historical != false && record.activeQuest?.State != QuestState.EndedSuccess
+                && !StartStepQuest(def, record, step, now, out string reason, force: true))
+            {
+                Messages.Message(reason, MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+
+            QuestForceCompletion.Complete(record.activeQuest);
+            EvaluateGenericQuestline(def, now);
         }
 
         public bool TryStartQuestline(QuestlineDef def, out string reason)
@@ -290,7 +523,7 @@ namespace Helodrace.Questlines
                 return false;
             }
 
-            if (def.IsHighContactBridge)
+            if (def.IsBridge)
             {
                 reason = "HD_Questline_AutoManaged".Translate();
                 return false;
@@ -319,13 +552,40 @@ namespace Helodrace.Questlines
                 return QuestlineState.Locked;
             }
 
-            if (def.IsHighContactBridge)
+            if (def.IsBridge)
             {
+                if (def.IsFrontierProgram)
+                {
+                    return GetFrontierProgramBridgeState();
+                }
+
                 return GetHighContactBridgeState(def);
             }
 
             QuestlineRecord record = FindRecord(def.defName);
             return record?.state ?? QuestlineState.Locked;
+        }
+
+        /// <summary>Whether a step of a generic questline (or one of its sub-lines) has been completed.</summary>
+        public bool IsStepCompleted(QuestlineDef def, string stepId)
+        {
+            QuestlineRecord record = FindRecord(def?.defName);
+            if (record == null)
+            {
+                return false;
+            }
+
+            return record.completedStepIds.Contains(stepId)
+                || record.subLineRecords != null && record.subLineRecords.Any(s => s.completedStepIds.Contains(stepId));
+        }
+
+        /// <summary>The running or offered quest of a generic questline's step, or null when that step is not current.</summary>
+        public Quest StepQuest(QuestlineDef def, string stepId)
+        {
+            QuestlineRecord record = FindRecord(def?.defName);
+            return record?.activeQuest != null && record.currentStepIndex < def.steps.Count && def.steps[record.currentStepIndex].id == stepId
+                ? record.activeQuest
+                : null;
         }
 
         public QuestlineProgressSnapshot GetSnapshot(QuestlineDef def)
@@ -335,21 +595,88 @@ namespace Helodrace.Questlines
                 return null;
             }
 
+            QuestlineProgressSnapshot snapshot = BuildSnapshot(def);
+            AddStepLinks(def, snapshot);
+            AttachBriefs(def, snapshot);
+            return snapshot;
+        }
+
+        private static void AddStepLinks(QuestlineDef def, QuestlineProgressSnapshot snapshot)
+        {
+            void Add(string stepId, QuestlineDef target, string targetStepId, bool incoming)
+            {
+                snapshot.Steps.Concat(snapshot.PreludeSteps).Concat(snapshot.SubLines.SelectMany(l => l.Steps))
+                    .FirstOrDefault(s => s.Id == stepId)?.Links
+                    .Add(new QuestlineStepLinkSnapshot { Target = target, TargetStepId = targetStepId, Incoming = incoming });
+            }
+
+            foreach (QuestlineDef other in DefDatabase<QuestlineDef>.AllDefsListForReading)
+            {
+                foreach (QuestlineStepLink link in other.stepLinks)
+                {
+                    if (other == def)
+                    {
+                        Add(link.step, link.questline, link.linkedStep, incoming: false);
+                    }
+                    else if (link.questline == def)
+                    {
+                        Add(link.linkedStep, other, link.step, incoming: true);
+                    }
+                }
+            }
+        }
+
+        /// <summary>The words and the brief of each step's quest. A finished step keeps those of its last quest.</summary>
+        private static void AttachBriefs(QuestlineDef def, QuestlineProgressSnapshot snapshot)
+        {
+            IEnumerable<QuestlineStepSnapshot> allSteps = snapshot.Steps.Concat(snapshot.SubLines.SelectMany(l => l.Steps));
+            foreach (QuestlineStepSnapshot step in allSteps)
+            {
+                Quest quest = step.LinkedQuest;
+                if (quest == null && step.State == QuestlineStepState.Completed)
+                {
+                    QuestScriptDef script = def.IsFrontierProgram ? FrontierProgramStep.All.FirstOrDefault(s => s.Key == step.Id)?.Script
+                        : def.steps.Find(s => s.id == step.Id)?.questScript
+                        ?? def.subLines.SelectMany(l => l.steps).FirstOrDefault(s => s.id == step.Id)?.questScript;
+                    quest = script == null ? null : Find.QuestManager?.QuestsListForReading.LastOrDefault(q => q.root == script && !q.hidden);
+                }
+
+                step.Brief = QuestBrief.Of(quest);
+                step.Dialogue = step.Brief == null ? null : quest.description.Resolve();
+            }
+        }
+
+        private QuestlineProgressSnapshot BuildSnapshot(QuestlineDef def)
+        {
             QuestlineProgressSnapshot snapshot = new QuestlineProgressSnapshot
             {
                 Def = def,
                 Conditions = BuildConditionStatuses(def)
             };
 
-            if (def.IsHighContactBridge)
+            if (def.IsBridge)
             {
-                PopulateHighContactSnapshot(def, snapshot);
+                if (def.IsFrontierProgram)
+                {
+                    PopulateFrontierProgramSnapshot(def, snapshot);
+                }
+                else
+                {
+                    PopulateHighContactSnapshot(def, snapshot);
+                }
+
                 return snapshot;
             }
 
             QuestlineRecord record = FindRecord(def.defName);
             snapshot.State = record?.state ?? QuestlineState.Locked;
             snapshot.CurrentQuest = record?.activeQuest;
+
+            if (def.HasSubLines)
+            {
+                PopulateGenericSubLinesSnapshot(def, record, snapshot);
+                return snapshot;
+            }
 
             int doneCount = 0;
             int totalCount = def.steps?.Count ?? 0;
@@ -380,6 +707,7 @@ namespace Helodrace.Questlines
                             else if (record.state == QuestlineState.Available)
                             {
                                 stepState = QuestlineStepState.Pending;
+                                note = WaitingFor(def, stepDef) ?? string.Empty;
                             }
                             else if (record.state == QuestlineState.Failed)
                             {
@@ -397,6 +725,7 @@ namespace Helodrace.Questlines
                         Id = stepDef.id,
                         Label = stepDef.ResolvedLabel,
                         Description = stepDef.description ?? string.Empty,
+                        RewardSummary = stepDef.rewardSummary ?? string.Empty,
                         State = stepState,
                         LinkedQuest = linked,
                         StatusNote = note
@@ -413,7 +742,8 @@ namespace Helodrace.Questlines
                 && def.steps != null
                 && record != null
                 && record.currentStepIndex < def.steps.Count
-                && def.steps[record.currentStepIndex]?.questScript != null;
+                && def.steps[record.currentStepIndex]?.questScript != null
+                && WaitingFor(def, def.steps[record.currentStepIndex]) == null;
 
             if (!def.finalRewardLabel.NullOrEmpty())
             {
@@ -434,6 +764,105 @@ namespace Helodrace.Questlines
             return snapshot;
         }
 
+        private static void PopulateGenericSubLinesSnapshot(QuestlineDef def, QuestlineRecord record, QuestlineProgressSnapshot snapshot)
+        {
+            int totalDone = 0;
+            int totalSteps = 0;
+
+            for (int s = 0; s < def.subLines.Count; s++)
+            {
+                QuestlineSubLineDef subDef = def.subLines[s];
+                if (subDef == null)
+                {
+                    continue;
+                }
+
+                QuestlineRecord sub = record?.subLineRecords?.Find(r => r.defName == subDef.id);
+                QuestlineState subState = sub?.state ?? (record != null && record.state != QuestlineState.Locked ? QuestlineState.Available : QuestlineState.Locked);
+                QuestlineSubLineSnapshot subSnap = new QuestlineSubLineSnapshot
+                {
+                    Id = subDef.id,
+                    Label = subDef.ResolvedLabel,
+                    ShortLabel = subDef.ResolvedShortLabel,
+                    EntryMet = subState != QuestlineState.Locked,
+                    State = subState,
+                    TotalStepCount = subDef.steps?.Count ?? 0,
+                };
+
+                int subDone = 0;
+                if (subDef.steps != null)
+                {
+                    for (int i = 0; i < subDef.steps.Count; i++)
+                    {
+                        QuestlineStepDef stepDef = subDef.steps[i];
+                        QuestlineStepState stepState = QuestlineStepState.Locked;
+                        Quest linked = null;
+                        string note = string.Empty;
+
+                        if (sub != null)
+                        {
+                            if (sub.completedStepIds.Contains(stepDef.id) || sub.state == QuestlineState.Completed)
+                            {
+                                stepState = QuestlineStepState.Completed;
+                                subDone++;
+                            }
+                            else if (i == sub.currentStepIndex)
+                            {
+                                if (sub.state == QuestlineState.Active)
+                                {
+                                    stepState = QuestlineStepState.Active;
+                                    linked = sub.activeQuest;
+                                    note = linked != null ? FormatQuestState(linked.State) : string.Empty;
+                                    if (snapshot.CurrentQuest == null)
+                                    {
+                                        snapshot.CurrentQuest = linked;
+                                    }
+                                }
+                                else if (sub.state == QuestlineState.Available)
+                                {
+                                    stepState = QuestlineStepState.Pending;
+                                    note = WaitingFor(def, stepDef) ?? string.Empty;
+                                }
+                                else if (sub.state == QuestlineState.Failed)
+                                {
+                                    stepState = QuestlineStepState.Failed;
+                                }
+                            }
+                            else if (i > sub.currentStepIndex && sub.state != QuestlineState.Locked)
+                            {
+                                stepState = QuestlineStepState.Pending;
+                            }
+                        }
+
+                        subSnap.Steps.Add(new QuestlineStepSnapshot
+                        {
+                            Id = stepDef.id,
+                            Label = stepDef.ResolvedLabel,
+                            Description = stepDef.description ?? string.Empty,
+                            RewardSummary = stepDef.rewardSummary ?? string.Empty,
+                            State = stepState,
+                            LinkedQuest = linked,
+                            StatusNote = note,
+                        });
+                    }
+                }
+
+                subSnap.CompletedStepCount = subDone;
+                subSnap.StatusSummary = subSnap.TotalStepCount > 0
+                    ? "HD_Questline_StepRatio".Translate(subDone, subSnap.TotalStepCount).ToString()
+                    : StateLabel(subState);
+                snapshot.SubLines.Add(subSnap);
+                totalDone += subDone;
+                totalSteps += subSnap.TotalStepCount;
+            }
+
+            snapshot.CompletedStepCount = totalDone;
+            snapshot.TotalStepCount = totalSteps;
+            snapshot.StatusSummary = totalSteps > 0
+                ? "HD_Questline_StepRatio".Translate(totalDone, totalSteps).ToString()
+                : StateLabel(snapshot.State);
+        }
+
         private QuestlineState GetHighContactBridgeState(QuestlineDef def)
         {
             GameComponent_HighContact hc = GameComponent_HighContact.Instance;
@@ -452,7 +881,7 @@ namespace Helodrace.Questlines
                 return QuestlineState.Active;
             }
 
-            HighContactRoute route = FindHighContactRoute(hc, def.highContactRouteDefName);
+            HighContactRoute route = FindHighContactRoute(hc, def.bridgeId);
             if (route == null)
             {
                 return QuestlineState.Locked;
@@ -956,10 +1385,17 @@ namespace Helodrace.Questlines
                     string key = def.requireAnyPrerequisite ? "HD_Questline_Cond_PrereqAny" : "HD_Questline_Cond_Prereq";
                     list.Add(new QuestlineConditionStatus
                     {
-                        Label = key.Translate(prereq.LabelCap).ToString(),
+                        Label = key.Translate(prereq.Title).ToString(),
                         Met = GetState(prereq) == QuestlineState.Completed
                     });
                 }
+            }
+
+            if (def?.IsFrontierProgram == true)
+            {
+                list.AddRange(BuildFrontierProgramTriggerConditions());
+                list.AddRange(BuildIndependentConditions(def));
+                return list;
             }
 
             if (def?.IsHighContactUnified == true)
@@ -971,6 +1407,178 @@ namespace Helodrace.Questlines
 
             list.AddRange(BuildIndependentConditions(def));
             return list;
+        }
+
+        private static QuestlineState GetFrontierProgramBridgeState()
+        {
+            GameComponent_FrontierProgram fp = GameComponent_FrontierProgram.Current;
+            if (fp == null)
+            {
+                return QuestlineState.Locked;
+            }
+
+            return fp.Stage switch
+            {
+                FrontierProgramStage.Inactive => QuestlineState.Locked,
+                FrontierProgramStage.PendingTrigger => QuestlineState.Locked,
+                FrontierProgramStage.Completed => QuestlineState.Completed,
+                _ => QuestlineState.Active
+            };
+        }
+
+        private static void PopulateFrontierProgramSnapshot(QuestlineDef def, QuestlineProgressSnapshot snapshot)
+        {
+            GameComponent_FrontierProgram fp = GameComponent_FrontierProgram.Current;
+            FrontierProgramStage stage = fp?.Stage ?? FrontierProgramStage.Inactive;
+            snapshot.State = GetFrontierProgramBridgeState();
+            snapshot.CurrentQuest = fp?.StepQuest;
+            snapshot.RequiredSubLineCompletions = GameComponent_FrontierProgram.RequiredMidTasks;
+            bool started = stage > FrontierProgramStage.PendingTrigger;
+            bool completed = stage == FrontierProgramStage.Completed;
+            bool midReached = fp?.IsMidTaskPhaseReached == true;
+            bool inspReached = fp?.IsInspectionReached == true;
+            string waiting = stage == FrontierProgramStage.PendingTrigger
+                ? "HD_Questline_FP_PendingTrigger".Translate(fp.RemainingTriggerTicks.ToStringTicksToPeriod()).ToString()
+                : "HD_Questline_FP_ProgramOnly".Translate().ToString();
+
+            QuestlineStepSnapshot BuildStep(FrontierProgramStep step, QuestlineStepState state, Quest linkedQuest)
+            {
+                List<string> stepRewards = new List<string>();
+                if (step.Unlocks.Length > 0)
+                {
+                    stepRewards.Add("HD_Questline_FP_UnlockReward".Translate(step.UnlockNames).ToString());
+                }
+
+                if (step.RewardDocLabel is string docLabel)
+                {
+                    stepRewards.Add(docLabel);
+                }
+
+                return new QuestlineStepSnapshot
+                {
+                    Id = step.Key,
+                    Label = step.Label,
+                    Description = step.Description,
+                    RewardSummary = string.Join(", ", stepRewards),
+                    State = state,
+                    LinkedQuest = state == QuestlineStepState.Active ? linkedQuest : null,
+                    StatusNote = state switch
+                    {
+                        QuestlineStepState.Completed => "HD_Questline_StepState_Completed".Translate().ToString(),
+                        QuestlineStepState.Active => linkedQuest != null
+                            ? FormatQuestState(linkedQuest.State)
+                            : (fp?.WaitsForCommLink == true ? "HD_Questline_NeedsCommLink" : "HD_Questline_StepPreparing").Translate().ToString(),
+                        QuestlineStepState.Locked => waiting,
+                        _ => string.Empty
+                    }
+                };
+            }
+
+            // 1. Prelude: 5 sequential tutorial steps
+            foreach (FrontierProgramStep step in FrontierProgramStep.PreludeSteps)
+            {
+                QuestlineStepState state = !started ? QuestlineStepState.Locked
+                    : (midReached || step.Stage < stage) ? QuestlineStepState.Completed
+                    : step.Stage == stage ? QuestlineStepState.Active
+                    : QuestlineStepState.Pending;
+                snapshot.PreludeSteps.Add(BuildStep(step, state, fp?.StepQuest));
+            }
+
+            // 2. Mid-game simultaneous open pool (5 tasks; any 3 advance to Inspection)
+            foreach (FrontierProgramStep mid in FrontierProgramStep.MidTaskSteps)
+            {
+                bool midDone = fp?.IsMidTaskCompleted(mid.Stage) == true;
+                QuestlineStepState stepState = !started ? QuestlineStepState.Locked
+                    : midDone ? QuestlineStepState.Completed
+                    : midReached ? QuestlineStepState.Active
+                    : QuestlineStepState.Pending;
+                QuestlineState subState = !started ? QuestlineState.Locked
+                    : midDone ? QuestlineState.Completed
+                    : midReached ? QuestlineState.Active
+                    : QuestlineState.Locked;
+
+                Quest midQuest = fp?.MidTaskQuest(mid.Stage);
+                QuestlineStepSnapshot stepSnap = BuildStep(mid, stepState, midQuest);
+                snapshot.SubLines.Add(new QuestlineSubLineSnapshot
+                {
+                    Id = mid.Key,
+                    Label = mid.Label,
+                    ShortLabel = mid.Label,
+                    State = subState,
+                    Steps = new List<QuestlineStepSnapshot> { stepSnap },
+                    CompletedStepCount = midDone ? 1 : 0,
+                    TotalStepCount = 1,
+                    StatusSummary = stepSnap.StatusNote
+                });
+            }
+
+            // 3. Converged post-merge finale step (Inspection)
+            foreach (FrontierProgramStep fin in FrontierProgramStep.FinaleSteps)
+            {
+                QuestlineStepState state = !started ? QuestlineStepState.Locked
+                    : completed ? QuestlineStepState.Completed
+                    : inspReached ? QuestlineStepState.Active
+                    : QuestlineStepState.Pending;
+                snapshot.Steps.Add(BuildStep(fin, state, fp?.StepQuest));
+            }
+
+            // 4. Final Reward (Debt Cancelled)
+            snapshot.FinalRewardStep = new QuestlineStepSnapshot
+            {
+                Id = "__FINAL_REWARD__",
+                Label = def.finalRewardLabel,
+                Description = def.finalRewardDescription ?? string.Empty,
+                State = completed ? QuestlineStepState.Completed : started ? QuestlineStepState.Pending : QuestlineStepState.Locked,
+                StatusNote = ProgramDebtNote() ?? (completed ? "HD_Questline_Reward_Unlocked" : "HD_Questline_FP_FinalRewardWaiting").Translate().ToString()
+            };
+
+            int preludeDone = snapshot.PreludeSteps.Count(s => s.State == QuestlineStepState.Completed);
+            int midCounted = Math.Min(GameComponent_FrontierProgram.RequiredMidTasks, fp?.CompletedMidTaskCount ?? 0);
+            int finDone = snapshot.Steps.Count(s => s.State == QuestlineStepState.Completed);
+            snapshot.CompletedStepCount = preludeDone + midCounted + finDone;
+            snapshot.TotalStepCount = snapshot.PreludeSteps.Count + GameComponent_FrontierProgram.RequiredMidTasks + snapshot.Steps.Count;
+
+            snapshot.StatusSummary = !started ? waiting
+                : completed ? StateLabel(QuestlineState.Completed)
+                : stage == FrontierProgramStage.MidTasks
+                    ? "HD_Questline_FP_MidTasksSummary".Translate(fp.CompletedMidTaskCount, GameComponent_FrontierProgram.RequiredMidTasks).ToString()
+                    : "HD_Questline_CurrentStepSummary".Translate(fp.CurrentStep?.Label ?? string.Empty).ToString();
+        }
+
+        /// <summary>What is still owed of the program debt and until when, or null without one.</summary>
+        private static string ProgramDebtNote()
+        {
+            Economy.LoanAccount debt = Economy.GameComponent_Loans.Current?.ProgramDebt?.Account;
+            if (debt == null)
+            {
+                return null;
+            }
+
+            int now = Find.TickManager.TicksGame;
+            string owed = debt.OwedAt(now, Economy.LoanRules.Terms).ToString("N0");
+            return debt.Overdue(now)
+                ? "HD_Questline_FP_DebtOverdue".Translate(owed).ToString()
+                : "HD_Questline_FP_DebtNote".Translate(owed, (debt.DueTick - now).ToStringTicksToPeriod()).ToString();
+        }
+
+        private static List<QuestlineConditionStatus> BuildFrontierProgramTriggerConditions()
+        {
+            GameComponent_FrontierProgram fp = GameComponent_FrontierProgram.Current;
+            bool eligible = fp?.IsScenarioEligible == true;
+            bool started = fp != null && fp.Stage > FrontierProgramStage.PendingTrigger;
+            return new List<QuestlineConditionStatus>
+            {
+                new QuestlineConditionStatus
+                {
+                    Label = "HD_Questline_Cond_ProgramScenario".Translate().ToString(),
+                    Met = eligible
+                },
+                new QuestlineConditionStatus
+                {
+                    Label = "HD_Questline_Cond_StartDelay3h".Translate().ToString(),
+                    Met = started
+                }
+            };
         }
 
         private static List<QuestlineConditionStatus> BuildHighContactTriggerConditions()
@@ -1130,6 +1738,27 @@ namespace Helodrace.Questlines
                 });
             }
 
+            if (def.minDaysPassed > 0f)
+            {
+                float daysPassed = Find.TickManager != null ? GenDate.DaysPassedFloat : 0f;
+                list.Add(new QuestlineConditionStatus
+                {
+                    Label = "HD_Questline_Cond_MinDays".Translate(def.minDaysPassed.ToString("0"), Math.Floor(daysPassed).ToString("0")).ToString(),
+                    Met = daysPassed >= def.minDaysPassed
+                });
+            }
+
+            if (def.requireProtectionEnded)
+            {
+                Economy.GameComponent_CommercialUnionProtection prot = Economy.GameComponent_CommercialUnionProtection.Current;
+                bool ended = prot == null || !prot.IsProtectionActive;
+                list.Add(new QuestlineConditionStatus
+                {
+                    Label = "HD_Questline_Cond_ProtectionEnded".Translate().ToString(),
+                    Met = ended
+                });
+            }
+
             if (!def.requiredFaction.NullOrEmpty() && def.minFactionGoodwill > int.MinValue)
             {
                 FactionDef fDef = DefDatabase<FactionDef>.GetNamedSilentFail(def.requiredFaction);
@@ -1153,6 +1782,91 @@ namespace Helodrace.Questlines
                     Label = "HD_Questline_Cond_Intranet".Translate().ToString(),
                     Met = met
                 });
+            }
+
+            if (def.requiredUnlockedCompanies != null && def.requiredUnlockedCompanies.Count > 0)
+            {
+                Economy.GameComponent_CompanyRelations rel = Economy.GameComponent_CompanyRelations.Current;
+                for (int i = 0; i < def.requiredUnlockedCompanies.Count; i++)
+                {
+                    TelegraphCompany company = def.requiredUnlockedCompanies[i];
+                    list.Add(new QuestlineConditionStatus
+                    {
+                        Label = "HD_Questline_Cond_CompanyUnlocked".Translate(TelegraphCompanies.Name(company)).ToString(),
+                        Met = rel?.IsUnlocked(company) == true
+                    });
+                }
+            }
+
+            if (def.requiredCompanyTrust != null && def.requiredCompanyTrust.Count > 0)
+            {
+                Economy.GameComponent_CompanyRelations rel = Economy.GameComponent_CompanyRelations.Current;
+                for (int i = 0; i < def.requiredCompanyTrust.Count; i++)
+                {
+                    QuestlineCompanyTrustRequirement req = def.requiredCompanyTrust[i];
+                    if (req == null) continue;
+                    string companyName = TelegraphCompanies.Name(req.company);
+
+                    if (req.minTrust >= 0f)
+                    {
+                        float current = rel?.GetTrust(req.company) ?? 0f;
+                        list.Add(new QuestlineConditionStatus
+                        {
+                            Label = "HD_Questline_Cond_CompanyTrust".Translate(
+                                companyName,
+                                req.minTrust.ToString("0.##"),
+                                current.ToString("0.##")).ToString(),
+                            Met = current >= req.minTrust
+                        });
+                    }
+
+                    if (req.minBaseTrust >= 0f)
+                    {
+                        float currentBase = rel?.GetBaseTrust(req.company) ?? 0f;
+                        list.Add(new QuestlineConditionStatus
+                        {
+                            Label = "HD_Questline_Cond_CompanyBaseTrust".Translate(
+                                companyName,
+                                req.minBaseTrust.ToString("0.##"),
+                                currentBase.ToString("0.##")).ToString(),
+                            Met = currentBase >= req.minBaseTrust
+                        });
+                    }
+
+                    if (req.minActivityTrust > -900f)
+                    {
+                        float currentAct = rel?.GetActivityTrust(req.company) ?? 0f;
+                        string actText = currentAct > 0f ? "+" + currentAct.ToString("0.##") : currentAct.ToString("0.##");
+                        string minText = req.minActivityTrust > 0f ? "+" + req.minActivityTrust.ToString("0.##") : req.minActivityTrust.ToString("0.##");
+                        list.Add(new QuestlineConditionStatus
+                        {
+                            Label = "HD_Questline_Cond_CompanyActivityTrust".Translate(
+                                companyName,
+                                minText,
+                                actText).ToString(),
+                            Met = currentAct >= req.minActivityTrust
+                        });
+                    }
+                }
+            }
+
+            if (def.requiredCompletedSteps != null)
+            {
+                for (int i = 0; i < def.requiredCompletedSteps.Count; i++)
+                {
+                    QuestlineStepRequirement req = def.requiredCompletedSteps[i];
+                    if (req?.questline == null || req.step.NullOrEmpty())
+                    {
+                        continue;
+                    }
+
+                    string stepLabel = req.questline.FindStepDef(req.step)?.ResolvedLabel ?? req.step;
+                    list.Add(new QuestlineConditionStatus
+                    {
+                        Label = "HD_Questline_Cond_Step".Translate(stepLabel).ToString(),
+                        Met = Current?.IsStepCompleted(req.questline, req.step) == true
+                    });
+                }
             }
 
             if (def.customConditionClass != null)

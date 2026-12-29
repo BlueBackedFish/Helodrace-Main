@@ -35,7 +35,15 @@ namespace Helodrace.Economy
             Closed = true;
             Penalty = responsible && Minimum > 0 ? (float)Math.Round(10 * Math.Clamp(1 - Turnover / Minimum, 0, 1), 2) : 0;
             Outcome = !responsible ? "HD_Commitment_Waived" : Penalty > 0 ? "HD_Commitment_Defaulted" : "HD_Commitment_Fulfilled";
-            if (Penalty > 0) GameComponent_FinancialGoodwill.Current?.Adjust(Provider, -Penalty);
+            if (Penalty > 0)
+            {
+                GameComponent_FinancialGoodwill.Current?.Adjust(Provider, -Penalty);
+                GameComponent_CompanyRelations.Current?.AdjustActivityTrust(Company, CompanyTrustRules.CommitmentDefaultPenalty);
+            }
+            else if (responsible && Minimum > 0 && Turnover >= Minimum)
+            {
+                GameComponent_CompanyRelations.Current?.AdjustActivityTrust(Company, CompanyTrustRules.CommitmentFulfilledBonus);
+            }
             Messages.Message("HD_Commitment_Settled".Translate(TelegraphCompanies.Name(Company), Outcome.Translate(), Turnover.ToString("0.##"), Minimum.ToString("0.##"), Penalty.ToString("0.##")),
                 Penalty > 0 ? MessageTypeDefOf.NegativeEvent : MessageTypeDefOf.NeutralEvent);
             Merchant = null; CaravanLord = null;
@@ -45,24 +53,36 @@ namespace Helodrace.Economy
     [HarmonyPatch(typeof(TradeDeal), nameof(TradeDeal.TryExecute))]
     public static class Patch_CommitmentTrade
     {
-        public readonly record struct Pending(TradeCommitment Contract, float Value);
+        public readonly record struct Pending(TradeCommitment Contract, float Value, bool IsGift);
         [HarmonyPrefix]
         public static void Prefix(TradeDeal __instance, out Pending __state)
         {
             __state = default;
-            if (TradeSession.giftMode || TradeSession.trader is not Pawn merchant || merchant.Map == null) return;
+            if (TradeSession.trader is not Pawn merchant || merchant.Map == null) return;
             var contract = merchant.Map.GetComponent<MapComponent_TelegraphCompanies>().CommitmentFor(merchant.GetLord());
             if (contract == null || contract.Merchant != merchant) return;
+            bool gift = TradeSession.giftMode;
             float value = 0;
             foreach (var item in __instance.AllTradeables)
-                if (item.ThingDef != null && item.ThingDef != ThingDefOf.Silver && item.ThingDef.defName != "HD_Money" && item.ActionToDo != TradeAction.None)
+            {
+                if (item.ThingDef == null) continue;
+                if (gift)
+                {
+                    if (item.ActionToDo == TradeAction.PlayerSells)
+                        value += Math.Abs(item.CountToTransfer) * item.GetPriceFor(TradeAction.PlayerSells);
+                }
+                else if (item.ThingDef != ThingDefOf.Silver && item.ThingDef.defName != "HD_Money" && item.ActionToDo != TradeAction.None)
+                {
                     value += Math.Abs(item.CountToTransfer) * item.GetPriceFor(item.ActionToDo);
-            __state = new Pending(contract, value);
+                }
+            }
+            __state = new Pending(contract, value, gift);
         }
         [HarmonyPostfix]
         public static void Postfix(bool __result, bool actuallyTraded, Pending __state)
         {
-            if (__result && actuallyTraded && __state.Contract is { Closed: false }) __state.Contract.Turnover += __state.Value;
+            if (__result && (actuallyTraded || __state.IsGift) && __state.Value > 0f && __state.Contract is { Closed: false })
+                __state.Contract.Turnover += __state.Value;
         }
     }
 
@@ -111,7 +131,14 @@ namespace Helodrace
     {
         private List<TradeCommitment> commitments = new();
         public const float CommitmentWealthRequired = 20000;
-        public float CommitmentMinimum => (float)Math.Ceiling(Math.Clamp(map.wealthWatcher.WealthTotal * .05f, 1000, 5000));
+        public float CommitmentMinimumFor(TelegraphCompany company) => company switch
+        {
+            TelegraphCompany.WhitmoreArms => 2500f,
+            TelegraphCompany.ContinentalPetroleum => 1500f,
+            TelegraphCompany.CentralHardwareSupply => 1500f,
+            _ => 1500f
+        };
+        public float CommitmentMinimum => CommitmentMinimumFor(TelegraphCompany.CentralHardwareSupply);
         public IReadOnlyList<TradeCommitment> Commitments => commitments;
         public TradeCommitment ActiveCommitment(TelegraphCompany company) => commitments.FirstOrDefault(c => c.Company == company && !c.Closed);
         public TradeCommitment CommitmentFor(Lord lord) => lord == null ? null : commitments.FirstOrDefault(c => !c.Closed && c.CaravanLord == lord);
@@ -123,6 +150,7 @@ namespace Helodrace
         public string CommitmentFailure(CompTelegraphTable comp, TelegraphCompany company)
         {
             if (company is not (TelegraphCompany.CentralHardwareSupply or TelegraphCompany.WhitmoreArms or TelegraphCompany.ContinentalPetroleum)) return "HD_Commitment_GoodsOnly".Translate();
+            if (GameComponent_CompanyRelations.Current?.IsUnlocked(company) != true) return "HD_Company_Locked".Translate(TelegraphCompanies.Name(company));
             if (comp?.Provider == null || comp.Provider.defeated || comp.Provider.HostileTo(Faction.OfPlayer)) return "HD_Commitment_PeaceRequired".Translate();
             if (!dispatches.CanRequest(Find.TickManager.TicksGame, new[] { company }) || ActiveCommitment(company) != null) return "HD_Company_RequestUnavailable".Translate();
             if (map.wealthWatcher.WealthTotal < CommitmentWealthRequired) return "HD_Commitment_WealthRequired".Translate(CommitmentWealthRequired);
@@ -137,8 +165,9 @@ namespace Helodrace
             if (DefDatabase<TraderKindDef>.GetNamedSilentFail(TelegraphCompanies.TraderKind(company)) == null) { reason = "HD_Company_RequestUnavailable".Translate(); return false; }
             if (!dispatches.TrySchedule(Find.TickManager.TicksGame, new[] { company }, new[] { Rand.RangeInclusive(CompanyDispatchSchedule.MinimumTravelTicks, CompanyDispatchSchedule.MaximumTravelTicks) }, false)) return false;
             commitments.RemoveAll(c => c.Closed && c.Company == company);
-            commitments.Add(new TradeCommitment { Company = company, Provider = comp.Provider, Minimum = CommitmentMinimum });
+            commitments.Add(new TradeCommitment { Company = company, Provider = comp.Provider, Minimum = CommitmentMinimumFor(company) });
             caravanProviders[company] = comp.Provider; comp.TryTransmit();
+            Questlines.GameComponent_FrontierProgram.NotifyCaravanCalled(company);
             Messages.Message("HD_Company_CaravansRequested".Translate(1), actor, MessageTypeDefOf.PositiveEvent); return true;
         }
         public bool CancelCommitment(TelegraphCompany company)

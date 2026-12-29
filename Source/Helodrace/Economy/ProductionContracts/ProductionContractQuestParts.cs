@@ -13,7 +13,8 @@ internal static class ContractMoney
 {
     internal static ThingDef Sthaler => HelodMoneyTrading.MoneyDef;
 
-    static IEnumerable<Thing> Payable(Map map, ThingDef currency) =>
+    /// <summary>What can be taken: not forbidden, and in storage or the home area.</summary>
+    internal static IEnumerable<Thing> Payable(Map map, ThingDef currency) =>
         map.listerThings.ThingsOfDef(currency).Where(t => t.Spawned && !t.IsForbidden(Faction.OfPlayer)
             && !t.Position.Fogged(map) && (t.IsInAnyStorage() || map.areaManager.Home[t.Position]));
 

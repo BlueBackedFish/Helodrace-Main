@@ -371,7 +371,7 @@ namespace Helodrace
                 return (HelodForwardBaseServiceUtility.IsAmmunitionSupport(service) ? "HD_SupportRadio_RoundsLeft" : "HD_SupportRadio_UsesLeft").Translate(
                     Mathf.Max(0, capacity - CurrentUsageCount(service)), capacity).ToString();
             }
-            return HelodForwardBaseServiceUtility.FormatSthalerValue(callCost);
+            return HelodForwardBaseServiceUtility.FormatSthalerValue(callCost * EffectiveCostMultiplier);
         }
 
         public bool TryConsumeServiceUse(HelodForwardBaseService service, out string failReason)
@@ -457,7 +457,7 @@ namespace Helodrace
             totalUsageCounts[index] += rounds;
             if (UsesReimbursableUsageCost)
             {
-                mortarUsageCost += callCost;
+                mortarUsageCost += callCost * EffectiveCostMultiplier;
             }
             return true;
         }
@@ -731,12 +731,10 @@ namespace Helodrace
         private int ServiceUnitCapacity(HelodForwardBaseService service)
         {
             int index = contractServices == null ? -1 : contractServices.IndexOf(service);
-            if (index < 0 || contractServiceUnitCounts == null || index >= contractServiceUnitCounts.Count)
-            {
-                return HelodForwardBaseServiceUtility.DefaultFfpUnits(service);
-            }
-
-            return Mathf.Max(1, contractServiceUnitCounts[index]);
+            int baseCount = (index < 0 || contractServiceUnitCounts == null || index >= contractServiceUnitCounts.Count)
+                ? HelodForwardBaseServiceUtility.DefaultFfpUnits(service)
+                : Mathf.Max(1, contractServiceUnitCounts[index]);
+            return Mathf.Max(1, Mathf.RoundToInt(baseCount * StockCapacityMultiplier));
         }
 
         private int TotalUsageCount(HelodForwardBaseService service)
@@ -778,7 +776,7 @@ namespace Helodrace
                 }
                 if (UsesReimbursableUsageCost && !IsAmmunitionSupport(service))
                 {
-                    reimbursableTotal += current * HelodForwardBaseServiceUtility.ServiceUseCost(service);
+                    reimbursableTotal += current * HelodForwardBaseServiceUtility.ServiceUseCost(service) * EffectiveCostMultiplier;
                 }
             }
 
@@ -807,7 +805,7 @@ namespace Helodrace
             {
                 if (!IsAmmunitionSupport(usageServices[i]))
                 {
-                    cost += usageCounts[i] * HelodForwardBaseServiceUtility.ServiceUseCost(usageServices[i]);
+                    cost += usageCounts[i] * HelodForwardBaseServiceUtility.ServiceUseCost(usageServices[i]) * EffectiveCostMultiplier;
                 }
             }
 
@@ -878,6 +876,8 @@ namespace Helodrace
                 return false;
             }
             Economy.GameComponent_FinancialGoodwill.Current?.RecordServicePayment(Faction, moneyNeeded);
+            Economy.GameComponent_CompanyRelations.Current?.RecordPaymentTrust(
+                TelegraphCompanies.ForwardBaseCompany(Faction?.def?.defName), moneyNeeded);
             return true;
         }
 
@@ -885,7 +885,7 @@ namespace Helodrace
         {
             if (Faction != null && Faction != Faction.OfPlayer)
             {
-                Faction.TryAffectGoodwillWith(Faction.OfPlayer, ContractCompleteGoodwillBonus);
+                Faction.TryAffectGoodwillWith(Faction.OfPlayer, IsLowBase ? LowContractCompletionGoodwillBonus : ContractCompleteGoodwillBonus);
             }
         }
 

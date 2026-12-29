@@ -60,6 +60,8 @@ namespace Helodrace.Economy
         public int AccruedTick = -1;
         public int FundedTick = -1;
         public bool DeliveryFinished;
+        // No interest until the due date; the overdue rate applies after it as usual.
+        public bool InterestFree;
         public int Principal => Disbursed - Repaid;
         public int InterestDue => Interest <= 1e-6 ? 0 : (int)Math.Ceiling(Interest - 1e-6);
         public int Owed => Principal + InterestDue;
@@ -90,7 +92,7 @@ namespace Helodrace.Economy
             if (!DeliveryFinished || Principal <= 0 || AccruedTick < 0 || now <= AccruedTick) return Interest;
             int normalEnd = Math.Min(now, Math.Max(AccruedTick, DueTick));
             int normal = normalEnd - AccruedTick, overdue = now - AccruedTick - normal;
-            return Interest + Principal * (LoanRules.Rate(terms.dailyInterest) * normal + LoanRules.Rate(terms.overdueDailyInterest) * overdue) / 60000d;
+            return Interest + Principal * ((InterestFree ? 0d : LoanRules.Rate(terms.dailyInterest)) * normal + LoanRules.Rate(terms.overdueDailyInterest) * overdue) / 60000d;
         }
 
         public int OwedAt(int now, LoanTermsDef terms)

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_HardwareDeliveryPoint.label>철물 배달 지점</HD_HardwareDeliveryPoint.label>
+  <HD_HardwareDeliveryPoint.description>센트럴 철물상사에서 지정한 발주 물품 인도 지점입니다.</HD_HardwareDeliveryPoint.description>
+
+  <HD_DebtCollectionPoint.label>미수금 수금 지점</HD_DebtCollectionPoint.label>
+  <HD_DebtCollectionPoint.description>전국산업신용회사 장부에 올라 있는 채무자 소재지입니다.</HD_DebtCollectionPoint.description>
+
+  <HD_SurveyPoint.label>측량 지점</HD_SurveyPoint.label>
+  <HD_SurveyPoint.description>파이오니어 해외용역회사가 지질·유정 조사를 위해 표시해 둔 외곽 측량 지점입니다.</HD_SurveyPoint.description>
+
+  <HD_RelayRepairPoint.label>고장 난 전신 중계소</HD_RelayRepairPoint.label>
+  <HD_RelayRepairPoint.description>회선이 끊어져 부품 교체가 필요한 외곽 전신 중계소입니다.</HD_RelayRepairPoint.description>
+
+  <HD_RedwoodDeliveryPoint.label>레드우드 군장 인도 지점</HD_RedwoodDeliveryPoint.label>
+  <HD_RedwoodDeliveryPoint.description>레드우드 피복·군장 상회에서 지정한 유품 의류 및 대량 군장 납품 지점입니다.</HD_RedwoodDeliveryPoint.description>
+</LanguageData>

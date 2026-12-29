@@ -439,7 +439,9 @@ namespace Helodrace
                         }, "CancelButton".Translate(), null)));
                 return;
             }
-            Rect goodwillRect = new Rect(rect.x, rect.yMax - 38f, rect.width, 30f);
+            bool hasCommitment = SelectedCompany is TelegraphCompany.CentralHardwareSupply or TelegraphCompany.WhitmoreArms or TelegraphCompany.ContinentalPetroleum;
+            float goodwillY = hasCommitment ? Mathf.Max(rect.yMax - 34f, rect.y + 292f) : rect.yMax - 38f;
+            Rect goodwillRect = new Rect(rect.x, goodwillY, rect.width, 30f);
             if (SelectedCompany == TelegraphCompany.NationalIndustrialCredit)
             {
                 goodwillRect.width -= 160f;
@@ -471,15 +473,16 @@ namespace Helodrace
             DrawCompanyButton(requestRect, "HD_Company_RequestCaravan".Translate(), failure == null,
                 () => ConfirmCaravanRequest(companies, comp, requested));
             if (failure != null) TooltipHandler.TipRegion(requestRect.ToGame(), failure);
-            if (SelectedCompany is TelegraphCompany.CentralHardwareSupply or TelegraphCompany.WhitmoreArms or TelegraphCompany.ContinentalPetroleum)
+            if (hasCommitment)
             {
                 var contract = companies.ActiveCommitment(SelectedCompany);
                 Rect commitmentRect = new Rect(rect.x, rect.y + 202f, rect.width, 40f);
                 if (contract == null)
                 {
+                    float commitmentMinimum = companies.CommitmentMinimumFor(SelectedCompany);
                     string commitmentFailure = companies.CommitmentFailure(comp, SelectedCompany);
-                    DrawCompanyButton(commitmentRect, "HD_Commitment_Request".Translate(companies.CommitmentMinimum.ToString("0")), commitmentFailure == null,
-                        () => Find.WindowStack.Add(new Dialog_MessageBox("HD_Commitment_Confirm".Translate(companies.CommitmentMinimum.ToString("0"), comp.TransmissionCostLabel),
+                    DrawCompanyButton(commitmentRect, "HD_Commitment_Request".Translate(commitmentMinimum.ToString("0")), commitmentFailure == null,
+                        () => Find.WindowStack.Add(new Dialog_MessageBox("HD_Commitment_Confirm".Translate(commitmentMinimum.ToString("0"), comp.TransmissionCostLabel),
                             "Confirm".Translate(), () =>
                             {
                                 if (!companies.TryRequestCommittedCaravan(operatorPawn, comp, SelectedCompany, out string reason)) Messages.Message(reason, MessageTypeDefOf.RejectInput);
@@ -490,7 +493,7 @@ namespace Helodrace
                 {
                     Widgets.Label(commitmentRect.ToGame(), "HD_Commitment_Progress".Translate(contract.Turnover.ToString("0.##"), contract.Minimum.ToString("0.##")));
                     if (!contract.Arrived)
-                        DrawCompanyButton(new Rect(rect.x, rect.y + 252f, rect.width, 32f), "HD_Commitment_Cancel".Translate(), true,
+                        DrawCompanyButton(new Rect(rect.x, rect.y + 250f, rect.width, 32f), "HD_Commitment_Cancel".Translate(), true,
                             () => Find.WindowStack.Add(new Dialog_MessageBox("HD_Commitment_CancelConfirm".Translate(), "Confirm".Translate(),
                                 () => companies.CancelCommitment(SelectedCompany), "CancelButton".Translate(), null)));
                 }
@@ -991,14 +994,15 @@ namespace Helodrace
             construction.Tile = selectedForwardBaseTile;
             Faction selectedFaction = SelectedMilitaryFaction();
             construction.SetFaction(selectedFaction ?? Faction.OfPlayer);
-            construction.StartConstruction(GenDate.TicksPerDay * 7);
+            int constructionDays = HelodForwardBaseServiceUtility.ConstructionDaysFor(selectedFaction);
+            construction.StartConstruction(GenDate.TicksPerDay * constructionDays);
             construction.SetContractInfo(BuildForwardBaseContractInfo(credit, distance));
             construction.SetBaseKind(selectedForwardBaseKind);
             construction.SetContractServices(SelectedServices(), SelectedServiceUnitCounts());
             construction.ConfigureContract(ToForwardBaseCostKind(selectedContractCostKind), ContractDurationDays(selectedContractDuration), credit);
             Find.WorldObjects.Add(construction);
             telegraphComp.TryTransmit();
-            Messages.Message("HD_TelegraphTable_ForwardBase_ConstructionStarted".Translate(7), construction, MessageTypeDefOf.PositiveEvent);
+            Messages.Message("HD_TelegraphTable_ForwardBase_ConstructionStarted".Translate(constructionDays), construction, MessageTypeDefOf.PositiveEvent);
             Close();
         }
 
@@ -1287,7 +1291,8 @@ namespace Helodrace
             float creditMultiplier = Mathf.Lerp(1.20f, 0.82f, Mathf.InverseLerp(100f, 3500f, credit));
             float contractBase = baseCost * contractMultiplier * durationMultiplier;
             float services = selectedContractCostKind == ContractCostKind.CostReimbursement ? 0f : serviceCost * servicePeriods * FfpServicePackageDiscount;
-            return ContractSilverValue(Mathf.Max(1f, (contractBase + services) * distanceMultiplier * creditMultiplier));
+            float factionDiscount = HelodForwardBaseServiceUtility.ContractCostMultiplierFor(SelectedMilitaryFaction());
+            return ContractSilverValue(Mathf.Max(1f, (contractBase + services) * distanceMultiplier * creditMultiplier * factionDiscount));
         }
 
         private static float ContractSilverValue(float sthalerValue)
@@ -1493,7 +1498,9 @@ namespace Helodrace
             float wealth = Mathf.Max(0f, map?.wealthWatcher?.WealthTotal ?? 0f);
             float wealthCredit = Mathf.Sqrt(Mathf.Max(wealth, 1f)) * 16f;
             float goodwillCredit = MilitaryGoodwill(faction) * 7f;
-            return Mathf.Max(100f, wealthCredit + goodwillCredit);
+            float total = Mathf.Max(100f, wealthCredit + goodwillCredit);
+            if (HelodForwardBaseServiceUtility.IsLowFaction(faction)) total *= 1.25f;
+            return total;
         }
 
         private static int MilitaryGoodwill(Faction faction)

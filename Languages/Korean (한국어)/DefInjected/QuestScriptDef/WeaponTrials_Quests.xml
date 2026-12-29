@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Quest_WeaponTrial_Pt1.questNameRules.rulesStrings>
+    <li>questName->시범 운용 Pt.1</li>
+  </HD_Quest_WeaponTrial_Pt1.questNameRules.rulesStrings>
+  <HD_Quest_WeaponTrial_Pt1.questDescriptionRules.rulesStrings>
+    <li>questDescription->"여어, 일거리 하나 들어왔다. 휘트모어 쪽에서 군에 넘길 물건 실전 기록 좀 뽑아 달래. 첫 타자는 호지키스 11mm야. 원래 대공용 11x59mmR 탄 쓰던 걸 지상용으로 임시 돌려 본 건데, 쓸 만하다 싶으면 벨트식으로 새로 깎을지 말지 따져 보려는 모양이더군.\n\n총이랑 24발짜리 보탄판 열 판 보낸다. 적 올 길목에 세워 두고 다섯 명만 잡아 줘. 탄 다 쓰거나 박살 내면 돈 받고 다시 보내 줄 테니 연락하고."</li>
+  </HD_Quest_WeaponTrial_Pt1.questDescriptionRules.rulesStrings>
+  <HD_Quest_WeaponTrial_Pt1.root.objectives.0.label>호지키스로 사살한 적</HD_Quest_WeaponTrial_Pt1.root.objectives.0.label>
+  <HD_Quest_WeaponTrial_Pt1.root.usage>- 적이 올 방향을 향하게 설치하십시오. 정면 45° 범위를 사격합니다. '거치 방향 조정'으로 거치대를 통째로 돌리거나, '자유 선회'로 명중률을 낮추는 대신 모든 방향을 사격할 수 있습니다.\n- 보탄판 하나, 24발까지 들어가며 탄약이 없으면 사격하지 않습니다. 기관총에서 2칸 안에 저장 구역을 만들어 탄약을 두면 사수가 다음 보탄판을 끼웁니다.\n- 사수가 필요합니다. 정착민을 선택하고 기관총을 우클릭해 배치하십시오.\n- 이 탄약은 정착지에서 만들 수 없습니다. 탄약이 떨어지거나 기관총이 파괴되면 돈을 내고 다시 받을 수 있으며, 기록은 유지됩니다.</HD_Quest_WeaponTrial_Pt1.root.usage>
+  <HD_Quest_WeaponTrial_Pt2.questNameRules.rulesStrings>
+    <li>questName->시범 운용 Pt.2</li>
+  </HD_Quest_WeaponTrial_Pt2.questNameRules.rulesStrings>
+  <HD_Quest_WeaponTrial_Pt2.questDescriptionRules.rulesStrings>
+    <li>questDescription->"호지키스 기록 잘 받았다. 다음 물건은 오토-5 산탄총이야. 펌프질하다 맞고 눕는 놈들이 많아서, 코앞에서 빠르게 퍼부을 반자동 산탄총을 써 보려나 봐.\n\n물건 보내 줄 테니 가까이 붙어서 여덟 명만 정리해 줘. 기록 나오면 바로 수당 챙겨 줄게."</li>
+  </HD_Quest_WeaponTrial_Pt2.questDescriptionRules.rulesStrings>
+  <HD_Quest_WeaponTrial_Pt2.root.objectives.0.label>오토-5로 사살한 적</HD_Quest_WeaponTrial_Pt2.root.objectives.0.label>
+  <HD_Quest_WeaponTrial_Pt3.questNameRules.rulesStrings>
+    <li>questName->시범 운용 Pt.3</li>
+  </HD_Quest_WeaponTrial_Pt3.questNameRules.rulesStrings>
+  <HD_Quest_WeaponTrial_Pt3.questDescriptionRules.rulesStrings>
+    <li>questDescription->"이번엔 M1941 소총이다. .30-06 탄을 그대로 쓰는데 탄창이 열 발로 늘었고, 쏘다가 중간에도 채워 넣을 수 있어. 명중률도 M1보다 잘 나온대. 정착지 방어하면서 메카노이드 상대하기 딱이라며 자네들한테 써 보라고 보내 왔더군.\n\n다섯 기만 잡아 줘. 안 먹히면 그냥 빠지고 그대로 적어 보내. 총 잃어버리면 새 건 돈 받는다."</li>
+  </HD_Quest_WeaponTrial_Pt3.questDescriptionRules.rulesStrings>
+  <HD_Quest_WeaponTrial_Pt3.root.objectives.0.label>M1941로 파괴한 메카노이드</HD_Quest_WeaponTrial_Pt3.root.objectives.0.label>
+  <HD_Quest_WeaponTrial_Pt4.questNameRules.rulesStrings>
+    <li>questName->시범 운용 Pt.4</li>
+  </HD_Quest_WeaponTrial_Pt4.questNameRules.rulesStrings>
+  <HD_Quest_WeaponTrial_Pt4.questDescriptionRules.rulesStrings>
+    <li>questDescription->"새 물건 왔다, M14야. 소총이랑 분대지원화기 이것저것 굴리기 번거롭다고, 7.62x51mm 스무 발짜리 한 자루로 싹 통일해 보겠다는 모양이더군. 탄 길이는 줄였는데 사거리랑 위력은 그대로라고 장담하던데, 직접 봐야 알지.\n\n제일 잘 쏘는 사람한테 쥐여 주고 서른 걸음 밖에서 셋만 잡아 줘. 거리 속이지 말고. 위에서 다 확인한대."</li>
+  </HD_Quest_WeaponTrial_Pt4.questDescriptionRules.rulesStrings>
+  <HD_Quest_WeaponTrial_Pt4.root.objectives.0.label>30타일 밖에서 M14로 사살한 적</HD_Quest_WeaponTrial_Pt4.root.objectives.0.label>
+  <HD_Quest_WeaponTrial_Pt5.questNameRules.rulesStrings>
+    <li>questName->시범 운용 Pt.5</li>
+  </HD_Quest_WeaponTrial_Pt5.questNameRules.rulesStrings>
+  <HD_Quest_WeaponTrial_Pt5.questDescriptionRules.rulesStrings>
+    <li>questDescription->"이번엔 탄 시험이야, 9mm. 위에서 멀쩡한 M1911 두고 하이파워로 갈아타겠다고 난리더군. 탄 많이 들어가고 반동 적은 건 알겠는데, 내 눈엔 영 콩알탄 같아서 마음에 안 들어. 그래도 9mm가 .45만큼 사람을 눕히는지 기록이 필요하대.\n\n하이파워 한 자루 보낸다. 9mm 나가는 총이면 아무거나 써도 쳐 주니까, 여덟 걸음 안에서 셋만 잡아 줘."</li>
+  </HD_Quest_WeaponTrial_Pt5.questDescriptionRules.rulesStrings>
+  <HD_Quest_WeaponTrial_Pt5.root.objectives.0.label>8타일 안에서 9mm로 사살한 적</HD_Quest_WeaponTrial_Pt5.root.objectives.0.label>
+  <HD_Quest_WeaponTrial_Pt6.questNameRules.rulesStrings>
+    <li>questName->시범 운용 Pt.6</li>
+  </HD_Quest_WeaponTrial_Pt6.questNameRules.rulesStrings>
+  <HD_Quest_WeaponTrial_Pt6.questDescriptionRules.rulesStrings>
+    <li>questDescription->"다음은 M67 수류탄이야. 옛날 파인애플 수류탄은 파편이 제멋대로 튄다고, 이번엔 홈을 안쪽에 팠대. 파편이 고르게 잘 박히는지 보려는 거야.\n\n열두 발 보낸다. 꼭 죽일 필요 없고, 다섯 명만 제대로 다치게 해 줘. 아군 쪽으로 굴리지 말고."</li>
+  </HD_Quest_WeaponTrial_Pt6.questDescriptionRules.rulesStrings>
+  <HD_Quest_WeaponTrial_Pt6.root.objectives.0.label>M67로 유효한 피해를 입힌 적</HD_Quest_WeaponTrial_Pt6.root.objectives.0.label>
+  <HD_Quest_WeaponTrial_Pt7.questNameRules.rulesStrings>
+    <li>questName->시범 운용 Pt.7</li>
+  </HD_Quest_WeaponTrial_Pt7.questNameRules.rulesStrings>
+  <HD_Quest_WeaponTrial_Pt7.questDescriptionRules.rulesStrings>
+    <li>questDescription->"마지막 물건이다. M79 유탄발사기, 40x46mm 탄 시험이야. 수류탄은 안 닿고 박격포 부르기엔 가까운 거리에 쓸 물건이 필요하대.\n\n고폭탄 열다섯 발이랑 철갑 유탄 열 발 같이 보낸다. 사람 셋, 메카노이드 둘 잡아 줘. 이걸로 휘트모어 건은 끝이야. 수고했다."</li>
+  </HD_Quest_WeaponTrial_Pt7.questDescriptionRules.rulesStrings>
+  <HD_Quest_WeaponTrial_Pt7.root.objectives.0.label>M79로 사살한 인간형</HD_Quest_WeaponTrial_Pt7.root.objectives.0.label>
+  <HD_Quest_WeaponTrial_Pt7.root.objectives.1.label>M79로 파괴한 메카노이드</HD_Quest_WeaponTrial_Pt7.root.objectives.1.label>
+</LanguageData>

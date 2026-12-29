@@ -21,6 +21,7 @@ namespace Helodrace
         private static float CompanyPageHeight(TelegraphCompany company)
         {
             if (company == TelegraphCompany.GridCoreEnergy) return 340f;
+            if (company is TelegraphCompany.CentralHardwareSupply or TelegraphCompany.WhitmoreArms or TelegraphCompany.ContinentalPetroleum) return 335f;
             VesenicaShopTerms shop = VesenicaCompanyTermsDef.Terms.Shop(company);
             return shop != null ? 250f + shop.catalog.Count * ShopRowHeight : 240f;
         }

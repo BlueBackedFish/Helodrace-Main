@@ -174,7 +174,14 @@ namespace Helodrace.Economy
             Faction.OfPlayer.TryAffectGoodwillWith(__instance, penalty, reason: HistoryEventDefOf.AttackedMember, lookTarget: member);
             GameComponent_FinancialGoodwill.Current?.Adjust(__instance, financialPenalty);
             if (FinancialCaravanUtility.Breach(member))
+            {
+                string traderKind = member.GetLord()?.ownedPawns.FirstOrDefault(p => p.TraderKind != null)?.TraderKind?.defName;
+                if (TelegraphCompanies.TryCompanyForTraderKind(traderKind, out TelegraphCompany company))
+                {
+                    GameComponent_CompanyRelations.Current?.AdjustActivityTrust(company, CompanyTrustRules.SafeConductBreachPenalty);
+                }
                 Messages.Message("HD_Company_SafeConductBroken".Translate(__instance.Name, -financialPenalty), member, MessageTypeDefOf.NegativeEvent);
+            }
             return false;
         }
     }

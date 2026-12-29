@@ -35,8 +35,8 @@
   <HD_GridCore_Port_CapReached>Weekly cap of {0} kWh reached</HD_GridCore_Port_CapReached>
   <HD_GridCore_Port_Supplying>GridCore supply: {0}, {1} kWh this week</HD_GridCore_Port_Supplying>
 
-  <!-- Forward Dynamics and the shared catalog shop (Halberd Aerospace, Loomwing) -->
-  <HD_Company_ForwardDynamicsDesc>Forward Dynamics ships non-combat supplies (preserved rations, cold-weather clothing, armor plates, cloth and medicine) to colony sites within {2} tiles of a Providence State city. Goods are paid on order. Delivery costs {0} Sthaler plus {1} Sthaler per tile from the nearest Providence State city, and a company CQ-10B SnowGoose lands the cargo about {3} after the order. One order at a time.</HD_Company_ForwardDynamicsDesc>
+  <!-- Forward Logistics and the shared catalog shop (Halberd Aerospace, Loomwing) -->
+  <HD_Company_ForwardDynamicsDesc>Forward Logistics ships non-combat supplies (preserved rations, cold-weather clothing, armor plates, cloth and medicine) to colony sites within {2} tiles of a Providence State city. Goods are paid on order. Delivery costs {0} Sthaler plus {1} Sthaler per tile from the nearest Providence State city, and a company CQ-10B SnowGoose lands the cargo about {3} after the order. One order at a time.</HD_Company_ForwardDynamicsDesc>
   <HD_Shop_Pending>Order in transit to {1}. Arrives in about {0}.</HD_Shop_Pending>
   <HD_Shop_ItemRow>{0} ×{1}</HD_Shop_ItemRow>
   <HD_Shop_LotPrice>{0} Sthaler per lot</HD_Shop_LotPrice>

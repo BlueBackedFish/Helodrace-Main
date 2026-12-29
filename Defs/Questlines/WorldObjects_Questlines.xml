@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>HD_HardwareDeliveryPoint</defName>
+    <label>hardware delivery point</label>
+    <description>A drop-off point designated by Central Hardware Supply for an outgoing delivery.</description>
+    <worldObjectClass>Helodrace.Questlines.WorldObject_QuestDelivery</worldObjectClass>
+    <texture>World/WorldObjects/JourneyDestination</texture>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>World/WorldObjects/Expanding/JourneyDestination</expandingIconTexture>
+    <expandingIconPriority>65</expandingIconPriority>
+    <canHaveMap>false</canHaveMap>
+    <selectable>true</selectable>
+  </WorldObjectDef>
+
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>HD_DebtCollectionPoint</defName>
+    <label>debt collection point</label>
+    <description>A debtor's address on National Industrial Credit's books.</description>
+    <worldObjectClass>Helodrace.Questlines.WorldObject_DebtCollectionPoint</worldObjectClass>
+    <texture>World/WorldObjects/JourneyDestination</texture>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>World/WorldObjects/Expanding/JourneyDestination</expandingIconTexture>
+    <expandingIconPriority>65</expandingIconPriority>
+    <canHaveMap>false</canHaveMap>
+    <selectable>true</selectable>
+  </WorldObjectDef>
+
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>HD_SurveyPoint</defName>
+    <label>survey site</label>
+    <description>An unmarked stretch of frontier marked by Pioneer Overseas Service for geological and oil-seam readings.</description>
+    <worldObjectClass>Helodrace.Questlines.WorldObject_SurveyPoint</worldObjectClass>
+    <texture>World/WorldObjects/JourneyDestination</texture>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>World/WorldObjects/Expanding/JourneyDestination</expandingIconTexture>
+    <expandingIconPriority>65</expandingIconPriority>
+    <canHaveMap>false</canHaveMap>
+    <selectable>true</selectable>
+  </WorldObjectDef>
+
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>HD_RelayRepairPoint</defName>
+    <label>downed telegraph relay</label>
+    <description>A frontier telegraph relay post whose line has gone silent and needs replacement parts.</description>
+    <worldObjectClass>Helodrace.Questlines.WorldObject_RelayRepairPoint</worldObjectClass>
+    <texture>World/WorldObjects/JourneyDestination</texture>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>World/WorldObjects/Expanding/JourneyDestination</expandingIconTexture>
+    <expandingIconPriority>65</expandingIconPriority>
+    <canHaveMap>false</canHaveMap>
+    <selectable>true</selectable>
+  </WorldObjectDef>
+
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>HD_RedwoodDeliveryPoint</defName>
+    <label>Redwood surplus drop-off</label>
+    <description>A drop-off point designated by Redwood Surplus &amp; Outfitters for salvaged clothing and bulk gear deliveries.</description>
+    <worldObjectClass>Helodrace.Questlines.WorldObject_RedwoodDelivery</worldObjectClass>
+    <texture>World/WorldObjects/JourneyDestination</texture>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>World/WorldObjects/Expanding/JourneyDestination</expandingIconTexture>
+    <expandingIconPriority>65</expandingIconPriority>
+    <canHaveMap>false</canHaveMap>
+    <selectable>true</selectable>
+  </WorldObjectDef>
+
+  <SitePartDef>
+    <defName>HD_OutlawGangCamp</defName>
+    <label>outlaw gang camp</label>
+    <description>A temporary frontier camp set up by a local outlaw gang. Clearing it will not harm standing with the Mercantile Association.</description>
+    <workerClass>SitePartWorker</workerClass>
+    <siteTexture>World/WorldObjects/Sites/GenericSite</siteTexture>
+    <expandingIconTexture>World/WorldObjects/Expanding/Sites/Outpost</expandingIconTexture>
+    <forceExitAndRemoveMapCountdownDurationDays>3</forceExitAndRemoveMapCountdownDurationDays>
+    <requiresFaction>false</requiresFaction>
+    <handlesWorldObjectTimeoutInspectString>true</handlesWorldObjectTimeoutInspectString>
+  </SitePartDef>
+
+  <GenStepDef>
+    <defName>HD_OutlawGangCamp</defName>
+    <linkWithSite>HD_OutlawGangCamp</linkWithSite>
+    <order>1600</order>
+    <genStep Class="Helodrace.Questlines.GenStep_OutlawGangCamp">
+      <gangCount>4~6</gangCount>
+      <wallStuff>WoodLog</wallStuff>
+      <floor>WoodPlankFloor</floor>
+    </genStep>
+  </GenStepDef>
+</Defs>

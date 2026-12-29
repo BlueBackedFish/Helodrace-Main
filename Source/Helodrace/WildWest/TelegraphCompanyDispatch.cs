@@ -50,6 +50,11 @@ namespace Helodrace
         public string CaravanRequestFailure(CompTelegraphTable comp, IReadOnlyList<TelegraphCompany> requested)
         {
             if (comp?.Provider == null) return "HD_Telegraph_Status_ProviderUnavailable".Translate();
+            foreach (TelegraphCompany company in requested)
+            {
+                if (GameComponent_CompanyRelations.Current?.IsUnlocked(company) != true)
+                    return "HD_Company_Locked".Translate(TelegraphCompanies.Name(company));
+            }
             if (!dispatches.CanRequest(Find.TickManager.TicksGame, requested)) return "HD_Company_RequestUnavailable".Translate();
             foreach (var company in requested)
                 if (ActiveCommitment(company) != null) return "HD_Commitment_Active".Translate();
@@ -61,7 +66,8 @@ namespace Helodrace
                 var protection = GameComponent_CommercialUnionProtection.Current;
                 for (int i = 0; i < requested.Count; i++)
                 {
-                    if (protection?.HasFreeInitialCaravanCall(requested[i]) != true)
+                    if (protection?.HasFreeInitialCaravanCall(requested[i]) != true
+                        && !Questlines.GameComponent_FrontierProgram.SponsorsCaravan(requested[i]))
                     {
                         allFreeInitial = false;
                         break;
@@ -111,6 +117,7 @@ namespace Helodrace
             foreach (var company in requested)
             {
                 caravanProviders[company] = provider;
+                Questlines.GameComponent_FrontierProgram.NotifyCaravanCalled(company);
                 if (!hostile && GameComponent_CommercialUnionProtection.Current?.HasFreeInitialCaravanCall(company) == true)
                 {
                     GameComponent_CommercialUnionProtection.Current.MarkInitialCaravanCallUsed(company);
@@ -163,6 +170,11 @@ namespace Helodrace
         {
             reason = ConnectionFailure(actor, comp);
             if (reason != null) return false;
+            if (GameComponent_CompanyRelations.Current?.IsUnlocked(TelegraphCompany.HarringtonProtective) != true)
+            {
+                reason = "HD_Company_Locked".Translate(TelegraphCompanies.Name(TelegraphCompany.HarringtonProtective));
+                return false;
+            }
             if (HarringtonWait > 0)
             {
                 reason = "HD_Company_Cooldown".Translate(HarringtonWait.ToStringTicksToPeriod());
@@ -191,6 +203,7 @@ namespace Helodrace
                 GenSpawn.Spawn(pawn, CellFinder.RandomClosewalkCellNear(entry, map, 8), map);
             LordMaker.MakeNewLord(provider, new LordJob_Harrington(Faction.OfPlayer, actor.Position), map, squad);
             GameComponent_FinancialGoodwill.Current?.RecordServicePayment(provider, TelegraphCompanies.HarringtonCost);
+            GameComponent_CompanyRelations.Current?.RecordPaymentTrust(TelegraphCompany.HarringtonProtective, TelegraphCompanies.HarringtonCost);
             comp.TryTransmit();
             harringtonNextRequestTick = Find.TickManager.TicksGame + TelegraphCompanies.HarringtonDurationTicks;
             Messages.Message("HD_Company_HarringtonArrived".Translate(squad.Count), actor, MessageTypeDefOf.PositiveEvent);

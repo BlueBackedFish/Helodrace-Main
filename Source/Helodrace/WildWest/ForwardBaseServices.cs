@@ -96,6 +96,13 @@ namespace Helodrace
         /// <summary>HIMARS launchers at the base: a section at a combat outpost, a battery from a fire base up.</summary>
         public static int HimarsLaunchers(HelodForwardBaseKind kind) => kind == HelodForwardBaseKind.COP ? 2 : 6;
 
+        public static bool IsLowFaction(Faction faction) => faction?.def?.defName == "HD_HelodCivilLowFaction";
+
+        public static int ConstructionDaysFor(Faction faction) => IsLowFaction(faction) ? 4 : 7;
+
+        public static float ContractCostMultiplierFor(Faction faction)
+            => IsLowFaction(faction) ? 0.75f : 1f;
+
         /// <summary>Time before the HIMARS launchers of a base can fire again: a day at a combat outpost, an hour from a fire base up.</summary>
         public static int HimarsCooldownTicks(HelodForwardBaseKind kind)
             => kind == HelodForwardBaseKind.COP ? GenDate.TicksPerDay : GenDate.TicksPerHour;

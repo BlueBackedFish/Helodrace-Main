@@ -1,14 +1,40 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Defs>
   <Helodrace.Questlines.QuestlineDef>
+    <defName>HD_Questline_FrontierProgram</defName>
+    <label>Overseas Settlement Incentive Program</label>
+    <description>The Helod Mercantile Association's settlement scheme. Pioneer Overseas Service runs part of it under contract, and one of its managers hands out the assignments. More companies open to the settlement along the way, and finishing cancels the settlement debt.</description>
+    <category>Economy</category>
+    <finalRewardLabel>Settlement Debt Cancelled</finalRewardLabel>
+    <finalRewardDescription>Once every assignment is complete, the Association charters the settlement as a frontier colony and cancels the debt it took on to settle.</finalRewardDescription>
+    <stepLinks>
+      <li>
+        <step>WeaponTrial</step>
+        <questline>HD_Questline_WeaponTrials</questline>
+        <linkedStep>Pt1</linkedStep>
+      </li>
+      <li>
+        <step>RefinedOrder</step>
+        <questline>HD_Questline_Contacts</questline>
+        <linkedStep>ContinentalPetroleum</linkedStep>
+      </li>
+    </stepLinks>
+    <bridgeId>__FRONTIER_PROGRAM__</bridgeId>
+    <graphColumn>0</graphColumn>
+    <graphRow>0</graphRow>
+    <order>0</order>
+  </Helodrace.Questlines.QuestlineDef>
+
+  <Helodrace.Questlines.QuestlineDef>
     <defName>HD_Questline_HighContact</defName>
     <label>Providence State Contact</label>
     <description>Establish contact with the Providence State through one of three diplomatic routes to unlock Vesenica intranet credentials and high-tier corporate networks.</description>
     <category>Diplomacy</category>
     <finalRewardLabel>Vesenica Intranet Access</finalRewardLabel>
-    <finalRewardDescription>Grants terminal access to the Vesenica intranet, unlocking corporate email, Vanguard Expeditionary Group forward base contracts, GridCore Energy power ports, and Forward Dynamics supply deliveries.</finalRewardDescription>
-    <highContactRouteDefName>__HIGH_CONTACT__</highContactRouteDefName>
-    <graphColumn>0</graphColumn>
-    <order>0</order>
+    <finalRewardDescription>Grants terminal access to the Vesenica intranet, unlocking corporate email, Vanguard Expeditionary Group forward base contracts, GridCore Energy power ports, and Forward Logistics supply deliveries.</finalRewardDescription>
+    <bridgeId>__HIGH_CONTACT__</bridgeId>
+    <graphColumn>6</graphColumn>
+    <graphRow>0</graphRow>
+    <order>90</order>
   </Helodrace.Questlines.QuestlineDef>
 </Defs>

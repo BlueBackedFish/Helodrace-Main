@@ -7,4 +7,8 @@
   <HD_DebugQuest_CannotRunTag>{0} (지금 실행 불가)</HD_DebugQuest_CannotRunTag>
   <HD_DebugQuest_CannotRun>{0}은(는) 지금 여기서 시작할 수 없습니다(위협 점수 {1}). 필요 조건을 확인하십시오. 생산 계약은 제품을 만들 수 있는 작업대, 적대하지 않는 발주·공급 팩션, 가까운 발주 팩션 정착지가 필요하고, 정찰은 의뢰할 적대하지 않는 팩션 지도자와 닿을 수 있는 적대 진지 장소가 필요합니다.</HD_DebugQuest_CannotRun>
   <HD_DebugQuest_CannotFire>{0}은(는) 지금 여기서 발생시킬 수 없습니다(위협 점수 {1}).</HD_DebugQuest_CannotFire>
+  <HD_DebugQuest_PickCompletion>완료할 퀘스트</HD_DebugQuest_PickCompletion>
+  <HD_DebugQuest_PickStep>완료할 퀘스트라인 단계</HD_DebugQuest_PickStep>
+  <HD_DebugQuest_NothingToComplete>완료할 퀘스트가 없습니다.</HD_DebugQuest_NothingToComplete>
+  <HD_DebugQuest_CompleteButton>DEV: 완료</HD_DebugQuest_CompleteButton>
 </LanguageData>

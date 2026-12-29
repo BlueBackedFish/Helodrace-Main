@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Quest_FrontierProgram_Education.questNameRules.rulesStrings>
+    <li>questName->졸지 말고 들어</li>
+  </HD_Quest_FrontierProgram_Education.questNameRules.rulesStrings>
+  <HD_Quest_FrontierProgram_Education.questDescriptionRules.rulesStrings>
+    <li>questDescription->"파이오니어의 코월스키다. 출발 전 교육 때 반 넘게 졸고 있길래 그냥 적어서 짐에 찔러 넣었다. 잊어먹지 말고 한 번은 읽어 봐.\n\nBTX부터 챙겨. 우리 몸이 그거 떨어지면 열흘 못 넘기는 건 알지? 실어 준 나프타로 불 피우지 말고 창고에 넣어 두고 사람 수부터 세어 놔. 150 스탈러도 따로 빼 둬. 전신 회선 놓을 돈인데 도착하자마자 써 버리는 놈들이 꼭 있더군. 돈이 좀 있어야 조합 상단도 들르고. 그리고 책상 하나 놔 둬. 뭐가 남았는지 적어 두지 않으면 나중에 꼭 딴소리하더라.\n\n참, 정착 빚 만 스탈러. 여기서 내려주는 일들 다 끝내면 조합에서 털어 주기로 돼 있어. 싫으면 직접 갚아도 되고."</li>
+  </HD_Quest_FrontierProgram_Education.questDescriptionRules.rulesStrings>
+  <HD_Quest_FrontierProgram_OilInspection.questNameRules.rulesStrings>
+    <li>questName->씹을 거리</li>
+  </HD_Quest_FrontierProgram_OilInspection.questNameRules.rulesStrings>
+  <HD_Quest_FrontierProgram_OilInspection.questDescriptionRules.rulesStrings>
+    <li>questDescription->"이제야 닿네. 연락 없길래 그냥 엎어진 줄 알았어. 아, 코월스키라고 부르지 마. 다들 십장이라고 하니까 자네들도 편하게 그렇게 불러.\n\n연결됐으니 서류부터 치우자. 조합 장부에 정착지 올리려면 석유 생산 검사라는 걸 받아야 돼. 정유 시설 없는 건 나도 아는데, 서류에 그거 묻는 칸은 없거든. 싣고 온 나프타 조금 덜어서 가죽에 먹이고 개껌 [sampleCount]개만 만들어 둬. 사람 보내서 받아다가 도장 찍고 그대로 돌려보내 줄게. 나프타 생으로 삼키는 것보다야 개껌으로 씹는 게 덜 쓰고 낫기도 하니까, 이참에 만드는 법도 익혀 두고."</li>
+  </HD_Quest_FrontierProgram_OilInspection.questDescriptionRules.rulesStrings>
+  <HD_Quest_FrontierProgram_CommLink.questNameRules.rulesStrings>
+    <li>questName->거기 누구 있나</li>
+  </HD_Quest_FrontierProgram_CommLink.questNameRules.rulesStrings>
+  <HD_Quest_FrontierProgram_CommLink.questDescriptionRules.rulesStrings>
+    <li>questDescription->"뒷장까지 폈네. 여기가 본론이야. 연락 안 닿는 정착지는 서류상 없는 거나 마찬가지거든. 나도 물건 보낼 데가 있어야 일을 처리하지.\n\n전신기부터 세우고, 조합 상인 오면 붙잡아서 회선 놔 달라고 해. 150 스탈러는 거기 쓰는 거야. 무전기 만들 재주가 있으면 그냥 무전기로 해도 되고.\n\n종이에 적을 얘기는 여기까지다. 회선 뚫리면 그때부터 따로 불러 줄게."</li>
+  </HD_Quest_FrontierProgram_CommLink.questDescriptionRules.rulesStrings>
+  <HD_Quest_FrontierProgram_FireMission.questNameRules.rulesStrings>
+    <li>questName->골치 아픈 이웃</li>
+  </HD_Quest_FrontierProgram_FireMission.questNameRules.rulesStrings>
+  <HD_Quest_FrontierProgram_FireMission.questDescriptionRules.rulesStrings>
+    <li>questDescription->"자네들 근처에 [siteFactionName] 놈들이 진을 쳤더군. 그 길 쓰는 사람들이 영 신경 쓰여 해서 말이지. 서류에는 그냥 정착지 방어 능력 확인이라고 적어 둘 거야.\n\n직접 가서 총질할 필요 없어. 무전기 멘 사람 하나 보내서 자리 보고 포격만 한 번 불러. 조합 대포든 계약한 기지 대포든 아무거나 상관없어. 그새 놈들이 빠져나갔으면 딴 데다라도 한 발 떨어뜨려 놔. 어디 맞혔는지까지 적는 칸은 없거든."</li>
+  </HD_Quest_FrontierProgram_FireMission.questDescriptionRules.rulesStrings>
+  <HD_Quest_FrontierProgram_RefinedOrder.questNameRules.rulesStrings>
+    <li>questName->검은 손</li>
+  </HD_Quest_FrontierProgram_RefinedOrder.questNameRules.rulesStrings>
+  <HD_Quest_FrontierProgram_RefinedOrder.questDescriptionRules.rulesStrings>
+    <li>questDescription->"콘티넨탈 석유회사 알지? 거기다가 자네들 얘기 좀 넣어 뒀어. 기름 직접 뽑는 데가 하나 생겼다고. 아직 시설 없으면 지금부터 만들어야지 뭐.\n\n아스팔트랑 나프타 합쳐서 [orderValueSthaler] 스탈러어치 구한대. 비율은 상관없다니까 그쪽 상단 불러서 넘겨. 제값 받고, 물량 다 채우면 [orderBonus] 스탈러 더 얹어 줄 거야. 어차피 나도 소개비는 따로 받으니까 고맙다는 소리는 됐고."</li>
+  </HD_Quest_FrontierProgram_RefinedOrder.questDescriptionRules.rulesStrings>
+  <HD_Quest_FrontierProgram_Gunsmith.questNameRules.rulesStrings>
+    <li>questName->쇳밥</li>
+  </HD_Quest_FrontierProgram_Gunsmith.questNameRules.rulesStrings>
+  <HD_Quest_FrontierProgram_Gunsmith.questDescriptionRules.rulesStrings>
+    <li>questDescription->"작업장 인증이라는 게 있어. 정착지에서 기계로 제대로 깎은 총이 나오면 내가 도장 찍어 주는 건데, 이번 달 실적이 좀 비어서 자네들한테 먼저 돌렸다.\n\n마당에서 줄로 갈아 만든 허접한 건 안 쳐 줘. 선반이든 밀링이든 기계 물린 작업대에서 뽑은 총이어야 해. 딱 한 정이면 된다. 휘트모어 쪽에 보여 줄 만한 물건만 나오면 다음 일도 이어서 줄게."</li>
+  </HD_Quest_FrontierProgram_Gunsmith.questDescriptionRules.rulesStrings>
+  <HD_Quest_FrontierProgram_Courier.questNameRules.rulesStrings>
+    <li>questName->묻지 마</li>
+  </HD_Quest_FrontierProgram_Courier.questNameRules.rulesStrings>
+  <HD_Quest_FrontierProgram_Courier.questDescriptionRules.rulesStrings>
+    <li>questDescription->"조합 쪽에 넘길 짐이 하나 있어. [parcelList]야. 자네들 문 앞까지는 사람을 시켜 내려놓을 테니, 거기서부터 아무 상업조합 정착지나 골라서 실어다 줘. 서류에 그렇게 적혀 있으니 왜 곧장 안 보내느냐고는 묻지 마.\n\n길에서 먹을 것 챙기고 집 볼 사람은 남겨 둬. 짐이 온전하게 들어가면 정착 인가 실적으로 올려 주지."</li>
+  </HD_Quest_FrontierProgram_Courier.questDescriptionRules.rulesStrings>
+  <HD_Quest_FrontierProgram_Survey.questNameRules.rulesStrings>
+    <li>questName->측량 말뚝</li>
+  </HD_Quest_FrontierProgram_Survey.questNameRules.rulesStrings>
+  <HD_Quest_FrontierProgram_Survey.questDescriptionRules.rulesStrings>
+    <li>questDescription->"조합 측량팀 지도에 자네들 근처 빈칸이 [siteCount]군데 남아 있더군. 지도에 표시해 뒀으니 캐러밴 보내서 말뚝 박고 지질 기록만 적어 와.\n\n식량만 챙겨 나가면 별거 없는 일이야. 기록 가져오면 정착 인가 실적 한 건으로 쳐 줄게."</li>
+  </HD_Quest_FrontierProgram_Survey.questDescriptionRules.rulesStrings>
+  <HD_Quest_FrontierProgram_RelayRepair.questNameRules.rulesStrings>
+    <li>questName->끊긴 전신선</li>
+  </HD_Quest_FrontierProgram_RelayRepair.questNameRules.rulesStrings>
+  <HD_Quest_FrontierProgram_RelayRepair.questDescriptionRules.rulesStrings>
+    <li>questDescription->"자네들 근처 외곽 전신 중계소가 지난주부터 먹통인데, 우리 선로반이 본선 작업에 묶여 있어서 손이 안 닿아.\n\n[materialsList] 챙겨서 중계소까지 다녀와 고쳐 놔. 회선 다시 붙으면 조합 인가 서류에 도장 하나 더 찍어 주지."</li>
+  </HD_Quest_FrontierProgram_RelayRepair.questDescriptionRules.rulesStrings>
+  <HD_Quest_FrontierProgram_Inspection.questNameRules.rulesStrings>
+    <li>questName->실사단 방문</li>
+  </HD_Quest_FrontierProgram_Inspection.questNameRules.rulesStrings>
+  <HD_Quest_FrontierProgram_Inspection.questDescriptionRules.rulesStrings>
+    <li>questDescription->"실적은 충분히 쌓였다. 상업조합에서 최종 인가 서류에 도장 찍으려고 실사단 [inspectorCount]명을 보내기로 했어. [visitDays]일 정도 정착지 둘러보고 장부랑 시설만 확인하고 돌아갈 거야.\n\n돌아갈 때까지 밥 잘 챙겨 주고 구경시켜 줘. 이게 진짜 마지막이다. 실사단 보고서만 들어가면 정식 인가 나오고 만 스탈러 빚도 그대로 털리는 거야."</li>
+  </HD_Quest_FrontierProgram_Inspection.questDescriptionRules.rulesStrings>
+  <HD_Quest_FrontierProgram_Education_Veterans.questNameRules.rulesStrings>
+    <li>questName->졸지 말고 들어</li>
+  </HD_Quest_FrontierProgram_Education_Veterans.questNameRules.rulesStrings>
+  <HD_Quest_FrontierProgram_Education_Veterans.questDescriptionRules.rulesStrings>
+    <li>questDescription->"파이오니어의 코월스키다. 원래 이 사업은 20대에 몸 성한 애들만 받는데, 서류상으로는 자네들도 그렇게 통과돼 있더군. 아는 장교가 신체검사표에 손 좀 썼나 보네.\n\n일단 BTX부터 챙겨. 군대처럼 누가 알아서 나눠 주지 않으니까 개껌 창고에 넣고 사람 수부터 세어 둬. 떨어지면 열흘 못 버텨. 벤제드린도 마찬가지야. 누가 먹는지 안 물을 테니 몇 알 남았는지나 챙겨. 150 스탈러는 전신 회선 놓을 돈이니까 건드리지 말고, 돈이 좀 있어야 조합 상단도 들른다. 책상도 하나 놔 둬. 지도 펴고 일 처리하는 거야 나보다 잘 알겠지.\n\n빚은 남들하고 똑같이 만 스탈러야. 과제 다 치우면 조합에서 없애 주고, 아니면 직접 갚아. 누가 신체검사 서류 다시 들춰 보기 전에 털어 버리는 편이 나을 거야."</li>
+  </HD_Quest_FrontierProgram_Education_Veterans.questDescriptionRules.rulesStrings>
+  <HD_Quest_FrontierProgram_CommLink_Veterans.questNameRules.rulesStrings>
+    <li>questName->거기 누구 있나</li>
+  </HD_Quest_FrontierProgram_CommLink_Veterans.questNameRules.rulesStrings>
+  <HD_Quest_FrontierProgram_CommLink_Veterans.questDescriptionRules.rulesStrings>
+    <li>questDescription->"뒷장까지 읽었네. 연락 끊긴 부대가 어떻게 되는지는 자네들이 더 잘 알 테니 길게 안 쓸게. 여기는 연락 없으면 서류에서 바로 지워 버리는데, 자네들은 서류 들춰 봐서 좋을 게 없잖아.\n\n전신기 놓고 조합 상인 오면 회선 놔 달라고 해. 150 스탈러는 거기 써. 통신병 출신 있어서 무전기 굴릴 수 있으면 그게 더 빠르고.\n\n종이에 적을 얘기는 끝이야. 명단 얘기는 회선 연결되면 그때 하자. 이 쪽지는 읽고 치워 둬."</li>
+  </HD_Quest_FrontierProgram_CommLink_Veterans.questDescriptionRules.rulesStrings>
+  <HD_Quest_FrontierProgram_OilInspection_Veterans.questNameRules.rulesStrings>
+    <li>questName->씹을 거리</li>
+  </HD_Quest_FrontierProgram_OilInspection_Veterans.questNameRules.rulesStrings>
+  <HD_Quest_FrontierProgram_OilInspection_Veterans.questDescriptionRules.rulesStrings>
+    <li>questDescription->"이제야 연락이 닿네. 코월스키라고 부를 거 없고, 다들 십장이라고 부르니까 자네들도 그렇게 불러. 이건 어디 남기는 말 아니니까 그냥 들어.\n\n자네들 신체검사표 다섯 장, 전부 똑같은 필체에 도장 날짜까지 엉터리더라. 어느 대령이 서류만 대충 조작해 통과시키고 뒤처리는 알아서 하라고 넘겼더군. 조합에서 재검 받으라고 하는 걸 내가 석유 생산 검사로 돌려놨어. 그건 물건만 보고 사람은 안 보거든. 싣고 온 개껌 있지? [sampleCount]개만 빼 놔. 사람 보내서 받아다가 도장 찍고 도로 돌려보내 줄게.\n\n하는 김에 개껌 만드는 법도 익혀 둬. 나프타랑 가죽이면 돼. 이제 뒤에 보급창 없으니까 가져온 건 금방 동날 거야."</li>
+  </HD_Quest_FrontierProgram_OilInspection_Veterans.questDescriptionRules.rulesStrings>
+  <HD_Quest_FrontierProgram_RefinedOrder_Veterans.questNameRules.rulesStrings>
+    <li>questName->검은 손</li>
+  </HD_Quest_FrontierProgram_RefinedOrder_Veterans.questNameRules.rulesStrings>
+  <HD_Quest_FrontierProgram_RefinedOrder_Veterans.questDescriptionRules.rulesStrings>
+    <li>questDescription->"콘티넨탈 석유회사 알지? 거기다 자네들 얘기를 좀 해 뒀어. 전쟁 내내 연료 만지던 군인들이라고. 자네들 중에 그런 사람이 있는지는 모르겠지만 대충 맞춰서 해.\n\n그래서 주문이 좀 크게 들어왔어. 아스팔트랑 나프타 합쳐서 [orderValueSthaler] 스탈러어치. 뭘 얼마나 섞든 상관없대. 그쪽 상단 불러서 팔면 제값에다 물량 채웠을 때 [orderBonus] 스탈러 더 얹어 줄 거야. 거기는 기름만 제대로 나오면 신상 같은 건 안 따져."</li>
+  </HD_Quest_FrontierProgram_RefinedOrder_Veterans.questDescriptionRules.rulesStrings>
+  <HD_Quest_FrontierProgram_Gunsmith_Veterans.questNameRules.rulesStrings>
+    <li>questName->쇳밥</li>
+  </HD_Quest_FrontierProgram_Gunsmith_Veterans.questNameRules.rulesStrings>
+  <HD_Quest_FrontierProgram_Gunsmith_Veterans.questDescriptionRules.rulesStrings>
+    <li>questDescription->"작업장 인증이라는 게 있어. 정착지에서 기계로 제대로 깎은 총이 나오면 내가 도장 찍어 주는 거야. 총이야 자네들이 나보다 훨씬 많이 만져 봤겠지만, 쓰는 거랑 만드는 건 다른 얘기지.\n\n참호에서 줄로 갈아 고치던 식으로 대충 만든 건 안 돼. 선반이든 밀링이든 기계 물린 작업대에서 뽑은 걸로 한 정만 만들어. 휘트모어 사람들한테 보여 줄 만한 물건이 나오면 다음 일도 넘겨줄게."</li>
+  </HD_Quest_FrontierProgram_Gunsmith_Veterans.questDescriptionRules.rulesStrings>
+  <HD_Quest_FrontierProgram_FireMission_Veterans.questNameRules.rulesStrings>
+    <li>questName->골치 아픈 이웃</li>
+  </HD_Quest_FrontierProgram_FireMission_Veterans.questNameRules.rulesStrings>
+  <HD_Quest_FrontierProgram_FireMission_Veterans.questDescriptionRules.rulesStrings>
+    <li>questDescription->"자네들 근처에 [siteFactionName] 놈들이 자리를 폈더군. 그 길 다니는 사람들이 좀 골치 아파해서 말이지. 서류에는 정착지 방어 능력 확인이라고 적어 둘 거야.\n\n이건 내가 따로 설명할 것도 없겠네. 무전기 멘 사람 보내서 위치 찍고 포격 한 번 불러. 조합 대포든 계약한 기지 대포든 상관없어. 그새 놈들이 떴으면 다른 데다라도 한 발 떨어뜨려 놔. 어차피 맞은 자리까지 적는 서류는 아니야."</li>
+  </HD_Quest_FrontierProgram_FireMission_Veterans.questDescriptionRules.rulesStrings>
+  <HD_Quest_FrontierProgram_Courier_Veterans.questNameRules.rulesStrings>
+    <li>questName->묻지 마</li>
+  </HD_Quest_FrontierProgram_Courier_Veterans.questNameRules.rulesStrings>
+  <HD_Quest_FrontierProgram_Courier_Veterans.questDescriptionRules.rulesStrings>
+    <li>questDescription->"조합 쪽에 넘길 짐이 하나 있어. [parcelList]야. 문 앞까지는 사람 시켜 내려놓을 테니, 거기서부터 아무 상업조합 정착지나 골라서 실어다 줘. 왜 곧장 안 보내느냐고는 묻지 마. 자네들도 내가 안 물었으면 하는 게 있잖아.\n\n제일 잘 걷는 사람들로 보내고 집 볼 사람은 남겨 둬. 온전하게 들어가면 정착 인가 실적으로 올려 주지."</li>
+  </HD_Quest_FrontierProgram_Courier_Veterans.questDescriptionRules.rulesStrings>
+  <HD_Quest_FrontierProgram_Survey_Veterans.questNameRules.rulesStrings>
+    <li>questName->측량 말뚝</li>
+  </HD_Quest_FrontierProgram_Survey_Veterans.questNameRules.rulesStrings>
+  <HD_Quest_FrontierProgram_Survey_Veterans.questDescriptionRules.rulesStrings>
+    <li>questDescription->"조합 측량팀 지도에 자네들 근처 빈칸이 [siteCount]군데 남아 있어. 캐러밴 보내서 말뚝 박고 기록만 적어 와.\n\n행군 명령 같은 거 아니니까 편하게 다녀와. 숫자만 맞춰 오면 인가 서류에 바로 올려 줄게."</li>
+  </HD_Quest_FrontierProgram_Survey_Veterans.questDescriptionRules.rulesStrings>
+  <HD_Quest_FrontierProgram_RelayRepair_Veterans.questNameRules.rulesStrings>
+    <li>questName->끊긴 전신선</li>
+  </HD_Quest_FrontierProgram_RelayRepair_Veterans.questNameRules.rulesStrings>
+  <HD_Quest_FrontierProgram_RelayRepair_Veterans.questDescriptionRules.rulesStrings>
+    <li>questDescription->"근처 외곽 전신 중계소가 먹통인데 우리 선로반이 다른 데 묶여 있어. 자네들 중에 통신병 출신 있으면 십 분이면 끝날 일이야.\n\n[materialsList] 챙겨서 중계소 고쳐 놔. 이것도 인가 실적 한 건으로 쳐 준다."</li>
+  </HD_Quest_FrontierProgram_RelayRepair_Veterans.questDescriptionRules.rulesStrings>
+  <HD_Quest_FrontierProgram_Inspection_Veterans.questNameRules.rulesStrings>
+    <li>questName->실사단 방문</li>
+  </HD_Quest_FrontierProgram_Inspection_Veterans.questNameRules.rulesStrings>
+  <HD_Quest_FrontierProgram_Inspection_Veterans.questDescriptionRules.rulesStrings>
+    <li>questDescription->"실적은 다 찼다. 조합에서 최종 도장 찍으려고 실사단 [inspectorCount]명을 보내기로 했어. [visitDays]일 정도 정착지 둘러보고 장부랑 건물만 확인하고 갈 거야.\n\n옛날 신체검사표 들춰 보러 오는 거 아니니까 걱정 말고, 돌아갈 때까지 밥 챙겨 주고 구경시켜 줘. 이게 마지막이다. 보고서만 들어가면 빚도 털리고 자네들 명단도 인가장하고 묶여서 문서고로 들어가. 대령한테는 이걸로 퉁친 거라고 전해 둬."</li>
+  </HD_Quest_FrontierProgram_Inspection_Veterans.questDescriptionRules.rulesStrings>
+</LanguageData>

@@ -22,5 +22,5 @@
   <HDG_Socket_m7_suppressor>6.8mm 소염기 결합 돌기</HDG_Socket_m7_suppressor>
   <HDG_Socket_m7_suppressor_762>7.62mm 소염기 결합 돌기</HDG_Socket_m7_suppressor_762>
   <HDG_FireControl_Desc>사격통제: {0}칸보다 먼 표적은 사수 명중률이 {1}에서 시작하고 사수의 실력이 더해진다.</HDG_FireControl_Desc>
-  <HDG_Conflict_LowRingsRearSight>{1}와(과) 함께 달 수 없음: 링이 낮아 조준경 접안부가 가늠자 자리에 놓입니다.</HDG_Conflict_LowRingsRearSight>
+  <HDG_Conflict_LowRingsRearSight>{1}과(와) 함께 달 수 없음: 링이 낮아 조준경 접안부가 가늠자 자리에 놓입니다.</HDG_Conflict_LowRingsRearSight>
 </LanguageData>

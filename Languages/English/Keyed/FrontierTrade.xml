@@ -6,5 +6,7 @@
   <HD_StartingRelations_Summary>Relations with the {0} begin at {2} goodwill ({1}).</HD_StartingRelations_Summary>
   <HD_StartingRelations_FinancialSummary>Financial goodwill with the {0} begins at {1}.</HD_StartingRelations_FinancialSummary>
   <HD_StartingLoan_Summary>Begins owing {1} Sthaler to the {0}, due in {2} days. It accrues {3}% interest per day, {4} Sthaler by the due date.</HD_StartingLoan_Summary>
+  <HD_ProgramDebt_Summary>Begins owing the {0} a settlement debt of {1} Sthaler under the Overseas Settlement Incentive Program. It is interest-free and due in {2}. Completing every assignment of the program cancels it.</HD_ProgramDebt_Summary>
+  <HD_ProgramDebt_OverdueNote>This is the settlement debt of the Overseas Settlement Incentive Program. Completing every assignment still cancels what remains of it.</HD_ProgramDebt_OverdueNote>
   <HD_XenotypeForcedHediff_Summary>{0} colonists have a {1} chance of starting with {2}.</HD_XenotypeForcedHediff_Summary>
 </LanguageData>

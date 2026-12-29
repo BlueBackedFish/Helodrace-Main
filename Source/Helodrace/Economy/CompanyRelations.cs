@@ -32,7 +32,7 @@ namespace Helodrace.Economy
         public override void StartedNewGame()
         {
             base.StartedNewGame();
-            InitializeDefaults();
+            InitializeDefaults(isNewGame: true);
             if (Find.TickManager != null)
             {
                 nextDecayTick = Find.TickManager.TicksGame + CompanyTrustRules.DecayIntervalTicks;
@@ -42,7 +42,7 @@ namespace Helodrace.Economy
         public override void LoadedGame()
         {
             base.LoadedGame();
-            InitializeDefaults();
+            InitializeDefaults(isNewGame: false);
             SyncVesenicaIfIntranetOpen();
         }
 
@@ -75,11 +75,11 @@ namespace Helodrace.Economy
         {
             if (!initialized)
             {
-                InitializeDefaults();
+                InitializeDefaults(isNewGame: false);
             }
         }
 
-        private void InitializeDefaults()
+        private void InitializeDefaults(bool isNewGame)
         {
             if (initialized)
             {
@@ -88,9 +88,15 @@ namespace Helodrace.Economy
             }
 
             initialized = true;
-            for (int i = 0; i < TelegraphCompanies.LowCompanies.Count; i++)
+            bool restrictedStart = isNewGame
+                && Find.Scenario?.AllParts?.OfType<Helodrace.Questlines.ScenPart_FrontierSettlementProgram>().Any() == true;
+
+            if (!restrictedStart)
             {
-                unlocked.Add(TelegraphCompanies.LowCompanies[i]);
+                for (int i = 0; i < TelegraphCompanies.LowCompanies.Count; i++)
+                {
+                    unlocked.Add(TelegraphCompanies.LowCompanies[i]);
+                }
             }
 
             SyncVesenicaIfIntranetOpen();
@@ -286,10 +292,18 @@ namespace Helodrace.Economy
         }
 
         public float RecordPaymentTrust(TelegraphCompany company, int sthalerPaid)
-            => AdjustActivityTrust(company, CompanyTrustRules.FromSthalerPayment(sthalerPaid));
+        {
+            float applied = AdjustActivityTrust(company, CompanyTrustRules.FromSthalerPayment(sthalerPaid));
+            Questlines.QuestPart_CompanyErrand.Notify(company, Questlines.CompanyErrandKind.Pay, sthalerPaid);
+            return applied;
+        }
 
         public float RecordTradeTrust(TelegraphCompany company, float silverValue)
-            => AdjustActivityTrust(company, CompanyTrustRules.FromTradeSilver(silverValue));
+        {
+            float applied = AdjustActivityTrust(company, CompanyTrustRules.FromTradeSilver(silverValue));
+            Questlines.QuestPart_CompanyErrand.Notify(company, Questlines.CompanyErrandKind.Trade, silverValue);
+            return applied;
+        }
 
         public void DecayAllActivityTrust(float daysElapsed)
         {

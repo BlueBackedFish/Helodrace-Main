@@ -48,7 +48,7 @@
   <HD_HighContactUnion_RelaysDoneLabel>중계망</HD_HighContactUnion_RelaysDoneLabel>
   <HD_HighContactUnion_RelaysDoneText>중계기가 모두 섰습니다. {0}의 출자자들이 중계기를 거쳐 {1}에 연락을 시도하고 있으며, 그 국가가 응답하면 우리에게 연락할 것입니다.</HD_HighContactUnion_RelaysDoneText>
   <HD_HighContactUnion_PartnershipLabel>교역 협력</HD_HighContactUnion_PartnershipLabel>
-  <HD_HighContactUnion_PartnershipText>{0}와(과) {1}의 공동 교역이 시작되었고, 우리도 그 출자자입니다.\n\n우리 몫이 투하 캡슐로 도착했습니다. 출자한 은 {2}에 대해 은 {3}입니다. 이제 정착지는 그 국가의 인트라넷에 무료로 연결되었습니다.</HD_HighContactUnion_PartnershipText>
+  <HD_HighContactUnion_PartnershipText>{0}과(와) {1}의 공동 교역이 시작되었고, 우리도 그 출자자입니다.\n\n우리 몫이 투하 캡슐로 도착했습니다. 출자한 은 {2}이(가) 은 {3}이(가) 되어 돌아왔습니다. 이제 정착지는 그 국가의 인트라넷에 무료로 연결되었습니다.</HD_HighContactUnion_PartnershipText>
   <HD_HighContactUnion_PayoutPendingLabel>우리 몫</HD_HighContactUnion_PayoutPendingLabel>
   <HD_HighContactUnion_PayoutPendingText>우리가 다른 길로 {1}에 닿았으므로, {0}의 출자자들은 이제 그 국가에 닿는 데 우리 도움이 필요 없습니다.
 
@@ -56,5 +56,5 @@
   <HD_HighContactUnion_PayoutLabel>출자금 정산</HD_HighContactUnion_PayoutLabel>
   <HD_HighContactUnion_PayoutText>{0}의 출자자들이 {1}의 응답을 기다리지 않고 공동 투자에서 우리 몫을 정산했습니다.
 
-우리 몫이 투하 캡슐로 도착했습니다. 출자한 은 {2}에 대해 은 {3}입니다.</HD_HighContactUnion_PayoutText>
+우리 몫이 투하 캡슐로 도착했습니다. 출자한 은 {2}이(가) 은 {3}이(가) 되어 돌아왔습니다.</HD_HighContactUnion_PayoutText>
 </LanguageData>

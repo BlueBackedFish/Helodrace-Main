@@ -49,7 +49,7 @@ python3 -P ArtSource/HotchkissM1914_11mm/package.py
 ## 게임 연결 (2026-12-23)
 
 - 건물 `Defs/GreatWar/Buildings/Defense_M1914Hotchkiss.xml`, 총·탄 `Defs/GreatWar/Items/Weapons_M1914Hotchkiss.xml`. 탄약 아이템 `Defs/GreatWar/Items/Ammunition_11x59R.xml`.
-- 총과 탄약은 만들거나 살 수 없고 사건 `HD_M1914HotchkissShipment`(`Defs/GreatWar/Incidents_M1914Hotchkiss.xml`)로만 들어온다. 20일째부터, 최소 20일 간격이다. 첫 화물은 총 1정과 탄약 480~720발, 총을 가진 동안에는 탄약만 온다.
+- 총과 탄약은 만들거나 살 수 없고 시범 운용 Pt.1(`HD_Quest_WeaponTrial_Pt1`)에서만 받는다. 총 1정과 보탄판 10개 분량인 240발이며, 시험 중에는 돈을 내고 다시 받을 수 있다.
 - 보탄판은 `CompFeedStripTurret`이 총 아래층과 위층 사이에 그린다. 한 발마다 한 칸 움직이고, 24발을 쏘면 빈 판이 오른쪽으로 빠지고 새 판이 왼쪽에서 들어온다.
 - `output/Runtime/`의 총·삼각대·아이콘은 `Textures/Buildings/Security/HeavyMachineGunsFDE/`에, `Strip/`은 그 아래 `M1914HotchkissStrip/`에, `HD_11x59R_Strip_*`는 `Textures/Weapons/GreatWar/Ammo/11x59mmR/Strips/`에 그대로 복사해 쓴다. 다시 만들면 복사하고 `drawSize`, `strip*` 값, `muzzleDistance`를 `manifest.json`에 맞춘다.
 - 탄·탄피 그림은 `../Ammo11mm`, 편집 창의 보탄판 그림은 `../MixedAmmoUI`에서 만든다.

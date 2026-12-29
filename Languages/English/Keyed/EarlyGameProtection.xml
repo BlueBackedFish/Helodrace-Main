@@ -3,13 +3,14 @@
   <HD_UnionProtection_Summary>For one year (60 days), the Mercantile Association assigns a radio-equipped liaison observer, provides emergency food and required drug drops, offers one 105mm artillery battery on call, caps large raids while wealth stays low, and grants one free initial call to each caravan company.</HD_UnionProtection_Summary>
   <HD_UnionProtection_StartTitle>Mercantile Association protection</HD_UnionProtection_StartTitle>
   <HD_UnionProtection_StartDesc>Liaison observer {0} has arrived from the Helod Mercantile Association with an SCR-300 field radio. For the next {1} days, the Association provides:\n\n- On-call 105mm artillery support (1 battery, 3-day cooldown) via the field radio.\n- Emergency drops when food, BTX, or required stimulants run low.\n- Raid deterrence that caps hostile raids of 5 or more down to 4 while colony wealth stays at or below {2}.\n- One free initial caravan call to each Mercantile Association caravan company (radio or telegraph).</HD_UnionProtection_StartDesc>
+  <HD_UnionProtection_GearIssued>{0}'s gear belongs to the Association and cannot be exchanged.</HD_UnionProtection_GearIssued>
   <HD_UnionProtection_EndTitle>Protection agreement expired</HD_UnionProtection_EndTitle>
   <HD_UnionProtection_EndDesc>The one-year protection agreement with the Helod Mercantile Association has ended. The liaison observer is being recalled and emergency support has ceased.</HD_UnionProtection_EndDesc>
-  <HD_UnionProtection_Inactive>Union protection is no longer active.</HD_UnionProtection_Inactive>
-  <HD_UnionProtection_FireSupport_Label>Union 105mm barrage</HD_UnionProtection_FireSupport_Label>
+  <HD_UnionProtection_Inactive>Mercantile Association protection is no longer active.</HD_UnionProtection_Inactive>
+  <HD_UnionProtection_FireSupport_Label>Association 105mm barrage</HD_UnionProtection_FireSupport_Label>
   <HD_UnionProtection_FireSupport_Desc>Call a single 105mm artillery battery (4 volleys x 6 shells) provided under the Mercantile Association's one-year protection agreement.</HD_UnionProtection_FireSupport_Desc>
   <HD_UnionProtection_FireSupportCooldown>Recharging ({0})</HD_UnionProtection_FireSupportCooldown>
-  <HD_UnionProtection_FireSupportCalled>Union 105mm battery fire mission inbound.</HD_UnionProtection_FireSupportCalled>
+  <HD_UnionProtection_FireSupportCalled>Association 105mm battery fire mission inbound.</HD_UnionProtection_FireSupportCalled>
   <HD_UnionProtection_InitialCaravan_Label>Initial caravan call</HD_UnionProtection_InitialCaravan_Label>
   <HD_UnionProtection_InitialCaravan_Desc>Use your one-time free opening call to summon a Helod Mercantile Association caravan company without meeting the financial goodwill requirement.</HD_UnionProtection_InitialCaravan_Desc>
   <HD_UnionProtection_InitialCaravanUsed>That company's initial free call has already been used.</HD_UnionProtection_InitialCaravanUsed>
@@ -20,4 +21,6 @@
   <HD_UnionProtection_FoodSupply>The Mercantile Association dropped {0} emergency pemmican.</HD_UnionProtection_FoodSupply>
   <HD_UnionProtection_BtxSupply>The Mercantile Association dropped {0} emergency plain dog chews (BTX).</HD_UnionProtection_BtxSupply>
   <HD_UnionProtection_AmphSupply>The Mercantile Association dropped {0} emergency benzedrine.</HD_UnionProtection_AmphSupply>
+  <HD_StartingSite_AssociationUnreachable>No settlement of the Mercantile Association can be reached on foot from here. You will not be able to visit one to trade, or take on work that has to be delivered there.</HD_StartingSite_AssociationUnreachable>
+  <HD_StartingSite_AssociationFar>The nearest settlement of the Mercantile Association, {0}, is about {1} tiles away in a straight line. Visiting it to trade, or to deliver work ordered there, will take a long time.</HD_StartingSite_AssociationFar>
 </LanguageData>

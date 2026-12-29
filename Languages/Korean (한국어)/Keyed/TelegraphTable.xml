@@ -188,8 +188,8 @@
   <HD_CAS_Guidance_Laser>레이저 유도</HD_CAS_Guidance_Laser>
   <HD_CAS_NoActiveFlare>이 맵에 활성 M8 플레어가 없습니다.</HD_CAS_NoActiveFlare>
   <HD_CAS_FlareTargetPrompt>활성 M8 플레어를 CAS 표적 지시점으로 선택하십시오.</HD_CAS_FlareTargetPrompt>
-  <HD_CAS_LaserUnavailable>레이저를 조사하고 있는 표적이 없습니다. 먼저 레이저 표적지시기를 가진 정착민에게 사람, 물체, 칸을 조사하게 하세요.</HD_CAS_LaserUnavailable>
-  <HD_CAS_TargetMustBeLaserSpot>레이저 유도 CAS는 레이저 점에서 끝나야 합니다. 점이나 그 바로 옆 칸을 누르세요.</HD_CAS_TargetMustBeLaserSpot>
+  <HD_CAS_LaserUnavailable>레이저를 조사하고 있는 표적이 없습니다. 먼저 레이저 표적지시기를 가진 정착민에게 사람, 물체, 칸을 조사하게 하십시오.</HD_CAS_LaserUnavailable>
+  <HD_CAS_TargetMustBeLaserSpot>레이저 유도 CAS는 레이저 점에서 끝나야 합니다. 점이나 그 바로 옆 칸을 누르십시오.</HD_CAS_TargetMustBeLaserSpot>
   <HD_CAS_GuidanceLost>유도 표식을 잃어 CAS가 중단되었습니다.</HD_CAS_GuidanceLost>
   <HD_CAS_RoutePrompt>맵 경계에서 {0}칸 이내인 진입점부터 타격 위치까지 진입선을 드래그하십시오.</HD_CAS_RoutePrompt>
   <HD_CAS_InvalidEntry>CAS 진입점은 맵 경계에서 {0}칸 이내여야 합니다.</HD_CAS_InvalidEntry>
@@ -239,13 +239,13 @@
   <HD_CAS_Desc_Maverick>기체마다 중(重) 대전차 미사일 1발을 발사합니다.</HD_CAS_Desc_Maverick>
   <HD_CAS_Desc_GBU31>기체마다 2,000파운드 GPS 유도폭탄 1발을 투하합니다.</HD_CAS_Desc_GBU31>
   <HD_CAS_Desc_GBU54>기체마다 이중 모드 정밀 유도폭탄 1발을 투하합니다.</HD_CAS_Desc_GBU54>
-  <HD_CAS_Desc_Hellfire>MQ-1C가 수평 비행 중에 AGM-114 헬파이어 1발을 발사합니다. 한 대가 날개 아래에 4발을 싣고 최대 하루 동안 상공에 머뭅니다. 비용은 공격마다가 아니라 비행을 요청할 때 한 번만 청구됩니다.</HD_CAS_Desc_Hellfire>
+  <HD_CAS_Desc_Hellfire>MQ-1C가 수평 비행 중에 AGM-114 헬파이어 1발을 발사합니다. 한 대가 날개 아래에 4발을 싣고 최대 하루 동안 상공에 머뭅니다. 비용은 비행을 요청할 때 한 번만 내며, 공격 횟수와는 상관없습니다.</HD_CAS_Desc_Hellfire>
   <HD_CAS_Desc_MH60M_Hellfire>표적 1개를 지정한 뒤 AGM-114 헬파이어를 몇 발 발사할지 최대 4발까지 선택합니다. 헬기 한 대가 보조 날개에 12발을 싣고 오며, 멀리서 발사한 뒤 표적에 닿기 전에 선회해 빠집니다.</HD_CAS_Desc_MH60M_Hellfire>
   <HD_CAS_Desc_MH60M_Strafing>헬기가 사수창에 전방 고정한 M134 미니건 2정으로 30칸 회랑을 한 차례 기총소사합니다.</HD_CAS_Desc_MH60M_Strafing>
   <HD_CAS_Control_LoiterTooltipAircraft>{0} 한 대가 최대 {1} 동안 체공합니다. 공격으로는 체공 시간이 줄지 않으며, 반복된 유도 실패로는 줄어듭니다. 미사일이 1발 남으면 무장을 가득 채운 교대 기체 한 대가 출발해 {2} 뒤 임무를 넘겨받습니다. 체공이 끝나기 전에 도착할 수 있을 때만 교대하며, 교대 기체도 원래 종료 시각까지 머뭅니다.</HD_CAS_Control_LoiterTooltipAircraft>
   <HD_CAS_ReliefDispatched>{0}: {1}의 미사일이 1발 남았습니다. 무장을 채운 교대 기체가 출발했으며 {2} 뒤 임무를 넘겨받습니다.</HD_CAS_ReliefDispatched>
-  <HD_CAS_ReliefArrived>{0}: 무장을 채운 교대 {1}가 임무를 넘겨받았습니다.</HD_CAS_ReliefArrived>
-  <HD_CAS_Expended>{0}: {1}가 미사일을 모두 쏘고 현장을 떠납니다.</HD_CAS_Expended>
+  <HD_CAS_ReliefArrived>{0}: 무장을 채운 교대 {1}이(가) 임무를 넘겨받았습니다.</HD_CAS_ReliefArrived>
+  <HD_CAS_Expended>{0}: {1}이(가) 미사일을 모두 쏘고 현장을 떠납니다.</HD_CAS_Expended>
   <HD_CAS_StationEnded>{0}: {1}의 체공 시간이 끝나 현장을 떠납니다.</HD_CAS_StationEnded>
   <HD_CAS_SequentialEntryPrompt>지도 경계에서 {0}칸 이내의 항공기 진입 지점을 선택하십시오.</HD_CAS_SequentialEntryPrompt>
   <HD_CAS_SequentialTargetPrompt>진입 지점이 설정되었습니다. 발사 순서대로 표적 {0}개를 선택하십시오. 같은 표적을 반복해서 선택할 수 있습니다.</HD_CAS_SequentialTargetPrompt>
@@ -314,7 +314,7 @@
   <HD_SupportRadio_DropAtOperator>전진기지가 무전병 위치로 물자를 투하합니다.</HD_SupportRadio_DropAtOperator>
   <HD_SupportRadio_DropAtCell>전진기지가 물자를 투하할 위치를 지정하십시오.</HD_SupportRadio_DropAtCell>
   <HD_SupportRadio_SniperDeploy>저격지원: {0} 가장자리에 배치</HD_SupportRadio_SniperDeploy>
-  <HD_SupportRadio_SniperStatus>{0}, 행동 {1}/{2}, {3} 남음</HD_SupportRadio_SniperStatus>
+  <HD_SupportRadio_SniperStatus>{0} 가장자리, 행동 {1}/{2}, {3} 남음</HD_SupportRadio_SniperStatus>
   <HD_SupportRadio_CasNeedsOperator>근접항공지원은 지상의 무전병이 있어야 요청할 수 있음</HD_SupportRadio_CasNeedsOperator>
   <HD_SupportRadio_CasBusy>편대가 아직 직전 공격을 마치는 중</HD_SupportRadio_CasBusy>
   <HD_SupportRadio_CasPlaytime>체공 {0}</HD_SupportRadio_CasPlaytime>
@@ -348,8 +348,8 @@
 
 누르면 근접항공지원 탭을 엽니다.</HD_CasReadout_Tip>
   <HD_CasReadout_NoOperator>이 맵에 편대와 교신할 SCR-300을 멘 정착민이 없습니다.</HD_CasReadout_NoOperator>
-  <HD_CAS_AutoNote>유도를 받은 편대는 목표 반경 {0}칸 안을 스스로 공격합니다. 매 공격마다 아군과 떨어진 곳에서 보이는 적이 가장 많이 모인 곳을 노리고, 유도 미사일은 서로 다른 적에게 나눠 쏘며, 기총소사는 사격선 위의 적에게 탄을 몰아줍니다. 추가 공격마다 요청 1회, 탄약, 체공 시간을 씁니다. 멈추려면 취소하십시오.</HD_CAS_AutoNote>
-  <HD_CAS_Auto_NextPass>{0} 편대가 선회해 유도 목표 근처의 적 {2}명에게 {1}번째 공격을 들어갑니다.</HD_CAS_Auto_NextPass>
+  <HD_CAS_AutoNote>유도를 받은 편대는 목표 반경 {0}칸 안을 스스로 공격합니다. 매 공격마다 아군과 떨어진 곳에서 보이는 적이 가장 많이 모인 곳을 노리고, 유도 미사일은 서로 다른 적에게 나눠 쏘며, 기총소사는 사격선을 따라 탄착을 옮겨 가며 적을 쓸어 갑니다. 추가 공격마다 요청 1회, 탄약, 체공 시간을 씁니다. 멈추려면 취소하십시오.</HD_CAS_AutoNote>
+  <HD_CAS_Auto_NextPass>{0} 편대가 선회해 유도 목표 근처의 적 {2}명에게 {1}번째 공격에 들어갑니다.</HD_CAS_Auto_NextPass>
   <HD_CAS_Auto_Clear>{0} 편대: 유도 목표 근처에 보이는 적이 남아 있지 않습니다. 새 지시를 기다립니다.</HD_CAS_Auto_Clear>
   <HD_CAS_Auto_DangerClose>{0} 편대: 남은 적이 아군과 너무 가깝습니다. 사격을 보류합니다.</HD_CAS_Auto_DangerClose>
   <HD_CAS_Auto_NoAmmo>{0} 편대: 이 공격에 쓸 탄약이 떨어졌습니다. 새 지시를 기다립니다.</HD_CAS_Auto_NoAmmo>

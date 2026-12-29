@@ -24,6 +24,9 @@ namespace Helodrace
         public int stepTicks = 4;
         public int ejectTicks = 16;
         public int insertTicks = 26;
+        /// <summary>The gunner of an empty gun takes the next strip from ammunition lying this close, after <see cref="reachTicks"/>.</summary>
+        public float reachRadius = 2.9f;
+        public int reachTicks = 90;
         /// <summary>How far a spent strip leaves to the right and a new one arrives from the left.</summary>
         public float changeDistance = 0.4f;
 
@@ -109,6 +112,7 @@ namespace Helodrace
             base.CompTick();
             int available = Available;
             if (rounds > available) rounds = available;
+            if (available <= 0) TakeNextStrip();
             if (rounds > 0 || available <= 0) return;
             // The last step of the old strip finishes before it is thrown clear.
             int now = Find.TickManager.TicksGame;
@@ -116,6 +120,34 @@ namespace Helodrace
             spentStripLeaves = lastShotTick != Idle;
             rounds = System.Math.Min(Props.stripRounds, available);
             changeTick = spentStripLeaves ? now : now - Props.ejectTicks;
+        }
+
+        private int emptySince = Idle;
+
+        // The gun holds one strip, so whoever mans it feeds it from a pile within reach.
+        private void TakeNextStrip()
+        {
+            CompRefuelable ammunition = parent.GetComp<CompRefuelable>();
+            Pawn gunner = parent.GetComp<CompMannable>()?.ManningPawn;
+            int now = Find.TickManager.TicksGame;
+            if (ammunition == null || gunner == null)
+            {
+                emptySince = Idle;
+                return;
+            }
+
+            if (emptySince == Idle) emptySince = now;
+            if (now - emptySince < Props.reachTicks || (now - emptySince) % 30 != 0) return;
+            foreach (IntVec3 cell in GenRadial.RadialCellsAround(parent.Position, Props.reachRadius, true))
+            {
+                if (!cell.InBounds(parent.Map)) continue;
+                Thing pile = cell.GetThingList(parent.Map).Find(t => ammunition.Props.fuelFilter.Allows(t)
+                    && !t.IsForbidden(gunner) && gunner.CanReach(t, Verse.AI.PathEndMode.Touch, Danger.Deadly));
+                if (pile == null) continue;
+                emptySince = Idle;
+                ammunition.Refuel(new System.Collections.Generic.List<Thing> { pile });
+                return;
+            }
         }
 
         public override void PostDraw()

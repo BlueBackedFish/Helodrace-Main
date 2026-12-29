@@ -143,6 +143,7 @@ namespace Helodrace
                 volleys,
                 perVolley);
             telegraphComp?.TryTransmit();
+            Questlines.GameComponent_FrontierProgram.NotifyFireSupportCalled(map);
             Messages.Message("HD_MortarSupport_Called".Translate(volleys * perVolley), MessageTypeDefOf.NeutralEvent);
             return true;
         }

@@ -2,7 +2,8 @@
 <LanguageData>
   <HD_UnionProtection_Summary>최대 1년(60일) 동안 상업조합이 무전기를 멘 연락 관측병 1명을 파견하고, 식량·필수 약물 부족 시 긴급 보급, 105mm 1포대 화력 지원, 기지가치가 낮을 때 대규모 습격 인원 제한, 그리고 각 상단 회사 초회 1회 무료 호출을 제공합니다.</HD_UnionProtection_Summary>
   <HD_UnionProtection_StartTitle>상업조합 보호 협정 발효</HD_UnionProtection_StartTitle>
-  <HD_UnionProtection_StartDesc>헤로드 상업조합 소속 연락 관측병 {0}(이)가 SCR-300 야전 무전기를 메고 도착했습니다. 앞으로 {1}일 동안 다음 지원이 제공됩니다.\n\n- 무전기를 통한 105mm 1포대 화력 지원 (재사용 대기 3일)\n- 식량·BTX·필수 각성제 부족 시 긴급 보급 투하\n- 기지가치 {2} 이하일 때 5명 이상 습격을 4명으로 제한\n- 상업조합 소속 모든 상단 회사 초회 1회 무료 호출 (무전기·전신기)</HD_UnionProtection_StartDesc>
+  <HD_UnionProtection_StartDesc>헤로드 상업조합 소속 연락 관측병 {0}이(가) SCR-300 야전 무전기를 메고 도착했습니다. 앞으로 {1}일 동안 다음 지원이 제공됩니다.\n\n- 무전기를 통한 105mm 1포대 화력 지원 (재사용 대기 3일)\n- 식량·BTX·필수 각성제 부족 시 긴급 보급 투하\n- 기지가치 {2} 이하일 때 5명 이상 습격을 4명으로 제한\n- 상업조합 소속 모든 상단 회사 초회 1회 무료 호출 (무전기·전신기)</HD_UnionProtection_StartDesc>
+  <HD_UnionProtection_GearIssued>{0}의 장비는 상업조합 소유이므로 벗기거나 교환할 수 없습니다.</HD_UnionProtection_GearIssued>
   <HD_UnionProtection_EndTitle>상업조합 보호 협정 만료</HD_UnionProtection_EndTitle>
   <HD_UnionProtection_EndDesc>헤로드 상업조합과의 1년 보호 협정이 종료되었습니다. 연락 관측병이 복귀하며 긴급 지원이 중단됩니다.</HD_UnionProtection_EndDesc>
   <HD_UnionProtection_Inactive>상업조합 보호 협정이 유효하지 않습니다.</HD_UnionProtection_Inactive>
@@ -15,9 +16,11 @@
   <HD_UnionProtection_InitialCaravanUsed>해당 상단 회사의 초회 호출은 이미 사용했습니다.</HD_UnionProtection_InitialCaravanUsed>
   <HD_UnionProtection_InitialCaravanCalled>초회 호출 권한으로 {0} 상단을 불렀습니다.</HD_UnionProtection_InitialCaravanCalled>
   <HD_UnionProtection_RaidCapLiftedTitle>경비 억제선 해제</HD_UnionProtection_RaidCapLiftedTitle>
-  <HD_UnionProtection_RaidCapLiftedDesc>기지가치가 {0}(을)를 넘어섰습니다. 경비 피해가 커져 상업조합이 습격 규모 제한을 해제했습니다. 나머지 보호 지원은 협정 만료까지 유지됩니다.</HD_UnionProtection_RaidCapLiftedDesc>
+  <HD_UnionProtection_RaidCapLiftedDesc>기지가치가 {0}을(를) 넘어섰습니다. 경비 피해가 커져 상업조합이 습격 규모 제한을 해제했습니다. 나머지 보호 지원은 협정 만료까지 유지됩니다.</HD_UnionProtection_RaidCapLiftedDesc>
   <HD_UnionProtection_RaidCapped>상업조합 순찰대가 습격대 일부를 차단했습니다 ({0}명 → {1}명).</HD_UnionProtection_RaidCapped>
   <HD_UnionProtection_FoodSupply>상업조합이 긴급 식량(페미컨 {0}개)을 투하했습니다.</HD_UnionProtection_FoodSupply>
   <HD_UnionProtection_BtxSupply>상업조합이 긴급 BTX 보급(무첨가 개껌 {0}개)을 투하했습니다.</HD_UnionProtection_BtxSupply>
   <HD_UnionProtection_AmphSupply>상업조합이 긴급 각성제(벤제드린 {0}개)를 투하했습니다.</HD_UnionProtection_AmphSupply>
+  <HD_StartingSite_AssociationUnreachable>이곳에서는 걸어서 갈 수 있는 상업조합 정착지가 없습니다. 조합 정착지를 찾아가 거래하거나 그곳까지 배달하는 의뢰를 수행할 수 없습니다.</HD_StartingSite_AssociationUnreachable>
+  <HD_StartingSite_AssociationFar>가장 가까운 상업조합 정착지인 {0}까지 직선거리로 약 {1}타일입니다. 조합 정착지를 찾아가 거래하거나 그곳까지 배달하는 의뢰를 수행하는 데 오래 걸립니다.</HD_StartingSite_AssociationFar>
 </LanguageData>

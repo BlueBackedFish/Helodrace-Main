@@ -28,7 +28,8 @@
     <description>Develops networked computers and small unmanned aircraft flown from a handheld or desktop console.</description>
     <baseCost>2400</baseCost>
     <techLevel>Industrial</techLevel>
-    <prerequisites><li>HelodTransistor</li></prerequisites>
+    <prerequisites><li>HelodTransistor</li>            <li>HelodIndustrialAutomation</li>
+        </prerequisites>
     <tab>HelodTechTab</tab>
     <researchViewX>15</researchViewX>
     <researchViewY>8.0</researchViewY>

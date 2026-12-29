@@ -20,6 +20,8 @@ namespace Helodrace.Economy
         public int NextCollectionTick = -1;
         public int SignedTick;
         public string SignerName;
+        // The settlement debt of the Overseas Settlement Incentive Program: cancelled when the program is completed.
+        public bool Program;
 
         public void ExposeData()
         {
@@ -34,6 +36,8 @@ namespace Helodrace.Economy
             Scribe_Values.Look(ref NextCollectionTick, "nextCollectionTick", -1);
             Scribe_Values.Look(ref SignedTick, "signedTick");
             Scribe_Values.Look(ref SignerName, "signerName");
+            Scribe_Values.Look(ref Program, "program");
+            Scribe_Values.Look(ref Account.InterestFree, "interestFree");
             Scribe_Values.Look(ref Account.ApprovedAmount, "approvedAmount");
             Scribe_Values.Look(ref Account.DurationDays, "durationDays");
             Scribe_Values.Look(ref Account.Disbursed, "disbursed");
@@ -53,7 +57,21 @@ namespace Helodrace.Economy
         private List<LoanContract> contracts = new List<LoanContract>();
         public GameComponent_Loans(Game game) { }
         public static GameComponent_Loans Current => Verse.Current.Game?.GetComponent<GameComponent_Loans>();
-        public LoanContract OpenContract(Faction lender) => contracts.FirstOrDefault(c => c.Lender == lender && !c.Account.Closed);
+        // The program debt leaves room for an ordinary loan. Once overdue it is collected and repaid like one.
+        public LoanContract OpenContract(Faction lender)
+            => contracts.FirstOrDefault(c => c.Lender == lender && !c.Program && !c.Account.Closed)
+                ?? contracts.FirstOrDefault(c => c.Lender == lender && c.Program && c.Account.Overdue(Find.TickManager.TicksGame));
+
+        public LoanContract ProgramDebt => contracts.FirstOrDefault(c => c.Program && !c.Account.Closed);
+
+        // Returns the amount written off. Nothing counts as repaid, so no credit or trust is earned.
+        public int CancelProgramDebt()
+        {
+            LoanContract debt = ProgramDebt;
+            if (debt == null) return 0;
+            contracts.Remove(debt);
+            return debt.Account.OwedAt(Find.TickManager.TicksGame, LoanRules.Terms);
+        }
 
         public override void ExposeData()
         {
@@ -78,6 +96,8 @@ namespace Helodrace.Economy
         {
             if (lender == null || lender.defeated || !TelegraphNetworkRules.IsProvider(lender.def.defName))
                 return "HD_Telegraph_Status_ProviderUnavailable".Translate();
+            if (GameComponent_CompanyRelations.Current?.IsUnlocked(TelegraphCompany.NationalIndustrialCredit) != true)
+                return "HD_Company_Locked".Translate(TelegraphCompanies.Name(TelegraphCompany.NationalIndustrialCredit));
             if (contracts.Any(c => c.Account.Overdue(Find.TickManager.TicksGame))) return "HD_Loan_OverdueBlock".Translate();
             if (OpenContract(lender) != null) return "HD_Loan_AlreadyOpen".Translate();
             LoanTermsDef terms = LoanRules.Terms;
@@ -114,16 +134,16 @@ namespace Helodrace.Economy
         }
 
         // A loan already paid out before the colony lands, as a scenario start.
-        public LoanContract AddFundedLoan(Faction lender, Map destination, int amount, int days, string signer)
+        public LoanContract AddFundedLoan(Faction lender, Map destination, int amount, int days, string signer, bool program = false)
         {
             int now = Find.TickManager.TicksGame;
-            var account = new LoanAccount { ApprovedAmount = amount, DurationDays = days };
+            var account = new LoanAccount { ApprovedAmount = amount, DurationDays = days, InterestFree = program };
             account.TryDisburse(amount);
             account.FinishDelivery(now);
             var contract = new LoanContract
             {
                 Lender = lender, Destination = destination, SignedTick = now, SignerName = signer,
-                Dispatched = true, DispatchTick = now, ExpiryTick = now, Account = account
+                Dispatched = true, DispatchTick = now, ExpiryTick = now, Account = account, Program = program
             };
             contracts.Add(contract);
             return contract;
@@ -145,7 +165,11 @@ namespace Helodrace.Economy
             if (!terminal.Network.TryPay(actor, amount, out reason)) return false;
             contract.Account.TryRepay(amount, out int interest);
             // Interest is the lender's fee, so it builds credit like a paid service.
-            if (interest > 0) GameComponent_FinancialGoodwill.Current?.RecordServicePayment(contract.Lender, interest);
+            if (interest > 0)
+            {
+                GameComponent_FinancialGoodwill.Current?.RecordServicePayment(contract.Lender, interest);
+                GameComponent_CompanyRelations.Current?.RecordPaymentTrust(TelegraphCompany.NationalIndustrialCredit, interest);
+            }
             Messages.Message("HD_Loan_Repaid".Translate(amount, interest, amount - interest, contract.Account.Owed),
                 actor, MessageTypeDefOf.PositiveEvent);
             return true;
@@ -177,7 +201,8 @@ namespace Helodrace.Economy
                 contract.Account.Owed, LoanRules.CreditFor(contract.Account.Disbursed));
             Find.LetterStack.ReceiveLetter("HD_Loan_OverdueTitle".Translate(),
                 "HD_Loan_Overdue".Translate(contract.Lender?.Name ?? "?", contract.Account.Owed,
-                    (terms.overdueDailyInterest * 100f).ToString("0.##"), terms.collectionIntervalDays), LetterDefOf.NegativeEvent);
+                    (terms.overdueDailyInterest * 100f).ToString("0.##"), terms.collectionIntervalDays)
+                    + (contract.Program ? "\n\n" + "HD_ProgramDebt_OverdueNote".Translate() : TaggedString.Empty), LetterDefOf.NegativeEvent);
         }
 
         // Collectors visit the settlement at a fixed interval while the debt is overdue,

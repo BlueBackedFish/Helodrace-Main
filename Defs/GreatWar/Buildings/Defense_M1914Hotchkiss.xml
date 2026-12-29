@@ -3,8 +3,8 @@
 
   <!-- Hotchkiss M1914 in 11x59mmR on the Model 1916 tripod. Art and sources: ArtSource/HotchkissM1914_11mm.
        Mass: 24.4 kg gun and 24 kg tripod of the 8 mm gun; no figure for the 11 mm gun was found.
-       240 rounds are ten 24-round strips. Durability sits between the M1917 and the M2HB. It cannot be built: it has no
-       designation category, and comes only from HD_M1914HotchkissShipment. costList sets its value and salvage. -->
+       The gun holds one 24-round strip. Durability sits between the M1917 and the M2HB. It cannot be built: it has no
+       designation category, and comes only from the first field trial (HD_Quest_WeaponTrial_Pt1). costList sets its value and salvage. -->
   <ThingDef ParentName="BuildingBase">
     <defName>HD_Building_M1914Hotchkiss</defName>
     <minifiedDef>MinifiedThing</minifiedDef>
@@ -17,8 +17,8 @@
         <rightDegrees>22.5</rightDegrees>
       </li>
     </modExtensions>
-    <label>M1914 11mm heavy machine gun</label>
-    <description>An air-cooled, gas-operated heavy machine gun on a tripod, rechambered for an old large-bore black-powder rifle cartridge. The heavier bullet leaves room for an incendiary filling, and the gun was built to set hydrogen-filled observation balloons alight. Its crew feeds it with rigid metal strips from the left side.</description>
+    <label>Hodgkiss 11mm heavy machine gun</label>
+    <description>An air-cooled, gas-operated heavy machine gun on a tripod, rechambered for an old large-bore black-powder rifle cartridge. The heavier bullet leaves room for an incendiary filling, and the gun was built to set hydrogen-filled observation balloons alight. Its crew feeds it with rigid metal strips from the left side. It goes by the name of its designer, Hodgkiss. No army has taken it into service.</description>
     <thingClass>Building_TurretGun</thingClass>
     <drawerType>MapMeshAndRealTime</drawerType>
     <drawHighlight>true</drawHighlight>
@@ -68,7 +68,7 @@
     <comps>
       <li Class="Helodrace.CompProperties_MixedBelt"/>
       <li Class="CompProperties_Refuelable">
-        <fuelLabel>M1914 11mm ammunition</fuelLabel>
+        <fuelLabel>Hodgkiss 11mm ammunition</fuelLabel>
         <fuelGizmoLabel>Ammunition</fuelGizmoLabel>
         <outOfFuelMessage>Needs ammunition</outOfFuelMessage>
         <fuelFilter>
@@ -76,7 +76,7 @@
             <li>HD_11x59mmRMixedRound</li>
           </thingDefs>
         </fuelFilter>
-        <fuelCapacity>240</fuelCapacity>
+        <fuelCapacity>24</fuelCapacity>
         <initialFuelPercent>0</initialFuelPercent>
         <autoRefuelPercent>0.25</autoRefuelPercent>
         <showFuelGizmo>true</showFuelGizmo>

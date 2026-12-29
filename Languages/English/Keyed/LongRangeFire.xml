@@ -12,7 +12,7 @@
   <HD_LongRangeFire_Ordered>{0} gun(s) opened long-range fire on {1}.</HD_LongRangeFire_Ordered>
   <HD_LongRangeFire_TotOrdered>{0} gun(s) laying for time on target at {1}.</HD_LongRangeFire_TotOrdered>
   <HD_LongRangeFire_TotExcluded>{0} left out of time on target: {1}.</HD_LongRangeFire_TotExcluded>
-  <HD_LongRangeFire_TotAborted>{0} missed its time-on-target fire time: {1}.</HD_LongRangeFire_TotAborted>
+  <HD_LongRangeFire_TotAborted>{0} missed its time-on-target firing slot: {1}.</HD_LongRangeFire_TotAborted>
   <HD_LongRangeFire_TargetLost>{0}: the long-range target map is no longer loaded. Fire mission cancelled.</HD_LongRangeFire_TargetLost>
   <HD_LongRangeFire_InspectContinuous>Long-range fire on {0}: {1} rounds fired</HD_LongRangeFire_InspectContinuous>
   <HD_LongRangeFire_InspectTot>Time on target at {0}: fires in {1}, impact in {2}</HD_LongRangeFire_InspectTot>

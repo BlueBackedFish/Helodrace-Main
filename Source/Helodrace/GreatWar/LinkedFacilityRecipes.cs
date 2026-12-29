@@ -90,7 +90,7 @@ namespace Helodrace
                 if (facility == null || !affected.IsFacilityActive(facility)) continue;
                 var capability = facility.def.GetModExtension<FacilityCapabilityExtension>();
                 if (capability == null || capability.LevelOf(requirement.field) < requirement.level) continue;
-                if (requirement.field.requiresOperational && !IsOperational(facility)) continue;
+                if (!IsOperational(facility)) continue;
                 return facility;
             }
             return null;
@@ -100,9 +100,12 @@ namespace Helodrace
         {
             if (facility?.Spawned != true || !FlickUtility.WantsToBeOn(facility) || facility.IsBrokenDown()) return false;
             var mechanical = facility.TryGetComp<CompMechanicalUser>();
-            if (mechanical != null) return mechanical.HasPower && mechanical.RealRPM >= mechanical.Props.minimalRPM;
+            if (mechanical != null && (!mechanical.HasPower || mechanical.RealRPM < mechanical.Props.minimalRPM)) return false;
             var power = facility.TryGetComp<CompPowerTrader>();
-            return power == null || power.PowerOn;
+            if (power != null && !power.PowerOn) return false;
+            var refuelable = facility.TryGetComp<CompRefuelable>();
+            if (refuelable != null && !refuelable.HasFuel) return false;
+            return true;
         }
 
         internal static void DriveFacilities(RecipeDef recipe, Thing billGiver)
@@ -161,7 +164,7 @@ namespace Helodrace
             __instance.AddFailCondition(delegate
             {
                 return LinkedFacilityRecipes.RequiresFacility(__instance.job?.bill?.recipe)
-                    && !LinkedFacilityRecipes.IsAvailable(__instance.job.bill.recipe, __instance.BillGiver as Thing);
+                    && !LinkedFacilityRecipes.IsAvailable(__instance.job.bill.recipe, __instance.job?.bill?.billStack?.billGiver as Thing);
             });
         }
     }

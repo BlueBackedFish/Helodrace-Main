@@ -93,19 +93,25 @@ public sealed class GameComponent_StarterSupplyCaravan : GameComponent
             return true;
         }
 
+        return liquidCurrency + byproductValue + TradeGoodsValue(map, storedOnly: false) >= GeneralTradeGoodsValue;
+    }
+
+    /// <summary>Market value of the leather, drugs and art on the map, which the supply caravan buys.</summary>
+    public static float TradeGoodsValue(Map map, bool storedOnly)
+    {
         float sellableValue = 0f;
         List<Thing> haulables = map.listerThings.ThingsInGroup(ThingRequestGroup.HaulableEver);
         for (int i = 0; i < haulables.Count; i++)
         {
             Thing t = haulables[i];
             if (t == null || t.Destroyed || !t.Spawned || t.IsForbidden(Faction.OfPlayer)) continue;
-            if (IsSellableTradeGood(t.def))
+            if (IsSellableTradeGood(t.def) && (!storedOnly || t.IsInAnyStorage()))
             {
                 sellableValue += t.MarketValue * t.stackCount;
             }
         }
 
-        return liquidCurrency + byproductValue + sellableValue >= GeneralTradeGoodsValue;
+        return sellableValue;
     }
 
     private static bool IsSellableTradeGood(ThingDef def)

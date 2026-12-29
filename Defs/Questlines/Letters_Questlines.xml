@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <LetterDef ParentName="NegativeEvent">
+    <defName>HD_WeaponTrialStopped</defName>
+    <letterClass>Helodrace.Questlines.ChoiceLetter_WeaponTrial</letterClass>
+  </LetterDef>
+
+  <LetterDef ParentName="PositiveEvent">
+    <defName>HD_FrontierSamplesReady</defName>
+    <letterClass>Helodrace.Questlines.ChoiceLetter_FrontierSamples</letterClass>
+  </LetterDef>
+
+  <LetterDef ParentName="PositiveEvent">
+    <defName>HD_OilRigGuardLetter</defName>
+    <letterClass>Helodrace.Questlines.ChoiceLetter_OilRigGuard</letterClass>
+  </LetterDef>
+
+  <LetterDef ParentName="PositiveEvent">
+    <defName>HD_DiscountedMaterialsOffer</defName>
+    <letterClass>Helodrace.Questlines.ChoiceLetter_DiscountedMaterials</letterClass>
+  </LetterDef>
+</Defs>

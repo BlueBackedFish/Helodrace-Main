@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_WeaponTrial_ProgressLine>{0}: {1}/{2}</HD_WeaponTrial_ProgressLine>
+  <HD_WeaponTrial_SeriousHarm>- Serious harm: at least {0} of its health taken, an arm or leg severed, a vital part destroyed, or death.</HD_WeaponTrial_SeriousHarm>
+  <HD_WeaponTrial_Rules>- Only enemies of the colony count. Manhunting animals and animals with scaria do not.</HD_WeaponTrial_Rules>
+  <HD_WeaponTrial_Reward>{0} Sthaler\nWhitmore trust +{1}</HD_WeaponTrial_Reward>
+  <HD_WeaponTrial_StoppedLabel>Trial stopped: {0}</HD_WeaponTrial_StoppedLabel>
+  <HD_WeaponTrial_StoppedText>{0} cannot go on.\n\n{1}\n\nThe Straw Boss will send replacements for payment in Sthaler. The weapon and the ammunition are charged separately. The record so far is kept.</HD_WeaponTrial_StoppedText>
+  <HD_WeaponTrial_StoppedNote>Trial stopped. Replacements can be bought from the letter or the questline window.</HD_WeaponTrial_StoppedNote>
+  <HD_WeaponTrial_WeaponLost>- The weapon on trial is lost.</HD_WeaponTrial_WeaponLost>
+  <HD_WeaponTrial_AmmunitionGone>- The issued ammunition is used up.</HD_WeaponTrial_AmmunitionGone>
+  <HD_WeaponTrial_BuyWeapon>Have the weapon sent again: {0} ({1} Sthaler)</HD_WeaponTrial_BuyWeapon>
+  <HD_WeaponTrial_BuyAmmunition>Have ammunition sent again: {0} ({1} Sthaler)</HD_WeaponTrial_BuyAmmunition>
+  <HD_WeaponTrial_Resupply>Buy replacements</HD_WeaponTrial_Resupply>
+</LanguageData>

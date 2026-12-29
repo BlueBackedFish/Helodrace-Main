@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <HD_ProductionContract_Name>{0}: {2} {1}개</HD_ProductionContract_Name>
-  <HD_ProductionContract_Description>{0}에서 작업장에 발주를 넣었습니다. {3} {2}개를 수락 후 {4}일 안에 캐러밴으로 {1}에 납품해야 합니다.\n\n수락하고 {13} 뒤 {5}의 보급 상단이 발주 전체 분량의 재료를 싣고 도착합니다. 판매가는 정가의 {6}입니다.\n{7}\n보급 재료 전체 가격: 은 {8}.\n\n납품하면 {0}에서 보급 상단에 쓴 금액을 돌려주고 수수료 은 {9}를 지급하며 보증금을 반환합니다.\n\n보증금: {10} 스탈러. 수락할 때 본거지 맵에서 지폐로 가져갑니다. 기한 안에 납품하지 못하면 보증금을 잃고 {0}에 대한 우호도가 {11} 떨어집니다.\n\n{1}까지 예상 캐러밴 이동 시간: {12}.</HD_ProductionContract_Description>
+  <HD_ProductionContract_Description>{0}에서 작업장에 발주를 넣었습니다. {3} {2}개를 수락 후 {4}일 안에 캐러밴으로 {1}에 납품해야 합니다.\n\n수락하고 {13} 뒤 {5}의 보급 상단이 발주 전체 분량의 재료를 싣고 도착합니다. 판매가는 정가의 {6}입니다.\n{7}\n보급 재료 전체 가격: 은 {8}.\n\n납품하면 {0}에서 보급 상단에 쓴 금액을 돌려주고 수수료 은 {9}을(를) 지급하며 보증금을 반환합니다.\n\n보증금: {10} 스탈러. 수락할 때 본거지 맵에서 지폐로 가져갑니다. 기한 안에 납품하지 못하면 보증금을 잃고 {0}에 대한 우호도가 {11} 떨어집니다.\n\n{1}까지 예상 캐러밴 이동 시간: {12}.</HD_ProductionContract_Description>
   <HD_ProductionContract_MaterialLine>  - {0} x{1} (은 {2})</HD_ProductionContract_MaterialLine>
   <HD_ProductionContract_QualityRule>품질이 있는 물품은 보통 이상이어야 합니다.</HD_ProductionContract_QualityRule>
   <HD_ProductionContract_DepositLacking>본거지 맵에 보증금 {0} 스탈러가 지폐로 보관되어 있어야 합니다.</HD_ProductionContract_DepositLacking>

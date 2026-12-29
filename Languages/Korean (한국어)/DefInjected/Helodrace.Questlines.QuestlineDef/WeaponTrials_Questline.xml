@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Questline_WeaponTrials.label>시범 운용</HD_Questline_WeaponTrials.label>
+  <HD_Questline_WeaponTrials.description>군에서 지금 쓰는 총기로 해결하지 못하는 일을 맡길 무기를 찾고 있으며, 쓸 만한지 알아보는 일을 휘트모어 총포·사냥용품 회사에 맡겼습니다. 십장이 시험할 무기를 정착지에 넘겨주고 실전 기록을 받아 갑니다. 시험마다 대상 무기를 지급하며, 잃어버린 무기나 다 쓴 탄약은 돈을 내고 다시 받을 수 있습니다.</HD_Questline_WeaponTrials.description>
+  <HD_Questline_WeaponTrials.steps.0.label>Pt.1</HD_Questline_WeaponTrials.steps.0.label>
+  <HD_Questline_WeaponTrials.steps.0.description>지급받은 호지키스 11mm 중기관총으로 적 5명 사살</HD_Questline_WeaponTrials.steps.0.description>
+  <HD_Questline_WeaponTrials.steps.0.rewardSummary>60 스탈러 휘트모어 신뢰도 +1</HD_Questline_WeaponTrials.steps.0.rewardSummary>
+  <HD_Questline_WeaponTrials.steps.1.label>Pt.2</HD_Questline_WeaponTrials.steps.1.label>
+  <HD_Questline_WeaponTrials.steps.1.description>오토-5 산탄총으로 적 8명 사살</HD_Questline_WeaponTrials.steps.1.description>
+  <HD_Questline_WeaponTrials.steps.1.rewardSummary>60 스탈러 휘트모어 신뢰도 +1</HD_Questline_WeaponTrials.steps.1.rewardSummary>
+  <HD_Questline_WeaponTrials.steps.2.label>Pt.3</HD_Questline_WeaponTrials.steps.2.label>
+  <HD_Questline_WeaponTrials.steps.2.description>M1941 소총으로 메카노이드 5기 파괴</HD_Questline_WeaponTrials.steps.2.description>
+  <HD_Questline_WeaponTrials.steps.2.rewardSummary>80 스탈러 휘트모어 신뢰도 +2, 화기·병기·탄약 연구 문서 x1</HD_Questline_WeaponTrials.steps.2.rewardSummary>
+  <HD_Questline_WeaponTrials.steps.3.label>Pt.4</HD_Questline_WeaponTrials.steps.3.label>
+  <HD_Questline_WeaponTrials.steps.3.description>M14로 30타일 밖의 적 3명 사살</HD_Questline_WeaponTrials.steps.3.description>
+  <HD_Questline_WeaponTrials.steps.3.rewardSummary>80 스탈러 휘트모어 신뢰도 +1</HD_Questline_WeaponTrials.steps.3.rewardSummary>
+  <HD_Questline_WeaponTrials.steps.4.label>Pt.5</HD_Questline_WeaponTrials.steps.4.label>
+  <HD_Questline_WeaponTrials.steps.4.description>9mm 총기로 8타일 안의 적 3명 사살</HD_Questline_WeaponTrials.steps.4.description>
+  <HD_Questline_WeaponTrials.steps.4.rewardSummary>80 스탈러 휘트모어 신뢰도 +2, 전술·방호·민사 연구 문서 x1</HD_Questline_WeaponTrials.steps.4.rewardSummary>
+  <HD_Questline_WeaponTrials.steps.5.label>Pt.6</HD_Questline_WeaponTrials.steps.5.label>
+  <HD_Questline_WeaponTrials.steps.5.description>M67 파편 수류탄으로 적 5명에게 유효한 피해</HD_Questline_WeaponTrials.steps.5.description>
+  <HD_Questline_WeaponTrials.steps.5.rewardSummary>100 스탈러 휘트모어 신뢰도 +2, 화학·의학 연구 문서 x1</HD_Questline_WeaponTrials.steps.5.rewardSummary>
+  <HD_Questline_WeaponTrials.steps.6.label>Pt.7</HD_Questline_WeaponTrials.steps.6.label>
+  <HD_Questline_WeaponTrials.steps.6.description>M79 유탄발사기로 인간형 3명 사살, 메카노이드 2기 파괴</HD_Questline_WeaponTrials.steps.6.description>
+  <HD_Questline_WeaponTrials.steps.6.rewardSummary>120 스탈러 휘트모어 신뢰도 +2</HD_Questline_WeaponTrials.steps.6.rewardSummary>
+</LanguageData>

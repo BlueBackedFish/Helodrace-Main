@@ -23,7 +23,12 @@ public sealed class Building_ClayTrap:Building
         return true;
     }
     public bool CanPlay(Pawn pawn)=>ShootingRecreation.CanShoot(pawn)&&SafeLane(pawn);
-    public override string GetInspectString()=>base.GetInspectString()+"\n"+"HD_ClayTrap_Lane".Translate(LaneLength);
+    public override string GetInspectString()
+    {
+        string baseStr=base.GetInspectString();
+        string lane="HD_ClayTrap_Lane".Translate(LaneLength);
+        return baseStr.NullOrEmpty()?lane:baseStr+"\n"+lane;
+    }
 }
 public sealed class Thing_ClayPigeon:Thing
 {

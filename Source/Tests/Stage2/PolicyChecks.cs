@@ -30,9 +30,10 @@ public sealed partial class Checks
         Check(ordinary.PlayerGoodwill > before && ledger.Get(ordinary) == 0f,
             "Actual non-Helod gift diplomacy increases without financial reputation");
         ledger.TrySet(Low, 0f);
-        float reward = FinancialGoodwillRules.HalfReward(Low.CalculateAdjustedGoodwillChange(Faction.OfPlayer, 10));
+        int boostedGift = FinancialGoodwillRules.LowDiplomaticBonus(10);
+        float reward = FinancialGoodwillRules.LowReward(Low.CalculateAdjustedGoodwillChange(Faction.OfPlayer, boostedGift));
         Low.TryAffectGoodwillWith(Faction.OfPlayer, 10, canSendMessage: false, canSendHostilityLetter: false, reason: HistoryEventDefOf.GaveGift);
-        Check(ledger.Get(Low) == reward && reward > 0f, "Actual LOW gift callback awards the separate half reward");
+        Check(ledger.Get(Low) == reward && reward > 0f, "Actual LOW gift callback awards the boosted LOW financial reward");
         ledger.TrySet(Low, 0f);
         Check(ledger.RecordServicePayment(Low, 250) == 12.5f && ledger.Get(Low) == 12.5f,
             "250 STL service payment grants exactly 12.5 financial goodwill");

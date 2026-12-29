@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <Helodrace.Questlines.QuestlineDef>
+    <defName>HD_Questline_WeaponTrials</defName>
+    <label>Field Trials</label>
+    <description>The army is looking for weapons to do what its present ones cannot, and has asked Whitmore Arms &amp; Sporting Goods Co. to find out which are worth having. The Straw Boss passes them on to the settlement and wants combat records in return. Each trial issues the weapon under test. A lost weapon or spent ammunition can be replaced for money.</description>
+    <category>Combat</category>
+    <requiredUnlockedCompanies>
+      <li>WhitmoreArms</li>
+    </requiredUnlockedCompanies>
+    <needsCommLink>true</needsCommLink>
+    <graphColumn>1</graphColumn>
+    <graphRow>0</graphRow>
+    <order>20</order>
+    <steps>
+      <li>
+        <id>Pt1</id>
+        <label>Pt. 1</label>
+        <description>Kill 5 hostiles with the issued Hodgkiss 11mm heavy machine gun.</description>
+        <rewardSummary>60 Sthaler, Whitmore Arms trust +1</rewardSummary>
+        <questScript>HD_Quest_WeaponTrial_Pt1</questScript>
+      </li>
+      <li>
+        <id>Pt2</id>
+        <label>Pt. 2</label>
+        <description>Kill 8 hostiles with an Auto-5 shotgun.</description>
+        <rewardSummary>60 Sthaler, Whitmore Arms trust +1</rewardSummary>
+        <questScript>HD_Quest_WeaponTrial_Pt2</questScript>
+      </li>
+      <li>
+        <id>Pt3</id>
+        <label>Pt. 3</label>
+        <description>Kill 5 mechanoids with an M1941 rifle.</description>
+        <rewardSummary>80 Sthaler, Whitmore Arms trust +2, Ordnance and ballistics dossier x1</rewardSummary>
+        <questScript>HD_Quest_WeaponTrial_Pt3</questScript>
+      </li>
+      <li>
+        <id>Pt4</id>
+        <label>Pt. 4</label>
+        <description>Kill 3 hostiles from beyond 30 tiles with an M14.</description>
+        <rewardSummary>80 Sthaler, Whitmore Arms trust +1</rewardSummary>
+        <questScript>HD_Quest_WeaponTrial_Pt4</questScript>
+      </li>
+      <li>
+        <id>Pt5</id>
+        <label>Pt. 5</label>
+        <description>Kill 3 hostiles within 8 tiles with a 9mm weapon.</description>
+        <rewardSummary>80 Sthaler, Whitmore Arms trust +2, Tactical and civil dossier x1</rewardSummary>
+        <questScript>HD_Quest_WeaponTrial_Pt5</questScript>
+      </li>
+      <li>
+        <id>Pt6</id>
+        <label>Pt. 6</label>
+        <description>Seriously harm 5 hostiles with M67 grenades.</description>
+        <rewardSummary>100 Sthaler, Whitmore Arms trust +2, Chemical and medical dossier x1</rewardSummary>
+        <questScript>HD_Quest_WeaponTrial_Pt6</questScript>
+      </li>
+      <li>
+        <id>Pt7</id>
+        <label>Pt. 7</label>
+        <description>Kill 3 humanlikes and 2 mechanoids with an M79.</description>
+        <rewardSummary>120 Sthaler, Whitmore Arms trust +2</rewardSummary>
+        <questScript>HD_Quest_WeaponTrial_Pt7</questScript>
+      </li>
+    </steps>
+  </Helodrace.Questlines.QuestlineDef>
+</Defs>

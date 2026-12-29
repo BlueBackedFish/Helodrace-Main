@@ -4,16 +4,25 @@
   <ScenarioDef ParentName="ScenarioBase">
     <defName>HD_Scenario_WWTech</defName>
     <label>Helod Gilded Pioneers</label>
-    <description>Four Helod pioneers venture deep into the harsh, untamed frontier to establish an industrial outpost. Equipped with high starting funds of Sthaler banknotes, raw pemmican rations, three W&amp;M Model 3 revolvers, and a steel knife (iron dagger), they are ready to seize control of local petroleum and build their financial empire.</description>
+    <description>Four Helods in their twenties, sound of limb and free of illness, have been accepted into the Mercantile Association's Overseas Settlement Incentive Program. The Association pays for the crossing and writes it down as a debt. They come ashore with 150 Sthaler, pemmican, naphtha, three W&amp;M Model 3 revolvers, a steel knife and a note from the pre-departure training.</description>
     <scenario>
       <name>Helod Gilded Pioneers</name>
-      <description>Four Helod pioneers venture deep into the harsh, untamed frontier to establish an industrial outpost. Equipped with high starting funds of Sthaler banknotes, raw pemmican rations, three W&amp;M Model 3 revolvers, and a steel knife (iron dagger), they are ready to seize control of local petroleum and build their financial empire.</description>
+      <description>Four Helods in their twenties, sound of limb and free of illness, have been accepted into the Mercantile Association's Overseas Settlement Incentive Program. The Association pays for the crossing and writes it down as a debt. They come ashore with 150 Sthaler, pemmican, naphtha, three W&amp;M Model 3 revolvers, a steel knife and a note from the pre-departure training.</description>
       <summary>Four Helod settlers starting with Sthaler money, pemmican, three Model 3 revolvers, and a steel knife.</summary>
       <playerFaction>
         <def>PlayerFaction</def>
         <factionDef>HD_HelodPlayerColony</factionDef>
       </playerFaction>
       <parts Inherit="False">
+        <li Class="Helodrace.Questlines.ScenPart_FrontierSettlementProgram"><def>HD_FrontierSettlementProgram</def><visible>false</visible></li>
+        <!-- The program's settlement debt: 10000 Sthaler, interest-free for five years (300 days), cancelled by completing it. -->
+        <li Class="Helodrace.Economy.ScenPart_StartingLoan">
+          <def>HD_StartingLoan</def>
+          <lender>HD_HelodCivilLowFaction</lender>
+          <amount>10000</amount>
+          <days>300</days>
+          <program>true</program>
+        </li>
         <li Class="Helodrace.Economy.ScenPart_StarterSupplyCaravan"><def>HD_StarterSupplyCaravan</def><visible>false</visible></li>
         <li Class="Helodrace.Economy.ScenPart_CommercialUnionProtection"><def>HD_CommercialUnionProtection</def></li>
         <li Class="Helodrace.Economy.ScenPart_HelodStartingRelations"><def>HD_HelodStartingRelations</def></li>
@@ -38,19 +47,19 @@
           <overrideKinds>
             <li>
               <xenotype>HD_MackenzieValleyHelod</xenotype>
-              <pawnKind>HD_WW_HelodColonist</pawnKind>
+              <pawnKind>HD_WW_HelodPioneer</pawnKind>
             </li>
             <li>
               <xenotype>HD_TexasHelod</xenotype>
-              <pawnKind>HD_WW_HelodColonist</pawnKind>
+              <pawnKind>HD_WW_HelodPioneer</pawnKind>
             </li>
             <li>
               <xenotype>HD_ArcticHelod</xenotype>
-              <pawnKind>HD_WW_HelodColonist</pawnKind>
+              <pawnKind>HD_WW_HelodPioneer</pawnKind>
             </li>
             <li>
               <xenotype>HD_EasternHelod</xenotype>
-              <pawnKind>HD_WW_HelodColonist</pawnKind>
+              <pawnKind>HD_WW_HelodPioneer</pawnKind>
             </li>
           </overrideKinds>
           <xenotypeCounts>
@@ -129,16 +138,25 @@
   <ScenarioDef ParentName="ScenarioBase">
     <defName>HD_Scenario_GWTech</defName>
     <label>Helod Great War Veterans</label>
-    <description>The war is over. Five Helod veterans, still in uniform, have come out to the frontier to start again. They know how to refine oil, cast steel and make smokeless powder. Most of them also came home needing benzedrine.</description>
+    <description>The war is over. Five Helod veterans, still in uniform, have come out to the frontier to start again under the Mercantile Association's Overseas Settlement Incentive Program. None of them would have passed its physical. They are too old, and most came home needing benzedrine. An officer they served under had their names slipped onto the list. They know how to refine oil, cast steel and make smokeless powder.</description>
     <scenario>
       <name>Helod Great War Veterans</name>
-      <description>The war is over. Five Helod veterans, still in uniform, have come out to the frontier to start again. They know how to refine oil, cast steel and make smokeless powder. Most of them also came home needing benzedrine.</description>
+      <description>The war is over. Five Helod veterans, still in uniform, have come out to the frontier to start again under the Mercantile Association's Overseas Settlement Incentive Program. None of them would have passed its physical. They are too old, and most came home needing benzedrine. An officer they served under had their names slipped onto the list. They know how to refine oil, cast steel and make smokeless powder.</description>
       <summary>Five Helod veterans starting with frontier-era research complete, Sthaler money, FLAM and hardtack, benzedrine, an M1897 shotgun, an M1A1 Harrington and three M1 Hartwell rifles.</summary>
       <playerFaction>
         <def>PlayerFaction</def>
         <factionDef>HD_HelodPlayerColony</factionDef>
       </playerFaction>
       <parts Inherit="False">
+        <!-- The same program as the Wild West pioneers, entered by way of old army connections. -->
+        <li Class="Helodrace.Questlines.ScenPart_FrontierSettlementProgram"><def>HD_FrontierSettlementProgram</def><visible>false</visible><variant>Veterans</variant></li>
+        <li Class="Helodrace.Economy.ScenPart_StartingLoan">
+          <def>HD_StartingLoan</def>
+          <lender>HD_HelodCivilLowFaction</lender>
+          <amount>10000</amount>
+          <days>300</days>
+          <program>true</program>
+        </li>
         <li Class="Helodrace.Economy.ScenPart_StarterSupplyCaravan"><def>HD_StarterSupplyCaravan</def><visible>false</visible></li>
         <li Class="Helodrace.Economy.ScenPart_CommercialUnionProtection"><def>HD_CommercialUnionProtection</def></li>
         <li Class="Helodrace.Economy.ScenPart_HelodStartingRelations"><def>HD_HelodStartingRelations</def></li>

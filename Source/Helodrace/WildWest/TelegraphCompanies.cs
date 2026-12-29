@@ -17,7 +17,8 @@ namespace Helodrace
         ForwardDynamics,
         HalberdAerospace,
         Loomwing,
-        HarvestMart
+        HarvestMart,
+        RedwoodSurplus
     }
 
     public static class TelegraphCompanies
@@ -101,6 +102,7 @@ namespace Helodrace
                 case TelegraphCompany.HalberdAerospace: return "HD_Company_HalberdDesc";
                 case TelegraphCompany.Loomwing: return "HD_Company_LoomwingDesc";
                 case TelegraphCompany.HarvestMart: return "HD_Company_HarvestMartDesc";
+                case TelegraphCompany.RedwoodSurplus: return "HD_Company_RedwoodDesc";
                 default: return "HD_Company_Service_Unavailable";
             }
         }
@@ -121,6 +123,7 @@ namespace Helodrace
                 case TelegraphCompany.HalberdAerospace: return "HD_Company_Service_Halberd";
                 case TelegraphCompany.Loomwing: return "HD_Company_Service_Loomwing";
                 case TelegraphCompany.HarvestMart: return "HD_Company_Service_HarvestMart";
+                case TelegraphCompany.RedwoodSurplus: return "HD_Company_Service_Redwood";
                 default: return "HD_Company_Service_Unavailable";
             }
         }
@@ -128,9 +131,9 @@ namespace Helodrace
 
     public sealed class CompanyDispatchSchedule
     {
-        public const int CooldownTicks = 240000;
+        public const int CooldownTicks = 150000;
         public const int MinimumTravelTicks = 60000;
-        public const int MaximumTravelTicks = 120000;
+        public const int MaximumTravelTicks = 90000;
         public int LastRequestTick = -CooldownTicks;
         public int ArrivalTick = -1;
         public int ExpiryTick = -1;
@@ -188,9 +191,9 @@ namespace Helodrace
 
     public static class TelegraphTradeRules
     {
-        public const int MinimumFinancial = 50;
-        public const int HostileMinimumFinancial = 80;
-        public const int HostileCaravanCost = 20;
+        public const int MinimumFinancial = 30;
+        public const int HostileMinimumFinancial = 60;
+        public const int HostileCaravanCost = 15;
         public static int Cost(bool hostile, int count) => hostile ? HostileCaravanCost * count : 0;
         // Every caravan in a combined request must satisfy the 80-point rule
         // before its own fee. Combining requests cannot bypass that threshold.

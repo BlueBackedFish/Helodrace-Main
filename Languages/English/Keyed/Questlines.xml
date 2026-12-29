@@ -5,7 +5,10 @@
   <HD_QuestlineDesk_Open_Desc>Open the questline graph to review dependencies, unlock conditions, and live quest progress.</HD_QuestlineDesk_Open_Desc>
 
   <HD_Questline_WindowTitle>Questlines</HD_Questline_WindowTitle>
-  <HD_Questline_WindowSubtitle>Click a questline to zoom in and view quest progress. Drag the canvas to pan.</HD_Questline_WindowSubtitle>
+  <HD_Questline_WindowSubtitle>Click a questline to inspect progress. Drag to pan, scroll wheel to zoom.</HD_Questline_WindowSubtitle>
+  <HD_Questline_ZoomReset>Reset view</HD_Questline_ZoomReset>
+  <HD_Questline_FogTitle>???</HD_Questline_FogTitle>
+  <HD_Questline_FogDesc>Shrouded in fog — advance earlier questlines to reveal.</HD_Questline_FogDesc>
   <HD_Questline_Empty>No questlines are defined.</HD_Questline_Empty>
   <HD_Questline_BackToOverview>← All questlines</HD_Questline_BackToOverview>
   <HD_Questline_Breadcrumb>Questlines  ›  {0}</HD_Questline_Breadcrumb>
@@ -48,6 +51,8 @@
   <HD_Questline_PreludeHeader>Entry</HD_Questline_PreludeHeader>
   <HD_Questline_BranchHint>Complete any one sub-route to unlock the final reward.</HD_Questline_BranchHint>
   <HD_Questline_SubLinesFooter>{0} sub-routes · complete any 1</HD_Questline_SubLinesFooter>
+  <HD_Questline_ParallelLinesHint>Each contact has an independent quest line.</HD_Questline_ParallelLinesHint>
+  <HD_Questline_ParallelLinesFooter>{0} contact lines</HD_Questline_ParallelLinesFooter>
   <HD_Questline_ActiveSubLineSummary>{0} — {1}</HD_Questline_ActiveSubLineSummary>
   <HD_Questline_ShortLineOpen>Short line (open immediately)</HD_Questline_ShortLineOpen>
   <HD_Questline_SubLine_Low>Mercantile Route</HD_Questline_SubLine_Low>
@@ -63,6 +68,8 @@
   <HD_Questline_EntryConditionLabel>Route entry: {0}</HD_Questline_EntryConditionLabel>
   <HD_Questline_PrereqLink>← {0}</HD_Questline_PrereqLink>
   <HD_Questline_NextLink>{0} →</HD_Questline_NextLink>
+  <HD_Questline_StepLinkTo>Continues in another questline: {0}</HD_Questline_StepLinkTo>
+  <HD_Questline_StepLinkFrom>Assignment of another questline: {0}</HD_Questline_StepLinkFrom>
   <HD_Questline_StepNumber>Step {0}</HD_Questline_StepNumber>
   <HD_Questline_NoConditions>No prerequisites (always eligible).</HD_Questline_NoConditions>
   <HD_Questline_NoSteps>No steps recorded yet.</HD_Questline_NoSteps>
@@ -83,6 +90,7 @@
 
   <HD_Questline_Cond_Prereq>Complete questline: {0}</HD_Questline_Cond_Prereq>
   <HD_Questline_Cond_PrereqAny>Complete any linked questline: {0}</HD_Questline_Cond_PrereqAny>
+  <HD_Questline_Cond_Step>Complete assignment: {0}</HD_Questline_Cond_Step>
   <HD_Questline_Cond_Research>Research: {0}</HD_Questline_Cond_Research>
   <HD_Questline_Cond_Building>Building on home map: {0}</HD_Questline_Cond_Building>
   <HD_Questline_Cond_Power>Rated power generation &gt; {0} W (current: {1} W)</HD_Questline_Cond_Power>
@@ -90,6 +98,82 @@
   <HD_Questline_Cond_Wealth>Colony wealth &gt;= {0} (current: {1})</HD_Questline_Cond_Wealth>
   <HD_Questline_Cond_FactionGoodwill>{0} goodwill >= {1} (current: {2})</HD_Questline_Cond_FactionGoodwill>
   <HD_Questline_Cond_Intranet>Vesenica intranet access unlocked</HD_Questline_Cond_Intranet>
+  <HD_Questline_Cond_CompanyUnlocked>Company unlocked: {0}</HD_Questline_Cond_CompanyUnlocked>
+  <HD_Questline_Cond_CompanyTrust>{0} trust &gt;= {1} (current: {2})</HD_Questline_Cond_CompanyTrust>
+  <HD_Questline_Cond_CompanyBaseTrust>{0} base trust &gt;= {1} (current: {2})</HD_Questline_Cond_CompanyBaseTrust>
+  <HD_Questline_Cond_CompanyActivityTrust>{0} activity trust &gt;= {1} (current: {2})</HD_Questline_Cond_CompanyActivityTrust>
+  <HD_Questline_StepRewardLine>Step reward: {0}</HD_Questline_StepRewardLine>
+  <HD_Questline_Cond_StartDelay3h>3 hours elapsed since start</HD_Questline_Cond_StartDelay3h>
+
+  <HD_Questline_FP_PendingTrigger>Starts in {0}</HD_Questline_FP_PendingTrigger>
+  <HD_Questline_FP_UnlockReward>Unlocks {0}</HD_Questline_FP_UnlockReward>
+  <HD_Questline_FP_Education_Label>No dozing off</HD_Questline_FP_Education_Label>
+  <HD_Questline_FP_Education_Desc>Follow the note handed out before departure: store BTX and the telegraph fee, and set up an operations desk.</HD_Questline_FP_Education_Desc>
+  <HD_Questline_FP_OilInspection_Label>Something to chew on</HD_Questline_FP_OilInspection_Label>
+  <HD_Questline_FP_OilInspection_Desc>Make plain dog chews from naphtha and leather and have them collected for the oil production inspection. They are brought back afterward.</HD_Questline_FP_OilInspection_Desc>
+  <HD_Questline_FP_CommLink_Label>Anybody Out There</HD_Questline_FP_CommLink_Label>
+  <HD_Questline_FP_CommLink_Desc>Build a telegraph and have an Association trader open its line, or build a radio.</HD_Questline_FP_CommLink_Desc>
+  <HD_Questline_FP_FireMission_Label>Bad Neighbors</HD_Questline_FP_FireMission_Label>
+  <HD_Questline_FP_FireMission_Desc>Scout away from home and call one mortar or artillery fire mission there.</HD_Questline_FP_FireMission_Desc>
+  <HD_Questline_FP_RefinedOrder_Label>Black Hands</HD_Questline_FP_RefinedOrder_Label>
+  <HD_Questline_FP_RefinedOrder_Desc>Call Continental Petroleum's caravan and sell it the ordered asphalt and naphtha.</HD_Questline_FP_RefinedOrder_Desc>
+  <HD_Questline_FP_Gunsmith_Label>Shavings on the Floor</HD_Questline_FP_Gunsmith_Label>
+  <HD_Questline_FP_Gunsmith_Desc>Make a gun whose recipe needs production facilities linked to the workbench.</HD_Questline_FP_Gunsmith_Desc>
+  <HD_Questline_FP_WeaponTrial_Label>Field Trial Pt. 1</HD_Questline_FP_WeaponTrial_Label>
+  <HD_Questline_FP_WeaponTrial_Desc>Set up the heavy machine gun Whitmore issues for its first field trial and defend the settlement with it.</HD_Questline_FP_WeaponTrial_Desc>
+  <HD_Questline_FP_FinalRewardWaiting>Complete all program assignments</HD_Questline_FP_FinalRewardWaiting>
+  <HD_Questline_FP_DebtNote>Debt: {0} Sthaler, due in {1}</HD_Questline_FP_DebtNote>
+  <HD_Questline_FP_DebtOverdue>Debt overdue: {0} Sthaler</HD_Questline_FP_DebtOverdue>
+  <HD_FrontierProgram_StartText>Among the luggage is the note handed out when the group enrolled in the {0} Overseas Settlement Incentive Program. It lists what to do before a telegraph line or radio connects the settlement.\n\nThe first item is '{1}'. The note ends with connecting the settlement. Kowalski of Pioneer gives the assignments after that directly, once it can be reached.</HD_FrontierProgram_StartText>
+  <HD_FrontierProgram_StartDebt>The settlement debt on the enrollment is {0} Sthaler, interest-free and due {1} after landing. The Association cancels it when every assignment is complete.</HD_FrontierProgram_StartDebt>
+  <HD_FrontierProgram_StepDoneLabel>Assignment complete: {0}</HD_FrontierProgram_StepDoneLabel>
+  <HD_FrontierProgram_StepDoneText>The Overseas Settlement Incentive Program has recorded the assignment "{0}" as complete.</HD_FrontierProgram_StepDoneText>
+  <HD_FrontierProgram_StepDoneRewardDoc>Reward sent: {0}</HD_FrontierProgram_StepDoneRewardDoc>
+  <HD_FrontierProgram_StepDoneUnlocks>Now available in the telegraph and radio directory: {0}</HD_FrontierProgram_StepDoneUnlocks>
+  <HD_FrontierProgram_NextStepText>Next assignment: {0}\n{1}</HD_FrontierProgram_NextStepText>
+  <HD_FrontierProgram_AllDoneText>All assignments are complete, and the Association has granted the settlement its Official Frontier Colony Charter.</HD_FrontierProgram_AllDoneText>
+  <HD_FrontierProgram_DebtCancelled>The settlement debt of {0} Sthaler has been cancelled.</HD_FrontierProgram_DebtCancelled>
+  <HD_FrontierProgram_Status_Done>Assignment complete.</HD_FrontierProgram_Status_Done>
+  <HD_Questline_FP_ProgramOnly>Only in the scenarios of the Overseas Settlement Incentive Program</HD_Questline_FP_ProgramOnly>
+  <HD_Questline_Cond_ProgramScenario>Gilded Pioneers or Great War Veterans scenario</HD_Questline_Cond_ProgramScenario>
+  <HD_Questline_FP_OilInspection_Desc_Veterans>Have plain dog chews from the supplies collected for the oil production inspection. They are brought back afterward.</HD_Questline_FP_OilInspection_Desc_Veterans>
+  <HD_FrontierProgram_Note_Education_Veterans>Colonists addicted to amphetamines go into withdrawal without benzedrine.</HD_FrontierProgram_Note_Education_Veterans>
+  <HD_FrontierProgram_NoteDoneText>'{0}' is crossed off the note.</HD_FrontierProgram_NoteDoneText>
+  <HD_Questline_NeedsCommLink>Waiting for a telegraph line or radio at the settlement</HD_Questline_NeedsCommLink>
+  <HD_StrawBoss>The Straw Boss</HD_StrawBoss>
+  <HD_StrawBoss_Note>Kowalski, in the note handed out before departure</HD_StrawBoss_Note>
+  <HD_QuestBrief_Client>From</HD_QuestBrief_Client>
+  <HD_QuestBrief_Goals>Goals</HD_QuestBrief_Goals>
+  <HD_QuestBrief_Notes>Notes</HD_QuestBrief_Notes>
+  <HD_QuestBrief_Rewards>Rewards</HD_QuestBrief_Rewards>
+  <HD_QuestBrief_Silver>{0} Sthaler</HD_QuestBrief_Silver>
+  <HD_Delivery_RewardSilver>{0} Sthaler</HD_Delivery_RewardSilver>
+  <HD_FrontierProgram_Goal_Education>BTX products in a stockpile (naphtha, plain dog chews and so on): {0}\nSthaler in a stockpile for the telegraph line: {1}\nBuild an {2}: {3}</HD_FrontierProgram_Goal_Education>
+  <HD_FrontierProgram_Note_Education>Helod need BTX from the age of three. Ten days with the need below 30% kill them.\nColonists take stored BTX by themselves when they run low.\nThe Association's first supply caravan comes no sooner than {0} days after landing, and only to a settlement with enough money or goods to sell.\nThe {1} opens the questline window.</HD_FrontierProgram_Note_Education>
+  <HD_FrontierProgram_Goal_CommLink>One of two: build a telegraph at home and have a visiting Association trader install its line ({0} STL)\nOne of two: build a radio at home</HD_FrontierProgram_Goal_CommLink>
+  <HD_FrontierProgram_Note_CommLink>The line opens 2 to 3 days after it is ordered.\nResearch for the telegraph: {0}. Research for the radio: {1}.\nA telegraph uses primary cells to send. A radio only needs power.\nLater assignments start only while a telegraph line or radio is in place.</HD_FrontierProgram_Note_CommLink>
+  <HD_FrontierProgram_Goal_OilInspection>Store {0} at home: {1}/{2}\nWhen they are ready, press 'Call for collection' in the letter or the questline window</HD_FrontierProgram_Goal_OilInspection>
+  <HD_FrontierProgram_Goal_OilInspectionRunning>Wait for the inspection of the {0}</HD_FrontierProgram_Goal_OilInspectionRunning>
+  <HD_FrontierProgram_Note_OilInspection>The collector takes items from a stockpile or the home area.\nNobody comes while enemies are on the map. A collector who meets one runs, and can be called again.\nThe items are brought back after the inspection.</HD_FrontierProgram_Note_OilInspection>
+  <HD_FrontierProgram_Goal_RefinedOrder>Call a Continental Petroleum caravan by telegraph or radio: {0}\nSell it asphalt and naphtha, at market value in silver: {1}/{2}</HD_FrontierProgram_Goal_RefinedOrder>
+  <HD_FrontierProgram_Note_RefinedOrder>The order may be split between several caravans.\nWhile it is open, Continental's caravan can be called without the usual financial goodwill.</HD_FrontierProgram_Note_RefinedOrder>
+  <HD_FrontierProgram_Goal_Gunsmith>Make one gun that needs a production facility linked to the workbench, such as turning or milling</HD_FrontierProgram_Goal_Gunsmith>
+  <HD_FrontierProgram_Goal_FireMission>Send a colonist with an SCR-300 radio to a map away from home and call mortar or artillery fire once</HD_FrontierProgram_Goal_FireMission>
+  <HD_FrontierProgram_Note_FireMission>The Association's 105mm guns and a contracted forward base both count.\nIf the camp is gone, any other map away from home will do.</HD_FrontierProgram_Note_FireMission>
+  <HD_FrontierProgram_Reward_Debt>The settlement debt is cancelled</HD_FrontierProgram_Reward_Debt>
+  <HD_FrontierProgram_SampleRecipe>{0} can be made at: {1} (research: {2})</HD_FrontierProgram_SampleRecipe>
+  <HD_FrontierProgram_Goal_OilInspectionCollecting>Wait for the collector to leave the map with the {0}</HD_FrontierProgram_Goal_OilInspectionCollecting>
+  <HD_FrontierProgram_Collect>Call for collection: {0} x{1}</HD_FrontierProgram_Collect>
+  <HD_FrontierProgram_SamplesReadyLabel>Ready to collect: {0}</HD_FrontierProgram_SamplesReadyLabel>
+  <HD_FrontierProgram_SamplesReadyText>There are {1} {0} in storage, enough for the inspection. The Straw Boss can send somebody to collect them.</HD_FrontierProgram_SamplesReadyText>
+  <HD_FrontierProgram_SamplesTaken>The collector has left with {0} x{1}. The inspection has begun.</HD_FrontierProgram_SamplesTaken>
+  <HD_FrontierProgram_SamplesFailed>The collector did not get away with the {0}. Another can be called from the questline window.</HD_FrontierProgram_SamplesFailed>
+  <HD_FrontierProgram_SamplesReturned>Inspection passed. On the way back: {0} x{1}</HD_FrontierProgram_SamplesReturned>
+  <HD_FrontierProgram_InspectionLeft>Inspection ends in {0}</HD_FrontierProgram_InspectionLeft>
+  <HD_FrontierProgram_InspectionLeftTip>The samples are brought back to the settlement when the inspection ends.</HD_FrontierProgram_InspectionLeftTip>
+  <HD_FrontierProgram_Mark_Done>done</HD_FrontierProgram_Mark_Done>
+  <HD_FrontierProgram_Mark_Open>not done</HD_FrontierProgram_Mark_Open>
+  <HD_FrontierProgram_OrderPaid>Refinery order filled. Bonus: {0} Sthaler.</HD_FrontierProgram_OrderPaid>
 
   <HD_Questline_HC_Watching>Watching for industrial signal</HD_Questline_HC_Watching>
   <HD_Questline_HC_Contacted>Recon flyover detected</HD_Questline_HC_Contacted>
@@ -104,7 +188,7 @@
   <HD_Questline_HC_Step_Flyover>High-altitude flyover</HD_Questline_HC_Step_Flyover>
   <HD_Questline_HC_Step_FlyoverDesc>An observation aircraft surveys the colony before opening diplomatic routes.</HD_Questline_HC_Step_FlyoverDesc>
 
-  <HD_Questline_StepDesc_HD_HighContactRoute_Low_1>Ask the Mercantile Association about the reconnaissance drone and request an introduction.</HD_Questline_StepDesc_HD_HighContactRoute_Low_1>
+  <HD_Questline_StepDesc_HD_HighContactRoute_Low_1>Ask the Mercantile Association about the reconnaissance aircraft and request an introduction.</HD_Questline_StepDesc_HD_HighContactRoute_Low_1>
   <HD_Questline_StepDesc_HD_HighContactRoute_Low_2>Pay the informant over the radio to identify the state and the oil company that trades with it.</HD_Questline_StepDesc_HD_HighContactRoute_Low_2>
   <HD_Questline_StepDesc_HD_HighContactRoute_Low_3>Fulfill the refined fuel order for Continental Petroleum to reach the state's trade clerk.</HD_Questline_StepDesc_HD_HighContactRoute_Low_3>
   <HD_Questline_StepDesc_HD_HighContactRoute_Low_4>Locate the outlaw hideout and rescue the captured trade clerk safely.</HD_Questline_StepDesc_HD_HighContactRoute_Low_4>
@@ -131,4 +215,77 @@
   <HD_Questline_Intranet_Locked>Awaiting credentials</HD_Questline_Intranet_Locked>
   <HD_Questline_Intranet_Step>Intranet access</HD_Questline_Intranet_Step>
   <HD_Questline_Intranet_StepDesc>Unlocks email and corporate websites on the computer terminal.</HD_Questline_Intranet_StepDesc>
+  <HD_Questline_FP_Title_Veterans>Names Slipped onto the List</HD_Questline_FP_Title_Veterans>
+  <HD_Questline_FP_Summary_Veterans>The Overseas Settlement Incentive Program wanted people who were young and sound. These names got onto its list by way of an officer. Pioneer Overseas Service hands out the assignments all the same, more companies open to the settlement along the way, and finishing cancels the settlement debt.</HD_Questline_FP_Summary_Veterans>
+
+  <!-- Extended Frontier Program: Simultaneous Mid-Tasks & Final Inspection -->
+  <HD_Questline_GateHint>Complete {1} of {2} open assignments to advance ({0}/{1})</HD_Questline_GateHint>
+  <HD_Questline_FP_MidTasksSummary>Field records: {0}/{1} complete</HD_Questline_FP_MidTasksSummary>
+  <HD_Questline_FP_Courier_Label>No Questions Asked</HD_Questline_FP_Courier_Label>
+  <HD_Questline_FP_Courier_Desc>Deliver the Straw Boss's parcel of industrial medicine by caravan to any Mercantile Association settlement.</HD_Questline_FP_Courier_Desc>
+  <HD_Questline_FP_Survey_Label>Survey Stakes</HD_Questline_FP_Survey_Label>
+  <HD_Questline_FP_Survey_Desc>Send a caravan to two marked frontier sites and log geological survey readings.</HD_Questline_FP_Survey_Desc>
+  <HD_Questline_FP_RelayRepair_Label>Downed Line</HD_Questline_FP_RelayRepair_Label>
+  <HD_Questline_FP_RelayRepair_Desc>Bring components and steel by caravan to repair a silent frontier telegraph relay post.</HD_Questline_FP_RelayRepair_Desc>
+  <HD_Questline_FP_Inspection_Label>The Inspectors</HD_Questline_FP_Inspection_Label>
+  <HD_Questline_FP_Inspection_Desc>Host the Mercantile Association's inspectors for two days while they review the settlement for final charter sign-off.</HD_Questline_FP_Inspection_Desc>
+  <HD_FrontierProgram_MidTasksOpened>Five frontier assignments are now open simultaneously. Complete any {0} of {1} to unlock the final inspection (remaining assignments may still be finished for extra rewards).</HD_FrontierProgram_MidTasksOpened>
+  <HD_FrontierProgram_MidTaskProgress>Frontier assignments completed: {0}/{1}. Finish {1} to qualify for final inspection.</HD_FrontierProgram_MidTaskProgress>
+  <HD_FrontierProgram_GateMet>Qualification met ({0}/{1} frontier assignments complete). The final inspection is now underway.</HD_FrontierProgram_GateMet>
+
+  <HD_FrontierProgram_Goal_Courier>Deliver {0} to any Mercantile Association settlement: {1}/{2}</HD_FrontierProgram_Goal_Courier>
+  <HD_FrontierProgram_Note_Courier>The parcel is delivered to your home map at the start of the assignment. Partial deliveries are accepted.</HD_FrontierProgram_Note_Courier>
+  <HD_FrontierProgram_Courier_Gizmo>Deliver parcel ({0} x{1} left)</HD_FrontierProgram_Courier_Gizmo>
+  <HD_FrontierProgram_Courier_GizmoDesc>Hand over the Straw Boss's parcel to {0} ({1}/{2} delivered).</HD_FrontierProgram_Courier_GizmoDesc>
+  <HD_FrontierProgram_Courier_Missing>Caravan has no {0} to deliver ({1} remaining).</HD_FrontierProgram_Courier_Missing>
+  <HD_FrontierProgram_Courier_Progress>Parcel partially delivered: {0}/{1} ({2} remaining).</HD_FrontierProgram_Courier_Progress>
+  <HD_FrontierProgram_Courier_Done>Parcel delivered to {0}. Received {1} Sthaler.</HD_FrontierProgram_Courier_Done>
+
+  <HD_FrontierProgram_Goal_Survey>Survey marked frontier sites by caravan: {0}/{1}</HD_FrontierProgram_Goal_Survey>
+  <HD_FrontierProgram_Survey_Gizmo>Survey site</HD_FrontierProgram_Survey_Gizmo>
+  <HD_FrontierProgram_Survey_GizmoDesc>Drive the survey stakes and log geological readings at this site.</HD_FrontierProgram_Survey_GizmoDesc>
+  <HD_FrontierProgram_Survey_Report>surveying frontier site</HD_FrontierProgram_Survey_Report>
+  <HD_FrontierProgram_Survey_Progress>Survey logged ({0}/{1} sites complete).</HD_FrontierProgram_Survey_Progress>
+  <HD_FrontierProgram_Survey_Done>All survey sites logged. Received {0} Sthaler.</HD_FrontierProgram_Survey_Done>
+
+  <HD_FrontierProgram_Goal_RelayRepair>Bring {0} by caravan to repair the downed telegraph relay</HD_FrontierProgram_Goal_RelayRepair>
+  <HD_FrontierProgram_Relay_Gizmo>Repair relay post</HD_FrontierProgram_Relay_Gizmo>
+  <HD_FrontierProgram_Relay_GizmoDesc>Use components and steel from the caravan to restore the frontier telegraph relay.</HD_FrontierProgram_Relay_GizmoDesc>
+  <HD_FrontierProgram_Relay_Report>repairing telegraph relay</HD_FrontierProgram_Relay_Report>
+  <HD_FrontierProgram_Relay_Done>Telegraph relay restored. Received {0} Sthaler.</HD_FrontierProgram_Relay_Done>
+
+  <HD_FrontierProgram_Goal_Inspection>Host the Association inspectors safely ({0}/{1} alive)\nTime remaining: {2}</HD_FrontierProgram_Goal_Inspection>
+  <HD_FrontierProgram_Inspection_Failed>All Association inspectors were killed. The Straw Boss will arrange another inspection once things settle.</HD_FrontierProgram_Inspection_Failed>
+  <HD_FrontierProgram_GrudgeRaid_Label>Outlaw Gang Grudge Raid</HD_FrontierProgram_GrudgeRaid_Label>
+  <HD_FrontierProgram_GrudgeRaid_Text>An outlaw gang of {0} fighters with an old grudge against the Mercantile Association has tracked the inspectors to your settlement and is moving in to settle the score!\n\nBecause they are outlaws acting on a personal vendetta, fighting them off will not harm your standing with the Mercantile Association.</HD_FrontierProgram_GrudgeRaid_Text>
+
+  <HD_OutlawCamp_SpottedLabel>Temporary outlaw gang camp</HD_OutlawCamp_SpottedLabel>
+  <HD_OutlawCamp_SpottedText>Scouts report a temporary outlaw gang camp set up nearby. The gang is expected to move on in {0} days.\n\nBecause they are outlaws acting on their own, clearing the camp will not lower your goodwill with the Mercantile Association.</HD_OutlawCamp_SpottedText>
+
+  <!-- Staggered unlock conditions -->
+  <HD_Questline_Cond_MinDays>Settlement age at least {0} days (current: {1} days)</HD_Questline_Cond_MinDays>
+  <HD_Questline_Cond_ProtectionEnded>Mercantile Association 60-day protection period ended</HD_Questline_Cond_ProtectionEnded>
+
+  <!-- Redwood Surplus special quests (tainted apparel & discounted bulk production) -->
+  <HD_Redwood_DeliverAction>Deliver to Redwood Surplus</HD_Redwood_DeliverAction>
+  <HD_Redwood_DeliverReport>delivering to Redwood Surplus</HD_Redwood_DeliverReport>
+  <HD_Redwood_TaintedGoal>Deliver any tainted apparel by caravan: {0}/{1}</HD_Redwood_TaintedGoal>
+  <HD_Redwood_TaintedGizmo>Deliver tainted apparel ({0} left)</HD_Redwood_TaintedGizmo>
+  <HD_Redwood_TaintedGizmoDesc>Hand over any tainted clothing from the caravan ({0}/{1} delivered).</HD_Redwood_TaintedGizmoDesc>
+  <HD_Redwood_NoTaintedApparel>Caravan carries no tainted apparel ({0} remaining).</HD_Redwood_NoTaintedApparel>
+  <HD_Redwood_TaintedProgress>Tainted apparel delivered: {0}/{1} ({2} remaining).</HD_Redwood_TaintedProgress>
+  <HD_Redwood_TaintedDone>All tainted apparel delivered. Received {0} Sthaler.</HD_Redwood_TaintedDone>
+
+  <HD_Redwood_BulkGoal>Craft and deliver {0}: {1}/{2}</HD_Redwood_BulkGoal>
+  <HD_Redwood_BulkNoteOffer>Discount offer available in your letters: buy {0} x{1} for {2} silver.</HD_Redwood_BulkNoteOffer>
+  <HD_Redwood_BulkGizmo>Deliver {0} ({1} left)</HD_Redwood_BulkGizmo>
+  <HD_Redwood_BulkGizmoDesc>Hand over crafted {0} ({1}/{2} delivered).</HD_Redwood_BulkGizmoDesc>
+  <HD_Redwood_NoProducts>Caravan has no clean {0} to deliver ({1} remaining).</HD_Redwood_NoProducts>
+  <HD_Redwood_BulkProgress>Delivered {0}: {1}/{2} ({3} remaining).</HD_Redwood_BulkProgress>
+  <HD_Redwood_BulkDone>Bulk order of {0} complete. Received {1} Sthaler.</HD_Redwood_BulkDone>
+  <HD_Redwood_DiscountLetterLabel>Discounted stock: {0} x{1}</HD_Redwood_DiscountLetterLabel>
+  <HD_Redwood_DiscountLetterText>{0} is offering {1} x{2} at a steep discount ({3} silver total) to help your workshop stamp out {4} x{5}.\n\nYou can accept this one-time shipment now or postpone until your silver is ready.</HD_Redwood_DiscountLetterText>
+  <HD_Redwood_DiscountBuyBtn>Buy {0} x{1} ({2} silver)</HD_Redwood_DiscountBuyBtn>
+  <HD_Redwood_NotEnoughSilver>Not enough silver on your home map (need {0} silver).</HD_Redwood_NotEnoughSilver>
+  <HD_Redwood_DiscountBought>Purchased {0} x{1} for {2} silver. Delivery incoming.</HD_Redwood_DiscountBought>
 </LanguageData>

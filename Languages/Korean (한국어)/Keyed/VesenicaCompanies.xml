@@ -36,7 +36,7 @@
   <HD_GridCore_Port_Supplying>그리드코어 공급: {0}, 이번 주 {1} kWh</HD_GridCore_Port_Supplying>
 
   <!-- Forward Dynamics and the shared catalog shop (Halberd Aerospace, Loomwing) -->
-  <HD_Company_ForwardDynamicsDesc>포워드 다이나믹스는 보존 식량·방한복·방탄판·천·의약품 같은 비전투 보급품을 프로비던스 주 도시에서 {2}타일 안에 있는 정착지로 보내 줍니다. 물품 값은 주문할 때 냅니다. 배송비는 {0} 스탈러에 가장 가까운 프로비던스 주 도시에서 1타일마다 {1} 스탈러를 더하며, 주문 후 약 {3} 뒤 회사의 CQ-10B 스노우구스가 착륙해 화물을 내려 줍니다. 주문은 한 번에 하나만 받습니다.</HD_Company_ForwardDynamicsDesc>
+  <HD_Company_ForwardDynamicsDesc>포워드 로지스틱스는 보존 식량·방한복·방탄판·천·의약품 같은 비전투 보급품을 프로비던스 주 도시에서 {2}타일 안에 있는 정착지로 보내 줍니다. 물품 값은 주문할 때 냅니다. 배송비는 {0} 스탈러에 가장 가까운 프로비던스 주 도시에서 1타일마다 {1} 스탈러를 더하며, 주문 후 약 {3} 뒤 회사의 CQ-10B 스노우구스가 착륙해 화물을 내려 줍니다. 주문은 한 번에 하나만 받습니다.</HD_Company_ForwardDynamicsDesc>
   <HD_Shop_Pending>{1}(으)로 배송 중. 약 {0} 뒤 도착.</HD_Shop_Pending>
   <HD_Shop_ItemRow>{0} ×{1}</HD_Shop_ItemRow>
   <HD_Shop_LotPrice>묶음당 {0} 스탈러</HD_Shop_LotPrice>

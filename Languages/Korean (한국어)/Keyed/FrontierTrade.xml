@@ -6,5 +6,7 @@
   <HD_StartingRelations_Summary>{0}: 우호도 {2}의 {1} 관계로 시작합니다.</HD_StartingRelations_Summary>
   <HD_StartingRelations_FinancialSummary>{0}: 금융 우호도 {1}에서 시작합니다.</HD_StartingRelations_FinancialSummary>
   <HD_StartingLoan_Summary>{0}에 갚아야 할 {1} 스탈러 대출을 안고 시작합니다. 상환 기한은 {2}일이며, 이자는 하루 {3}%로 기한까지 {4} 스탈러가 붙습니다.</HD_StartingLoan_Summary>
+  <HD_ProgramDebt_Summary>국외개척장려프로그램에 따라 {0}에 정착 채무 {1} 스탈러를 지고 시작합니다. 이자는 없으며 상환 기한은 {2}입니다. 프로그램의 과제를 모두 마치면 채무가 사라집니다.</HD_ProgramDebt_Summary>
+  <HD_ProgramDebt_OverdueNote>이 채무는 국외개척장려프로그램의 정착 채무입니다. 지금이라도 모든 과제를 마치면 남은 금액이 사라집니다.</HD_ProgramDebt_OverdueNote>
   <HD_XenotypeForcedHediff_Summary>{0} 정착민은 {1} 확률로 {2} 상태로 시작합니다.</HD_XenotypeForcedHediff_Summary>
 </LanguageData>

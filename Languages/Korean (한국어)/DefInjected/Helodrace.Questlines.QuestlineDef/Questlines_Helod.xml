@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
+  <HD_Questline_FrontierProgram.label>국외개척장려프로그램</HD_Questline_FrontierProgram.label>
+  <HD_Questline_FrontierProgram.description>헤로드 상업조합의 정착 지원 사업입니다. 일부를 위탁받은 파이오니어 해외용역회사의 관리자가 과제를 맡깁니다. 과제를 진행하면 거래할 수 있는 회사가 늘고, 모두 마치면 정착 채무가 사라집니다.</HD_Questline_FrontierProgram.description>
+  <HD_Questline_FrontierProgram.finalRewardLabel>정착 채무 소멸</HD_Questline_FrontierProgram.finalRewardLabel>
+  <HD_Questline_FrontierProgram.finalRewardDescription>모든 과제를 마치면 상업조합이 정착지를 정식 개척지로 인가하고, 정착하면서 진 채무를 없애 줍니다.</HD_Questline_FrontierProgram.finalRewardDescription>
+
   <HD_Questline_HighContact.label>프로비던스 주 접촉</HD_Questline_HighContact.label>
   <HD_Questline_HighContact.description>세 가지 접촉 경로 중 하나를 완수해 프로비던스 주와 연결하고, 베세니카 인트라넷과 상위 기업망 접근 권한을 확보합니다.</HD_Questline_HighContact.description>
   <HD_Questline_HighContact.finalRewardLabel>베세니카 인트라넷 해금</HD_Questline_HighContact.finalRewardLabel>
-  <HD_Questline_HighContact.finalRewardDescription>컴퓨터 단말기에서 베세니카 인트라넷과 기업 이메일을 이용할 수 있으며, 뱅가드 원정 그룹 전진기지 계약·그리드코어 에너지 전력 공급·포워드 다이나믹스 보급 계약이 열립니다.</HD_Questline_HighContact.finalRewardDescription>
+  <HD_Questline_HighContact.finalRewardDescription>컴퓨터 단말기에서 베세니카 인트라넷과 기업 이메일을 이용할 수 있으며, 뱅가드 원정 그룹 전진기지 계약·그리드코어 에너지 전력 공급·포워드 로지스틱스 보급 계약이 열립니다.</HD_Questline_HighContact.finalRewardDescription>
 </LanguageData>

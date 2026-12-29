@@ -1,0 +1,621 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <Helodrace.Questlines.QuestlineDef>
+    <defName>HD_Questline_Contacts</defName>
+    <label>People to Know</label>
+    <description>The Straw Boss introduces the people behind the companies of the frontier, one at a time, as each company opens to the settlement. Each contact has their own line of assignments.</description>
+    <category>Economy</category>
+    <customConditionClass>Helodrace.Questlines.QuestlineCondition_FrontierProgram</customConditionClass>
+    <needsCommLink>true</needsCommLink>
+    <stepLinks>
+      <li>
+        <step>ContinentalPetroleum</step>
+        <questline>HD_Questline_NightShift</questline>
+        <linkedStep>Pt1</linkedStep>
+      </li>
+      <li>
+        <step>ContinentalPetroleum</step>
+        <questline>HD_Questline_PipelineLeak</questline>
+        <linkedStep>DryPumps</linkedStep>
+      </li>
+      <li>
+        <step>CentralHardwareSupply</step>
+        <questline>HD_Questline_Backorder</questline>
+        <linkedStep>Pt1</linkedStep>
+      </li>
+      <li>
+        <step>CentralHardwareSupply</step>
+        <questline>HD_Questline_ToTolerance</questline>
+        <linkedStep>TurnedParts</linkedStep>
+      </li>
+      <li>
+        <step>NationalIndustrialCredit</step>
+        <questline>HD_Questline_BadDebt</questline>
+        <linkedStep>Pt1</linkedStep>
+      </li>
+      <li>
+        <step>WhitmoreArms</step>
+        <questline>HD_Questline_HuntingOrder</questline>
+        <linkedStep>Pt1</linkedStep>
+      </li>
+      <li>
+        <step>WhitmoreArms</step>
+        <questline>HD_Questline_ShopFloor</questline>
+        <linkedStep>BarrelStock</linkedStep>
+      </li>
+      <li>
+        <step>HarringtonProtective</step>
+        <questline>HD_Questline_FillingTheLine</questline>
+        <linkedStep>Pt1</linkedStep>
+      </li>
+    </stepLinks>
+    <graphColumn>1</graphColumn>
+    <graphRow>1</graphRow>
+    <order>30</order>
+    <subLines>
+      <li>
+        <id>ContinentalPetroleum</id>
+        <label>Francesca Donato — Continental Petroleum</label>
+        <shortLabel>Donato</shortLabel>
+        <steps>
+          <li>
+            <id>ContinentalPetroleum</id>
+            <label>Lamps Before Supper</label>
+            <description>Sell kerosene or diesel to a Continental Petroleum caravan.</description>
+            <rewardSummary>60 Sthaler, Continental Petroleum trust +1</rewardSummary>
+            <questScript>HD_Quest_Contact_ContinentalPetroleum</questScript>
+            <requiredCompanies>
+              <li>CentralHardwareSupply</li>
+            </requiredCompanies>
+            <introLabel>Introduction: Francesca Donato</introLabel>
+            <introText>"Remember Continental, the ones who bought your asphalt? Their buyer is Francesca Donato—around here people just call her the Jobber. She asked for your name, so I gave it. She'll be pleasant enough, just count your barrels before you hand them over."</introText>
+          </li>
+        </steps>
+      </li>
+      <li>
+        <id>CentralHardwareSupply</id>
+        <label>Otto Lindgren — Central Hardware</label>
+        <shortLabel>Lindgren</shortLabel>
+        <steps>
+          <li>
+            <id>CentralHardwareSupply</id>
+            <label>Down to the Last Nail</label>
+            <description>Buy from or sell to a Central Hardware caravan.</description>
+            <rewardSummary>60 Sthaler, Central Hardware trust +1</rewardSummary>
+            <questScript>HD_Quest_Contact_CentralHardwareSupply</questScript>
+            <requiredCompanies>
+              <li>NationalIndustrialCredit</li>
+            </requiredCompanies>
+            <introLabel>Introduction: Otto Lindgren</introLabel>
+            <introText>"Sooner or later you'll run short on hardware. Otto Lindgren runs things at Central Hardware—the Ironmonger. Never shortchanges anybody by a single screw, he just checks every last count himself. Put up with it and he'll treat you right."</introText>
+          </li>
+        </steps>
+      </li>
+      <li>
+        <id>NationalIndustrialCredit</id>
+        <label>Margaret Wells — National Industrial Credit</label>
+        <shortLabel>Wells</shortLabel>
+        <steps>
+          <li>
+            <id>NationalIndustrialCredit</id>
+            <label>On Record</label>
+            <description>Trade gold or bonds with a National Industrial Credit caravan. Exchanging silver and Sthaler does not count.</description>
+            <rewardSummary>60 Sthaler, National Industrial Credit trust +1</rewardSummary>
+            <questScript>HD_Quest_Contact_NationalIndustrialCredit</questScript>
+            <requiredCompanies>
+              <li>WhitmoreArms</li>
+            </requiredCompanies>
+            <introLabel>Introduction: Margaret Wells</introLabel>
+            <introText>"National Industrial Credit finally got around to your file. Margaret Wells, their Auditor. Doesn't take anyone's word for anything unless it's on paper. Don't bother trying to sweet-talk her, just keep your books clean. Once she trusts your numbers, she'll lend when nobody else will."</introText>
+          </li>
+        </steps>
+      </li>
+      <li>
+        <id>WhitmoreArms</id>
+        <label>Ruth O'Connor — Whitmore Arms</label>
+        <shortLabel>O'Connor</shortLabel>
+        <steps>
+          <li>
+            <id>WhitmoreArms</id>
+            <label>Hard of Hearing</label>
+            <description>Sell guns to a Whitmore Arms caravan.</description>
+            <rewardSummary>60 Sthaler, Whitmore Arms trust +1</rewardSummary>
+            <questScript>HD_Quest_Contact_WhitmoreArms</questScript>
+            <requiredCompanies>
+              <li>HarringtonProtective</li>
+            </requiredCompanies>
+            <introLabel>Introduction: Ruth O'Connor</introLabel>
+            <introText>"The woman behind all that trial gear wants to talk. Ruth O'Connor, the Gunsmith in Whitmore's back workshop. Half of what she builds never makes it past prototyping, but she read your field reports twice. Speak up when you talk to her; her hearing's mostly gone."</introText>
+          </li>
+        </steps>
+      </li>
+      <li>
+        <id>HarringtonProtective</id>
+        <label>Raymond Cole — Harrington Protective</label>
+        <shortLabel>Cole</shortLabel>
+        <steps>
+          <li>
+            <id>HarringtonProtective</id>
+            <label>One Door</label>
+            <description>Hire Harrington Protective's guards by telegraph or radio.</description>
+            <rewardSummary>200 Sthaler, Harrington Protective trust +1</rewardSummary>
+            <questScript>HD_Quest_Contact_HarringtonProtective</questScript>
+            <requiredCompanies>
+              <li>HarringtonProtective</li>
+            </requiredCompanies>
+            <introLabel>Introduction: Raymond Cole</introLabel>
+            <introText>"Last one, and the one to meet before you actually need him. Raymond Cole at Harrington Protective—the Doorman. Held a warehouse door by himself for two nights once. Barely talks, gets the job done. He isn't cheap, so I got him to knock some off the first contract."</introText>
+          </li>
+        </steps>
+      </li>
+    </subLines>
+  </Helodrace.Questlines.QuestlineDef>
+
+  <Helodrace.Questlines.QuestlineDef>
+    <defName>HD_Questline_NightShift</defName>
+    <label>Night Shift</label>
+    <description>Continental Petroleum's buyer Francesca Donato hires out your colonists for multi-day guard rotations at remote oil drilling rigs. Later shifts attract raiders and must be defended in person.</description>
+    <category>Combat</category>
+    <needsCommLink>true</needsCommLink>
+    <requiredCompletedSteps>
+      <li>
+        <questline>HD_Questline_Contacts</questline>
+        <step>ContinentalPetroleum</step>
+      </li>
+    </requiredCompletedSteps>
+        <minDaysPassed>12</minDaysPassed>
+<graphColumn>2</graphColumn>
+    <graphRow>0</graphRow>
+    <order>40</order>
+    <steps>
+      <li>
+        <id>Pt1</id>
+        <label>Pt. 1</label>
+        <description>Lend 2 colonists to guard a Continental Petroleum drilling site for 4 days.</description>
+        <rewardSummary>60 Sthaler, Continental Petroleum trust +10, Chemical and medical dossier x1, Mechanical engineering dossier x1</rewardSummary>
+        <questScript>HD_Quest_OilRigGuard_1</questScript>
+      </li>
+      <li>
+        <id>Pt2</id>
+        <label>Pt. 2</label>
+        <description>Lend 3 colonists to guard a drilling site for 5 days. Defend the site in person if raiders attack.</description>
+        <rewardSummary>100 Sthaler, Continental Petroleum trust +12, Chemical and medical dossier x2, Mechanical engineering dossier x1</rewardSummary>
+        <questScript>HD_Quest_OilRigGuard_2</questScript>
+      </li>
+      <li>
+        <id>Pt3</id>
+        <label>Pt. 3</label>
+        <description>Lend 4 colonists to guard a major drilling site for 6 days. Repel a heavy raid on the site.</description>
+        <rewardSummary>160 Sthaler, Continental Petroleum trust +15, Chemical and medical dossier x2, Mechanical engineering dossier x2, Tactical and civil dossier x1</rewardSummary>
+        <questScript>HD_Quest_OilRigGuard_3</questScript>
+      </li>
+    </steps>
+  </Helodrace.Questlines.QuestlineDef>
+
+  <Helodrace.Questlines.QuestlineDef>
+    <defName>HD_Questline_Backorder</defName>
+    <label>Backorder</label>
+    <description>Central Hardware Supply's Otto Lindgren subcontracts overdue hardware and electrical deliveries to nearby drop-off points.</description>
+    <category>Economy</category>
+    <needsCommLink>true</needsCommLink>
+    <requiredCompletedSteps>
+      <li>
+        <questline>HD_Questline_Contacts</questline>
+        <step>CentralHardwareSupply</step>
+      </li>
+    </requiredCompletedSteps>
+        <minDaysPassed>15</minDaysPassed>
+<graphColumn>2</graphColumn>
+    <graphRow>1</graphRow>
+    <order>50</order>
+    <steps>
+      <li>
+        <id>Pt1</id>
+        <label>Pt. 1</label>
+        <description>Deliver steel and general machine parts to a nearby Central Hardware drop-off point by caravan.</description>
+        <rewardSummary>70 Sthaler, Central Hardware trust +1</rewardSummary>
+        <questScript>HD_Quest_Backorder_1</questScript>
+      </li>
+      <li>
+        <id>Pt2</id>
+        <label>Pt. 2</label>
+        <description>Deliver primary cells and industrial components to a nearby Central Hardware drop-off point by caravan.</description>
+        <rewardSummary>100 Sthaler, Central Hardware trust +2</rewardSummary>
+        <questScript>HD_Quest_Backorder_2</questScript>
+      </li>
+      <li>
+        <id>Pt3</id>
+        <label>Pt. 3</label>
+        <description>Deliver a bulk industrial order of steel, machine parts, and primary cells to a regional drop-off point.</description>
+        <rewardSummary>150 Sthaler, Central Hardware trust +3</rewardSummary>
+        <questScript>HD_Quest_Backorder_3</questScript>
+      </li>
+    </steps>
+  </Helodrace.Questlines.QuestlineDef>
+
+  <Helodrace.Questlines.QuestlineDef>
+    <defName>HD_Questline_BadDebt</defName>
+    <label>Bad Debt</label>
+    <description>National Industrial Credit's Margaret Wells hires out field collection, ledger recovery, and asset seizure escort work.</description>
+    <category>Economy</category>
+    <needsCommLink>true</needsCommLink>
+    <requiredCompletedSteps>
+      <li>
+        <questline>HD_Questline_Contacts</questline>
+        <step>NationalIndustrialCredit</step>
+      </li>
+    </requiredCompletedSteps>
+        <minDaysPassed>20</minDaysPassed>
+<graphColumn>2</graphColumn>
+    <graphRow>2</graphRow>
+    <order>60</order>
+    <steps>
+      <li>
+        <id>Pt1</id>
+        <label>Pt. 1</label>
+        <description>Visit 3 nearby collection points by caravan to collect overdue debts. The last stop may turn hostile.</description>
+        <rewardSummary>80 Sthaler, National Industrial Credit trust +10, Electrical and comms dossier x2</rewardSummary>
+        <questScript>HD_Quest_BadDebt_1</questScript>
+      </li>
+      <li>
+        <id>Pt2</id>
+        <label>Pt. 2</label>
+        <description>Send a caravan to a debtor's abandoned depot to recover a missing ledger.</description>
+        <rewardSummary>100 Sthaler, National Industrial Credit trust +12, Tactical and civil dossier x2</rewardSummary>
+        <questScript>HD_Quest_BadDebt_2</questScript>
+      </li>
+      <li>
+        <id>Pt3</id>
+        <label>Pt. 3</label>
+        <description>Dispatch 3 armed colonists for 5 days to guard an asset seizure site and repel debtor mercenaries.</description>
+        <rewardSummary>150 Sthaler, National Industrial Credit trust +3</rewardSummary>
+        <questScript>HD_Quest_BadDebt_3</questScript>
+      </li>
+    </steps>
+  </Helodrace.Questlines.QuestlineDef>
+
+  <Helodrace.Questlines.QuestlineDef>
+    <defName>HD_Questline_HuntingOrder</defName>
+    <label>Hunting Season</label>
+    <description>Whitmore Arms' Ruth O'Connor subcontracts batches of era-appropriate hunting firearms to be crafted and delivered to any Helod Mercantile Association settlement.</description>
+    <category>Economy</category>
+    <needsCommLink>true</needsCommLink>
+    <requiredCompletedSteps>
+      <li>
+        <questline>HD_Questline_Contacts</questline>
+        <step>WhitmoreArms</step>
+      </li>
+    </requiredCompletedSteps>
+        <minDaysPassed>22</minDaysPassed>
+<graphColumn>2</graphColumn>
+    <graphRow>3</graphRow>
+    <order>70</order>
+    <steps>
+      <li>
+        <id>Pt1</id>
+        <label>Pt. 1</label>
+        <description>Craft and deliver 10 lever-action or single-shot hunting guns to any Helod Mercantile Association settlement.</description>
+        <rewardSummary>120 Sthaler, Whitmore Arms trust +1, Mechanical engineering dossier x1</rewardSummary>
+        <questScript>HD_Quest_HuntingOrder_1</questScript>
+      </li>
+      <li>
+        <id>Pt2</id>
+        <label>Pt. 2</label>
+        <description>Craft and deliver 10 older bolt-action rifles or repeating shotguns to any Helod Mercantile Association settlement.</description>
+        <rewardSummary>180 Sthaler, Whitmore Arms trust +2, Ordnance and ballistics dossier x1</rewardSummary>
+        <questScript>HD_Quest_HuntingOrder_2</questScript>
+      </li>
+      <li>
+        <id>Pt3</id>
+        <label>Pt. 3</label>
+        <description>Craft and deliver 10 precision bolt-action rifles or pump shotguns to any Helod Mercantile Association settlement.</description>
+        <rewardSummary>240 Sthaler, Whitmore Arms trust +3, Ordnance and ballistics dossier x1, Mechanical engineering dossier x1</rewardSummary>
+        <questScript>HD_Quest_HuntingOrder_3</questScript>
+      </li>
+    </steps>
+  </Helodrace.Questlines.QuestlineDef>
+
+  <Helodrace.Questlines.QuestlineDef>
+    <defName>HD_Questline_FillingTheLine</defName>
+    <label>Filling the Line</label>
+    <description>Harrington Protective's Raymond Cole contracts your fighters for guard shifts, caravan escorts, and rapid-response settlement defense.</description>
+    <category>Combat</category>
+    <needsCommLink>true</needsCommLink>
+    <requiredCompletedSteps>
+      <li>
+        <questline>HD_Questline_Contacts</questline>
+        <step>HarringtonProtective</step>
+      </li>
+    </requiredCompletedSteps>
+        <requireProtectionEnded>true</requireProtectionEnded>
+<graphColumn>3</graphColumn>
+    <graphRow>4</graphRow>
+    <order>80</order>
+    <steps>
+      <li>
+        <id>Pt1</id>
+        <label>Pt. 1</label>
+        <description>Lend 2 colonists to Harrington Protective for 3 days of depot guard duty.</description>
+        <rewardSummary>80 Sthaler, Harrington Protective trust +1</rewardSummary>
+        <questScript>HD_Quest_Harrington_1</questScript>
+      </li>
+      <li>
+        <id>Pt2</id>
+        <label>Pt. 2</label>
+        <description>Lend 3 armed colonists for 4 days of caravan escort duty and repel any ambush on the road.</description>
+        <rewardSummary>120 Sthaler, Harrington Protective trust +2</rewardSummary>
+        <questScript>HD_Quest_Harrington_2</questScript>
+      </li>
+      <li>
+        <id>Pt3</id>
+        <label>Pt. 3</label>
+        <description>Dispatch 4 armed colonists on standby to defend a Helod Mercantile Association outpost under heavy raid.</description>
+        <rewardSummary>190 Sthaler, Harrington Protective trust +3</rewardSummary>
+        <questScript>HD_Quest_Harrington_3</questScript>
+      </li>
+    </steps>
+  </Helodrace.Questlines.QuestlineDef>
+
+  <Helodrace.Questlines.QuestlineDef>
+    <defName>HD_Questline_PipelineLeak</defName>
+    <label>Line Pressure</label>
+    <description>Continental Petroleum's buyer Francesca Donato (the Jobber) hires your settlement for emergency fuel runs, pipeline repair materials, and defending a stranded fuel tanker.</description>
+    <category>Economy</category>
+    <needsCommLink>true</needsCommLink>
+    <requiredCompletedSteps>
+      <li>
+        <questline>HD_Questline_Contacts</questline>
+        <step>ContinentalPetroleum</step>
+      </li>
+    </requiredCompletedSteps>
+        <minDaysPassed>30</minDaysPassed>
+    <requiredCompanyTrust>
+      <li><company>ContinentalPetroleum</company><minTrust>3</minTrust></li>
+    </requiredCompanyTrust>
+<graphColumn>3</graphColumn>
+    <graphRow>0</graphRow>
+    <order>46</order>
+    <steps>
+      <li>
+        <id>DryPumps</id>
+        <label>Dry Pumps</label>
+        <description>Deliver kerosene and diesel by caravan to an outer Continental pump station that has run dry.</description>
+        <rewardSummary>80 Sthaler, Continental Petroleum trust +1</rewardSummary>
+        <questScript>HD_Quest_Pipeline_1</questScript>
+      </li>
+      <li>
+        <id>SplitPipe</id>
+        <label>Split Pipe</label>
+        <description>Deliver asphalt, steel, and industrial components by caravan to patch a ruptured feeder line.</description>
+        <rewardSummary>110 Sthaler, Continental Petroleum trust +2</rewardSummary>
+        <questScript>HD_Quest_Pipeline_2</questScript>
+      </li>
+      <li>
+        <id>StrandedTanker</id>
+        <label>Stranded Tanker</label>
+        <description>Dispatch 3 armed colonists for 4 days to hold a stranded fuel tanker against raiders until a relief convoy arrives.</description>
+        <rewardSummary>150 Sthaler, Continental Petroleum trust +3</rewardSummary>
+        <questScript>HD_Quest_Pipeline_3</questScript>
+      </li>
+    </steps>
+  </Helodrace.Questlines.QuestlineDef>
+
+  <Helodrace.Questlines.QuestlineDef>
+    <defName>HD_Questline_ContinentalPharma</defName>
+    <label>Continental Pharma Division</label>
+    <description>Introduced by his sister Francesca Donato after proving yourself on either of Continental's field lines, Marco Donato (the Apothecary) runs Continental Petroleum's small petrochemical pharmaceutical lab.</description>
+    <category>Economy</category>
+    <needsCommLink>true</needsCommLink>
+    <prerequisites>
+      <li>HD_Questline_NightShift</li>
+      <li>HD_Questline_PipelineLeak</li>
+    </prerequisites>
+    <requireAnyPrerequisite>true</requireAnyPrerequisite>
+        <requireProtectionEnded>true</requireProtectionEnded>
+<graphColumn>4</graphColumn>
+    <graphRow>0</graphRow>
+    <order>47</order>
+    <steps>
+      <li>
+        <id>Medkits</id>
+        <label>Field Medkits</label>
+        <description>Deliver industrial and herbal medicine by caravan to a Continental Petroleum drilling depot.</description>
+        <rewardSummary>70 Sthaler, Continental Petroleum trust +1</rewardSummary>
+        <questScript>HD_Quest_Pharma_1</questScript>
+        <introLabel>Family Introduction: Marco Donato</introLabel>
+        <introText>"It's the Jobber. You handled our fuel runs cleanly, so I'm passing your name to family. My younger brother Marco runs a small pharmaceutical unit tucked behind our refinery. He spends all day boiling oil byproducts into medicine—a bit prickly to talk to, but he pays on time."</introText>
+      </li>
+      <li>
+        <id>FeverWard</id>
+        <label>Fever Ward</label>
+        <description>Lend 2 colonists for 4 days to help tend fever-stricken workers at an outer Continental oil camp.</description>
+        <rewardSummary>90 Sthaler, Continental Petroleum trust +2</rewardSummary>
+        <questScript>HD_Quest_Pharma_2</questScript>
+      </li>
+      <li>
+        <id>BrokenVials</id>
+        <label>Broken Vials</label>
+        <description>Dispatch 3 armed colonists for 4 days to guard a stranded reagent shipment at an outer rig until it is cleared out.</description>
+        <rewardSummary>120 Sthaler, Continental Petroleum trust +3</rewardSummary>
+        <questScript>HD_Quest_Pharma_3</questScript>
+      </li>
+      <li>
+        <id>OffHours</id>
+        <label>Off-Hours Formula</label>
+        <description>Deliver neutroamine and psychoid leaves by caravan to a private drop-off point for Marco's personal bench experiment.</description>
+        <rewardSummary>150 Sthaler, Continental Petroleum trust +4, Chemistry and medicine dossier x2</rewardSummary>
+        <questScript>HD_Quest_Pharma_4</questScript>
+      </li>
+    </steps>
+  </Helodrace.Questlines.QuestlineDef>
+
+  <Helodrace.Questlines.QuestlineDef>
+    <defName>HD_Questline_ToTolerance</defName>
+    <label>To Tolerance</label>
+    <description>Central Hardware's Ironmonger (Otto Lindgren) contracts your workshop to fabricate and deliver precision machined parts, drive shafts, and rolled boiler plate.</description>
+    <category>Economy</category>
+    <needsCommLink>true</needsCommLink>
+    <requiredCompletedSteps>
+      <li>
+        <questline>HD_Questline_Contacts</questline>
+        <step>CentralHardwareSupply</step>
+      </li>
+    </requiredCompletedSteps>
+        <minDaysPassed>28</minDaysPassed>
+    <requiredCompanyTrust>
+      <li><company>CentralHardwareSupply</company><minTrust>3</minTrust></li>
+    </requiredCompanyTrust>
+<graphColumn>3</graphColumn>
+    <graphRow>1</graphRow>
+    <order>52</order>
+    <steps>
+      <li>
+        <id>TurnedParts</id>
+        <label>Turned Parts</label>
+        <description>Deliver carbon steel and general machine parts by caravan to Central Hardware's workshop drop-off.</description>
+        <rewardSummary>90 Sthaler, Central Hardware trust +1, Mechanical engineering dossier x2</rewardSummary>
+        <questScript>HD_Quest_ToTolerance_1</questScript>
+      </li>
+      <li>
+        <id>ShaftsAndGears</id>
+        <label>Shafts and Gears</label>
+        <description>Deliver drive shafts and general machine parts by caravan to Central Hardware's mill client.</description>
+        <rewardSummary>130 Sthaler, Central Hardware trust +2, Mechanical engineering dossier x2</rewardSummary>
+        <questScript>HD_Quest_ToTolerance_2</questScript>
+      </li>
+      <li>
+        <id>BoilerPlate</id>
+        <label>Boiler Plate</label>
+        <description>Deliver uniform rolled steel plate, press components, and industrial components by caravan to Central Hardware's heavy shop.</description>
+        <rewardSummary>180 Sthaler, Central Hardware trust +3, Mechanical engineering dossier x3</rewardSummary>
+        <questScript>HD_Quest_ToTolerance_3</questScript>
+      </li>
+    </steps>
+  </Helodrace.Questlines.QuestlineDef>
+
+  <Helodrace.Questlines.QuestlineDef>
+    <defName>HD_Questline_ShopFloor</defName>
+    <label>Shop Floor</label>
+    <description>Whitmore Arms' Gunsmith (Ruth O'Connor) needs raw barrel stock, press spares, and workshop fixtures to keep her prototype shop running.</description>
+    <category>Economy</category>
+    <needsCommLink>true</needsCommLink>
+    <requiredCompletedSteps>
+      <li>
+        <questline>HD_Questline_Contacts</questline>
+        <step>WhitmoreArms</step>
+      </li>
+    </requiredCompletedSteps>
+        <minDaysPassed>32</minDaysPassed>
+    <requiredCompanyTrust>
+      <li><company>WhitmoreArms</company><minTrust>3</minTrust></li>
+    </requiredCompanyTrust>
+<graphColumn>3</graphColumn>
+    <graphRow>2</graphRow>
+    <order>72</order>
+    <steps>
+      <li>
+        <id>BarrelStock</id>
+        <label>Barrel Stock</label>
+        <description>Deliver carbon steel and steel stock by caravan to Whitmore's drop-off point.</description>
+        <rewardSummary>90 Sthaler, Whitmore Arms trust +1, Mechanical engineering dossier x2</rewardSummary>
+        <questScript>HD_Quest_ShopFloor_1</questScript>
+      </li>
+      <li>
+        <id>PressSpares</id>
+        <label>Press Spares</label>
+        <description>Deliver press components and drive shafts by caravan for Whitmore's stamping bench.</description>
+        <rewardSummary>140 Sthaler, Whitmore Arms trust +2, Mechanical engineering dossier x2</rewardSummary>
+        <questScript>HD_Quest_ShopFloor_2</questScript>
+      </li>
+      <li>
+        <id>JigsAndFixtures</id>
+        <label>Jigs and Fixtures</label>
+        <description>Deliver general machine parts and uniform rolled steel plate by caravan for Whitmore's tooling rack.</description>
+        <rewardSummary>190 Sthaler, Whitmore Arms trust +3, Mechanical engineering dossier x3</rewardSummary>
+        <questScript>HD_Quest_ShopFloor_3</questScript>
+      </li>
+    </steps>
+  </Helodrace.Questlines.QuestlineDef>
+
+  <Helodrace.Questlines.QuestlineDef>
+    <defName>HD_Questline_RedwoodSurplus</defName>
+    <label>Patch and Stitch</label>
+    <description>Redwood Surplus &amp; Outfitters' Roy Campbell (the Outfitter) hires your settlement for fabric stock, salvaged tainted clothing, and clearing a mothballed surplus depot.</description>
+    <category>Economy</category>
+    <needsCommLink>true</needsCommLink>
+    <minDaysPassed>18</minDaysPassed>
+    <requiredCompletedSteps>
+      <li>
+        <questline>HD_Questline_Contacts</questline>
+        <step>CentralHardwareSupply</step>
+      </li>
+    </requiredCompletedSteps>
+    <graphColumn>2</graphColumn>
+    <graphRow>4</graphRow>
+    <order>78</order>
+    <steps>
+      <li>
+        <id>BoltOfCloth</id>
+        <label>Bolt of Cloth</label>
+        <description>Deliver cloth and plainleather by caravan to Redwood Surplus's sewing yard.</description>
+        <rewardSummary>80 Sthaler, Redwood Surplus &amp; Outfitters trust +1</rewardSummary>
+        <questScript>HD_Quest_Redwood_1</questScript>
+        <introLabel>Introduction: Roy Campbell</introLabel>
+        <introText>"Can't walk around in rags forever. Roy Campbell over at Redwood Surplus—everybody calls him the Outfitter. Buys up army overstock, patches the seams, and flips boots, gas masks, and flak vests across the frontier. Looks worn on the outside, holds up fine in the dirt. Worth getting on his ledger."</introText>
+      </li>
+      <li>
+        <id>SecondhandCut</id>
+        <label>Secondhand Cut</label>
+        <description>Collect any 10 pieces of tainted apparel and deliver them by caravan to Redwood Surplus.</description>
+        <rewardSummary>90 Sthaler, Redwood Surplus &amp; Outfitters trust +2</rewardSummary>
+        <questScript>HD_Quest_Redwood_Tainted</questScript>
+      </li>
+      <li>
+        <id>MothballedCrates</id>
+        <label>Mothballed Crates</label>
+        <description>Dispatch 3 armed colonists for 4 days to guard a surplus depot clearance against raiders.</description>
+        <rewardSummary>130 Sthaler, Redwood Surplus &amp; Outfitters trust +2</rewardSummary>
+        <questScript>HD_Quest_Redwood_2</questScript>
+      </li>
+    </steps>
+  </Helodrace.Questlines.QuestlineDef>
+
+  <Helodrace.Questlines.QuestlineDef>
+    <defName>HD_Questline_RedwoodBulk</defName>
+    <label>Stamped by the Crate</label>
+    <description>Once you have earned Roy Campbell's trust and mastered heavy pressing, Redwood contracts your workshop for winter field supplies and a 50-piece M1 helmet bulk order with discounted steel plate.</description>
+    <category>Economy</category>
+    <needsCommLink>true</needsCommLink>
+    <prerequisites>
+      <li>HD_Questline_RedwoodSurplus</li>
+    </prerequisites>
+    <requiredResearch>
+      <li>HelodGreatWarTech</li>
+    </requiredResearch>
+    <requiredCompanyTrust>
+      <li>
+        <company>RedwoodSurplus</company>
+        <minTrust>4</minTrust>
+      </li>
+    </requiredCompanyTrust>
+    <graphColumn>3</graphColumn>
+    <graphRow>3</graphRow>
+    <order>79</order>
+    <steps>
+      <li>
+        <id>WinterIssue</id>
+        <label>Winter Issue</label>
+        <description>Deliver cloth, plainleather, and steel by caravan for Redwood's winter field kit batch.</description>
+        <rewardSummary>170 Sthaler, Redwood Surplus &amp; Outfitters trust +3, Tactical and civil dossier x1</rewardSummary>
+        <questScript>HD_Quest_Redwood_3</questScript>
+      </li>
+      <li>
+        <id>StampedByTheCrate</id>
+        <label>Stamped by the Crate</label>
+        <description>Buy discounted rolled steel plate if desired, craft 50 M1 helmets, and deliver them by caravan to Redwood Surplus.</description>
+        <rewardSummary>300 Sthaler, Redwood Surplus &amp; Outfitters trust +3, Tactical and civil dossier x1</rewardSummary>
+        <questScript>HD_Quest_Redwood_M1Bulk</questScript>
+      </li>
+    </steps>
+  </Helodrace.Questlines.QuestlineDef>
+</Defs>

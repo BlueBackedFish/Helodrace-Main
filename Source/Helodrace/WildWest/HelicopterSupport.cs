@@ -22,9 +22,13 @@ namespace Helodrace
     {
         public static bool ProviderAllows(Faction faction, HelodForwardBaseService service)
         {
-            return service != HelodForwardBaseService.HelicopterQRF
-                && service != HelodForwardBaseService.HelicopterMedevac
-                || faction?.def?.defName?.IndexOf("High", StringComparison.OrdinalIgnoreCase) >= 0;
+            if (service != HelodForwardBaseService.HelicopterQRF
+                && service != HelodForwardBaseService.HelicopterMedevac)
+                return true;
+            if (faction?.def?.defName?.IndexOf("High", StringComparison.OrdinalIgnoreCase) >= 0)
+                return true;
+            return HelodForwardBaseServiceUtility.IsLowFaction(faction)
+                && GameComponent_LowForwardBaseUpgrades.Current?.IsServiceUnlocked(service) == true;
         }
 
         public static CellRect LandingRect(IntVec3 cell) => new CellRect(cell.x - 1, cell.z - 1, 4, 3);

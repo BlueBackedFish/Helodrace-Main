@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <HD_Quest_Contact_ContinentalPetroleum.questNameRules.rulesStrings>
+    <li>questName->저녁보다 등불</li>
+  </HD_Quest_Contact_ContinentalPetroleum.questNameRules.rulesStrings>
+  <HD_Quest_Contact_ContinentalPetroleum.questDescriptionRules.rulesStrings>
+    <li>questDescription->"콘티넨탈 석유회사 구매 담당 프란체스카 도나토예요. 십장한테 정유 시설 돌리신다는 얘기는 들었어요.\n\n아스팔트도 좋지만, 요즘 주변 마을에서 급하게 찾는 건 등유랑 디젤이에요. 물량이 달려서 거래처 세 군데가 밀려 있거든요. 등유든 디젤이든 80 스탈러어치만 우리 상단에 넘겨 주세요. 시세대로 쳐 드리고, 이번에 물량 맞춰 주시면 수고비도 조금 더 얹어 드릴게요."</li>
+  </HD_Quest_Contact_ContinentalPetroleum.questDescriptionRules.rulesStrings>
+  <HD_Quest_Contact_ContinentalPetroleum.root.objective>콘티넨탈 석유회사 상단에 등유나 디젤을 판매하십시오.</HD_Quest_Contact_ContinentalPetroleum.root.objective>
+  <HD_Quest_Contact_CentralHardwareSupply.questNameRules.rulesStrings>
+    <li>questName->못 하나까지</li>
+  </HD_Quest_Contact_CentralHardwareSupply.questNameRules.rulesStrings>
+  <HD_Quest_Contact_CentralHardwareSupply.questDescriptionRules.rulesStrings>
+    <li>questDescription->"센트럴 철물상사 오토 린드그렌이네. 십장이 자네들 거래처로 괜찮다고 추천하더군. 그 양반 말은 반쯤 걸러 들어야 하니 직접 거래해 보고 판단하겠네.\n\n우리 상단이 가면 80 스탈러어치만 사고팔아 보게. 사든 팔든 상관없네. 대신 살 물건은 품목하고 수량을 정확히 적어 오게. 대충 '나사 좀 주쇼' 하는 손님 상대하는 건 질색이니까. 거래 한 번 깔끔하게 끝나면 앞으로 거래 조건은 맞춰 주지."</li>
+  </HD_Quest_Contact_CentralHardwareSupply.questDescriptionRules.rulesStrings>
+  <HD_Quest_Contact_CentralHardwareSupply.root.objective>센트럴 철물상사 상단과 물건을 사고파십시오.</HD_Quest_Contact_CentralHardwareSupply.root.objective>
+  <HD_Quest_Contact_NationalIndustrialCredit.questNameRules.rulesStrings>
+    <li>questName->기록에 남는 사람</li>
+  </HD_Quest_Contact_NationalIndustrialCredit.questNameRules.rulesStrings>
+  <HD_Quest_Contact_NationalIndustrialCredit.questDescriptionRules.rulesStrings>
+    <li>questDescription->"전국산업신용회사 심사 담당 마거릿 웰스입니다. 십장 쪽 추천서는 받았습니다만, 구두 추천만으로는 거래 한도를 열어 드릴 수 없습니다.\n\n저희 상단이 방문하면 금이나 채권을 80 스탈러어치 거래해 주십시오. 은화와 스탈러 단순 환전은 실적으로 잡히지 않습니다. 실제 자산이나 채권을 거래한 기록이 남아야 정착지 신용을 평가할 수 있습니다."</li>
+  </HD_Quest_Contact_NationalIndustrialCredit.questDescriptionRules.rulesStrings>
+  <HD_Quest_Contact_NationalIndustrialCredit.root.objective>전국산업신용회사 상단과 금이나 채권을 거래하십시오. 은과 스탈러의 교환은 제외합니다.</HD_Quest_Contact_NationalIndustrialCredit.root.objective>
+  <HD_Quest_Contact_WhitmoreArms.questNameRules.rulesStrings>
+    <li>questName->귀가 먹먹한 사람들</li>
+  </HD_Quest_Contact_WhitmoreArms.questNameRules.rulesStrings>
+  <HD_Quest_Contact_WhitmoreArms.questDescriptionRules.rulesStrings>
+    <li>questDescription->"휘트모어 공방 오코너예요. 호지키스 시험 기록은 제가 받아 봤어요. 보탄판 급탄 불량 났죠? 다 알아요. 군대 양반들은 시제품 보여 줘도 맨날 쓰던 총만 사 가는데, 그쪽은 직접 써 보고 기록을 남겼더군요.\n\n기계 물린 작업대도 있다면서요. 말로 듣는 건 소용없고 물건을 봐야 알아요. 우리 상단 취급 품목으로 총기 80 스탈러어치만 팔아 보세요. 들어오면 제가 직접 분해해서 가공 상태 확인해 볼게요."</li>
+  </HD_Quest_Contact_WhitmoreArms.questDescriptionRules.rulesStrings>
+  <HD_Quest_Contact_WhitmoreArms.root.objective>휘트모어 총포·사냥용품 회사 상단에 총기를 판매하십시오.</HD_Quest_Contact_WhitmoreArms.root.objective>
+  <HD_Quest_Contact_HarringtonProtective.questNameRules.rulesStrings>
+    <li>questName->문은 하나</li>
+  </HD_Quest_Contact_HarringtonProtective.questNameRules.rulesStrings>
+  <HD_Quest_Contact_HarringtonProtective.questDescriptionRules.rulesStrings>
+    <li>questDescription->"해링턴 경비회사 콜입니다.\n\n십장 보고로는 정착지 방어선은 갖춰져 있다고 들었습니다. 다만 병력이 부족해지는 상황은 반드시 옵니다. 1회 시험 계약으로 6명, 500 스탈러입니다. 평시가 아니라 습격 징후가 포착됐을 때 호출하십시오. 대원들이 지형을 사전에 숙지해 두어야 차후 긴급 출동 시 차질이 없습니다.\n\n초회 계약은 비용 일부를 환급합니다. 조건 확인 후 필요 시 연락 바랍니다."</li>
+  </HD_Quest_Contact_HarringtonProtective.questDescriptionRules.rulesStrings>
+  <HD_Quest_Contact_HarringtonProtective.root.objective>전신기나 무전기로 해링턴 경비회사의 경비대를 고용하십시오.</HD_Quest_Contact_HarringtonProtective.root.objective>
+
+  <HD_Quest_OilRigGuard_1.questNameRules.rulesStrings>
+    <li>questName->야간 교대 Pt.1</li>
+  </HD_Quest_OilRigGuard_1.questNameRules.rulesStrings>
+  <HD_Quest_OilRigGuard_1.questDescriptionRules.rulesStrings>
+    <li>questDescription->"유류상이에요. 외곽 시추시설 교대 인원이 비어서 야간 경비 손이 좀 모자라네요. 요즘 별일은 없었지만 유정 열어 둔 현장을 비워 둘 수는 없어서요.\n\n[colonistCount]명만 [durationDays]일 동안 빌려주세요. 별일 없으면 조용히 교대하고 돌아올 거예요. 일당이랑 회사 거래 신용도 확실히 올려 드릴게요."</li>
+  </HD_Quest_OilRigGuard_1.questDescriptionRules.rulesStrings>
+  <HD_Quest_OilRigGuard_1.root.objective>정착민 2명을 4일간 시추시설 경비로 파병하십시오.</HD_Quest_OilRigGuard_1.root.objective>
+
+  <HD_Quest_OilRigGuard_2.questNameRules.rulesStrings>
+    <li>questName->야간 교대 Pt.2</li>
+  </HD_Quest_OilRigGuard_2.questNameRules.rulesStrings>
+  <HD_Quest_OilRigGuard_2.questDescriptionRules.rulesStrings>
+    <li>questDescription->"유류상이에요. 지난번 교대 잘 마쳐 주셔서 고마웠어요. 이번에는 도로 안쪽 4번 시추장인데, 기사들이 능선 쪽에서 정찰병을 봤다더군요. 총 좀 다룰 줄 아는 분들로 보내 주세요.\n\n[colonistCount]명을 [durationDays]일 동안 부탁할게요. 습격이 들어오면 현장에서 직접 막아 주셔야 해요. 보수도 더 얹어 드리고 거래 신용도 올려 드릴게요."</li>
+  </HD_Quest_OilRigGuard_2.questDescriptionRules.rulesStrings>
+  <HD_Quest_OilRigGuard_2.root.objective>무장한 정착민 3명을 4번 시추장에 파병하고 습격을 격퇴하십시오.</HD_Quest_OilRigGuard_2.root.objective>
+
+  <HD_Quest_OilRigGuard_3.questNameRules.rulesStrings>
+    <li>questName->야간 교대 Pt.3</li>
+  </HD_Quest_OilRigGuard_3.questNameRules.rulesStrings>
+  <HD_Quest_OilRigGuard_3.questDescriptionRules.rulesStrings>
+    <li>questDescription->"유류상이에요. 새로 연 회전 시추장 연료 창고를 노리는 약탈자 패거리가 움직인다는 첩보가 들어왔어요. 해링턴 쪽은 다른 계약에 묶여 있어서 그쪽에 먼저 연락드려요.\n\n전투 잘하는 분들로 [colonistCount]명, [durationDays]일만 보내 주세요. 한 번에 끝나지 않고 추가 병력이 밀고 들어올 수도 있어요. 시추장만 지켜 주시면 스탈러랑 콘티넨탈 신뢰 확실히 챙겨 드릴게요."</li>
+  </HD_Quest_OilRigGuard_3.questDescriptionRules.rulesStrings>
+  <HD_Quest_OilRigGuard_3.root.objective>무장한 정착민 4명을 대형 시추장에 파병하고 대규모 습격을 격퇴하십시오.</HD_Quest_OilRigGuard_3.root.objective>
+
+  <HD_Quest_Backorder_1.questNameRules.rulesStrings>
+    <li>questName->밀린 발주서 Pt.1</li>
+  </HD_Quest_Backorder_1.questNameRules.rulesStrings>
+  <HD_Quest_Backorder_1.questDescriptionRules.rulesStrings>
+    <li>questDescription->"철물상이네. 우리 쪽 운송 마차가 바퀴축이 부러져서 자네들 근처 거래처에 보낼 기본 자재가 묶여 버렸네.\n\n[goodsList] 챙겨서 표시된 배달 지점에 넘겨주게. 출발하기 전에 수량 정확히 세어 보고. 모자람 없이 전달해 주면 스탈러랑 거래 신용 챙겨 주겠네."</li>
+  </HD_Quest_Backorder_1.questDescriptionRules.rulesStrings>
+  <HD_Quest_Backorder_1.root.objective>표시된 배달 지점에 캐러밴으로 요청된 철물 자재를 전달하십시오.</HD_Quest_Backorder_1.root.objective>
+
+  <HD_Quest_Backorder_2.questNameRules.rulesStrings>
+    <li>questName->밀린 발주서 Pt.2</li>
+  </HD_Quest_Backorder_2.questNameRules.rulesStrings>
+  <HD_Quest_Backorder_2.questDescriptionRules.rulesStrings>
+    <li>questDescription->"철물상이네. 지난번 배달은 수량 하나 틀리지 않았더군. 그래서 이번 건도 자네들한테 넘기네. 인근 전신 중계소에서 전지랑 예비 부품이 떨어졌다더군.\n\n[goodsList] 준비해서 배달 지점에 넣어 주게. 보수도 올렸고, 회사 신용도 올려 주겠네."</li>
+  </HD_Quest_Backorder_2.questDescriptionRules.rulesStrings>
+  <HD_Quest_Backorder_2.root.objective>표시된 배달 지점에 캐러밴으로 일차 전지와 부품을 전달하십시오.</HD_Quest_Backorder_2.root.objective>
+
+  <HD_Quest_Backorder_3.questNameRules.rulesStrings>
+    <li>questName->밀린 발주서 Pt.3</li>
+  </HD_Quest_Backorder_3.questNameRules.rulesStrings>
+  <HD_Quest_Backorder_3.questDescriptionRules.rulesStrings>
+    <li>questDescription->"철물상이네. 이번 달 대형 작업장 발주 물량이 밀렸는데, 근처에서 목록대로 맞출 수 있는 데가 자네들뿐이더군.\n\n[goodsList] 실어서 지역 배달 지점에 전달해 주게. 짐이 꽤 무거우니 짐승 넉넉히 챙겨서 나가게. 수량 맞춰 넘기면 스탈러랑 거래 신용 확실히 챙겨 주지."</li>
+  </HD_Quest_Backorder_3.questDescriptionRules.rulesStrings>
+  <HD_Quest_Backorder_3.root.objective>지역 배달 지점에 캐러밴으로 대량 산업 자재를 전달하십시오.</HD_Quest_Backorder_3.root.objective>
+
+  <HD_Quest_BadDebt_1.questNameRules.rulesStrings>
+    <li>questName->미수금 정리 Pt.1</li>
+  </HD_Quest_BadDebt_1.questNameRules.rulesStrings>
+  <HD_Quest_BadDebt_1.questDescriptionRules.rulesStrings>
+    <li>questDescription->"전국산업신용회사 심사관입니다. 인근 채무자 세 곳이 기한을 넘기고도 독촉장에 응답하지 않고 있습니다.\n\n캐러밴을 보내 수금 지점 세 곳을 돌며 미수금을 받아 오십시오. 대부분은 사람이 직접 찾아가면 순순히 내놓지만, 마지막 지점은 지불을 거부할 가능성이 있으니 무장 인원을 동행하십시오."</li>
+  </HD_Quest_BadDebt_1.questDescriptionRules.rulesStrings>
+  <HD_Quest_BadDebt_1.root.objective>인근 수금 지점 3곳을 캐러밴으로 방문해 미수금을 수금하십시오.</HD_Quest_BadDebt_1.root.objective>
+
+  <HD_Quest_BadDebt_2.questNameRules.rulesStrings>
+    <li>questName->미수금 정리 Pt.2</li>
+  </HD_Quest_BadDebt_2.questNameRules.rulesStrings>
+  <HD_Quest_BadDebt_2.questDescriptionRules.rulesStrings>
+    <li>questDescription->"심사관입니다. 연체 거래처 한 곳이 밤사이 도주하면서 외곽 창고에 거래 장부를 남겨 두고 갔습니다.\n\n캐러밴을 보내 장부를 회수해 주십시오. 현장은 비어 있을 가능성이 높지만 잔류 인원이나 약탈자가 남아 있을 수 있습니다. 회수를 마치면 보수와 신용 점수를 지급하겠습니다."</li>
+  </HD_Quest_BadDebt_2.questDescriptionRules.rulesStrings>
+  <HD_Quest_BadDebt_2.root.objective>버려진 채무자 창고에 캐러밴을 보내 미수 장부를 회수하십시오.</HD_Quest_BadDebt_2.root.objective>
+
+  <HD_Quest_BadDebt_3.questNameRules.rulesStrings>
+    <li>questName->미수금 정리 Pt.3</li>
+  </HD_Quest_BadDebt_3.questNameRules.rulesStrings>
+  <HD_Quest_BadDebt_3.questDescriptionRules.rulesStrings>
+    <li>questDescription->"심사관입니다. 부실 채무자의 상업 창고를 압류해 [durationDays]일간 담보 물자를 반출할 예정입니다. 기존 소유주가 용병을 고용해 탈환을 시도한다는 첩보가 들어왔습니다.\n\n무장한 정착민 [colonistCount]명을 파병해 반출이 끝날 때까지 현장을 지켜 주십시오. 습격이 들어오면 현장에서 직접 격퇴해야 합니다."</li>
+  </HD_Quest_BadDebt_3.questDescriptionRules.rulesStrings>
+  <HD_Quest_BadDebt_3.root.objective>무장한 정착민 3명을 5일간 압류 현장에 파병하고 습격을 격퇴하십시오.</HD_Quest_BadDebt_3.root.objective>
+
+  <HD_Quest_HuntingOrder_1.questNameRules.rulesStrings>
+    <li>questName->사냥철 납품 Pt.1</li>
+  </HD_Quest_HuntingOrder_1.questNameRules.rulesStrings>
+  <HD_Quest_HuntingOrder_1.questDescriptionRules.rulesStrings>
+    <li>questDescription->"총기공이에요. 영업부에서 사냥철 앞두고 주문을 너무 많이 받아 왔는데, 제 공방은 시제품만으로도 손이 모자라요. 개척지용 물량은 그쪽으로 넘길게요.\n\n[weaponList] 중에서 아무거나 섞어서 [requiredCount]정 만들어 아무 상업조합 정착지에 납품해 주세요. 물량 맞춰 주시면 스탈러랑 공방 연구 문서 챙겨 드릴게요."</li>
+  </HD_Quest_HuntingOrder_1.questDescriptionRules.rulesStrings>
+  <HD_Quest_HuntingOrder_1.root.objective>레버액션·단발 사냥총 10정을 제작해 아무 헤로드 상업조합 정착지에 납품하십시오.</HD_Quest_HuntingOrder_1.root.objective>
+
+  <HD_Quest_HuntingOrder_2.questNameRules.rulesStrings>
+    <li>questName->사냥철 납품 Pt.2</li>
+  </HD_Quest_HuntingOrder_2.questNameRules.rulesStrings>
+  <HD_Quest_HuntingOrder_2.questDescriptionRules.rulesStrings>
+    <li>questDescription->"총기공이에요. 지난번에 넘긴 총기 가공 상태가 괜찮다면서 상업조합 상점들이 좀 더 묵직한 사냥총이랑 연발 산탄총도 찾고 있어요.\n\n[weaponList] 중에서 섞어서 [requiredCount]정 뽑아 아무 상업조합 정착지에 넣어 주세요. 이번엔 단가도 올리고 기술 문서도 더 챙겨 드릴게요."</li>
+  </HD_Quest_HuntingOrder_2.questDescriptionRules.rulesStrings>
+  <HD_Quest_HuntingOrder_2.root.objective>구형 볼트액션 소총·연발 산탄총 10정을 제작해 아무 헤로드 상업조합 정착지에 납품하십시오.</HD_Quest_HuntingOrder_2.root.objective>
+
+  <HD_Quest_HuntingOrder_3.questNameRules.rulesStrings>
+    <li>questName->사냥철 납품 Pt.3</li>
+  </HD_Quest_HuntingOrder_3.questNameRules.rulesStrings>
+  <HD_Quest_HuntingOrder_3.questDescriptionRules.rulesStrings>
+    <li>questDescription->"총기공이에요. 상업조합 정착지들에서 정밀 볼트액션 소총이랑 펌프 산탄총 대량 주문이 들어왔는데 제 작업대는 여전히 꽉 찼어요.\n\n[weaponList] 중에서 [requiredCount]정 제작해서 아무 상업조합 정착지에 납품해 주세요. 수량 다 채워 주시면 스탈러랑 화기·공정 연구 문서 한 묶음 보내 드릴게요."</li>
+  </HD_Quest_HuntingOrder_3.questDescriptionRules.rulesStrings>
+  <HD_Quest_HuntingOrder_3.root.objective>정밀 볼트액션 소총·펌프 산탄총 10정을 제작해 아무 헤로드 상업조합 정착지에 납품하십시오.</HD_Quest_HuntingOrder_3.root.objective>
+
+  <HD_Quest_Harrington_1.questNameRules.rulesStrings>
+    <li>questName->빈자리 메우기 Pt.1</li>
+  </HD_Quest_Harrington_1.questNameRules.rulesStrings>
+  <HD_Quest_Harrington_1.questDescriptionRules.rulesStrings>
+    <li>questDescription->"문지기입니다.\n\n소속 대원 2명이 독감으로 근무 투입이 불가합니다. [durationDays]일간 창고 정문 경계를 대체할 인원 [colonistCount]명 지원 요청합니다. 특이 사항 없는 구역입니다. 교대 근무만 정상 이행하면 스탈러와 신뢰 점수를 지급합니다."</li>
+  </HD_Quest_Harrington_1.questDescriptionRules.rulesStrings>
+  <HD_Quest_Harrington_1.root.objective>정착민 2명을 3일간 창고 경비 대타로 파병하십시오.</HD_Quest_Harrington_1.root.objective>
+
+  <HD_Quest_Harrington_2.questNameRules.rulesStrings>
+    <li>questName->빈자리 메우기 Pt.2</li>
+  </HD_Quest_Harrington_2.questNameRules.rulesStrings>
+  <HD_Quest_Harrington_2.questDescriptionRules.rulesStrings>
+    <li>questDescription->"문지기입니다.\n\n위험 구간을 통과하는 상단 호위 임무가 접수됐습니다. 무장 인원 [colonistCount]명을 [durationDays]일간 파견 바랍니다. 이동 중 습격이 발생하면 현장에서 교전해 적을 격퇴해야 합니다. 무사 복귀 시 보수와 신뢰 점수를 지급합니다."</li>
+  </HD_Quest_Harrington_2.questDescriptionRules.rulesStrings>
+  <HD_Quest_Harrington_2.root.objective>무장한 정착민 3명을 4일간 상단 호위로 파병하고 매복을 격퇴하십시오.</HD_Quest_Harrington_2.root.objective>
+
+  <HD_Quest_Harrington_3.questNameRules.rulesStrings>
+    <li>questName->빈자리 메우기 Pt.3</li>
+  </HD_Quest_Harrington_3.questNameRules.rulesStrings>
+  <HD_Quest_Harrington_3.questDescriptionRules.rulesStrings>
+    <li>questDescription->"문지기입니다.\n\n긴급 방어 계약을 체결한 상업조합 정착지로 대규모 습격이 접근 중이라는 정찰 보고가 접수됐습니다. 당사 병력이 분산돼 즉각 대응 인원이 부족합니다. [durationDays]일간 대기할 무장 전투원 [colonistCount]명 파견을 요청합니다. 상황 발생 시 현장에 투입돼 주민들과 합동 방어를 수행하고, 정착지 자산에는 일절 손대지 마십시오. 임무 완수 시 전액 보수와 신뢰 점수를 지급합니다."</li>
+  </HD_Quest_Harrington_3.questDescriptionRules.rulesStrings>
+  <HD_Quest_Harrington_3.root.objective>무장한 정착민 4명을 5일간 대기 파병해 상업조합 정착지 습격을 격퇴하십시오.</HD_Quest_Harrington_3.root.objective>
+
+  <HD_Quest_Pharma_1.questNameRules.rulesStrings>
+    <li>questName->구급낭 배달</li>
+  </HD_Quest_Pharma_1.questNameRules.rulesStrings>
+  <HD_Quest_Pharma_1.questDescriptionRules.rulesStrings>
+    <li>questDescription->"콘티넨탈 제약사업부 마르코 도나토예요. 누나가 그쪽 정착지가 쓸 만하다고 명함을 넘겼더군요. 누나 기준은 기름통 수량만 맞으면 통과지만, 저는 습기 차고 오염된 약은 못 써요.\n\n외곽 시추 작업장 구급낭이 바닥났습니다. [goodsList] 챙겨서 표시된 보급소로 배달해 주세요. 길에서 젖지 않게 잘 싸서 넘겨 주시면 스탈러랑 신용 챙겨 드릴게요."</li>
+  </HD_Quest_Pharma_1.questDescriptionRules.rulesStrings>
+  <HD_Quest_Pharma_1.root.objective>표시된 콘티넨탈 보급소에 캐러밴으로 약품과 약초를 배달하십시오.</HD_Quest_Pharma_1.root.objective>
+
+  <HD_Quest_Pharma_2.questNameRules.rulesStrings>
+    <li>questName->열병 돌던 날</li>
+  </HD_Quest_Pharma_2.questNameRules.rulesStrings>
+  <HD_Quest_Pharma_2.questDescriptionRules.rulesStrings>
+    <li>questDescription->"약제사예요. 지난번 구급낭 상태 괜찮더군요. 누나가 웬일로 과장을 안 했네요.\n\n외곽 유정 작업장에 계절 열병이 돌아서 인부들 절반이 드러누웠어요. 약 나눠 주고 병실 정리할 손이 [colonistCount]명, [durationDays]일 정도 필요합니다. 싸울 일 없는 조용한 현장이니 부담 갖지 말고 보내 주세요. 돌아올 때 스탈러랑 신용 챙겨 드리죠."</li>
+  </HD_Quest_Pharma_2.questDescriptionRules.rulesStrings>
+  <HD_Quest_Pharma_2.root.objective>정착민 2명을 4일간 외곽 유정 작업장에 파병해 열병 환자 구호를 지원하십시오.</HD_Quest_Pharma_2.root.objective>
+
+  <HD_Quest_Pharma_3.questNameRules.rulesStrings>
+    <li>questName->깨진 시약병</li>
+  </HD_Quest_Pharma_3.questNameRules.rulesStrings>
+  <HD_Quest_Pharma_3.questDescriptionRules.rulesStrings>
+    <li>questDescription->"약제사예요. 한 달 치 증류 시약을 실은 마차가 외곽 시추장에서 바퀴축이 부러졌는데, 약품 상자가 노지에 쌓여 있다는 소문이 약탈자들 귀에 들어가기 시작했어요.\n\n대체 마차가 들어가 상자를 다 빼낼 때까지 [durationDays]일간 무장 인원 [colonistCount]명만 보내 지켜 주세요. 습격이 오면 상자 깨지지 않게 막아 주셔야 합니다. 보수랑 회사 신용 확실히 챙겨 드리죠."</li>
+  </HD_Quest_Pharma_3.questDescriptionRules.rulesStrings>
+  <HD_Quest_Pharma_3.root.objective>무장한 정착민 3명을 4일간 외곽 시추장에 파병해 시약 화물을 지키고 습격을 격퇴하십시오.</HD_Quest_Pharma_3.root.objective>
+
+  <HD_Quest_Pharma_4.questNameRules.rulesStrings>
+    <li>questName->사적인 처방</li>
+  </HD_Quest_Pharma_4.questNameRules.rulesStrings>
+  <HD_Quest_Pharma_4.questDescriptionRules.rulesStrings>
+    <li>questDescription->"약제사예요. 회사 일은 이걸로 일단락됐고, 이번 건은 누나 장부에도 안 올리는 순전히 제 개인적 호기심입니다.\n\n뉴트로아민하고 생 사이카이트 추출물을 일정 온도에서 같이 정제하면 어떤 반응이 나오는지 오래전부터 궁금했거든요. 퇴근하고 실험대에서 몇 번 돌려 보려는 거니 별뜻은 없어요. [goodsList] 구해서 표시된 지점에 조용히 넘겨 주세요. 제 사비로 스탈러 쳐 드리고 화학 연구 문서 두 장 같이 보내 드리죠."</li>
+  </HD_Quest_Pharma_4.questDescriptionRules.rulesStrings>
+  <HD_Quest_Pharma_4.root.objective>마르코의 개인 실험을 위해 뉴트로아민과 사이카이트 잎을 캐러밴으로 지정 지점에 전달하십시오.</HD_Quest_Pharma_4.root.objective>
+
+  <HD_Quest_Pipeline_1.questNameRules.rulesStrings>
+    <li>questName->마른 펌프</li>
+  </HD_Quest_Pipeline_1.questNameRules.rulesStrings>
+  <HD_Quest_Pipeline_1.questDescriptionRules.rulesStrings>
+    <li>questDescription->"유류상이에요. 보급 마차가 진흙탕에 빠지는 바람에 외곽 가압 펌프장 예비 연료가 바닥났어요.\n\n관로 압력이 완전히 빠지기 전에 [goodsList] 챙겨서 표시된 펌프장에 캐러밴으로 넣어 주세요. 탱크 채워 주시면 스탈러랑 신용 챙겨 드릴게요."</li>
+  </HD_Quest_Pipeline_1.questDescriptionRules.rulesStrings>
+  <HD_Quest_Pipeline_1.root.objective>표시된 콘티넨탈 펌프장에 캐러밴으로 등유와 디젤을 전달하십시오.</HD_Quest_Pipeline_1.root.objective>
+
+  <HD_Quest_Pipeline_2.questNameRules.rulesStrings>
+    <li>questName->구멍 난 관로</li>
+  </HD_Quest_Pipeline_2.questNameRules.rulesStrings>
+  <HD_Quest_Pipeline_2.questDescriptionRules.rulesStrings>
+    <li>questDescription->"유류상이에요. 밤사이 외곽 지선 송유관 이음매가 터졌는데, 현장에 나간 보수반이 덧댈 자재가 없어서 손만 놓고 있어요.\n\n캐러밴에 [goodsList] 실어서 표시된 지점에 넘겨 주세요. 이음매 용접하고 아스팔트 마감만 끝나면 보수랑 신용 챙겨 드릴게요."</li>
+  </HD_Quest_Pipeline_2.questDescriptionRules.rulesStrings>
+  <HD_Quest_Pipeline_2.root.objective>터진 송유관 보수 지점에 캐러밴으로 아스팔트, 강철, 부품을 전달하십시오.</HD_Quest_Pipeline_2.root.objective>
+
+  <HD_Quest_Pipeline_3.questNameRules.rulesStrings>
+    <li>questName->멈춘 유조 마차</li>
+  </HD_Quest_Pipeline_3.questNameRules.rulesStrings>
+  <HD_Quest_Pipeline_3.questDescriptionRules.rulesStrings>
+    <li>questDescription->"유류상이에요. 주력 유조 마차가 외곽 도로에서 바퀴가 빠져 주저앉았는데, 드럼통이 노지에 쌓인 걸 약탈자들이 벌써 눈치챘다더군요.\n\n대체 수송대가 가서 기름을 옮겨 실을 때까지 [durationDays]일간 무장 인원 [colonistCount]명만 빌려주세요. 습격이 들어오면 현장에서 막아 내야 해요. 보수도 넉넉히 드리고 회사 신용도 올려 드릴게요."</li>
+  </HD_Quest_Pipeline_3.questDescriptionRules.rulesStrings>
+  <HD_Quest_Pipeline_3.root.objective>무장한 정착민 3명을 4일간 파병해 고립된 콘티넨탈 유조 마차를 약탈자로부터 지키십시오.</HD_Quest_Pipeline_3.root.objective>
+
+  <HD_Quest_ToTolerance_1.questNameRules.rulesStrings>
+    <li>questName->선반 가공품</li>
+  </HD_Quest_ToTolerance_1.questNameRules.rulesStrings>
+  <HD_Quest_ToTolerance_1.questDescriptionRules.rulesStrings>
+    <li>questDescription->"철물상이네. 우리 기계 공방 거래처에서 규격 맞춘 예비 자재가 급하다는데 내 창고 재고가 빠듯하군.\n\n[goodsList] 챙겨서 표시된 지점에 캐러밴으로 넘겨주게. 출발하기 전에 치수랑 수량 꼭 확인하고. 깔끔하게 맞춰 주면 스탈러랑 기계·산업공학 연구 문서 두 장 보내 주겠네."</li>
+  </HD_Quest_ToTolerance_1.questDescriptionRules.rulesStrings>
+  <HD_Quest_ToTolerance_1.root.objective>센트럴 철물상사 배달 지점에 캐러밴으로 탄소강과 범용 기계 부품을 전달하십시오.</HD_Quest_ToTolerance_1.root.objective>
+
+  <HD_Quest_ToTolerance_2.questNameRules.rulesStrings>
+    <li>questName->축과 기어</li>
+  </HD_Quest_ToTolerance_2.questNameRules.rulesStrings>
+  <HD_Quest_ToTolerance_2.questDescriptionRules.rulesStrings>
+    <li>questDescription->"철물상이네. 지난번에 보낸 물건 치수가 멀쩡하더군. 그래서 제분소 거래처 동력 전달 부품 발주도 자네들한테 넘기네.\n\n[goodsList] 준비해서 표시된 지점에 넣어 주게. 휜 축이나 수량 모자란 건 안 받네. 제대로 채워 주면 스탈러랑 기계 연구 문서 두 장 보내 주겠네."</li>
+  </HD_Quest_ToTolerance_2.questDescriptionRules.rulesStrings>
+  <HD_Quest_ToTolerance_2.root.objective>센트럴 철물상사 배달 지점에 캐러밴으로 동력축과 범용 기계 부품을 전달하십시오.</HD_Quest_ToTolerance_2.root.objective>
+
+  <HD_Quest_ToTolerance_3.questNameRules.rulesStrings>
+    <li>questName->보일러 강판</li>
+  </HD_Quest_ToTolerance_3.questNameRules.rulesStrings>
+  <HD_Quest_ToTolerance_3.questDescriptionRules.rulesStrings>
+    <li>questDescription->"철물상이네. 대형 증기 작업장에서 보일러 강판이랑 프레스 예비품 대량 주문이 들어왔는데 기존 납품처만으로는 이번 분기 물량을 못 맞추겠더군.\n\n[goodsList] 실어서 배달 지점에 전달해 주게. 꽤 무거우니 짐승 넉넉히 데리고 가고. 수량 정확히 맞춰 오면 스탈러랑 기계 연구 문서 세 장 확실히 챙겨 주지."</li>
+  </HD_Quest_ToTolerance_3.questDescriptionRules.rulesStrings>
+  <HD_Quest_ToTolerance_3.root.objective>센트럴 철물상사 배달 지점에 캐러밴으로 균일 압연 강판, 프레스 부품, 부품을 전달하십시오.</HD_Quest_ToTolerance_3.root.objective>
+
+  <HD_Quest_ShopFloor_1.questNameRules.rulesStrings>
+    <li>questName->총열 소재</li>
+  </HD_Quest_ShopFloor_1.questNameRules.rulesStrings>
+  <HD_Quest_ShopFloor_1.questDescriptionRules.rulesStrings>
+    <li>questDescription->"총기공이에요. 시험용 총열 깎느라 쓸 만한 강재 재고를 다 태웠는데, 앞쪽 영업부에서 재발주를 까먹었지 뭐예요.\n\n[goodsList] 구해서 표시된 지점에 좀 넘겨 주세요. 공방 멈추기 전에 맞춰 주시면 스탈러랑 제 작업대에 굴러다니던 기계 연구 문서 두 장 챙겨 드릴게요."</li>
+  </HD_Quest_ShopFloor_1.questDescriptionRules.rulesStrings>
+  <HD_Quest_ShopFloor_1.root.objective>휘트모어 배달 지점에 캐러밴으로 탄소강과 강철을 전달하십시오.</HD_Quest_ShopFloor_1.root.objective>
+
+  <HD_Quest_ShopFloor_2.questNameRules.rulesStrings>
+    <li>questName->프레스 예비품</li>
+  </HD_Quest_ShopFloor_2.questNameRules.rulesStrings>
+  <HD_Quest_ShopFloor_2.questDescriptionRules.rulesStrings>
+    <li>questDescription->"총기공이에요. 뒤쪽 공방 천장 동력축 하나가 결국 부러졌고, 프레스 금형도 자꾸 금이 가서 작업이 밀리고 있어요.\n\n[goodsList] 챙겨서 배달 지점에 넣어 주세요. 작업대 다시 세우면 스탈러랑 기계·산업공학 연구 문서 두 장 보내 드릴게요."</li>
+  </HD_Quest_ShopFloor_2.questDescriptionRules.rulesStrings>
+  <HD_Quest_ShopFloor_2.root.objective>휘트모어 배달 지점에 캐러밴으로 프레스 부품과 동력축을 전달하십시오.</HD_Quest_ShopFloor_2.root.objective>
+
+  <HD_Quest_ShopFloor_3.questNameRules.rulesStrings>
+    <li>questName->대량 치공구</li>
+  </HD_Quest_ShopFloor_3.questNameRules.rulesStrings>
+  <HD_Quest_ShopFloor_3.questDescriptionRules.rulesStrings>
+    <li>questDescription->"총기공이에요. 총몸 공차를 좀 더 빡빡하게 잡으려고 뒤쪽 공방 치공구랑 강판 재고를 싹 갈아엎는 중이에요.\n\n[goodsList] 실어서 표시된 지점에 전달해 주세요. 목록대로 다 채워 주시면 보수도 두둑하게 쳐 드리고 기계 연구 문서 세 장 같이 보내 드릴게요."</li>
+  </HD_Quest_ShopFloor_3.questDescriptionRules.rulesStrings>
+  <HD_Quest_ShopFloor_3.root.objective>휘트모어 배달 지점에 캐러밴으로 범용 기계 부품과 균일 압연 강판을 전달하십시오.</HD_Quest_ShopFloor_3.root.objective>
+
+  <HD_Quest_Redwood_1.questNameRules.rulesStrings>
+    <li>questName->원단 한 필</li>
+  </HD_Quest_Redwood_1.questNameRules.rulesStrings>
+  <HD_Quest_Redwood_1.questDescriptionRules.rulesStrings>
+    <li>questDescription->"레드우드 상회 로이 캠벨입니다. 새것만 찾는 손님은 다른 데로 가셔도 돼요. 여기 물건은 군수 창고에서 묵었던 게 반이지만, 바느질만 다시 잡아 놓으면 들판에서 굴러먹기엔 이만한 게 없습니다.\n\n수선 작업장에 댈 원단이랑 가죽이 떨어졌어요. [goodsList] 챙겨서 표시된 지점에 캐러밴으로 넘겨 주세요. 물기 없이 멀쩡한 걸로 주시면 스탈러랑 거래 신용 챙겨 드리죠."</li>
+  </HD_Quest_Redwood_1.questDescriptionRules.rulesStrings>
+  <HD_Quest_Redwood_1.root.objective>레드우드 상회 배달 지점에 캐러밴으로 천과 일반 가죽을 전달하십시오.</HD_Quest_Redwood_1.root.objective>
+
+  <HD_Quest_Redwood_2.questNameRules.rulesStrings>
+    <li>questName->창고 정리</li>
+  </HD_Quest_Redwood_2.questNameRules.rulesStrings>
+  <HD_Quest_Redwood_2.questDescriptionRules.rulesStrings>
+    <li>questDescription->"군장상이에요. 방독면이랑 모직 코트, 군장 벨트가 잔뜩 쌓인 구 군수 창고를 통째로 사들였는데, 자물쇠 따자마자 근처 약탈자 놈들이 냄새를 맡고 기웃거리네요.\n\n우리 일꾼들이 상자 다 빼낼 때까지 [durationDays]일간 무장한 사람 [colonistCount]명만 붙여 주세요. 팔레트에 손 못 대게 막아 주시면 보수랑 신용 두둑히 챙겨 드리죠."</li>
+  </HD_Quest_Redwood_2.questDescriptionRules.rulesStrings>
+  <HD_Quest_Redwood_2.root.objective>무장한 정착민 3명을 4일간 파병해 레드우드 불하 창고 반출 작업 중 약탈자 습격을 격퇴하십시오.</HD_Quest_Redwood_2.root.objective>
+
+  <HD_Quest_Redwood_3.questNameRules.rulesStrings>
+    <li>questName->동계 보급</li>
+  </HD_Quest_Redwood_3.questNameRules.rulesStrings>
+  <HD_Quest_Redwood_3.questDescriptionRules.rulesStrings>
+    <li>questDescription->"군장상이에요. 찬바람 불기 시작하니까 외곽 정착지마다 방한 코트랑 조끼 보강판 주문을 한꺼번에 밀어 넣네요.\n\n[goodsList] 챙겨서 배달 지점에 넣어 주세요. 동계 물량만 맞춰 주시면 스탈러랑 거래 신용은 물론이고, 옛날 장교 트렁크에서 나온 전술 교범도 한 부 챙겨 드릴게요."</li>
+  </HD_Quest_Redwood_3.questDescriptionRules.rulesStrings>
+  <HD_Quest_Redwood_3.root.objective>레드우드 상회 배달 지점에 캐러밴으로 천, 일반 가죽, 강철을 전달하십시오.</HD_Quest_Redwood_3.root.objective>
+
+  <HD_Quest_Redwood_Tainted.questNameRules.rulesStrings>
+    <li>questName->유품 수거</li>
+  </HD_Quest_Redwood_Tainted.questNameRules.rulesStrings>
+  <HD_Quest_Redwood_Tainted.questDescriptionRules.rulesStrings>
+    <li>questDescription->"군장상이에요. 개척지 사람들 반은 죽은 사람 입던 옷이라면 손사래를 치는데, 내 입장에선 오히려 고맙지 뭐예요. 삶고 빨아서 황동 단추 떼고 천 다시 재단해 놓으면 아무도 몰라보거든요.\n\n싸움 끝나고 굴러다니는 유품 의류 아무거나 [requiredCount]벌만 모아다 표시된 지점에 넘겨 주세요. 종류는 안 가려요. 넘겨 주시면 스탈러랑 거래 신용 챙겨 드리죠."</li>
+  </HD_Quest_Redwood_Tainted.questDescriptionRules.rulesStrings>
+  <HD_Quest_Redwood_Tainted.root.objective>아무 유품 의류 10벌을 모아 캐러밴으로 레드우드 상회 인도 지점에 전달하십시오.</HD_Quest_Redwood_Tainted.root.objective>
+
+  <HD_Quest_Redwood_M1Bulk.questNameRules.rulesStrings>
+    <li>questName->철모 대량 압연</li>
+  </HD_Quest_Redwood_M1Bulk.questNameRules.rulesStrings>
+  <HD_Quest_Redwood_M1Bulk.questDescriptionRules.rulesStrings>
+    <li>questDescription->"군장상이에요. 상업조합 민병대 쪽에서 [productLabel] [requiredCount]개 급행 주문이 들어왔는데, 내 뒤쪽 작업장엔 유압 프레스가 없거든요.\n\n재료값 부담 덜어 드리려고 [materialLabel] [materialCount]개를 헐값(편지함 확인)에 1회 넘겨 드릴게요. 프레스 물린 재봉대에서 깨끗한 철모 [requiredCount]개 찍어서 한꺼번에든 나눠서든 인도 지점에 넣어 주세요. 보수도 두둑하고 전술 교범도 한 부 챙겨 드리죠."</li>
+  </HD_Quest_Redwood_M1Bulk.questDescriptionRules.rulesStrings>
+  <HD_Quest_Redwood_M1Bulk.root.objective>필요 시 할인 강판을 구매해 M1 헬멧 50개를 제작하고 캐러밴으로 레드우드 상회에 납품하십시오.</HD_Quest_Redwood_M1Bulk.root.objective>
+</LanguageData>

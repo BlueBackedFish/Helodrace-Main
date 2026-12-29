@@ -1,0 +1,356 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <QuestScriptDef Name="HD_Quest_FrontierProgram_Education">
+    <defName>HD_Quest_FrontierProgram_Education</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>true</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>false</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->No Dozing Off</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"Kowalski, Pioneer. Half of you were asleep during the briefing, so I wrote this down and stuck it in your gear. Read it once.\n\nFirst, BTX. You know we don't last ten days without it. Don't burn the naphtha we packed—put it in storage and count heads. Set the 150 Sthaler aside too. That's for your telegraph line, and there's always somebody who spends it on day one. The Association caravans won't bother stopping if you look broke. And set up a desk. If you don't write down what's left to do, you'll swear later nobody told you.\n\nAbout the ten thousand you owe: finish the assignments and the Association clears it. Otherwise you pay it back yourselves."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_FrontierEducation">
+      <stage>Education</stage>
+      <btxPerHead>5</btxPerHead>
+      <desk>HD_QuestlineDesk</desk>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef Name="HD_Quest_FrontierProgram_OilInspection">
+    <defName>HD_Quest_FrontierProgram_OilInspection</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>true</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>false</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Something to Chew On</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"Finally got through. Thought you'd gone under. And drop Kowalski—everybody calls me the Straw Boss.\n\nLet's get the paperwork out of the way. To put you on the Association's books, you need an oil production inspection. I know you don't have a refinery, but the form doesn't ask for one. Work some of your naphtha into leather and make [sampleCount] dog chews. I'll send someone to pick them up, stamp the sheet, and send them right back. Better to learn how to make them anyway—the naphtha goes further that way than taking it straight."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_FrontierOilInspection">
+      <stage>OilInspection</stage>
+      <sample>HD_PlainDogChew</sample>
+      <count>4</count>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef Name="HD_Quest_FrontierProgram_CommLink">
+    <defName>HD_Quest_FrontierProgram_CommLink</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>true</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>false</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Anybody Out There</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"Good, you read the back. This is the part that matters. A settlement I can't reach doesn't exist on paper, and I can't send work to a place that isn't there.\n\nBuild a telegraph, then catch an Association trader and have them run the line. That's what the 150 Sthaler is for. If you can put together a radio instead, that works too.\n\nThat's all for the note. Once the line's up, I'll call in the rest."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_FrontierProgram">
+      <stage>CommLink</stage>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef Name="HD_Quest_FrontierProgram_FireMission">
+    <defName>HD_Quest_FrontierProgram_FireMission</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>true</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>false</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Bad Neighbors</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"[siteFactionName] set up camp near you, and it's getting in the way of people using that road. I'll put it down on paper as a settlement defense assessment.\n\nNo need to rush in shooting. Send someone with a radio, spot them, and call in a strike. Association guns or a contracted base, either works. If they've already packed up, drop a shell somewhere else—the form doesn't ask where it landed."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_FrontierFireMission">
+      <stage>FireMission</stage>
+      <sitePart>BanditCamp</sitePart>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef Name="HD_Quest_FrontierProgram_RefinedOrder">
+    <defName>HD_Quest_FrontierProgram_RefinedOrder</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>true</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>false</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Black Hands</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"You know Continental Petroleum. I put your name in with them—told them a new outfit out here is refining its own oil. If you haven't built the setup yet, better get started.\n\nThey want [orderValueSthaler] Sthaler worth of asphalt and naphtha, any mix. Call their caravan and sell it. You get the going rate plus [orderBonus] Sthaler once the order's done. Don't bother thanking me; I get my finder's fee from them."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_FrontierRefinedOrder">
+      <stage>RefinedOrder</stage>
+      <buyer>ContinentalPetroleum</buyer>
+      <goods>
+        <li>HD_Asphalt</li>
+        <li>HD_Naphtha</li>
+      </goods>
+      <value>600</value>
+      <bonus>72</bonus>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef Name="HD_Quest_FrontierProgram_Gunsmith">
+    <defName>HD_Quest_FrontierProgram_Gunsmith</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>true</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>false</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Shavings on the Floor</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"There's a workshop certification I have to sign off on—a settlement turns out a proper machined gun, I stamp the form. I'm short a few stamps this month, so you're up.\n\nNothing you filed together on the porch. It has to come off a bench hooked up to real machines, a lathe or a mill. One gun is enough. Turn out something I can show Whitmore and I'll have more work for you."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_FrontierProgram">
+      <stage>Gunsmith</stage>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef Name="HD_Quest_FrontierProgram_Courier">
+    <defName>HD_Quest_FrontierProgram_Courier</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>true</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>false</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->No Questions Asked</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"I've got a parcel for the Association—[parcelList]. I'll have somebody drop it at your gate, and you haul it the rest of the way to any Mercantile Association settlement. That's what the paperwork says, so don't ask why it isn't going straight there.\n\nPack enough food for the road and leave somebody to mind the house. Deliver it intact and I'll log it toward your charter review."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_FrontierCourier">
+      <stage>Courier</stage>
+      <parcelDef>MedicineIndustrial</parcelDef>
+      <parcelCount>20</parcelCount>
+      <rewardSilver>60</rewardSilver>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef Name="HD_Quest_FrontierProgram_Survey">
+    <defName>HD_Quest_FrontierProgram_Survey</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>true</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>false</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Survey Stakes</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"The Association's mapmakers have two blank spots near your tract—[siteCount] survey sites I marked on your map. Send a caravan out to both, drive the stakes, and log the ground readings.\n\nEasy work if you pack rations. Bring the notes back and it counts as a field record for your charter."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_FrontierSurvey">
+      <stage>Survey</stage>
+      <siteCount>2</siteCount>
+      <tileDistance>3~7</tileDistance>
+      <rewardSilver>70</rewardSilver>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef Name="HD_Quest_FrontierProgram_RelayRepair">
+    <defName>HD_Quest_FrontierProgram_RelayRepair</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>true</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>false</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Downed Line</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"A telegraph relay post down the road from you went dead last week, and my line crew is tied up on the main trunk.\n\nLoad [materialsList] onto a caravan, ride out to the post, and patch the relay back together. Keeps the frontier lines humming and puts another stamp on your charter file."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_FrontierRelayRepair">
+      <stage>RelayRepair</stage>
+      <requiredMaterials>
+        <li>
+          <thingDef>ComponentIndustrial</thingDef>
+          <count>4</count>
+        </li>
+        <li>
+          <thingDef>Steel</thingDef>
+          <count>30</count>
+        </li>
+      </requiredMaterials>
+      <tileDistance>3~8</tileDistance>
+      <rewardSilver>80</rewardSilver>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef Name="HD_Quest_FrontierProgram_Inspection">
+    <defName>HD_Quest_FrontierProgram_Inspection</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <autoAccept>true</autoAccept>
+    <affectedByPoints>false</affectedByPoints>
+    <sendAvailableLetter>false</sendAvailableLetter>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->The Inspectors</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->"Your file has enough stamps to go upstairs. The Mercantile Association is sending [inspectorCount] inspectors to walk your settlement for [visitDays] days and sign off on the final paperwork.\n\nKeep them fed and let them look around until they head back. That's the last step—once they file their report, the charter is yours and the ten-thousand-Sthaler debt is gone."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_FrontierInspection">
+      <stage>Inspection</stage>
+      <visitDays>2</visitDays>
+      <inspectorCount>2</inspectorCount>
+    </root>
+  </QuestScriptDef>
+
+  <!-- The Great War veterans, who would have failed the physical and were put on the list by an officer. Same names and
+       order as above; the scenario part's variant picks these. -->
+  <QuestScriptDef ParentName="HD_Quest_FrontierProgram_Education">
+    <defName>HD_Quest_FrontierProgram_Education_Veterans</defName>
+    <questDescriptionRules Inherit="False">
+      <rulesStrings>
+        <li>questDescription->"Kowalski, Pioneer. This program only takes people in their twenties with nothing wrong with them, and on paper you somehow passed. Looks like an officer friend worked over your physicals.\n\nFirst, BTX. Nobody here rations it out for you like the army did, so put the dog chews in storage and count heads—ten days without and you're done. Same for the benzedrine; I don't care who takes it, just keep track of what's left. Keep 150 Sthaler untouched for the telegraph line, and the Association caravans won't stop if you look broke anyway. Put up a desk too. You've stood around maps before, so I'll keep that short.\n\nYou owe ten thousand like everyone else. Finish the assignments and the Association clears it, or pay it back yourselves. Better to get it done before anyone takes a second look at those physicals."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_FrontierEducation">
+      <btxPerHead>4</btxPerHead>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef ParentName="HD_Quest_FrontierProgram_CommLink">
+    <defName>HD_Quest_FrontierProgram_CommLink_Veterans</defName>
+    <questDescriptionRules Inherit="False">
+      <rulesStrings>
+        <li>questDescription->"Good, you read the back. You know what happens to a unit that drops off the net, so I'll keep it brief. Out here they just strike you off the books, and you don't want anyone digging into your paperwork.\n\nBuild a telegraph and have an Association trader run the line with the 150 Sthaler. If one of you was in signals and can get a radio going, even faster.\n\nThat's all for paper. We'll talk about the list once the line's up. Get rid of this note when you're done."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+  </QuestScriptDef>
+
+  <QuestScriptDef ParentName="HD_Quest_FrontierProgram_OilInspection">
+    <defName>HD_Quest_FrontierProgram_OilInspection_Veterans</defName>
+    <questDescriptionRules Inherit="False">
+      <rulesStrings>
+        <li>questDescription->"Finally got through. Drop Kowalski—everybody calls me the Straw Boss. Now listen, because none of this goes on paper.\n\nAll five of your physicals were forged in the same handwriting with bogus stamp dates. Some colonel fudged the paperwork to get you through and dumped the mess on my desk. The Association wanted a re-exam, so I steered them onto an oil production inspection instead—they check the sample, not the people. Set aside [sampleCount] of the dog chews you brought. I'll send someone to collect them, stamp the form, and send them right back.\n\nLearn how to make them too. Just naphtha and leather. There's no supply depot behind you anymore, and your stock won't last."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_FrontierOilInspection">
+      <count>8</count>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef ParentName="HD_Quest_FrontierProgram_RefinedOrder">
+    <defName>HD_Quest_FrontierProgram_RefinedOrder_Veterans</defName>
+    <questDescriptionRules Inherit="False">
+      <rulesStrings>
+        <li>questDescription->"You know Continental Petroleum. I told them you're army hands who refined fuel all through the war. No idea if any of you actually did, so figure it out.\n\nThey put in a big order—[orderValueSthaler] Sthaler worth of asphalt and naphtha, any mix. Call their caravan and sell it. Going rate plus [orderBonus] Sthaler when you fill it. As long as the oil's good, they don't care who you are."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Helodrace.Questlines.QuestNode_Root_FrontierRefinedOrder">
+      <value>900</value>
+      <bonus>108</bonus>
+    </root>
+  </QuestScriptDef>
+
+  <QuestScriptDef ParentName="HD_Quest_FrontierProgram_Gunsmith">
+    <defName>HD_Quest_FrontierProgram_Gunsmith_Veterans</defName>
+    <questDescriptionRules Inherit="False">
+      <rulesStrings>
+        <li>questDescription->"There's a workshop certification I have to sign off on—a settlement turns out a proper machined gun, I stamp the form. You've handled more guns than I have, sure, but shooting one isn't the same as making one.\n\nAnything patched up with a file like in a dugout won't pass. It has to come off a bench hooked up to real machines, a lathe or a mill. One gun is enough. Make something I can show Whitmore and I'll have more work for you."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+  </QuestScriptDef>
+
+  <QuestScriptDef ParentName="HD_Quest_FrontierProgram_FireMission">
+    <defName>HD_Quest_FrontierProgram_FireMission_Veterans</defName>
+    <questDescriptionRules Inherit="False">
+      <rulesStrings>
+        <li>questDescription->"[siteFactionName] set up camp near you, and it's making trouble for people on that road. I'll put it down as a settlement defense assessment.\n\nNo need to walk you through this one. Send someone with a radio, spot them, and call in a strike. Association guns or a contracted base, either works. If they've already cleared out, drop a shell somewhere else—the form doesn't ask where it landed."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+  </QuestScriptDef>
+
+  <QuestScriptDef ParentName="HD_Quest_FrontierProgram_Courier">
+    <defName>HD_Quest_FrontierProgram_Courier_Veterans</defName>
+    <questDescriptionRules Inherit="False">
+      <rulesStrings>
+        <li>questDescription->"I've got a parcel for the Association—[parcelList]. I'll have somebody drop it at your gate, and you haul it the rest of the way to any Mercantile Association settlement. Don't ask why it isn't going straight there—you've got things you'd rather I didn't ask, too.\n\nSend whoever still walks best, pack rations, and leave somebody at home. Deliver it intact and I'll log it toward your charter review."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+  </QuestScriptDef>
+
+  <QuestScriptDef ParentName="HD_Quest_FrontierProgram_Survey">
+    <defName>HD_Quest_FrontierProgram_Survey_Veterans</defName>
+    <questDescriptionRules Inherit="False">
+      <rulesStrings>
+        <li>questDescription->"The Association's mapmakers left [siteCount] blank patches near your tract. Send a caravan out to both points, drive the stakes, and log the readings.\n\nNo marching orders, just a quiet walk with a compass. Bring the numbers back and it goes straight onto your charter sheet."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+  </QuestScriptDef>
+
+  <QuestScriptDef ParentName="HD_Quest_FrontierProgram_RelayRepair">
+    <defName>HD_Quest_FrontierProgram_RelayRepair_Veterans</defName>
+    <questDescriptionRules Inherit="False">
+      <rulesStrings>
+        <li>questDescription->"A telegraph relay post down the road went silent, and my line crew is busy elsewhere. If you've got a former signalman among you, this'll take ten minutes.\n\nPack [materialsList], ride out to the post, and get the line back up. Counts toward your final charter review."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+  </QuestScriptDef>
+
+  <QuestScriptDef ParentName="HD_Quest_FrontierProgram_Inspection">
+    <defName>HD_Quest_FrontierProgram_Inspection_Veterans</defName>
+    <questDescriptionRules Inherit="False">
+      <rulesStrings>
+        <li>questDescription->"Your file has enough stamps to close out. The Association is sending [inspectorCount] inspectors to walk your settlement for [visitDays] days and sign the final sheet.\n\nThey're only here to check the buildings and ledger, not your old physicals. Keep them fed and let them look around until they leave. Last step—once their report goes in, the debt's cleared and your names go down to the archive with the charter. Tell your colonel we're square."</li>
+      </rulesStrings>
+    </questDescriptionRules>
+  </QuestScriptDef>
+</Defs>

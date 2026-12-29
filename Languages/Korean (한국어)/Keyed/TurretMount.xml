@@ -7,7 +7,7 @@
   <HD_TurretMount_RelayingInspect>들고 돌리는 중: {0}° 남음, 짐이 가벼운 보통 작업자 1명 기준 약 {1} 남음.</HD_TurretMount_RelayingInspect>
   <HD_TurretMount_Lifted>거치대를 들어 올려 방향을 조정하는 중입니다.</HD_TurretMount_Lifted>
   <HD_TurretMount_FreeTraverse>자유 선회</HD_TurretMount_FreeTraverse>
-  <HD_TurretMount_FreeTraverseDesc>선회 장치를 풀고 총을 360° 자유롭게 돌립니다. 자유 선회 중에는 명중률이 {0}로 떨어집니다. 전환에는 {1}이 걸리며 그동안 사격할 수 없습니다.</HD_TurretMount_FreeTraverseDesc>
+  <HD_TurretMount_FreeTraverseDesc>선회 장치를 풀고 총을 360° 자유롭게 돌립니다. 자유 선회 중에는 명중률이 {0}로 떨어집니다. 전환에는 {1} 걸리며 그동안 사격할 수 없습니다.</HD_TurretMount_FreeTraverseDesc>
   <HD_TurretMount_Switching>선회 방식 전환 중.</HD_TurretMount_Switching>
   <HD_TurretMount_ModeFree>선회: 자유 (360°)</HD_TurretMount_ModeFree>
   <HD_TurretMount_ModeFixed>선회: 선회 장치 고정</HD_TurretMount_ModeFixed>

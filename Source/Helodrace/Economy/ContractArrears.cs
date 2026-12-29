@@ -29,6 +29,14 @@ namespace Helodrace.Economy
             float charge = loan ? LoanFinancialCharge(loanCreditUsed) : ForwardBaseFinancialPenalty;
             float change = financial?.Adjust(provider, -charge) ?? 0f;
             entry.FinancialPenalty = change < 0f ? -change : 0f;
+            if (loan)
+            {
+                GameComponent_CompanyRelations.Current?.AdjustActivityTrust(TelegraphCompany.NationalIndustrialCredit, CompanyTrustRules.LoanOverduePenalty);
+            }
+            else
+            {
+                GameComponent_CompanyRelations.Current?.AdjustActivityTrust(TelegraphCompanies.ForwardBaseCompany(provider.def.defName), CompanyTrustRules.ForwardBaseArrearsPenalty);
+            }
             return true;
         }
     }

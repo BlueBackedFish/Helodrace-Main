@@ -59,11 +59,11 @@
   <HD_Raven_Recall_Desc>RQ-11을 조종자에게 되돌립니다. 조종자가 받아 듭니다.</HD_Raven_Recall_Desc>
   <HD_Raven_BatteryFlat>RQ-11 레이븐의 배터리가 다 닳았습니다. 활공하며 내려옵니다.</HD_Raven_BatteryFlat>
   <HD_Mq1_Hellfire_Label>헬파이어 ({0})</HD_Mq1_Hellfire_Label>
-  <HD_Mq1_Hellfire_Desc>표적에 AGM-114 헬파이어를 쏩니다. 드론이 방향을 잡고, 표적이 앞쪽 {0}–{1}칸 거리에 들어오면 발사합니다. 레이저 점이나 그 바로 옆을 고르면 그 점이 가리키는 대상을 공격합니다. 이때 AGM-114K는 지상 레이저를 따라가므로, 점이 유지되는 동안에는 MQ-1을 잃어도 계속 유도됩니다.</HD_Mq1_Hellfire_Desc>
+  <HD_Mq1_Hellfire_Desc>표적에 AGM-114 헬파이어를 쏩니다. 드론이 방향을 잡고, 표적이 앞쪽 {0}–{1}칸 거리에 들어오면 발사합니다. 레이저 점이나 그 바로 옆을 고르면 그 점이 가리키는 대상을 공격합니다. 이때 AGM-114K는 지상 레이저를 따라가므로, 점이 유지되는 동안에는 MQ-1C를 잃어도 계속 유도됩니다.</HD_Mq1_Hellfire_Desc>
   <HD_Mq1_NoHellfire>남은 헬파이어 미사일이 없습니다.</HD_Mq1_NoHellfire>
   <HD_Mq1_Hellfires>헬파이어 레일: {0}</HD_Mq1_Hellfires>
   <HD_Mq1_Return_Label>귀환·착륙</HD_Mq1_Return_Label>
-  <HD_Mq1_Return_Desc>MQ-1을 주기 자리로 되돌려 방향을 맞추고 그 자리에 착륙시킵니다. 다른 맵 위에 있으면 먼저 월드를 건너 돌아옵니다.</HD_Mq1_Return_Desc>
+  <HD_Mq1_Return_Desc>MQ-1C를 주기 자리로 되돌려 방향을 맞추고 그 자리에 착륙시킵니다. 다른 맵 위에 있으면 먼저 월드를 건너 돌아옵니다.</HD_Mq1_Return_Desc>
   <HD_Mq1_EnduranceOut>MQ-1C 그레이 이글의 연료가 부족해 착륙하러 돌아갑니다.</HD_Mq1_EnduranceOut>
   <HD_FpvModule_None>모듈 없음</HD_FpvModule_None>
   <HD_FpvModule_Heat>대전차고폭(HEAT)</HD_FpvModule_Heat>
@@ -77,7 +77,7 @@
   <HD_FpvModule_NoneNearby>{1}칸 안에 {0} 모듈이 없습니다.</HD_FpvModule_NoneNearby>
   <HD_FpvFiber_Fit_Label>광섬유 통 달기</HD_FpvFiber_Fit_Label>
   <HD_FpvFiber_Remove_Label>광섬유 통 떼기</HD_FpvFiber_Remove_Label>
-  <HD_FpvFiber_Desc>{0}칸 안에 놓인 광섬유 통을 달거나 뗍니다. 드론은 나는 길을 따라 뒤로 가는 유리 실을 풀어 놓으며, 광섬유는 비행할 때마다 소모됩니다. 광섬유를 풀어 놓은 드론은 장거리 정찰을 갈 수 없습니다.</HD_FpvFiber_Desc>
+  <HD_FpvFiber_Desc>{0}칸 안에 놓인 광섬유 통을 달거나 뗍니다. 드론은 날아간 길을 따라 뒤로 유리 실을 풀어 놓으며, 광섬유는 비행할 때마다 소모됩니다. 광섬유를 단 드론은 원정을 갈 수 없습니다.</HD_FpvFiber_Desc>
   <HD_FpvFiber_None>{0}칸 안에 광섬유 통이 없습니다.</HD_FpvFiber_None>
   <HD_FpvDrop_Load_Label>박격포탄 장전</HD_FpvDrop_Load_Label>
   <HD_FpvDrop_Load_Desc>{0}칸 안에 놓인 폭약이나 가스를 채운 40–60mm 탄(60mm 박격포탄, 40mm 유탄) 한 발을 투하 장치에 겁니다.</HD_FpvDrop_Load_Desc>
@@ -99,12 +99,12 @@
   <HD_FpvLaunch_Fiber_Skip>통 없이 날리기</HD_FpvLaunch_Fiber_Skip>
   <HD_FpvLaunch_Failed>드론을 띄우지 못했습니다. 부품이 더는 소지품에 없습니다.</HD_FpvLaunch_Failed>
   <HD_CaravanDrone_Label>드론 발진</HD_CaravanDrone_Label>
-  <HD_CaravanDrone_Desc>이동대원이 가진 RQ-11 레이븐이나 포장된 FPV 드론을, 이동대 타일과 바로 맞닿은 타일의 장소로 원정 보냅니다. 이미 열린 지도이거나, 도착하면 지도를 여는 장소·적대 정착지여야 합니다. 타일당 {0}으로 월드를 건너 그 지도 위를 날고, 회수하면 이동대로 돌아옵니다. FPV 드론은 그 대원이 가진 모듈에서 고릅니다. 드론이 나가 있는 동안 이동대는 움직일 수 없고, 드론을 기다렸다가 다시 싣습니다.</HD_CaravanDrone_Desc>
-  <HD_CaravanDrone_None>RQ-11 레이븐이나 포장된 FPV 드론을 가진 이동대원이 없습니다.</HD_CaravanDrone_None>
-  <HD_CaravanDrone_Away>드론이 나가 있습니다. 이동대가 드론을 기다립니다.</HD_CaravanDrone_Away>
+  <HD_CaravanDrone_Desc>캐러밴 인원이 가진 RQ-11 레이븐이나 포장된 FPV 드론을, 캐러밴 타일과 바로 맞닿은 타일의 장소로 원정 보냅니다. 이미 열린 맵이거나, 도착하면 맵을 여는 장소·적대 정착지여야 합니다. 타일당 {0}으로 월드를 건너 그 맵 위를 날고, 회수하면 캐러밴으로 돌아옵니다. FPV 드론은 그 대원이 가진 모듈에서 고릅니다. 드론이 나가 있는 동안 캐러밴은 움직일 수 없고, 드론을 기다렸다가 다시 싣습니다.</HD_CaravanDrone_Desc>
+  <HD_CaravanDrone_None>RQ-11 레이븐이나 포장된 FPV 드론을 가진 캐러밴 인원이 없습니다.</HD_CaravanDrone_None>
+  <HD_CaravanDrone_Away>드론이 나가 있습니다. 캐러밴이 드론을 기다립니다.</HD_CaravanDrone_Away>
   <HD_CaravanDrone_Option>{0} ({1})</HD_CaravanDrone_Option>
   <HD_CaravanDrone_Failed>드론을 발진시키지 못했습니다.</HD_CaravanDrone_Failed>
-  <HD_CaravanDrone_Waiting>드론이 나가 있는 동안 이동대는 움직일 수 없습니다.</HD_CaravanDrone_Waiting>
+  <HD_CaravanDrone_Waiting>드론이 나가 있는 동안 캐러밴은 움직일 수 없습니다.</HD_CaravanDrone_Waiting>
   <HD_Expedition_NotAdjacent>바로 맞닿은 타일의 장소로만 날아갈 수 있습니다.</HD_Expedition_NotAdjacent>
   <HD_Expedition_Departed>{0}이(가) {1}(으)로 날아갑니다. 비행 시간: {2}.</HD_Expedition_Departed>
   <HD_Expedition_Arrived>{0}이(가) {1} 위에 도착했습니다.</HD_Expedition_Arrived>
@@ -114,16 +114,16 @@
   <HD_Expedition_HomeGone>{0}이(가) 돌아올 곳이 없어 사라졌습니다.</HD_Expedition_HomeGone>
   <HD_Expedition_Lost>{0}이(가) 가는 도중 동력이 떨어져 사라졌습니다.</HD_Expedition_Lost>
   <HD_Expedition_EnduranceOut>{0}의 동력이 얼마 남지 않아 돌아갑니다.</HD_Expedition_EnduranceOut>
-  <HD_SmallDrone_Expedition_Desc>이 지도와 바로 맞닿은 타일의 장소로 드론을 보냅니다. 이미 열린 지도(이동대의 조우 지도 등)이거나, 도착하면 지도를 여는 장소·적대 정착지여야 합니다. 지도 가장자리 밖으로 날아가 타일당 {0}으로 월드를 건너고, 닿은 지도의 중앙 위를 돌거나 정지 비행합니다. 가는 길과 그곳에서 {1}, 돌아오는 길에 쓸 배터리가 필요합니다. 그곳에서 회수하면 발진한 자리로 돌아갑니다.</HD_SmallDrone_Expedition_Desc>
-  <HD_FpvDrone_Expedition_Fiber>광섬유를 풀어 놓고 있는 드론은 지도 밖으로 나갈 수 없습니다.</HD_FpvDrone_Expedition_Fiber>
+  <HD_SmallDrone_Expedition_Desc>이 맵과 바로 맞닿은 타일의 장소로 드론을 보냅니다. 이미 열린 맵(캐러밴의 조우 맵 등)이거나, 도착하면 맵을 여는 장소·적대 정착지여야 합니다. 맵 가장자리 밖으로 날아가 타일당 {0}으로 월드를 건너고, 닿은 맵의 중앙 위를 돌거나 정지 비행합니다. 가는 길과 그곳에서 {1}, 돌아오는 길에 쓸 배터리가 필요합니다. 그곳에서 회수하면 발진한 자리로 돌아갑니다.</HD_SmallDrone_Expedition_Desc>
+  <HD_FpvDrone_Expedition_Fiber>광섬유를 풀어 놓고 있는 드론은 맵 밖으로 나갈 수 없습니다.</HD_FpvDrone_Expedition_Fiber>
   <HD_Drone_Find_Label>{0} 찾기</HD_Drone_Find_Label>
-  <HD_Drone_Find_Desc>이 태블릿으로 던진 드론이 있는 곳(다른 지도 위나 월드)으로 화면을 옮깁니다. 드론 명령은 그곳에서 쓸 수 있습니다.</HD_Drone_Find_Desc>
+  <HD_Drone_Find_Desc>이 태블릿으로 던진 드론이 있는 곳(다른 맵 위나 월드)으로 화면을 옮깁니다. 드론 명령은 그곳에서 쓸 수 있습니다.</HD_Drone_Find_Desc>
   <HD_Mq1_TakeOff_Label>이륙</HD_Mq1_TakeOff_Label>
   <HD_Mq1_TakeOff_Desc>기체가 향한 방향으로 이륙하고 돌 지점을 고릅니다. 실은 연료: 비행 {0}.</HD_Mq1_TakeOff_Desc>
-  <HD_Mq1_NoComputer>조종하려면 이 지도에 전력이 들어온 컴퓨터가 있어야 합니다.</HD_Mq1_NoComputer>
+  <HD_Mq1_NoComputer>조종하려면 이 맵에 전력이 들어온 컴퓨터가 있어야 합니다.</HD_Mq1_NoComputer>
   <HD_Mq1_NoFuel>비행할 연료가 부족합니다.</HD_Mq1_NoFuel>
   <HD_Mq1_LoadHellfire_Label>헬파이어 장착 ({0}/{1})</HD_Mq1_LoadHellfire_Label>
-  <HD_Mq1_LoadHellfire_Desc>헬파이어 종류를 고르고, {0}칸 안에 놓인 그 미사일을 빈 날개 레일에 최대 {1}발까지 답니다. AGM-114K는 레이저를 따라갑니다. MQ-1 자체 레이저라면 명중할 때까지 기체가 떠 있어야 하고, 발사 표적으로 고른 지상 레이저 점이라면 그 점이 유지되어야 합니다. AGM-114L은 자체 레이더로 쏜 뒤에는 아무것도 필요 없습니다. 단 순서대로 발사합니다.</HD_Mq1_LoadHellfire_Desc>
+  <HD_Mq1_LoadHellfire_Desc>헬파이어 종류를 고르고, {0}칸 안에 놓인 그 미사일을 빈 날개 레일에 최대 {1}발까지 답니다. AGM-114K는 레이저를 따라갑니다. MQ-1C 자체 레이저라면 명중할 때까지 기체가 떠 있어야 하고, 발사 표적으로 고른 지상 레이저 점이라면 그 점이 유지되어야 합니다. AGM-114L은 자체 레이더로 쏜 뒤에는 아무것도 필요 없습니다. 레일에 단 순서대로 발사합니다.</HD_Mq1_LoadHellfire_Desc>
   <HD_Mq1_HellfireOption>{0} (근처 {1}개)</HD_Mq1_HellfireOption>
   <HD_Mq1_HellfireFull>네 레일에 모두 달려 있습니다.</HD_Mq1_HellfireFull>
   <HD_Mq1_UnloadHellfire_Label>헬파이어 내리기</HD_Mq1_UnloadHellfire_Label>
@@ -131,17 +131,17 @@
   <HD_Mq1_NoHellfireNearby>{0}칸 안에 헬파이어 미사일이 없습니다.</HD_Mq1_NoHellfireNearby>
   <HD_Mq1_Lost>MQ-1C 그레이 이글이 공중에서 연료가 떨어져 추락했습니다.</HD_Mq1_Lost>
   <HD_Mq1_Expedition_Label>원정</HD_Mq1_Expedition_Label>
-  <HD_Mq1_Expedition_Desc>MQ-1을 월드의 다른 곳으로 보냅니다. 다른 정착지나 이동대의 조우처럼 이미 열린 맵, 또는 이동대보다 먼저 도착해 맵을 여는 장소·적대 정착지를 고를 수 있습니다. 맵 가장자리 밖으로 나가 타일당 {0}에 월드를 건너고, 도착한 맵의 중앙을 돕니다. 가는 길, 표적 위 1시간, 돌아오는 길에 드는 연료가 있어야 하며 계속 본거지의 컴퓨터로 조종합니다. 본거지 정착지를 고르면 돌아옵니다.</HD_Mq1_Expedition_Desc>
+  <HD_Mq1_Expedition_Desc>MQ-1C를 월드의 다른 곳으로 보냅니다. 다른 정착지나 캐러밴의 조우처럼 이미 열린 맵, 또는 캐러밴보다 먼저 도착해 맵을 여는 장소·적대 정착지를 고를 수 있습니다. 맵 가장자리 밖으로 나가 타일당 {0}에 월드를 건너고, 도착한 맵의 중앙을 돕니다. 가는 길, 표적 위 1시간, 돌아오는 길에 드는 연료가 있어야 하며 계속 본거지의 컴퓨터로 조종합니다. 본거지 정착지를 고르면 돌아옵니다.</HD_Mq1_Expedition_Desc>
   <HD_Mq1_Expedition_NoTarget>같은 층의 정착지, 열린 맵, 장소, 적대 정착지를 고르십시오.</HD_Mq1_Expedition_NoTarget>
-  <HD_Mq1_Expedition_Here>기체가 이미 이 지도 위에 있습니다.</HD_Mq1_Expedition_Here>
+  <HD_Mq1_Expedition_Here>기체가 이미 이 맵 위에 있습니다.</HD_Mq1_Expedition_Here>
   <HD_Mq1_Expedition_NoMap>이곳에는 날아 들어갈 맵이 없습니다.</HD_Mq1_Expedition_NoMap>
   <HD_Mq1_Expedition_OutOfRange>거리가 너무 멉니다: 비행 {0} 필요, 남은 연료 {1}.</HD_Mq1_Expedition_OutOfRange>
   <HD_Mq1_Expedition_EnterOpen>열린 맵으로 들어갑니다</HD_Mq1_Expedition_EnterOpen>
   <HD_Mq1_Expedition_Preload>도착하면 맵을 엽니다</HD_Mq1_Expedition_Preload>
   <HD_Mq1_Expedition_Flight>비행: {0} (남은 연료 {1})</HD_Mq1_Expedition_Flight>
   <HD_Mq1_Expedition_Inspect>{0}(으)로 비행 중: {1} 남음</HD_Mq1_Expedition_Inspect>
-  <HD_Mq1_ShowAway_Label>MQ-1 찾기</HD_Mq1_ShowAway_Label>
-  <HD_Mq1_ShowAway_Desc>이 통제소의 MQ-1을 지금 있는 곳(다른 맵 위나 월드)에서 선택합니다. 명령은 그곳에 있습니다.</HD_Mq1_ShowAway_Desc>
+  <HD_Mq1_ShowAway_Label>MQ-1C 찾기</HD_Mq1_ShowAway_Label>
+  <HD_Mq1_ShowAway_Desc>이 통제소의 MQ-1C를 지금 있는 곳(다른 맵 위나 월드)에서 선택합니다. 명령은 그곳에 있습니다.</HD_Mq1_ShowAway_Desc>
   <HD_Laser_Designate_Label>레이저 조사</HD_Laser_Designate_Label>
   <HD_Laser_Designate_Desc>시야 안의 사람, 물체, 칸에 레이저 표적지시기의 점을 맞춰 둡니다. 시야에서 놓치거나 다른 명령을 받을 때까지 유지합니다. 레이저 유도 근접항공지원과 AGM-114K 헬파이어가 이 점을 공격합니다.</HD_Laser_Designate_Desc>
   <HD_Laser_Stop_Label>레이저 조사 중지</HD_Laser_Stop_Label>
@@ -149,7 +149,7 @@
   <HD_Laser_NoSight>레이저 표적지시기를 가진 선택한 정착민 중 그 표적이 보이는 정착민이 없습니다.</HD_Laser_NoSight>
   <HD_Laser_Lost>{0}이(가) 레이저 점을 놓쳤습니다.</HD_Laser_Lost>
   <HD_Acquire_Label>표적 획득</HD_Acquire_Label>
-  <HD_Acquire_Desc>포를 위해 지점을 측정합니다. 작업자가 4초 동안 측정하면 그 지점이 하루 동안 획득됩니다. 그 지점에서 {1}칸 안을 노린 박격포·포병 사격은 사수의 조준 능력과 상관없이 산포가 지점에서는 35%, {1}칸에서는 70%로 줄고, 측정이 고정한 위치를 기준으로 떨어집니다. 측정 품질은 장비와 작업자에 따라 달라집니다. 이 장비의 최고 품질은 {2}이며, 작업자의 사격 기술에 따라 60%–100%로, 시야에 따라 더 낮아집니다. 품질이 떨어진 만큼 실제 위치가 고른 지점에서 최대 {3}칸 × 손실만큼 벗어나며, 그 방향은 측정할 때 무작위로 하나로 정해집니다. 거리: {0}.</HD_Acquire_Desc>
+  <HD_Acquire_Desc>포를 위해 지점을 측정합니다. 작업자가 4초 동안 측정하면 그 지점이 하루 동안 획득됩니다. 그 지점에서 {1}칸 안을 노린 박격포·포병 사격은 사수의 조준 능력과 상관없이 산포가 지점에서는 35%, {1}칸에서는 70%로 줄고, 측정이 고정한 위치를 기준으로 떨어집니다. 측정 품질은 장비와 작업자에 따라 달라집니다. 이 장비의 최고 품질은 {2}입니다. 작업자의 사격 기술에 따라 60%–100%로, 시야에 따라 더 낮아집니다. 품질이 떨어진 만큼 실제 위치가 고른 지점에서 최대 {3}칸 × 손실만큼 벗어나며, 그 방향은 측정할 때 무작위로 하나로 정해집니다. 거리: {0}.</HD_Acquire_Desc>
   <HD_Acquire_RangeUnlimited>제한 없음</HD_Acquire_RangeUnlimited>
   <HD_Acquire_RangeCells>장비에서 {0}칸</HD_Acquire_RangeCells>
   <HD_Acquire_OperatorOption>{0}: 품질 {1}</HD_Acquire_OperatorOption>
@@ -160,7 +160,7 @@
   <HD_Acquire_OutOfRange>장비에서 {0}칸보다 멉니다.</HD_Acquire_OutOfRange>
   <HD_Acquire_DroneNotReady>지금은 드론으로 관측할 수 없습니다.</HD_Acquire_DroneNotReady>
   <HD_Acquire_CannotReachStation>지상 통제 컴퓨터에 갈 수 없습니다.</HD_Acquire_CannotReachStation>
-  <HD_Acquire_NoStation>MQ-1의 본거지 맵에 전력이 들어온 지상 통제 컴퓨터가 있어야 합니다.</HD_Acquire_NoStation>
+  <HD_Acquire_NoStation>MQ-1C의 본거지 맵에 전력이 들어온 지상 통제 컴퓨터가 있어야 합니다.</HD_Acquire_NoStation>
   <HD_Acquire_Failed>{0}이(가) 표적 획득을 마치지 못했습니다: {1}</HD_Acquire_Failed>
   <HD_Acquire_Done>{0}이(가) 표적을 획득했습니다. 품질: {1}.</HD_Acquire_Done>
   <!-- CQ-10B 스노우구스 -->
