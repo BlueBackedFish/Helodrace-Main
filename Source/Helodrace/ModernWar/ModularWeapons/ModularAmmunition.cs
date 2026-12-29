@@ -18,6 +18,8 @@ namespace Helodrace.ModernWar
         public string feedingRoundTexPath;
         public ModularWeaponInternalStats internalStats;
 
+        public CompProperties_ModularAmmunition() => compClass = typeof(CompModularAmmunition);
+
         public override IEnumerable<string> ConfigErrors(ThingDef parentDef)
         {
             foreach (string error in base.ConfigErrors(parentDef)) yield return error;
@@ -31,5 +33,13 @@ namespace Helodrace.ModernWar
             if (internalStats.mechanicalPrecision != 0f)
                 yield return parentDef.defName + " must author cartridge precision with ammunitionPrecisionFactor, not mechanicalPrecision.";
         }
+    }
+
+    /// <summary>
+    /// Carries nothing itself; the data is in the properties. A comp the engine can create has to exist, because
+    /// an item whose comp list ends up empty throws in ThingWithComps.GetComp while it is being made.
+    /// </summary>
+    public sealed class CompModularAmmunition : ThingComp
+    {
     }
 }
