@@ -1,0 +1,55 @@
+{
+  "weapon": "HiPower",
+  "source": "ArtSource/HiPowerVector/hipower.svg",
+  "canvas_px": [
+    680,
+    506
+  ],
+  "scale_px_per_cm": 24.04592,
+  "picatinny_pitch_px": 24.0,
+  "reference": {
+    "overall_length": {
+      "cm": 19.92
+    },
+    "source": "WOG model browning_hp scaled to the published size of the gun (197 mm long without the hammer spur, 127 mm high)"
+  },
+  "legacyScale": null,
+  "parts": {
+    "g_hipower_recoil_guide": {
+      "file": "HDG_HiPower_RecoilGuide.png",
+      "x": 333,
+      "y": 158,
+      "w": 124,
+      "h": 29,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_hipower_recoil_spring": {
+      "file": "HDG_HiPower_RecoilSpring.png",
+      "x": 361,
+      "y": 161,
+      "w": 205,
+      "h": 26,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_hipower_trigger": {
+      "file": "HDG_HiPower_Trigger.png",
+      "x": 265,
+      "y": 149,
+      "w": 78,
+      "h": 106,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_hipower_trigger_group": {
+      "file": "HDG_HiPower_TriggerGroup.png",
+      "x": 132,
+      "y": 148,
+      "w": 218,
+      "h": 246,
+      "method": "W",
+      "notes": "traced from the WOG model"
+    }
+  }
+}

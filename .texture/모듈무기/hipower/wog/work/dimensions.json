@@ -1,0 +1,128 @@
+{
+  "family": "HiPower",
+  "canvas_px": [
+    680,
+    506
+  ],
+  "reference": {
+    "overall_length": {
+      "cm": 19.92
+    },
+    "source": "WOG model browning_hp (no published length given)"
+  },
+  "datums": {
+    "BUTT_X": 100,
+    "CHAMBER_X": {
+      "from": "BUTT_X",
+      "cm": 7.72,
+      "source": "WOG model barrel rear end"
+    },
+    "MUZZLE_X": {
+      "from": "BUTT_X",
+      "cm": 19.9,
+      "source": "WOG model barrel front end"
+    },
+    "BORE_Y": 135
+  },
+  "assemblies": {
+    "default": [
+      "g_hipower_follower",
+      "g_hipower_hammer_spring",
+      "g_hipower_magazine",
+      "g_hipower_magazine_rounds",
+      "g_hipower_receiver_inner",
+      "g_hipower_recoil_guide",
+      "g_hipower_recoil_spring",
+      "g_hipower_slide_inner",
+      "g_hipower_hammer",
+      "g_hipower_chamber_round",
+      "g_hipower_barrel",
+      "g_hipower_slide_stop",
+      "g_hipower_trigger",
+      "g_hipower_trigger_group",
+      "g_hipower_receiver",
+      "g_hipower_slide",
+      "g_hipower_safety",
+      "g_hipower_grips"
+    ],
+    "note": "drawing order, bottom first; from the WOG model's depth (wog_trace.py)"
+  },
+  "parts": {
+    "g_hipower_barrel": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_hipower_chamber_round": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_hipower_follower": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_hipower_magazine_rounds": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_hipower_magazine": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_hipower_grips": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_hipower_hammer": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_hipower_hammer_spring": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_hipower_receiver": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_hipower_safety": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_hipower_slide": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_hipower_slide_inner": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_hipower_slide_stop": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_hipower_recoil_guide": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_hipower_recoil_spring": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_hipower_trigger": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_hipower_trigger_group": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_hipower_receiver_inner": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    },
+    "g_hipower_barrel_inner": {
+      "method": "W",
+      "notes": "traced from the WOG model"
+    }
+  }
+}
