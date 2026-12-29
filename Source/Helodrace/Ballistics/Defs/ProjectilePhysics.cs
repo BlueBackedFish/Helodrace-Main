@@ -123,6 +123,9 @@ namespace Helodrace.Ballistics
             if (physics == null || !physics.HasPhysics) return false;
             float velocityFactor = projectile is Projectile_BallisticBullet ballistic
                 ? ballistic.ImpactVelocityFactor
+                // A kinetic missile strikes with the speed it really has; its powered speed stands for the reference velocity.
+                : projectile is Projectile_GuidedMissile missile ? missile.Speed /
+                    (missile.def.GetModExtension<GuidedMissileExtension>() ?? GuidedMissileExtension.Default).Airframe(missile.def).PoweredSpeed
                 : BulletBallisticsRules.RetainedVelocity(1f, DistanceFlown(projectile), physics.velocityHalfDistance);
             float speed = physics.referenceVelocityMetersPerSecond * velocityFactor;
             headingDegrees = HeadingDegrees(projectile);

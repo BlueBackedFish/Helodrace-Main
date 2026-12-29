@@ -22,6 +22,7 @@ internal static class MissileFlightTests
         ImpulseTurnsWithoutSpeed();
         JavelinTopAttackScale();
         JavelinShortRange();
+        SideThrusterKineticMissile();
     }
 
     // HD_FGM148_Proj: top-attack peak 150 m at 10 m per cell is a 15-cell loft.
@@ -52,6 +53,43 @@ internal static class MissileFlightTests
 
     // HD_FGM148_Proj as defined: poweredSpeed 0.4 cells/tick (the projectile speed of 50 cells/s made it 0.83 and too fast to pull over), boosted from 0.2 after an 8 tick
     // ignition delay. Targets 10-20 cells out must still be reached from above (2026-12-02 in-game review, M).
+    // HDA_LOSATMissile_Projectile (Lobos Arsenal): side thrusters are controlSpeed 0 and no lag.
+    private static void SideThrusterKineticMissile()
+    {
+        var airframe = new MissileAirframe
+        {
+            PoweredSpeed = 1.6f, LaunchSpeed = 0.8f, IgnitionDelayTicks = 0, BoostTicks = 15, ThrustTicks = 105, LinearBoost = true,
+            InducedDrag = 0.05f, MaxLoadG = 40f, ControlSpeed = 0f, AutopilotLagTicks = 1,
+        };
+        var settings = new MissileProfileSettings { Profile = MissileAttackProfile.Direct, CruiseHeight = 1f, TerminalRange = 10f };
+        check(MissileFlightModel.MaxLateral(airframe, 0.1f) == MissileFlightModel.MaxLateral(airframe, 1.6f), "Thrusters steer as hard at low speed as at full speed");
+        // Standing at the shortest and longest range, and crossing at 0.12 cells/tick at three ranges.
+        foreach (var (range, cross) in new[] { (15f, 0f), (140f, 0f), (20f, 0.12f), (70f, 0.12f), (135f, 0.12f) })
+        {
+            MissileState s = MissileFlightModel.Launch(airframe, new Vector3(0f, 1.2f, 0f), Vector3.UnitZ);
+            bool diving = false;
+            float miss = float.MaxValue, turn = 0f;
+            for (int i = 0; i < 200 && s.Position.Z < range + 2f && s.Position.Y > 0f; i++)
+            {
+                float ahead = MathF.Max(0f, range - s.Position.Z) / s.Speed;
+                var aim = new Vector3(cross * (s.Ticks + ahead), 1f, range);
+                Vector3 desired = MissileAttackGeometry.DesiredDirection(settings, s.Position, aim, 1.8f, ref diving);
+                Vector3 before = s.Velocity, from = s.Position;
+                MissileFlightModel.Step(airframe, ref s, MissileFlightModel.SteerToward(s, desired, 2f));
+                if (from.Z < range) turn = MathF.Max(turn, MathF.Acos(Math.Clamp(Vector3.Dot(Vector3.Normalize(before), Vector3.Normalize(s.Velocity)), -1f, 1f)) * 180f / MathF.PI);
+                if (from.Z < range && s.Position.Z >= range)
+                {
+                    Vector3 at = Vector3.Lerp(from, s.Position, (range - from.Z) / (s.Position.Z - from.Z));
+                    miss = new Vector2(at.X - cross * s.Ticks, at.Y - 1f).Length();
+                    check(s.Speed > airframe.PoweredSpeed * (range < 25f ? 0.85f : 0.97f), "It strikes at " + range + " cells with speed " + s.Speed);
+                    check(s.MotorBurning(airframe), "Its motor still burns at " + range + " cells, tick " + s.Ticks);
+                }
+            }
+            check(miss < 0.3f, "The thruster-steered missile meets a target at " + range + " cells moving " + cross + ": miss " + miss);
+            check(turn < 12f, "It turns smoothly, at most " + turn + " degrees in one tick");
+        }
+    }
+
     private static void JavelinShortRange()
     {
         var airframe = new MissileAirframe
