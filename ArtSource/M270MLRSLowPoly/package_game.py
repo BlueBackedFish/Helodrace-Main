@@ -13,8 +13,10 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent; sys.dont_write_bytecode = True; sys.path.insert(0, str(HERE))
 import parts as P
 from sprite_view import CANVAS, CENTRE, PPM, VIEWS
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'VehiclePipeline'))
+from cell_scale import metres
 
-METRES, SIZE = 1.34, 896                     # 1칸, 모든 그림의 캔버스
+METRES, SIZE = metres('M270'), 896                   # 1칸, 모든 그림의 캔버스
 CELL = PPM * METRES                          # 1칸의 픽셀 수
 LAYERS = {'hull': 'hull', **{f'{n}{s}': f'{n}{s}' for n in ('launcher_empty', 'pod_l', 'pod_r') for s in ('', '_raised')}}
 

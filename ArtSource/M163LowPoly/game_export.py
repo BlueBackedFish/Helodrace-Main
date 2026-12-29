@@ -4,9 +4,11 @@ The game draws the outline itself, so the layers are fills only."""
 import json, os, shutil, sys
 sys.dont_write_bytecode = True
 import numpy as np
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'VehiclePipeline'))
+from cell_scale import GROWN
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); SPRITE = os.path.join(HERE, 'sprite'); MOD = os.path.abspath(sys.argv[1]); TEX = os.path.join(MOD, 'Textures', 'Vehicles', 'M163'); L = json.load(open(os.path.join(SPRITE, 'layers.json')))
-DIRS = ('north', 'east', 'south', 'west'); CELL = L['cells_per_pixel']; C = L['canvas']; used = set()
+DIRS = ('north', 'east', 'south', 'west'); CELL = round(L['cells_per_pixel'] * GROWN['M163'], 7); C = L['canvas']; used = set()
 middle = lambda q: ((q[0] - 512) * CELL, (512 - q[1]) * CELL)
 place = lambda p, at, d=None: f'{p}<li>{f"<direction>{d}</direction>" if d else ""}<at>({at[0]:.5f},{at[1]:.5f})</at></li>\n'
 
@@ -69,5 +71,5 @@ if __name__ == '__main__':
     art(); whole(); have = {os.path.normcase(f) for f in used}; old = [os.path.join(a, q) for a, _, b in os.walk(TEX) for q in b if q.endswith('.png') and os.path.normcase(os.path.join(a, q)) not in have]
     for f in old: os.remove(f)
     print(len(used), 'pictures written,', len(old), 'older ones removed,', round(sum(os.path.getsize(f) for f in used) / 1e6, 1), 'MB')
-    print('drawSize', round(C['hull'] * CELL, 4), 'muzzle right, forward', L['muzzle_cells']['m168'])
+    print('drawSize', round(C['hull'] * CELL, 4), 'muzzle right, forward', [round(q * GROWN['M163'], 5) for q in L['muzzle_cells']['m168']])
     for d in DIRS: print('renderProperties', d, '(%.4f,%.4f)' % middle(L['views'][d]['turret_pivot']))

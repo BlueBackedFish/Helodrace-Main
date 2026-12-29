@@ -12,8 +12,10 @@ ARGS, sys.argv = sys.argv, ['', FULL, os.path.join(HERE, 'sprite', 'tan'), 'm2a4
 import sprite_compose as S
 sys.argv = ARGS                                  # the worker processes read it again
 C = S.C; DIRS = ('north', 'east', 'south', 'west'); K = json.load(open(os.path.join(FULL, 'layers.json'))); N = json.load(open(os.path.join(PLAIN, 'layers.json'))); UNITS = K['units']
-SIZE = 6.5                                       # cells across the canvas: hull and outline just fill the 3 x 5 cells the vehicle stands on
-LENGTH, WIDTH = 5, 3
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'VehiclePipeline'))
+from cell_scale import CELLS, GROWN
+SIZE = round(6.5 * GROWN['M2A4'], 4)                # cells across the canvas: see cell_scale.py
+WIDTH, LENGTH = CELLS['M2A4']
 TEX = os.path.join(MOD, 'Textures', 'Vehicles', 'M2A4'); KITS = os.path.join(TEX, 'Kits'); DEFS = os.path.join(MOD, 'Defs', 'Vehicles')
 KEY = {**{f'{a}_{b}': a + b.title() for a in ('left', 'right') for b in ('front', 'rear')}, 'ramp': 'rearRamp', 'roof_hatch': 'cargoHatch', 'driver_hatch': 'driverHatch'}      # names here -> vehicle components of the game
 DECK = 'engine+transmission+cooling'              # the deck is whole as long as all that lies under it works
@@ -133,7 +135,7 @@ if __name__ == '__main__':
     pivot = K['turret_pivot_pixels']; anchors = {}; k = C / UNITS; cell = SIZE / C; report = {}
     for d in DIRS:
         b = outlined(draw(H[d], HL[d], busk=2, iron=True)).getbbox(); anchors[d] = (pivot[d], ((C / 2 - (b[0] + b[2]) / 2) * cell, ((b[1] + b[3]) / 2 - C / 2) * cell)); size = ((b[2] - b[0]) * cell, (b[3] - b[1]) * cell); report[d] = dict(cells=size, offset=anchors[d][1])
-        assert size[0] <= (WIDTH if d in ('north', 'south') else LENGTH) + .01 and size[1] <= (LENGTH if d in ('north', 'south') else WIDTH), (d, size)
+        assert size[0] <= (WIDTH if d in ('north', 'south') else LENGTH) + .4 and size[1] <= (LENGTH if d in ('north', 'south') else WIDTH) + .4, (d, size)      # the tilted view shows the hull longer from the side, see cell_scale.py
     e = math.radians(K['elevation']); basis = {'north': ((1, 0), (0, 1)), 'south': ((-1, 0), (0, -1)), 'east': ((0, 1), (-1, 0)), 'west': ((0, -1), (1, 0))}; places = {}      # what points right and up in the picture, on the vehicle
     px = lambda x, y, d: (lambda q: (C / 2 + q[0] * k, C / 2 - q[1] * k))(turn(x, y, d))
     for n, m in {**N['modules'], **K['modules']}.items():

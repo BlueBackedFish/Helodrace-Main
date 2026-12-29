@@ -10,9 +10,11 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 from PIL import Image
 from sprite_view import CANVAS, PPM, project
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'VehiclePipeline'))
+from cell_scale import metres
 
 HERE = Path(__file__).resolve().parent
-HULL, TURRET, ICON, CELL = 704, 256, 256, 1.34 * PPM          # px, px, px, 게임 한 칸의 px
+HULL, TURRET, ICON, CELL = 704, 256, 256, metres('BearCatG3') * PPM          # px, px, px, 게임 한 칸의 px
 AXIS = (0, -.85, 2.38)                                        # 링의 회전축(m)
 MUZZLE = (0, -.24 + .54, 2.86)                                # sprite_render.py의 GUN에 총열 길이를 더한 총구(m)
 DIRS = ('north', 'east', 'south', 'west')

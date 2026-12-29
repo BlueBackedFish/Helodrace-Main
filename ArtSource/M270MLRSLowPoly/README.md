@@ -75,7 +75,7 @@ python $d/sprite_compose.py .temp/m270_layers
 | `check_model.py` | GLB를 다시 열어 메시, 움직이는 부분, 간섭을 검사 |
 | `preview.py`, `preview_family.py` | 자세별 미리보기, 세 차량 비교 |
 | `sprite_view.py`, `sprite_render.py`, `sprite_compose.py` | 게임 그림의 시점, 층별 렌더, 윤곽선과 포드 층 분리 |
-| `package_game.py` | 그림을 896px로 잘라 Lobos Arsenal `Textures/Vehicles/M270/`에 쓰고, Def에 넣을 크기와 회전축을 찍는다(1칸 = 1.34 m) |
+| `package_game.py` | 그림을 896px로 잘라 Lobos Arsenal `Textures/Vehicles/M270/`에 쓰고, Def에 넣을 크기와 회전축을 찍는다(배율은 `../VehiclePipeline/cell_scale.py`) |
 | `model/` | `m270.glb`, `m270_empty.glb`(포드 없음), `.obj` / `.blend` / `.png`, `report.json`, `clearance.json`, 미리보기 |
 | `sprite/` | 게임 그림 1024px, `layers.json`, 미리보기 |
 

@@ -2,16 +2,19 @@
 
     python ArtSource/HMMWVLowPoly/package_game.py [--mod-root <Helodrace-LobosArsenal>]
 
-차체는 가운데 640px(5칸)만 잘라 네 방향으로 쓴다. 돌아가는 포탑은 바로 위에서 본 그림(`top`)을 회전축이 캔버스 한가운데에
-오게 384px(3칸)로 자른다. VF는 포탑 그림을 캔버스 중심으로 돌린다. 배율은 128px = 1칸으로 원본과 같다.
+차체는 가운데 640px만 잘라 네 방향으로 쓴다. 돌아가는 포탑은 바로 위에서 본 그림(`top`)을 회전축이 캔버스 한가운데에
+오게 384px로 자른다. VF는 포탑 그림을 캔버스 중심으로 돌린다. 배율은 `VehiclePipeline/cell_scale.py`를 따른다.
 CROWS 받침판은 M1151 차체 위에 덧그리는 겹침 그림이다. 끝에 Def의 `renderProperties`에 넣을 값을 찍는다.
 """
-import argparse
+import argparse, sys
 from pathlib import Path
 from PIL import Image, ImageChops
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'VehiclePipeline'))
+from cell_scale import GROWN
 
 HERE = Path(__file__).resolve().parent
-PX = 128                                     # 1칸
+PX = 128 / GROWN['HMMWV']                    # 1칸(처음에는 128px)
 HULL, TURRET, ICON = 640, 384, 256
 DIRS = ('north', 'east', 'south', 'west')
 HULLS = ('soft', 'open', 'crew', 'avenger', 'losat', 'm1151')

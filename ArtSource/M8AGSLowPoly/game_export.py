@@ -4,9 +4,11 @@ The game draws the outline itself, so the layers are fills only. --modules: only
 import json, os, shutil, sys
 sys.dont_write_bytecode = True
 import numpy as np
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'VehiclePipeline'))
+from cell_scale import CELLS, GROWN
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); SPRITE = os.path.join(HERE, 'sprite'); MOD = os.path.abspath(sys.argv[1]); TEX = os.path.join(MOD, 'Textures', 'Vehicles', 'M8'); L = json.load(open(os.path.join(SPRITE, 'layers.json')))
-DIRS = ('north', 'east', 'south', 'west'); CELL = L['cells_per_pixel']; C = L['canvas']; KIT = {'l3': 'level3'}
+DIRS = ('north', 'east', 'south', 'west'); CELL = round(L['cells_per_pixel'] * GROWN['M8'], 9); C = L['canvas']; KIT = {'l3': 'level3'}
 MOVES = 'gun', 'm2hb'                                                 # slides back when it fires
 FITTED = {f'{a}Skirt{b}': f'skirt_{a}_{b.lower()}' for a in ('left', 'right') for b in ('Front', 'Rear')}      # skirts come with the kit, so they are its modules and not parts of the vehicle
 
@@ -30,12 +32,14 @@ def modules():
         if n == 'l3_turret_screen': q = 'turretRear', (0, .3, -1.3), 80
         elif 'l3_turret_' in n: q = 'turretLeft' if s < 0 else 'turretRight', (s * 1.1, .3, tz), 140
         out.append((n, *q, L['breaks'].get(n, '')))
+    # The places above are on the armour model as first written, for 3 x 5 cells; it grew with the cells the vehicle stands on (Tools/build_armor_models.py).
+    wide, long = CELLS['M8'][0] / 3, CELLS['M8'][1] / 5; on = lambda x, y, z: f'({x * wide:.4g},{y * long:.4g},{z * long:.4g})'
     p = ' ' * 14
     for n, plate, at, health, b in out:
         part = {'': '', 'l3_headlight_left': 'leftHeadlight', 'l3_headlight_right': 'rightHeadlight', 'l3_smoke_left': 'leftSmoke', 'l3_smoke_right': 'rightSmoke'}[b]
-        print(f'{p}<li><id>{n}</id><health>{health}</health><plate>{plate}</plate><at>({at[0]:.2f},{at[1]:.2f},{at[2]:.2f})</at>{f"<carries>{part}</carries>" if part else ""}</li>')
+        print(f'{p}<li><id>{n}</id><health>{health}</health><plate>{plate}</plate><at>{on(*at)}</at>{f"<carries>{part}</carries>" if part else ""}</li>')
     for a, b in (('left', 'front'), ('left', 'rear'), ('right', 'front'), ('right', 'rear')):
-        print(f'{p}<li><id>skirt_{a}_{b}</id><health>140</health><at>({-1.7 if a == "left" else 1.7},0.6,{1.5 if b == "front" else -1})</at><shields>{a}Track{b.title()}</shields></li>')
+        print(f'{p}<li><id>skirt_{a}_{b}</id><health>140</health><at>{on(-1.7 if a == "left" else 1.7, .6, 1.5 if b == "front" else -1)}</at><shields>{a}Track{b.title()}</shields></li>')
 
 
 def condition(q):
@@ -61,7 +65,7 @@ def art():
                 x.append('              <li>' + ''.join(f'<{k}>{v}</{k}>' for k, v in (*((k, q[k]) for k in ('file', 'x', 'y', 'width', 'height')), *zip(('when', 'component', 'module'), condition(q)), ('recoils', 'true' if q['unit'] in MOVES else None)) if v is not None) + '</li>\n')
             x.append('            </layers>\n          </li>\n')
         x.append('        </views>\n      </li>\n')
-    middle = lambda q: ((q[0] - C['hull'] / 2) * CELL, (C['hull'] / 2 - q[1]) * CELL); m = L['mg_pivot_from_turret_pivot']; z = L['muzzles_cells']
+    middle = lambda q: ((q[0] - C['hull'] / 2) * CELL, (C['hull'] / 2 - q[1]) * CELL); m = L['mg_pivot_from_turret_pivot']; z = {k: [round(c * GROWN['M8'], 5) for c in v] for k, v in L['muzzles_cells'].items() if k != 'note'}
     body('hull', 'hull', DIRS); body('turret', 'turret', ['turret'], 'hull', 'main', [place(' ' * 10, middle(L['views'][d]['turret_pivot']), d) for d in DIRS]); body('mg', 'mg', ['mg'], 'turret', 'roof', [place(' ' * 10, (m[0] * CELL, -m[1] * CELL))])
     x.append('    </bodies>\n    <points>\n')                         # keys: the turrets of M8.xml
     for key, on, at, slides in (('main', 'turret', z['main'], True), ('coax', 'turret', z['coax'], False), ('roof', 'mg', z['m2hb'], True)): x.append(f'      <li><key>{key}</key><body>{on}</body>' + '<recoils>true</recoils>' * slides + f'<places><li><at>({at[0]:.5f},{at[1]:.5f})</at></li></places></li>\n')

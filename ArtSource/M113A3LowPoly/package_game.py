@@ -3,7 +3,7 @@
     python ArtSource/M113A3LowPoly/package_game.py [--mod-root <Helodrace-LobosArsenal>]
 
 차체 네 방향은 1024px 캔버스를 그대로 쓴다. 큐폴라와 M2는 함께 도는 포탑 한 장이다. 바로 위에서 본 두 층을 겹치고, 큐폴라 축이
-한가운데인 정사각형으로 자른다. VF는 포탑 그림을 캔버스 중심으로 돌린다. 끝에 Def에 넣을 값을 찍는다. 배율은 1칸 = 1.34 m(M1A2·M8)다.
+한가운데인 정사각형으로 자른다. VF는 포탑 그림을 캔버스 중심으로 돌린다. 끝에 Def에 넣을 값을 찍는다. 배율은 `VehiclePipeline/cell_scale.py`를 따른다.
 """
 import argparse, sys
 from pathlib import Path
@@ -11,9 +11,12 @@ sys.dont_write_bytecode = True
 from PIL import Image
 from sprite_view import CANVAS, PPM, VIEWS, project
 import parts
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'VehiclePipeline'))
+from cell_scale import metres
 
 HERE = Path(__file__).resolve().parent
-PX = PPM * 1.34                               # 1칸
+CELL = metres('M113A3')
+PX = PPM * CELL                               # 1칸
 TURRET, UI = 640, 512
 LINE = 5                                      # 큐폴라·M2 윤곽선 두께(px)
 
@@ -46,7 +49,7 @@ def main():
     print(f'hull drawSize {CANVAS / PX:.4f}  turret drawSize {TURRET / PX:.4f}  projectileOffset {(CANVAS / 2 - b[1] - LINE) / PX:.3f}')
     for d in VIEWS:
         x, y = project((*parts.CUP, 2.0), d)          # 큐폴라 윗면 높이
-        print(f'<{d}>({x / 1.34:.4f},{y / 1.34:.4f})</{d}>')
+        print(f'<{d}>({x / CELL:.4f},{y / CELL:.4f})</{d}>')
 
 
 if __name__ == '__main__':

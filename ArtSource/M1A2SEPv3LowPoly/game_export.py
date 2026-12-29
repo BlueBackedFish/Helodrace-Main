@@ -4,10 +4,12 @@ The game draws the outline itself, so the layers are fills only. --tiles: only p
 import json, os, sys
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'VehiclePipeline'))
+from cell_scale import GROWN
 from PIL import Image
 import sprite_sheet as S
 HERE = os.path.dirname(os.path.abspath(__file__)); SPRITE = S.D = os.path.join(HERE, 'sprite'); MOD = os.path.abspath(sys.argv[1]); TEX = os.path.join(MOD, 'Textures', 'Vehicles', 'M1A2SEPv3'); L = json.load(open(os.path.join(SPRITE, 'layers.json')))
-DIRS = ('north', 'east', 'south', 'west'); H, T = L['hull_canvas'], L['turret_canvas']; CELL = L['cells_per_1024_pixels'] / 1024; PER_METRE = L['pixels_per_metre'] * CELL
+DIRS = ('north', 'east', 'south', 'west'); H, T = L['hull_canvas'], L['turret_canvas']; CELL = round(L['cells_per_1024_pixels'] / 1024 * GROWN['M1A2SEPv3'], 9); PER_METRE = L['pixels_per_metre'] * CELL
 OWN = {'loader_mg': 'loaderMg', 'crows': 'crows'}                    # layers that turn by themselves: turret key in M1A2SEPv3.xml
 PARTS = {'engine_deck': 'engineDeck', 'driver_hatch': 'driverHatch', 'headlight_left': 'leftHeadlight', 'headlight_right': 'rightHeadlight', 'gunner_sight': 'gunnerSight', 'citv': 'commanderSight', 'smoke_launchers': 'smokeLaunchers', 'blowout_panels': 'ammo120', 'gun': 'm256', 'loader_mg': 'loaderM240', 'crows': 'crows'}
 MODULES = {'gun_m2': 'gunM2', 'trophy_left': 'trophy_left', 'trophy_right': 'trophy_right'}      # come with a kit and can be shot away: modules of CompVehicleKits

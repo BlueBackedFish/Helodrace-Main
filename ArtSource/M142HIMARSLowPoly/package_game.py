@@ -7,12 +7,15 @@
 끝에 `drawSize`와 `renderProperties` 값을 찍는다. 로켓 포드는 M270도 쓰는 공용 물건이라 `RocketArtillery/`에 넣는다.
 """
 import argparse, json
+import sys
 from pathlib import Path
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 SPRITE = HERE / 'sprite'
-SIZE, METRES_PER_CELL = 928, 1.34
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'VehiclePipeline'))
+from cell_scale import metres
+SIZE, METRES_PER_CELL = 928, metres('M142')
 DIRS = ('north', 'east', 'south', 'west')
 # 게임 파일 이름: 원본 층 이름. 포드 그림은 빈 발사대 위에 통째로 덮어 그린다.
 LAYERS = {'hull': 'hull', 'launcher': 'launcher_empty', 'launcher_raised': 'launcher_raised_empty', 'pod': 'launcher', 'pod_raised': 'launcher_raised'}

@@ -6,12 +6,15 @@
 384px로 자른다. 1칸 = 1.34 m가 되도록 그림 크기는 그대로 두고 `drawSize`로 맞춘다. CROWS 포탑은 험비가 이미 쓰는 텍스처를
 같은 배율로 다시 쓰므로 복사하지 않는다. 끝에 Def에 넣을 `drawSize`, `renderProperties`, `projectileOffset`을 찍는다.
 """
-import argparse
+import argparse, sys
 from pathlib import Path
 from PIL import Image
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'VehiclePipeline'))
+from cell_scale import metres
 
 HERE = Path(__file__).resolve().parent
-PX = 1024 / 8 * 50.25 / 64 * 1.34            # 1칸(1.34 m)의 px
+PX = 1024 / 8 * 50.25 / 64 * metres('JLTV')   # 1칸의 px
 HULL, TURRET, ICON = 720, 384, 256
 DIRS = ('north', 'east', 'south', 'west')
 HULLS = {'hgc': 'vehicle', 'rws': 'crows', 'gp': 'hatch'}
@@ -20,7 +23,7 @@ AXIS = {'north': (0, 8.5), 'east': (-55.3, 58.2), 'south': (0, 107.8), 'west': (
 CROWS_ART = HERE.parent / 'HMMWVLowPoly' / 'sprite' / 'HD_HMMWV_m1151_turret_crows_tan_east.png'
 CROWS_AXIS = (-10.1, 46.3)                   # 험비 그림 안에서의 회전축(동쪽)
 GUNS = ('m2', 'mk19', 'm240')
-MUZZLE = {'m2': 1.655, 'mk19': 1.065, 'm240': 1.15, 'crows': .85 * 1.27}  # 회전축에서 총구까지 m. crows는 험비 Def의 값(1칸 = 1.27 m)
+MUZZLE = {'m2': 1.655, 'mk19': 1.065, 'm240': 1.15, 'crows': .85 * 1.27}  # 회전축에서 총구까지 m. crows는 험비를 처음 만들 때의 값(1칸 = 1.27 m)
 
 
 def sprite(layer, view):
@@ -57,7 +60,7 @@ def main():
         crop(im, HULL).resize((ICON, ICON), Image.LANCZOS).save(out / 'Icons' / f'{name}.png', optimize=True)
     print(f'drawSize hull {HULL / PX:.4f} turret {TURRET / PX:.4f}')
     print('renderProperties', *(f'<{d}>({AXIS[d][0] / PX:.4f},{AXIS[d][1] / PX:.4f})</{d}>' for d in DIRS))
-    print('projectileOffset', *(f'{k} {v / 1.34:.3f}' for k, v in MUZZLE.items()))
+    print('projectileOffset', *(f'{k} {v / metres('JLTV'):.3f}' for k, v in MUZZLE.items()))
 
 
 if __name__ == '__main__':
