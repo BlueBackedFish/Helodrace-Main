@@ -26,3 +26,14 @@
 # Posed state builds (ArtSource/VehiclePipeline/render_states.py): regenerable, large
 ArtSource/*/states/
 /ArtSource/CQ10BSnowGoose/output/directions_raw/
+
+# Kept on disk only, never committed: art sources, outputs, setting notes, Python tools
+/ArtSource/
+/.texture/
+/outputs/
+/흑요석/
+__pycache__/
+*.pyc
+/Tools/
+/*.py
+/RunTranslationEditor.bat

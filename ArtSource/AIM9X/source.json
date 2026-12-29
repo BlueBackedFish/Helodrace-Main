@@ -1,8 +1,0 @@
-{
-  "download": "C:/Users/human/Downloads/us-weapon-pack.zip",
-  "download_sha256": "36cc083d30d8c1dbc402f6ac65a448ee60daacffd98110244c5e41f9557616fb",
-  "model": "C:/Users/human/Documents/GitHub/.texture/ref/us-weapon-pack/extracted/source/us_weapon.fbx",
-  "model_sha256": "b3e2519040f6862f7ff19092e8587e482435342359aee012cb7aa27476fd6a32",
-  "format": "fbx",
-  "origin": "us-weapon-pack (inner source/us_weapon_pack.rar, extracted with 7-Zip): one FBX with eight US weapons; only us_aim-9x and its glass are used. Base colour textures/us_aim-9x_tx.png"
-}

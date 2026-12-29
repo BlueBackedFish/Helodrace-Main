@@ -1,8 +1,0 @@
-{
-  "download": "C:/Users/human/Downloads/rq-11-raven-uav-real-time-low-poly-asset.zip",
-  "download_sha256": "fc82009dfbdcc510169fa454f05ad4b4c58e3eeed5dab7fb7204e1912c1dee9c",
-  "fbx": "C:/Users/human/Documents/GitHub/.texture/ref/rq-11-raven-uav/source/RQ-11 UAV Raven Drone.fbx",
-  "fbx_sha256": "6afb7ed9fdc62c1a261d6e4284516f0c0e26e377481ec89ac9f3da68bc3601d6",
-  "textures": "C:/Users/human/Documents/GitHub/.texture/ref/rq-11-raven-uav/textures",
-  "origin": "Sketchfab-style real-time low-poly asset: FBX in cm (root scale 0.01), nose -Y, Z up, PBR texture set per material"
-}

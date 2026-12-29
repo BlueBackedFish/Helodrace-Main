@@ -1,9 +1,0 @@
-{
-  "archive": "C:/Users/human/Documents/GitHub/.texture/ref/mh-60m-dap-all-loadouts-broken-arrow/source/MH60M_DAP_Lineup.zip",
-  "archive_sha256": "a07dde87fa51083b17ea5340a1509ca27b56e17b7e3bc7885e24c4da3344ef77",
-  "obj_member": "MH60M_DAP_Lineup.obj",
-  "object": "1_MH_60M_clean__MH_60M_BASE",
-  "derived_obj": ".temp/MH60MSource/mh60m_clean.obj",
-  "metadata": ".temp/MH60MSource/mh60m_clean.json",
-  "existing_textures": "Textures/Effects/Aircraft/MH60M"
-}

@@ -1,7 +1,0 @@
-{
- "name": "XM8 AGS",
- "source": {"path": "C:/Users/human/Downloads/Dagor-Asset-Explorer-1.0.0/Dagor-Asset-Explorer-1.0.0/ext/xm8/xm_8_0.obj", "sha256": "df6a1a92cfda9c34648b8bea3aec285caa3cfd65a43ae9c75e9660a6120750ca", "forward": "x", "up": "y"},
- "rigs": [],
- "rules": {"^turret_inside": {"drop": true, "why": "내부"}, "^track_": {"op": "track"}},
- "regions": []
-}

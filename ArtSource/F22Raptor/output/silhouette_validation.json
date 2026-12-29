@@ -1,8 +1,0 @@
-{
-  "passed": true,
-  "plain_alpha_aspect_ratio": 0.7213403880070547,
-  "native_model_aspect_ratio": 0.7198564000577918,
-  "relative_aspect_error": 0.0020615055296357987,
-  "uniform_scale": true,
-  "checks": "Plain silhouette retains native model proportions after physical-size framing; outline excluded"
-}

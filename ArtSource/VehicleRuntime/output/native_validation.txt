@@ -1,1 +1,0 @@
-VEHICLE_REVISION_PASS: native defs; 1024 Cutout; separate joint fills; M242/M35/M2HB recoil and return; fixed cupola anchor; 21 actual GPU render captures.
