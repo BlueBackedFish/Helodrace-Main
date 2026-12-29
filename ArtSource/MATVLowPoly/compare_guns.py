@@ -1,10 +1,10 @@
-"""python compare_guns.py [sprite_dir] [out.png]     The four roof weapons on the M-ATV, four directions each, as the game puts them together, and each turret beside the one of the HMMWV."""
+"""python compare_guns.py [out.png]     The four roof weapons on the M-ATV, four directions each, as the game puts them together, and each turret beside the one of the HMMWV."""
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
 sys.dont_write_bytecode = True
 from gun_art import m2
 from sprite_view import CROWS, TURRET, project
-HERE = os.path.dirname(os.path.abspath(__file__)); SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'sprite'); OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'sprite', 'preview_guns.png')
+HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.join(HERE, 'sprite')
 HUM = os.path.join(HERE, '..', 'HMMWVLowPoly', 'sprite'); HUM_AXIS = {'east': (-10.1, 46.3), 'west': (10.1, 46.3), 'north': (0, 37.2), 'south': (0, 55.3), 'top': (0, -10.1)}      # axis of the M1151 turrets in their own pictures
 BG = (138, 143, 128); FONT = lambda n: ImageFont.truetype('malgun.ttf', n)
 NAMES = {'m2': 'M2HB (기본)', 'mk19': 'Mk 19', 'm240': 'M240B', 'crows': 'CROWS + M2'}
@@ -37,4 +37,4 @@ if __name__ == '__main__':
         d.text((x + 20, 1605), '위에서: M-ATV / 험비 M1151', (0, 0, 0), FONT(22))
         for j, t in enumerate((top(k, 'top'), hum(f'm1151_turret_{k}', 'top'))): put(g, t.crop(t.getbbox()), x + 170 + 300 * j, 1850, 1.3)
         if i: d.line((x, 0, x, 2080), (110, 115, 102), 3)
-    g.save(OUT)
+    g.save(sys.argv[1] if len(sys.argv) > 1 else os.path.join(SRC, 'preview_guns.png'))

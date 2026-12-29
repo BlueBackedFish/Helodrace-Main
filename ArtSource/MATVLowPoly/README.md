@@ -108,10 +108,12 @@ python ArtSource/MATVLowPoly/compare_sheet.py ArtSource/MATVLowPoly/sprite ArtSo
 
 ### 지붕 무기 (2026-12-29)
 
-- Mk 19와 M240B는 험비(`../HMMWVLowPoly`)의 총을 `../JLTVLowPoly/gun.py`의 `kit()`으로 불러 `gun` 거치점에 얹어 렌더한다. 그림은 `turret_mk19`, `turret_m240`이다. 총구는 포탑 축에서 1.015 m와 1.10 m 앞이다.
-- CROWS는 험비의 `m1151_turret_crows` 그림을 그대로 `hull_crows` 위에 겹친다. 기본 M2HB는 바뀌지 않았다.
-- `compare_guns.py`가 `sprite/preview_guns.png`를 만든다. 기존 그림 18장은 바이트까지 그대로다.
-- 남은 것: 탄통과 총 방패의 간섭 확인, `package_game.py`에 새 그림 넣기, 게임 연결.
+- Mk 19와 M240B는 험비(`../HMMWVLowPoly`)의 총을 `roof_gun.py`가 `../JLTVLowPoly/gun.py`를 거쳐 불러와 `gun` 거치점에 얹는다. 세 트럭의 총이 같다. 그림은 `turret_mk19`, `turret_m240`이고, 총구는 포탑 축에서 1.015 m와 1.10 m 앞이다.
+- M-ATV 포탑은 앞이 좁아 험비의 탄통 자리로는 탄통이 왼쪽 방패와 벽을 뚫는다. 그래서 Mk 19 탄통은 총과 나란하게 돌려 방패 안쪽에, M240B 탄통은 6 cm 안쪽에 두었다.
+- `gun_check.py`로 확인: 고각 -10~20도와 포탑 30도 간격 전 방향에서 거치대 말고는 닿는 곳이 없다. 30도에서는 두 탄통이 벽에, Mk 19 받침판과 M240B 개머리판이 링 안쪽에 닿는다. 게임 그림은 고각을 쓰지 않는다.
+- CROWS는 험비의 `m1151_turret_crows` 그림을 그대로 `hull_crows` 위에 겹친다. 기본 M2HB 그림은 바뀌지 않았다.
+- `compare_guns.py`가 네 가지 무기의 비교 그림 `sprite/preview_guns.png`를 만든다.
+- `package_game.py`가 새 포탑, `crows_*` 차체, `Icons/`까지 내보내고 Def에 넣을 값을 찍는다. projectileOffset은 m2 1.215, mk19 0.757, m240 0.821, crows 0.806이다. 임시 폴더로만 돌려 보았고 Arsenal에는 아직 넣지 않았다.
 
 ## 검증 (2026-12-28)
 

@@ -1,13 +1,12 @@
 """blender -b --factory-startup -P sprite_render.py -- out_dir scheme     Flat renders at twice the master size, one per layer:
 hull_full (aerials, spare wheel), hull_slick, hull_crows (plated roof), turret_open, turret_cover, and turret_mk19 and turret_m240: the open turret with a gun
-of the HMMWV on its pintle (gun.py of the JLTV, so that all three trucks carry the same guns; gun_art.py adds the M2HB). The thin radio whips and their bases stay in the model only."""
-import importlib.util, os, sys
+of the HMMWV on its pintle (roof_gun.py, so that all three trucks carry the same guns; gun_art.py adds the M2HB). The thin radio whips and their bases stay in the model only."""
+import os, sys
 import bpy
 from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.dont_write_bytecode = True
+from roof_gun import GUNS, kit
 from sprite_view import CANVAS, CENTRE, PPM, VIEWS
-spec = importlib.util.spec_from_file_location('jltv_gun', os.path.join(HERE, '..', 'JLTVLowPoly', 'gun.py')); jltv_gun = importlib.util.module_from_spec(spec); spec.loader.exec_module(jltv_gun)
-GUNS = ('mk19', 'm240')
 OUT, SCHEME = sys.argv[sys.argv.index('--') + 1:][:2]; SRC = os.environ.get('MATV_MODEL', os.path.join(HERE, 'model')); os.makedirs(OUT, exist_ok=True)
 for variant, layers in (('cover', ('hull_full', 'turret_open', 'turret_cover', *(f'turret_{g}' for g in GUNS if SCHEME == 'tan'))), ('slick', ('hull_slick',)), ('crows', ('hull_crows',))):
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=os.path.join(SRC, f'matv_{variant}_{SCHEME}.glb')); O = bpy.data.objects; s = bpy.context.scene
@@ -23,7 +22,7 @@ for variant, layers in (('cover', ('hull_full', 'turret_open', 'turret_cover', *
     if variant == 'cover' and SCHEME == 'tan':
         bpy.context.view_layer.update(); at = Matrix.Translation(O['gun'].matrix_world.translation); axis = O['turret'].matrix_world.translation.y
         for g in GUNS:
-            for o, m in jltv_gun.kit(g).items(): o.matrix_world = at @ m; of[o] = f'turret_{g}'
+            for o, m in kit(g).items(): o.matrix_world = at @ m; of[o] = f'turret_{g}'
             bpy.context.view_layer.update(); print('MUZZLE', g, round(max((o.matrix_world @ v.co).y for o in of if of[o] == f'turret_{g}' for v in o.data.vertices) - axis, 3), 'm ahead of the turret axis')
     for view, (right, above) in VIEWS.items():
         r, u = Vector(right), Vector(above); back = r.cross(u); at = Vector(CENTRE)
