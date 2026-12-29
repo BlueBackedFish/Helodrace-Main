@@ -31,6 +31,7 @@ ArtSource/*/states/
 /ArtSource/
 /.texture/
 /outputs/
+/obj/
 /흑요석/
 __pycache__/
 *.pyc
