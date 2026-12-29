@@ -79,9 +79,9 @@ def reload(name, label, variant, empty):
     right[-4] = (up, cover_point(OPEN), E)
     right += arc(down - 0.0, shut, OPEN, 0) + [(shut + 0.2, LATCH, E), (end - 0.1, GRIP, LIN)]
 
-    box = [(0, (0, 0), LIN), (out, (0, 0), IN), (out + 0.2, (0, 110), E), (gone, AWAY, STEP),
-           (fresh, AWAY, OUT_), (seat - 0.4, (0, 150), E), (seat - 0.1, (0, 22), IN), (seat, (0, 0), LIN)]
-    held = [(t, (BOX[0] + p[0], BOX[1] + p[1]), e) for t, p, e in box[1:]]
+    old_box = [(0, (0, 0), LIN), (out, (0, 0), LIN), (out + 0.2, (0, 110), E), (gone, AWAY, STEP)]
+    new_box = [(fresh, AWAY, OUT_), (seat - 0.4, (0, 150), E), (seat - 0.1, (0, 22), LIN), (seat, (0, 0), LIN)]
+    held = [(t, (BOX[0] + p[0], BOX[1] + p[1]), e) for t, p, e in old_box[1:] + new_box]
     # an empty gun has only the last link on its tray: it is swept off as the box comes away
     belt = [(0, (0, 0), LIN), (take, (0, 150), OUT_), (laid - 0.3, (0, -46), E), (laid, (0, 0), LIN)]
     left = [(0, SUPPORT, E)] + held + [(seat + 0.08, BOX, E), (take, (BELT[0], BELT[1] + 150), OUT_), (laid - 0.3, (BELT[0], BELT[1] - 46), E),
@@ -94,8 +94,10 @@ def reload(name, label, variant, empty):
     if empty:
         tr.append(track("weapon", "x", [(0, 0, LIN), (0.4, 0, E), (0.8, -20, E), (0.92, -20, E), (1.2, 10, E), (1.4, 0, LIN)]))
     tr.append(track("slot:top_cover", "rot", [(0, 0, LIN), (lift, 0, E), (up, OPEN, E), (down, OPEN, E), (shut, 0, LIN)], HINGE))
-    tr += points("slot:magazine", box)
-    tr.append(track("slot:magazine", "visible", [(0, 1, STEP), (gone, 0, STEP), (fresh, 1, STEP)]))
+    tr += points("slot:magazine", old_box + [(seat, (0, 0), LIN)])
+    tr.append(track("slot:magazine", "visible", [(0, 1, STEP), (gone, 0, STEP), (seat, 1, STEP)]))
+    tr.append(track("spare:magazine", "visible", [(0, 0, STEP), (fresh, 1, STEP), (seat, 0, STEP)]))
+    tr += points("spare:magazine", [(0, AWAY, STEP)] + new_box)
     tr += [track("slot:belt", "y", [(t, p[1], e) for t, p, e in belt]),
            track("slot:belt", "visible", [(0, 1, STEP), (out if empty else gone, 0, STEP), (take, 1, STEP)])]
     tr += points("hand:left", left) + [track("hand:left", "visible", [(0, 1, STEP), (gone, 0, STEP), (fresh, 1, STEP)])]

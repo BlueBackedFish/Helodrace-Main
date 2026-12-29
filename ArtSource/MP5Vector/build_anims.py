@@ -57,18 +57,20 @@ def clip(name, label, kind, length, tracks, events=(), variant=None, weight=1.0)
 
 
 def magazine_change(out, away, fresh_from, seat, hand_before, hand_after, drop=False):
-    """Magazine and left-hand tracks: the old magazine leaves the well from ``out``, is gone at ``away``; the fresh one shows
-    from fresh_from, enters the well and is seated with a push at ``seat``. drop: it falls instead of going to the pouch."""
+    """Magazine and left-hand tracks: the old magazine leaves the well from ``out``, is gone at ``away``; a fresh spare:magazine
+    shows from fresh_from, enters the well along the curved path and seats at ``seat``. drop: old mag falls instead of going to pouch."""
     w = WELL
-    old = [(0, 0, 0, 0, LIN), (out, 0, 0, 0, IN), (out + 0.2, *w, E if not drop else LIN)]
+    old = [(0, 0, 0, 0, LIN), (out, 0, 0, 0, LIN), (out + 0.2, *w, E if not drop else LIN)]
     old.append((away, 70, 760, 24, STEP) if drop else (away, POUCH[0], POUCH[1], 26, STEP))
     f = fresh_from
-    fresh = [(f, POUCH[0], POUCH[1], 22, OUT_), (seat - 0.52, w[0] - 14, w[1] + 90, 10, E), (seat - 0.3, *w, E),
+    fresh = [(f, POUCH[0], POUCH[1], 22, OUT_), (seat - 0.52, w[0] - 14, w[1] + 90, 10, E), (seat - 0.3, *w, LIN),
              (seat - 0.1, 2, 14, 0.5, LIN), (seat, 0, 0, 0, LIN)]
-    keys = old + fresh
-    tracks = [track("slot:magazine", c, [(k[0], k[i], k[4]) for k in keys], MAG_PIVOT if c == "rot" else None)
+    tracks = [track("slot:magazine", c, [(k[0], k[i], k[4]) for k in old] + [(seat, 0, LIN)], MAG_PIVOT if c == "rot" else None)
               for i, c in ((1, "x"), (2, "y"), (3, "rot"))]
-    tracks.append(track("slot:magazine", "visible", [(0, 1, STEP), (away, 0, STEP), (f, 1, STEP)]))
+    tracks.append(track("slot:magazine", "visible", [(0, 1, STEP), (away, 0, STEP), (seat, 1, STEP)]))
+    tracks.append(track("spare:magazine", "visible", [(0, 0, STEP), (f, 1, STEP), (seat, 0, STEP)]))
+    tracks += [track("spare:magazine", c, [(0, fresh[0][i], STEP)] + [(k[0], k[i], k[4]) for k in fresh], MAG_PIVOT if c == "rot" else None)
+               for i, c in ((1, "x"), (2, "y"), (3, "rot"))]
     taken = [] if drop else [(k[0], grab(*k[1:4]), k[4]) for k in old[1:]]
     held = [(k[0], grab(*k[1:4]), k[4]) for k in fresh]
     tracks += points("hand:left", hand_before + taken + held + hand_after)

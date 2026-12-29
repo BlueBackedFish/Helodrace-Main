@@ -282,7 +282,7 @@ def hand(side, *keys):
     return [track("hand:" + side, c, *[(k[0], k[1][i]) + tuple(k[2:]) for k in keys]) for i, c in enumerate("xy")]
 
 
-def clip(name, label, kind, length, tracks, events=(), variant=None, parts=(), comment=None):
+def clip(name, label, kind, length, tracks, events=(), variant=None, parts=(), comment=None, per_round=False, loop_start=None, loop_end=None):
     out = ["  <!-- %s -->" % comment] if comment else []
     out += ["  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>", "    <defName>HDGA_M870_%s</defName>" % name,
             "    <label>%s</label>" % label, "    <family>M870</family>"]
@@ -291,7 +291,14 @@ def clip(name, label, kind, length, tracks, events=(), variant=None, parts=(), c
     out.append("    <kind>%s</kind>" % kind)
     if variant:
         out.append("    <variant>%s</variant>" % variant)
-    out += ["    <length>%g</length>" % round(length, 3), "    <tracks>"] + tracks + ["    </tracks>"]
+    out.append("    <length>%g</length>" % round(length, 3))
+    if per_round:
+        out.append("    <perRound>true</perRound>")
+    if loop_start is not None:
+        out.append("    <loopStart>%g</loopStart>" % round(loop_start, 3))
+    if loop_end is not None:
+        out.append("    <loopEnd>%g</loopEnd>" % round(loop_end, 3))
+    out += ["    <tracks>"] + tracks + ["    </tracks>"]
     if events:
         out += ["    <events>"] + ["      <li><t>%g</t><name>%s</name></li>" % (round(t, 3), n) for t, n in events] + ["    </events>"]
     return out + ["  </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>", ""]
@@ -301,42 +308,35 @@ def clip(name, label, kind, length, tracks, events=(), variant=None, parts=(), c
 BELT, UNDER, NOSE_IN, HOME = p2(-13.0, 0.5), p2(-4.6, 10.2), p2(-2.6, 13.4), p2(0.7, 15.2)
 FINGERS = (-34, 26)                 # the hand behind and under the shell
 hold = lambda p: (round(p[0] + FINGERS[0], 1), round(p[1] + FINGERS[1], 1))
-# seconds: the game plays an even share of the clip per shell and starts part-way when some are still in the tube, so every
-# shell gets the same slot; its hand reaches the belt LEAD into it
-LEAD, EACH = 0.2, 0.9
 
 
-def loading(count, pump):
-    """The whole load in one clip: ``count`` shells through the port, then (``pump``) the slide worked once to chamber one."""
-    right, sx, sy, srot, shown, lifter, events = [(0, REST_R, E)], [], [], [], [(0, 0, HOLD)], [(0, 0)], []
-    for k in range(count):
-        t = LEAD + EACH * k
-        right += [(t, hold(BELT), O), (t + .26, hold(UNDER), E), (t + .38, hold(NOSE_IN), I), (t + .54, hold(HOME), O)]
-        for keys, i in ((sx, 0), (sy, 1)):
-            keys += [(t, BELT[i], O), (t + .26, UNDER[i], E), (t + .38, NOSE_IN[i], I), (t + .54, HOME[i], HOLD)]
-        srot += [(t, -30, O), (t + .26, -24, E), (t + .38, -16, I), (t + .54, 0, HOLD)]
-        shown += [(t, 1, HOLD), (t + .54, 0, HOLD)]
-        # the shell's nose pushes the lifter up into the receiver; it drops shut behind the finger
-        lifter += [(t + .24, 0, E), (t + .4, 1), (t + .58, 1, I), (t + .7, 0)]
-    end = LEAD + EACH * (count - 1) + .54
-    right.append((end + (.4 if pump else .16), REST_R))
-    tilt = [(0, 0, O), (LEAD, -9), (end, -9, E)]
-    lift = [(0, 0, O), (LEAD, -12), (end, -12, E)]
+def loading(pump):
+    """Per-round loading: 0..0.20 tilt into loading pose, 0.20..0.92 one shell through the port (RoundIn at 0.68), 0.92..end return/pump."""
+    right = [(0, REST_R, E), (.2, hold(BELT), O), (.42, hold(UNDER), E), (.54, hold(NOSE_IN), I), (.68, hold(HOME), E), (.92, hold(BELT), E)]
+    sx = [(.2, BELT[0], O), (.42, UNDER[0], E), (.54, NOSE_IN[0], I), (.68, HOME[0], HOLD)]
+    sy = [(.2, BELT[1], O), (.42, UNDER[1], E), (.54, NOSE_IN[1], I), (.68, HOME[1], HOLD)]
+    srot = [(.2, -30, O), (.42, -24, E), (.54, -16, I), (.68, 0, HOLD)]
+    shown = [(0, 0, HOLD), (.2, 1, HOLD), (.68, 0, HOLD)]
+    lifter = [(0, 0), (.4, 0, E), (.54, 1), (.72, 1, I), (.82, 0)]
+    tilt = [(0, 0, O), (.2, -9, E), (.54, -9, E), (.68, -11, E), (.78, -9, E), (.92, -9, E)]
+    lift = [(0, 0, O), (.2, -12, E), (.54, -12, E), (.68, -16, E), (.78, -12, E), (.92, -12, E)]
+    events = [(.68, "RoundIn")]
     left, carrier, hammer, shift = [(0, REST_L)], [], [], []
     if pump:
-        a = end + .42
-        left += [(a, REST_L, O), (a + .2, BACK_L, E), (a + .27, BACK_L, E), (a + .48, REST_L)]
-        carrier = [(0, 0), (a, 0, O), (a + .2, 1), (a + .27, 1, E), (a + .48, 0)]
-        # the bolt running forward throws the lifter up to bring the shell to the chamber, then lets it fall
-        lifter += [(a + .27, 0, O), (a + .34, 1), (a + .42, 1, E), (a + .52, 0)]
-        hammer = [(0, 38), (a + .05, 38, I), (a + .18, 0)]
-        shift = [(0, 0), (a, 0, O), (a + .2, -10, E), (a + .27, -10, E), (a + .48, 8, O), (a + .62, 0)]
-        tilt += [(a, -4, O), (a + .2, -5.5, E), (a + .48, 1, O), (a + .7, 0)]
-        lift += [(a, -4, E), (a + .48, 2, O), (a + .7, 0)]
-        length = a + .72
-        events.append((a + .48, "RoundChambered"))
+        a = 1.12
+        right.append((a, REST_R))
+        left += [(a, REST_L, O), (a + .22, BACK_L, E), (a + .29, BACK_L, E), (a + .52, REST_L)]
+        carrier = [(0, 0), (a, 0, O), (a + .22, 1), (a + .29, 1, E), (a + .52, 0)]
+        lifter += [(a + .29, 0, O), (a + .36, 1), (a + .45, 1, E), (a + .56, 0)]
+        hammer = [(0, 38), (a + .05, 38, I), (a + .20, 0)]
+        shift = [(0, 0), (a, 0, O), (a + .22, -12, E), (a + .29, -12, E), (a + .52, 9, O), (a + .66, 0)]
+        tilt += [(a, -4, O), (a + .22, -5.8, E), (a + .52, 1.2, O), (a + .72, 0)]
+        lift += [(a, -4, E), (a + .52, 2, O), (a + .72, 0)]
+        length = a + .74
+        events.append((a + .52, "RoundChambered"))
     else:
-        length = EACH * count
+        length = 1.15
+        right.append((length, REST_R))
         tilt.append((length, 0))
         lift.append((length, 0))
     tracks = [track("weapon", "rot", *tilt), track("weapon", "y", *lift)]
@@ -353,7 +353,7 @@ def loading(count, pump):
 def write_clips(path):
     lines = ['<?xml version="1.0" encoding="utf-8"?>',
              "<!-- Generated by ArtSource/M870Vector/build_defs.py. Edit the script, not this file.",
-             "     M870 slide worked after each shot, and the tube loaded shell by shell through the port underneath (2876x708 canvas,",
+             "     M870 slide worked after each shot, and the tube loaded per-round through the port underneath (2876x708 canvas,",
              "     bore y 151, carrierTravel 204.4). Handle, action bars and bolt move together; the bolt going back cocks the hammer.",
              "     The pose channel \"lever\" swings the shell lifter. -->", "<Defs>"]
     lines += clip("Cycle", "M870 slide worked", "Cycle", 1, [
@@ -367,11 +367,11 @@ def write_clips(path):
     for count in (4, 7, 10):
         parts, tag = ((), "") if count == 4 else (("HDG_M870_Magazine_%d" % count,), "_%d" % count)
         for variant, pump in (("Tactical", False), ("Empty", True)):
-            length, tracks, events = loading(count, pump)
+            length, tracks, events = loading(pump)
             lines += clip("Reload%s%s" % (variant, tag), "M870 %s-shell loading%s" % (count, " and chambering" if pump else ""), "Reload",
                           length, tracks, events, variant, parts,
-                          "%s shells go up into the tube one after another%s." % ({4: "Four", 7: "Extended tube: seven", 10: "Longest tube: ten"}[count],
-                                                                                 "; the slide is then worked once to chamber one" if pump else ""))
+                          "Per-round loading (loop 0.20..0.92, RoundIn at 0.68)%s." % ("; ends with one pump stroke" if pump else ""),
+                          per_round=True, loop_start=0.20, loop_end=0.92)
     lines += clip("ReadyShift", "M870 low-ready shift", "Idle", 3, [
         track("weapon", "rot", (0, 0, E), (.7, 11, E), (1.6, 12.5, E), (2.3, 10, E), (2.75, -2, E), (2.95, 0)),
         track("weapon", "x", (0, 0, E), (.7, -8, E), (2.3, -8, E), (2.7, -14, O), (2.95, 0)),

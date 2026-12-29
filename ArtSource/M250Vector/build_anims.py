@@ -50,24 +50,30 @@ def reload(name, label, variant, empty):
     s = 1.25 if empty else 0.0          # the empty gun is cocked first
     out, gone = s + 0.55, s + 1.1       # pouch off its latch, pouch out of sight
     fresh, seat = s + 1.5, s + 2.4      # fresh pouch in the hand, pouch on its latch
-    push, fed = s + 2.85, s + 3.15      # belt end at the tray, belt caught
+    take, push, fed = s + 2.55, s + 2.85, s + 3.15   # belt drawn from pouch, pushed into side slot, seated in feed tray
     end = s + 4.0
-    moved = [(out, (0, 0), IN), (out + 0.2, (0, 130), E), (gone, AWAY, STEP), (fresh, AWAY, OUT_), (seat - 0.4, (0, 150), E), (seat - 0.1, (0, 24), IN), (seat, (0, 0), LIN)]
+    old_pouch = [(out, (0, 0), LIN), (out + 0.2, (0, 130), E), (gone, AWAY, STEP)]
+    new_pouch = [(fresh, AWAY, OUT_), (seat - 0.4, (0, 150), E), (seat - 0.1, (0, 24), LIN), (seat, (0, 0), LIN)]
 
     left = [(0, SUPPORT, E)]
     if empty:
         back = (HANDLE[0] - TRAVEL, HANDLE[1])
         left += [(0.4, HANDLE, E), (0.8, back, E), (0.9, back, E), (1.15, HANDLE, E)]
-    left += [(t, (HOLD[0] + p[0], HOLD[1] + p[1]), e) for t, p, e in moved]
-    left += [(seat + 0.08, HOLD, E), (push, (TAB[0], TAB[1] + 40), E), (fed, TAB, E), (fed + 0.12, TAB, E), (end - 0.1, SUPPORT, LIN)]
+    left += [(t, (HOLD[0] + p[0], HOLD[1] + p[1]), e) for t, p, e in old_pouch + new_pouch]
+    left += [(take, (HOLD[0], HOLD[1] - 110), OUT_), (push, (TAB[0], TAB[1] + 40), E), (fed, TAB, E), (fed + 0.12, TAB, E), (end - 0.1, SUPPORT, LIN)]
 
     tr = [track("weapon", "rot", [(0, 0, OUT_), (0.35, -4, E)] + ([(0.8, -5.5, E), (1.15, -4, E)] if empty else [])
                 + [(seat - 0.05, -4, OUT_), (seat + 0.07, -5.5, E), (seat + 0.25, -4, E), (fed, -5, E), (end, 0, LIN)]),
           track("weapon", "y", [(0, 0, OUT_), (0.35, -8, E), (seat - 0.05, -8, OUT_), (seat + 0.07, -18, E), (seat + 0.25, -8, E), (end, 0, LIN)])]
     if empty:
         tr.append(track("weapon", "x", [(0, 0, LIN), (0.4, 0, E), (0.8, -20, E), (0.9, -20, E), (1.15, 10, E), (1.35, 0, LIN)]))
-    tr += points("slot:magazine", [(0, (0, 0), LIN)] + moved)
-    tr.append(track("slot:magazine", "visible", [(0, 1, STEP), (gone, 0, STEP), (fresh, 1, STEP)]))
+    tr += points("slot:magazine", [(0, (0, 0), LIN)] + old_pouch + [(seat, (0, 0), LIN)])
+    tr.append(track("slot:magazine", "visible", [(0, 1, STEP), (gone, 0, STEP), (seat, 1, STEP)]))
+    tr.append(track("spare:magazine", "visible", [(0, 0, STEP), (fresh, 1, STEP), (seat, 0, STEP)]))
+    tr += points("spare:magazine", [(0, AWAY, STEP)] + new_pouch)
+    # The belt is hidden while the pouch is swapped; once the fresh pouch is latched, the left hand pushes the belt up into the side feed window.
+    tr += [track("slot:belt", "y", [(0, 0, LIN), (take, 140, OUT_), (push, 38, E), (fed, 0, LIN)]),
+           track("slot:belt", "visible", [(0, 1, STEP), (out if empty else gone, 0, STEP), (take, 1, STEP)])]
     tr += points("hand:left", left) + [track("hand:left", "visible", [(0, 1, STEP), (gone, 0, STEP), (fresh, 1, STEP)])]
     tr += points("hand:right", [(0, GRIP, LIN)])
     if empty:

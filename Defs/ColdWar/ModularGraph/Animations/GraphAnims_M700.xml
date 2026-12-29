@@ -125,15 +125,19 @@
     <tracks>
       <li><target>weapon</target><channel>rot</channel><keys><li>0 0 EaseOut</li><li>0.35 -7 EaseInOut</li><li>1.9 -7 EaseOut</li><li>2.02 -9.5 EaseInOut</li><li>2.18 -6.5 EaseInOut</li><li>2.7 -6 EaseInOut</li><li>3.15 0</li></keys></li>
       <li><target>weapon</target><channel>y</channel><keys><li>0 0 EaseOut</li><li>0.35 -10 EaseInOut</li><li>1.9 -10 EaseOut</li><li>2.02 -20 EaseInOut</li><li>2.18 -10 EaseInOut</li><li>2.7 -9 EaseInOut</li><li>3.15 0</li></keys></li>
-      <li><target>hand:left</target><channel>x</channel><keys><li>0 1619.8 EaseInOut</li><li>0.4 1150 EaseInOut</li><li>0.55 1150 EaseIn</li><li>0.8 1144 EaseInOut</li><li>1.1 495 Step</li><li>1.3 495 EaseOut</li><li>1.7 1144 EaseInOut</li><li>1.98 1150 EaseInOut</li><li>2.25 1150 EaseInOut</li><li>2.8 1619.8</li></keys></li>
-      <li><target>hand:left</target><channel>y</channel><keys><li>0 334 EaseInOut</li><li>0.4 430 EaseInOut</li><li>0.55 430 EaseIn</li><li>0.8 620 EaseInOut</li><li>1.1 780 Step</li><li>1.3 780 EaseOut</li><li>1.7 620 EaseInOut</li><li>1.98 430 EaseInOut</li><li>2.25 430 EaseInOut</li><li>2.8 334</li></keys></li>
+      <li><target>hand:left</target><channel>x</channel><keys><li>0 1619.8 EaseInOut</li><li>0.4 1150 EaseInOut</li><li>0.55 1150 Linear</li><li>0.8 1144 EaseInOut</li><li>1.1 495 Step</li><li>1.3 495 EaseOut</li><li>1.7 1144 Linear</li><li>1.98 1150 EaseInOut</li><li>2.25 1150 EaseInOut</li><li>2.8 1619.8</li></keys></li>
+      <li><target>hand:left</target><channel>y</channel><keys><li>0 334 EaseInOut</li><li>0.4 430 EaseInOut</li><li>0.55 430 Linear</li><li>0.8 620 EaseInOut</li><li>1.1 780 Step</li><li>1.3 780 EaseOut</li><li>1.7 620 Linear</li><li>1.98 430 EaseInOut</li><li>2.25 430 EaseInOut</li><li>2.8 334</li></keys></li>
       <li><target>hand:left</target><channel>visible</channel><keys><li>0 1 Step</li><li>1.1 0 Step</li><li>1.3 1 Step</li></keys></li>
       <li><target>hand:right</target><channel>x</channel><keys><li>0 789.9</li></keys></li>
       <li><target>hand:right</target><channel>y</channel><keys><li>0 375</li></keys></li>
-      <li><target>slot:magazine</target><channel>x</channel><keys><li>0 0</li><li>0.55 0 EaseIn</li><li>0.8 -6 EaseInOut</li><li>1.1 -655 Step</li><li>1.3 -655 EaseOut</li><li>1.7 -6 EaseInOut</li><li>1.98 0</li></keys></li>
-      <li><target>slot:magazine</target><channel>y</channel><keys><li>0 0</li><li>0.55 0 EaseIn</li><li>0.8 190 EaseInOut</li><li>1.1 350 Step</li><li>1.3 350 EaseOut</li><li>1.7 190 EaseIn</li><li>1.98 0</li></keys></li>
-      <li><target>slot:magazine</target><channel>rot</channel><keys><li>0 0</li><li>0.8 0 EaseInOut</li><li>1.1 -25 Step</li><li>1.3 -25 EaseOut</li><li>1.7 0</li></keys></li>
-      <li><target>slot:magazine</target><channel>visible</channel><keys><li>0 1 Step</li><li>1.1 0 Step</li><li>1.3 1 Step</li></keys></li>
+      <li><target>slot:magazine</target><channel>x</channel><keys><li>0 0</li><li>0.55 0 Linear</li><li>0.8 -6 EaseInOut</li><li>1.1 -655 Step</li><li>1.98 0</li></keys></li>
+      <li><target>slot:magazine</target><channel>y</channel><keys><li>0 0</li><li>0.55 0 Linear</li><li>0.8 190 EaseInOut</li><li>1.1 350 Step</li><li>1.98 0</li></keys></li>
+      <li><target>slot:magazine</target><channel>rot</channel><pivot>1150,430</pivot><keys><li>0 0</li><li>0.8 0 EaseInOut</li><li>1.1 -25 Step</li><li>1.98 0</li></keys></li>
+      <li><target>slot:magazine</target><channel>visible</channel><keys><li>0 1 Step</li><li>1.1 0 Step</li><li>1.98 1 Step</li></keys></li>
+      <li><target>spare:magazine</target><channel>visible</channel><keys><li>0 0 Step</li><li>1.3 1 Step</li><li>1.98 0 Step</li></keys></li>
+      <li><target>spare:magazine</target><channel>x</channel><keys><li>0 -655 Step</li><li>1.3 -655 EaseOut</li><li>1.7 -6 Linear</li><li>1.98 0</li></keys></li>
+      <li><target>spare:magazine</target><channel>y</channel><keys><li>0 350 Step</li><li>1.3 350 EaseOut</li><li>1.7 190 Linear</li><li>1.98 0</li></keys></li>
+      <li><target>spare:magazine</target><channel>rot</channel><pivot>1150,430</pivot><keys><li>0 -25 Step</li><li>1.3 -25 EaseOut</li><li>1.7 0 Linear</li><li>1.98 0</li></keys></li>
     </tracks>
     <events>
       <li><t>0.55</t><name>MagOut</name></li>
@@ -154,15 +158,18 @@
       <li><target>weapon</target><channel>rot</channel><keys><li>0 0 EaseOut</li><li>0.3 -7 EaseInOut</li><li>1.5 -7 EaseOut</li><li>1.62 -9.5 EaseInOut</li><li>1.78 -6.5 EaseInOut</li><li>2.2 -5 EaseInOut</li><li>2.55 -7 EaseInOut</li><li>2.7 -6.5 EaseInOut</li><li>2.95 -3 EaseIn</li><li>3.12 0.8 EaseOut</li><li>3.5 0</li></keys></li>
       <li><target>weapon</target><channel>x</channel><keys><li>0 0</li><li>2.28 0 EaseOut</li><li>2.55 -14 EaseInOut</li><li>2.68 -14 EaseInOut</li><li>2.95 9 EaseOut</li><li>3.15 0</li></keys></li>
       <li><target>weapon</target><channel>y</channel><keys><li>0 0 EaseOut</li><li>0.3 -10 EaseInOut</li><li>1.5 -10 EaseOut</li><li>1.62 -20 EaseInOut</li><li>1.78 -10 EaseInOut</li><li>2.68 -10 EaseInOut</li><li>3.12 2 EaseOut</li><li>3.5 0</li></keys></li>
-      <li><target>hand:left</target><channel>x</channel><keys><li>0 1619.8 EaseInOut</li><li>0.34 1150 EaseIn</li><li>0.62 1150 Step</li><li>0.95 495 EaseOut</li><li>1.3 1144 EaseInOut</li><li>1.58 1150 EaseInOut</li><li>1.8 1150 EaseInOut</li><li>2.25 1619.8</li></keys></li>
-      <li><target>hand:left</target><channel>y</channel><keys><li>0 334 EaseInOut</li><li>0.34 430 EaseIn</li><li>0.62 760 Step</li><li>0.95 780 EaseOut</li><li>1.3 620 EaseInOut</li><li>1.58 430 EaseInOut</li><li>1.8 430 EaseInOut</li><li>2.25 334</li></keys></li>
+      <li><target>hand:left</target><channel>x</channel><keys><li>0 1619.8 EaseInOut</li><li>0.34 1150 EaseIn</li><li>0.62 495 Step</li><li>0.95 495 EaseOut</li><li>1.3 1144 Linear</li><li>1.58 1150 EaseInOut</li><li>1.8 1150 EaseInOut</li><li>2.25 1619.8</li></keys></li>
+      <li><target>hand:left</target><channel>y</channel><keys><li>0 334 EaseInOut</li><li>0.34 430 EaseIn</li><li>0.62 780 Step</li><li>0.95 780 EaseOut</li><li>1.3 620 Linear</li><li>1.58 430 EaseInOut</li><li>1.8 430 EaseInOut</li><li>2.25 334</li></keys></li>
       <li><target>hand:left</target><channel>visible</channel><keys><li>0 1 Step</li><li>0.62 0 Step</li><li>0.95 1 Step</li></keys></li>
       <li><target>hand:right</target><channel>x</channel><keys><li>0 789.9</li><li>1.8 789.9 EaseInOut</li><li>2.08 926.9 EaseOut</li><li>2.28 934.7 EaseOut</li><li>2.55 675 EaseInOut</li><li>2.68 675 EaseInOut</li><li>2.95 934.7 EaseIn</li><li>3.12 926.9 EaseInOut</li><li>3.5 789.9</li></keys></li>
       <li><target>hand:right</target><channel>y</channel><keys><li>0 375</li><li>1.8 375 EaseInOut</li><li>2.08 327 EaseOut</li><li>2.28 126.8 EaseInOut</li><li>2.95 126.8 EaseIn</li><li>3.12 327 EaseInOut</li><li>3.5 375</li></keys></li>
-      <li><target>slot:magazine</target><channel>x</channel><keys><li>0 0</li><li>0.62 0 Step</li><li>0.95 -655 EaseOut</li><li>1.3 -6 EaseInOut</li><li>1.58 0</li></keys></li>
-      <li><target>slot:magazine</target><channel>y</channel><keys><li>0 0</li><li>0.34 0 EaseIn</li><li>0.62 430 Step</li><li>0.95 350 EaseOut</li><li>1.3 190 EaseIn</li><li>1.58 0</li></keys></li>
-      <li><target>slot:magazine</target><channel>rot</channel><keys><li>0 0</li><li>0.62 0 Step</li><li>0.95 -25 EaseOut</li><li>1.3 0</li></keys></li>
-      <li><target>slot:magazine</target><channel>visible</channel><keys><li>0 1 Step</li><li>0.62 0 Step</li><li>0.95 1 Step</li></keys></li>
+      <li><target>slot:magazine</target><channel>x</channel><keys><li>0 0</li><li>0.34 0 Linear</li><li>0.62 -12 Step</li><li>1.58 0</li></keys></li>
+      <li><target>slot:magazine</target><channel>y</channel><keys><li>0 0</li><li>0.34 0 Linear</li><li>0.62 430 Step</li><li>1.58 0</li></keys></li>
+      <li><target>slot:magazine</target><channel>visible</channel><keys><li>0 1 Step</li><li>0.62 0 Step</li><li>1.58 1 Step</li></keys></li>
+      <li><target>spare:magazine</target><channel>visible</channel><keys><li>0 0 Step</li><li>0.95 1 Step</li><li>1.58 0 Step</li></keys></li>
+      <li><target>spare:magazine</target><channel>x</channel><keys><li>0 -655 Step</li><li>0.95 -655 EaseOut</li><li>1.3 -6 Linear</li><li>1.58 0</li></keys></li>
+      <li><target>spare:magazine</target><channel>y</channel><keys><li>0 350 Step</li><li>0.95 350 EaseOut</li><li>1.3 190 Linear</li><li>1.58 0</li></keys></li>
+      <li><target>spare:magazine</target><channel>rot</channel><pivot>1150,430</pivot><keys><li>0 -25 Step</li><li>0.95 -25 EaseOut</li><li>1.3 0 Linear</li><li>1.58 0</li></keys></li>
       <li><target>pose</target><channel>lift</channel><keys><li>0 0</li><li>2.08 0 EaseOut</li><li>2.28 1</li><li>2.95 1 EaseIn</li><li>3.12 0</li></keys></li>
       <li><target>pose</target><channel>carrier</channel><keys><li>0 0</li><li>2.28 0 EaseOut</li><li>2.55 1</li><li>2.68 1 EaseInOut</li><li>2.95 0</li></keys></li>
     </tracks>

@@ -13,7 +13,7 @@
     <tracks>
       <li>
         <target>weapon</target><channel>rot</channel>
-        <keys><li>0 0 EaseOut</li><li>0.22 -8 EaseInOut</li><li>2.9 -8 EaseInOut</li><li>3.3 -5 EaseInOut</li><li>3.48 1 EaseOut</li><li>4 0</li></keys>
+        <keys><li>0 0 EaseOut</li><li>0.22 -8 EaseInOut</li><li>0.94 -8 EaseInOut</li><li>1.26 -5.5 EaseOut</li><li>1.46 -8 EaseInOut</li><li>2.36 -8 EaseInOut</li><li>2.68 -5.5 EaseOut</li><li>2.9 -8 EaseInOut</li><li>3.3 -5 EaseInOut</li><li>3.48 1 EaseOut</li><li>4 0</li></keys>
       </li>
       <li>
         <target>weapon</target><channel>x</channel>
@@ -88,7 +88,7 @@
     <tracks>
       <li>
         <target>weapon</target><channel>rot</channel>
-        <keys><li>0 0 EaseOut</li><li>0.22 -8 EaseInOut</li><li>1.5 -8 EaseInOut</li><li>2 0</li></keys>
+        <keys><li>0 0 EaseOut</li><li>0.22 -8 EaseInOut</li><li>0.94 -8 EaseInOut</li><li>1.26 -5.5 EaseOut</li><li>1.5 -8 EaseInOut</li><li>2 0</li></keys>
       </li>
       <li>
         <target>weapon</target><channel>y</channel>

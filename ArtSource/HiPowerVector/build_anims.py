@@ -40,13 +40,17 @@ def points(target, keys):
 
 
 def magazine_change(out, away, fresh_from, seat, end):
-    old = [(0, 0, 0, 0, LIN), (out, 0, 0, 0, IN), (out + 0.24, *WELL, 0, E), (away, *POUCH, 22, STEP)]
-    fresh = [(fresh_from, *POUCH, 24, OUT_), (seat - 0.3, *WELL, 0, E), (seat, 0, 0, 0, LIN)]
-    keys = old + fresh
-    tracks = [track("slot:magazine", c, [(k[0], k[i], k[4]) for k in keys], MAG_PIVOT if c == "rot" else None)
+    # Old magazine slides Linear along exact Hi-Power grip axis (WELL), then tucks to body pouch
+    old = [(0, 0, 0, 0, LIN), (out, 0, 0, 0, LIN), (out + 0.24, *WELL, 0, E), (away, *POUCH, 22, STEP)]
+    # Fresh magazine drawn from body pouch via spare:magazine -> aligned at WELL -> Linear up into grip
+    fresh = [(fresh_from, *POUCH, 24, OUT_), (seat - 0.26, *WELL, 0, LIN), (seat, 0, 0, 0, LIN)]
+    tracks = [track("slot:magazine", c, [(k[0], k[i], k[4]) for k in old] + [(seat, 0, LIN)], MAG_PIVOT if c == "rot" else None)
               for i, c in ((1, "x"), (2, "y"), (3, "rot"))]
-    tracks.append(track("slot:magazine", "visible", [(0, 1, STEP), (away, 0, STEP), (fresh_from, 1, STEP)]))
-    hand = [(0, SUPPORT, E)] + [(k[0], grab(*k[1:4]), k[4]) for k in keys[1:]]
+    tracks.append(track("slot:magazine", "visible", [(0, 1, STEP), (away, 0, STEP), (seat, 1, STEP)]))
+    tracks.append(track("spare:magazine", "visible", [(0, 0, STEP), (fresh_from, 1, STEP), (seat, 0, STEP)]))
+    tracks += [track("spare:magazine", c, [(0, fresh[0][i], STEP)] + [(k[0], k[i], k[4]) for k in fresh], MAG_PIVOT if c == "rot" else None)
+               for i, c in ((1, "x"), (2, "y"), (3, "rot"))]
+    hand = [(0, SUPPORT, E)] + [(k[0], grab(*k[1:4]), k[4]) for k in old[1:]] + [(k[0], grab(*k[1:4]), k[4]) for k in fresh]
     tracks += points("hand:left", hand + [(seat + 0.12, grab(0, 0), E), (end - 0.05, SUPPORT, LIN)])
     tracks.append(track("hand:left", "visible", [(0, 1, STEP), (away, 0, STEP), (fresh_from, 1, STEP)]))
     return tracks

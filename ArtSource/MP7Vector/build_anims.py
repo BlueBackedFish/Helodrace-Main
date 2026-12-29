@@ -60,16 +60,18 @@ def clip(name, label, kind, length, tracks, events=(), variant=None, weight=1.0)
 
 
 def magazine_change(out, away, fresh_from, seat, after, drop=False):
-    """Magazine and left-hand tracks. The old magazine leaves the well from ``out`` and is gone at ``away``; the fresh one shows from
-    fresh_from, stands under the well and is pushed home at ``seat``. drop: it falls while the hand already goes to the pouch."""
+    """Magazine and left-hand tracks. The old magazine leaves strictly Linear along the grip axis from ``out`` and is gone at ``away``;
+    a fresh spare:magazine draws from the pouch at fresh_from, aligns under the grip and slides Linear home at ``seat``."""
     w, clear = WELL, out + (0.2 if drop else 0.3)
-    old = [(0, 0, 0, 0, LIN), (out, 0, 0, 0, IN if drop else E), (clear, *w, 0, LIN if drop else E),
+    old = [(0, 0, 0, 0, LIN), (out, 0, 0, 0, LIN), (clear, *w, 0, LIN if drop else E),
            (away, 40, 900, 12, STEP) if drop else (away, *POUCH, 20, STEP)]
-    fresh = [(fresh_from, *POUCH, 24, OUT_), (seat - 0.42, w[0], w[1] + 14, 0, E), (seat - 0.12, 1, 22, 0, IN), (seat, 0, 0, 0, LIN)]
-    keys = old + fresh
-    tracks = [track("slot:magazine", c, [(k[0], k[i], k[4]) for k in keys], MAG_PIVOT if c == "rot" else None)
+    fresh = [(fresh_from, *POUCH, 24, OUT_), (seat - 0.40, w[0], w[1] + 14, 0, LIN), (seat - 0.10, 1, 22, 0, LIN), (seat, 0, 0, 0, LIN)]
+    tracks = [track("slot:magazine", c, [(k[0], k[i], k[4]) for k in old] + [(seat, 0, LIN)], MAG_PIVOT if c == "rot" else None)
               for i, c in ((1, "x"), (2, "y"), (3, "rot"))]
-    tracks.append(track("slot:magazine", "visible", [(0, 1, STEP), (away, 0, STEP), (fresh_from, 1, STEP)]))
+    tracks.append(track("slot:magazine", "visible", [(0, 1, STEP), (away, 0, STEP), (seat, 1, STEP)]))
+    tracks.append(track("spare:magazine", "visible", [(0, 0, STEP), (fresh_from, 1, STEP), (seat, 0, STEP)]))
+    tracks += [track("spare:magazine", c, [(0, fresh[0][i], STEP)] + [(k[0], k[i], k[4]) for k in fresh], MAG_PIVOT if c == "rot" else None)
+               for i, c in ((1, "x"), (2, "y"), (3, "rot"))]
     if drop:
         hand = [(0, SUPPORT, E), (away, grab(*POUCH, 20), STEP)]
     else:

@@ -31,12 +31,14 @@
       <li><target>slot:magazine</target><channel>y</channel>
         <keys><li>0 0</li><li>0.18 0</li><li>0.192 0</li><li>0.204 0</li><li>0.216 3.086</li><li>0.228 10.484</li><li>0.24 20.786</li><li>0.252 32.306</li><li>0.264 43.566</li><li>0.276 53.489</li><li>0.288 60.872</li><li>0.3 63.82</li><li>0.7 63.82</li><li>0.711 60.872</li><li>0.722 53.489</li><li>0.733 43.566</li><li>0.744 32.306</li><li>0.755 20.786</li><li>0.766 10.484</li><li>0.777 3.086</li><li>0.788 0</li><li>0.799 0</li><li>0.81 0</li></keys></li>
       <li><target>weapon</target><channel>rot</channel>
-        <keys><li>0 0 EaseOut</li><li>0.06 -8</li><li>0.94 -8 EaseInOut</li><li>1 0</li></keys></li>
+        <keys><li>0 0 EaseOut</li><li>0.06 -8 EaseInOut</li><li>0.3 -10.5 EaseInOut</li><li>0.4 -8 EaseInOut</li><li>0.62 -6.5 EaseInOut</li><li>0.7 -8 EaseInOut</li><li>0.81 -4.5 EaseOut</li><li>0.88 -7 EaseInOut</li><li>1 0</li></keys></li>
       <li><target>weapon</target><channel>y</channel>
-        <keys><li>0 0 EaseOut</li><li>0.06 -10</li><li>0.94 -10 EaseInOut</li><li>1 0</li></keys></li>
+        <keys><li>0 0 EaseOut</li><li>0.06 -10 EaseInOut</li><li>0.3 -14 EaseInOut</li><li>0.4 -10 EaseInOut</li><li>0.62 -13 EaseInOut</li><li>0.81 -6 EaseOut</li><li>0.88 -9 EaseInOut</li><li>1 0</li></keys></li>
     </tracks>
     <events>
       <li><t>0.29</t><name>Eject</name></li>
+      <li><t>0.62</t><name>RoundIn</name></li>
+      <li><t>0.81</t><name>RoundChambered</name></li>
     </events>
   </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>
 </Defs>

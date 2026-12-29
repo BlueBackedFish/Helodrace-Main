@@ -28,4 +28,6 @@
   <HDG_M250_Pouch_100.description>링크로 이은 6.8mm 탄약 백 발이 들어가는 높은 천 주머니입니다. 총몸 아래 걸쇠에 거는 검은 강철판에 볼트로 고정되어 있습니다. 속을 덧댄 단단한 벽이 접힌 탄띠를 가지런히 잡아 주고, 금속 상자처럼 달그락거리지 않습니다.</HDG_M250_Pouch_100.description>
   <HDG_M250_Pouch_50.label>M250 50발 탄띠 주머니</HDG_M250_Pouch_50.label>
   <HDG_M250_Pouch_50.description>링크로 이은 6.8mm 탄약 쉰 발이 들어가는 낮은 천 주머니입니다. 정찰할 때 총이 가볍고, 엎드려 쏠 때 땅에 닿지 않습니다.</HDG_M250_Pouch_50.description>
+  <HDG_M250_Belt.label>M250 탄띠</HDG_M250_Belt.label>
+  <HDG_M250_Belt.description>탄띠 주머니에서 측면 급탄구로 올라가는 분리형 강철 링크 탄띠입니다. 급탄 덮개 옆면 창으로 급탄판에 물린 탄띠와 탄약이 보입니다.</HDG_M250_Belt.description>
 </LanguageData>

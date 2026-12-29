@@ -26,7 +26,8 @@ KOREAN = os.path.join(REPO, "Languages", "Korean (한국어)", "DefInjected", "H
 RESEARCH = ["HelodHighAutomaticRifle"]
 
 # Draw order, bottom first. The belt climbs on the far side, behind the bolt and the receiver; its rounds are drawn 0.15 under the
-# pouch (GraphMagazineStackUtility), over the links. The wall inside the ejection port lies over the belt and hides it. A fired case lies at 6.4 (frame chamberLayer).
+# links (5.35, over feed_tray 5.2), so both rounds and links show through the feed cover's side window. The wall inside the
+# ejection port (6.2) lies over the lower belt and hides it. A fired case lies at 6.4 (frame chamberLayer).
 # Parts of other guns keep their own layers: stock 9, pistol grip 15.5, muzzle devices 15.6 and 15.8, sights from 18.
 LAYER = {
     "forearm_inner": 1.1, "feed_tray": 5.2, "links": 5.5, "pouch_100": 6, "pouch_50": 6, "receiver_inner": 6.2,
@@ -90,8 +91,8 @@ def barrel(name, length, label, description, ko, art, mass, stats, socket="m7_mu
 
 def pouch(count, mass, description, ko):
     return part("Pouch_%d" % count, "magazine", "%d-round M250 belt pouch" % count, description, ("M250 %d발 탄띠 주머니" % count, ko),
-                [layer("links"), layer("pouch_%d" % count)], mass, required=True, capacity=count, magazineRound=corner(HEAD_X, BELT[0][1]),
-                extraXml=[STACK], parents=[P("m250_magazine", POUCH_SEAT, True)])
+                [layer("pouch_%d" % count)], mass, required=True, capacity=count, magazineRound=corner(HEAD_X, BELT[0][1]),
+                parents=[P("m250_magazine", POUCH_SEAT, True)], sockets=[S("m250_belt", POUCH_SEAT)])
 
 
 PARTS = [
@@ -175,12 +176,17 @@ PARTS = [
          ("M250 양각대 다리", "연결부의 축에 거는 황갈색 알루미늄 다리 한 쌍으로, 끝에 강철 발이 달려 있습니다. 총열덮개를 따라 뒤로 접히고, 다리마다 달린 고리가 밀어 넣는 아래쪽 절반을 고정합니다."),
          [layer("bipod_leg", "BipodLeg", at(*BIPOD_PIVOT), swing=-90)], 0.32,
          internalStats=dict(massPositionMeters=0.26), parents=[P("m250_bipod_legs", at(*BIPOD_PIVOT), True)], extraXml=["<gripKind>Bipod</gripKind>"]),
-    pouch(100, 0.65,
+    pouch(100, 0.40,
           "Tall padded cloth case for one hundred linked 6.8mm cartridges, bolted to a black steel plate that hangs from a latch under the receiver. Stiff walls keep the belt in even folds, and it does not rattle as a metal box does.",
           "링크로 이은 6.8mm 탄약 백 발이 들어가는 높은 천 주머니입니다. 총몸 아래 걸쇠에 거는 검은 강철판에 볼트로 고정되어 있습니다. 속을 덧댄 단단한 벽이 접힌 탄띠를 가지런히 잡아 주고, 금속 상자처럼 달그락거리지 않습니다."),
-    dict(pouch(50, 0.36,
+    dict(pouch(50, 0.20,
                "Low padded cloth case for fifty linked 6.8mm cartridges. It keeps the gun light on patrol and clears the ground when the gunner lies flat.",
                "링크로 이은 6.8mm 탄약 쉰 발이 들어가는 낮은 천 주머니입니다. 정찰할 때 총이 가볍고, 엎드려 쏠 때 땅에 닿지 않습니다."), default=False),
+    part("Belt", "belt", "M250 link belt",
+         "Disintegrating belt of black steel M13 links climbing from the pouch into the side-loading feed tray. The side window in the feed cover shows the linked cartridges seated in the tray.",
+         ("M250 탄띠", "탄띠 주머니에서 측면 급탄구로 올라가는 분리형 강철 링크 탄띠입니다. 급탄 덮개 옆면 창으로 급탄판에 물린 탄띠와 탄약이 보입니다."),
+         [layer("links")], 0.25, required=True, capacity=100, extraXml=[STACK],
+         parents=[P("m250_belt", POUCH_SEAT, True)]),
 ]
 
 

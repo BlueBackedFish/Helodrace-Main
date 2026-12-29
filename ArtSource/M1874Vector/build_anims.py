@@ -83,13 +83,16 @@ def main():
     tracks += track("hand:round", "visible", [(0, 0, "Step"), (0.40, 1, "Step"), (0.62, 0, "Step")])
     tracks += track("pose", "lift", [(0, 1), (0.06, 1, "EaseInOut"), (0.12, HALF_COCK), (0.86, HALF_COCK, "EaseInOut"), (0.92, 0)])
     tracks += track("pose", "lever", lever) + track("slot:magazine", "y", drop)
-    tracks += track("weapon", "rot", [(0, 0, "EaseOut"), (0.06, -8), (0.94, -8, "EaseInOut"), (1, 0)])
-    tracks += track("weapon", "y", [(0, 0, "EaseOut"), (0.06, -10), (0.94, -10, "EaseInOut"), (1, 0)])
+    tracks += track("weapon", "rot", [(0, 0, "EaseOut"), (0.06, -8, "EaseInOut"), (0.30, -10.5, "EaseInOut"), (0.40, -8, "EaseInOut"),
+                                      (0.62, -6.5, "EaseInOut"), (0.70, -8, "EaseInOut"), (0.81, -4.5, "EaseOut"), (0.88, -7, "EaseInOut"), (1, 0)])
+    tracks += track("weapon", "y", [(0, 0, "EaseOut"), (0.06, -10, "EaseInOut"), (0.30, -14, "EaseInOut"), (0.40, -10, "EaseInOut"),
+                                    (0.62, -13, "EaseInOut"), (0.81, -6, "EaseOut"), (0.88, -9, "EaseInOut"), (1, 0)])
     xml = ('<?xml version="1.0" encoding="utf-8"?>\n<!-- Written by ArtSource/M1874Vector/build_anims.py: half cock, lever down (the '
            'breechblock drops, the case is thrown out), a round into the chamber, lever up, full cock. -->\n<Defs>\n'
            '  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>\n    <defName>HDGA_M1874_Reload</defName>\n'
            '    <label>M1874 loading</label>\n    <family>M1874</family>\n    <kind>Reload</kind>\n    <length>1</length>\n'
-           '    <tracks>\n%s    </tracks>\n    <events>\n      <li><t>0.29</t><name>Eject</name></li>\n    </events>\n'
+           '    <tracks>\n%s    </tracks>\n    <events>\n      <li><t>0.29</t><name>Eject</name></li>\n'
+           '      <li><t>0.62</t><name>RoundIn</name></li>\n      <li><t>0.81</t><name>RoundChambered</name></li>\n    </events>\n'
            '  </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>\n</Defs>\n' % tracks)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:

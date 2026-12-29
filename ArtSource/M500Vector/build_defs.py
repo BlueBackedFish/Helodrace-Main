@@ -215,7 +215,7 @@ def path(target, *keys):
     return [track(target, c, *[(k[0], round(k[1][i], 1)) + tuple(k[2:]) for k in keys]) for i, c in enumerate("xy")]
 
 
-def clip(name, label, kind, length, tracks, events=(), variant=None, parts=(), comment=None):
+def clip(name, label, kind, length, tracks, events=(), variant=None, parts=(), comment=None, per_round=False, loop_start=None, loop_end=None):
     out = ["  <!-- %s -->" % comment] if comment else []
     out += ["  <Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>", "    <defName>HDGA_M500_%s</defName>" % name,
             "    <label>%s</label>" % label, "    <family>M500</family>"]
@@ -224,53 +224,51 @@ def clip(name, label, kind, length, tracks, events=(), variant=None, parts=(), c
     out.append("    <kind>%s</kind>" % kind)
     if variant:
         out.append("    <variant>%s</variant>" % variant)
-    out += ["    <length>%g</length>" % length, "    <tracks>"] + tracks + ["    </tracks>"]
+    out.append("    <length>%g</length>" % round(length, 3))
+    if per_round:
+        out.append("    <perRound>true</perRound>")
+    if loop_start is not None:
+        out.append("    <loopStart>%g</loopStart>" % round(loop_start, 3))
+    if loop_end is not None:
+        out.append("    <loopEnd>%g</loopEnd>" % round(loop_end, 3))
+    out += ["    <tracks>"] + tracks + ["    </tracks>"]
     if events:
-        out += ["    <events>"] + ["      <li><t>%g</t><name>%s</name></li>" % e for e in events] + ["    </events>"]
+        out += ["    <events>"] + ["      <li><t>%g</t><name>%s</name></li>" % (round(t, 3), n) for t, n in events] + ["    </events>"]
     return out + ["  </Helodrace.ModernWar.ModularGraph.GraphWeaponAnimDef>", ""]
 
 
-def loading(shells, empty):
-    """One second a shell. The tube is filled from below with the bolt closed; an empty gun is pumped once at the end."""
+def loading(empty):
+    """Per-round shell loading: 0..0.20 tilt into loading pose, 0.20..0.90 one shell into tube (RoundIn at 0.72), 0.90..end return/pump."""
     palm = lambda p: (p[0] - 18, p[1] + PALM)
-    left, shell, seen = [(0, palm(POUCH), O)], [], [(0, 1, STEP)]
-    for i in range(shells):
-        last = empty and i == shells - 1
-        a, b, c, d = (i + t for t in ((.2, .33, .47, .56) if last else (.36, .56, .76, .88)))
-        shell += [(i, POUCH, O), (a, BELOW, E), (b, LIFTED, I), (c, HOME, STEP)]
-        seen += [(i, 1, STEP), (c, 0, STEP)] if i else [(c, 0, STEP)]
-        if i:
-            left.append((i, palm(POUCH), O))
-        left += [(a, palm(BELOW), E), (b, palm(LIFTED), I), (c, palm(HOME), E)]
-        if i < shells - 1:
-            left.append((d, palm(BELOW), E))
-        else:
-            left.append((d if empty else shells, FOREND_HAND, E))
-    end = shells
-    rot, lift = [(0, -9, E)], [(0, -14, E)]
-    for i in range(shells):                         # a nudge as each shell goes home
-        t = i + (.47 if empty and i == shells - 1 else .76)
-        rot += [(t - .16, -9, E), (t, -10.5, E), (t + .09, -9, E)]
-        lift += [(t - .16, -14, E), (t, -18, E), (t + .09, -14, E)]
-    tracks, events = [], []
+    left = [(0, FOREND_HAND, E), (.2, palm(POUCH), O), (.42, palm(BELOW), E), (.56, palm(LIFTED), I),
+            (.72, palm(HOME), E), (.82, palm(BELOW), E), (.9, palm(POUCH), E)]
+    shell = [(.2, POUCH, O), (.42, BELOW, E), (.56, LIFTED, I), (.72, HOME, STEP)]
+    seen = [(0, 0, STEP), (.2, 1, STEP), (.72, 0, STEP)]
+    rot = [(0, 0, O), (.2, -9, E), (.56, -9, E), (.72, -11, E), (.82, -9, E), (.9, -9, E)]
+    lift = [(0, 0, O), (.2, -14, E), (.56, -14, E), (.72, -19, E), (.82, -14, E), (.9, -14, E)]
+    tracks, events = [], [(.72, "RoundIn")]
     if empty:
-        back, hold, home = end - .28, end - .22, end - .06
-        left += [(end - .42, FOREND_HAND, E), (back, FOREND_BACK, E), (hold, FOREND_BACK, E), (home, FOREND_HAND)]
-        tracks.append(track("pose", "carrier", (0, 0), (end - .42, 0, E), (back, 1), (hold, 1, E), (home, 0)))
-        rot += [(back, -6, E), (home, 1, O), (end, 0)]
-        lift += [(back, -8, E), (home, 2, O), (end, 0)]
-        events.append((home, "RoundChambered"))
+        end = 1.75
+        left += [(1.1, FOREND_HAND, E), (1.32, FOREND_BACK, E), (1.4, FOREND_BACK, E), (1.62, FOREND_HAND)]
+        tracks.append(track("weapon", "x", (0, 0), (1.1, 0, E), (1.32, -10, E), (1.4, -10, I), (1.62, 8, O), (end, 0)))
+        tracks.append(track("pose", "carrier", (0, 0), (1.1, 0, E), (1.32, 1), (1.4, 1, E), (1.62, 0)))
+        rot += [(1.1, -5, E), (1.32, -6.5, E), (1.4, -6, E), (1.62, 1.2, O), (end, 0)]
+        lift += [(1.1, -8, E), (1.32, -10, E), (1.62, 2, O), (end, 0)]
+        events.append((1.62, "RoundChambered"))
     else:
+        end = 1.12
+        left.append((end, FOREND_HAND))
         rot.append((end, 0))
         lift.append((end, 0))
-    return [track("weapon", "rot", *rot), track("weapon", "y", *lift), *path("hand:left", *left), *path("hand:round", *shell),
-            track("hand:round", "visible", *seen)] + tracks, events
+    return end, [track("weapon", "rot", *rot), track("weapon", "y", *lift)] + tracks[:1] + [
+        *path("hand:left", *left), *path("hand:round", *shell), track("hand:round", "visible", *seen)
+    ] + tracks[1:], events
 
 
 def write_clips(path_out):
     lines = ['<?xml version="1.0" encoding="utf-8"?>',
              "<!-- Generated by ArtSource/M500Vector/build_defs.py. Edit the script, not this file.",
-             "     M500 pump stroke and shell-by-shell loading (2620x860 canvas, bore y 370, carrierTravel %d). The support hand works the" % TRAVEL,
+             "     M500 pump stroke and per-round shell loading (2620x860 canvas, bore y 370, carrierTravel %d). The support hand works the" % TRAVEL,
              "     forend and feeds the tube; the firing hand stays on whichever stock is fitted, so no clip moves it. -->", "<Defs>"]
     lines += clip("Cycle", "M500 pump", "Cycle", .8, [
         track("weapon", "rot", (0, 0, E), (.12, -1, E), (.32, -3.5, E), (.4, -3, E), (.62, 1, O), (.8, 0)),
@@ -281,10 +279,10 @@ def write_clips(path_out):
         tail = "" if shells == 7 else "_5"
         kind = "" if shells == 7 else "short tube "
         for variant, empty in (("Tactical", False), ("Empty", True)):
-            tracks, events = loading(shells, empty)
-            lines += clip("Reload" + variant + tail, "M500 %s%s" % (kind, "empty reload" if empty else "loading"), "Reload", shells, tracks, events, variant, need,
-                          "%d equal steps, one shell each; a partly filled tube starts part of the way in." % shells
-                          + (" The last step ends with one pump stroke." if empty else ""))
+            length, tracks, events = loading(empty)
+            lines += clip("Reload" + variant + tail, "M500 %s%s" % (kind, "empty reload" if empty else "loading"), "Reload", length, tracks, events, variant, need,
+                          "Per-round loading (loop 0.20..0.90, RoundIn at 0.72)." + (" Ends with one pump stroke." if empty else ""),
+                          per_round=True, loop_start=0.20, loop_end=0.90)
     lines += clip("CheckChamber", "M500 chamber check", "Idle", 2.4, [
         track("weapon", "rot", (0, 0, E), (.5, -8, E), (1.7, -8, E), (2.3, 0)),
         track("weapon", "y", (0, 0, E), (.5, -8, E), (1.7, -8, E), (2.3, 0)),

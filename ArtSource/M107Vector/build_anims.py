@@ -53,15 +53,17 @@ def clip(name, label, kind, length, tracks, events=(), variant=None, weight=1.0)
 
 def magazine_change(old, fresh_from, seat, hand_before, hand_after):
     """Magazine and left-hand tracks. old: keys (t, x, y, rot, ease) of the magazine taken out; its last key hides
-    it. The fresh one shows from fresh_from, hooks in and swings up to the catch at seat."""
+    it. A fresh spare:magazine shows from fresh_from, hooks in at MAG_PIVOT and swings up to the catch at seat."""
     f = fresh_from
     fresh = [(f, POUCH[0], POUCH[1], -34, OUT_), (f + 0.45, -90, 330, -26, E), (seat - 0.5, 6, 120, -22, E),
              (seat - 0.24, 0, 14, -20, IN), (seat, 0, 0, 0, LIN)]
-    keys = old + fresh
-    tracks = [track("slot:magazine", c, [(k[0], k[i], k[4]) for k in keys], MAG_PIVOT if c == "rot" else None)
-              for i, c in ((1, "x"), (2, "y"), (3, "rot"))]
     gone = old[-1][0]
-    tracks.append(track("slot:magazine", "visible", [(0, 1, STEP), (gone, 0, STEP), (f, 1, STEP)]))
+    tracks = [track("slot:magazine", c, [(k[0], k[i], k[4]) for k in old] + [(seat, 0, LIN)], MAG_PIVOT if c == "rot" else None)
+              for i, c in ((1, "x"), (2, "y"), (3, "rot"))]
+    tracks.append(track("slot:magazine", "visible", [(0, 1, STEP), (gone, 0, STEP), (seat, 1, STEP)]))
+    tracks.append(track("spare:magazine", "visible", [(0, 0, STEP), (f, 1, STEP), (seat, 0, STEP)]))
+    tracks += [track("spare:magazine", c, [(0, fresh[0][i], STEP)] + [(k[0], k[i], k[4]) for k in fresh], MAG_PIVOT if c == "rot" else None)
+               for i, c in ((1, "x"), (2, "y"), (3, "rot"))]
     held = [(k[0], grab(*k[1:4]), k[4]) for k in fresh]
     tracks += points("hand:left", hand_before + held + hand_after)
     return tracks

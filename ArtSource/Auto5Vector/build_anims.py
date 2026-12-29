@@ -24,55 +24,44 @@ HELD = 0.85                             # GraphWeaponAnimator.HoldOpenTravel
 
 
 def build(empty):
-    rx, ry, rr, rv = [], [], [], [(0, 0, "Step")]
-    hx, hy = [(0, GRIP[0], "EaseInOut")], [(0, GRIP[1], "EaseInOut")]
-    rot, wy = [(0, 0, "EaseOut")], [(0, 0, "EaseOut")]
-    for i in range(SHELLS):
-        t = i * STEP
-        k = lambda u: round(t + u, 3)
-        jump = empty and i == 0
-        # the shell: out of the pouch, up into the port, forward into the tube
-        rx += [(k(0.12), POUCH[0], "EaseInOut"), (k(0.45), PORT[0] - 10, "EaseInOut"), (k(0.62), PORT[0], "EaseIn"),
-               (k(0.8), TUBE_X, "Step" if not jump else "EaseOut")]
-        ry += [(k(0.12), POUCH[1], "EaseInOut"), (k(0.45), 256, "EaseInOut"), (k(0.62), PORT[1], "")]
-        if not jump:
-            ry.append((k(0.84), PORT[1], "Step"))   # level until it is out of sight
-        rr += [(k(0.12), -24, "EaseInOut"), (k(0.45), -10, "EaseInOut"), (k(0.62), 0, ""), (k(1.18 if jump else 0.84), 0, "Step")]
-        rv += [(k(0.12), 1, "Step"), (k(1.16 if jump else 0.82), 0, "Step")]
-        # the hand under it: the thumb follows the shell to the front edge of the port and comes back
-        hx += [(k(0.12), POUCH[0] - 30, "EaseInOut"), (k(0.45), PORT[0] - 35, "EaseInOut"), (k(0.62), PORT[0] - 20, "EaseIn"),
-               (k(0.8), PORT[0] + 45, "EaseInOut")]
-        hy += [(k(0.12), POUCH[1] + 32, "EaseInOut"), (k(0.45), 290, "EaseInOut"), (k(0.62), 228, ""), (k(0.8), 224, "EaseInOut")]
-        if jump:
-            # let go: back onto the carrier, lifted, and driven into the chamber by the closing bolt
-            rx += [(k(0.92), LIFTED[0], ""), (k(1.04), LIFTED[0], "EaseIn"), (k(1.14), LIFTED[0] + 170, "Step")]
-            ry += [(k(0.92), PORT[1], "EaseInOut"), (k(1.02), LIFTED[1], ""), (k(1.18), LIFTED[1], "Step")]
-        if i < SHELLS - 1:
-            hx.append((k(STEP), POUCH[0] - 30, "")), hy.append((k(STEP), POUCH[1] + 32, ""))
-        else:
-            hx.append((k(STEP), GRIP[0], "")), hy.append((k(STEP), GRIP[1], ""))
-        a, b = (0.3, 0.45) if i == 0 else (0.0, 0.45)
-        rot += [(k(a), -9, "EaseInOut"), (k(b), -9, "EaseOut"), (k(0.72), -7, "EaseInOut")]
-        wy += [(k(a), -12, "EaseInOut"), (k(b), -12, "EaseOut"), (k(0.72), -18, "EaseInOut")]
-        rot += [(k(1.0), -9, "EaseInOut")]
-        wy += [(k(1.0), -12, "EaseInOut")]
-        if jump:
-            rot[-1:] = [(k(1.0), -9, "EaseOut"), (k(1.15), -6.5, "EaseInOut")]
-    end = SHELLS * STEP
-    rot.append((end, 0, "")), wy.append((end, 0, ""))
-    tracks = [("weapon", "rot", rot), ("weapon", "y", wy), ("hand:right", "x", hx), ("hand:right", "y", hy),
-              ("hand:left", "x", [(0, FORE[0], "")]), ("hand:left", "y", [(0, FORE[1], "")]),
-              ("hand:round", "x", rx), ("hand:round", "y", ry), ("hand:round", "rot", rr), ("hand:round", "visible", rv)]
-    events = []
+    # Per-round loading: 0..0.20 tilt into loading pose, 0.20..0.92 one shell into port (RoundIn at 0.72), 0.92..end return / bolt release
+    hx = [(0, GRIP[0], "EaseInOut"), (0.20, POUCH[0] - 30, "EaseInOut"), (0.45, PORT[0] - 35, "EaseInOut"),
+          (0.58, PORT[0] - 20, "EaseIn"), (0.72, PORT[0] + 45, "EaseInOut"), (0.92, POUCH[0] - 30, "EaseInOut")]
+    hy = [(0, GRIP[1], "EaseInOut"), (0.20, POUCH[1] + 32, "EaseInOut"), (0.45, 290, "EaseInOut"),
+          (0.58, 228, ""), (0.72, 224, "EaseInOut"), (0.92, POUCH[1] + 32, "EaseInOut")]
+    rx = [(0.20, POUCH[0], "EaseInOut"), (0.45, PORT[0] - 10, "EaseInOut"), (0.58, PORT[0], "EaseIn"), (0.72, TUBE_X, "Step")]
+    ry = [(0.20, POUCH[1], "EaseInOut"), (0.45, 256, "EaseInOut"), (0.58, PORT[1], ""), (0.74, PORT[1], "Step")]
+    rr = [(0.20, -24, "EaseInOut"), (0.45, -10, "EaseInOut"), (0.58, 0, ""), (0.74, 0, "Step")]
+    rv = [(0, 0, "Step"), (0.20, 1, "Step"), (0.72, 0, "Step")]
+    rot = [(0, 0, "EaseOut"), (0.20, -9, "EaseInOut"), (0.58, -9, "EaseOut"), (0.72, -7, "EaseInOut"), (0.84, -9, "EaseInOut"), (0.92, -9, "EaseInOut")]
+    wy = [(0, 0, "EaseOut"), (0.20, -12, "EaseInOut"), (0.58, -12, "EaseOut"), (0.72, -18, "EaseInOut"), (0.84, -12, "EaseInOut"), (0.92, -12, "EaseInOut")]
+    events = [(0.72, "RoundIn")]
+    extra = []
     if empty:
-        tracks.append(("weapon", "x", [(0, 0, ""), (1.06, 0, "EaseIn"), (1.14, 14, "EaseOut"), (1.4, 0, "")]))
-        tracks.append(("pose", "carrier", [(0, HELD, "Step"), (1.04, HELD, "EaseIn"), (1.14, 0, "")]))
-        events = [(1.04, "BoltRelease"), (1.14, "RoundChambered")]
+        end = 1.65
+        hx += [(1.14, PORT[0] + 15, "EaseInOut"), (1.28, PORT[0] + 15, "EaseInOut"), (1.58, GRIP[0], "")]
+        hy += [(1.14, 155, "EaseInOut"), (1.28, 155, "EaseInOut"), (1.58, GRIP[1], "")]
+        rot += [(1.18, -9, "EaseOut"), (1.30, -6.2, "EaseInOut"), (end, 0, "")]
+        wy += [(1.18, -12, "EaseOut"), (1.30, -8, "EaseInOut"), (end, 0, "")]
+        extra.append(("weapon", "x", [(0, 0, ""), (1.18, 0, "EaseIn"), (1.28, 14, "EaseOut"), (1.55, 0, "")]))
+        extra.append(("pose", "carrier", [(0, HELD, "Step"), (1.18, HELD, "EaseIn"), (1.28, 0, "")]))
+        events += [(1.18, "BoltRelease"), (1.28, "RoundChambered")]
+    else:
+        end = 1.15
+        hx.append((end, GRIP[0], ""))
+        hy.append((end, GRIP[1], ""))
+        rot.append((end, 0, ""))
+        wy.append((end, 0, ""))
+    tracks = [("weapon", "rot", rot), ("weapon", "y", wy)] + extra[:1] + [
+              ("hand:right", "x", hx), ("hand:right", "y", hy),
+              ("hand:left", "x", [(0, FORE[0], "")]), ("hand:left", "y", [(0, FORE[1], "")]),
+              ("hand:round", "x", rx), ("hand:round", "y", ry), ("hand:round", "rot", rr), ("hand:round", "visible", rv)] + extra[1:]
     name, variant = ("ReloadEmpty", "Empty") if empty else ("ReloadTactical", "Tactical")
     label = "Auto-5 shotgun loading, bolt open" if empty else "Auto-5 shotgun topping up"
     s = ["  <%sGraphWeaponAnimDef>" % NS, "    <defName>HDGA_Auto5_%s</defName>" % name, "    <label>%s</label>" % label,
          "    <family>Auto5</family>", "    <kind>Reload</kind>", "    <variant>%s</variant>" % variant,
-         "    <length>%g</length>" % end, "    <weight>1.0</weight>", "    <tracks>"]
+         "    <length>%g</length>" % end, "    <perRound>true</perRound>", "    <loopStart>0.2</loopStart>", "    <loopEnd>0.92</loopEnd>",
+         "    <weight>1.0</weight>", "    <tracks>"]
     for target, channel, keys in tracks:
         ts = [q[0] for q in keys]
         assert ts == sorted(set(ts)), (name, target, channel, ts)
