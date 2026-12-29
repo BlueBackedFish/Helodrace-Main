@@ -1,0 +1,246 @@
+{
+ "canvas": 1024,
+ "draw_size_cells": 16,
+ "cells_per_metre": 0.78516,
+ "missile_draw_size": 2.28,
+ "missile_outline_draw_size": 2.85,
+ "rotor_draw_size": 10,
+ "rotor_centre": [
+  0,
+  0.942,
+  1.178
+ ],
+ "rotor_flattening": {
+  "top": 1.0,
+  "east": 0.7071,
+  "west": 0.7071
+ },
+ "order": {
+  "top": [
+   "body"
+  ],
+  "top doors open": [
+   "bay_l",
+   "door_l",
+   "bay_r",
+   "door_r",
+   "body"
+  ],
+  "top wings": [
+   "missiles_l",
+   "missiles_r",
+   "body",
+   "wing_l",
+   "wing_r"
+  ],
+  "top wings doors open": [
+   "bay_l",
+   "door_l",
+   "missiles_l",
+   "bay_r",
+   "door_r",
+   "missiles_r",
+   "body",
+   "wing_l",
+   "wing_r"
+  ],
+  "east": [
+   "body"
+  ],
+  "east doors open": [
+   "bay_l",
+   "door_l",
+   "body_open",
+   "bay_r",
+   "door_r"
+  ],
+  "east wings": [
+   "missiles_l",
+   "wing_l",
+   "body",
+   "missiles_r",
+   "wing_r"
+  ],
+  "east wings doors open": [
+   "bay_l",
+   "door_l",
+   "missiles_l",
+   "wing_l",
+   "body_open",
+   "bay_r",
+   "door_r",
+   "missiles_r",
+   "wing_r"
+  ],
+  "west": [
+   "body"
+  ],
+  "west doors open": [
+   "bay_r",
+   "door_r",
+   "body_open",
+   "bay_l",
+   "door_l"
+  ],
+  "west wings": [
+   "missiles_r",
+   "wing_r",
+   "body",
+   "missiles_l",
+   "wing_l"
+  ],
+  "west wings doors open": [
+   "bay_r",
+   "door_r",
+   "missiles_r",
+   "wing_r",
+   "body_open",
+   "bay_l",
+   "door_l",
+   "missiles_l",
+   "wing_l"
+  ]
+ },
+ "missiles_starboard_nose_up_cells": [
+  {
+   "name": "wing_3_l",
+   "fire": 1,
+   "at": [
+    -1.748,
+    0.497,
+    -0.774
+   ]
+  },
+  {
+   "name": "wing_4_l",
+   "fire": 5,
+   "at": [
+    -1.503,
+    0.497,
+    -0.774
+   ]
+  },
+  {
+   "name": "wing_4_r",
+   "fire": 4,
+   "at": [
+    1.503,
+    0.497,
+    -0.774
+   ]
+  },
+  {
+   "name": "wing_3_r",
+   "fire": 0,
+   "at": [
+    1.748,
+    0.497,
+    -0.774
+   ]
+  },
+  {
+   "name": "bay_3_l",
+   "fire": 9,
+   "at": [
+    -1.091,
+    0.476,
+    -0.749
+   ]
+  },
+  {
+   "name": "bay_3_r",
+   "fire": 8,
+   "at": [
+    1.091,
+    0.476,
+    -0.749
+   ]
+  },
+  {
+   "name": "bay_1_l",
+   "fire": 13,
+   "at": [
+    -0.738,
+    0.475,
+    -0.733
+   ]
+  },
+  {
+   "name": "bay_1_r",
+   "fire": 12,
+   "at": [
+    0.738,
+    0.475,
+    -0.733
+   ]
+  },
+  {
+   "name": "bay_2_l",
+   "fire": 11,
+   "at": [
+    -0.919,
+    0.472,
+    -0.686
+   ]
+  },
+  {
+   "name": "bay_2_r",
+   "fire": 10,
+   "at": [
+    0.919,
+    0.472,
+    -0.686
+   ]
+  },
+  {
+   "name": "wing_1_l",
+   "fire": 3,
+   "at": [
+    -1.771,
+    0.488,
+    -0.496
+   ]
+  },
+  {
+   "name": "wing_2_l",
+   "fire": 7,
+   "at": [
+    -1.479,
+    0.488,
+    -0.496
+   ]
+  },
+  {
+   "name": "wing_2_r",
+   "fire": 6,
+   "at": [
+    1.479,
+    0.488,
+    -0.496
+   ]
+  },
+  {
+   "name": "wing_1_r",
+   "fire": 2,
+   "at": [
+    1.771,
+    0.488,
+    -0.496
+   ]
+  }
+ ],
+ "layer_check_differing_pixels": {
+  "top wings=0 doors=0": 0,
+  "top wings=0 doors=1": 0,
+  "top wings=1 doors=0": 0,
+  "top wings=1 doors=1": 0,
+  "east wings=0 doors=0": 0,
+  "east wings=0 doors=1": 0,
+  "east wings=1 doors=0": 0,
+  "east wings=1 doors=1": 0,
+  "west wings=0 doors=0": 0,
+  "west wings=0 doors=1": 0,
+  "west wings=1 doors=0": 0,
+  "west wings=1 doors=1": 0
+ }
+}
