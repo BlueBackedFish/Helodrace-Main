@@ -1,4 +1,4 @@
-"""blender -b --factory-startup -P gun_check.py -- out_prefix [scheme]     Puts the M2HB that already exists (../HeavyMachineGuns, without its tripod) on
+"""blender -b --factory-startup -P gun_check.py -- out_prefix [scheme [gun]]     Puts one of the guns (gun.py: m2, mk19, m240) on
 gun_mount, lists which parts of the vehicle its mesh crosses while it is elevated and the turret turns, and renders it. Nothing of the gun is saved here."""
 import math, os, sys
 import bpy
@@ -7,19 +7,18 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.dont_write_bytecode = True
 from sprite_view import CENTRE, VIEWS
-from gun import SCALE, load
-a = sys.argv[sys.argv.index('--') + 1:]; OUT, SCHEME = a[0], (a[1:] or ['tan'])[0]
+from gun import PIN, kit
+a = sys.argv[sys.argv.index('--') + 1:]; OUT, SCHEME, GUN = (a + ['tan', 'm2'][len(a) - 1:])[:3]
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, 'model', f'jltv_hgc_{SCHEME}.glb')); O = bpy.data.objects; s = bpy.context.scene
 O['jltv'].scale = (1 / .875,) * 3; car = [o for o in O if o.type == 'MESH']
-gun = load(); hold = O.new('gun', None); s.collection.objects.link(hold)
-own = {o: o.matrix_world.copy() for o in gun}; mount, turret = O['gun_mount'], O['turret']; keep = turret.matrix_world.copy(); level = Matrix.Translation(mount.matrix_world.translation)
+own = kit(GUN); gun = list(own); mount, turret = O['gun_mount'], O['turret']; keep = turret.matrix_world.copy(); level = Matrix.Translation(mount.matrix_world.translation)
 
 
 def pose(turn, up):
     """Turret and gun at a bearing (degrees to port), the gun raised about its pintle pin."""
     t = Matrix.Translation(keep.translation) @ Matrix.Rotation(math.radians(turn), 4, 'Z') @ Matrix.Translation(-keep.translation); turret.matrix_world = t @ keep
-    pin = Vector((0, 0, .06)); tilt = Matrix.Translation(pin) @ Matrix.Rotation(math.radians(up), 4, 'X') @ Matrix.Translation(-pin)
-    for o in gun: o.matrix_world = t @ level @ Matrix.Scale(SCALE, 4) @ tilt @ own[o]
+    pin = PIN.get(GUN, Vector()); tilt = Matrix.Translation(pin) @ Matrix.Rotation(math.radians(up), 4, 'X') @ Matrix.Translation(-pin)
+    for o in gun: o.matrix_world = t @ level @ tilt @ own[o]
     bpy.context.view_layer.update()
 
 

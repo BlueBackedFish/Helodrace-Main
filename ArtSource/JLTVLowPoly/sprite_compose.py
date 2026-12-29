@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image
 from sprite_view import CANVAS, PPM, project
 from parts import RING
-HERE = os.path.dirname(os.path.abspath(__file__)); LINE = {'body': 10, 'turret': 6, 'turretm2': 6}       # outline in master pixels; the turret sits on the roof, a full line would swallow it
+HERE = os.path.dirname(os.path.abspath(__file__)); LINE = {'body': 10, 'turret': 6, 'turretm2': 6, 'turretmk19': 6, 'turretm240': 6}       # outline in master pixels; the turret sits on the roof, a full line would swallow it
 
 
 def grow(a, r):
@@ -43,7 +43,7 @@ def main(src, out, only=''):
     os.makedirs(out, exist_ok=True); todo = []
     for f in sorted(os.listdir(src)):
         variant, scheme, view, layer = re.match(r'(\w+)_(\w+)_(\w+)_(\w+)\.png', f).groups()
-        name = {'body': f'{variant}_{scheme}', 'turret': f'turret_{scheme}', 'turretm2': f'turret_m2_{scheme}'}[layer]
+        gun = layer.removeprefix('turret'); name = f'{variant}_{scheme}' if layer == 'body' else f'turret_{gun}_{scheme}' if gun else f'turret_{scheme}'
         if only in ('', scheme): todo.append((os.path.join(src, f), os.path.join(out, f'HD_JLTV_{name}_{view}.png'), layer))
     with ProcessPoolExecutor(4) as ex: list(ex.map(job, todo))
     print(len(todo), 'sprites; turret axis in master pixels right of / above the middle:', {v: tuple(round(q, 1) for q in project(RING, v)) for v in ('east', 'west', 'north', 'south')}, 'pixels per metre', round(PPM, 2))
