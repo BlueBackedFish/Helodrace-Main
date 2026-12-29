@@ -307,6 +307,11 @@ PARTS = [
         ],
         parents=[P("m60e3_magwell", MAGWELL_SEAT, True)],
         magazineRound=MAGAZINE_ROUND,
+        # The two rounds of the belt in sight between the pouch and the feed tray, each with its link, over the pouch and under the gun.
+        extraXml=["<magazineStack><singleStack>true</singleStack><roundSize>28,166</roundSize><roundRotation>90</roundRotation>"
+                  "<roundSourceRect>115,46,26,143</roundSourceRect><layer>1.2</layer>"
+                  "<linkTexPath>Weapons/ModularGraph/M60E3/HDG_M60E3_Link</linkTexPath><linkSize>36,29</linkSize><linkOffset>-32,0</linkOffset>"
+                  "<rounds><li>990,315,0</li><li>990,345,0</li></rounds></magazineStack>"],
     ),
 ]
 PARTS = fold(PARTS, "HDG_M60E3_", {
@@ -355,7 +360,7 @@ def main() -> None:
     )
     compose_icon(man["parts"], man["canvas_px"])
     used = {man["parts"][lay["key"]]["file"] for p in PARTS for lay in p["layers"]}
-    used.add("HDG_M60E3_Assembled.png")
+    used |= {"HDG_M60E3_Assembled.png", "HDG_M60E3_Link.png"}
     for fname in os.listdir(TEX_DIR):
         if fname.endswith(".png") and fname not in used:
             os.remove(os.path.join(TEX_DIR, fname))

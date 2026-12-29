@@ -140,6 +140,8 @@ def _span(s):
 
 def _write_layers(lines, field, layers, manifest_parts, tex, layer_order):
     """<layers> or <liftedLayers>: each drawn layer's texture, place, draw order and motion."""
+    if not layers:
+        return
     lines.append(f'    <{field}>')
     for lay in layers:
         mp = manifest_parts[lay["key"]]
@@ -280,6 +282,8 @@ def write_parts_xml(parts, manifest_parts, *, out, tex, family, layer_order, gen
             cap = part["capacity"]
             size, rotation, rect = round_stack["draw_size"], round_stack["rotation"], round_stack["source_rect"]
             lines.append('    <magazineStack>')
+            if spec.get("single"):
+                lines.append('      <singleStack>true</singleStack>')
             lines.append(f'      <roundSize>{size[0]},{size[1]}</roundSize>')
             lines.append(f'      <roundRotation>{rotation}</roundRotation>')
             lines.append(f'      <roundSourceRect>{rect[0]},{rect[1]},{rect[2]},{rect[3]}</roundSourceRect>')

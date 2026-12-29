@@ -134,6 +134,7 @@
     <massKg>0.6</massKg>
     <capacity>100</capacity>
     <magazineRound>970,325</magazineRound>
+    <magazineStack><singleStack>true</singleStack><roundSize>28,166</roundSize><roundRotation>90</roundRotation><roundSourceRect>115,46,26,143</roundSourceRect><layer>1.2</layer><linkTexPath>Weapons/ModularGraph/M60E3/HDG_M60E3_Link</linkTexPath><linkSize>36,29</linkSize><linkOffset>-32,0</linkOffset><rounds><li>990,315,0</li><li>990,345,0</li></rounds></magazineStack>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M60E3/HDG_M60E3_Magazine</texPath>

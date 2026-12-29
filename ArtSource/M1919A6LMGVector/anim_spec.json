@@ -30,17 +30,8 @@
     },
     "magazine": {
       "z": "below",
+      "note": "one belt link: the magazine stack draws it with every round",
       "draw_kra": [
-        {
-          "rect": [
-            557,
-            744,
-            78,
-            10
-          ],
-          "fill": "#a1762c",
-          "rx": 3
-        },
         {
           "rect": [
             585,
@@ -49,63 +40,6 @@
             12
           ],
           "fill": "#3e3e3e"
-        },
-        {
-          "rect": [
-            557,
-            756,
-            78,
-            10
-          ],
-          "fill": "#97702a",
-          "rx": 3
-        },
-        {
-          "rect": [
-            585,
-            755,
-            14,
-            12
-          ],
-          "fill": "#3a3a3a"
-        },
-        {
-          "rect": [
-            557,
-            768,
-            78,
-            10
-          ],
-          "fill": "#a1762c",
-          "rx": 3
-        },
-        {
-          "rect": [
-            585,
-            767,
-            14,
-            12
-          ],
-          "fill": "#3e3e3e"
-        },
-        {
-          "rect": [
-            557,
-            780,
-            78,
-            10
-          ],
-          "fill": "#97702a",
-          "rx": 3
-        },
-        {
-          "rect": [
-            585,
-            779,
-            14,
-            12
-          ],
-          "fill": "#3a3a3a"
         }
       ]
     },
@@ -233,5 +167,73 @@
       "y": 698
     }
   ],
-  "edit_shapes_note": "the legacy jacket's top edge ran 3.3 px down toward the muzzle over a level bottom edge; the jacket and its highlight set parallel to the bore"
+  "edit_shapes_note": "the legacy jacket's top edge ran 3.3 px down toward the muzzle over a level bottom edge; the jacket and its highlight set parallel to the bore",
+  "magazine_stack": {
+    "single": true,
+    "outlined": true,
+    "layer": 1,
+    "round": {
+      "size": [
+        29.1,
+        205.8
+      ],
+      "rect": [
+        115,
+        36,
+        26,
+        184
+      ]
+    },
+    "link": {
+      "tex": "HDG_M1919A6LMG_Magazine",
+      "size": [
+        36,
+        32
+      ],
+      "offset": [
+        -10,
+        0
+      ]
+    },
+    "rounds": [
+      [
+        1280.2,
+        515.3,
+        0
+      ],
+      [
+        1280.2,
+        545.9,
+        0
+      ],
+      [
+        1280.2,
+        576.6,
+        0
+      ],
+      [
+        1280.2,
+        607.2,
+        0
+      ]
+    ]
+  },
+  "rounds": [
+    {
+      "projectile": "HD_Bullet_3006M1Ball_Proj",
+      "tex": "Weapons/GreatWar/Ammo/3006/HD_3006_M1Ball"
+    },
+    {
+      "projectile": "HD_Bullet_3006M2Ball_Proj",
+      "tex": "Weapons/GreatWar/Ammo/3006/HD_3006_M2Ball"
+    },
+    {
+      "projectile": "HD_Bullet_3006M2AP_Proj",
+      "tex": "Weapons/GreatWar/Ammo/3006/HD_3006_M2AP"
+    },
+    {
+      "projectile": "HD_Bullet_3006M1Tracer_Proj",
+      "tex": "Weapons/GreatWar/Ammo/3006/HD_3006_M1Tracer"
+    }
+  ]
 }

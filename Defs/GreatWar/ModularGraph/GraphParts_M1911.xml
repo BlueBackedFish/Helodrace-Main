@@ -323,13 +323,22 @@
     <capacity>7</capacity>
     <magazineRound>252.7,81.7</magazineRound>
     <internalStats><aimSpeed>-0.325</aimSpeed></internalStats>
+    <magazineStack>
+      <singleStack>true</singleStack>
+      <roundSize>29,76</roundSize>
+      <roundRotation>90</roundRotation>
+      <roundSourceRect>115,91,26,66</roundSourceRect>
+      <rounds>
+        <li>267.2,119.7,0.00</li>
+        <li>257.5,148.6,0.00</li>
+        <li>247.9,177.5,0.00</li>
+        <li>238.2,206.4,0.00</li>
+        <li>228.6,235.3,0.00</li>
+        <li>218.9,264.2,0.00</li>
+        <li>209.2,293.1,0.00</li>
+      </rounds>
+    </magazineStack>
     <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/M1911/HDG_M1911_MagazineRounds</texPath>
-        <offset>179,104</offset>
-        <size>128,176</size>
-        <layer>3</layer>
-      </li>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_Magazine</texPath>
         <offset>140,96</offset>
@@ -716,13 +725,23 @@
     <capacity>8</capacity>
     <magazineRound>252.7,81.7</magazineRound>
     <internalStats><aimSpeed>-0.4</aimSpeed></internalStats>
+    <magazineStack>
+      <singleStack>true</singleStack>
+      <roundSize>29,76</roundSize>
+      <roundRotation>90</roundRotation>
+      <roundSourceRect>115,91,26,66</roundSourceRect>
+      <rounds>
+        <li>267.2,119.7,0.00</li>
+        <li>257.5,148.6,0.00</li>
+        <li>247.9,177.5,0.00</li>
+        <li>238.2,206.4,0.00</li>
+        <li>228.6,235.3,0.00</li>
+        <li>218.9,264.2,0.00</li>
+        <li>209.2,293.1,0.00</li>
+        <li>199.6,322.0,0.00</li>
+      </rounds>
+    </magazineStack>
     <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/M1911/HDG_M1911_MagazineRounds</texPath>
-        <offset>179,104</offset>
-        <size>128,176</size>
-        <layer>3</layer>
-      </li>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_Magazine</texPath>
         <offset>140,96</offset>
@@ -906,13 +925,26 @@
     <capacity>11</capacity>
     <magazineRound>252.7,81.7</magazineRound>
     <internalStats><aimSpeed>-0.9</aimSpeed><momentOfInertia>0.001</momentOfInertia></internalStats>
+    <magazineStack>
+      <singleStack>true</singleStack>
+      <roundSize>29,76</roundSize>
+      <roundRotation>90</roundRotation>
+      <roundSourceRect>115,91,26,66</roundSourceRect>
+      <rounds>
+        <li>267.2,119.7,0.00</li>
+        <li>257.5,148.6,0.00</li>
+        <li>247.9,177.5,0.00</li>
+        <li>238.2,206.4,0.00</li>
+        <li>228.6,235.3,0.00</li>
+        <li>218.9,264.2,0.00</li>
+        <li>209.2,293.1,0.00</li>
+        <li>199.6,322.0,0.00</li>
+        <li>189.9,350.9,0.00</li>
+        <li>180.3,379.8,0.00</li>
+        <li>170.6,408.7,0.00</li>
+      </rounds>
+    </magazineStack>
     <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/M1911/HDG_M1911_MagazineRounds</texPath>
-        <offset>179,104</offset>
-        <size>128,176</size>
-        <layer>3</layer>
-      </li>
       <li>
         <texPath>Weapons/ModularGraph/M1911/HDG_M1911_Magazine11</texPath>
         <offset>103,85</offset>

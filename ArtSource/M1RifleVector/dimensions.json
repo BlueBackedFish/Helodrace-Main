@@ -60,9 +60,7 @@
   "assemblies": {
     "default": [
       "g_m1rifle_receiver_inner",
-      "g_m1rifle_clip_rounds",
       "g_m1rifle_clip",
-      "g_m1rifle_chamber_round",
       "g_m1rifle_bolt",
       "g_m1rifle_trigger",
       "g_m1rifle_body",
@@ -134,10 +132,6 @@
           0
         ],
         "g_m1rifle_clip": [
-          0,
-          -72.1
-        ],
-        "g_m1rifle_clip_rounds": [
           0,
           -72.1
         ]
@@ -230,17 +224,9 @@
       "method": "W",
       "notes": "receiver inside and barrel (merge_body.py)"
     },
-    "g_m1rifle_clip_rounds": {
-      "method": "W",
-      "notes": "traced from the WOG model (case_2, case_3, case_4, case_5, case_6, case_7, case_8)"
-    },
     "g_m1rifle_clip": {
       "method": "W",
       "notes": "traced from the WOG model (clip)"
-    },
-    "g_m1rifle_chamber_round": {
-      "method": "W",
-      "notes": "traced from the WOG model (case_1, bullet_1)"
     },
     "g_m1rifle_bolt": {
       "method": "W",

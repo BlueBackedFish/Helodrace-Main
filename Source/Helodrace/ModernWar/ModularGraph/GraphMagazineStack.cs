@@ -36,6 +36,13 @@ namespace Helodrace.ModernWar.ModularGraph
         public float roundRotation;
         /// <summary>Optional pixel sub-rectangle inside the round texture to tightly crop padded cartridge art.</summary>
         public GraphRect roundSourceRect;
+        /// <summary>Draw order of the near column; 0 puts the rounds just behind the magazine body.</summary>
+        public float layer;
+        /// <summary>The rounds stand out from the magazine (an en-bloc clip, a hanging belt), so each is drawn with its own outline.</summary>
+        public bool outlined;
+        /// <summary>Belts: the steel link over each round, which leaves with it. Its centre is <see cref="linkOffset"/> from the round's.</summary>
+        public string linkTexPath;
+        public GraphPoint linkSize, linkOffset;
         /// <summary>Round 1 is the one at the feed lips.</summary>
         public List<GraphRoundPose> rounds = new List<GraphRoundPose>();
     }
@@ -52,9 +59,11 @@ namespace Helodrace.ModernWar.ModularGraph
         public const float FarShade = 0.8f;
         /// <summary>Layers under the magazine body (5): the far column, then the near column over it.</summary>
         public const float FarBelowMagazine = 0.2f, NearBelowMagazine = 0.15f;
+        private const float LinkAboveRound = 0.02f;
 
         private static readonly Dictionary<(GraphMagazineStack, string), GraphPartLayer[,]> cache =
             new Dictionary<(GraphMagazineStack, string), GraphPartLayer[,]>();
+        private static readonly Dictionary<GraphMagazineStack, GraphPartLayer[]> links = new Dictionary<GraphMagazineStack, GraphPartLayer[]>();
 
         /// <summary>True when the round at stack <paramref name="position"/> of <paramref name="rounds"/> is in the left (far) column.</summary>
         public static bool IsFarColumn(int position, int rounds) => (rounds - position) % 2 == 1;
@@ -71,7 +80,10 @@ namespace Helodrace.ModernWar.ModularGraph
             GraphPartLayer[,] layers = Layers(part, stack, roundTexPath);
             int last = Math.Min(rounds, stack.rounds.Count);
             for (int position = Math.Max(1, firstPosition); position <= last; position++)
+            {
                 into.Add(layers[position - 1, !stack.singleStack && IsFarColumn(position, rounds) ? 1 : 0]);
+                AddLink(part, stack, position, into);
+            }
         }
 
         /// <summary>
@@ -88,14 +100,48 @@ namespace Helodrace.ModernWar.ModularGraph
                 string texPath = roundTexPathAt(position);
                 if (texPath.NullOrEmpty()) continue;
                 into.Add(Layers(part, stack, texPath)[position - 1, !stack.singleStack && IsFarColumn(position, rounds) ? 1 : 0]);
+                AddLink(part, stack, position, into);
             }
+        }
+
+        /// <summary>Draw order of the near column.</summary>
+        private static float NearLayer(GraphWeaponPartDef part, GraphMagazineStack stack)
+        {
+            if (stack.layer != 0f) return stack.layer;
+            float magazineLayer = 0f;
+            foreach (GraphPartLayer layer in part.layers) magazineLayer = Math.Max(magazineLayer, layer.layer);
+            return magazineLayer - NearBelowMagazine;
+        }
+
+        private static void AddLink(GraphWeaponPartDef part, GraphMagazineStack stack, int position, List<GraphPartLayer> into)
+        {
+            if (stack.linkTexPath.NullOrEmpty() || stack.linkSize == null) return;
+            if (!links.TryGetValue(stack, out GraphPartLayer[] layers))
+            {
+                float layer = NearLayer(part, stack) + LinkAboveRound;
+                layers = new GraphPartLayer[stack.rounds.Count];
+                for (int i = 0; i < layers.Length; i++)
+                    layers[i] = new GraphPartLayer
+                    {
+                        texPath = stack.linkTexPath,
+                        offset = new GraphPoint
+                        {
+                            x = stack.rounds[i].x + (stack.linkOffset?.x ?? 0f) - stack.linkSize.x * 0.5f,
+                            y = stack.rounds[i].y + (stack.linkOffset?.y ?? 0f) - stack.linkSize.y * 0.5f,
+                        },
+                        size = stack.linkSize,
+                        layer = layer,
+                        rotation = stack.rounds[i].angle,
+                    };
+                links[stack] = layers;
+            }
+            into.Add(layers[position - 1]);
         }
 
         private static GraphPartLayer[,] Layers(GraphWeaponPartDef part, GraphMagazineStack stack, string roundTexPath)
         {
             if (cache.TryGetValue((stack, roundTexPath), out GraphPartLayer[,] layers)) return layers;
-            float magazineLayer = 0f;
-            foreach (GraphPartLayer layer in part.layers) magazineLayer = Math.Max(magazineLayer, layer.layer);
+            float near = NearLayer(part, stack);
             float width = stack.roundSize.x, height = stack.roundSize.y;
             layers = new GraphPartLayer[stack.rounds.Count, 2];
             for (int i = 0; i < stack.rounds.Count; i++)
@@ -107,7 +153,7 @@ namespace Helodrace.ModernWar.ModularGraph
                         texPath = roundTexPath,
                         offset = new GraphPoint { x = pose.x - width * 0.5f, y = pose.y - height * 0.5f },
                         size = new GraphPoint { x = width, y = height },
-                        layer = magazineLayer - (far == 1 ? FarBelowMagazine : NearBelowMagazine),
+                        layer = far == 1 ? near - (FarBelowMagazine - NearBelowMagazine) : near,
                         rotation = pose.angle + stack.roundRotation,
                         shade = far == 1 ? FarShade : 1f,
                         sourceRect = stack.roundSourceRect,

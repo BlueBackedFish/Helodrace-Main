@@ -190,22 +190,6 @@
       "shapes": [
         0,
         1,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17,
-        18,
-        19,
-        20,
         47,
         48,
         49
@@ -343,7 +327,23 @@
     "89": "never seen: safety_plunger",
     "97": "never seen: Rectangle04",
     "98": "never seen: barrel_band2",
-    "99": "never seen: barrel_band_nut"
+    "99": "never seen: barrel_band_nut",
+    "5": "round in the magazine: drawn by the game (magazine_stack)",
+    "6": "round in the magazine: drawn by the game (magazine_stack)",
+    "7": "round in the magazine: drawn by the game (magazine_stack)",
+    "8": "round in the magazine: drawn by the game (magazine_stack)",
+    "9": "round in the magazine: drawn by the game (magazine_stack)",
+    "10": "round in the magazine: drawn by the game (magazine_stack)",
+    "11": "round in the magazine: drawn by the game (magazine_stack)",
+    "12": "round in the magazine: drawn by the game (magazine_stack)",
+    "13": "round in the magazine: drawn by the game (magazine_stack)",
+    "14": "round in the magazine: drawn by the game (magazine_stack)",
+    "15": "round in the magazine: drawn by the game (magazine_stack)",
+    "16": "round in the magazine: drawn by the game (magazine_stack)",
+    "17": "round in the magazine: drawn by the game (magazine_stack)",
+    "18": "round in the magazine: drawn by the game (magazine_stack)",
+    "19": "round in the magazine: drawn by the game (magazine_stack)",
+    "20": "round in the magazine: drawn by the game (magazine_stack)"
   },
   "shape_order": [
     23,
@@ -359,22 +359,6 @@
     28,
     0,
     1,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12,
-    13,
-    14,
-    15,
-    16,
-    17,
-    18,
-    19,
-    20,
     21,
     25,
     35,
@@ -436,6 +420,178 @@
         ]
       ],
       "note": "the slide runs over the stock and the handguard: only what shows above the stock"
+    }
+  ],
+  "magazine_stack": {
+    "round": {
+      "size": [
+        22.4,
+        102.9
+      ],
+      "rect": [
+        118,
+        82,
+        20,
+        92
+      ]
+    },
+    "rounds": [
+      [
+        1095.1,
+        125.6,
+        0
+      ],
+      [
+        1095.1,
+        136.8,
+        0
+      ],
+      [
+        1095.1,
+        148.0,
+        0
+      ],
+      [
+        1095.1,
+        159.2,
+        0
+      ],
+      [
+        1095.1,
+        170.4,
+        0
+      ],
+      [
+        1095.1,
+        181.7,
+        0
+      ],
+      [
+        1095.1,
+        192.9,
+        0
+      ],
+      [
+        1095.1,
+        204.1,
+        0
+      ],
+      [
+        1095.1,
+        215.3,
+        0
+      ],
+      [
+        1095.1,
+        226.5,
+        0
+      ],
+      [
+        1095.1,
+        237.7,
+        0
+      ],
+      [
+        1095.1,
+        248.9,
+        0
+      ],
+      [
+        1095.1,
+        260.1,
+        0
+      ],
+      [
+        1095.1,
+        271.3,
+        0
+      ],
+      [
+        1095.1,
+        282.5,
+        0
+      ],
+      [
+        1095.1,
+        293.8,
+        0
+      ],
+      [
+        1095.1,
+        305.0,
+        0
+      ],
+      [
+        1095.1,
+        316.2,
+        0
+      ],
+      [
+        1095.1,
+        327.4,
+        0
+      ],
+      [
+        1095.1,
+        338.6,
+        0
+      ],
+      [
+        1097.2,
+        349.6,
+        -11
+      ],
+      [
+        1099.4,
+        360.6,
+        -11
+      ],
+      [
+        1101.5,
+        371.6,
+        -11
+      ],
+      [
+        1103.7,
+        382.6,
+        -11
+      ],
+      [
+        1105.8,
+        393.6,
+        -11
+      ],
+      [
+        1107.9,
+        404.6,
+        -11
+      ],
+      [
+        1110.1,
+        415.6,
+        -11
+      ],
+      [
+        1112.2,
+        426.6,
+        -11
+      ],
+      [
+        1114.4,
+        437.6,
+        -11
+      ],
+      [
+        1116.5,
+        448.6,
+        -11
+      ]
+    ]
+  },
+  "rounds": [
+    {
+      "projectile": "HD_Bullet_30Carbine_Proj",
+      "tex": "Weapons/GreatWar/Ammo/HD_Bullet_30Carbine"
     }
   ]
 }

@@ -921,6 +921,30 @@ public sealed partial class Checks : GameComponent
         Check(m4Comp.MagazineRoundsShown(pmag) == 12 && twelve.Count == 12 && twelve[11].offset.y < full[16].offset.y,
             "An integration's magazine count drives the stack, which empties from the bottom (out of the window's view)");
         m4Comp.MagazineRounds = null;
+        // Magazines, clips and belts whose rounds were once painted on: as many as are left, none when empty, each belt round with its link.
+        foreach ((string magazine, string frame, int stacked, bool linked) in new[]
+        {
+            ("HDG_M1911_Magazine_7", "HDG_Frame_M1911", 7, false), ("HDG_M1911_Magazine_8", "HDG_Frame_M1911", 8, false),
+            ("HDG_M1911_Magazine_11", "HDG_Frame_M1911", 11, false), ("HDG_M1Rifle_Magazine", "HDG_Frame_M1Rifle", 8, false),
+            ("HDG_M1Rifle_Magazine", "HDG_Frame_M1D", 8, false), ("HDG_M1A1Carbine_Magazine", "HDG_Frame_M1A1Carbine", 15, false),
+            ("HDG_M2Carbine_Magazine", "HDG_Frame_M2Carbine", 30, false), ("HDG_M1918A2HAR_Magazine", "HDG_Frame_M1918A2HAR", 20, false),
+            ("HDG_M60E3_Magazine_100", "HDG_Frame_M60E3", 2, true), ("HDG_M1919A6LMG_Magazine", "HDG_Frame_M1919A6LMG", 4, true),
+        })
+        {
+            GraphWeaponPartDef box = Part(magazine);
+            GraphWeaponFrameDef gun = Def<GraphWeaponFrameDef>(frame);
+            string art = gun.ammunition.Count > 0 ? gun.AmmoOption(gun.defaultAmmo).roundTexPath : gun.RoundTexPath(gun.weapon.Verbs[0].defaultProjectile);
+            int per = linked ? 2 : 1;
+            bool follows = box.magazineStack != null && box.magazineStack.rounds.Count == stacked && ContentFinder<Texture2D>.Get(art ?? "", false) != null
+                && (!linked || ContentFinder<Texture2D>.Get(box.magazineStack.linkTexPath, false) != null);
+            foreach (int left in new[] { 0, 1, stacked - 1, stacked, box.capacity })
+            {
+                var drawn = new List<GraphPartLayer>();
+                GraphMagazineStackUtility.AddLayers(box, art, left, 1, drawn);
+                follows &= drawn.Count == Math.Min(left, stacked) * per;
+            }
+            Check(follows, $"{magazine} on {frame} draws the rounds that are left, up to {stacked}, and none when empty");
+        }
         GraphWeaponPartDef handle = Part("HDG_AR15_ChargingHandle_M4A1");
         Check(handle.layers.Count == 2 && handle.layers.Max(l => l.layer) > Part("HDG_AR15_Upper_M4A1").layers.Max(l => l.layer),
             "A charging handle has a layer drawn over the upper receiver");

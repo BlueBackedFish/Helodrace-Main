@@ -69,6 +69,15 @@
       "method": "W",
       "notes": "traced from the WOG model"
     },
+    "g_m60e3_link": {
+      "file": "HDG_M60E3_Link.png",
+      "x": 930,
+      "y": 304,
+      "w": 36,
+      "h": 29,
+      "method": "H",
+      "notes": "link of one round, drawn by the magazine stack"
+    },
     "g_m60e3_magazine": {
       "file": "HDG_M60E3_Magazine.png",
       "x": 878,

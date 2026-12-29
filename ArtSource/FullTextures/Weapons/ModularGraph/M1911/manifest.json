@@ -159,15 +159,6 @@
       "w": 104,
       "h": 31
     },
-    "g_m1911_magazine_rounds": {
-      "file": "HDG_M1911_MagazineRounds.png",
-      "x": 179,
-      "y": 104,
-      "w": 128,
-      "h": 176,
-      "method": "W",
-      "notes": "traced from the WOG model"
-    },
     "g_m1911_receiver": {
       "file": "HDG_M1911_Receiver.png",
       "x": 103,

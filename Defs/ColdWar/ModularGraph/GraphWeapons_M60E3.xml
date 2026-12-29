@@ -102,6 +102,20 @@
     <casingRotation>90</casingRotation>
     <casingSize>29,123</casingSize>
     <casingSourceRect>116,86,24,103</casingSourceRect>
+    <!-- Rounds drawn in the magazine, by the projectile they fire. -->
+    <loadRounds>
+      <li><projectile>HD_Bullet_76251M80_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_76251M80</texPath><size>28,166</size><sourceRect>115,46,26,143</sourceRect></li>
+      <li><projectile>HD_Bullet_76251M80A1_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_76251M80A1</texPath><size>28,166</size><sourceRect>115,46,26,143</sourceRect></li>
+      <li><projectile>HD_Bullet_76251M198_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_76251M198</texPath><size>28,166</size><sourceRect>115,46,26,143</sourceRect></li>
+      <li><projectile>HD_Bullet_76251M948_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_76251M948</texPath><size>28,166</size><sourceRect>115,46,26,143</sourceRect></li>
+      <li><projectile>HD_Bullet_76251M993_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_76251M993</texPath><size>28,166</size><sourceRect>115,46,26,143</sourceRect></li>
+      <li><projectile>HD_Bullet_76251M1158_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_76251M1158</texPath><size>28,166</size><sourceRect>115,46,26,143</sourceRect></li>
+      <li><projectile>HD_Bullet_76251MK316_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_76251MK316</texPath><size>28,166</size><sourceRect>115,46,26,143</sourceRect></li>
+      <li><projectile>HD_Bullet_76251MK319_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_76251MK319</texPath><size>28,166</size><sourceRect>115,46,26,143</sourceRect></li>
+      <li><projectile>HD_Bullet_76251M62_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_76251M62</texPath><size>28,166</size><sourceRect>115,46,26,143</sourceRect></li>
+      <li><projectile>HD_Bullet_76251M62A1_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_76251M62A1</texPath><size>28,166</size><sourceRect>115,46,26,143</sourceRect></li>
+      <li><projectile>HD_Bullet_76251M959_Proj</projectile><texPath>Weapons/Modular/Ammunition/HD_Bullet_76251M959</texPath><size>28,166</size><sourceRect>115,46,26,143</sourceRect></li>
+    </loadRounds>
     <!-- HDG_Cartridge_762x51_M80 (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml). -->
     <cartridge>
       <boreMm>7.62</boreMm>

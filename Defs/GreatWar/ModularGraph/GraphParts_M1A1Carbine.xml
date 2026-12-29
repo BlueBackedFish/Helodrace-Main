@@ -66,11 +66,33 @@
     <massKg>0.2</massKg>
     <capacity>15</capacity>
     <magazineRound>1092.2,207.3</magazineRound>
+    <magazineStack>
+      <roundSize>22.4,102.9</roundSize>
+      <roundRotation>90</roundRotation>
+      <roundSourceRect>118,82,20,92</roundSourceRect>
+      <rounds>
+        <li>1092.7,125.6,0</li>
+        <li>1092.7,136.8,0</li>
+        <li>1092.7,148,0</li>
+        <li>1092.7,159.2,0</li>
+        <li>1092.7,170.4,0</li>
+        <li>1092.7,181.7,0</li>
+        <li>1092.7,192.9,0</li>
+        <li>1092.7,204.1,0</li>
+        <li>1092.7,215.3,0</li>
+        <li>1092.7,226.5,0</li>
+        <li>1092.7,237.7,0</li>
+        <li>1092.7,248.9,0</li>
+        <li>1092.7,260.1,0</li>
+        <li>1092.7,271.3,0</li>
+        <li>1092.7,282.5,0</li>
+      </rounds>
+    </magazineStack>
     <layers>
       <li>
         <texPath>Weapons/ModularGraph/M1A1Carbine/HDG_M1A1Carbine_Magazine</texPath>
-        <offset>1033,113</offset>
-        <size>119,250</size>
+        <offset>1033,119</offset>
+        <size>119,244</size>
         <layer>2</layer>
       </li>
     </layers>

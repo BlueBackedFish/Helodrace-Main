@@ -98,13 +98,23 @@
     <massKg>0.21</massKg>
     <capacity>8</capacity>
     <magazineRound>1122.7,289.3</magazineRound>
+    <magazineStack>
+      <roundSize>29.1,205.8</roundSize>
+      <roundRotation>90</roundRotation>
+      <roundSourceRect>115,36,26,184</roundSourceRect>
+      <outlined>true</outlined>
+      <rounds>
+        <li>1191.2,238.2,-0.5</li>
+        <li>1192,252.6,-0.8</li>
+        <li>1192.8,265.8,-1.1</li>
+        <li>1193.5,280.5,-1.4</li>
+        <li>1194.3,295.5,-1.6</li>
+        <li>1195.1,310.2,-1.9</li>
+        <li>1195.9,325,-2.2</li>
+        <li>1196.7,338,-2.5</li>
+      </rounds>
+    </magazineStack>
     <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/M1Rifle/HDG_M1Rifle_ClipRounds</texPath>
-        <offset>1089,236</offset>
-        <size>210,121</size>
-        <layer>4</layer>
-      </li>
       <li>
         <texPath>Weapons/ModularGraph/M1Rifle/HDG_M1Rifle_Clip</texPath>
         <offset>1085,223</offset>

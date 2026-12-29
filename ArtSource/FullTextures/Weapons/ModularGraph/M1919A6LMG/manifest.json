@@ -35,10 +35,10 @@
     },
     "g_m1919a6lmg_magazine": {
       "file": "HDG_M1919A6LMG_Magazine.png",
-      "x": 1180,
+      "x": 1252,
       "y": 500,
-      "w": 200,
-      "h": 124,
+      "w": 36,
+      "h": 32,
       "method": "K",
       "notes": "legacy shapes ['added']"
     },

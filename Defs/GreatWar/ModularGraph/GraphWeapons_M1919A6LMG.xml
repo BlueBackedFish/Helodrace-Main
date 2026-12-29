@@ -97,6 +97,13 @@
     <casingRotation>90</casingRotation>
     <casingSize>29,152</casingSize>
     <casingSourceRect>115,82,26,138</casingSourceRect>
+    <!-- Rounds drawn in the magazine, by the projectile they fire. -->
+    <loadRounds>
+      <li><projectile>HD_Bullet_3006M1Ball_Proj</projectile><texPath>Weapons/GreatWar/Ammo/3006/HD_3006_M1Ball</texPath><size>29.1,204.7</size><sourceRect>115,37,26,183</sourceRect></li>
+      <li><projectile>HD_Bullet_3006M2Ball_Proj</projectile><texPath>Weapons/GreatWar/Ammo/3006/HD_3006_M2Ball</texPath><size>29.1,204.7</size><sourceRect>115,37,26,183</sourceRect></li>
+      <li><projectile>HD_Bullet_3006M2AP_Proj</projectile><texPath>Weapons/GreatWar/Ammo/3006/HD_3006_M2AP</texPath><size>29.1,205.8</size><sourceRect>115,36,26,184</sourceRect></li>
+      <li><projectile>HD_Bullet_3006M1Tracer_Proj</projectile><texPath>Weapons/GreatWar/Ammo/3006/HD_3006_M1Tracer</texPath><size>29.1,205.8</size><sourceRect>115,36,26,184</sourceRect></li>
+    </loadRounds>
     <!-- HDG_Cartridge_3006_M1Ball (Defs/ModernWar/ModularGraph/ProceduralGunfire.xml). -->
     <cartridge>
       <boreMm>7.82</boreMm>

@@ -62,14 +62,23 @@
     <massKg>0.5</massKg>
     <capacity>250</capacity>
     <magazineRound>1280.2,524.9</magazineRound>
-    <layers>
-      <li>
-        <texPath>Weapons/ModularGraph/M1919A6LMG/HDG_M1919A6LMG_Magazine</texPath>
-        <offset>1180,500</offset>
-        <size>200,124</size>
-        <layer>1</layer>
-      </li>
-    </layers>
+    <magazineStack>
+      <singleStack>true</singleStack>
+      <roundSize>29.1,205.8</roundSize>
+      <roundRotation>90</roundRotation>
+      <roundSourceRect>115,36,26,184</roundSourceRect>
+      <layer>1</layer>
+      <outlined>true</outlined>
+      <linkTexPath>Weapons/ModularGraph/M1919A6LMG/HDG_M1919A6LMG_Magazine</linkTexPath>
+      <linkSize>36,32</linkSize>
+      <linkOffset>-10,0</linkOffset>
+      <rounds>
+        <li>1280.2,515.3,0</li>
+        <li>1280.2,545.9,0</li>
+        <li>1280.2,576.6,0</li>
+        <li>1280.2,607.2,0</li>
+      </rounds>
+    </magazineStack>
     <parents>
       <li>
         <type>m1919a6lmg_magwell</type>

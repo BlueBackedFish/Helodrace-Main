@@ -827,10 +827,34 @@ def load_round(tex):
     return (round((x1 - x0) * k, 1), round((y1 - y0) * k, 1)), (x0, y0, x1 - x0, y1 - y0)
 
 
+def stack_xml(spec):
+    """The rounds in the magazine (spec ``magazine_stack``), drawn one by one by the game as many as are left. A belt with a ``link``
+    has no picture of its own: each round brings its link."""
+    st = spec.get("magazine_stack")
+    if not st:
+        return []
+    size, rect, link = st["round"]["size"], st["round"]["rect"], st.get("link")
+    lines = ["<magazineStack>"]
+    if st.get("single"):
+        lines.append("  <singleStack>true</singleStack>")
+    lines += ["  <roundSize>%g,%g</roundSize>" % tuple(size), "  <roundRotation>90</roundRotation>",
+              "  <roundSourceRect>%d,%d,%d,%d</roundSourceRect>" % tuple(rect)]
+    if st.get("layer"):
+        lines.append("  <layer>%g</layer>" % st["layer"])
+    if st.get("outlined"):
+        lines.append("  <outlined>true</outlined>")
+    if link:
+        lines += ["  <linkTexPath>Weapons/ModularGraph/%s/%s</linkTexPath>" % (spec.family, link["tex"]),
+                  "  <linkSize>%g,%g</linkSize>" % tuple(link["size"]), "  <linkOffset>%g,%g</linkOffset>" % tuple(link["offset"])]
+    lines += ["  <rounds>"] + ["    <li>%g,%g,%g</li>" % tuple(p) for p in st["rounds"]] + ["  </rounds>", "</magazineStack>"]
+    return lines
+
+
 def load_rounds_xml(spec):
     if not spec.get("rounds"):
         return []
-    lines = ["    <!-- Loose rounds drawn in the hand while loading (anim_spec.json rounds; art at %g px/mm). -->" % ROUND_PX_PER_MM,
+    lines = ["    <!-- %s -->" % ("Rounds drawn in the magazine, by the projectile they fire." if spec.get("magazine_stack")
+             else "Loose rounds drawn in the hand while loading (anim_spec.json rounds; art at %g px/mm)." % ROUND_PX_PER_MM),
              "    <loadRounds>"]
     for r in spec["rounds"]:
         size, rect = load_round(r["tex"])
@@ -1311,13 +1335,15 @@ def defs(family):
         else (spec.pt("magwell", bore_y)[0], round(spec.pt("magwell", bore_y)[1] + 0.8 * PX_PER_CM, 1)),
         label=t["mag_label"],
         description=t["mag_desc"],
-        layers=[L(spec.key("magazine"), "magazine")],
+        layers=[] if spec.get("magazine_stack", {}).get("link") else [L(spec.key("magazine"), "magazine")],
+        extraXml=stack_xml(spec),
         parents=[P("%s_magwell" % spec.fam, spec.pt("magwell", bore_y), True)],
     )
     write_parts_xml([body, magazine], manifest, out=os.path.join(out_dir, "GraphParts_%s.xml" % family), tex=tex,
                     family=family, layer_order=layer_value, generator="ArtSource/LegacyGraph/legacy_anim.py")
     # the item picture shows the gun at rest: the closed bolt, not its lifted image
-    write_icon(spec, manifest, paths["tex_dir"], [spec.key(n) for n in spec.order() if n not in spec.lifted_parts()])
+    write_icon(spec, manifest, paths["tex_dir"], [spec.key(n) for n in spec.order()
+                                                     if n not in spec.lifted_parts() and not (n == "magazine" and not magazine["layers"])])
 
     # The legacy ThingDef: out of its file, into the graph file with the frame.
     def_path = os.path.join(REPO, spec["def_file"])

@@ -457,7 +457,12 @@ namespace Helodrace.ModernWar.ModularGraph
                         move.rot += v;
                         if (track.pivot != null) move.pivot = track.pivot.Value;
                         break;
-                    case "visible": move.hidden |= v < 0.5f; break;
+                    case "visible":
+                        move.hidden |= v < 0.5f;
+                        // A magazine or belt that comes back into view after it was taken away is the fresh one.
+                        if (!spare && (slot == "magazine" || slot == "belt") && v >= 0.5f && track.keys.Exists(key => key.t <= time && key.v < 0.5f))
+                            sample.magazineFull = true;
+                        break;
                 }
                 if (target == "weapon") sample.weapon = move;
                 else if (launcherRound) { sample.launcherRound = move; sample.hasLauncherRound = true; }
@@ -467,7 +472,7 @@ namespace Helodrace.ModernWar.ModularGraph
             }
             sample.left.visible = leftSeen && !leftHidden;
             sample.right.visible = rightSeen && !rightHidden;
-            // With a spare the fresh magazine is the spare (always full) and the installed one keeps its count to the end.
+            // With a spare the fresh magazine is the spare (always full) and the installed one keeps its count while it stays in view.
             if (!hasSpare)
                 foreach (GraphAnimEvent e in def.events)
                     if (e.name == "MagIn" && e.t <= time) sample.magazineFull = true;

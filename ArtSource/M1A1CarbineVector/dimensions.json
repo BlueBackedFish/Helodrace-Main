@@ -70,7 +70,7 @@
       "move": {
         "g_m1a1carbine_magazine": [
           0,
-          317
+          291
         ]
       }
     }
@@ -78,7 +78,7 @@
   "parts": {
     "g_m1a1carbine_magazine": {
       "method": "K",
-      "notes": "legacy shapes [0, 1, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 47, 48, 49]"
+      "notes": "legacy shapes [0, 1, 47, 48, 49]"
     },
     "g_m1a1carbine_trigger": {
       "method": "K",

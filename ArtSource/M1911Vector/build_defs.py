@@ -30,7 +30,6 @@ FAMILY = "M1911"
 # Slide near wall sits above the frame and grips; slide_inner sits behind the barrel so the
 # barrel hood is visible through the closed ejection port.
 LAYER = {
-    "magazine_rounds": 3,
     "recoil_guide": 4,
     "recoil_spring": 4.5,
     "magazine": 6,
@@ -74,6 +73,16 @@ EJECTION_PORT = (365, 74)
 # centered at (355, 84) in the chamber and (267.2, 119.7) at the top of the magazine.
 CHAMBER_ROUND = (340.5, 46)
 MAGAZINE_ROUND = (252.7, 81.7)
+# The .45 round as the frame draws it (GraphWeapons_M1911.xml ammunition), and its places in the leaning single column: the first at the
+# feed lips, each next one 28.9 px lower and 9.66 px farther back.
+ROUND_STACK = dict(draw_size=(29, 76), rotation=90, source_rect=(115, 91, 26, 66))
+
+
+def column(rounds):
+    x, y = 267.2, 119.7
+    return dict(single=True, top_center=(x, y), bottom_center=(x - 9.66 * (rounds - 1), y + 28.9 * (rounds - 1)))
+
+
 FIRING_HAND = (215, 214)
 
 
@@ -260,9 +269,9 @@ PARTS = [
         label="7-round M1911 magazine",
         description="Single-column steel box magazine holding seven .45 ACP rounds, with side witness holes and a flush base plate.",
         layers=[
-            L("g_m1911_magazine_rounds", "magazine_rounds"),
             L("g_m1911_magazine", "magazine"),
         ],
+        magazineStackSpec=column(7),
         parents=[P("m1911_magwell", MAGWELL, True)],
         magazineRound=MAGAZINE_ROUND,
         internalStats=dict(aimSpeed=-0.325),
@@ -319,7 +328,7 @@ PARTS += [
     variant(PARTS, "HDG_M1911_Grips_Walnut", "HDG_M1911_Grips_G10", massKg=0.08, requiredResearch=HIGH,
             layers=[L("g_m1911_grips_g10", "grips")], internalStats=dict(aimSpeed=2.7, aimStability=3.5), label="M1911 G10 grips",
             description="Thin panels cut from glass cloth pressed in epoxy, with a coarse surface. Oil, sweat and cold do nothing to them, and the slimmer grip suits a smaller hand."),
-    variant(PARTS, "HDG_M1911_Magazine_7", "HDG_M1911_Magazine_8", massKg=0.17, capacity=8, requiredResearch=MID,
+    variant(PARTS, "HDG_M1911_Magazine_7", "HDG_M1911_Magazine_8", massKg=0.17, capacity=8, magazineStackSpec=column(8), requiredResearch=MID,
             layers=_layers["HDG_M1911_Magazine_7"] + [L("g_m1911_magazine_pad", "magazine_pad")], internalStats=dict(aimSpeed=-0.4),
             label="8-round M1911 magazine",
             description="Magazine with a thinner follower and a stiffer spring, which leaves room for an eighth round. The rubber pad under it lets the palm drive it home and takes the blow when it falls."),
@@ -343,8 +352,8 @@ PARTS += [
     variant(PARTS, "HDG_M1911_Grips_Walnut", "HDG_M1911_Grips_Pachmayr", massKg=0.13, requiredResearch=["HelodLowAutomaticRifle"],
             layers=[L("g_m1911_grips_pachmayr", "grips")], internalStats=dict(aimSpeed=1.8, aimStability=4.6), label="Pachmayr grips",
             description="Wood panels joined by black rubber that wraps around the front of the grip, with ridges between the fingers. The hand always lands in the same place, if it is the right size."),
-    variant(PARTS, "HDG_M1911_Magazine_7", "HDG_M1911_Magazine_11", massKg=0.24, capacity=11, requiredResearch=MID,
-            layers=[L("g_m1911_magazine_rounds", "magazine_rounds"), L("g_m1911_magazine_11", "magazine")],
+    variant(PARTS, "HDG_M1911_Magazine_7", "HDG_M1911_Magazine_11", massKg=0.24, capacity=11, magazineStackSpec=column(11), requiredResearch=MID,
+            layers=[L("g_m1911_magazine_11", "magazine")],
             internalStats=dict(aimSpeed=-0.9, momentOfInertia=0.001), label="11-round M1911 magazine",
             description="Long steel magazine that stands well out of the grip. It holds four rounds more than the one the pistol came with, and makes it awkward to carry in a holster."),
 ]
@@ -389,6 +398,7 @@ def main():
         family=FAMILY,
         layer_order=LAYER,
         generator="ArtSource/M1911Vector/build_defs.py",
+        round_stack=ROUND_STACK,
     )
     compose_icon(man["parts"], man["canvas_px"])
     # Remove unused extracted PNGs (chamber_round is drawn dynamically).

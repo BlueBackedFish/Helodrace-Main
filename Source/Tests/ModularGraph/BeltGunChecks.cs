@@ -143,6 +143,56 @@ public sealed partial class Checks
             }
             Check(!magazine.Reloading && magazine.Rounds == 100 && ticks > 60, $"The {kind} pouch change fills the gun after {ticks} ticks ({magazine.Rounds} rounds)");
         }
+        // Guns whose magazine art had rounds painted on: in the hand with a full magazine, one round and none, then through a reload.
+        // A camera of its own, far closer than the game's allows, so that single rounds can be told apart.
+        var lens = new GameObject("rounds-lens").AddComponent<Camera>();
+        lens.CopyFrom(Find.Camera);
+        lens.targetTexture = new RenderTexture(960, 640, 24);
+        lens.orthographicSize = 0.55f;
+        void Close(string file)
+        {
+            RenderTexture before = RenderTexture.active;
+            RenderTexture.active = lens.targetTexture;
+            var picture = new Texture2D(960, 640, TextureFormat.RGB24, false);
+            picture.ReadPixels(new Rect(0f, 0f, 960f, 640f), 0, 0);
+            RenderTexture.active = before;
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(output, file), picture.EncodeToPNG());
+            UnityEngine.Object.Destroy(picture);
+        }
+        foreach (string name in new[] { "M1911", "M1Rifle", "M2Carbine", "M1918A2HAR", "M1919A6LMG", "M60E3" })
+        {
+            pawn.stances.CancelBusyStanceHard();
+            pawn.equipment.DestroyAllEquipment();
+            var gun = (ThingWithComps)ThingMaker.MakeThing(Def<GraphWeaponFrameDef>("HDG_Frame_" + name).weapon);
+            pawn.equipment.AddEquipment(gun);
+            var rounds = gun.GetComp<CompPersonalMagazine>();
+            GraphWeaponPartDef box = gun.GetComp<CompGraphModularWeapon>().Assembly.Supported.First(n => n.def.slot == "magazine").def;
+            int full = rounds.Rounds;
+            foreach (int left in new[] { full, 2, 0 })
+            {
+                while (rounds.Rounds > left) rounds.NotifyShotFired();
+                Aim();
+                Find.TickManager.DoSingleTick();
+                lens.transform.position = pawn.DrawPos + new Vector3(0.45f, 10f, 0f);
+                yield return 40;
+                Close($"rounds-{name}-{left}.png");
+            }
+            Check(rounds.Rounds == 0 && gun.GetComp<CompGraphModularWeapon>().MagazineRoundsShown(box) == 0, $"The empty {name} shows no rounds in its magazine");
+            pawn.stances.CancelBusyStanceHard();
+            rounds.StartReload(false, false);
+            float[] marks = { 0.2f, 0.35f, 0.5f, 0.65f, 0.8f };
+            int mark = 0;
+            for (int ticks = 0; rounds.Reloading && ticks < 3000; ticks++)
+            {
+                Find.TickManager.DoSingleTick();
+                if (mark == marks.Length || rounds.ReloadProgress < marks[mark]) continue;
+                yield return 2;
+                Close($"rounds-{name}-reload-{mark++}.png");
+            }
+            Check(rounds.Rounds == full, $"The {name} is full again after its reload ({rounds.Rounds} of {full})");
+        }
+        lens.targetTexture.Release();
+        UnityEngine.Object.Destroy(lens.gameObject);
         HelodraceBase.Instance.RaidOptions.personalReload = reloads;
         if (!wall.Destroyed) wall.Destroy();
         pawn.Destroy();

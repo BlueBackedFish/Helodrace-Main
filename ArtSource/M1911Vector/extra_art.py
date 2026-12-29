@@ -8,6 +8,7 @@ Usage:
 """
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "LegacyGraph"))
@@ -36,6 +37,10 @@ PARTS = {
 if __name__ == "__main__":
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "traced.json"), encoding="utf-8") as f:
         PARTS.update(json.load(f))
+    # The long magazine's witness holes go through its wall, so that the rounds behind it show.
+    wall, *marks = PARTS["magazine_11"]
+    holes = "".join(re.search(r' d="([^"]+)"', m)[1] for m in marks if " A" in m)
+    PARTS["magazine_11"] = [wall.replace('"/>', holes + '"/>'), *(m for m in marks if " A" not in m)]
     # Screws and the brass medallion on the rubber: too small and too even for the trace.
     PARTS["grips_pachmayr"] += [dot(BLUE[4], 238.5, 162, 7), dot(BLUE[4], 169, 346.5, 7), dot("#9c8350", 216, 234, 12)]
     export("M1911", PARTS, (748, 540))

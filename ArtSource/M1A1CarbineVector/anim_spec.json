@@ -208,22 +208,6 @@
       "shapes": [
         0,
         1,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17,
-        18,
-        19,
-        20,
         47,
         48,
         49
@@ -362,7 +346,23 @@
     "88": "never seen: safety_plunger",
     "115": "never seen: Rectangle04",
     "116": "never seen: barrel_band2",
-    "117": "never seen: barrel_band_nut"
+    "117": "never seen: barrel_band_nut",
+    "5": "round in the magazine: drawn by the game (magazine_stack)",
+    "6": "round in the magazine: drawn by the game (magazine_stack)",
+    "7": "round in the magazine: drawn by the game (magazine_stack)",
+    "8": "round in the magazine: drawn by the game (magazine_stack)",
+    "9": "round in the magazine: drawn by the game (magazine_stack)",
+    "10": "round in the magazine: drawn by the game (magazine_stack)",
+    "11": "round in the magazine: drawn by the game (magazine_stack)",
+    "12": "round in the magazine: drawn by the game (magazine_stack)",
+    "13": "round in the magazine: drawn by the game (magazine_stack)",
+    "14": "round in the magazine: drawn by the game (magazine_stack)",
+    "15": "round in the magazine: drawn by the game (magazine_stack)",
+    "16": "round in the magazine: drawn by the game (magazine_stack)",
+    "17": "round in the magazine: drawn by the game (magazine_stack)",
+    "18": "round in the magazine: drawn by the game (magazine_stack)",
+    "19": "round in the magazine: drawn by the game (magazine_stack)",
+    "20": "round in the magazine: drawn by the game (magazine_stack)"
   },
   "shape_order": [
     23,
@@ -379,22 +379,6 @@
     28,
     0,
     1,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12,
-    13,
-    14,
-    15,
-    16,
-    17,
-    18,
-    19,
-    20,
     25,
     35,
     44,
@@ -472,6 +456,103 @@
         ]
       ],
       "note": "the slide runs over the stock and the handguard: only what shows above the stock"
+    }
+  ],
+  "magazine_stack": {
+    "round": {
+      "size": [
+        22.4,
+        102.9
+      ],
+      "rect": [
+        118,
+        82,
+        20,
+        92
+      ]
+    },
+    "rounds": [
+      [
+        1092.7,
+        125.6,
+        0
+      ],
+      [
+        1092.7,
+        136.8,
+        0
+      ],
+      [
+        1092.7,
+        148.0,
+        0
+      ],
+      [
+        1092.7,
+        159.2,
+        0
+      ],
+      [
+        1092.7,
+        170.4,
+        0
+      ],
+      [
+        1092.7,
+        181.7,
+        0
+      ],
+      [
+        1092.7,
+        192.9,
+        0
+      ],
+      [
+        1092.7,
+        204.1,
+        0
+      ],
+      [
+        1092.7,
+        215.3,
+        0
+      ],
+      [
+        1092.7,
+        226.5,
+        0
+      ],
+      [
+        1092.7,
+        237.7,
+        0
+      ],
+      [
+        1092.7,
+        248.9,
+        0
+      ],
+      [
+        1092.7,
+        260.1,
+        0
+      ],
+      [
+        1092.7,
+        271.3,
+        0
+      ],
+      [
+        1092.7,
+        282.5,
+        0
+      ]
+    ]
+  },
+  "rounds": [
+    {
+      "projectile": "HD_Bullet_30Carbine_Proj",
+      "tex": "Weapons/GreatWar/Ammo/HD_Bullet_30Carbine"
     }
   ]
 }

@@ -652,7 +652,7 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             foreach (string error in base.ConfigErrors()) yield return error;
             if (slot.NullOrEmpty()) yield return "slot is empty";
-            if (layers.Count == 0) yield return "no image layers";
+            if (layers.Count == 0 && magazineStack == null) yield return "no image layers";
             foreach (GraphPartLayer layer in layers)
             {
                 if (layer.texPath.NullOrEmpty() || layer.offset == null || layer.size == null)
@@ -863,7 +863,10 @@ namespace Helodrace.ModernWar.ModularGraph
         /// <summary>Cartridges the rifle can load, and the one it leaves the factory with.</summary>
         public List<GraphAmmoOption> ammunition = new List<GraphAmmoOption>();
         public ThingDef defaultAmmo;
-        /// <summary>Loose rounds drawn in the hand by reload clips (<c>hand:round</c>), one per projectile it fires.</summary>
+        /// <summary>
+        /// Round pictures of a gun without an <see cref="ammunition"/> list, one per projectile it fires: drawn in the hand by reload
+        /// clips (<c>hand:round</c>) and in the magazine (<see cref="GraphMagazineStack"/>).
+        /// </summary>
         public List<GraphLoadRound> loadRounds = new List<GraphLoadRound>();
         /// <summary>Draw order of the loose round among the gun's layers.</summary>
         public float loadRoundLayer = 100f;
@@ -890,6 +893,17 @@ namespace Helodrace.ModernWar.ModularGraph
         public List<string> ammoCutaway = new List<string>();
         /// <summary>How the modding window groups and orders the slots in its parts tree.</summary>
         public List<GraphSlotGroup> slotGroups = new List<GraphSlotGroup>();
+
+        /// <summary>Picture of the round that fires <paramref name="projectile"/>, null when the frame has none for it.</summary>
+        public string RoundTexPath(ThingDef projectile)
+        {
+            if (projectile == null) return null;
+            foreach (GraphAmmoOption option in ammunition)
+                if (GraphAmmo.ProjectileOf(option.ammo) == projectile) return option.roundTexPath;
+            foreach (GraphLoadRound round in loadRounds)
+                if (round.projectile == projectile && round.count == 0) return round.texPath;
+            return null;
+        }
 
         public GraphAmmoOption AmmoOption(ThingDef ammo)
         {

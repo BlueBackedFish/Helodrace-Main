@@ -218,5 +218,9 @@ Def 예시는 AR-15 공통 추상 프레임에 둬서 다섯 총기가 같이 �
 - PMAG 창: `extract_parts.py`가 그림을 뽑은 뒤 `magazine_stack.punch_window`로 창 슬롯의 회색(66)을 알파 150으로 바꾼다. 다시 실행해도 결과가 같다. 외곽선 마스크 기준(128 이상)은 넘으므로 외곽선은 깨지지 않고, 뒤의 탄이 약 40% 비친다. 창은 대략 17–28번째 탄 높이를 보여 준다. 잔탄이 줄면 아래부터 비어 회색이 드러난다.
 - 회전은 `GraphPartLayer.rotation`(화면 시계 방향, 그림 중심 기준)이다. 모딩 창은 `DrawLayer`, 월드는 `Place`가 적용한다. 어두운 열은 월드에서 색을 곱한 재질을 따로 캐시한다.
 - 잔탄 연결: 모딩 창은 `RoundsLoaded`에서 약실 탄을 뺀 수를 쓴다. 장착·바닥 그림은 `CompGraphModularWeapon.MagazineRounds`를 쓴다. 바닐라에는 탄창 잔탄이 없으므로 기본값 null(가득 찬 탄창)이다. 탄약 연동 모드가 이 값을 넣으면 그대로 보인다. 바닥에 놓인 총은 지도 메시에 찍히므로 값을 바꾼 뒤 `DirtyMapMesh`가 필요하다.
+- 탄창·클립·탄띠 그림에는 탄을 그려 넣지 않는다. 탄은 모두 `magazineStack`이 남은 수만큼 그리므로 빈 탄창에는 아무것도 보이지 않는다. 탄 그림은 프레임의 `ammunition`이나 `loadRounds`에서 쏘는 탄종에 맞는 것을 쓴다.
+  - `layer`: 탄을 그리는 순서. 비우면 탄창 몸통 바로 뒤다. `outlined`: 탄마다 외곽선을 두른다(M1 클립, M1919A6 탄띠).
+  - `linkTexPath`, `linkSize`, `linkOffset`: 탄띠 링크. 탄마다 하나씩 붙고 탄과 함께 사라진다(M60E3, M1919A6). `belt` 슬롯 파츠는 탄이 0발이면 그리지 않는다.
+  - 전용 총기는 `anim_spec.json`의 `magazine_stack`에 자리를 적고 `legacy_anim.py`가 Def로 쓴다.
 - 다른 탄창(20발 STANAG, EPM30)은 아직 `magazineStack`이 없다. 같은 측정으로 늘릴 수 있다.
 - 검사: `Checks.cs`의 탄창 판정 3개(30발, 간격, 곡률 방향, 열 교대·발사 시 뒤집힘, 몸통 아래 레이어, 연동 값, 아래부터 비움).

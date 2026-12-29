@@ -27,15 +27,6 @@
       "method": "W",
       "notes": "traced from the WOG model (bolt, extractor, extracrot_spring_plunger, extracrot_spring, ejector, ejector_spring, firing_pin)"
     },
-    "g_m1rifle_chamber_round": {
-      "file": "HDG_M1Rifle_ChamberRound.png",
-      "x": 1298,
-      "y": 204,
-      "w": 205,
-      "h": 32,
-      "method": "W",
-      "notes": "traced from the WOG model (case_1, bullet_1)"
-    },
     "g_m1rifle_clip": {
       "file": "HDG_M1Rifle_Clip.png",
       "x": 1085,
@@ -44,15 +35,6 @@
       "h": 135,
       "method": "W",
       "notes": "traced from the WOG model (clip)"
-    },
-    "g_m1rifle_clip_rounds": {
-      "file": "HDG_M1Rifle_ClipRounds.png",
-      "x": 1089,
-      "y": 236,
-      "w": 210,
-      "h": 121,
-      "method": "W",
-      "notes": "traced from the WOG model (case_2, case_3, case_4, case_5, case_6, case_7, case_8)"
     },
     "g_m1rifle_sling_loop_front": {
       "file": "HDG_M1Rifle_SlingLoopFront.png",
