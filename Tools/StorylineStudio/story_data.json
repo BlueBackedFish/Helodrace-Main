@@ -1,0 +1,372 @@
+{
+  "eras": [
+    {
+      "col": 0,
+      "span": 5,
+      "id": "zone_low",
+      "title": "LOW — 헤로드 상업조합 장기 스토리 구역",
+      "subtitle": "개척 프로그램 · 시범 운용 · 상인 외주(상인당 3~4라인) · 제약사업부 (HIGH와 최소 연결)",
+      "color": "#d97706"
+    },
+    {
+      "col": 6,
+      "span": 3,
+      "id": "zone_high",
+      "title": "HIGH — 프로비던스 주 분리 스토리 구역 (후반)",
+      "subtitle": "특정 사건 이후 개방 · 베세니카 인트라넷 · 단서 조합 · MK-Ultra 최종 목표",
+      "color": "#7c3aed"
+    }
+  ],
+  "events": [
+    {
+      "id": "evt_veterans_physical",
+      "title": "대전기 신체검사 조작 사건",
+      "eraCol": 0,
+      "row": 2,
+      "category": "배경 사건",
+      "status": "구현됨",
+      "summary": "30~40세 대전기 참전용사 5명이 원래 20대·무결손 조건인 국외개척장려프로그램에 군 장교의 신체검사 조작으로 이름을 올려 변경으로 내려옴.",
+      "details": "십장(토마스 코월스키)은 필체와 도장 날짜가 엉터리인 검사표를 첫 대면부터 눈치채지만, 재검 대신 석유 생산 검사로 서류를 돌려 눈감아 준다.",
+      "relatedQuests": ["HD_Questline_FrontierProgram"]
+    },
+    {
+      "id": "evt_inspector_grudge",
+      "title": "실사단 방문과 무법자 갱단 원한 습격",
+      "eraCol": 1,
+      "row": 3,
+      "category": "전환 사건",
+      "status": "구현됨",
+      "summary": "중반 개척 실적 3건을 채워 상업조합 실사단이 이틀간 방문하지만, 조합 실사단에 묵은 원한을 품은 무법자 갱단(HD_OutlawGang)이 행적을 쫓아 정착지를 급습한다.",
+      "details": "퀘스트 안내에는 위험 경고가 전혀 없어 돌발 상황으로 전개된다. 갱단을 격퇴하고 실사단을 무사히 돌려보내면 10,000 STL 정착 채무가 완전 소멸한다.",
+      "relatedQuests": ["HD_Questline_FrontierProgram"]
+    },
+    {
+      "id": "evt_hodgkiss_aa",
+      "title": "대공용 11mm 호지키스 지상화 검증",
+      "eraCol": 1,
+      "row": 4,
+      "category": "무기 개발사",
+      "status": "구현됨",
+      "summary": "기존 대공용 11x59mmR 탄을 쓰는 임시 총기를 지상 화력으로 테스트해 벨트 급탄식으로 개량할지 검증하는 시험. 이후 M1941(대메카노이드), M14(제식 통일), 9mm 하이파워(.45 대체·십장 불만)로 이어진다.",
+      "details": "휘트모어 뒤쪽 공방의 루스 오코너(총기공)가 시제품을 만들고 십장이 정착지에 실전 시험을 떠넘기는 구조.",
+      "relatedQuests": ["HD_Questline_WeaponTrials", "HD_Questline_Contacts"]
+    },
+    {
+      "id": "evt_continental_pharma",
+      "title": "마르코 도나토의 사적인 처방 (뉴트로아민 · 사이카이트)",
+      "eraCol": 3,
+      "row": 2,
+      "category": "떡밥 · 제약",
+      "status": "구현됨",
+      "summary": "프란체스카(유류상)의 가족 소개로 연결된 남동생 마르코 도나토(약제사)가 제약사업부 잡일 끝에 개인적 호기심으로 뉴트로아민과 사이카이트 조합 실험 재료를 부탁한다.",
+      "details": "거대한 음모가 아니라 순수한 연구자적 호기심에서 출발하지만, 훗날 MK-Ultra(사이카이트 + 뉴트로아민 + 암페타민 + 케타민 조합) 메인 퀘스트로 이어지는 첫 번째 자연스러운 씨앗이 된다.",
+      "relatedQuests": ["HD_Questline_ContinentalPharma"]
+    },
+    {
+      "id": "evt_high_alliance",
+      "title": "HIGH 산업 제휴망 (아크라이트 · 미드웨스트 · 디펜테크 · 포워드)",
+      "eraCol": 6,
+      "row": 2,
+      "category": "세계관 · 기업",
+      "status": "확정됨",
+      "summary": "아크라이트 정밀이 전자·공업 설비와 함께 전자 총기부품(미드웨스트 암즈 위탁)·헬멧 NVG/통신 모듈(디펜테크 그룹 위탁)을 납품하고, 포워드 로지스틱스가 CQ-10B 드론 물류를 대행한다.",
+      "details": "프로브넷 텔레콤이 베세니카 인트라넷 백본을 운영하며, HIGH 접촉 루트 완료 후 인트라넷 단말기를 통해 각 기업과 거래·의뢰가 열린다.",
+      "relatedQuests": ["HD_Questline_HighContact"]
+    },
+    {
+      "id": "evt_clues_convergence",
+      "title": "개별 인물 라인 단서 수집 및 조합",
+      "eraCol": 7,
+      "row": 1,
+      "category": "메인 아크",
+      "status": "구상 중",
+      "summary": "초중반에 인맥을 튼 LOW·HIGH 각 인물들이 개인적으로 파고 있던 이상 거래, 실종자, 비공식 BTX 제제 기록을 모아 하나의 퍼즐로 맞춘다.",
+      "details": "타르코프의 콜렉터/더 티켓처럼 단일 직선 서사가 아니라, 여러 인물별 연작 임무에서 얻은 단서와 협력이 합쳐져 최종 목표의 문을 연다.",
+      "relatedQuests": ["HD_Questline_Contacts", "HD_Questline_HighContact"]
+    },
+    {
+      "id": "evt_mkultra_endgame",
+      "title": "MK-Ultra 프로젝트 정체 규명 및 합성 공식 확보",
+      "eraCol": 8,
+      "row": 1,
+      "category": "최종 목표",
+      "status": "확정 목표",
+      "summary": "머서 바이오메드를 중심으로 은폐된 MK-Ultra 프로젝트(사이카이트 + 뉴트로아민 + 암페타민 + 케타민 조합)의 실체를 밝혀내고, 관련 기밀 문서와 핵심 합성 공식을 확보한다.",
+      "details": "헤로드 퀘스트라인 전체의 최종 지향점. BTX 의존성과 프로비던스 주 영리병원·제약 대기업의 이면이 교차하는 종착지.",
+      "relatedQuests": []
+    }
+  ],
+  "links": [
+    {
+      "from": "evt_veterans_physical",
+      "to": "HD_Questline_FrontierProgram",
+      "type": "causes",
+      "label": "조작된 명단으로 프로그램 편입"
+    },
+    {
+      "from": "HD_Questline_FrontierProgram",
+      "to": "evt_inspector_grudge",
+      "type": "causes",
+      "label": "중반 실적 3/5 달성 → 실사단 파견"
+    },
+    {
+      "from": "evt_hodgkiss_aa",
+      "to": "HD_Questline_WeaponTrials",
+      "type": "causes",
+      "label": "실전 시험 의뢰 Pt.1~7"
+    },
+    {
+      "from": "HD_Questline_ContinentalPharma",
+      "to": "evt_continental_pharma",
+      "type": "foreshadow",
+      "label": "사적인 처방 — 뉴트로아민+사이카이트 실험"
+    },
+    {
+      "from": "HD_Questline_HighContact",
+      "to": "evt_high_alliance",
+      "type": "unlocks",
+      "label": "베세니카 인트라넷 개방"
+    },
+    {
+      "from": "evt_continental_pharma",
+      "to": "evt_clues_convergence",
+      "type": "foreshadow",
+      "label": "기초 BTX 제제 이상 유통 단서"
+    },
+    {
+      "from": "evt_high_alliance",
+      "to": "evt_clues_convergence",
+      "type": "foreshadow",
+      "label": "머서 바이오메드·인트라넷 기록 추적"
+    },
+    {
+      "from": "evt_clues_convergence",
+      "to": "evt_mkultra_endgame",
+      "type": "causes",
+      "label": "단서 조합 · 인물 협력 → 최종 진입"
+    }
+  ],
+  "companies": [
+    {
+      "id": "pioneer",
+      "tier": "LOW",
+      "nameKo": "파이오니어 해외용역회사",
+      "nameEn": "Pioneer Overseas Service",
+      "role": "국외개척장려프로그램 위탁 운영 · LOW 전진기지 · 화력 지원",
+      "contactName": "토마스 코월스키 (Thomas Kowalski)",
+      "contactAlias": "십장 (The Straw Boss)",
+      "speech": "넉살 좋고 계산 빠른 반말. 궂은일을 당연한 듯 떠넘기지만 보수는 확실함.",
+      "status": "구현 완료",
+      "partners": []
+    },
+    {
+      "id": "continental",
+      "tier": "LOW",
+      "nameKo": "콘티넨탈 석유회사",
+      "nameEn": "Continental Petroleum",
+      "role": "원유·정유·방향족 기초유 + 산하 소규모 제약사업부(예정)",
+      "contactName": "프란체스카 도나토 (유류상) / 마르코 도나토 (약제사 · 남동생)",
+      "contactAlias": "유류상 / 약제사",
+      "speech": "누나(붙임성 좋은 실무 해요체) ↔ 동생(순도에 예민한 건조한 연구원 해요체)",
+      "status": "구현 완료 (제약사업부 포함)",
+      "partners": []
+    },
+    {
+      "id": "central_hardware",
+      "tier": "LOW",
+      "nameKo": "센트럴 철물상사",
+      "nameEn": "Central Hardware & Supply",
+      "role": "철물·기계 부품·일차 전지 등 산업 자재 상단",
+      "contactName": "오토 린드그렌 (Otto Lindgren)",
+      "contactAlias": "철물상 (The Ironmonger)",
+      "speech": "셈에 엄격한 하게체. 모호한 수량을 못 견딤.",
+      "status": "구현 완료",
+      "partners": []
+    },
+    {
+      "id": "nic",
+      "tier": "LOW",
+      "nameKo": "전국산업신용회사",
+      "nameEn": "National Industrial Credit",
+      "role": "금융 상단 · 대출 · 채권 · 담보 추심",
+      "contactName": "마거릿 웰스 (Margaret Wells)",
+      "contactAlias": "심사관 (The Auditor)",
+      "speech": "건조한 금융 실무 합쇼체. 숫자·장부만 신뢰.",
+      "status": "구현 완료",
+      "partners": []
+    },
+    {
+      "id": "whitmore",
+      "tier": "LOW",
+      "nameKo": "휘트모어 총포·사냥용품 회사",
+      "nameEn": "Whitmore Arms & Sporting Goods",
+      "role": "구형 총기·사냥용품 유통 도매상 · 뒤쪽 공방 시제품 검증",
+      "contactName": "루스 오코너 (Ruth O'Connor)",
+      "contactAlias": "총기공 (The Gunsmith)",
+      "speech": "직설적 구어체 해요체. 귀가 어둡고 가공 품질에 집착.",
+      "status": "구현 완료",
+      "partners": []
+    },
+    {
+      "id": "redwood",
+      "tier": "LOW",
+      "nameKo": "레드우드 피복·군장 상회",
+      "nameEn": "Redwood Surplus & Outfitters",
+      "role": "군수 불하품(Surplus) · 피복 · 야전 군장 잡화상",
+      "contactName": "로이 캠벨 (Roy Campbell)",
+      "contactAlias": "군장상 (The Outfitter)",
+      "speech": "투박하고 실용적인 장사꾼 해요체. 옷감·장화 밑창부터 훑음.",
+      "status": "설정 확정 (구현 예정)",
+      "partners": []
+    },
+    {
+      "id": "harrington",
+      "tier": "LOW",
+      "nameKo": "해링턴 경비회사",
+      "nameEn": "Harrington Protective Services",
+      "role": "정예 경비대 파견 · 상단 호위 · 정착지 긴급 방어",
+      "contactName": "레이먼드 콜 (Raymond Cole)",
+      "contactAlias": "문지기 (The Doorman)",
+      "speech": "군인 출신의 경직된 다나까체·무전 보고 어조.",
+      "status": "구현 완료",
+      "partners": []
+    },
+    {
+      "id": "provnet",
+      "tier": "HIGH",
+      "nameKo": "프로브넷 텔레콤",
+      "nameEn": "ProvNet Telecom",
+      "role": "프로비던스 주 인트라넷 백본 · 계정 인증 · 웹메일 호스팅",
+      "contactName": "(배정 예정 — HIGH 풀 후보: 이네스 페레이라)",
+      "contactAlias": "미정",
+      "speech": "",
+      "status": "인트라넷 텍스트 존재",
+      "partners": []
+    },
+    {
+      "id": "forward_logistics",
+      "tier": "HIGH",
+      "nameKo": "포워드 로지스틱스",
+      "nameEn": "Forward Logistics",
+      "role": "구 포워드 다이나믹스. 드론 물류·보급 대행 허브",
+      "contactName": "(배정 예정)",
+      "contactAlias": "미정",
+      "speech": "",
+      "status": "명칭 전환 완료",
+      "partners": ["룸윙(CQ-10B 드론 공급)", "타 HIGH 기업 배송 대행"]
+    },
+    {
+      "id": "vanguard",
+      "tier": "HIGH",
+      "nameKo": "뱅가드 원정 그룹",
+      "nameEn": "Vanguard Expeditionary Group",
+      "role": "HIGH 전진기지 · A-10C/MQ-1C CAS · 헬기 신속대응",
+      "contactName": "(배정 예정 — HIGH 풀 후보: 사무엘 디알로)",
+      "contactAlias": "미정",
+      "speech": "",
+      "status": "구현 완료",
+      "partners": []
+    },
+    {
+      "id": "gridcore",
+      "tier": "HIGH",
+      "nameKo": "그리드코어 에너지",
+      "nameEn": "GridCore Energy",
+      "role": "주 전력망 연결 및 전력 포트 임대",
+      "contactName": "(배정 예정)",
+      "contactAlias": "미정",
+      "speech": "",
+      "status": "구현 완료",
+      "partners": ["포워드 로지스틱스"]
+    },
+    {
+      "id": "halberd",
+      "tier": "HIGH",
+      "nameKo": "핼버드 항공우주",
+      "nameEn": "Halberd Aerospace",
+      "role": "헬파이어·TOW·재블린 등 유도미사일·방산",
+      "contactName": "(배정 예정)",
+      "contactAlias": "미정",
+      "speech": "",
+      "status": "구현 완료",
+      "partners": ["포워드 로지스틱스"]
+    },
+    {
+      "id": "loomwing",
+      "tier": "HIGH",
+      "nameKo": "룸윙",
+      "nameEn": "Loomwing",
+      "role": "MQ-1C 그레이 이글 · CQ-10B 수송 무인기 제조",
+      "contactName": "(배정 예정)",
+      "contactAlias": "미정",
+      "speech": "",
+      "status": "구현 완료",
+      "partners": ["포워드 로지스틱스"]
+    },
+    {
+      "id": "harvestmart",
+      "tier": "HIGH",
+      "nameKo": "하베스트마트 식료품",
+      "nameEn": "HarvestMart Provisions",
+      "role": "식자재·보존 식량·고급 식사·기호품 유통",
+      "contactName": "(배정 예정)",
+      "contactAlias": "미정",
+      "speech": "",
+      "status": "구현 완료",
+      "partners": ["포워드 로지스틱스"]
+    },
+    {
+      "id": "midwest_arms",
+      "tier": "HIGH",
+      "nameKo": "미드웨스트 암즈",
+      "nameEn": "Midwest Arms",
+      "role": "현대 소화기·모듈 총기 자체 생산 + 타사 총기·전자부품 복합 유통",
+      "contactName": "(배정 예정 — HIGH 풀 후보: 카렐 노박)",
+      "contactAlias": "미정",
+      "speech": "",
+      "status": "신규 확정",
+      "partners": ["아크라이트 정밀(전자 총기부품 제휴)", "포워드 로지스틱스"]
+    },
+    {
+      "id": "arclight",
+      "tier": "HIGH",
+      "nameKo": "아크라이트 정밀",
+      "nameEn": "Arclight Precision",
+      "role": "전자제품·공업 설비(CNC·자동화) 주력 + 부수입 전자 총기부품·NVG 모듈 제조",
+      "contactName": "(배정 예정)",
+      "contactAlias": "미정",
+      "speech": "",
+      "status": "신규 확정 (구 PointSight 개명 완료)",
+      "partners": ["미드웨스트 암즈", "디펜테크 그룹", "포워드 로지스틱스"]
+    },
+    {
+      "id": "defentech",
+      "tier": "HIGH",
+      "nameKo": "디펜테크 그룹",
+      "nameEn": "DefenTech Group",
+      "role": "사파리랜드 스타일 종합 전술 방호·군장·법집행 장비(IBTV·FAST MT·RAMPART·Ironhide·ZAPER)",
+      "contactName": "(배정 예정 — HIGH 풀 후보: 사무엘 디알로 / 카렐 노박)",
+      "contactAlias": "미정",
+      "speech": "",
+      "status": "신규 확정",
+      "partners": ["아크라이트 정밀(NVG·통신 모듈 제휴)", "포워드 로지스틱스"]
+    },
+    {
+      "id": "mercer_biomed",
+      "tier": "HIGH",
+      "nameKo": "머서 바이오메드",
+      "nameEn": "Mercer Biomed",
+      "role": "영리병원 + 제약 복합기업 · 고급 의약·바이오닉스·BTX · MK-Ultra 핵심 축",
+      "contactName": "(배정 예정 — HIGH 풀 후보: 이네스 페레이라)",
+      "contactAlias": "미정",
+      "speech": "",
+      "status": "신규 확정",
+      "partners": ["포워드 로지스틱스"]
+    }
+  ],
+  "highCharacterPool": [
+    { "name": "이네스 페레이라 (Inês Pereira)", "note": "구 전국산업신용 심사관 → HIGH 머서 바이오메드 / 프로브넷 후보" },
+    { "name": "사무엘 디알로 (Samuel Diallo)", "note": "구 해링턴 문지기 → HIGH 뱅가드 원정 그룹 / 디펜테크 그룹 후보" },
+    { "name": "카렐 노박 (Karel Novak)", "note": "구 레드우드 초안 → HIGH 미드웨스트 암즈 / 디펜테크 그룹 후보" }
+  ]
+}

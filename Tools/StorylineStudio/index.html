@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Helodrace Storyline Studio</title>
+<style>
+  :root {
+    --bg: #0f1218;
+    --panel: #161b24;
+    --panel2: #1d2432;
+    --border: #2a3447;
+    --text: #e6edf7;
+    --muted: #8b9bb4;
+    --accent: #3b82f6;
+    --amber: #f59e0b;
+    --green: #10b981;
+    --purple: #a855f7;
+    --pink: #ec4899;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--text); font-family: 'Segoe UI', 'Malgun Gothic', sans-serif; overflow: hidden; }
+  .app { display: flex; flex-direction: column; height: 100vh; }
+
+  /* Top bar */
+  .topbar {
+    height: 54px; background: var(--panel); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 16px; gap: 16px; flex-shrink: 0;
+  }
+  .brand { font-weight: 700; font-size: 15px; letter-spacing: 0.3px; display: flex; align-items: center; gap: 8px; }
+  .brand-badge { background: linear-gradient(135deg, #d97706, #dc2626); color: #fff; font-size: 11px; padding: 2px 7px; border-radius: 4px; font-weight: 700; }
+  .tabs { display: flex; gap: 4px; }
+  .tab {
+    background: transparent; border: 1px solid transparent; color: var(--muted);
+    padding: 7px 13px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600;
+  }
+  .tab:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+  .tab.active { color: #fff; background: var(--panel2); border-color: var(--border); }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .btn {
+    background: var(--panel2); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.1); }
+  .btn.danger { background: #3b171b; border-color: #7f1d1d; color: #fca5a5; }
+  .stat-pill { font-size: 12px; color: var(--muted); background: var(--bg); border: 1px solid var(--border); padding: 4px 10px; border-radius: 99px; }
+  .stat-pill b { color: var(--amber); }
+
+  /* Main views */
+  .view { display: none; flex: 1; min-height: 0; position: relative; }
+  .view.active { display: flex; }
+
+  /* 1. Graph View */
+  .graph-wrap { flex: 1; position: relative; overflow: hidden; background:
+    radial-gradient(circle at 1px 1px, #232c3d 1px, transparent 0);
+    background-size: 28px 28px; cursor: grab;
+  }
+  .graph-wrap.panning { cursor: grabbing; }
+  .graph-toolbar {
+    position: absolute; top: 12px; left: 12px; z-index: 20;
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    background: rgba(22,27,36,0.92); backdrop-filter: blur(6px);
+    border: 1px solid var(--border); padding: 8px 10px; border-radius: 8px;
+  }
+  .toggle-chip {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 12px;
+    padding: 4px 9px; border-radius: 99px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--muted); cursor: pointer; user-select: none;
+  }
+  .toggle-chip.on { color: #fff; border-color: var(--accent); background: rgba(59,130,246,0.18); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  .canvas-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  svg.edges-layer { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+  .era-band {
+    position: absolute; top: 20px; border-radius: 10px;
+    background: rgba(22,27,36,0.45); border: 1px dashed rgba(139,155,180,0.22);
+    pointer-events: none;
+  }
+  .era-header {
+    padding: 10px 14px; border-bottom: 1px solid rgba(139,155,180,0.16);
+  }
+  .era-title { font-size: 13px; font-weight: 700; }
+  .era-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .node {
+    position: absolute; width: 256px; border-radius: 10px;
+    background: var(--panel); border: 1.5px solid var(--border);
+    padding: 10px 12px; cursor: pointer; user-select: none;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35); transition: border-color 0.12s, transform 0.12s;
+  }
+  .node:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .node.selected { border-color: #fff; box-shadow: 0 0 0 2px var(--accent), 0 10px 26px rgba(0,0,0,0.5); }
+  .node.event-node { background: #1c1826; border-style: dashed; }
+  .node.goal-node { background: #261419; border-color: var(--red); }
+  .node-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px; }
+  .tag {
+    font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+    background: rgba(59,130,246,0.18); color: #93c5fd; text-transform: uppercase;
+  }
+  .tag.combat { background: rgba(239,68,68,0.18); color: #fca5a5; }
+  .tag.diplomacy { background: rgba(168,85,247,0.18); color: #d8b4fe; }
+  .tag.event { background: rgba(236,72,153,0.18); color: #f9a8d4; }
+  .tag.goal { background: rgba(220,38,38,0.28); color: #fecaca; }
+  .node-title { font-size: 14px; font-weight: 700; color: #fff; line-height: 1.3; }
+  .node-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .node-meta { display: flex; gap: 8px; margin-top: 8px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
+  .node-meta span { background: var(--bg); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border); }
+
+  /* Inspector drawer */
+  .inspector {
+    width: 440px; max-width: 45vw; background: var(--panel); border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden;
+  }
+  .inspector-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .inspector-body { flex: 1; overflow-y: auto; padding: 14px 16px; }
+  .sec-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin: 16px 0 8px; font-weight: 700; }
+  .sec-title:first-child { margin-top: 0; }
+  .card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+  .dialogue-box {
+    background: #121722; border-left: 3px solid var(--amber); padding: 8px 10px;
+    font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; margin-top: 6px; border-radius: 0 6px 6px 0;
+  }
+  .dialogue-box.en { border-left-color: var(--accent); color: #b8c7de; font-size: 11.5px; }
+  .phase-badge { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 4px; background: var(--panel2); color: var(--amber); margin-right: 6px; font-weight: 700; }
+  .link-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 6px; font-size: 12px; cursor: pointer; }
+  .link-item:hover { border-color: var(--accent); }
+
+  /* Scrollable page views */
+  .page-scroll { flex: 1; overflow-y: auto; padding: 20px 24px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; }
+  .form-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+  .form-row label { font-size: 11px; color: var(--muted); font-weight: 600; }
+  input, select, textarea {
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 10px; border-radius: 6px; font-size: 13px; font-family: inherit;
+  }
+  textarea { min-height: 70px; resize: vertical; }
+  .search-bar { width: 100%; max-width: 520px; margin-bottom: 14px; }
+
+  /* Docs viewer */
+  .docs-sidebar { width: 280px; background: var(--panel); border-right: 1px solid var(--border); overflow-y: auto; padding: 12px; flex-shrink: 0; }
+  .doc-item { padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 13px; margin-bottom: 4px; color: var(--muted); }
+  .doc-item:hover { background: var(--panel2); color: var(--text); }
+  .doc-item.active { background: var(--panel2); color: #fff; font-weight: 600; border-left: 3px solid var(--accent); }
+  .md-view { max-width: 960px; line-height: 1.65; font-size: 14px; }
+  .md-view h1, .md-view h2, .md-view h3 { color: #fff; border-bottom: 1px solid var(--border); padding-bottom: 4px; margin-top: 22px; }
+  .md-view code { background: var(--panel2); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+  .md-view pre { background: var(--panel); border: 1px solid var(--border); padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 12px; }
+  .md-view blockquote { border-left: 3px solid var(--amber); margin: 8px 0; padding: 4px 12px; color: #cbd5e1; background: rgba(245,158,11,0.06); }
+  .md-view table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 12.5px; }
+  .md-view th, .md-view td { border: 1px solid var(--border); padding: 6px 9px; text-align: left; vertical-align: top; }
+  .md-view th { background: var(--panel2); }
+
+  .toast {
+    position: fixed; bottom: 18px; right: 18px; z-index: 100;
+    background: #065f46; color: #ecfdf5; border: 1px solid #10b981;
+    padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    opacity: 0; transform: translateY(10px); transition: all 0.2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">HELOD</span>
+      Storyline Studio
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-view="graph">통합 흐름도</button>
+      <button class="tab" data-view="incidents">사건 인과 보드</button>
+      <button class="tab" data-view="world">기업 · 인물</button>
+      <button class="tab" data-view="ledger">대사 · 연구 문서</button>
+      <button class="tab" data-view="docs">배경 문서</button>
+    </nav>
+    <div class="topbar-right">
+      <span class="stat-pill" id="statSummary">로딩 중...</span>
+      <button class="btn" id="btnReload">저장소 새로고침</button>
+    </div>
+  </header>
+
+  <!-- 1. Interactive Graph View -->
+  <section class="view active" id="view-graph">
+    <div class="graph-wrap" id="graphWrap">
+      <div class="graph-toolbar">
+        <span class="toggle-chip on" data-filter="quests"><span class="dot" style="background:#3b82f6"></span>실제 퀘스트라인</span>
+        <span class="toggle-chip on" data-filter="events"><span class="dot" style="background:#ec4899"></span>사건 · 떡밥 · MK-Ultra</span>
+        <span class="toggle-chip on" data-filter="questEdges"><span class="dot" style="background:#10b981"></span>해금/연계 선</span>
+        <span class="toggle-chip on" data-filter="storyEdges"><span class="dot" style="background:#f59e0b"></span>인과/떡밥 선</span>
+        <button class="btn" id="btnZoomOut">-</button>
+        <span style="font-size:12px;color:var(--muted)" id="zoomLabel">100%</span>
+        <button class="btn" id="btnZoomIn">+</button>
+        <button class="btn" id="btnZoomReset">맞춤</button>
+      </div>
+      <div class="canvas-stage" id="canvasStage">
+        <svg class="edges-layer" id="edgesSvg"></svg>
+        <div id="erasLayer"></div>
+        <div id="nodesLayer"></div>
+      </div>
+    </div>
+    <aside class="inspector" id="inspector">
+      <div class="inspector-head">
+        <div>
+          <div style="font-size:11px;color:var(--muted)" id="inspType">노드를 선택하세요</div>
+          <div style="font-size:16px;font-weight:700;margin-top:2px" id="inspTitle">통합 스토리라인 가이드</div>
+        </div>
+        <div id="inspActions"></div>
+      </div>
+      <div class="inspector-body" id="inspBody">
+        <div class="card" style="font-size:13px;line-height:1.6;color:var(--muted)">
+          왼쪽 캔버스에서 <b>퀘스트라인 카드</b>나 <b>사건/떡밥 카드</b>를 클릭하면 단계별 상세, 영문/한국어 대사, 연결된 선행·후속 사건을 한눈에 확인할 수 있습니다.<br><br>
+          • <b>좌클릭 드래그</b>: 화면 이동<br>
+          • <b>마우스 휠</b>: 커서 기준 확대/축소<br>
+          • <b>사건 인과 보드</b> 탭에서 새 사건과 연결선을 추가하고 <code>story_data.json</code>에 바로 저장할 수 있습니다.
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- 2. Incidents & Causal Links Board -->
+  <section class="view" id="view-incidents">
+    <div class="page-scroll">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px;flex-wrap:wrap">
+        <div>
+          <h2 style="margin:0;font-size:18px">사건 인과 및 떡밥 연결 관리</h2>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:3px">어떤 사건이 어떤 퀘스트·사건으로 이어지는지 기록하고, 통합 흐름도에 즉시 반영합니다.</div>
+        </div>
+        <button class="btn primary" id="btnSaveStory">story_data.json 저장</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:start">
+        <div>
+          <div class="sec-title">등록된 사건 · 아크 노드</div>
+          <div id="eventsList"></div>
+          <div class="card" style="margin-top:12px">
+            <div style="font-weight:700;margin-bottom:10px;font-size:13px">+ 새 사건 / 떡밥 추가</div>
+            <div class="form-row"><label>제목</label><input id="newEvtTitle" placeholder="예: 머서 바이오메드 임상 샘플 유출" /></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+              <div class="form-row"><label>시점 (Col 0~5)</label>
+                <select id="newEvtCol">
+                  <option value="0">0 · 개척 착륙</option>
+                  <option value="1">1 · 기반 정착</option>
+                  <option value="2">2 · 상인 외주</option>
+                  <option value="3">3 · 프로비던스 접촉</option>
+                  <option value="4" selected>4 · 단서 추적</option>
+                  <option value="5">5 · 최종 목표 (MK-Ultra)</option>
+                </select>
+              </div>
+              <div class="form-row"><label>분류</label><input id="newEvtCat" value="떡밥 · 단서" /></div>
+              <div class="form-row"><label>상태</label>
+                <select id="newEvtStatus">
+                  <option>구상 중</option><option>확정됨</option><option>구현됨</option><option>확정 목표</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row"><label>요약</label><textarea id="newEvtSummary" placeholder="이 사건의 핵심 내용"></textarea></div>
+            <div class="form-row"><label>세부 메모 / 연결 배경</label><textarea id="newEvtDetails" placeholder="등장인물, 단서, 후속 전개 메모"></textarea></div>
+            <button class="btn primary" id="btnAddEvent">사건 추가</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="sec-title">사건 · 퀘스트 연결선</div>
+          <div id="linksList"></div>
+          <div class="card" style="margin-top:12px">
+            <div style="font-weight:700;margin-bottom:10px;font-size:13px">+ 새 연결선 추가</div>
+            <div class="form-row"><label>출발 노드 (원인 / 선행)</label><select id="newLinkFrom"></select></div>
+            <div class="form-row"><label>도착 노드 (결과 / 후속)</label><select id="newLinkTo"></select></div>
+            <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:8px">
+              <div class="form-row"><label>연결 유형</label>
+                <select id="newLinkType">
+                  <option value="causes">원인 → 결과</option>
+                  <option value="foreshadow">떡밥 → 회수</option>
+                  <option value="unlocks">해금 / 연계</option>
+                </select>
+              </div>
+              <div class="form-row"><label>연결 설명</label><input id="newLinkLabel" placeholder="예: 단서 확보 후 머서 바이오메드 추적" /></div>
+            </div>
+            <button class="btn primary" id="btnAddLink">연결선 추가</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Corporations & Characters -->
+  <section class="view" id="view-world">
+    <div class="page-scroll" id="worldContent"></div>
+  </section>
+
+  <!-- 4. Dialogue & Research Ledger -->
+  <section class="view" id="view-ledger">
+    <div class="page-scroll">
+      <div id="researchCards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;margin-bottom:18px"></div>
+      <input class="search-bar" id="ledgerSearch" placeholder="퀘스트명, 대사(한국어/영문), 인물명으로 검색..." />
+      <div id="ledgerList"></div>
+    </div>
+  </section>
+
+  <!-- 5. Lore Docs Viewer -->
+  <section class="view" id="view-docs">
+    <div class="docs-sidebar" id="docsSidebar"></div>
+    <div class="page-scroll"><div class="md-view" id="docContent"></div></div>
+  </section>
+</div>
+<div class="toast" id="toast">저장되었습니다.</div>
+
+<script>
+let DATA = null;
+let selectedNodeId = null;
+let showVet = false;
+let filters = { quests: true, events: true, questEdges: true, storyEdges: true };
+let zoom = 0.85, panX = 36, panY = 72;
+let nodePositions = {};
+
+const COL_W = 310, ROW_H = 148, CARD_W = 256, CARD_H = 114, BASE_X = 24, BASE_Y = 92;
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function loadWorkspace() {
+  const res = await fetch('/api/workspace');
+  DATA = await res.json();
+  document.getElementById('statSummary').innerHTML =
+    `퀘스트라인 <b>${DATA.questlines.length}</b> · 사건 <b>${DATA.story.events.length}</b> · 연구문서 <b>${DATA.researchTally.totalDocs}개</b> (${DATA.researchTally.totalPoints.toLocaleString()}pt)`;
+  renderGraph();
+  renderIncidentsBoard();
+  renderWorld();
+  renderLedger();
+  renderDocs();
+  if (selectedNodeId) showInspector(selectedNodeId);
+}
+
+async function saveStoryData() {
+  const res = await fetch('/api/story', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(DATA.story)
+  });
+  const out = await res.json();
+  if (out.ok) { toast('story_data.json 저장 완료'); renderGraph(); renderIncidentsBoard(); }
+  else alert('저장 실패: ' + out.error);
+}
+
+function allNodesList() {
+  const list = [];
+  for (const q of DATA.questlines) list.push({ id: q.defName, label: `[퀘스트] ${q.koLabel}`, kind: 'quest', obj: q });
+  for (const e of DATA.story.events) list.push({ id: e.id, label: `[사건] ${e.title}`, kind: 'event', obj: e });
+  return list;
+}
+
+function applyTransform() {
+  document.getElementById('canvasStage').style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+  document.getElementById('zoomLabel').textContent = Math.round(zoom * 100) + '%';
+}
+
+function renderGraph() {
+  const erasLayer = document.getElementById('erasLayer');
+  const nodesLayer = document.getElementById('nodesLayer');
+  const svg = document.getElementById('edgesSvg');
+  erasLayer.innerHTML = '';
+  nodesLayer.innerHTML = '';
+  svg.innerHTML = '';
+  nodePositions = {};
+
+  // Track occupied rows per column to prevent overlap
+  const colRows = {};
+  const nextRow = (col, preferred) => {
+    colRows[col] = colRows[col] || new Set();
+    let r = preferred;
+    while (colRows[col].has(r)) r++;
+    colRows[col].add(r);
+    return r;
+  };
+
+  let maxRow = 5;
+  const placed = [];
+
+  if (filters.quests) {
+    for (const q of DATA.questlines) {
+      const col = q.graphColumn || 0;
+      const row = nextRow(col, q.graphRow || 0);
+      maxRow = Math.max(maxRow, row + 1);
+      const x = BASE_X + col * COL_W + 18;
+      const y = BASE_Y + row * ROW_H;
+      nodePositions[q.defName] = { x, y, w: CARD_W, h: CARD_H };
+      placed.push({ kind: 'quest', id: q.defName, x, y, data: q });
+    }
+  }
+
+  if (filters.events) {
+    for (const ev of DATA.story.events) {
+      const col = ev.eraCol ?? 0;
+      const row = nextRow(col, ev.row ?? 0);
+      maxRow = Math.max(maxRow, row + 1);
+      const x = BASE_X + col * COL_W + 18;
+      const y = BASE_Y + row * ROW_H;
+      nodePositions[ev.id] = { x, y, w: CARD_W, h: CARD_H };
+      placed.push({ kind: 'event', id: ev.id, x, y, data: ev });
+    }
+  }
+
+  const bandH = BASE_Y + maxRow * ROW_H + 30;
+  for (const era of DATA.story.eras) {
+    const span = era.span || 1;
+    const div = document.createElement('div');
+    div.className = 'era-band';
+    div.style.left = (BASE_X + era.col * COL_W) + 'px';
+    div.style.width = (span * COL_W - 18) + 'px';
+    div.style.height = bandH + 'px';
+    div.innerHTML = `<div class="era-header" style="border-top:3px solid ${era.color};border-radius:10px 10px 0 0">
+      <div class="era-title">${esc(era.title)}</div>
+      <div class="era-sub">${esc(era.subtitle)}</div>
+    </div>`;
+    erasLayer.appendChild(div);
+  }
+
+  // Render nodes
+  for (const item of placed) {
+    const el = document.createElement('div');
+    if (item.kind === 'quest') {
+      const q = item.data;
+      const catCls = q.category.toLowerCase();
+      const stepCount = q.steps.length + q.subLines.reduce((a, s) => a + s.steps.length, 0);
+      let docCount = 0;
+      q.steps.forEach(s => Object.values(s.rewardDocs || {}).forEach(v => docCount += v));
+      el.className = 'node' + (selectedNodeId === q.defName ? ' selected' : '');
+      el.innerHTML = `
+        <div class="node-top">
+          <span class="tag ${catCls}">${esc(q.category)}</span>
+          <span style="font-size:10px;color:var(--muted)">${esc(q.defName.replace('HD_Questline_',''))}</span>
+        </div>
+        <div class="node-title">${esc(q.koLabel)}</div>
+        <div class="node-sub">${esc(q.enLabel)}</div>
+        <div class="node-meta">
+          <span>단계 ${stepCount}</span>
+          ${docCount > 0 ? `<span style="color:#fbbf24">연구문서 ${docCount}</span>` : ''}
+          ${q.bridgeId === '__FRONTIER_PROGRAM__' ? `<span style="color:#34d399">3/5 합류</span>` : ''}
+        </div>`;
+    } else {
+      const ev = item.data;
+      const isGoal = ev.eraCol >= 5;
+      el.className = 'node event-node' + (isGoal ? ' goal-node' : '') + (selectedNodeId === ev.id ? ' selected' : '');
+      el.innerHTML = `
+        <div class="node-top">
+          <span class="tag ${isGoal ? 'goal' : 'event'}">${esc(ev.category)}</span>
+          <span style="font-size:10px;color:var(--muted)">${esc(ev.status)}</span>
+        </div>
+        <div class="node-title">${esc(ev.title)}</div>
+        <div class="node-sub" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(ev.summary)}</div>`;
+    }
+    el.style.left = item.x + 'px';
+    el.style.top = item.y + 'px';
+    el.onclick = (e) => { e.stopPropagation(); selectedNodeId = item.id; renderGraph(); showInspector(item.id); };
+    nodesLayer.appendChild(el);
+  }
+
+  // Render edges
+  const edges = [];
+  if (filters.questEdges) {
+    for (const q of DATA.questlines) {
+      for (const sl of q.stepLinks || []) {
+        edges.push({ from: q.defName, to: sl.questline, color: '#10b981', dashed: false, label: sl.step });
+      }
+      for (const rs of q.requiredCompletedSteps || []) {
+        edges.push({ from: rs.questline, to: q.defName, color: '#3b82f6', dashed: false, label: '선행' });
+      }
+    }
+  }
+  if (filters.storyEdges) {
+    for (const l of DATA.story.links || []) {
+      const col = l.type === 'foreshadow' ? '#ec4899' : l.type === 'unlocks' ? '#10b981' : '#f59e0b';
+      edges.push({ from: l.from, to: l.to, color: col, dashed: l.type === 'foreshadow', label: l.label });
+    }
+  }
+
+  const seenEdge = new Set();
+  for (const e of edges) {
+    const a = nodePositions[e.from], b = nodePositions[e.to];
+    if (!a || !b) continue;
+    const key = `${e.from}->${e.to}:${e.color}`;
+    if (seenEdge.has(key)) continue;
+    seenEdge.add(key);
+
+    const x1 = a.x + a.w, y1 = a.y + a.h / 2;
+    const x2 = b.x, y2 = b.y + b.h / 2;
+    const dx = Math.max(48, Math.abs(x2 - x1) * 0.45);
+    const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', e.color);
+    path.setAttribute('stroke-width', (selectedNodeId === e.from || selectedNodeId === e.to) ? '3' : '1.8');
+    path.setAttribute('stroke-opacity', (selectedNodeId === e.from || selectedNodeId === e.to) ? '0.95' : '0.55');
+    if (e.dashed) path.setAttribute('stroke-dasharray', '6 4');
+    svg.appendChild(path);
+
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('cx', x2); dot.setAttribute('cy', y2); dot.setAttribute('r', '3.5');
+    dot.setAttribute('fill', e.color);
+    svg.appendChild(dot);
+  }
+
+  applyTransform();
+}
+
+function showInspector(id) {
+  const q = DATA.questlines.find(x => x.defName === id);
+  const ev = DATA.story.events.find(x => x.id === id);
+  const typeEl = document.getElementById('inspType');
+  const titleEl = document.getElementById('inspTitle');
+  const actionsEl = document.getElementById('inspActions');
+  const bodyEl = document.getElementById('inspBody');
+  actionsEl.innerHTML = '';
+
+  const incoming = (DATA.story.links || []).filter(l => l.to === id);
+  const outgoing = (DATA.story.links || []).filter(l => l.from === id);
+  const nodeName = (nid) => {
+    const qq = DATA.questlines.find(x => x.defName === nid);
+    if (qq) return qq.koLabel;
+    const ee = DATA.story.events.find(x => x.id === nid);
+    return ee ? ee.title : nid;
+  };
+
+  let relHtml = '';
+  if (incoming.length || outgoing.length) {
+    relHtml += `<div class="sec-title">연결된 사건 · 퀘스트</div>`;
+    for (const l of incoming) {
+      relHtml += `<div class="link-item" onclick="jumpToNode('${l.from}')"><span>⬅</span><div><b>${esc(nodeName(l.from))}</b><div style="font-size:11px;color:var(--muted)">${esc(l.label)}</div></div></div>`;
+    }
+    for (const l of outgoing) {
+      relHtml += `<div class="link-item" onclick="jumpToNode('${l.to}')"><span>➡</span><div><b>${esc(nodeName(l.to))}</b><div style="font-size:11px;color:var(--muted)">${esc(l.label)}</div></div></div>`;
+    }
+  }
+
+  if (q) {
+    typeEl.textContent = `퀘스트라인 · ${q.defName} (Col ${q.graphColumn})`;
+    titleEl.textContent = q.koLabel;
+    if (q.bridgeId === '__FRONTIER_PROGRAM__') {
+      actionsEl.innerHTML = `<button class="btn" onclick="showVet=!showVet;showInspector('${id}')">${showVet ? '대전기 대사' : '일반 대사'}</button>`;
+    }
+
+    let html = `<div class="card" style="font-size:12.5px;line-height:1.55">${esc(q.koDesc)}<div style="color:var(--muted);font-size:11.5px;margin-top:4px">${esc(q.enDesc)}</div></div>`;
+    html += relHtml;
+
+    if (q.steps.length) {
+      html += `<div class="sec-title">단계 목록 (${q.steps.length})</div>`;
+      for (const s of q.steps) {
+        const docs = Object.entries(s.rewardDocs || {}).map(([k,v]) => `${DATA.docNamesKo[k] || k} x${v}`).join(', ');
+        const koD = (showVet && s.koDialogueVet) ? s.koDialogueVet : s.koDialogue;
+        const enD = (showVet && s.enDialogueVet) ? s.enDialogueVet : s.enDialogue;
+        html += `<div class="card">
+          <div style="font-weight:700;font-size:13px">${s.phase ? `<span class="phase-badge">${esc(s.phase)}</span>` : ''}${esc(s.koLabel)} <span style="color:var(--muted);font-weight:400;font-size:11px">(${esc(s.enLabel)})</span></div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px">${esc(s.koDesc)}</div>
+          ${(s.rewardSilver || docs || (s.unlocks && s.unlocks.length)) ? `<div style="font-size:11px;color:#fbbf24;margin-top:5px">${s.rewardSilver ? `은 ${s.rewardSilver} ` : ''}${docs ? `· ${docs} ` : ''}${s.unlocks?.length ? `· 해금: ${s.unlocks.join(', ')}` : ''}</div>` : ''}
+          ${koD ? `<div class="dialogue-box">${esc(koD)}</div>` : ''}
+          ${enD ? `<div class="dialogue-box en">${esc(enD)}</div>` : ''}
+        </div>`;
+      }
+    }
+
+    if (q.subLines.length) {
+      html += `<div class="sec-title">서브라인 / 분기 (${q.subLines.length})</div>`;
+      for (const sub of q.subLines) {
+        html += `<div class="card"><div style="font-weight:700;font-size:13px;color:#93c5fd;margin-bottom:6px">${esc(sub.label)}</div>`;
+        for (const s of sub.steps) {
+          html += `<div style="padding-top:6px;border-top:1px solid var(--border);margin-top:6px">
+            <div style="font-weight:600;font-size:12.5px">${esc(s.koLabel)}</div>
+            <div style="font-size:11.5px;color:var(--muted)">${esc(s.koDesc)}</div>
+            ${s.introKo ? `<div class="dialogue-box" style="border-left-color:#10b981">[십장 소개] ${esc(s.introKo)}</div>` : ''}
+            ${s.koDialogue ? `<div class="dialogue-box">${esc(s.koDialogue)}</div>` : ''}
+          </div>`;
+        }
+        html += `</div>`;
+      }
+    }
+    bodyEl.innerHTML = html;
+  } else if (ev) {
+    typeEl.textContent = `${ev.category} · ${ev.status} (Col ${ev.eraCol})`;
+    titleEl.textContent = ev.title;
+    bodyEl.innerHTML = `
+      <div class="card" style="font-size:13px;line-height:1.6">${esc(ev.summary)}</div>
+      ${ev.details ? `<div class="sec-title">세부 배경 · 설계 메모</div><div class="card" style="font-size:12.5px;line-height:1.6;color:#cbd5e1">${esc(ev.details)}</div>` : ''}
+      ${relHtml}
+    `;
+  }
+}
+
+window.jumpToNode = function(id) {
+  selectedNodeId = id;
+  renderGraph();
+  showInspector(id);
+};
+
+function renderIncidentsBoard() {
+  const nodes = allNodesList();
+  const opts = nodes.map(n => `<option value="${esc(n.id)}">${esc(n.label)}</option>`).join('');
+  document.getElementById('newLinkFrom').innerHTML = opts;
+  document.getElementById('newLinkTo').innerHTML = opts;
+
+  document.getElementById('eventsList').innerHTML = DATA.story.events.map((ev, i) => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div><span class="tag event">${esc(ev.category)}</span> <b style="margin-left:6px">${esc(ev.title)}</b> <span style="font-size:11px;color:var(--muted)">(Col ${ev.eraCol} · ${esc(ev.status)})</span></div>
+        <button class="btn danger" onclick="deleteEvent(${i})">삭제</button>
+      </div>
+      <div style="font-size:12.5px;color:#cbd5e1;margin-top:6px;line-height:1.5">${esc(ev.summary)}</div>
+      ${ev.details ? `<div style="font-size:11.5px;color:var(--muted);margin-top:4px">${esc(ev.details)}</div>` : ''}
+    </div>
+  `).join('');
+
+  const nameOf = (id) => nodes.find(n => n.id === id)?.label || id;
+  document.getElementById('linksList').innerHTML = DATA.story.links.map((l, i) => `
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <div style="font-size:12.5px">
+        <div><b>${esc(nameOf(l.from))}</b> → <b>${esc(nameOf(l.to))}</b></div>
+        <div style="font-size:11.5px;color:var(--amber);margin-top:2px">[${esc(l.type)}] ${esc(l.label)}</div>
+      </div>
+      <button class="btn danger" onclick="deleteLink(${i})">삭제</button>
+    </div>
+  `).join('');
+}
+
+window.deleteEvent = (i) => {
+  const id = DATA.story.events[i].id;
+  DATA.story.events.splice(i, 1);
+  DATA.story.links = DATA.story.links.filter(l => l.from !== id && l.to !== id);
+  renderIncidentsBoard(); renderGraph();
+};
+window.deleteLink = (i) => { DATA.story.links.splice(i, 1); renderIncidentsBoard(); renderGraph(); };
+
+document.getElementById('btnAddEvent').onclick = () => {
+  const title = document.getElementById('newEvtTitle').value.trim();
+  if (!title) return;
+  DATA.story.events.push({
+    id: 'evt_' + Date.now(),
+    title,
+    eraCol: parseInt(document.getElementById('newEvtCol').value, 10),
+    row: 3,
+    category: document.getElementById('newEvtCat').value.trim() || '사건',
+    status: document.getElementById('newEvtStatus').value,
+    summary: document.getElementById('newEvtSummary').value.trim(),
+    details: document.getElementById('newEvtDetails').value.trim(),
+    relatedQuests: []
+  });
+  document.getElementById('newEvtTitle').value = '';
+  document.getElementById('newEvtSummary').value = '';
+  document.getElementById('newEvtDetails').value = '';
+  renderIncidentsBoard(); renderGraph();
+  toast('사건 추가됨 (저장 버튼으로 파일 반영)');
+};
+
+document.getElementById('btnAddLink').onclick = () => {
+  const from = document.getElementById('newLinkFrom').value;
+  const to = document.getElementById('newLinkTo').value;
+  if (!from || !to || from === to) return;
+  DATA.story.links.push({
+    from, to,
+    type: document.getElementById('newLinkType').value,
+    label: document.getElementById('newLinkLabel').value.trim() || '연결'
+  });
+  document.getElementById('newLinkLabel').value = '';
+  renderIncidentsBoard(); renderGraph();
+  toast('연결선 추가됨 (저장 버튼으로 파일 반영)');
+};
+
+document.getElementById('btnSaveStory').onclick = saveStoryData;
+
+function renderWorld() {
+  const low = DATA.story.companies.filter(c => c.tier === 'LOW');
+  const high = DATA.story.companies.filter(c => c.tier === 'HIGH');
+  const card = (c) => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b style="font-size:14px">${esc(c.nameKo)}</b>
+        <span class="tag ${c.tier==='HIGH'?'diplomacy':''}">${esc(c.status)}</span>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted)">${esc(c.nameEn)}</div>
+      <div style="font-size:12.5px;margin-top:6px;line-height:1.5">${esc(c.role)}</div>
+      <div style="font-size:12px;margin-top:6px;color:#fbbf24">담당: ${esc(c.contactName)} ${c.contactAlias && c.contactAlias!=='미정' ? `· <b>${esc(c.contactAlias)}</b>` : ''}</div>
+      ${c.speech ? `<div style="font-size:11.5px;color:var(--muted);margin-top:3px">말투: ${esc(c.speech)}</div>` : ''}
+      ${c.partners?.length ? `<div style="font-size:11px;color:#34d399;margin-top:5px">제휴: ${esc(c.partners.join(' / '))}</div>` : ''}
+    </div>`;
+  document.getElementById('worldContent').innerHTML = `
+    <h2 style="margin:0 0 10px;font-size:17px">LOW — 헤로드 상업조합 기업 (${low.length})</h2>
+    <div class="grid-3">${low.map(card).join('')}</div>
+    <h2 style="margin:24px 0 10px;font-size:17px">HIGH — 프로비던스 주 기업 (${high.length})</h2>
+    <div class="grid-3">${high.map(card).join('')}</div>
+    <h2 style="margin:24px 0 10px;font-size:17px">HIGH 인물 이관 대기 풀</h2>
+    <div class="grid-3">${(DATA.story.highCharacterPool||[]).map(p => `<div class="card"><b>${esc(p.name)}</b><div style="font-size:12px;color:var(--muted);margin-top:4px">${esc(p.note)}</div></div>`).join('')}</div>
+  `;
+}
+
+function renderLedger() {
+  const t = DATA.researchTally;
+  document.getElementById('researchCards').innerHTML =
+    `<div class="card"><div style="font-size:11px;color:var(--muted)">전체 연구 문서</div><div style="font-size:20px;font-weight:700;color:var(--amber)">${t.totalDocs}개</div><div style="font-size:11px;color:var(--muted)">${t.totalPoints.toLocaleString()} pt</div></div>` +
+    t.byCategory.map(c => `<div class="card"><div style="font-size:11px;color:var(--muted)">${esc(c.label)}</div><div style="font-size:18px;font-weight:700">${c.count}개</div><div style="font-size:11px;color:var(--muted)">${c.points.toLocaleString()} pt</div></div>`).join('');
+
+  const q = (document.getElementById('ledgerSearch').value || '').toLowerCase();
+  const rows = [];
+  for (const ql of DATA.questlines) {
+    const pushStep = (st, subLabel) => {
+      const hay = `${ql.koLabel} ${subLabel||''} ${st.koLabel} ${st.enLabel} ${st.koDialogue||''} ${st.enDialogue||''}`.toLowerCase();
+      if (q && !hay.includes(q)) return;
+      const docs = Object.entries(st.rewardDocs || {}).map(([k,v]) => `${DATA.docNamesKo[k] || k} x${v}`).join(', ');
+      rows.push(`<div class="card">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <div><span class="tag">${esc(ql.koLabel)}</span> ${subLabel ? `<span style="font-size:11.5px;color:#93c5fd">${esc(subLabel)}</span> ` : ''}<b>${esc(st.koLabel)}</b></div>
+          <div style="font-size:11.5px;color:var(--amber)">${docs || ''}</div>
+        </div>
+        ${st.koDialogue ? `<div class="dialogue-box">${esc(st.koDialogue)}</div>` : ''}
+        ${st.enDialogue ? `<div class="dialogue-box en">${esc(st.enDialogue)}</div>` : ''}
+      </div>`);
+    };
+    ql.steps.forEach(s => pushStep(s, ''));
+    ql.subLines.forEach(sub => sub.steps.forEach(s => pushStep(s, sub.label)));
+  }
+  document.getElementById('ledgerList').innerHTML = rows.join('') || '<div class="card">검색 결과가 없습니다.</div>';
+}
+document.getElementById('ledgerSearch').oninput = renderLedger;
+
+function simpleMd(md) {
+  let s = esc(md);
+  s = s.replace(/```[\s\S]*?```/g, m => `<pre><code>${m.replace(/^```\w*\n?|\n?```$/g,'')}</code></pre>`);
+  s = s.replace(/^### (.*)$/gm, '<h3>$1</h3>');
+  s = s.replace(/^## (.*)$/gm, '<h2>$1</h2>');
+  s = s.replace(/^# (.*)$/gm, '<h1>$1</h1>');
+  s = s.replace(/^&gt; (.*)$/gm, '<blockquote>$1</blockquote>');
+  s = s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+  s = s.replace(/\n\n/g, '<br><br>');
+  return s;
+}
+
+function renderDocs() {
+  const sb = document.getElementById('docsSidebar');
+  sb.innerHTML = DATA.docs.map((d, i) => `<div class="doc-item ${i===0?'active':''}" onclick="openDoc(${i}, this)">${esc(d.title)}</div>`).join('');
+  if (DATA.docs.length) openDoc(0, sb.firstElementChild);
+}
+window.openDoc = (i, el) => {
+  document.querySelectorAll('.doc-item').forEach(x => x.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.getElementById('docContent').innerHTML = simpleMd(DATA.docs[i].content);
+};
+
+// Tabs
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-' + btn.dataset.view).classList.add('active');
+  };
+});
+
+// Filter chips
+document.querySelectorAll('.toggle-chip').forEach(ch => {
+  ch.onclick = () => {
+    const k = ch.dataset.filter;
+    filters[k] = !filters[k];
+    ch.classList.toggle('on', filters[k]);
+    renderGraph();
+  };
+});
+
+// Pan & Zoom
+const wrap = document.getElementById('graphWrap');
+let dragging = false, sx = 0, sy = 0;
+wrap.addEventListener('mousedown', e => {
+  if (e.target.closest('.node') || e.target.closest('.graph-toolbar')) return;
+  dragging = true; sx = e.clientX - panX; sy = e.clientY - panY;
+  wrap.classList.add('panning');
+});
+window.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  panX = e.clientX - sx; panY = e.clientY - sy;
+  applyTransform();
+});
+window.addEventListener('mouseup', () => { dragging = false; wrap.classList.remove('panning'); });
+wrap.addEventListener('wheel', e => {
+  e.preventDefault();
+  const rect = wrap.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  const oldZ = zoom;
+  zoom = Math.max(0.35, Math.min(1.6, zoom * (e.deltaY < 0 ? 1.1 : 0.91)));
+  panX = mx - (mx - panX) * (zoom / oldZ);
+  panY = my - (my - panY) * (zoom / oldZ);
+  applyTransform();
+}, { passive: false });
+
+document.getElementById('btnZoomIn').onclick = () => { zoom = Math.min(1.6, zoom + 0.12); applyTransform(); };
+document.getElementById('btnZoomOut').onclick = () => { zoom = Math.max(0.35, zoom - 0.12); applyTransform(); };
+document.getElementById('btnZoomReset').onclick = () => { zoom = 0.85; panX = 36; panY = 72; applyTransform(); };
+document.getElementById('btnReload').onclick = () => { loadWorkspace().then(() => toast('저장소 데이터 새로고침 완료')); };
+
+loadWorkspace();
+</script>
+</body>
+</html>
