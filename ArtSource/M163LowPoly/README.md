@@ -41,6 +41,7 @@ python -I $d/compare_reference.py <레퍼런스 obj>
 | `sprite.py` | 게임용 층 그림과 `sprite/layers.json`. 합성 검사를 함께 한다 |
 | `verify.py`, `check_model.py`, `compare_reference.py` | 메시와 선회 간섭 / 내보낸 GLB와 피벗 / 레퍼런스와 윤곽 비교 |
 | `parts_wreck.py`, `wreck_sprite.py`, `verify_wreck.py` | 전손의 형상, 그림, 검사 |
+| `game_export.py` | 완성된 그림과 수치를 Helodrace-LobosArsenal로 옮긴다. `Textures/Vehicles/M163`과 `Defs/Vehicles/M163Art.xml`을 쓴다 |
 | `model/` | `m163.glb`, `m163_damage.glb`(파손 부품만), `.obj`, `.blend`, `report.json`, `check.json` |
 | `sprite/preview_*.png` | 네 방향, 파손, 포탑, M113A3와 비교, 게임 크기, 입체 |
 
@@ -66,7 +67,7 @@ python -I $d/compare_reference.py <레퍼런스 obj>
 - 궤도는 끊어짐과 현가 파손을 따로 나타내 네 상태가 있다.
 
 파손 그림이 있는 부품: 궤도 4곳과 현가 2쪽, 엔진, 조종수 해치, 뒤 해치, 램프, 전조등 2, 연료탱크 2, 부력재 3, 포와 포신, 조준경, 레이더, 급탄부.
-파손 모양은 사진을 본 것이 아니라 지어낸 것이다. `leftFloat`, `rightFloat`, `frontFloat`, `m168`, `gunnerSight`, `rangeRadar`, `ammoFeed`는 연결할 때 쓸 제안 이름이고 게임에는 아직 없다. 뒤 해치는 M113A3의 `cargoHatch` 키를 쓴다.
+파손 모양은 사진을 본 것이 아니라 지어낸 것이다. 부품 키는 게임의 `Defs/Vehicles/M163.xml`과 같다. 뒤 해치는 `cargoHatch`다.
 
 ## 전손 그림
 
@@ -93,4 +94,4 @@ python -I $d/compare_reference.py <레퍼런스 obj>
 ## 남은 것
 
 - 휘어진 파손 포신은 포를 -5°로 내리면 조종수 잠망경과 겹친다(약 7.5 cm). 게임 그림은 포 고각을 나타내지 않아 보이지 않는다.
-- 하지 않은 것: 게임 안 확인, Lobos Arsenal 연결. 대공 사격 범위는 연결할 때 사용자가 정한다.
+- 게임 연결과 게임 안 확인 결과는 Helodrace-LobosArsenal의 `Docs/M163/README.md`에 있다. 포신 네 장은 게임에서 따로 도는 몸체라, 내보낼 때 포에 가리는 부분을 잘라 낸다.
