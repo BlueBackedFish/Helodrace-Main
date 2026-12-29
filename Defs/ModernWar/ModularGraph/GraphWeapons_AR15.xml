@@ -39,8 +39,76 @@
             <durationRange>0.1~0.1</durationRange>
           </li>
         </grains>
-        <volumeRange>46~49</volumeRange>
+        <volumeRange>54~58</volumeRange>
         <pitchRange>0.98~1.02</pitchRange>
+        <sustainLoop>false</sustainLoop>
+      </li>
+    </subSounds>
+  </SoundDef>
+
+  <!-- Heavy autocannon, tank and artillery reports (GraphGunshotSynth for >=25mm / >=45x energy):
+       carries across the whole map with higher volume headroom. -->
+  <SoundDef>
+    <defName>HDG_GraphCannonShot</defName>
+    <context>MapOnly</context>
+    <maxSimultaneous>6</maxSimultaneous>
+    <maxVoices>12</maxVoices>
+    <priorityMode>PrioritizeNearest</priorityMode>
+    <subSounds>
+      <li>
+        <grains>
+          <li Class="AudioGrain_Silence">
+            <durationRange>0.1~0.1</durationRange>
+          </li>
+        </grains>
+        <volumeRange>56~60</volumeRange>
+        <distRange>18~95</distRange>
+        <pitchRange>0.98~1.02</pitchRange>
+        <sustainLoop>false</sustainLoop>
+      </li>
+    </subSounds>
+  </SoundDef>
+
+  <!-- Heavy supersonic shell flyby sonic boom (GraphBulletCrack for >=25mm projectiles). -->
+  <SoundDef>
+    <defName>HDG_GraphCannonCrack</defName>
+    <context>MapOnly</context>
+    <maxSimultaneous>6</maxSimultaneous>
+    <maxVoices>8</maxVoices>
+    <priorityMode>PrioritizeNearest</priorityMode>
+    <subSounds>
+      <li>
+        <grains>
+          <li Class="AudioGrain_Silence">
+            <durationRange>0.1~0.1</durationRange>
+          </li>
+        </grains>
+        <volumeRange>58~62</volumeRange>
+        <distRange>16~75</distRange>
+        <pitchRange>0.98~1.02</pitchRange>
+        <sustainLoop>false</sustainLoop>
+      </li>
+    </subSounds>
+  </SoundDef>
+
+  <!-- Small rifle / autocannon high-explosive detonation (GraphSmallExplosionSynth: Mk 211 Raufoss,
+       20mm M56 HEI, etc.). -->
+  <SoundDef>
+    <defName>HDG_GraphSmallExplosion</defName>
+    <context>MapOnly</context>
+    <maxSimultaneous>10</maxSimultaneous>
+    <maxVoices>16</maxVoices>
+    <priorityMode>PrioritizeNearest</priorityMode>
+    <subSounds>
+      <li>
+        <grains>
+          <li Class="AudioGrain_Silence">
+            <durationRange>0.1~0.1</durationRange>
+          </li>
+        </grains>
+        <volumeRange>44~48</volumeRange>
+        <distRange>12~52</distRange>
+        <pitchRange>0.97~1.03</pitchRange>
         <sustainLoop>false</sustainLoop>
       </li>
     </subSounds>

@@ -138,6 +138,59 @@
     <bulletLengthMm>73</bulletLengthMm>
   </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
 
+  <!-- 25x137mm M791 APDS-T (M242 Bushmaster): 134 g at 1345 m/s from an 85.6-inch barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_25x137_M791</defName>
+    <boreMm>25</boreMm>
+    <muzzleEnergyJoules>121200</muzzleEnergyJoules>
+    <velocityMs>1345</velocityMs>
+    <referenceBarrelInches>85.6</referenceBarrelInches>
+    <bulletLengthMm>110</bulletLengthMm>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
+  <!-- 105mm M900 APFSDS-T (M35 / M68 tank gun): 3.85 kg penetrator at 1505 m/s from a 218-inch L/52 barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_105mm_M900</defName>
+    <boreMm>105</boreMm>
+    <muzzleEnergyJoules>4360000</muzzleEnergyJoules>
+    <velocityMs>1505</velocityMs>
+    <referenceBarrelInches>218</referenceBarrelInches>
+    <bulletLengthMm>550</bulletLengthMm>
+    <crackDiameterMm>24</crackDiameterMm>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
+  <!-- 120mm M829A4 APFSDS-T (M256 L/44 tank gun): 4.6 kg dart at 1675 m/s from a 208-inch barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_120mm_M829A4</defName>
+    <boreMm>120</boreMm>
+    <muzzleEnergyJoules>6450000</muzzleEnergyJoules>
+    <velocityMs>1675</velocityMs>
+    <referenceBarrelInches>208</referenceBarrelInches>
+    <bulletLengthMm>680</bulletLengthMm>
+    <crackDiameterMm>25</crackDiameterMm>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
+  <!-- 120mm M830A1 HEAT-MP-T (M256 L/44 tank gun): 11.4 kg at 1410 m/s from a 208-inch barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_120mm_M830A1</defName>
+    <boreMm>120</boreMm>
+    <muzzleEnergyJoules>11330000</muzzleEnergyJoules>
+    <velocityMs>1410</velocityMs>
+    <referenceBarrelInches>208</referenceBarrelInches>
+    <bulletLengthMm>520</bulletLengthMm>
+    <crackDiameterMm>80</crackDiameterMm>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
+  <!-- 155mm M107 HE (L/39 howitzer): 43.2 kg shell at 684 m/s from a 238-inch barrel. -->
+  <Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+    <defName>HDG_Cartridge_155mm_M107</defName>
+    <boreMm>155</boreMm>
+    <muzzleEnergyJoules>10100000</muzzleEnergyJoules>
+    <velocityMs>684</velocityMs>
+    <referenceBarrelInches>238</referenceBarrelInches>
+    <bulletLengthMm>605</bulletLengthMm>
+  </Helodrace.ModernWar.ModularGraph.GunCartridgeDef>
+
   <!-- ============================================================ black powder cartridges -->
 
   <!-- 12 gauge black powder 00 buckshot (3 1/4 drams, the M1887's load): 31.4 g at 366 m/s from a 30-inch barrel. -->

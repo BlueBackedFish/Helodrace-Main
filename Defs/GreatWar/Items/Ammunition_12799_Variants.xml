@@ -90,7 +90,7 @@
       <texPath>Weapons/GreatWar/Projectiles/12.7x99mm/HD_12X99MMMK169_proj</texPath>
       <graphicClass>Graphic_Single</graphicClass>
     </graphicData>
-    <modExtensions><li Class="Helodrace.IncendiaryProjectileExtension"><ignitionChance>0.2</ignitionChance><fireSize>0.15</fireSize></li><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>41.0</projectileMassGrams><referenceVelocityMetersPerSecond>880</referenceVelocityMetersPerSecond><referenceBarrelInches>45</referenceBarrelInches><velocityHalfDistance>120</velocityHalfDistance><diameterMillimeters>12.9</diameterMillimeters><penetratorClass>HardSteel</penetratorClass></li></modExtensions>
+    <modExtensions><li Class="Helodrace.IncendiaryProjectileExtension"><ignitionChance>0.2</ignitionChance><fireSize>0.15</fireSize></li><li Class="Helodrace.ModernWar.ModularGraph.ProceduralSmallExplosionExtension"><chargeGrams>0.9</chargeGrams><caliberMm>12.7</caliberMm><incendiary>true</incendiary></li><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>41.0</projectileMassGrams><referenceVelocityMetersPerSecond>880</referenceVelocityMetersPerSecond><referenceBarrelInches>45</referenceBarrelInches><velocityHalfDistance>120</velocityHalfDistance><diameterMillimeters>12.9</diameterMillimeters><penetratorClass>HardSteel</penetratorClass></li></modExtensions>
     <projectile>
       <damageDef>Bullet</damageDef>
       <damageAmountBase>30</damageAmountBase>
@@ -108,7 +108,7 @@
       <texPath>Weapons/GreatWar/Projectiles/12.7x99mm/HD_12X99MMMK211_proj</texPath>
       <graphicClass>Graphic_Single</graphicClass>
     </graphicData>
-    <modExtensions><li Class="Helodrace.IncendiaryProjectileExtension"><ignitionChance>0.2</ignitionChance><fireSize>0.15</fireSize></li><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>43.5</projectileMassGrams><referenceVelocityMetersPerSecond>888</referenceVelocityMetersPerSecond><referenceBarrelInches>45</referenceBarrelInches><velocityHalfDistance>120</velocityHalfDistance><diameterMillimeters>12.9</diameterMillimeters><penetratorClass>Tungsten</penetratorClass></li></modExtensions>
+    <modExtensions><li Class="Helodrace.IncendiaryProjectileExtension"><ignitionChance>0.2</ignitionChance><fireSize>0.15</fireSize></li><li Class="Helodrace.ModernWar.ModularGraph.ProceduralSmallExplosionExtension"><chargeGrams>1.2</chargeGrams><caliberMm>12.7</caliberMm><incendiary>true</incendiary></li><li Class="Helodrace.BulletBallisticsExtension"><projectileMassGrams>43.5</projectileMassGrams><referenceVelocityMetersPerSecond>888</referenceVelocityMetersPerSecond><referenceBarrelInches>45</referenceBarrelInches><velocityHalfDistance>120</velocityHalfDistance><diameterMillimeters>12.9</diameterMillimeters><penetratorClass>Tungsten</penetratorClass></li></modExtensions>
     <projectile>
       <damageDef>Bullet</damageDef>
       <damageAmountBase>30</damageAmountBase>

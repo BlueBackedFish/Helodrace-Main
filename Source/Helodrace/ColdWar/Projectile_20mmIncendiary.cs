@@ -1,3 +1,4 @@
+using Helodrace.ModernWar.ModularGraph;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -42,6 +43,7 @@ namespace Helodrace
                 def.GetModExtension<IncendiaryProjectileExtension>();
 
             base.Explode();
+            GraphSmallExplosionAudio.TryPlayFor(def, impactCell, impactMap);
             IncendiaryProjectileUtility.TryIgnite(impactCell, impactMap, extension);
         }
     }
@@ -58,6 +60,7 @@ namespace Helodrace
             base.Impact(hitThing, blockedByShield);
             if (!blockedByShield)
             {
+                GraphSmallExplosionAudio.TryPlayFor(def, impactCell, impactMap);
                 IncendiaryProjectileUtility.TryIgnite(impactCell, impactMap, extension);
             }
         }

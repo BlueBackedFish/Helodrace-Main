@@ -42,6 +42,11 @@
         <ignitionRadius>0.75</ignitionRadius>
         <fireSize>0.35</fireSize>
       </li>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralSmallExplosionExtension">
+        <chargeGrams>11</chargeGrams>
+        <caliberMm>20</caliberMm>
+        <incendiary>true</incendiary>
+      </li>
       <li Class="Helodrace.ModernWar.FragmentationGrenadeExtension">
         <fragmentProjectile>HD_Projectile_20mmHEIFragment</fragmentProjectile>
         <fragmentCount>4</fragmentCount><radius>3.2</radius><minimumRangeFactor>0.35</minimumRangeFactor>
@@ -99,6 +104,11 @@
         <ignitionChance>0.28</ignitionChance>
         <ignitionRadius>0.75</ignitionRadius>
         <fireSize>0.35</fireSize>
+      </li>
+      <li Class="Helodrace.ModernWar.ModularGraph.ProceduralSmallExplosionExtension">
+        <chargeGrams>11</chargeGrams>
+        <caliberMm>20</caliberMm>
+        <incendiary>true</incendiary>
       </li>
       <li Class="Helodrace.ModernWar.FragmentationGrenadeExtension">
         <fragmentProjectile>HD_Projectile_20mmHEIFragment</fragmentProjectile>

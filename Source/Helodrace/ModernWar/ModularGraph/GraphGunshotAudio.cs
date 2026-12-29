@@ -34,12 +34,14 @@ namespace Helodrace.ModernWar.ModularGraph
         private static readonly List<Waiting> waiting = new List<Waiting>();
         private static readonly System.Random random = new System.Random();
         private static SoundDef soundDef;
+        private static SoundDef cannonSoundDef;
 
         public static int CachedSettings => bank.Settings;
         public static bool IsCached(string key) => bank.Contains(key);
         public static int Generated => bank.Generated;
 
         private static SoundDef Def => soundDef ??= DefDatabase<SoundDef>.GetNamed("HDG_GraphGunshot");
+        private static SoundDef CannonDef => cannonSoundDef ??= DefDatabase<SoundDef>.GetNamedSilentFail("HDG_GraphCannonShot") ?? Def;
 
         // Calibrate the mastering gain during loading rather than on the first shot.
         static GraphGunshotAudio() => _ = GraphGunshotSynth.MasterGain;
@@ -55,7 +57,7 @@ namespace Helodrace.ModernWar.ModularGraph
 
         /// <summary>Plays one report of a setting; guns that share a setting share its clips.</summary>
         public static void PlayShot(GraphGunshotSettings settings, string key, SoundInfo info)
-            => PlayWhenReady(bank, Entry(settings, key), random.Next(Variants), Def, info);
+            => PlayWhenReady(bank, Entry(settings, key), random.Next(Variants), settings.IsHeavyCannon ? CannonDef : Def, info);
 
         /// <summary>Plays a variant of a sound now if one is ready, otherwise as soon as it is. False if it could not play.</summary>
         internal static bool PlayWhenReady(GraphSoundBank bank, GraphSoundBank.Entry entry, int variant, SoundDef def, SoundInfo info)

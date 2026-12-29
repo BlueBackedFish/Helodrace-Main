@@ -32,7 +32,19 @@ namespace Helodrace.ModernWar.ModularGraph
         private static readonly GraphSoundBank bank = new GraphSoundBank("HDG_Crack", Variants);
         private static readonly System.Random random = new System.Random();
         private static SoundDef soundDef;
+        private static SoundDef heavySoundDef;
         public static int Played { get; private set; }
+
+        /// <summary>
+        /// Clip length scales from 0.13 s for rifle bullets to ~0.22 s for 12.7mm and up to 0.46 s
+        /// for tank shells so heavy Mach-cone wakes decay naturally.
+        /// </summary>
+        public static float DurationSeconds(float diameterMm, float velocity)
+        {
+            float caliberFactor = Mathf.Clamp01(MathF.Log(MathF.Max(1f, diameterMm / 6.5f)) / MathF.Log(120f / 6.5f));
+            float machExtra = MathF.Max(0f, velocity / SpeedOfSound - 2.5f) * 0.025f;
+            return Mathf.Clamp(Seconds + 0.30f * caliberFactor + machExtra, Seconds, 0.48f);
+        }
 
         /// <summary>N-wave duration in seconds (Whitham).</summary>
         public static float Duration(float diameterMm, float lengthMm, float velocity, float missM)
@@ -59,48 +71,60 @@ namespace Helodrace.ModernWar.ModularGraph
         {
             float duration = Duration(diameterMm, lengthMm, velocity, missM);
             if (velocity < SpeedOfSound * 1.03f || duration <= 0f) return null;
-            int rate = GraphGunshotSynth.SampleRate * Oversample, n = (int)(Seconds * rate);
+            float clipSeconds = DurationSeconds(diameterMm, velocity);
+            int rate = GraphGunshotSynth.SampleRate * Oversample, n = (int)(clipSeconds * rate);
             var wave = new float[n];
             var noise = new GraphGunshotSynth.Noise(variant * 6007 + 3);
-            // Level against a 5.56mm M855 passing at 6 m.
-            float level = Overpressure(diameterMm, lengthMm, velocity, missM) / Overpressure(5.7f, 23f, 948f, 6f);
+            // 0 for 5.56mm, ~0.23 for 12.7mm (.50 BMG), ~0.39 for 20mm, ~0.95-1.0 for 105-120mm tank shells.
+            float caliberFactor = Mathf.Clamp01(MathF.Log(MathF.Max(1f, diameterMm / 6.5f)) / MathF.Log(120f / 6.5f));
+            // Level against a 5.56mm M855 passing at 6 m, smoothly compressed so heavy calibers
+            // stay punchy without turning the N-wave into a flat square pulse.
+            float rawLevel = Overpressure(diameterMm, lengthMm, velocity, missM) / Overpressure(5.7f, 23f, 948f, 6f);
+            float level = rawLevel <= 1.2f ? rawLevel : 1.2f + 0.65f * MathF.Log(1f + (rawLevel - 1.2f));
+            float nWaveAmp = (0.72f + 0.18f * caliberFactor) * MathF.Min(level, 1.30f + 0.25f * caliberFactor);
             float r = MathF.Max(0.5f, missM);
-            float start = 0.0015f;
-            AddNWave(wave, rate, start, duration, 0.98f * level);
-            // Brief pressure punch under the shock front so the sonic boom has air weight, not just a thin click.
-            int pStart = (int)(start * rate), pLen = (int)(0.016f * rate);
-            float punchFreq = 240f * MathF.Pow(5.7f / MathF.Max(4f, diameterMm), 0.35f);
-            for (int i = 0; i < pLen && pStart + i < n; i++)
-            {
-                float t = i / (float)rate;
-                float env = MathF.Exp(-t / 0.0045f) * Mathf.Clamp01(t / 0.0003f);
-                wave[pStart + i] += 0.22f * level * env * MathF.Sin(2f * MathF.PI * punchFreq * t);
-            }
-            // Ground reflection: bullet about 1.2 m up, listener about 1.7 m.
-            float height = 1.2f * (0.85f + 0.35f * (float)noise.Unit());
-            float delay = MathF.Max(0.0004f, 2f * height * 1.7f / r / SpeedOfSound);
+            float start = 0.0012f;
+            AddNWave(wave, rate, start, duration, nWaveAmp);
+            // Crisp supersonic whip-crack transient right on the shock front ("짝!") — balanced against N-wave so normalization stays loud & clean.
+            float crackAmp = (1.65f + 0.40f * caliberFactor) * MathF.Min(level, 1.55f);
+            AddWhipCrack(wave, rate, start, 0.0028f + 0.0032f * caliberFactor, crackAmp, diameterMm, noise);
+
+            // Shock-front air slap: tight broadband impulse (no tonal/808 sine sweep).
+            AddAirSlap(wave, rate, start, 0.0035f + 0.014f * caliberFactor, (0.28f + 0.36f * caliberFactor) * MathF.Min(level, 1.85f), diameterMm, noise);
+
+            // Ground reflection: distinct doubled crack ("짝-짝!") 3-9 ms behind the primary shock.
+            float height = 1.4f * (0.88f + 0.28f * (float)noise.Unit());
+            float delay = Mathf.Clamp(2f * height * 1.7f / r / SpeedOfSound, 0.0032f, 0.0095f);
             var reflection = new float[n];
-            AddNWave(reflection, rate, start + delay, duration * 1.04f, 0.98f * level * 0.58f);
-            // The ground absorbs some of the highs.
-            OnePole(reflection, rate, 7500f);
+            AddNWave(reflection, rate, start + delay, duration * 1.04f, nWaveAmp * 0.80f);
+            AddWhipCrack(reflection, rate, start + delay, 0.0022f + 0.0028f * caliberFactor, crackAmp * 0.85f, diameterMm, noise);
+            AddAirSlap(reflection, rate, start + delay, 0.0035f + 0.014f * caliberFactor, (0.16f + 0.22f * caliberFactor) * MathF.Min(level, 1.85f), diameterMm, noise);
+            // Ground absorbs only the very top air so the second crack stays razor-sharp ("짝짝").
+            OnePole(reflection, rate, MathF.Max(4200f, 12500f * (1f - 0.40f * caliberFactor)));
             for (int i = 0; i < n; i++) wave[i] += reflection[i];
+
             // Shock fronts thicken with distance; air absorbs the highest frequencies.
-            float rise = 1e-6f + 2e-6f * r;
+            float rise = 0.6e-6f + 1.3e-6f * r;
             OnePole(wave, rate, 1f / (2f * MathF.PI * rise));
-            OnePole(wave, rate, 22000f / (1f + r / 60f));
-            // Mach-cone supersonic air-rip wake: downward-sweeping turbulent whip trailing the N-wave.
+            OnePole(wave, rate, 22000f / (1f + r / 85f));
+
+            // Tight Mach-cone air-rip wake (short & clean, no prolonged sandy hiss).
             var wake = new float[n];
             int from = (int)((start + duration) * rate);
-            float wakeDecay = 0.011f + 0.0009f * MathF.Min(r, 24f);
+            float wakeDecay = (0.0065f + 0.00045f * MathF.Min(r, 24f)) * (1f + 3.0f * caliberFactor);
+            float wakeHpHz = MathF.Max(80f, 520f * MathF.Pow(5.7f / MathF.Max(5.7f, diameterMm), 0.68f));
+            float wakeHighHz = MathF.Max(3000f, 6200f * MathF.Pow(5.7f / MathF.Max(5.7f, diameterMm), 0.28f));
+            float wakeLowHz = MathF.Max(260f, 1200f * MathF.Pow(5.7f / MathF.Max(5.7f, diameterMm), 0.55f));
+            float wakeSweep = 0.0075f + 0.028f * caliberFactor;
+            float wakeGain = (0.22f + 0.16f * caliberFactor) * MathF.Min(level, 1.95f);
             float lpState = 0f, hpState = 0f;
-            float hpK = 1f - MathF.Exp(-2f * MathF.PI * 650f / rate);
+            float hpK = 1f - MathF.Exp(-2f * MathF.PI * wakeHpHz / rate);
             for (int i = from; i < n; i++)
             {
                 float t = (i - from) / (float)rate;
-                float env = MathF.Exp(-t / wakeDecay) * Mathf.Clamp01(t / 0.0004f);
-                float sample = noise.Gaussian() * 0.28f * level * env;
-                // Sweep cutoff downward from 7.5 kHz to 1.5 kHz as the Mach cone expands past the listener.
-                float cutoff = 1500f + 6000f * MathF.Exp(-t / 0.014f);
+                float env = MathF.Exp(-t / wakeDecay) * Mathf.Clamp01(t / (0.0002f + 0.0007f * caliberFactor));
+                float sample = noise.Gaussian() * wakeGain * env;
+                float cutoff = wakeLowHz + wakeHighHz * MathF.Exp(-t / wakeSweep);
                 float lpK = 1f - MathF.Exp(-2f * MathF.PI * cutoff / rate);
                 lpState += lpK * (sample - lpState);
                 hpState += hpK * (lpState - hpState);
@@ -108,18 +132,66 @@ namespace Helodrace.ModernWar.ModularGraph
             }
             for (int i = 0; i < n; i++) wave[i] += wake[i];
 
-            // Back to the output rate: anti-alias, then average each 4-sample group with clean peak protection.
+            // Back to the output rate: anti-alias, downsample, and normalize cleanly to -1.2 dBFS
+            // (zero harsh per-sample clipping/fuzz while keeping both cracks loud and crisp).
             OnePole(wave, rate, 21000f);
             var output = new float[n / Oversample];
+            float peak = 0f;
             for (int i = 0; i < output.Length; i++)
             {
                 float sum = 0f;
                 for (int k = 0; k < Oversample; k++) sum += wave[i * Oversample + k];
-                output[i] = SoftCeiling(sum / Oversample, 0.92f);
+                float v = sum / Oversample;
+                output[i] = v;
+                float av = MathF.Abs(v);
+                if (av > peak) peak = av;
             }
-            int fade = Math.Min(output.Length, (int)(0.012f * GraphGunshotSynth.SampleRate));
+            float targetPeak = MathF.Min(0.89f, 0.72f + 0.16f * MathF.Min(level, 1.15f));
+            float scaleOut = peak > 1e-5f ? MathF.Min(2.4f, targetPeak / peak) : 1f;
+            for (int i = 0; i < output.Length; i++) output[i] *= scaleOut;
+            int fade = Math.Min(output.Length, (int)((0.010f + 0.020f * caliberFactor) * GraphGunshotSynth.SampleRate));
             for (int i = 0; i < fade; i++) output[output.Length - 1 - i] *= i / (float)fade;
             return output;
+        }
+
+        /// <summary>Ultra-short, razor-sharp supersonic whip-crack burst locked to an N-wave shock front.</summary>
+        private static void AddWhipCrack(float[] buffer, int rate, float start, float decay, float amplitude, float diameterMm, GraphGunshotSynth.Noise noise)
+        {
+            int a = (int)(start * rate), len = (int)(decay * 6.5f * rate);
+            float lp = 0f, hp = 0f;
+            float hpHz = MathF.Max(550f, 1800f * MathF.Pow(5.7f / MathF.Max(5.7f, diameterMm), 0.50f));
+            float lpHz = MathF.Max(4800f, 14500f * MathF.Pow(5.7f / MathF.Max(5.7f, diameterMm), 0.28f));
+            float hpK = 1f - MathF.Exp(-2f * MathF.PI * hpHz / rate);
+            float lpK = 1f - MathF.Exp(-2f * MathF.PI * MathF.Min(lpHz, rate * 0.45f) / rate);
+            for (int i = 0; i < len && a + i < buffer.Length; i++)
+            {
+                float t = i / (float)rate;
+                float env = MathF.Exp(-t / decay) * Mathf.Clamp01(t / 0.00005f);
+                float x = noise.Gaussian() * env;
+                lp += lpK * (x - lp);
+                hp += hpK * (lp - hp);
+                buffer[a + i] += (lp - hp) * amplitude;
+            }
+        }
+
+        /// <summary>Non-tonal broadband low-mid air slap behind the shock front (no synth/808 pitch sweep).</summary>
+        private static void AddAirSlap(float[] buffer, int rate, float start, float decay, float amplitude, float diameterMm, GraphGunshotSynth.Noise noise)
+        {
+            int a = (int)(start * rate), len = (int)(MathF.Min(0.12f, decay * 5.5f) * rate);
+            float lp1 = 0f, lp2 = 0f, hp = 0f;
+            float lpHz = MathF.Max(140f, 520f * MathF.Pow(5.7f / MathF.Max(5.7f, diameterMm), 0.45f));
+            float lpK = 1f - MathF.Exp(-2f * MathF.PI * lpHz / rate);
+            float hpK = 1f - MathF.Exp(-2f * MathF.PI * 35f / rate);
+            for (int i = 0; i < len && a + i < buffer.Length; i++)
+            {
+                float t = i / (float)rate;
+                float env = MathF.Exp(-t / decay) * Mathf.Clamp01(t / 0.00025f);
+                float x = noise.Gaussian() * env;
+                lp1 += lpK * (x - lp1);
+                lp2 += lpK * (lp1 - lp2);
+                hp += hpK * (lp2 - hp);
+                buffer[a + i] += (lp2 - hp) * amplitude * 1.8f;
+            }
         }
 
         private static float SoftCeiling(float x, float ceiling)
@@ -183,7 +255,10 @@ namespace Helodrace.ModernWar.ModularGraph
             IntVec3 cell = new IntVec3((int)MathF.Floor(point.X), 0, (int)MathF.Floor(point.Z));
             if (!cell.InBounds(map)) return;
             soundDef ??= DefDatabase<SoundDef>.GetNamed("HDG_GraphBulletCrack");
-            if (GraphGunshotAudio.PlayWhenReady(bank, Entry(settings, miss), random.Next(Variants), soundDef, SoundInfo.InMap(new TargetInfo(cell, map)))) Played++;
+            SoundDef def = settings.cartridge.CrackDiameter >= 25f
+                ? (heavySoundDef ??= DefDatabase<SoundDef>.GetNamedSilentFail("HDG_GraphCannonCrack") ?? soundDef)
+                : soundDef;
+            if (GraphGunshotAudio.PlayWhenReady(bank, Entry(settings, miss), random.Next(Variants), def, SoundInfo.InMap(new TargetInfo(cell, map)))) Played++;
         }
     }
 }
