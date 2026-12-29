@@ -43,7 +43,8 @@ Helodrace의 모든 게임 텍스트(아이템, 연구, 건물, 제작법, 직�
 
 - 이미 가상 명칭으로 치환된 회사·브랜드·제품·모델·인물·조직·상표의 현실 이름이 설명에 남아 있으면 지적한다.
   예: 이름은 `디펜테크 IIIA 클래스 방패`인데 설명에 `Intruder G2`가 남은 경우.
-- 실제 가상명 치환 근거가 있을 때만 지적한다. 일반 군 제식명, 기술명, 탄약 규격, 구경, 산업 표준, 세계관에서도 그대로 쓰는 일반 명칭은 자동 치환하지 않는다.
+- **현대 총기·광학·부품 회사**도 가상 회사명을 사용한다(예: `EOTech`→`VOTech`, `KAC`/`Knight's Armament`→`HAC`, `SureFire`→`BrightStrike`, `Magpul`→`FieldForm`, `Aimpoint`→`PointSight`, `SIG`→`Helvetic`, `Trijicon`→`Lumicon`, `Daniel Defense`→`Dalton Defense`).
+- **구경·탄약 규격 중 회사명·설계자명이 포함된 것**도 가상 명칭으로 변환한다(예: `.45 Colt`→`.45 Ironfang`). 일반 군 제식명, 수치 구경(`9×19mm`, `5.56×45mm`, `.30-06`, `.45 ACP` 등), 일반 기술명, 산업 표준, 세계관에서도 그대로 쓰는 일반 명칭은 자동 치환하지 않는다.
 - 아이템과 제작법의 명칭도 교차 확인한다.
 
 ### B. 불필요하게 긴 설명
@@ -102,6 +103,41 @@ A 항목을 판정하려면 먼저 언어 파일 전체의 명칭 체계를 파�
 - 회사, 브랜드, 제품, 제품군, 설계자, 생산사, 개발사, 라이선스 생산사를 구분한다. 서로 다른 회사를 편의상 하나로 합치지 않는다.
 - 같은 가상 명칭의 여러 표기(`W&M`, `W & M`)는 대표 표기 하나를 정하고 나머지를 비고에 남긴다. 이름이 비슷하다는 이유만으로 합치지 않는다.
 - 이름 느낌, 같은 첫 글자, 같은 국가·시대만으로 연결하지 않는다. 설계사와 제조사, 현재 상표권자와 역사적 원제조사를 혼동하지 않는다. 설명문의 일반적인 수사를 고유명사 치환으로 오인하지 않는다.
+
+### 확정 가상 명칭 대응표 (현대 총기·광학·부품·구경 포함)
+
+| 현실 명칭 | 가상 명칭 (EN / KO) | 구분 |
+|---|---|---|
+| Colt (`.45 Colt` 포함) | Ironfang (Arms) / 아이언팽 | 총기·구경 |
+| Springfield Armory | Graylock (Arsenal) / 그레이록 | 총기 |
+| Winchester | Frontier Arms / 프론티어 암즈 | 총기 |
+| Browning (설계자) | Hartmann / 하트먼 | 설계자·폐쇄 기구 |
+| Garand (설계자) | Hartwell / 하츠웰 | 총기·방아쇠 뭉치 |
+| Thompson | Harrington / 해링턴 | 총기 |
+| Remington / Pedersen | Whitmore / 휘트모어 | 총기·회사 |
+| Krag–Jørgensen | Berg-Larsen / 베르그-라센 | 총기 |
+| Smith & Wesson | W&M (Wolfe & Mansion) / 울프앤 맨션 | 총기 |
+| Stokes | Hawkins / 호킨스 | 박격포 |
+| Hotchkiss | Hodgkiss / 호지키스 | 중기관총 |
+| EOTech | VOTech / VOTech | 광학 |
+| Trijicon | Lumicon / 루미콘 | 광학 |
+| Aimpoint | PointSight / 포인트사이트 | 광학 |
+| Leupold | Linden / 린덴 | 광학 |
+| Harris | Hollis / 홀리스 | 양각대·부품 |
+| Knight's Armament (KAC) | HAC / HAC | 총기·부품 |
+| SureFire | BrightStrike / 브라이트스트라이크 | 부품·탄창·조명 |
+| Magpul | FieldForm / 필드폼 | 부품·탄창 |
+| SIG Sauer | Helvetic / 헬베틱 | 총기·부품 |
+| Daniel Defense | Dalton Defense / 달튼 디펜스 | 부품 |
+| Glock | Alpen / 알펜 | 총기·탄창 규격 |
+| CMMG | Midwest Arms / 미드웨스트 암즈 | 총기·부품 |
+| Geissele | Gessner / 게스너 | 마운트·부품 |
+| Accuracy International | Precision International / 프리시전 인터내셔널 | 섀시·탄창 |
+| ProMag | MaxMag / 맥스맥 | 탄창 |
+| Shilen | Shiloh / 샤일로 | 총열 |
+| Novak | Novik / 노빅 | 가늠자 |
+| Norma (`.300`/`.338 Norma Magnum`) | Nordia / 노르디아 | 탄약 구경 |
+| Lapua (`.338 Lapua Magnum`) | Karelia / 카렐리아 | 탄약 구경 |
 
 ## 6. 연구 이름
 
