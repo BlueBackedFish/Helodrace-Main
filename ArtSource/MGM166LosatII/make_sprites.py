@@ -85,7 +85,7 @@ def tube(px, cells):
 def main():
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / 'output'; out.mkdir(parents=True, exist_ok=True)
     for name, a in {'HDA_MGM166D': {}, 'HDA_MGM166D_Fire': dict(flame=True), 'HDA_MGM166D_FireLeft': dict(flame=True, jet=-1), 'HDA_MGM166D_FireRight': dict(flame=True, jet=1)}.items():
-        im = missile(1024, 4.4, **a); b = im.getbbox(); assert min(b[:2]) > 2 and max(b[2:]) < 1022, (name, b); im.save(out / f'{name}.png', optimize=True); print(name, b)
+        im = missile(1024, 4.4, **a); b = im.getbbox(); assert min(b[:2]) > 2 and max(b[2:]) < 1022, (name, b); assert b[0] > 386 and b[2] < 638; im.crop((384, 0, 640, 1024)).save(out / f'{name}.png', optimize=True); print(name, b)      # 좁은 캔버스: 게임이 짧은 변으로 그림자 크기를 정한다
     im = tube(512, 1.5); im.save(out / 'HDA_MGM166D_Tube.png', optimize=True); print('tube', im.getbbox())
 
 

@@ -36,7 +36,7 @@ python ArtSource/HMMWVLowPoly/compare_sheet.py ArtSource/HMMWVLowPoly/sprite Art
 | `model/` | `hmmwv_<변형>_<색>.glb` 13개, `.obj` / `.blend`, 색마다 256px 텍스처, `report.json`, `preview.png`, `preview_upgrades.png`, `preview_m1151.png` |
 | `sprite/` | 1024px 투명 PNG 78개와 `preview_schemes.png`(색 비교), `preview_upgrades.png`(업그레이드 비교), `preview_m1151.png`(M1151 무장 비교), `preview_compare.png`(다른 기체와 크기 비교) |
 
-2026-12-29: `m1151_tow`(TOW 발사기, 7,292 삼각형)를 더했다. 방호벽은 기관총과 같이 쓰고, 총 방패와 받침은 `gun_shield`로 나눴다. 발사기 배치는 M220 게임 그림을 따랐고 방패와 조준기 치수는 추정값이다. 로샛 발사관은 `../MGM166LosatII`의 관에 맞춰 지름 0.225 m, 올리브색으로 고쳤다. 새 그림은 아직 게임에 연결하지 않았다. 총탑 축은 다른 M1151 무기와 같다. 다시 렌더해 비교한 62장 중 로샛 차체 7장만 바뀌었고, 나머지 55장은 픽셀까지 같다.
+2026-12-29: `m1151_tow`(TOW 발사기, 7,292 삼각형)를 더했다. 방호벽은 기관총과 같이 쓰고, 총 방패와 받침은 `gun_shield`로 나눴다. 발사기 배치는 M220 게임 그림을 따랐고 방패와 조준기 치수는 추정값이다. 로샛 발사관은 `../MGM166LosatII`의 관에 맞춰 지름 0.225 m, 올리브색으로 고쳤다. 새 그림은 같은 날 Lobos Arsenal에 연결했다. 총탑 축은 다른 M1151 무기와 같다. 다시 렌더해 비교한 62장 중 로샛 차체 7장만 바뀌었고, 나머지 55장은 픽셀까지 같다.
 
 ## 변형과 부속
 

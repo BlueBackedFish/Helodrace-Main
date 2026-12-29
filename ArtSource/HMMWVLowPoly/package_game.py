@@ -21,10 +21,13 @@ TURRETS = {
     'avenger_turret': {'east': (-100.5, 15.9), 'west': (100.5, 15.9), 'north': (0, -74.5), 'south': (0, 106.2), 'top': (0, -100.5)},
     'losat_sight': {'east': (-5.0, 62.1), 'west': (5.0, 62.1), 'north': (0, 57.6), 'south': (0, 66.6), 'top': (0, -5.0)},
     'm1151_turret_m2': M1151, 'm1151_turret_mk19': M1151, 'm1151_turret_m240': M1151, 'm1151_turret_crows': M1151,
+    'm1151_turret_tow': M1151,
 }
 ICONS = {'soft': ('soft', None), 'open': ('open', None), 'crew': ('crew', None), 'avenger': ('avenger', 'avenger_turret'),
          'losat': ('losat', 'losat_sight'), 'm1151': ('m1151', None), 'm2': ('m1151', 'm1151_turret_m2'),
-         'mk19': ('m1151', 'm1151_turret_mk19'), 'm240': ('m1151', 'm1151_turret_m240'), 'crows': ('m1151_crows', 'm1151_turret_crows')}
+         'mk19': ('m1151', 'm1151_turret_mk19'), 'm240': ('m1151', 'm1151_turret_m240'), 'crows': ('m1151_crows', 'm1151_turret_crows'),
+         'tow': ('m1151', 'm1151_turret_tow')}
+MISSILE = HERE.parent / 'MGM166LosatII' / 'output'      # LOSAT II 비행체와 발사관
 
 
 def sprite(layer, view):
@@ -69,6 +72,8 @@ def main():
         im.resize((ICON, ICON), Image.LANCZOS).save(out / 'Icons' / f'{name}.png', optimize=True)
         if name == 'soft':
             im.save(out / 'UI.png', optimize=True)
+    for f in sorted(MISSILE.glob('HDA_*.png')):
+        Image.open(f).save(out / f.name, optimize=True)
 
 
 if __name__ == '__main__':

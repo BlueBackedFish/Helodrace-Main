@@ -101,7 +101,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>HD_BGM71E_Round</defName>
     <label>BGM-71E TOW 2A missile</label>
-    <description>A TOW missile with a tandem shaped-charge warhead. A small lead charge in its extended probe sets off reactive armor before the main charge strikes. It fits the M220 and the M2A4 twin launcher.</description>
+    <description>A TOW missile with a tandem shaped-charge warhead. A small lead charge in its extended probe sets off reactive armor before the main charge strikes. It fits the M220, the M2A4 twin launcher and the HMMWV roof launcher.</description>
     <projectileWhenLoaded>HD_BGM71E_Proj</projectileWhenLoaded>
     <graphicData>
       <texPath>Weapons/ColdWar/Ammo/BGM-71E/HD_BGM71E</texPath>
@@ -130,7 +130,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>HD_BGM71F_Round</defName>
     <label>BGM-71F TOW 2B missile</label>
-    <description>A TOW missile that flies over its target instead of into it. Sensors in its body look down as it passes, and two warheads fire straight down into the roof. It fits the M220 and the M2A4 twin launcher.</description>
+    <description>A TOW missile that flies over its target instead of into it. Sensors in its body look down as it passes, and two warheads fire straight down into the roof. It fits the M220, the M2A4 twin launcher and the HMMWV roof launcher.</description>
     <projectileWhenLoaded>HD_BGM71F_Proj</projectileWhenLoaded>
     <graphicData>
       <texPath>Weapons/ColdWar/Ammo/BGM-71F/HD_BGM71F</texPath>
