@@ -1,135 +1,48 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Defs>
-
-  <!-- Temporary Helod backstories for scenario and pawn generation testing. -->
-  <BackstoryDef>
-    <defName>HD_HelodTempPipelinePup</defName>
-    <title>pipeline pup</title>
-    <titleShort>pipeline pup</titleShort>
-    <description>[PAWN_nameDef] grew up around frontier pump camps, carrying tools, counting barrels, and learning to sleep through the thump of machinery.</description>
-    <slot>Childhood</slot>
-    <spawnCategories>
-      <li>HD_Helod</li>
-    </spawnCategories>
-    <skillGains>
-      <Construction>2</Construction>
-      <Mining>1</Mining>
-      <Crafting>1</Crafting>
-    </skillGains>
-  </BackstoryDef>
+  <!-- Origin-based Helodrace backstories: LOW, HIGH, Empire, Common, GroundCluster -->
+  <!-- GroundCluster holds everybody born near Ground. No faction or pawn kind lists it at present, so none of them appear. -->
 
   <BackstoryDef>
-    <defName>HD_HelodTempTelegraphRunner</defName>
+    <defName>HD_BS_Low_Child_TelegraphRunner</defName>
     <title>telegraph runner</title>
     <titleShort>runner</titleShort>
-    <description>As a young courier, [PAWN_nameDef] carried coded slips between banks, rail camps, and lonely telegraph offices on the edge of settled space.</description>
+    <description>[PAWN_nameDef] carried coded slips and bank drafts between frontier telegraph offices and stagecoach depots. Dealing with travelers all day taught [PAWN_objective] how to read routes and bargain.</description>
     <slot>Childhood</slot>
     <spawnCategories>
-      <li>HD_Helod</li>
+      <li>HD_Helod_Low</li>
     </spawnCategories>
     <skillGains>
-      <Social>1</Social>
-      <Intellectual>2</Intellectual>
+      <Social>2</Social>
+      <Intellectual>1</Intellectual>
       <Shooting>1</Shooting>
     </skillGains>
   </BackstoryDef>
 
   <BackstoryDef>
-    <defName>HD_HelodTempFoundryOrphan</defName>
-    <title>foundry orphan</title>
-    <titleShort>foundry kid</titleShort>
-    <description>[PAWN_nameDef] was raised by a smoky machine yard where spare hands were expected to sort coal, fetch water, and keep clear of red-hot iron.</description>
+    <defName>HD_BS_Low_Child_PumpYardHelper</defName>
+    <title>pump-yard helper</title>
+    <titleShort>pump kid</titleShort>
+    <description>[PAWN_nameDef] hauled wrenches and tallied crude barrels beneath frontier drilling rigs. By adolescence, [PAWN_pronoun] could pack a leaky valve and clean a pump housing.</description>
     <slot>Childhood</slot>
     <spawnCategories>
-      <li>HD_Helod</li>
+      <li>HD_Helod_Low</li>
     </spawnCategories>
     <skillGains>
       <Crafting>2</Crafting>
+      <Mining>1</Mining>
       <Construction>1</Construction>
-      <Plants>1</Plants>
     </skillGains>
   </BackstoryDef>
 
   <BackstoryDef>
-    <defName>HD_HelodTempFrontierMechanic</defName>
-    <title>frontier mechanic</title>
-    <titleShort>mechanic</titleShort>
-    <description>[PAWN_nameDef] kept battered engines, pumps, and line shafts alive with improvised parts and stubborn patience. The frontier rarely offered a second chance for bad repairs.</description>
-    <slot>Adulthood</slot>
-    <bodyTypeMale>Male</bodyTypeMale>
-    <bodyTypeFemale>Female</bodyTypeFemale>
-    <spawnCategories>
-      <li>HD_Helod</li>
-    </spawnCategories>
-    <skillGains>
-      <Crafting>4</Crafting>
-      <Construction>2</Construction>
-      <Intellectual>1</Intellectual>
-    </skillGains>
-  </BackstoryDef>
-
-  <BackstoryDef>
-    <defName>HD_HelodTempOilClaimGuard</defName>
-    <title>oil claim guard</title>
-    <titleShort>claim guard</titleShort>
-    <description>Hired to protect surveyors and oil claims, [PAWN_nameDef] learned to read dust, distance, and the twitch of a hand near a holster.</description>
-    <slot>Adulthood</slot>
-    <bodyTypeMale>Male</bodyTypeMale>
-    <bodyTypeFemale>Female</bodyTypeFemale>
-    <spawnCategories>
-      <li>HD_Helod</li>
-    </spawnCategories>
-    <skillGains>
-      <Shooting>4</Shooting>
-      <Melee>1</Melee>
-      <Social>1</Social>
-    </skillGains>
-  </BackstoryDef>
-
-  <BackstoryDef>
-    <defName>HD_HelodTempSthalerClerk</defName>
-    <title>Sthaler clerk</title>
-    <titleShort>clerk</titleShort>
-    <description>[PAWN_nameDef] balanced ledgers for a frontier finance house, turning ore, oil, debts, and favors into neat columns of money.</description>
-    <slot>Adulthood</slot>
-    <bodyTypeMale>Male</bodyTypeMale>
-    <bodyTypeFemale>Female</bodyTypeFemale>
-    <spawnCategories>
-      <li>HD_Helod</li>
-    </spawnCategories>
-    <skillGains>
-      <Social>3</Social>
-      <Intellectual>3</Intellectual>
-      <Crafting>1</Crafting>
-    </skillGains>
-  </BackstoryDef>
-
-  <BackstoryDef>
-    <defName>HD_HelodTempPrairieDoctor</defName>
-    <title>prairie doctor</title>
-    <titleShort>doctor</titleShort>
-    <description>Between cattle towns, drill camps, and rail depots, [PAWN_nameDef] treated burns, infections, and chemical sickness with whatever supplies could be found.</description>
-    <slot>Adulthood</slot>
-    <bodyTypeMale>Male</bodyTypeMale>
-    <bodyTypeFemale>Female</bodyTypeFemale>
-    <spawnCategories>
-      <li>HD_Helod</li>
-    </spawnCategories>
-    <skillGains>
-      <Medicine>4</Medicine>
-      <Intellectual>2</Intellectual>
-      <Social>1</Social>
-    </skillGains>
-  </BackstoryDef>
-
-  <BackstoryDef>
-    <defName>HD_HelodRailSectionHand</defName>
-    <title>rail section hand</title>
-    <titleShort>rail hand</titleShort>
-    <description>[PAWN_nameDef] spent youth along iron rights-of-way, replacing ties, clearing washouts, and learning the hard rhythm of train towns.</description>
+    <defName>HD_BS_Low_Child_RailDepotKid</defName>
+    <title>rail depot kid</title>
+    <titleShort>depot kid</titleShort>
+    <description>[PAWN_nameDef] grew up beside freight sidings, greasing switches, hauling timber ties, and unloading crates for merchant trains. Hard depot work built steady hands.</description>
     <slot>Childhood</slot>
     <spawnCategories>
-      <li>HD_Helod</li>
+      <li>HD_Helod_Low</li>
     </spawnCategories>
     <skillGains>
       <Construction>2</Construction>
@@ -139,13 +52,48 @@
   </BackstoryDef>
 
   <BackstoryDef>
-    <defName>HD_HelodCountySchoolchild</defName>
-    <title>county schoolchild</title>
-    <titleShort>schoolchild</titleShort>
-    <description>[PAWN_nameDef] learned letters, sums, and manners in a one-room schoolhouse where older children helped teach the younger ones.</description>
+    <defName>HD_BS_Low_Child_MillApprentice</defName>
+    <title>mill town apprentice</title>
+    <titleShort>apprentice</titleShort>
+    <description>[PAWN_nameDef] swept sawdust and oiled drive belts in a frontier machine mill. Working next to older craftsmen gave [PAWN_objective] an eye for sound carpentry and metalwork.</description>
     <slot>Childhood</slot>
     <spawnCategories>
-      <li>HD_Helod</li>
+      <li>HD_Helod_Low</li>
+    </spawnCategories>
+    <skillGains>
+      <Crafting>2</Crafting>
+      <Construction>1</Construction>
+      <Social>1</Social>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Low_Child_AssayPage</defName>
+    <title>assay office page</title>
+    <titleShort>assay page</titleShort>
+    <description>[PAWN_nameDef] washed sample crucibles and copied ore weights for a frontier assay clerk. [PAWN_pronoun] picked up neat handwriting and careful arithmetic.</description>
+    <slot>Childhood</slot>
+    <spawnCategories>
+      <li>HD_Helod_Low</li>
+    </spawnCategories>
+    <workDisables>
+      <li>Mining</li>
+    </workDisables>
+    <skillGains>
+      <Intellectual>2</Intellectual>
+      <Social>1</Social>
+      <Crafting>1</Crafting>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Low_Child_FrontierSchoolchild</defName>
+    <title>frontier schoolchild</title>
+    <titleShort>schoolchild</titleShort>
+    <description>[PAWN_nameDef] attended a one-room settlement school where older pupils helped teach reading and sums. Winters were spent indoors copying ledgers and carving slate.</description>
+    <slot>Childhood</slot>
+    <spawnCategories>
+      <li>HD_Helod_Low</li>
     </spawnCategories>
     <skillGains>
       <Intellectual>2</Intellectual>
@@ -155,30 +103,349 @@
   </BackstoryDef>
 
   <BackstoryDef>
-    <defName>HD_HelodDustBowlForager</defName>
-    <title>dust-bowl forager</title>
-    <titleShort>forager</titleShort>
-    <description>Dry years taught [PAWN_nameDef] to patch clothes, stretch food, and read the sky for any mercy it might offer.</description>
-    <slot>Childhood</slot>
+    <defName>HD_BS_Low_Adult_OilfieldGauger</defName>
+    <title>oilfield gauger</title>
+    <titleShort>gauger</titleShort>
+    <description>[PAWN_nameDef] worked at Continental Petroleum wellheads, measuring tank levels, pressure valves, and crude dispatches. Years around open stills left [PAWN_objective] strangely fond of raw naphtha fumes.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
     <spawnCategories>
-      <li>HD_Helod</li>
+      <li>HD_Helod_Low</li>
     </spawnCategories>
     <skillGains>
-      <Plants>2</Plants>
-      <Animals>1</Animals>
-      <Crafting>1</Crafting>
+      <Crafting>3</Crafting>
+      <Mining>2</Mining>
+      <Intellectual>2</Intellectual>
+    </skillGains>
+    <forcedTraits>
+      <HD_RawBTXMadman>0</HD_RawBTXMadman>
+    </forcedTraits>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Low_Adult_HarringtonGuard</defName>
+    <title>escort guard</title>
+    <titleShort>guard</titleShort>
+    <description>[PAWN_nameDef] rode shotgun for Harrington Protective Services on silver and Sthaler bullion wagons. Long months guarding camp perimeters honed [PAWN_possessive] marksmanship, though [PAWN_pronoun] never learned to cook.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_Low</li>
+    </spawnCategories>
+    <workDisables>
+      <li>Cooking</li>
+    </workDisables>
+    <skillGains>
+      <Shooting>4</Shooting>
+      <Melee>2</Melee>
+      <Social>1</Social>
     </skillGains>
   </BackstoryDef>
 
   <BackstoryDef>
-    <defName>HD_HelodRadioShopApprentice</defName>
-    <title>radio shop apprentice</title>
-    <titleShort>radio apprentice</titleShort>
-    <description>[PAWN_nameDef] swept floors in a repair shop, then learned to solder contacts, tune coils, and listen for trouble in static.</description>
+    <defName>HD_BS_Low_Adult_CreditTeller</defName>
+    <title>credit teller</title>
+    <titleShort>teller</titleShort>
+    <description>[PAWN_nameDef] appraised collateral deeds and caravan drafts at a National Industrial Credit branch. [PAWN_pronoun] prefers tidy ledgers and hard bargains over physical brawls.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_Low</li>
+    </spawnCategories>
+    <workDisables>
+      <li>Violent</li>
+    </workDisables>
+    <skillGains>
+      <Social>4</Social>
+      <Intellectual>3</Intellectual>
+    </skillGains>
+    <disallowedTraits>
+      <Kind>0</Kind>
+    </disallowedTraits>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Low_Adult_PioneerForeman</defName>
+    <title>outpost foreman</title>
+    <titleShort>foreman</titleShort>
+    <description>[PAWN_nameDef] supervised road grading and timber frame construction for Pioneer Overseas Service contracts. Keeping crews fed and on schedule taught [PAWN_objective] practical management.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_Low</li>
+    </spawnCategories>
+    <skillGains>
+      <Construction>4</Construction>
+      <Crafting>2</Crafting>
+      <Social>1</Social>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Low_Adult_HardwareClerk</defName>
+    <title>catalog clerk</title>
+    <titleShort>clerk</titleShort>
+    <description>[PAWN_nameDef] sorted mail-order tools and spare parts at a Central Hardware warehouse. Knowing every bolt and belt size made [PAWN_objective] reliable behind a counter, if reluctant to haul freight.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_Low</li>
+    </spawnCategories>
+    <workDisables>
+      <li>ManualDumb</li>
+    </workDisables>
+    <skillGains>
+      <Social>3</Social>
+      <Crafting>2</Crafting>
+      <Intellectual>2</Intellectual>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Low_Adult_FrontierMechanic</defName>
+    <title>frontier mechanic</title>
+    <titleShort>mechanic</titleShort>
+    <description>[PAWN_nameDef] kept steam pumps, generators, and presses running across scattered Association towns. Scarce replacement parts taught [PAWN_objective] how to improvise durable fixes.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_Low</li>
+    </spawnCategories>
+    <skillGains>
+      <Crafting>4</Crafting>
+      <Construction>2</Construction>
+      <Intellectual>1</Intellectual>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Low_Adult_PrairieMedic</defName>
+    <title>circuit medic</title>
+    <titleShort>medic</titleShort>
+    <description>[PAWN_nameDef] traveled by wagon between drill camps and cattle towns, treating burns, fevers, and solvent exposure. Limited supplies required steady triage.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_Low</li>
+    </spawnCategories>
+    <skillGains>
+      <Medicine>4</Medicine>
+      <Intellectual>2</Intellectual>
+      <Social>1</Social>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Low_Adult_DrillingRoughneck</defName>
+    <title>drilling roughneck</title>
+    <titleShort>roughneck</titleShort>
+    <description>[PAWN_nameDef] worked twelve-hour shifts tripping drill pipe on Association oil derricks. Heavy iron and bruised ribs forged a remarkably tough constitution.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_Low</li>
+    </spawnCategories>
+    <workDisables>
+      <li>Artistic</li>
+    </workDisables>
+    <skillGains>
+      <Mining>4</Mining>
+      <Construction>2</Construction>
+      <Melee>1</Melee>
+    </skillGains>
+    <forcedTraits>
+      <Tough>0</Tough>
+    </forcedTraits>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Low_Adult_PipelineWelder</defName>
+    <title>pipeline welder</title>
+    <titleShort>welder</titleShort>
+    <description>[PAWN_nameDef] laid and welded steel lines linking frontier wells to regional storage tanks. Working outdoors in every season made [PAWN_objective] dependable on any build.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_Low</li>
+    </spawnCategories>
+    <skillGains>
+      <Crafting>3</Crafting>
+      <Construction>3</Construction>
+      <Mining>1</Mining>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Low_Adult_SthalerBroker</defName>
+    <title>caravan broker</title>
+    <titleShort>broker</titleShort>
+    <description>[PAWN_nameDef] bought furs, grain, and scrap guns from small homesteads to resell along Association trade roads. Always tracking prices sharpened [PAWN_possessive] eye for profit.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_Low</li>
+    </spawnCategories>
+    <workDisables>
+      <li>PlantWork</li>
+    </workDisables>
+    <skillGains>
+      <Social>4</Social>
+      <Shooting>2</Shooting>
+      <Animals>1</Animals>
+    </skillGains>
+    <forcedTraits>
+      <Greedy>0</Greedy>
+    </forcedTraits>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Low_Adult_PioneerContractGunner</defName>
+    <title>Pioneer contract rifleman</title>
+    <titleShort>contract rifleman</titleShort>
+    <description>[PAWN_nameDef] served as an armed contractor for Pioneer Overseas Service, guarding contracted forward bases and convoy gates. Field deployments trained [PAWN_objective] in rifle drills and hasty fortifications.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_Low</li>
+    </spawnCategories>
+    <skillGains>
+      <Shooting>4</Shooting>
+      <Melee>2</Melee>
+      <Construction>1</Construction>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Low_Adult_PioneerMortarCrew</defName>
+    <title>Pioneer gun crew</title>
+    <titleShort>gun crew</titleShort>
+    <description>[PAWN_nameDef] worked on a Pioneer Overseas Service fire-support battery, hauling shells, setting baseplates, and calling range tables for contracted outposts.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_Low</li>
+    </spawnCategories>
+    <workDisables>
+      <li>Artistic</li>
+    </workDisables>
+    <skillGains>
+      <Shooting>3</Shooting>
+      <Construction>2</Construction>
+      <Intellectual>2</Intellectual>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Low_Adult_MilitiaRifleman</defName>
+    <title>Association regular</title>
+    <titleShort>regular</titleShort>
+    <description>[PAWN_nameDef] enlisted in the regular defense force of the Helod Mercantile Association, patrolling settled districts and answering frontier defense calls.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_Low</li>
+    </spawnCategories>
+    <skillGains>
+      <Shooting>4</Shooting>
+      <Melee>2</Melee>
+      <Medicine>1</Medicine>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Low_Adult_MilitiaMarksman</defName>
+    <title>Association marksman</title>
+    <titleShort>marksman</titleShort>
+    <description>[PAWN_nameDef] served as a designated marksman in a regional Association regular company, watching valley passes with a bolt-action rifle. Careful sighting became second nature.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_Low</li>
+    </spawnCategories>
+    <skillGains>
+      <Shooting>5</Shooting>
+      <Plants>1</Plants>
+      <Animals>1</Animals>
+    </skillGains>
+    <forcedTraits>
+      <ShootingAccuracy>1</ShootingAccuracy>
+    </forcedTraits>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_High_Child_WalledCityPupil</defName>
+    <title>walled-city pupil</title>
+    <titleShort>pupil</titleShort>
+    <description>[PAWN_nameDef] studied drafting, basic circuits, and standard shop codes at a Providence State technical school. [PAWN_pronoun] enjoyed assembling instruments cleanly by the manual.</description>
     <slot>Childhood</slot>
     <spawnCategories>
-      <li>HD_Helod</li>
+      <li>HD_Helod_High</li>
     </spawnCategories>
+    <skillGains>
+      <Intellectual>2</Intellectual>
+      <Crafting>2</Crafting>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_High_Child_ArchivePage</defName>
+    <title>archive page</title>
+    <titleShort>page</titleShort>
+    <description>[PAWN_nameDef] carried printed manifests and index cards between Providence administrative offices and intranet terminals. Quiet indoor work suited [PAWN_possessive] methodical habits.</description>
+    <slot>Childhood</slot>
+    <spawnCategories>
+      <li>HD_Helod_High</li>
+    </spawnCategories>
+    <workDisables>
+      <li>Mining</li>
+    </workDisables>
+    <skillGains>
+      <Intellectual>3</Intellectual>
+      <Social>1</Social>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_High_Child_CivicChoirKid</defName>
+    <title>civic conservatory kid</title>
+    <titleShort>chorister</titleShort>
+    <description>[PAWN_nameDef] attended a municipal arts conservatory inside a walled Providence district. Rehearsals and stage sets taught [PAWN_objective] poise in front of crowds.</description>
+    <slot>Childhood</slot>
+    <spawnCategories>
+      <li>HD_Helod_High</li>
+    </spawnCategories>
+    <skillGains>
+      <Artistic>2</Artistic>
+      <Social>2</Social>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_High_Child_TechnicalStudent</defName>
+    <title>technical high student</title>
+    <titleShort>tech student</titleShort>
+    <description>[PAWN_nameDef] spent afternoons at a state polytechnic lab calibrating sensors and soldering control boards. Most classmates aimed for GridCore or Loomwing apprenticeships.</description>
+    <slot>Childhood</slot>
+    <spawnCategories>
+      <li>HD_Helod_High</li>
+    </spawnCategories>
+    <workDisables>
+      <li>Animals</li>
+    </workDisables>
     <skillGains>
       <Crafting>2</Crafting>
       <Intellectual>2</Intellectual>
@@ -186,550 +453,806 @@
   </BackstoryDef>
 
   <BackstoryDef>
-    <defName>HD_HelodCarnivalWagonKid</defName>
-    <title>carnival wagon kid</title>
-    <titleShort>wagon kid</titleShort>
-    <description>[PAWN_nameDef] grew up behind canvas tents and painted wagons, learning patter, quick repairs, and how to vanish before trouble found the lot.</description>
+    <defName>HD_BS_High_Child_TransitHubRunner</defName>
+    <title>airfield runner</title>
+    <titleShort>hub runner</titleShort>
+    <description>[PAWN_nameDef] ran spare manifests and lunch boxes between tarmac sheds at a Providence regional airfield. Constant traffic kept [PAWN_objective] alert around engines.</description>
     <slot>Childhood</slot>
     <spawnCategories>
-      <li>HD_Helod</li>
+      <li>HD_Helod_High</li>
     </spawnCategories>
     <skillGains>
       <Social>2</Social>
-      <Crafting>1</Crafting>
-      <Melee>1</Melee>
+      <Construction>1</Construction>
+      <Intellectual>1</Intellectual>
     </skillGains>
   </BackstoryDef>
 
   <BackstoryDef>
-    <defName>HD_HelodUnionMillwright</defName>
-    <title>union millwright</title>
-    <titleShort>millwright</titleShort>
-    <description>[PAWN_nameDef] installed belts, presses, and guarded shafts in noisy mills, arguing for safer shops whenever the foreman would listen.</description>
+    <defName>HD_BS_High_Child_CorporateDormKid</defName>
+    <title>company housing kid</title>
+    <titleShort>housing kid</titleShort>
+    <description>[PAWN_nameDef] grew up in a clean corporate apartment block, sharing kitchen chores and school projects with engineers' children. Domestic routines came naturally.</description>
+    <slot>Childhood</slot>
+    <spawnCategories>
+      <li>HD_Helod_High</li>
+    </spawnCategories>
+    <skillGains>
+      <Intellectual>2</Intellectual>
+      <Cooking>1</Cooking>
+      <Artistic>1</Artistic>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_High_Adult_GridCoreLineman</defName>
+    <title>GridCore lineman</title>
+    <titleShort>lineman</titleShort>
+    <description>[PAWN_nameDef] inspected substations and high-voltage power ports for GridCore Energy. Frequent midnight callouts trained [PAWN_objective] to recover on short catnaps.</description>
     <slot>Adulthood</slot>
     <bodyTypeMale>Male</bodyTypeMale>
     <bodyTypeFemale>Female</bodyTypeFemale>
     <spawnCategories>
-      <li>HD_Helod</li>
+      <li>HD_Helod_High</li>
+    </spawnCategories>
+    <skillGains>
+      <Construction>3</Construction>
+      <Crafting>3</Crafting>
+      <Intellectual>1</Intellectual>
+    </skillGains>
+    <forcedTraits>
+      <QuickSleeper>0</QuickSleeper>
+    </forcedTraits>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_High_Adult_LoomwingHangarTech</defName>
+    <title>UAV hangar tech</title>
+    <titleShort>hangar tech</titleShort>
+    <description>[PAWN_nameDef] serviced flight-control actuators and fuel lines on SnowGoose and Gray Eagle airframes at Loomwing. Precision assembly became second nature.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_High</li>
     </spawnCategories>
     <skillGains>
       <Crafting>4</Crafting>
-      <Construction>2</Construction>
+      <Intellectual>3</Intellectual>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_High_Adult_VanguardLiaison</defName>
+    <title>contract liaison</title>
+    <titleShort>liaison</titleShort>
+    <description>[PAWN_nameDef] coordinated close air support requests and forward base paperwork for Vanguard Expeditionary Group. [PAWN_pronoun] drilled radio protocols and carbine qualification together.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_High</li>
+    </spawnCategories>
+    <skillGains>
+      <Shooting>3</Shooting>
+      <Social>2</Social>
+      <Intellectual>2</Intellectual>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_High_Adult_SupplyQuartermaster</defName>
+    <title>supply quartermaster</title>
+    <titleShort>quartermaster</titleShort>
+    <description>[PAWN_nameDef] packed preserved rations, cold-weather parkas, and armor plates for Forward Logistics air shipments. Tracking weight limits taught [PAWN_objective] tight logistics.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_High</li>
+    </spawnCategories>
+    <skillGains>
+      <Crafting>3</Crafting>
+      <Social>2</Social>
+      <Cooking>2</Cooking>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_High_Adult_HalberdInspector</defName>
+    <title>ordnance inspector</title>
+    <titleShort>inspector</titleShort>
+    <description>[PAWN_nameDef] tested seeker heads and launch units on the assembly floor at Halberd Aerospace. Strict tolerances turned [PAWN_objective] into an exacting gunsmith.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_High</li>
+    </spawnCategories>
+    <workDisables>
+      <li>PlantWork</li>
+    </workDisables>
+    <skillGains>
+      <Crafting>4</Crafting>
+      <Shooting>2</Shooting>
+      <Intellectual>1</Intellectual>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_High_Adult_CivicEngineer</defName>
+    <title>civic civil engineer</title>
+    <titleShort>engineer</titleShort>
+    <description>[PAWN_nameDef] oversaw reinforced concrete walls, drainage, and paved roads for a Providence municipal works bureau. Solid blueprints always came first.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_High</li>
+    </spawnCategories>
+    <skillGains>
+      <Construction>4</Construction>
+      <Intellectual>2</Intellectual>
+      <Crafting>1</Crafting>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_High_Adult_IntranetClerk</defName>
+    <title>intranet sysadmin</title>
+    <titleShort>sysadmin</titleShort>
+    <description>[PAWN_nameDef] maintained terminal relays and corporate mail directories inside a Providence intranet center. Years at a keyboard left [PAWN_objective] unsuited for pickaxes or hauling.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_High</li>
+    </spawnCategories>
+    <workDisables>
+      <li>Mining</li>
+      <li>ManualDumb</li>
+    </workDisables>
+    <skillGains>
+      <Intellectual>4</Intellectual>
+      <Social>3</Social>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_High_Adult_MunicipalParamedic</defName>
+    <title>municipal paramedic</title>
+    <titleShort>paramedic</titleShort>
+    <description>[PAWN_nameDef] rode civic response vans answering industrial accidents in Providence factory wards. Treating injured strangers reinforced [PAWN_possessive] gentle disposition.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_High</li>
+    </spawnCategories>
+    <skillGains>
+      <Medicine>4</Medicine>
+      <Social>2</Social>
+      <Intellectual>1</Intellectual>
+    </skillGains>
+    <forcedTraits>
+      <Kind>0</Kind>
+    </forcedTraits>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_High_Adult_WalledPatrolOfficer</defName>
+    <title>gate patrolman</title>
+    <titleShort>patrolman</titleShort>
+    <description>[PAWN_nameDef] staffed security checkpoints along Providence trade gates, checking caravan permits and clearing smugglers. Routine drills kept [PAWN_objective] sharp with a rifle.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_High</li>
+    </spawnCategories>
+    <skillGains>
+      <Shooting>4</Shooting>
+      <Melee>2</Melee>
       <Social>1</Social>
     </skillGains>
   </BackstoryDef>
 
   <BackstoryDef>
-    <defName>HD_HelodDepressionReliefCook</defName>
-    <title>relief camp cook</title>
-    <titleShort>camp cook</titleShort>
-    <description>[PAWN_nameDef] fed work crews from dented kettles, turning scarce flour, beans, and coffee into enough comfort to face another shift.</description>
+    <defName>HD_BS_High_Adult_CorporateAuditor</defName>
+    <title>corporate auditor</title>
+    <titleShort>auditor</titleShort>
+    <description>[PAWN_nameDef] audited municipal supply contracts and port fees across Providence offices. [PAWN_pronoun] settles disputes with clauses and penalties rather than fists.</description>
     <slot>Adulthood</slot>
     <bodyTypeMale>Male</bodyTypeMale>
     <bodyTypeFemale>Female</bodyTypeFemale>
     <spawnCategories>
-      <li>HD_Helod</li>
+      <li>HD_Helod_High</li>
+    </spawnCategories>
+    <workDisables>
+      <li>Violent</li>
+    </workDisables>
+    <skillGains>
+      <Social>4</Social>
+      <Intellectual>3</Intellectual>
+    </skillGains>
+    <disallowedTraits>
+      <Kind>0</Kind>
+    </disallowedTraits>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_High_Adult_VanguardOperator</defName>
+    <title>Vanguard contractor</title>
+    <titleShort>contractor</titleShort>
+    <description>[PAWN_nameDef] deployed with Vanguard Expeditionary Group security teams defending leased forward bases beyond Providence borders. Hard engagements forged tough field habits.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_High</li>
+    </spawnCategories>
+    <skillGains>
+      <Shooting>4</Shooting>
+      <Melee>2</Melee>
+      <Medicine>1</Medicine>
+    </skillGains>
+    <forcedTraits>
+      <Tough>0</Tough>
+    </forcedTraits>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_High_Adult_VanguardHeliCrew</defName>
+    <title>Vanguard medevac crew</title>
+    <titleShort>medevac</titleShort>
+    <description>[PAWN_nameDef] served as an armed flight medic aboard Vanguard Expeditionary utility helicopters, stabilizing wounded contractors and covering landing zones.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_High</li>
+    </spawnCategories>
+    <skillGains>
+      <Medicine>3</Medicine>
+      <Shooting>3</Shooting>
+      <Crafting>1</Crafting>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_High_Adult_StateGuardRifleman</defName>
+    <title>State Guard rifleman</title>
+    <titleShort>guardsman</titleShort>
+    <description>[PAWN_nameDef] served as an enlisted rifleman in the Providence State Guard, manning wall batteries and regular garrison rotations. Standard military training covered marksmanship and field fortification.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_High</li>
+    </spawnCategories>
+    <skillGains>
+      <Shooting>4</Shooting>
+      <Melee>2</Melee>
+      <Construction>1</Construction>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_High_Adult_StateGuardSpotter</defName>
+    <title>State Guard spotter</title>
+    <titleShort>spotter</titleShort>
+    <description>[PAWN_nameDef] served in a Providence State Guard fire-direction platoon, spotting targets and coordinating off-map artillery missions over encrypted nets.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_High</li>
+    </spawnCategories>
+    <workDisables>
+      <li>Cooking</li>
+    </workDisables>
+    <skillGains>
+      <Shooting>4</Shooting>
+      <Intellectual>2</Intellectual>
+      <Social>1</Social>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Empire_Child_FuelYardKid</defName>
+    <title>fuel-yard kid</title>
+    <titleShort>fuel kid</titleShort>
+    <description>[PAWN_nameDef] grew up beside Shattered Empire shuttle fuel yards where non-citizen laborers handled chemfuel drums. Heavy solvent fumes barely bothered [PAWN_objective].</description>
+    <slot>Childhood</slot>
+    <spawnCategories>
+      <li>HD_Helod_Empire</li>
+    </spawnCategories>
+    <workDisables>
+      <li>Artistic</li>
+    </workDisables>
+    <skillGains>
+      <Construction>2</Construction>
+      <Crafting>1</Crafting>
+      <Mining>1</Mining>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Empire_Child_RetinueErrand</defName>
+    <title>retinue errand-kid</title>
+    <titleShort>errand kid</titleShort>
+    <description>[PAWN_nameDef] scrubbed boots and carried ration packs in an alien mercenary camp attached to a minor Empire lord. Though barred from noble titles, [PAWN_pronoun] learned camp discipline early.</description>
+    <slot>Childhood</slot>
+    <spawnCategories>
+      <li>HD_Helod_Empire</li>
+    </spawnCategories>
+    <skillGains>
+      <Melee>2</Melee>
+      <Shooting>1</Shooting>
+      <Cooking>1</Cooking>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Empire_Child_OutlanderCampChild</defName>
+    <title>tribute-ward child</title>
+    <titleShort>ward child</titleShort>
+    <description>[PAWN_nameDef] grew up in a non-citizen labor compound outside an Empire garrison town, weeding supply gardens and running messages for overseers.</description>
+    <slot>Childhood</slot>
+    <spawnCategories>
+      <li>HD_Helod_Empire</li>
+    </spawnCategories>
+    <skillGains>
+      <Plants>2</Plants>
+      <Crafting>1</Crafting>
+      <Social>1</Social>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Empire_Adult_OutlanderBodyguard</defName>
+    <title>outlander bodyguard</title>
+    <titleShort>bodyguard</titleShort>
+    <description>[PAWN_nameDef] served as an irregular alien guard for Shattered Empire tribute convoys and estate perimeters. Barred from official ranks, [PAWN_pronoun] took dangerous escort pay instead.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_Empire</li>
+    </spawnCategories>
+    <workDisables>
+      <li>Intellectual</li>
+    </workDisables>
+    <skillGains>
+      <Shooting>4</Shooting>
+      <Melee>2</Melee>
+      <Social>1</Social>
+    </skillGains>
+    <forcedTraits>
+      <Tough>0</Tough>
+    </forcedTraits>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Empire_Adult_ChemfuelContractor</defName>
+    <title>chemfuel contractor</title>
+    <titleShort>chem-hand</titleShort>
+    <description>[PAWN_nameDef] worked as a contract laborer refining and piping shuttle chemfuel at Shattered Empire outposts. Citizens avoided the fumes, leaving steady hazardous work to Helods.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_Empire</li>
+    </spawnCategories>
+    <skillGains>
+      <Crafting>3</Crafting>
+      <Construction>2</Construction>
+      <Mining>2</Mining>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Empire_Adult_TankCleaner</defName>
+    <title>solvent vat cleaner</title>
+    <titleShort>vat cleaner</titleShort>
+    <description>[PAWN_nameDef] scraped sludge and patched seals inside Shattered Empire chemfuel and industrial solvent vats. Constant contact left [PAWN_objective] craving unrefined aromatic fumes.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_Empire</li>
+    </spawnCategories>
+    <workDisables>
+      <li>Artistic</li>
+    </workDisables>
+    <skillGains>
+      <Crafting>3</Crafting>
+      <Mining>2</Mining>
+      <Medicine>1</Medicine>
+    </skillGains>
+    <forcedTraits>
+      <HD_RawBTXMadman>0</HD_RawBTXMadman>
+    </forcedTraits>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Empire_Adult_RetinueMercenary</defName>
+    <title>retinue mercenary</title>
+    <titleShort>mercenary</titleShort>
+    <description>[PAWN_nameDef] fought in private alien rifle companies raised by feuding Empire nobles. Paid in silver rather than honor, [PAWN_pronoun] mastered rifles and close-quarters clearing.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_Empire</li>
+    </spawnCategories>
+    <workDisables>
+      <li>Cooking</li>
+      <li>PlantWork</li>
+    </workDisables>
+    <skillGains>
+      <Shooting>4</Shooting>
+      <Melee>3</Melee>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Empire_Adult_BorderFixer</defName>
+    <title>border fixer</title>
+    <titleShort>fixer</titleShort>
+    <description>[PAWN_nameDef] brokered quiet permits and off-book trades between junior Empire clerks, Mercantile houses, and Providence buyers. Knowing both sides kept [PAWN_objective] useful, though averse to rough chores.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_Empire</li>
+    </spawnCategories>
+    <workDisables>
+      <li>ManualDumb</li>
+    </workDisables>
+    <skillGains>
+      <Social>4</Social>
+      <Intellectual>2</Intellectual>
+      <Shooting>1</Shooting>
+    </skillGains>
+    <forcedTraits>
+      <Greedy>0</Greedy>
+    </forcedTraits>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Common_Child_MuffaloHerder</defName>
+    <title>muffalo herder</title>
+    <titleShort>herder</titleShort>
+    <description>[PAWN_nameDef] tended muffalo herds across windy rimworld plains, guiding calves away from predators and raiders. [PAWN_pronoun] learned early how to keep animals calm and steady.</description>
+    <slot>Childhood</slot>
+    <spawnCategories>
+      <li>HD_Helod_Common</li>
+    </spawnCategories>
+    <skillGains>
+      <Animals>2</Animals>
+      <Plants>1</Plants>
+      <Shooting>1</Shooting>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Common_Child_HydroponicsKid</defName>
+    <title>hydroponics kid</title>
+    <titleShort>hydro kid</titleShort>
+    <description>[PAWN_nameDef] grew up beneath sun lamps in a cold rimworld outpost, tending rice and healroot trays. [PAWN_pronoun] knows nutrient mixes better than open soil.</description>
+    <slot>Childhood</slot>
+    <spawnCategories>
+      <li>HD_Helod_Common</li>
+    </spawnCategories>
+    <skillGains>
+      <Plants>3</Plants>
+      <Medicine>1</Medicine>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Common_Child_CaravanCampChild</defName>
+    <title>caravan camp child</title>
+    <titleShort>camp kid</titleShort>
+    <description>[PAWN_nameDef] traveled with small independent trade wagons between scattered rimworld villages. [PAWN_pronoun] helped water pack animals and stir stew pots by the fire.</description>
+    <slot>Childhood</slot>
+    <spawnCategories>
+      <li>HD_Helod_Common</li>
+    </spawnCategories>
+    <skillGains>
+      <Social>2</Social>
+      <Animals>1</Animals>
+      <Cooking>1</Cooking>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Common_Child_ScrapFieldForager</defName>
+    <title>scrap-field forager</title>
+    <titleShort>forager</titleShort>
+    <description>[PAWN_nameDef] combed old battlefields and ruined concrete slabs for salvageable steel, wild berries, and usable parts.</description>
+    <slot>Childhood</slot>
+    <spawnCategories>
+      <li>HD_Helod_Common</li>
+    </spawnCategories>
+    <skillGains>
+      <Crafting>2</Crafting>
+      <Mining>1</Mining>
+      <Plants>1</Plants>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Common_Adult_RuinScavenger</defName>
+    <title>ruin scavenger</title>
+    <titleShort>scavenger</titleShort>
+    <description>[PAWN_nameDef] stripped plasteel and components from ancient ruins and dead mechanoid hulls. Picking through collapsed vaults honed [PAWN_possessive] aim and mining sense.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_Common</li>
+    </spawnCategories>
+    <workDisables>
+      <li>Artistic</li>
+    </workDisables>
+    <skillGains>
+      <Mining>3</Mining>
+      <Crafting>2</Crafting>
+      <Shooting>2</Shooting>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Common_Adult_BoomalopeRancher</defName>
+    <title>boomalope rancher</title>
+    <titleShort>rancher</titleShort>
+    <description>[PAWN_nameDef] milked chemfuel from boomalope herds and traded it to nearby settlements. Handling volatile livestock demanded calm hands and basic first aid.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_Common</li>
+    </spawnCategories>
+    <skillGains>
+      <Animals>4</Animals>
+      <Cooking>2</Cooking>
+      <Medicine>1</Medicine>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Common_Adult_RimworldTrapper</defName>
+    <title>rimworld trapper</title>
+    <titleShort>trapper</titleShort>
+    <description>[PAWN_nameDef] spent years trapping game and harvesting wild herbs along the treeline of a quiet frontier valley. [PAWN_pronoun] knows how to live off harsh land.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_Common</li>
+    </spawnCategories>
+    <skillGains>
+      <Shooting>3</Shooting>
+      <Animals>2</Animals>
+      <Plants>2</Plants>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>HD_BS_Common_Adult_OutpostCook</defName>
+    <title>outpost cook</title>
+    <titleShort>cook</titleShort>
+    <description>[PAWN_nameDef] ran the mess stove at a remote trading stop, stretching preserved corn, meat, and berries into hot meals for passing caravans.</description>
+    <slot>Adulthood</slot>
+    <bodyTypeMale>Male</bodyTypeMale>
+    <bodyTypeFemale>Female</bodyTypeFemale>
+    <spawnCategories>
+      <li>HD_Helod_Common</li>
     </spawnCategories>
     <skillGains>
       <Cooking>4</Cooking>
-      <Social>2</Social>
-      <Plants>1</Plants>
-    </skillGains>
-  </BackstoryDef>
-
-  <BackstoryDef>
-    <defName>HD_HelodHighwayPatrolman</defName>
-    <title>highway patrolman</title>
-    <titleShort>patrolman</titleShort>
-    <description>[PAWN_nameDef] watched new highways, wreck scenes, and roadside towns where engines ran faster than local law could adapt.</description>
-    <slot>Adulthood</slot>
-    <bodyTypeMale>Male</bodyTypeMale>
-    <bodyTypeFemale>Female</bodyTypeFemale>
-    <spawnCategories>
-      <li>HD_Helod</li>
-    </spawnCategories>
-    <skillGains>
-      <Shooting>3</Shooting>
-      <Social>2</Social>
-      <Medicine>1</Medicine>
-    </skillGains>
-  </BackstoryDef>
-
-  <BackstoryDef>
-    <defName>HD_HelodSwitchboardOperator</defName>
-    <title>switchboard operator</title>
-    <titleShort>operator</titleShort>
-    <description>With a headset and a wall of cords, [PAWN_nameDef] connected doctors, sheriffs, factories, and families before the line went dead.</description>
-    <slot>Adulthood</slot>
-    <bodyTypeMale>Male</bodyTypeMale>
-    <bodyTypeFemale>Female</bodyTypeFemale>
-    <spawnCategories>
-      <li>HD_Helod</li>
-    </spawnCategories>
-    <skillGains>
-      <Social>4</Social>
-      <Intellectual>2</Intellectual>
-      <Medicine>1</Medicine>
-    </skillGains>
-  </BackstoryDef>
-
-  <BackstoryDef>
-    <defName>HD_HelodRocketRangeTechnician</defName>
-    <title>rocket range technician</title>
-    <titleShort>range tech</titleShort>
-    <description>[PAWN_nameDef] worked on desert test ranges, measuring burn rates, checking seals, and keeping curious visitors far from volatile machinery.</description>
-    <slot>Adulthood</slot>
-    <bodyTypeMale>Male</bodyTypeMale>
-    <bodyTypeFemale>Female</bodyTypeFemale>
-    <spawnCategories>
-      <li>HD_Helod</li>
-    </spawnCategories>
-    <skillGains>
-      <Intellectual>3</Intellectual>
-      <Crafting>3</Crafting>
-      <Shooting>1</Shooting>
-    </skillGains>
-  </BackstoryDef>
-
-  <BackstoryDef>
-    <defName>HD_HelodBlueFieldCampChild</defName>
-    <title>blue-field camp child</title>
-    <titleShort>camp child</titleShort>
-    <description>[PAWN_nameDef] grew up beside divided marching camps, carrying water, mending blankets, and learning which songs meant the columns would not come back whole.</description>
-    <slot>Childhood</slot>
-    <spawnCategories>
-      <li>HD_Helod</li>
-    </spawnCategories>
-    <skillGains>
-      <Social>1</Social>
-      <Medicine>1</Medicine>
-      <Crafting>2</Crafting>
-    </skillGains>
-  </BackstoryDef>
-
-  <BackstoryDef>
-    <defName>HD_HelodGreatTrenchBilletChild</defName>
-    <title>great-trench billet child</title>
-    <titleShort>billet child</titleShort>
-    <description>[PAWN_nameDef] spent childhood in towns behind endless trenches, hauling coal to billets and counting windows taped against distant blasts.</description>
-    <slot>Childhood</slot>
-    <spawnCategories>
-      <li>HD_Helod</li>
-    </spawnCategories>
-    <skillGains>
-      <Construction>1</Construction>
-      <Medicine>1</Medicine>
-      <Intellectual>2</Intellectual>
-    </skillGains>
-  </BackstoryDef>
-
-  <BackstoryDef>
-    <defName>HD_HelodStormFrontFactoryChild</defName>
-    <title>storm-front factory child</title>
-    <titleShort>factory child</titleShort>
-    <description>[PAWN_nameDef] came of age near blackout factories, sorting scrap, running messages, and sleeping under sirens that made every ceiling feel temporary.</description>
-    <slot>Childhood</slot>
-    <spawnCategories>
-      <li>HD_Helod</li>
-    </spawnCategories>
-    <skillGains>
-      <Crafting>2</Crafting>
-      <Intellectual>1</Intellectual>
-      <Social>1</Social>
-    </skillGains>
-  </BackstoryDef>
-
-  <BackstoryDef>
-    <defName>HD_HelodJungleZoneRefugeeChild</defName>
-    <title>jungle-zone refugee child</title>
-    <titleShort>refugee child</titleShort>
-    <description>[PAWN_nameDef] learned to move between wet villages, aid stations, and temporary fences while aircraft passed overhead and adults spoke in whispers.</description>
-    <slot>Childhood</slot>
-    <spawnCategories>
-      <li>HD_Helod</li>
-    </spawnCategories>
-    <skillGains>
       <Plants>2</Plants>
-      <Medicine>1</Medicine>
       <Social>1</Social>
     </skillGains>
   </BackstoryDef>
 
   <BackstoryDef>
-    <defName>HD_HelodMountainPassBaseChild</defName>
-    <title>mountain-pass base child</title>
-    <titleShort>base child</titleShort>
-    <description>[PAWN_nameDef] grew up around highland outposts and market roads, translating small favors and learning why convoys never stopped in open ground.</description>
-    <slot>Childhood</slot>
-    <spawnCategories>
-      <li>HD_Helod</li>
-    </spawnCategories>
-    <skillGains>
-      <Social>2</Social>
-      <Intellectual>1</Intellectual>
-      <Shooting>1</Shooting>
-    </skillGains>
-  </BackstoryDef>
-
-  <BackstoryDef>
-    <defName>HD_HelodBlueFieldSkirmisher</defName>
-    <title>blue-field skirmisher</title>
-    <titleShort>skirmisher</titleShort>
-    <description>[PAWN_nameDef] fought through split-state farm country where neighbors wore different colors and every fence line could become a firing line.</description>
+    <defName>HD_BS_Common_Adult_DriftedPodSurvivor</defName>
+    <title>drifted pod survivor</title>
+    <titleShort>pod survivor</titleShort>
+    <description>[PAWN_nameDef] slept inside a cryptosleep lifeboat separated from an inbound expedition fleet before rimworld settlers finally pried the pod open. [PAWN_pronoun] adapted quickly to frontier life.</description>
     <slot>Adulthood</slot>
     <bodyTypeMale>Male</bodyTypeMale>
     <bodyTypeFemale>Female</bodyTypeFemale>
     <spawnCategories>
-      <li>HD_Helod</li>
+      <li>HD_Helod_GroundCluster</li>
     </spawnCategories>
     <skillGains>
-      <Shooting>4</Shooting>
-      <Melee>2</Melee>
-      <Plants>1</Plants>
-    </skillGains>
-  </BackstoryDef>
-
-  <BackstoryDef>
-    <defName>HD_HelodBlueFieldDrummer</defName>
-    <title>blue-field drummer</title>
-    <titleShort>drummer</titleShort>
-    <description>Too young for a rifle at first, [PAWN_nameDef] carried signals through smoke until marching songs became orders no one could refuse.</description>
-    <slot>Adulthood</slot>
-    <bodyTypeMale>Male</bodyTypeMale>
-    <bodyTypeFemale>Female</bodyTypeFemale>
-    <spawnCategories>
-      <li>HD_Helod</li>
-    </spawnCategories>
-    <skillGains>
-      <Social>3</Social>
+      <Mining>2</Mining>
+      <Crafting>2</Crafting>
       <Shooting>2</Shooting>
       <Medicine>1</Medicine>
     </skillGains>
+    <modExtensions>
+      <li Class="Helodrace.HelodBackstoryExtension">
+        <accidentCryptosleepFirstGen>true</accidentCryptosleepFirstGen>
+        <minBiologicalAge>22</minBiologicalAge>
+      </li>
+    </modExtensions>
   </BackstoryDef>
 
   <BackstoryDef>
-    <defName>HD_HelodBlueFieldSawbone</defName>
-    <title>blue-field sawbone</title>
-    <titleShort>sawbone</titleShort>
-    <description>[PAWN_nameDef] served in tent hospitals behind divided front lines, where chloroform, bone saws, and prayer often arrived too late.</description>
+    <defName>HD_BS_Common_Adult_WreckedLinerMedic</defName>
+    <title>wrecked liner medic</title>
+    <titleShort>liner medic</titleShort>
+    <description>[PAWN_nameDef] served in the sickbay of an expedition transport before an accident forced [PAWN_objective] into an emergency cryptosleep casket. Awakening generations later, [PAWN_pronoun] still refuses to take up arms.</description>
     <slot>Adulthood</slot>
     <bodyTypeMale>Male</bodyTypeMale>
     <bodyTypeFemale>Female</bodyTypeFemale>
     <spawnCategories>
-      <li>HD_Helod</li>
+      <li>HD_Helod_GroundCluster</li>
     </spawnCategories>
-    <skillGains>
-      <Medicine>5</Medicine>
-      <Intellectual>2</Intellectual>
-      <Melee>1</Melee>
-    </skillGains>
-  </BackstoryDef>
-
-  <BackstoryDef>
-    <defName>HD_HelodGreatTrenchRifleman</defName>
-    <title>great-trench rifleman</title>
-    <titleShort>rifleman</titleShort>
-    <description>[PAWN_nameDef] endured wire, mud, barrages, and whistles that sent whole lines over the lip into machine fire.</description>
-    <slot>Adulthood</slot>
-    <bodyTypeMale>Male</bodyTypeMale>
-    <bodyTypeFemale>Female</bodyTypeFemale>
-    <spawnCategories>
-      <li>HD_Helod</li>
-    </spawnCategories>
-    <skillGains>
-      <Shooting>5</Shooting>
-      <Construction>1</Construction>
-      <Melee>1</Melee>
-    </skillGains>
-  </BackstoryDef>
-
-  <BackstoryDef>
-    <defName>HD_HelodGreatTrenchOrderly</defName>
-    <title>great-trench orderly</title>
-    <titleShort>orderly</titleShort>
-    <description>[PAWN_nameDef] dragged the wounded through duckboards and shell holes, memorizing the sounds that meant a stretcher was already too late.</description>
-    <slot>Adulthood</slot>
-    <bodyTypeMale>Male</bodyTypeMale>
-    <bodyTypeFemale>Female</bodyTypeFemale>
-    <spawnCategories>
-      <li>HD_Helod</li>
-    </spawnCategories>
+    <workDisables>
+      <li>Violent</li>
+    </workDisables>
     <skillGains>
       <Medicine>4</Medicine>
-      <Social>2</Social>
-      <Construction>1</Construction>
-    </skillGains>
-  </BackstoryDef>
-
-  <BackstoryDef>
-    <defName>HD_HelodGreatTrenchGasScout</defName>
-    <title>great-trench gas scout</title>
-    <titleShort>gas scout</titleShort>
-    <description>[PAWN_nameDef] watched wind, clouds, and the color of distant flares, warning dugouts before poison rolled into the low ground.</description>
-    <slot>Adulthood</slot>
-    <bodyTypeMale>Male</bodyTypeMale>
-    <bodyTypeFemale>Female</bodyTypeFemale>
-    <spawnCategories>
-      <li>HD_Helod</li>
-    </spawnCategories>
-    <skillGains>
-      <Shooting>3</Shooting>
       <Intellectual>2</Intellectual>
-      <Medicine>2</Medicine>
+      <Social>1</Social>
     </skillGains>
+    <modExtensions>
+      <li Class="Helodrace.HelodBackstoryExtension">
+        <accidentCryptosleepFirstGen>true</accidentCryptosleepFirstGen>
+        <minBiologicalAge>23</minBiologicalAge>
+      </li>
+    </modExtensions>
   </BackstoryDef>
 
   <BackstoryDef>
-    <defName>HD_HelodStormFrontParatrooper</defName>
-    <title>storm-front paratrooper</title>
-    <titleShort>paratrooper</titleShort>
-    <description>[PAWN_nameDef] dropped behind thunderous front lines, fighting through hedges, ruins, and roadblocks before maps could catch up.</description>
-    <slot>Adulthood</slot>
-    <bodyTypeMale>Male</bodyTypeMale>
-    <bodyTypeFemale>Female</bodyTypeFemale>
+    <defName>HD_BS_Ground_Child_OrbitalStudent</defName>
+    <title>orbital academy student</title>
+    <titleShort>academy pupil</titleShort>
+    <description>[PAWN_nameDef] grew up in a comfortable orbital habitat near Ground, attending civic schools and high-gravity athletic halls. Clean labs fostered an early interest in engineering.</description>
+    <slot>Childhood</slot>
     <spawnCategories>
-      <li>HD_Helod</li>
+      <li>HD_Helod_GroundCluster</li>
     </spawnCategories>
     <skillGains>
-      <Shooting>5</Shooting>
-      <Melee>2</Melee>
-      <Construction>1</Construction>
+      <Intellectual>2</Intellectual>
+      <Crafting>2</Crafting>
     </skillGains>
+    <modExtensions>
+      <li Class="Helodrace.HelodBackstoryExtension">
+        <relativisticGroundOrigin>true</relativisticGroundOrigin>
+      </li>
+    </modExtensions>
   </BackstoryDef>
 
   <BackstoryDef>
-    <defName>HD_HelodStormFrontMotorPool</defName>
-    <title>storm-front motor pool</title>
-    <titleShort>motor pool</titleShort>
-    <description>[PAWN_nameDef] kept trucks, halftracks, and field generators running while artillery dust settled into every gasket and lung.</description>
-    <slot>Adulthood</slot>
-    <bodyTypeMale>Male</bodyTypeMale>
-    <bodyTypeFemale>Female</bodyTypeFemale>
+    <defName>HD_BS_Ground_Child_ScienceCampusPupil</defName>
+    <title>science campus pupil</title>
+    <titleShort>science pupil</titleShort>
+    <description>[PAWN_nameDef] spent school years at a public science campus on Ground, building model probes and studying orbital mechanics. Well-funded workshops sharpened [PAWN_possessive] curiosity.</description>
+    <slot>Childhood</slot>
     <spawnCategories>
-      <li>HD_Helod</li>
-    </spawnCategories>
-    <skillGains>
-      <Crafting>4</Crafting>
-      <Construction>2</Construction>
-      <Shooting>1</Shooting>
-    </skillGains>
-  </BackstoryDef>
-
-  <BackstoryDef>
-    <defName>HD_HelodStormFrontCodeClerk</defName>
-    <title>storm-front code clerk</title>
-    <titleShort>code clerk</titleShort>
-    <description>[PAWN_nameDef] handled ciphers, casualty lists, and radio traffic, learning that a clean message could carry unbearable news.</description>
-    <slot>Adulthood</slot>
-    <bodyTypeMale>Male</bodyTypeMale>
-    <bodyTypeFemale>Female</bodyTypeFemale>
-    <spawnCategories>
-      <li>HD_Helod</li>
-    </spawnCategories>
-    <skillGains>
-      <Intellectual>4</Intellectual>
-      <Social>2</Social>
-      <Shooting>1</Shooting>
-    </skillGains>
-  </BackstoryDef>
-
-  <BackstoryDef>
-    <defName>HD_HelodJungleZonePointman</defName>
-    <title>jungle-zone pointman</title>
-    <titleShort>pointman</titleShort>
-    <description>[PAWN_nameDef] walked first through wet green corridors where trails lied, birds went silent, and the ground itself might explode.</description>
-    <slot>Adulthood</slot>
-    <bodyTypeMale>Male</bodyTypeMale>
-    <bodyTypeFemale>Female</bodyTypeFemale>
-    <spawnCategories>
-      <li>HD_Helod</li>
-    </spawnCategories>
-    <skillGains>
-      <Shooting>4</Shooting>
-      <Plants>2</Plants>
-      <Melee>1</Melee>
-    </skillGains>
-  </BackstoryDef>
-
-  <BackstoryDef>
-    <defName>HD_HelodJungleZoneDustoffMedic</defName>
-    <title>jungle-zone dustoff medic</title>
-    <titleShort>dustoff medic</titleShort>
-    <description>[PAWN_nameDef] treated casualties under rotor wash, smoke, and monsoon rain, shouting triage over engines that never fully drowned out the screams.</description>
-    <slot>Adulthood</slot>
-    <bodyTypeMale>Male</bodyTypeMale>
-    <bodyTypeFemale>Female</bodyTypeFemale>
-    <spawnCategories>
-      <li>HD_Helod</li>
-    </spawnCategories>
-    <skillGains>
-      <Medicine>5</Medicine>
-      <Social>2</Social>
-      <Shooting>1</Shooting>
-    </skillGains>
-  </BackstoryDef>
-
-  <BackstoryDef>
-    <defName>HD_HelodJungleZoneRadioHand</defName>
-    <title>jungle-zone radio hand</title>
-    <titleShort>radio hand</titleShort>
-    <description>[PAWN_nameDef] carried a heavy radio through soaked hills, calling coordinates while every antenna made an obvious target.</description>
-    <slot>Adulthood</slot>
-    <bodyTypeMale>Male</bodyTypeMale>
-    <bodyTypeFemale>Female</bodyTypeFemale>
-    <spawnCategories>
-      <li>HD_Helod</li>
+      <li>HD_Helod_GroundCluster</li>
     </spawnCategories>
     <skillGains>
       <Intellectual>3</Intellectual>
-      <Social>2</Social>
-      <Shooting>2</Shooting>
+      <Social>1</Social>
     </skillGains>
+    <forcedTraits>
+      <FastLearner>0</FastLearner>
+    </forcedTraits>
+    <modExtensions>
+      <li Class="Helodrace.HelodBackstoryExtension">
+        <relativisticGroundOrigin>true</relativisticGroundOrigin>
+      </li>
+    </modExtensions>
   </BackstoryDef>
 
   <BackstoryDef>
-    <defName>HD_HelodMountainPassMarksman</defName>
-    <title>mountain-pass marksman</title>
-    <titleShort>marksman</titleShort>
-    <description>[PAWN_nameDef] watched ridgelines and walled valleys where distance, patience, and one wrong glint decided who walked home.</description>
+    <defName>HD_BS_Ground_Adult_TransitCadet</defName>
+    <title>transit ship cadet</title>
+    <titleShort>transit cadet</titleShort>
+    <description>[PAWN_nameDef] crossed interstellar space aboard an awake colonist liner without cryptosleep. During the long high-gravity voyage, [PAWN_pronoun] completed colony engineering and field medicine courses.</description>
     <slot>Adulthood</slot>
     <bodyTypeMale>Male</bodyTypeMale>
     <bodyTypeFemale>Female</bodyTypeFemale>
     <spawnCategories>
-      <li>HD_Helod</li>
+      <li>HD_Helod_GroundCluster</li>
     </spawnCategories>
     <skillGains>
-      <Shooting>5</Shooting>
-      <Animals>1</Animals>
-      <Plants>1</Plants>
+      <Intellectual>3</Intellectual>
+      <Construction>2</Construction>
+      <Medicine>2</Medicine>
     </skillGains>
+    <modExtensions>
+      <li Class="Helodrace.HelodBackstoryExtension">
+        <relativisticGroundOrigin>true</relativisticGroundOrigin>
+        <minBiologicalAge>22</minBiologicalAge>
+      </li>
+    </modExtensions>
   </BackstoryDef>
 
   <BackstoryDef>
-    <defName>HD_HelodMountainPassConvoyDriver</defName>
-    <title>mountain-pass convoy driver</title>
-    <titleShort>convoy driver</titleShort>
-    <description>[PAWN_nameDef] drove supply columns through dust, switchbacks, and culverts that might hide a charge beneath every patch of road.</description>
+    <defName>HD_BS_Ground_Adult_DeckMaintenance</defName>
+    <title>high-G deck tech</title>
+    <titleShort>deck tech</titleShort>
+    <description>[PAWN_nameDef] volunteered for scheduled maintenance shifts on coolant loops and thruster baffles aboard an awake colony ship. Years of handling heavy tools under high gravity left [PAWN_objective] remarkably tough.</description>
     <slot>Adulthood</slot>
     <bodyTypeMale>Male</bodyTypeMale>
     <bodyTypeFemale>Female</bodyTypeFemale>
     <spawnCategories>
-      <li>HD_Helod</li>
+      <li>HD_Helod_GroundCluster</li>
     </spawnCategories>
     <skillGains>
       <Crafting>3</Crafting>
-      <Shooting>2</Shooting>
-      <Construction>2</Construction>
+      <Construction>3</Construction>
+      <Melee>1</Melee>
     </skillGains>
+    <forcedTraits>
+      <Tough>0</Tough>
+    </forcedTraits>
+    <modExtensions>
+      <li Class="Helodrace.HelodBackstoryExtension">
+        <relativisticGroundOrigin>true</relativisticGroundOrigin>
+        <minBiologicalAge>23</minBiologicalAge>
+      </li>
+    </modExtensions>
   </BackstoryDef>
 
   <BackstoryDef>
-    <defName>HD_HelodMountainPassInterpreter</defName>
-    <title>mountain-pass interpreter</title>
-    <titleShort>interpreter</titleShort>
-    <description>[PAWN_nameDef] translated bargains, warnings, and grief between patrols and villages, never fully trusted by either side.</description>
+    <defName>HD_BS_Ground_Adult_VoyagePharmacist</defName>
+    <title>voyage BTX medic</title>
+    <titleShort>voyage medic</titleShort>
+    <description>[PAWN_nameDef] tended crew nutrition and BTX metabolic stability inside a long-haul awake liner while finishing pharmacy credentials. Peaceful shipboard duty kept [PAWN_objective] away from weapons.</description>
     <slot>Adulthood</slot>
     <bodyTypeMale>Male</bodyTypeMale>
     <bodyTypeFemale>Female</bodyTypeFemale>
     <spawnCategories>
-      <li>HD_Helod</li>
+      <li>HD_Helod_GroundCluster</li>
     </spawnCategories>
+    <workDisables>
+      <li>Violent</li>
+    </workDisables>
     <skillGains>
-      <Social>5</Social>
+      <Medicine>4</Medicine>
       <Intellectual>2</Intellectual>
-      <Shooting>1</Shooting>
+      <Cooking>1</Cooking>
     </skillGains>
+    <modExtensions>
+      <li Class="Helodrace.HelodBackstoryExtension">
+        <relativisticGroundOrigin>true</relativisticGroundOrigin>
+        <minBiologicalAge>23</minBiologicalAge>
+      </li>
+    </modExtensions>
   </BackstoryDef>
 
   <BackstoryDef>
-    <defName>HD_HelodCanalTowpathKid</defName>
-    <title>canal towpath kid</title>
-    <titleShort>towpath kid</titleShort>
-    <description>[PAWN_nameDef] grew up beside mule paths and canal locks, carrying feed, counting barges, and learning weather from the smell of slow water.</description>
-    <slot>Childhood</slot>
-    <spawnCategories>
-      <li>HD_Helod</li>
-    </spawnCategories>
-    <skillGains>
-      <Animals>2</Animals>
-      <Plants>1</Plants>
-      <Social>1</Social>
-    </skillGains>
-  </BackstoryDef>
-
-  <BackstoryDef>
-    <defName>HD_HelodStageRoadBlacksmith</defName>
-    <title>stage-road blacksmith</title>
-    <titleShort>blacksmith</titleShort>
-    <description>[PAWN_nameDef] shod horses and repaired coach iron on rough stage roads before rail depots reached every county seat.</description>
-    <slot>Adulthood</slot>
-    <bodyTypeMale>Male</bodyTypeMale>
-    <bodyTypeFemale>Female</bodyTypeFemale>
-    <spawnCategories>
-      <li>HD_Helod</li>
-    </spawnCategories>
-    <skillGains>
-      <Crafting>4</Crafting>
-      <Animals>2</Animals>
-      <Construction>1</Construction>
-    </skillGains>
-  </BackstoryDef>
-
-  <BackstoryDef>
-    <defName>HD_HelodTerritorialSurveyor</defName>
-    <title>territorial surveyor</title>
+    <defName>HD_BS_Ground_Adult_ColonySurveyor</defName>
+    <title>colony survey planner</title>
     <titleShort>surveyor</titleShort>
-    <description>Before fences settled the maps, [PAWN_nameDef] measured claims, water rights, and wagon routes with a chain, notebook, and wary eye.</description>
+    <description>[PAWN_nameDef] spent an awake interstellar passage analyzing planetary scans, soil chemistry, and mineral reports for an expedition charter. [PAWN_pronoun] arrived ready to map untouched ground.</description>
     <slot>Adulthood</slot>
     <bodyTypeMale>Male</bodyTypeMale>
     <bodyTypeFemale>Female</bodyTypeFemale>
     <spawnCategories>
-      <li>HD_Helod</li>
+      <li>HD_Helod_GroundCluster</li>
     </spawnCategories>
     <skillGains>
       <Intellectual>3</Intellectual>
-      <Construction>2</Construction>
-      <Shooting>1</Shooting>
+      <Plants>2</Plants>
+      <Mining>2</Mining>
     </skillGains>
-  </BackstoryDef>
-
-  <BackstoryDef>
-    <defName>HD_HelodAirstripMechanic</defName>
-    <title>bush airstrip mechanic</title>
-    <titleShort>airstrip mechanic</titleShort>
-    <description>[PAWN_nameDef] kept crop dusters, mail planes, and rescue craft flying from dirt strips where a missing bolt could strand a whole valley.</description>
-    <slot>Adulthood</slot>
-    <bodyTypeMale>Male</bodyTypeMale>
-    <bodyTypeFemale>Female</bodyTypeFemale>
-    <spawnCategories>
-      <li>HD_Helod</li>
-    </spawnCategories>
-    <skillGains>
-      <Crafting>4</Crafting>
-      <Intellectual>2</Intellectual>
-      <Medicine>1</Medicine>
-    </skillGains>
-  </BackstoryDef>
-
-  <BackstoryDef>
-    <defName>HD_HelodCommunityBroadcaster</defName>
-    <title>community broadcaster</title>
-    <titleShort>broadcaster</titleShort>
-    <description>[PAWN_nameDef] ran a small-town transmitter, reading storm warnings, market prices, lost notices, and late-night music into the dark.</description>
-    <slot>Adulthood</slot>
-    <bodyTypeMale>Male</bodyTypeMale>
-    <bodyTypeFemale>Female</bodyTypeFemale>
-    <spawnCategories>
-      <li>HD_Helod</li>
-    </spawnCategories>
-    <skillGains>
-      <Social>4</Social>
-      <Intellectual>2</Intellectual>
-      <Artistic>1</Artistic>
-    </skillGains>
+    <modExtensions>
+      <li Class="Helodrace.HelodBackstoryExtension">
+        <relativisticGroundOrigin>true</relativisticGroundOrigin>
+        <minBiologicalAge>22</minBiologicalAge>
+      </li>
+    </modExtensions>
   </BackstoryDef>
 
 </Defs>
-
-
-

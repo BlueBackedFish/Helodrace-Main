@@ -3,7 +3,7 @@
   <HD_Refugee_TheftCaughtLabel>도둑질: {PAWN_labelShort}</HD_Refugee_TheftCaughtLabel>
   <HD_Refugee_TheftCaughtText>{PAWN_nameDef}이(가) 창고에서 {THING}을(를) 몰래 꺼내 자기 짐에 넣는 모습이 목격되었습니다.
 
-남몰래 이런 짓을 해 왔던 것입니다. 소지품을 뒤지거나, 체포하거나, 내보내십시오.</HD_Refugee_TheftCaughtText>
+그동안 몰래 해 온 일입니다. 소지품을 뒤지거나, 체포하거나, 내보내십시오.</HD_Refugee_TheftCaughtText>
   <HD_Refugee_TheftUnseen>창고에서 {THING}이(가) 사라졌습니다. 누가 가져갔는지 본 사람은 없습니다.</HD_Refugee_TheftUnseen>
   <HD_Refugee_ArsonCaughtLabel>방화: {PAWN_labelShort}</HD_Refugee_ArsonCaughtLabel>
   <HD_Refugee_ArsonCaughtText>{PAWN_nameDef}이(가) {THING}에 불을 지르는 모습이 목격되었습니다.
@@ -11,7 +11,7 @@
 사고가 아니었습니다. 불을 끈 뒤 {PAWN_nameDef}을(를) 어떻게 할지 정하십시오.</HD_Refugee_ArsonCaughtText>
   <HD_Refugee_ArsonUnseen>{THING}에서 불이 났습니다. 불이 어떻게 났는지 본 사람은 없습니다.</HD_Refugee_ArsonUnseen>
   <HD_Refugee_SabotageCaughtLabel>파손 공작: {PAWN_labelShort}</HD_Refugee_SabotageCaughtLabel>
-  <HD_Refugee_SabotageCaughtText>{PAWN_nameDef}이(가) {THING}을(를) 망가질 때까지 만지작거리는 모습이 목격되었습니다.
+  <HD_Refugee_SabotageCaughtText>{PAWN_nameDef}이(가) {THING}에 몰래 손을 대 고장 내는 모습이 목격되었습니다.
 
 고의로 망가뜨린 것입니다. 수리한 뒤 {PAWN_nameDef}을(를) 어떻게 할지 정하십시오.</HD_Refugee_SabotageCaughtText>
   <HD_Refugee_SabotageUnseen>{THING}이(가) 파손되었습니다. 누가 그랬는지 본 사람은 없습니다.</HD_Refugee_SabotageUnseen>

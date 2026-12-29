@@ -58,8 +58,21 @@ While they fight, {1} will not hold it against you if they are shot, killed or c
     <backstoryFiltersOverride>
       <li>
         <categories>
-          <li>HD_Helod</li>
+          <li>HD_Helod_Low</li>
         </categories>
+        <commonality>0.60</commonality>
+      </li>
+      <li>
+        <categories>
+          <li>HD_Helod_Common</li>
+        </categories>
+        <commonality>0.35</commonality>
+      </li>
+      <li>
+        <categories>
+          <li>HD_Helod_Empire</li>
+        </categories>
+        <commonality>0.05</commonality>
       </li>
     </backstoryFiltersOverride>
     <requiredWorkTags>

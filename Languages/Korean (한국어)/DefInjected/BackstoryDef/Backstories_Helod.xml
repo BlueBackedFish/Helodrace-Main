@@ -1,173 +1,260 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
 
-  <HD_HelodTempPipelinePup.title>송유관 강아지</HD_HelodTempPipelinePup.title>
-  <HD_HelodTempPipelinePup.titleShort>송유관 아이</HD_HelodTempPipelinePup.titleShort>
-  <HD_HelodTempPipelinePup.description>[PAWN_nameDef]은 변경의 펌프 야영지에서 자라며 공구를 나르고, 원유통 수를 세고, 기계가 두드리는 소리 속에서도 잠드는 법을 배웠습니다.</HD_HelodTempPipelinePup.description>
+  <HD_BS_Low_Child_TelegraphRunner.title>전신국 심부름꾼</HD_BS_Low_Child_TelegraphRunner.title>
+  <HD_BS_Low_Child_TelegraphRunner.titleShort>심부름꾼</HD_BS_Low_Child_TelegraphRunner.titleShort>
+  <HD_BS_Low_Child_TelegraphRunner.description>[PAWN_nameDef]은(는) 상업조합 전신국과 역마차 정류장 사이를 오가며 전보와 환어음을 날랐습니다. 여러 행인을 상대하며 길 눈치와 일처리를 익혔습니다.</HD_BS_Low_Child_TelegraphRunner.description>
 
-  <HD_HelodTempTelegraphRunner.title>전신 심부름꾼</HD_HelodTempTelegraphRunner.title>
-  <HD_HelodTempTelegraphRunner.titleShort>심부름꾼</HD_HelodTempTelegraphRunner.titleShort>
-  <HD_HelodTempTelegraphRunner.description>어린 배달꾼이었던 [PAWN_nameDef]은 은행, 철도 야영지, 그리고 개척지 끝의 외로운 전신국 사이를 오가며 암호문 쪽지를 날랐습니다.</HD_HelodTempTelegraphRunner.description>
+  <HD_BS_Low_Child_PumpYardHelper.title>펌프장 견습 아이</HD_BS_Low_Child_PumpYardHelper.title>
+  <HD_BS_Low_Child_PumpYardHelper.titleShort>펌프 아이</HD_BS_Low_Child_PumpYardHelper.titleShort>
+  <HD_BS_Low_Child_PumpYardHelper.description>[PAWN_nameDef]은(는) 시추탑 아래 펌프장에서 공구를 나르고 원유통 수를 세며 자랐습니다. 어린 나이에도 파이프와 밸브를 손질하는 솜씨가 능숙했습니다.</HD_BS_Low_Child_PumpYardHelper.description>
 
-  <HD_HelodTempFoundryOrphan.title>주물소 고아</HD_HelodTempFoundryOrphan.title>
-  <HD_HelodTempFoundryOrphan.titleShort>주물소 아이</HD_HelodTempFoundryOrphan.titleShort>
-  <HD_HelodTempFoundryOrphan.description>[PAWN_nameDef]은 매캐한 기계 작업장에서 자랐습니다. 그곳에서 작은 손은 석탄을 고르고, 물을 나르고, 벌겋게 달아오른 철에서 물러서는 법을 배워야 했습니다.</HD_HelodTempFoundryOrphan.description>
+  <HD_BS_Low_Child_RailDepotKid.title>철도 보급창 아이</HD_BS_Low_Child_RailDepotKid.title>
+  <HD_BS_Low_Child_RailDepotKid.titleShort>보급창 아이</HD_BS_Low_Child_RailDepotKid.titleShort>
+  <HD_BS_Low_Child_RailDepotKid.description>[PAWN_nameDef]은(는) 화물선 측선 옆에서 자라며 선로 전환기에 기름을 치고 침목과 상자를 날랐습니다. 거친 역 구내 일 속에서 손과 몸이 단단해졌습니다.</HD_BS_Low_Child_RailDepotKid.description>
 
-  <HD_HelodTempFrontierMechanic.title>변경 기계공</HD_HelodTempFrontierMechanic.title>
-  <HD_HelodTempFrontierMechanic.titleShort>기계공</HD_HelodTempFrontierMechanic.titleShort>
-  <HD_HelodTempFrontierMechanic.description>[PAWN_nameDef]은 임시 부품과 끈질긴 인내심으로 낡은 엔진, 펌프, 라인 샤프트를 살려냈습니다. 변경은 서투른 수리에 두 번째 기회를 잘 주지 않았습니다.</HD_HelodTempFrontierMechanic.description>
+  <HD_BS_Low_Child_MillApprentice.title>제재 공방 견습생</HD_BS_Low_Child_MillApprentice.title>
+  <HD_BS_Low_Child_MillApprentice.titleShort>공방 견습생</HD_BS_Low_Child_MillApprentice.titleShort>
+  <HD_BS_Low_Child_MillApprentice.description>[PAWN_nameDef]은(는) 개척 마을 기계 공방에서 톱밥을 쓸고 구동 벨트에 기름을 치며 자랐습니다. 선배 장인들 곁에서 목공과 철물 손질의 기초를 익혔습니다.</HD_BS_Low_Child_MillApprentice.description>
 
-  <HD_HelodTempOilClaimGuard.title>유전 권리 경비원</HD_HelodTempOilClaimGuard.title>
-  <HD_HelodTempOilClaimGuard.titleShort>유전 경비원</HD_HelodTempOilClaimGuard.titleShort>
-  <HD_HelodTempOilClaimGuard.description>측량사와 유전 권리를 지키기 위해 고용된 [PAWN_nameDef]은 먼지, 거리, 그리고 총집 가까이 움직이는 손끝을 읽는 법을 배웠습니다.</HD_HelodTempOilClaimGuard.description>
+  <HD_BS_Low_Child_AssayPage.title>시금소 사환 아이</HD_BS_Low_Child_AssayPage.title>
+  <HD_BS_Low_Child_AssayPage.titleShort>시금소 사환</HD_BS_Low_Child_AssayPage.titleShort>
+  <HD_BS_Low_Child_AssayPage.description>[PAWN_nameDef]은(는) 개척지 시금소에서 시료 도가니를 씻고 광석 무게를 장부에 옮겨 적으며 자랐습니다. 단정한 필체와 꼼꼼한 셈 실력을 일찍 익혔습니다.</HD_BS_Low_Child_AssayPage.description>
 
-  <HD_HelodTempSthalerClerk.title>스탈러 회계원</HD_HelodTempSthalerClerk.title>
-  <HD_HelodTempSthalerClerk.titleShort>회계원</HD_HelodTempSthalerClerk.titleShort>
-  <HD_HelodTempSthalerClerk.description>[PAWN_nameDef]은 변경 금융 회사에서 장부를 맞추며 광석, 석유, 빚, 호의를 단정한 돈의 열로 바꾸었습니다.</HD_HelodTempSthalerClerk.description>
+  <HD_BS_Low_Child_FrontierSchoolchild.title>개척지 학교 아이</HD_BS_Low_Child_FrontierSchoolchild.title>
+  <HD_BS_Low_Child_FrontierSchoolchild.titleShort>학교 아이</HD_BS_Low_Child_FrontierSchoolchild.titleShort>
+  <HD_BS_Low_Child_FrontierSchoolchild.description>[PAWN_nameDef]은(는) 큰아이들이 동생들을 함께 가르치는 한 칸짜리 개척지 학교를 다녔습니다. 겨울이면 실내에 모여 읽기와 셈을 익히며 그림을 그렸습니다.</HD_BS_Low_Child_FrontierSchoolchild.description>
 
-  <HD_HelodTempPrairieDoctor.title>초원 의사</HD_HelodTempPrairieDoctor.title>
-  <HD_HelodTempPrairieDoctor.titleShort>의사</HD_HelodTempPrairieDoctor.titleShort>
-  <HD_HelodTempPrairieDoctor.description>[PAWN_nameDef]은 목축 마을, 시추 야영지, 철도 보급소를 오가며 구할 수 있는 물자로 화상, 감염, 화학 중독을 치료했습니다.</HD_HelodTempPrairieDoctor.description>
+  <HD_BS_Low_Adult_OilfieldGauger.title>유전 계량원</HD_BS_Low_Adult_OilfieldGauger.title>
+  <HD_BS_Low_Adult_OilfieldGauger.titleShort>계량원</HD_BS_Low_Adult_OilfieldGauger.titleShort>
+  <HD_BS_Low_Adult_OilfieldGauger.description>[PAWN_nameDef]은(는) 콘티넨탈 석유회사 현장에서 저장 탱크 수위와 배관 압력을 재며 출하 장부를 맞췄습니다. 오랜 현장 근무 탓인지 생 나프타 냄새에 유독 이끌립니다.</HD_BS_Low_Adult_OilfieldGauger.description>
 
-  <HD_HelodRailSectionHand.title>철도 구간 인부</HD_HelodRailSectionHand.title>
-  <HD_HelodRailSectionHand.titleShort>철도 인부</HD_HelodRailSectionHand.titleShort>
-  <HD_HelodRailSectionHand.description>[PAWN_nameDef]은 철도 부지 곁에서 어린 시절을 보내며 침목을 갈고, 유실된 선로를 치우고, 기차 마을의 거친 박자를 익혔습니다.</HD_HelodRailSectionHand.description>
+  <HD_BS_Low_Adult_HarringtonGuard.title>호송 경비원</HD_BS_Low_Adult_HarringtonGuard.title>
+  <HD_BS_Low_Adult_HarringtonGuard.titleShort>호송 경비</HD_BS_Low_Adult_HarringtonGuard.titleShort>
+  <HD_BS_Low_Adult_HarringtonGuard.description>[PAWN_nameDef]은(는) 해링턴 경비회사 소속으로 은화와 스탈러 수송 마차를 호송했습니다. 야영지 경계와 사격에는 능숙하지만 주방 일에는 서툽니다.</HD_BS_Low_Adult_HarringtonGuard.description>
 
-  <HD_HelodCountySchoolchild.title>군립 학교 아이</HD_HelodCountySchoolchild.title>
-  <HD_HelodCountySchoolchild.titleShort>학교 아이</HD_HelodCountySchoolchild.titleShort>
-  <HD_HelodCountySchoolchild.description>[PAWN_nameDef]은 한 칸짜리 학교에서 글자, 셈, 예절을 배웠습니다. 나이 든 아이들이 어린아이들을 함께 가르치는 곳이었습니다.</HD_HelodCountySchoolchild.description>
+  <HD_BS_Low_Adult_CreditTeller.title>신용회사 출납원</HD_BS_Low_Adult_CreditTeller.title>
+  <HD_BS_Low_Adult_CreditTeller.titleShort>출납원</HD_BS_Low_Adult_CreditTeller.titleShort>
+  <HD_BS_Low_Adult_CreditTeller.description>[PAWN_nameDef]은(는) 전국산업신용회사 지점에서 담보 증서와 상단 어음을 감정했습니다. 숫자 계산과 거래 흥정에는 밝지만 직접 싸우는 일은 피하려 합니다.</HD_BS_Low_Adult_CreditTeller.description>
 
-  <HD_HelodDustBowlForager.title>먼지 들판 채집꾼</HD_HelodDustBowlForager.title>
-  <HD_HelodDustBowlForager.titleShort>채집꾼</HD_HelodDustBowlForager.titleShort>
-  <HD_HelodDustBowlForager.description>메마른 해들은 [PAWN_nameDef]에게 옷을 기우고, 식량을 아끼고, 하늘이 베풀지도 모를 자비를 읽는 법을 가르쳤습니다.</HD_HelodDustBowlForager.description>
+  <HD_BS_Low_Adult_PioneerForeman.title>현장 용역 십장</HD_BS_Low_Adult_PioneerForeman.title>
+  <HD_BS_Low_Adult_PioneerForeman.titleShort>용역 십장</HD_BS_Low_Adult_PioneerForeman.titleShort>
+  <HD_BS_Low_Adult_PioneerForeman.description>[PAWN_nameDef]은(는) 파이오니어 해외용역회사 계약 현장에서 도로 정비와 목조 막사 공사를 감독했습니다. 인부들을 이끌고 일정을 맞추며 실무 관리 능력을 키웠습니다.</HD_BS_Low_Adult_PioneerForeman.description>
 
-  <HD_HelodRadioShopApprentice.title>라디오 수리점 견습생</HD_HelodRadioShopApprentice.title>
-  <HD_HelodRadioShopApprentice.titleShort>라디오 견습생</HD_HelodRadioShopApprentice.titleShort>
-  <HD_HelodRadioShopApprentice.description>[PAWN_nameDef]은 수리점 바닥을 쓸다가 접점을 납땜하고, 코일을 조율하고, 잡음 속 문제를 듣는 법을 배웠습니다.</HD_HelodRadioShopApprentice.description>
+  <HD_BS_Low_Adult_HardwareClerk.title>철물 상사 서기</HD_BS_Low_Adult_HardwareClerk.title>
+  <HD_BS_Low_Adult_HardwareClerk.titleShort>상사 서기</HD_BS_Low_Adult_HardwareClerk.titleShort>
+  <HD_BS_Low_Adult_HardwareClerk.description>[PAWN_nameDef]은(는) 센트럴 철물상사 창고에서 통신판매용 공구와 예비 부품을 분류했습니다. 규격과 재고 파악에는 정통하지만 험한 막일은 꺼립니다.</HD_BS_Low_Adult_HardwareClerk.description>
 
-  <HD_HelodCarnivalWagonKid.title>순회 공연단 마차 아이</HD_HelodCarnivalWagonKid.title>
-  <HD_HelodCarnivalWagonKid.titleShort>마차 아이</HD_HelodCarnivalWagonKid.titleShort>
-  <HD_HelodCarnivalWagonKid.description>[PAWN_nameDef]은 천막과 칠한 마차 뒤편에서 자라며 말재주, 빠른 수리, 그리고 문제가 공연장을 덮치기 전에 사라지는 법을 익혔습니다.</HD_HelodCarnivalWagonKid.description>
+  <HD_BS_Low_Adult_FrontierMechanic.title>변경 기계공</HD_BS_Low_Adult_FrontierMechanic.title>
+  <HD_BS_Low_Adult_FrontierMechanic.titleShort>기계공</HD_BS_Low_Adult_FrontierMechanic.titleShort>
+  <HD_BS_Low_Adult_FrontierMechanic.description>[PAWN_nameDef]은(는) 상업조합 산하 정착지들을 돌며 낡은 펌프와 발전기, 프레스를 수리했습니다. 예비 부품이 모자란 환경에서 임기응변 수리 솜씨가 늘었습니다.</HD_BS_Low_Adult_FrontierMechanic.description>
 
-  <HD_HelodUnionMillwright.title>노조 소속 기계 설치공</HD_HelodUnionMillwright.title>
-  <HD_HelodUnionMillwright.titleShort>기계 설치공</HD_HelodUnionMillwright.titleShort>
-  <HD_HelodUnionMillwright.description>[PAWN_nameDef]은 시끄러운 공장에 벨트, 프레스, 보호 덮개 달린 축을 설치했고, 감독이 들어줄 때마다 더 안전한 작업장을 요구했습니다.</HD_HelodUnionMillwright.description>
+  <HD_BS_Low_Adult_PrairieMedic.title>순회 야전 의사</HD_BS_Low_Adult_PrairieMedic.title>
+  <HD_BS_Low_Adult_PrairieMedic.titleShort>순회 의사</HD_BS_Low_Adult_PrairieMedic.titleShort>
+  <HD_BS_Low_Adult_PrairieMedic.description>[PAWN_nameDef]은(는) 마차를 타고 시추 야영지와 목축 마을을 오가며 화상과 열병, 화학 중독을 치료했습니다. 빠듯한 약품 사정 속에서 침착하게 환자를 돌보는 법을 익혔습니다.</HD_BS_Low_Adult_PrairieMedic.description>
 
-  <HD_HelodDepressionReliefCook.title>구호 작업장 취사병</HD_HelodDepressionReliefCook.title>
-  <HD_HelodDepressionReliefCook.titleShort>작업장 취사병</HD_HelodDepressionReliefCook.titleShort>
-  <HD_HelodDepressionReliefCook.description>[PAWN_nameDef]은 찌그러진 솥으로 작업반을 먹였습니다. 부족한 밀가루, 콩, 커피를 다음 교대까지 버틸 만큼의 위안으로 바꾸었습니다.</HD_HelodDepressionReliefCook.description>
+  <HD_BS_Low_Adult_DrillingRoughneck.title>시추탑 인부</HD_BS_Low_Adult_DrillingRoughneck.title>
+  <HD_BS_Low_Adult_DrillingRoughneck.titleShort>시추 인부</HD_BS_Low_Adult_DrillingRoughneck.titleShort>
+  <HD_BS_Low_Adult_DrillingRoughneck.description>[PAWN_nameDef]은(는) 상업조합 유전 시추탑에서 무거운 드릴 파이프를 잇고 뽑아 올리는 일을 했습니다. 험한 현장을 버티는 동안 몸이 단단해졌습니다.</HD_BS_Low_Adult_DrillingRoughneck.description>
 
-  <HD_HelodHighwayPatrolman.title>고속도로 순찰관</HD_HelodHighwayPatrolman.title>
-  <HD_HelodHighwayPatrolman.titleShort>순찰관</HD_HelodHighwayPatrolman.titleShort>
-  <HD_HelodHighwayPatrolman.description>[PAWN_nameDef]은 새로 뚫린 고속도로, 사고 현장, 그리고 엔진이 지방 법보다 빨리 달리는 길가 마을을 지켜보았습니다.</HD_HelodHighwayPatrolman.description>
+  <HD_BS_Low_Adult_PipelineWelder.title>송유관 용접공</HD_BS_Low_Adult_PipelineWelder.title>
+  <HD_BS_Low_Adult_PipelineWelder.titleShort>용접공</HD_BS_Low_Adult_PipelineWelder.titleShort>
+  <HD_BS_Low_Adult_PipelineWelder.description>[PAWN_nameDef]은(는) 변경 유정에서 저장 탱크까지 이어지는 강철 배관을 부설하고 용접했습니다. 사계절 내내 야외 공사를 뛰며 어떤 현장에서도 몫을 해냅니다.</HD_BS_Low_Adult_PipelineWelder.description>
 
-  <HD_HelodSwitchboardOperator.title>교환대 조작원</HD_HelodSwitchboardOperator.title>
-  <HD_HelodSwitchboardOperator.titleShort>교환원</HD_HelodSwitchboardOperator.titleShort>
-  <HD_HelodSwitchboardOperator.description>헤드셋과 벽 한가득한 선 앞에서 [PAWN_nameDef]은 의사, 보안관, 공장, 가족들을 연결했습니다. 선이 끊어지기 전까지는요.</HD_HelodSwitchboardOperator.description>
+  <HD_BS_Low_Adult_SthalerBroker.title>상단 중개인</HD_BS_Low_Adult_SthalerBroker.title>
+  <HD_BS_Low_Adult_SthalerBroker.titleShort>중개인</HD_BS_Low_Adult_SthalerBroker.titleShort>
+  <HD_BS_Low_Adult_SthalerBroker.description>[PAWN_nameDef]은(는) 작은 개척 농장에서 모피와 곡물, 낡은 총기를 사들여 상업조합 교역로에 되팔았습니다. 늘 시세를 따지다 보니 재물에 대한 집착이 강합니다.</HD_BS_Low_Adult_SthalerBroker.description>
 
-  <HD_HelodRocketRangeTechnician.title>로켓 시험장 기술자</HD_HelodRocketRangeTechnician.title>
-  <HD_HelodRocketRangeTechnician.titleShort>시험장 기술자</HD_HelodRocketRangeTechnician.titleShort>
-  <HD_HelodRocketRangeTechnician.description>[PAWN_nameDef]은 사막 시험장에서 연소율을 재고, 밀봉부를 확인하고, 호기심 많은 방문객을 불안정한 기계에서 멀리 떼어놓았습니다.</HD_HelodRocketRangeTechnician.description>
+  <HD_BS_Low_Adult_PioneerContractGunner.title>파이오니어 계약 소총수</HD_BS_Low_Adult_PioneerContractGunner.title>
+  <HD_BS_Low_Adult_PioneerContractGunner.titleShort>계약 소총수</HD_BS_Low_Adult_PioneerContractGunner.titleShort>
+  <HD_BS_Low_Adult_PioneerContractGunner.description>[PAWN_nameDef]은(는) 파이오니어 해외용역회사 소속 계약 전투원으로 전진기지와 보급 관문을 경비했습니다. 잦은 야전 배치를 통해 소총 사격과 진지 구축에 익숙해졌습니다.</HD_BS_Low_Adult_PioneerContractGunner.description>
 
-  <HD_HelodBlueFieldCampChild.title>청색 들판 야영지 아이</HD_HelodBlueFieldCampChild.title>
-  <HD_HelodBlueFieldCampChild.titleShort>야영지 아이</HD_HelodBlueFieldCampChild.titleShort>
-  <HD_HelodBlueFieldCampChild.description>[PAWN_nameDef]은 갈라진 행군 야영지 곁에서 자라며 물을 나르고, 담요를 기우고, 어떤 노래가 행렬이 온전하게 돌아오지 못한다는 뜻인지 배웠습니다.</HD_HelodBlueFieldCampChild.description>
+  <HD_BS_Low_Adult_PioneerMortarCrew.title>파이오니어 포반원</HD_BS_Low_Adult_PioneerMortarCrew.title>
+  <HD_BS_Low_Adult_PioneerMortarCrew.titleShort>계약 포반원</HD_BS_Low_Adult_PioneerMortarCrew.titleShort>
+  <HD_BS_Low_Adult_PioneerMortarCrew.description>[PAWN_nameDef]은(는) 파이오니어 해외용역회사 화력지원반에서 포탄을 나르고 포판을 고정하며 사거리 계산을 맡았습니다. 중화기와 야전 축성 작업에 손이 익어 있습니다.</HD_BS_Low_Adult_PioneerMortarCrew.description>
 
-  <HD_HelodGreatTrenchBilletChild.title>대참호 숙영지 아이</HD_HelodGreatTrenchBilletChild.title>
-  <HD_HelodGreatTrenchBilletChild.titleShort>숙영지 아이</HD_HelodGreatTrenchBilletChild.titleShort>
-  <HD_HelodGreatTrenchBilletChild.description>[PAWN_nameDef]은 끝없는 참호 뒤 마을에서 어린 시절을 보내며 숙영지에 석탄을 나르고, 먼 폭발에 대비해 테이프를 붙인 창문을 세었습니다.</HD_HelodGreatTrenchBilletChild.description>
+  <HD_BS_Low_Adult_MilitiaRifleman.title>상업조합 정규 보병</HD_BS_Low_Adult_MilitiaRifleman.title>
+  <HD_BS_Low_Adult_MilitiaRifleman.titleShort>정규 보병</HD_BS_Low_Adult_MilitiaRifleman.titleShort>
+  <HD_BS_Low_Adult_MilitiaRifleman.description>[PAWN_nameDef]은(는) 헤로드 상업조합 정규 방위대에 복무하며 정착지 치안 유지와 변경 방어 임무를 수행했습니다. 사격과 백병전, 기초 야전 응급처치를 두루 배웠습니다.</HD_BS_Low_Adult_MilitiaRifleman.description>
 
-  <HD_HelodStormFrontFactoryChild.title>폭풍 전선 공장 아이</HD_HelodStormFrontFactoryChild.title>
-  <HD_HelodStormFrontFactoryChild.titleShort>공장 아이</HD_HelodStormFrontFactoryChild.titleShort>
-  <HD_HelodStormFrontFactoryChild.description>[PAWN_nameDef]은 등화관제 공장 근처에서 자라며 고철을 분류하고, 전갈을 나르고, 모든 천장을 임시 지붕처럼 느끼게 하는 사이렌 아래에서 잠들었습니다.</HD_HelodStormFrontFactoryChild.description>
+  <HD_BS_Low_Adult_MilitiaMarksman.title>상업조합 저격수</HD_BS_Low_Adult_MilitiaMarksman.title>
+  <HD_BS_Low_Adult_MilitiaMarksman.titleShort>연합 저격수</HD_BS_Low_Adult_MilitiaMarksman.titleShort>
+  <HD_BS_Low_Adult_MilitiaMarksman.description>[PAWN_nameDef]은(는) 상업조합 정규 중대의 지정 사수로 배치되어 볼트액션 소총으로 계곡 길목을 감시했습니다. 신중하게 조준한 뒤 한 발씩 쏘는 버릇이 남았습니다.</HD_BS_Low_Adult_MilitiaMarksman.description>
 
-  <HD_HelodJungleZoneRefugeeChild.title>정글 지대 피난민 아이</HD_HelodJungleZoneRefugeeChild.title>
-  <HD_HelodJungleZoneRefugeeChild.titleShort>피난민 아이</HD_HelodJungleZoneRefugeeChild.titleShort>
-  <HD_HelodJungleZoneRefugeeChild.description>[PAWN_nameDef]은 젖은 마을, 구호소, 임시 울타리 사이를 오가는 법을 배웠습니다. 머리 위로 항공기가 지나가고 어른들은 속삭이듯 말했습니다.</HD_HelodJungleZoneRefugeeChild.description>
+  <HD_BS_High_Child_WalledCityPupil.title>성벽 구역 실과생</HD_BS_High_Child_WalledCityPupil.title>
+  <HD_BS_High_Child_WalledCityPupil.titleShort>실과생</HD_BS_High_Child_WalledCityPupil.titleShort>
+  <HD_BS_High_Child_WalledCityPupil.description>[PAWN_nameDef]은(는) 프로비던스 주 성벽 도시의 공립 실과 학교에서 제도, 기초 회로, 표준 규격을 배웠습니다. 손으로 무언가를 조립하고 계산하는 수업을 좋아했습니다.</HD_BS_High_Child_WalledCityPupil.description>
 
-  <HD_HelodMountainPassBaseChild.title>산악 통로 기지 아이</HD_HelodMountainPassBaseChild.title>
-  <HD_HelodMountainPassBaseChild.titleShort>기지 아이</HD_HelodMountainPassBaseChild.titleShort>
-  <HD_HelodMountainPassBaseChild.description>[PAWN_nameDef]은 고지대 전초기지와 장터 길 주변에서 자라며 사소한 부탁을 통역했고, 왜 수송대가 트인 땅에서 멈추지 않는지 배웠습니다.</HD_HelodMountainPassBaseChild.description>
+  <HD_BS_High_Child_ArchivePage.title>행정실 문서 보조</HD_BS_High_Child_ArchivePage.title>
+  <HD_BS_High_Child_ArchivePage.titleShort>문서 보조</HD_BS_High_Child_ArchivePage.titleShort>
+  <HD_BS_High_Child_ArchivePage.description>[PAWN_nameDef]은(는) 프로비던스 주 행정실과 인트라넷 단말기실 사이를 오가며 서류철과 출력물을 정리했습니다. 차분하게 기록을 분류하는 습관이 몸에 배어 있습니다.</HD_BS_High_Child_ArchivePage.description>
 
-  <HD_HelodBlueFieldSkirmisher.title>청색 들판 척후병</HD_HelodBlueFieldSkirmisher.title>
-  <HD_HelodBlueFieldSkirmisher.titleShort>척후병</HD_HelodBlueFieldSkirmisher.titleShort>
-  <HD_HelodBlueFieldSkirmisher.description>[PAWN_nameDef]은 이웃들이 서로 다른 색을 두른 분열된 농촌을 가로질러 싸웠습니다. 울타리 하나도 곧 사격선이 될 수 있었습니다.</HD_HelodBlueFieldSkirmisher.description>
+  <HD_BS_High_Child_CivicChoirKid.title>시립 예학원 학생</HD_BS_High_Child_CivicChoirKid.title>
+  <HD_BS_High_Child_CivicChoirKid.titleShort>예학원생</HD_BS_High_Child_CivicChoirKid.titleShort>
+  <HD_BS_High_Child_CivicChoirKid.description>[PAWN_nameDef]은(는) 프로비던스 주 성벽 구역의 시립 예술 학교에서 합창과 무대 미술을 배웠습니다. 여러 사람 앞에서 말하고 표현하는 데 익숙합니다.</HD_BS_High_Child_CivicChoirKid.description>
 
-  <HD_HelodBlueFieldDrummer.title>청색 들판 북잡이</HD_HelodBlueFieldDrummer.title>
-  <HD_HelodBlueFieldDrummer.titleShort>북잡이</HD_HelodBlueFieldDrummer.titleShort>
-  <HD_HelodBlueFieldDrummer.description>처음에는 총을 들기에 너무 어렸던 [PAWN_nameDef]은 연기 속에서 신호를 날랐고, 행진곡이 누구도 거부할 수 없는 명령으로 변하는 일을 보았습니다.</HD_HelodBlueFieldDrummer.description>
+  <HD_BS_High_Child_TechnicalStudent.title>주립 공고생</HD_BS_High_Child_TechnicalStudent.title>
+  <HD_BS_High_Child_TechnicalStudent.titleShort>공고생</HD_BS_High_Child_TechnicalStudent.titleShort>
+  <HD_BS_High_Child_TechnicalStudent.description>[PAWN_nameDef]은(는) 프로비던스 주립 공업고등학교 실습실에서 센서를 교정하고 제어 기판을 납땜하며 자랐습니다. 기업 기술직 견습을 목표로 공작과 이론을 다졌습니다.</HD_BS_High_Child_TechnicalStudent.description>
 
-  <HD_HelodBlueFieldSawbone.title>청색 들판 야전 의무관</HD_HelodBlueFieldSawbone.title>
-  <HD_HelodBlueFieldSawbone.titleShort>야전 의무관</HD_HelodBlueFieldSawbone.titleShort>
-  <HD_HelodBlueFieldSawbone.description>[PAWN_nameDef]은 갈라진 전선 뒤 천막 병원에서 일했습니다. 클로로포름, 뼈톱, 기도는 대개 너무 늦게 도착했습니다.</HD_HelodBlueFieldSawbone.description>
+  <HD_BS_High_Child_TransitHubRunner.title>비행장 심부름꾼</HD_BS_High_Child_TransitHubRunner.title>
+  <HD_BS_High_Child_TransitHubRunner.titleShort>비행장 아이</HD_BS_High_Child_TransitHubRunner.titleShort>
+  <HD_BS_High_Child_TransitHubRunner.description>[PAWN_nameDef]은(는) 프로비던스 주 지역 비행장 격납고 사이를 뛰어다니며 정비 전표와 도시락을 날랐습니다. 분주한 활주로 주변에서 눈썰미를 키웠습니다.</HD_BS_High_Child_TransitHubRunner.description>
 
-  <HD_HelodGreatTrenchRifleman.title>대참호 소총수</HD_HelodGreatTrenchRifleman.title>
-  <HD_HelodGreatTrenchRifleman.titleShort>소총수</HD_HelodGreatTrenchRifleman.titleShort>
-  <HD_HelodGreatTrenchRifleman.description>[PAWN_nameDef]은 철조망, 진흙, 포격, 그리고 전열 전체를 기관총 앞으로 내모는 호각 소리를 견뎌냈습니다.</HD_HelodGreatTrenchRifleman.description>
+  <HD_BS_High_Child_CorporateDormKid.title>사택 단지 아이</HD_BS_High_Child_CorporateDormKid.title>
+  <HD_BS_High_Child_CorporateDormKid.titleShort>사택 아이</HD_BS_High_Child_CorporateDormKid.titleShort>
+  <HD_BS_High_Child_CorporateDormKid.description>[PAWN_nameDef]은(는) 프로비던스 주 기업 사택 단지에서 기술자 가정의 아이들과 어울려 자랐습니다. 공동 취사 당번과 미술 과제를 통해 손재주와 협동심을 길렀습니다.</HD_BS_High_Child_CorporateDormKid.description>
 
-  <HD_HelodGreatTrenchOrderly.title>대참호 위생병</HD_HelodGreatTrenchOrderly.title>
-  <HD_HelodGreatTrenchOrderly.titleShort>위생병</HD_HelodGreatTrenchOrderly.titleShort>
-  <HD_HelodGreatTrenchOrderly.description>[PAWN_nameDef]은 부상자들을 목재 보도와 포탄 구덩이 사이로 끌어냈고, 들것이 이미 늦었다는 뜻의 소리를 외워버렸습니다.</HD_HelodGreatTrenchOrderly.description>
+  <HD_BS_High_Adult_GridCoreLineman.title>전력망 보수 기사</HD_BS_High_Adult_GridCoreLineman.title>
+  <HD_BS_High_Adult_GridCoreLineman.titleShort>보수 기사</HD_BS_High_Adult_GridCoreLineman.titleShort>
+  <HD_BS_High_Adult_GridCoreLineman.description>[PAWN_nameDef]은(는) 그리드코어 에너지 소속으로 고압 전력 포트와 변전 설비를 점검했습니다. 야간 긴급 호출이 잦은 탓에 짧은 잠으로도 금방 기력을 회복합니다.</HD_BS_High_Adult_GridCoreLineman.description>
 
-  <HD_HelodGreatTrenchGasScout.title>대참호 가스 정찰병</HD_HelodGreatTrenchGasScout.title>
-  <HD_HelodGreatTrenchGasScout.titleShort>가스 정찰병</HD_HelodGreatTrenchGasScout.titleShort>
-  <HD_HelodGreatTrenchGasScout.description>[PAWN_nameDef]은 바람, 구름, 먼 조명탄의 색을 살피며 독성 안개가 낮은 땅으로 굴러들기 전에 방공호에 경고했습니다.</HD_HelodGreatTrenchGasScout.description>
+  <HD_BS_High_Adult_LoomwingHangarTech.title>무인기 격납고 정비사</HD_BS_High_Adult_LoomwingHangarTech.title>
+  <HD_BS_High_Adult_LoomwingHangarTech.titleShort>무인기 정비</HD_BS_High_Adult_LoomwingHangarTech.titleShort>
+  <HD_BS_High_Adult_LoomwingHangarTech.description>[PAWN_nameDef]은(는) 룸윙 격납고에서 수송 및 정찰 무인기의 비행 제어부와 연료 계통을 정비했습니다. 도면을 보고 부품을 맞추는 일에 탁월한 집중력을 발휘합니다.</HD_BS_High_Adult_LoomwingHangarTech.description>
 
-  <HD_HelodStormFrontParatrooper.title>폭풍 전선 강하병</HD_HelodStormFrontParatrooper.title>
-  <HD_HelodStormFrontParatrooper.titleShort>강하병</HD_HelodStormFrontParatrooper.titleShort>
-  <HD_HelodStormFrontParatrooper.description>[PAWN_nameDef]은 천둥 같은 전선 뒤로 강하해, 지도가 따라오기 전에 생울타리와 폐허와 검문선을 뚫고 싸웠습니다.</HD_HelodStormFrontParatrooper.description>
+  <HD_BS_High_Adult_VanguardLiaison.title>민간군사 연락관</HD_BS_High_Adult_VanguardLiaison.title>
+  <HD_BS_High_Adult_VanguardLiaison.titleShort>전술 연락관</HD_BS_High_Adult_VanguardLiaison.titleShort>
+  <HD_BS_High_Adult_VanguardLiaison.description>[PAWN_nameDef]은(는) 뱅가드 원정 그룹에서 전진기지와 근접항공지원 좌표망을 연결했습니다. 화력 요청 절차를 익히며 무전 교신과 사격술도 함께 연마했습니다.</HD_BS_High_Adult_VanguardLiaison.description>
 
-  <HD_HelodStormFrontMotorPool.title>폭풍 전선 차량정비병</HD_HelodStormFrontMotorPool.title>
-  <HD_HelodStormFrontMotorPool.titleShort>차량정비병</HD_HelodStormFrontMotorPool.titleShort>
-  <HD_HelodStormFrontMotorPool.description>[PAWN_nameDef]은 트럭, 장갑 수송차, 야전 발전기를 굴러가게 했습니다. 포격 먼지는 모든 개스킷과 폐 속에 내려앉았습니다.</HD_HelodStormFrontMotorPool.description>
+  <HD_BS_High_Adult_SupplyQuartermaster.title>보급창 물자 관리관</HD_BS_High_Adult_SupplyQuartermaster.title>
+  <HD_BS_High_Adult_SupplyQuartermaster.titleShort>물자 관리관</HD_BS_High_Adult_SupplyQuartermaster.titleShort>
+  <HD_BS_High_Adult_SupplyQuartermaster.description>[PAWN_nameDef]은(는) 포워드 로지스틱스 물류창에서 전투식량과 방한복, 방탄판 선적 화물을 꾸렸습니다. 적재 중량과 품목 수량을 맞추며 보급 실무를 익혔습니다.</HD_BS_High_Adult_SupplyQuartermaster.description>
 
-  <HD_HelodStormFrontCodeClerk.title>폭풍 전선 암호 서기</HD_HelodStormFrontCodeClerk.title>
-  <HD_HelodStormFrontCodeClerk.titleShort>암호 서기</HD_HelodStormFrontCodeClerk.titleShort>
-  <HD_HelodStormFrontCodeClerk.description>[PAWN_nameDef]은 암호문, 전사자 명단, 무전 교신을 다루며 깔끔한 전문도 견디기 힘든 소식을 실어 나를 수 있음을 배웠습니다.</HD_HelodStormFrontCodeClerk.description>
+  <HD_BS_High_Adult_HalberdInspector.title>유도무기 품질 검사관</HD_BS_High_Adult_HalberdInspector.title>
+  <HD_BS_High_Adult_HalberdInspector.titleShort>품질 검사관</HD_BS_High_Adult_HalberdInspector.titleShort>
+  <HD_BS_High_Adult_HalberdInspector.description>[PAWN_nameDef]은(는) 핼버드 항공우주 조립 라인에서 유도탄 탐색기와 발사 장치를 검수했습니다. 엄격한 공차 기준을 맞추며 일해 정밀 조립과 화기 다루기에 능합니다.</HD_BS_High_Adult_HalberdInspector.description>
 
-  <HD_HelodJungleZonePointman.title>정글 지대 선두수색병</HD_HelodJungleZonePointman.title>
-  <HD_HelodJungleZonePointman.titleShort>선두수색병</HD_HelodJungleZonePointman.titleShort>
-  <HD_HelodJungleZonePointman.description>[PAWN_nameDef]은 축축한 녹색 통로의 맨 앞을 걸었습니다. 길은 거짓말을 했고, 새들은 갑자기 침묵했으며, 땅 자체가 폭발할 수 있었습니다.</HD_HelodJungleZonePointman.description>
+  <HD_BS_High_Adult_CivicEngineer.title>도시 토목기사</HD_BS_High_Adult_CivicEngineer.title>
+  <HD_BS_High_Adult_CivicEngineer.titleShort>토목기사</HD_BS_High_Adult_CivicEngineer.titleShort>
+  <HD_BS_High_Adult_CivicEngineer.description>[PAWN_nameDef]은(는) 프로비던스 주 시영 공무국에서 방호벽과 배수로, 포장도로 시공을 감독했습니다. 설계도대로 튼튼하게 구조물을 세우는 데 강점을 보입니다.</HD_BS_High_Adult_CivicEngineer.description>
 
-  <HD_HelodJungleZoneDustoffMedic.title>정글 지대 항공후송 의무병</HD_HelodJungleZoneDustoffMedic.title>
-  <HD_HelodJungleZoneDustoffMedic.titleShort>후송 의무병</HD_HelodJungleZoneDustoffMedic.titleShort>
-  <HD_HelodJungleZoneDustoffMedic.description>[PAWN_nameDef]은 회전익 바람, 연기, 몬순 빗속에서 부상자를 치료했고, 비명을 완전히 덮지 못하는 엔진 소리 위로 분류 지시를 외쳤습니다.</HD_HelodJungleZoneDustoffMedic.description>
+  <HD_BS_High_Adult_IntranetClerk.title>인트라넷 관제 서기</HD_BS_High_Adult_IntranetClerk.title>
+  <HD_BS_High_Adult_IntranetClerk.titleShort>관제 서기</HD_BS_High_Adult_IntranetClerk.titleShort>
+  <HD_BS_High_Adult_IntranetClerk.description>[PAWN_nameDef]은(는) 프로비던스 주 인트라넷 센터에서 기업 메일망과 단말기 회선을 관리했습니다. 오랜 사무직 생활로 광산 작업이나 단순 노역과는 맞지 않습니다.</HD_BS_High_Adult_IntranetClerk.description>
 
-  <HD_HelodJungleZoneRadioHand.title>정글 지대 무전병</HD_HelodJungleZoneRadioHand.title>
-  <HD_HelodJungleZoneRadioHand.titleShort>무전병</HD_HelodJungleZoneRadioHand.titleShort>
-  <HD_HelodJungleZoneRadioHand.description>[PAWN_nameDef]은 젖은 언덕 사이로 무거운 무전기를 메고 다니며 좌표를 불렀습니다. 모든 안테나는 너무 눈에 띄는 표적이었습니다.</HD_HelodJungleZoneRadioHand.description>
+  <HD_BS_High_Adult_MunicipalParamedic.title>시립 응급구조사</HD_BS_High_Adult_MunicipalParamedic.title>
+  <HD_BS_High_Adult_MunicipalParamedic.titleShort>응급구조사</HD_BS_High_Adult_MunicipalParamedic.titleShort>
+  <HD_BS_High_Adult_MunicipalParamedic.description>[PAWN_nameDef]은(는) 프로비던스 주 공업 지대의 시립 구급차를 타고 산업 재해 현장을 누볐습니다. 낯선 부상자를 돌보며 다져진 온화한 성품을 지녔습니다.</HD_BS_High_Adult_MunicipalParamedic.description>
 
-  <HD_HelodMountainPassMarksman.title>산악 통로 명사수</HD_HelodMountainPassMarksman.title>
-  <HD_HelodMountainPassMarksman.titleShort>명사수</HD_HelodMountainPassMarksman.titleShort>
-  <HD_HelodMountainPassMarksman.description>[PAWN_nameDef]은 산등성이와 벽으로 둘러싸인 계곡을 지켜보았습니다. 거리, 인내, 잘못 비친 빛 하나가 누가 집으로 돌아갈지 결정했습니다.</HD_HelodMountainPassMarksman.description>
+  <HD_BS_High_Adult_WalledPatrolOfficer.title>관문 순찰대원</HD_BS_High_Adult_WalledPatrolOfficer.title>
+  <HD_BS_High_Adult_WalledPatrolOfficer.titleShort>순찰대원</HD_BS_High_Adult_WalledPatrolOfficer.titleShort>
+  <HD_BS_High_Adult_WalledPatrolOfficer.description>[PAWN_nameDef]은(는) 프로비던스 주 관문 검문소에서 상단 통행증을 확인하고 밀수를 단속했습니다. 정기 훈련을 거치며 소총 사격과 제압술이 탄탄해졌습니다.</HD_BS_High_Adult_WalledPatrolOfficer.description>
 
-  <HD_HelodMountainPassConvoyDriver.title>산악 통로 수송대 운전병</HD_HelodMountainPassConvoyDriver.title>
-  <HD_HelodMountainPassConvoyDriver.titleShort>수송대 운전병</HD_HelodMountainPassConvoyDriver.titleShort>
-  <HD_HelodMountainPassConvoyDriver.description>[PAWN_nameDef]은 먼지, 급커브, 그리고 도로 조각마다 폭약을 숨길 수 있는 배수로를 지나 보급 행렬을 몰았습니다.</HD_HelodMountainPassConvoyDriver.description>
+  <HD_BS_High_Adult_CorporateAuditor.title>기업 감사관</HD_BS_High_Adult_CorporateAuditor.title>
+  <HD_BS_High_Adult_CorporateAuditor.titleShort>감사관</HD_BS_High_Adult_CorporateAuditor.titleShort>
+  <HD_BS_High_Adult_CorporateAuditor.description>[PAWN_nameDef]은(는) 프로비던스 주 여러 관서와 기업을 돌며 납품 계약과 항만 수수료 장부를 감사했습니다. 분쟁을 무력이 아닌 계약서와 위약금으로 처리합니다.</HD_BS_High_Adult_CorporateAuditor.description>
 
-  <HD_HelodMountainPassInterpreter.title>산악 통로 통역관</HD_HelodMountainPassInterpreter.title>
-  <HD_HelodMountainPassInterpreter.titleShort>통역관</HD_HelodMountainPassInterpreter.titleShort>
-  <HD_HelodMountainPassInterpreter.description>[PAWN_nameDef]은 순찰대와 마을 사이에서 거래, 경고, 슬픔을 옮겼고 어느 쪽에서도 완전히 신뢰받지 못했습니다.</HD_HelodMountainPassInterpreter.description>
+  <HD_BS_High_Adult_VanguardOperator.title>뱅가드 계약 대원</HD_BS_High_Adult_VanguardOperator.title>
+  <HD_BS_High_Adult_VanguardOperator.titleShort>계약 대원</HD_BS_High_Adult_VanguardOperator.titleShort>
+  <HD_BS_High_Adult_VanguardOperator.description>[PAWN_nameDef]은(는) 뱅가드 원정 그룹 소속 계약 전투원으로 주 외곽의 전진기지 경비와 신속 대응 임무에 투입되었습니다. 실전 경험을 거치며 맷집과 전투 감각을 키웠습니다.</HD_BS_High_Adult_VanguardOperator.description>
 
-  <HD_HelodCanalTowpathKid.title>운하 견인로 아이</HD_HelodCanalTowpathKid.title>
-  <HD_HelodCanalTowpathKid.titleShort>견인로 아이</HD_HelodCanalTowpathKid.titleShort>
-  <HD_HelodCanalTowpathKid.description>[PAWN_nameDef]은 노새 길과 운하 갑문 곁에서 자라며 사료를 나르고, 바지선을 세고, 느린 물 냄새로 날씨를 읽는 법을 배웠습니다.</HD_HelodCanalTowpathKid.description>
+  <HD_BS_High_Adult_VanguardHeliCrew.title>뱅가드 헬기 후송요원</HD_BS_High_Adult_VanguardHeliCrew.title>
+  <HD_BS_High_Adult_VanguardHeliCrew.titleShort>후송요원</HD_BS_High_Adult_VanguardHeliCrew.titleShort>
+  <HD_BS_High_Adult_VanguardHeliCrew.description>[PAWN_nameDef]은(는) 뱅가드 원정 그룹 다목적 헬기에 탑승해 부상당한 계약직 대원을 응급 처치하고 착륙지 엄호 사격을 맡았습니다. 응급 의학과 총기 정비에 두루 능합니다.</HD_BS_High_Adult_VanguardHeliCrew.description>
 
-  <HD_HelodStageRoadBlacksmith.title>역마차길 대장장이</HD_HelodStageRoadBlacksmith.title>
-  <HD_HelodStageRoadBlacksmith.titleShort>대장장이</HD_HelodStageRoadBlacksmith.titleShort>
-  <HD_HelodStageRoadBlacksmith.description>[PAWN_nameDef]은 철도역이 모든 군청 소재지에 닿기 전, 거친 역마차길에서 말굽을 박고 마차 철물을 수리했습니다.</HD_HelodStageRoadBlacksmith.description>
+  <HD_BS_High_Adult_StateGuardRifleman.title>주방위군 보병</HD_BS_High_Adult_StateGuardRifleman.title>
+  <HD_BS_High_Adult_StateGuardRifleman.titleShort>주방위군</HD_BS_High_Adult_StateGuardRifleman.titleShort>
+  <HD_BS_High_Adult_StateGuardRifleman.description>[PAWN_nameDef]은(는) 프로비던스 주 정규군인 주방위군 소총수로 복무하며 성벽 방어선과 주둔지 순환 근무를 섰습니다. 제식 사격과 야전 축성 훈련을 충실히 이수했습니다.</HD_BS_High_Adult_StateGuardRifleman.description>
 
-  <HD_HelodTerritorialSurveyor.title>준주 측량사</HD_HelodTerritorialSurveyor.title>
-  <HD_HelodTerritorialSurveyor.titleShort>측량사</HD_HelodTerritorialSurveyor.titleShort>
-  <HD_HelodTerritorialSurveyor.description>울타리가 지도를 굳히기 전, [PAWN_nameDef]은 측량 사슬과 수첩, 경계심 어린 눈으로 토지 권리, 물 권리, 마차길을 재었습니다.</HD_HelodTerritorialSurveyor.description>
+  <HD_BS_High_Adult_StateGuardSpotter.title>주방위군 화력관측병</HD_BS_High_Adult_StateGuardSpotter.title>
+  <HD_BS_High_Adult_StateGuardSpotter.titleShort>화력관측병</HD_BS_High_Adult_StateGuardSpotter.titleShort>
+  <HD_BS_High_Adult_StateGuardSpotter.description>[PAWN_nameDef]은(는) 프로비던스 주방위군 화력지원 소대에서 표적을 관측하고 포병 사격 제원을 무전으로 전달했습니다. 사격과 통신 절차에 밝지만 취사 일은 맡아본 적이 없습니다.</HD_BS_High_Adult_StateGuardSpotter.description>
 
-  <HD_HelodAirstripMechanic.title>오지 활주로 정비공</HD_HelodAirstripMechanic.title>
-  <HD_HelodAirstripMechanic.titleShort>활주로 정비공</HD_HelodAirstripMechanic.titleShort>
-  <HD_HelodAirstripMechanic.description>[PAWN_nameDef]은 흙 활주로에서 농약 살포기, 우편기, 구조기를 띄워 보냈습니다. 볼트 하나가 빠져도 계곡 전체가 고립될 수 있었습니다.</HD_HelodAirstripMechanic.description>
+  <HD_BS_Empire_Child_FuelYardKid.title>제국 연료창 아이</HD_BS_Empire_Child_FuelYardKid.title>
+  <HD_BS_Empire_Child_FuelYardKid.titleShort>연료창 아이</HD_BS_Empire_Child_FuelYardKid.titleShort>
+  <HD_BS_Empire_Child_FuelYardKid.description>[PAWN_nameDef]은(는) 와해된 제국의 외곽 왕복선 연료창에서 일하는 외지인 하청 인부 부모 밑에서 자랐습니다. 독한 화학연료 냄새 속에서도 잔심부름을 하며 버텼습니다.</HD_BS_Empire_Child_FuelYardKid.description>
 
-  <HD_HelodCommunityBroadcaster.title>지역 방송인</HD_HelodCommunityBroadcaster.title>
-  <HD_HelodCommunityBroadcaster.titleShort>방송인</HD_HelodCommunityBroadcaster.titleShort>
-  <HD_HelodCommunityBroadcaster.description>[PAWN_nameDef]은 작은 마을 송신기를 맡아 폭풍 경보, 시장 가격, 분실 공고, 늦은 밤의 음악을 어둠 속으로 읽어 보냈습니다.</HD_HelodCommunityBroadcaster.description>
+  <HD_BS_Empire_Child_RetinueErrand.title>제국 사병대 심부름꾼</HD_BS_Empire_Child_RetinueErrand.title>
+  <HD_BS_Empire_Child_RetinueErrand.titleShort>사병대 아이</HD_BS_Empire_Child_RetinueErrand.titleShort>
+  <HD_BS_Empire_Child_RetinueErrand.description>[PAWN_nameDef]은(는) 와해된 제국 귀족의 이종족 사병 숙영지에서 군화를 닦고 보급품을 나르며 자랐습니다. 정식 군적에는 오를 수 없었지만 구보와 몸싸움에 익숙해졌습니다.</HD_BS_Empire_Child_RetinueErrand.description>
+
+  <HD_BS_Empire_Child_OutlanderCampChild.title>제국 외곽 노역촌 아이</HD_BS_Empire_Child_OutlanderCampChild.title>
+  <HD_BS_Empire_Child_OutlanderCampChild.titleShort>노역촌 아이</HD_BS_Empire_Child_OutlanderCampChild.titleShort>
+  <HD_BS_Empire_Child_OutlanderCampChild.description>[PAWN_nameDef]은(는) 와해된 제국 주둔지 바깥의 외지인 노동촌에서 자라며 보급 밭을 매고 감독관 심부름을 했습니다. 거친 살림 속에서 눈치가 빨라졌습니다.</HD_BS_Empire_Child_OutlanderCampChild.description>
+
+  <HD_BS_Empire_Adult_OutlanderBodyguard.title>제국 외인 호위용병</HD_BS_Empire_Adult_OutlanderBodyguard.title>
+  <HD_BS_Empire_Adult_OutlanderBodyguard.titleShort>외인 용병</HD_BS_Empire_Adult_OutlanderBodyguard.titleShort>
+  <HD_BS_Empire_Adult_OutlanderBodyguard.description>[PAWN_nameDef]은(는) 와해된 제국 귀족 행차나 황실 공물 징수인의 수송대에서 외곽 경계를 서는 비정규 용병으로 일했습니다. 제국군 계급은 못 얻었지만 거친 호위 임무를 도맡았습니다.</HD_BS_Empire_Adult_OutlanderBodyguard.description>
+
+  <HD_BS_Empire_Adult_ChemfuelContractor.title>제국 화학연료 하청 인부</HD_BS_Empire_Adult_ChemfuelContractor.title>
+  <HD_BS_Empire_Adult_ChemfuelContractor.titleShort>화학 하청부</HD_BS_Empire_Adult_ChemfuelContractor.titleShort>
+  <HD_BS_Empire_Adult_ChemfuelContractor.description>[PAWN_nameDef]은(는) 와해된 제국 전초기지에서 왕복선 화학연료를 정제하고 배관을 잇는 이종족 계약 인부였습니다. 제국인들이 꺼리는 위험 공정만 도맡으며 설비 기술을 익혔습니다.</HD_BS_Empire_Adult_ChemfuelContractor.description>
+
+  <HD_BS_Empire_Adult_TankCleaner.title>제국 폐액 탱크 작업자</HD_BS_Empire_Adult_TankCleaner.title>
+  <HD_BS_Empire_Adult_TankCleaner.titleShort>탱크 작업자</HD_BS_Empire_Adult_TankCleaner.titleShort>
+  <HD_BS_Empire_Adult_TankCleaner.description>[PAWN_nameDef]은(는) 와해된 제국 기지의 화학연료 탱크와 폐액 저장조 내부를 긁어내고 밀봉하는 위험 노역을 전담했습니다. 그 때문인지 생 나프타 냄새에 강하게 집착합니다.</HD_BS_Empire_Adult_TankCleaner.description>
+
+  <HD_BS_Empire_Adult_RetinueMercenary.title>제국 귀족 사병대원</HD_BS_Empire_Adult_RetinueMercenary.title>
+  <HD_BS_Empire_Adult_RetinueMercenary.titleShort>사병대원</HD_BS_Empire_Adult_RetinueMercenary.titleShort>
+  <HD_BS_Empire_Adult_RetinueMercenary.description>[PAWN_nameDef]은(는) 와해된 제국의 세력가들이 사적으로 거느린 이종족 사병 중대에서 싸웠습니다. 명예 대신 은화를 받고 싸우며 사격과 백병전을 다졌습니다.</HD_BS_Empire_Adult_RetinueMercenary.description>
+
+  <HD_BS_Empire_Adult_BorderFixer.title>제국 변방 중재 브로커</HD_BS_Empire_Adult_BorderFixer.title>
+  <HD_BS_Empire_Adult_BorderFixer.titleShort>변방 중재자</HD_BS_Empire_Adult_BorderFixer.titleShort>
+  <HD_BS_Empire_Adult_BorderFixer.description>[PAWN_nameDef]은(는) 와해된 제국 하급 행정관과 상업조합·프로비던스 주 사이에서 비공식 거래와 통역을 이어주던 드문 이종족 중재자였습니다. 실속을 챙기는 데 밝지만 험한 잡일은 피하려 합니다.</HD_BS_Empire_Adult_BorderFixer.description>
+
+  <HD_BS_Common_Child_MuffaloHerder.title>변방 머팔로 목동</HD_BS_Common_Child_MuffaloHerder.title>
+  <HD_BS_Common_Child_MuffaloHerder.titleShort>머팔로 목동</HD_BS_Common_Child_MuffaloHerder.titleShort>
+  <HD_BS_Common_Child_MuffaloHerder.description>[PAWN_nameDef]은(는) 변방 초원에서 머팔로 떼를 몰며 자랐습니다. 짐승을 달래고 포식자를 피하는 법을 일찍부터 배웠습니다.</HD_BS_Common_Child_MuffaloHerder.description>
+
+  <HD_BS_Common_Child_HydroponicsKid.title>수경실 관리 아이</HD_BS_Common_Child_HydroponicsKid.title>
+  <HD_BS_Common_Child_HydroponicsKid.titleShort>수경실 아이</HD_BS_Common_Child_HydroponicsKid.titleShort>
+  <HD_BS_Common_Child_HydroponicsKid.description>[PAWN_nameDef]은(는) 추운 변경 전초기지의 수경재배실 안에서 자랐습니다. 태양등 아래 작물과 약초를 가꾸며 어린 시절 대부분을 보냈습니다.</HD_BS_Common_Child_HydroponicsKid.description>
+
+  <HD_BS_Common_Child_CaravanCampChild.title>유랑 상단 아이</HD_BS_Common_Child_CaravanCampChild.title>
+  <HD_BS_Common_Child_CaravanCampChild.titleShort>상단 아이</HD_BS_Common_Child_CaravanCampChild.titleShort>
+  <HD_BS_Common_Child_CaravanCampChild.description>[PAWN_nameDef]은(는) 변방 마을들을 도는 작은 독립 상단을 따라다니며 자랐습니다. 짐승에게 물을 먹이고 모닥불 곁에서 식사 준비를 돕는 일이 일상이었습니다.</HD_BS_Common_Child_CaravanCampChild.description>
+
+  <HD_BS_Common_Child_ScrapFieldForager.title>고철 지대 채집꾼</HD_BS_Common_Child_ScrapFieldForager.title>
+  <HD_BS_Common_Child_ScrapFieldForager.titleShort>고철 아이</HD_BS_Common_Child_ScrapFieldForager.titleShort>
+  <HD_BS_Common_Child_ScrapFieldForager.description>[PAWN_nameDef]은(는) 오래된 전장과 무너진 잔해 지대를 뒤져 쓸 만한 부품과 고철, 야생 식물을 모으며 자랐습니다. 폐허 속에서 필요한 것을 찾아내는 눈이 밝습니다.</HD_BS_Common_Child_ScrapFieldForager.description>
+
+  <HD_BS_Common_Adult_RuinScavenger.title>폐허 고물상</HD_BS_Common_Adult_RuinScavenger.title>
+  <HD_BS_Common_Adult_RuinScavenger.titleShort>고물상</HD_BS_Common_Adult_RuinScavenger.titleShort>
+  <HD_BS_Common_Adult_RuinScavenger.description>[PAWN_nameDef]은(는) 버려진 고대 유적과 메카노이드 잔해에서 부품과 플라스틸을 회수하며 살았습니다. 위험한 잔해 사이를 뒤지며 손재주와 경계심이 자랐습니다.</HD_BS_Common_Adult_RuinScavenger.description>
+
+  <HD_BS_Common_Adult_BoomalopeRancher.title>폭탄사슴 목장주</HD_BS_Common_Adult_BoomalopeRancher.title>
+  <HD_BS_Common_Adult_BoomalopeRancher.titleShort>목장주</HD_BS_Common_Adult_BoomalopeRancher.titleShort>
+  <HD_BS_Common_Adult_BoomalopeRancher.description>[PAWN_nameDef]은(는) 폭탄사슴 무리에서 화학연료를 채취해 근처 정착지에 내다 팔았습니다. 동물 다루기와 간단한 응급처치, 조리에 두루 능숙합니다.</HD_BS_Common_Adult_BoomalopeRancher.description>
+
+  <HD_BS_Common_Adult_RimworldTrapper.title>변방 사냥꾼</HD_BS_Common_Adult_RimworldTrapper.title>
+  <HD_BS_Common_Adult_RimworldTrapper.titleShort>사냥꾼</HD_BS_Common_Adult_RimworldTrapper.titleShort>
+  <HD_BS_Common_Adult_RimworldTrapper.description>[PAWN_nameDef]은(는) 변방 숲과 계곡을 오가며 짐승을 사냥하고 야생 약초를 채집해 살았습니다. 거친 자연 속에서 자급자족하는 요령을 잘 압니다.</HD_BS_Common_Adult_RimworldTrapper.description>
+
+  <HD_BS_Common_Adult_OutpostCook.title>전초기지 취사장</HD_BS_Common_Adult_OutpostCook.title>
+  <HD_BS_Common_Adult_OutpostCook.titleShort>취사장</HD_BS_Common_Adult_OutpostCook.titleShort>
+  <HD_BS_Common_Adult_OutpostCook.description>[PAWN_nameDef]은(는) 외진 교역 거점의 취사장을 맡아 지나가는 상단과 정착민들에게 식사를 내어주었습니다. 부족한 식재료로도 제때 끼니를 차려내는 솜씨가 좋습니다.</HD_BS_Common_Adult_OutpostCook.description>
+
+  <HD_BS_Common_Adult_DriftedPodSurvivor.title>표류 동면관 생존자</HD_BS_Common_Adult_DriftedPodSurvivor.title>
+  <HD_BS_Common_Adult_DriftedPodSurvivor.titleShort>동면 생존자</HD_BS_Common_Adult_DriftedPodSurvivor.titleShort>
+  <HD_BS_Common_Adult_DriftedPodSurvivor.description>[PAWN_nameDef]은(는) 원정 본대에서 분리된 난파 구명정의 동면관에서 잠들어 있다가 변방 정착민들에게 구조되었습니다. 낯선 변경 환경에서도 빠르게 적응해 살아남았습니다.</HD_BS_Common_Adult_DriftedPodSurvivor.description>
+
+  <HD_BS_Common_Adult_WreckedLinerMedic.title>조난선 의무관</HD_BS_Common_Adult_WreckedLinerMedic.title>
+  <HD_BS_Common_Adult_WreckedLinerMedic.titleShort>조난 의무관</HD_BS_Common_Adult_WreckedLinerMedic.titleShort>
+  <HD_BS_Common_Adult_WreckedLinerMedic.description>[PAWN_nameDef]은(는) 원정 수송선의 의무실 직원으로 근무하다 항해 사고로 비상 동면관에 들었습니다. 오랜 잠에서 깨어난 뒤에도 환자를 돌보는 일 외에 무기는 들지 않습니다.</HD_BS_Common_Adult_WreckedLinerMedic.description>
+
+  <HD_BS_Ground_Child_OrbitalStudent.title>본토 궤도 학원생</HD_BS_Ground_Child_OrbitalStudent.title>
+  <HD_BS_Ground_Child_OrbitalStudent.titleShort>궤도 학원생</HD_BS_Ground_Child_OrbitalStudent.titleShort>
+  <HD_BS_Ground_Child_OrbitalStudent.description>[PAWN_nameDef]은(는) 그라운드 인근 항성군의 궤도 거주구에서 자라며 표준 교과와 고중력 체육 교육을 받았습니다. 체계적인 교육 환경에서 자라며 공학과 제작에 일찍 눈을 떴습니다.</HD_BS_Ground_Child_OrbitalStudent.description>
+
+  <HD_BS_Ground_Child_ScienceCampusPupil.title>행성 과학 캠퍼스 학생</HD_BS_Ground_Child_ScienceCampusPupil.title>
+  <HD_BS_Ground_Child_ScienceCampusPupil.titleShort>과학 캠퍼스</HD_BS_Ground_Child_ScienceCampusPupil.titleShort>
+  <HD_BS_Ground_Child_ScienceCampusPupil.description>[PAWN_nameDef]은(는) 그라운드 행성의 공공 연구 단지 부설 학교에서 모형 탐사선과 궤도 역학을 배우며 자랐습니다. 체계적인 교육 과정 속에서 새로운 이론을 빠르게 흡수했습니다.</HD_BS_Ground_Child_ScienceCampusPupil.description>
+
+  <HD_BS_Ground_Adult_TransitCadet.title>항해선 선내 수습생</HD_BS_Ground_Adult_TransitCadet.title>
+  <HD_BS_Ground_Adult_TransitCadet.titleShort>항해 수습생</HD_BS_Ground_Adult_TransitCadet.titleShort>
+  <HD_BS_Ground_Adult_TransitCadet.description>[PAWN_nameDef]은(는) 동면관 없이 운항하는 장거리 이주선 안에서 오랜 항해 기간 동안 개척지 공학과 야전 의학을 자발적으로 이수했습니다. 도착할 즈음에는 이론과 실무 기초를 두루 갖추었습니다.</HD_BS_Ground_Adult_TransitCadet.description>
+
+  <HD_BS_Ground_Adult_DeckMaintenance.title>고중력 선내 정비사</HD_BS_Ground_Adult_DeckMaintenance.title>
+  <HD_BS_Ground_Adult_DeckMaintenance.titleShort>선내 정비사</HD_BS_Ground_Adult_DeckMaintenance.titleShort>
+  <HD_BS_Ground_Adult_DeckMaintenance.description>[PAWN_nameDef]은(는) 항해 중 고중력 갑판에서 추력계와 냉각 배관을 교대 정비했습니다. 무거워진 공구를 꾸준히 다루며 체력과 맷집이 단단해졌습니다.</HD_BS_Ground_Adult_DeckMaintenance.description>
+
+  <HD_BS_Ground_Adult_VoyagePharmacist.title>항해선 BTX 약무관</HD_BS_Ground_Adult_VoyagePharmacist.title>
+  <HD_BS_Ground_Adult_VoyagePharmacist.titleShort>항해 약무관</HD_BS_Ground_Adult_VoyagePharmacist.titleShort>
+  <HD_BS_Ground_Adult_VoyagePharmacist.description>[PAWN_nameDef]은(는) 동면 없이 이어진 장기 항해 동안 승무원들의 BTX 대사 균형과 선내 의약품을 관리하며 약학 과정을 마쳤습니다. 오랜 의료 선실 근무 속에서 평화적인 성향을 유지했습니다.</HD_BS_Ground_Adult_VoyagePharmacist.description>
+
+  <HD_BS_Ground_Adult_ColonySurveyor.title>원정 행성 측량관</HD_BS_Ground_Adult_ColonySurveyor.title>
+  <HD_BS_Ground_Adult_ColonySurveyor.titleShort>행성 측량관</HD_BS_Ground_Adult_ColonySurveyor.titleShort>
+  <HD_BS_Ground_Adult_ColonySurveyor.description>[PAWN_nameDef]은(는) 동면 없는 항해 기간 내내 정착 후보 행성의 토양 자료와 광물 탐사 보고서를 분석하며 원정 준비를 맡았습니다. 도착 직후부터 토목과 자원 조사에 투입될 수 있습니다.</HD_BS_Ground_Adult_ColonySurveyor.description>
 
 </LanguageData>
-

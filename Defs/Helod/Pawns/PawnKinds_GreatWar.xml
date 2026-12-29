@@ -5,13 +5,6 @@
 		<defaultFactionType>HD_HelodCivilLowFaction</defaultFactionType>
 		<combatPower>80</combatPower>
 		<isFighter>true</isFighter>
-		<backstoryFiltersOverride>
-			<li>
-				<categories>
-					<li>HD_Helod</li>
-				</categories>
-			</li>
-		</backstoryFiltersOverride>
 		<weaponMoney><min>650</min><max>2500</max></weaponMoney>
 		<apparelTags>
 			<li>HD_Apparel_GW_Uniform</li>
@@ -37,7 +30,6 @@
 		<techHediffsTags>
 			<li>Simple</li>
 		</techHediffsTags>
-		<backstoryCryptosleepCommonality>1</backstoryCryptosleepCommonality>
 		<initialWillRange>0~0</initialWillRange>
 		<initialResistanceRange>12~18</initialResistanceRange>
 	</PawnKindDef>

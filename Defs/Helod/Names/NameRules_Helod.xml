@@ -111,6 +111,51 @@
         <li>firstName-&gt;Thomas</li>
         <li>firstName-&gt;Vito</li>
         <li>firstName-&gt;Walter</li>
+        <li>firstName-&gt;Aaron</li>
+        <li>firstName-&gt;Albert</li>
+        <li>firstName-&gt;Amelia</li>
+        <li>firstName-&gt;Benjamin</li>
+        <li>firstName-&gt;Beth</li>
+        <li>firstName-&gt;Cyrus</li>
+        <li>firstName-&gt;Charlotte</li>
+        <li>firstName-&gt;Claire</li>
+        <li>firstName-&gt;Daniel</li>
+        <li>firstName-&gt;Dean</li>
+        <li>firstName-&gt;Eleanor</li>
+        <li>firstName-&gt;Elias</li>
+        <li>firstName-&gt;Elizabeth</li>
+        <li>firstName-&gt;Emily</li>
+        <li>firstName-&gt;Evelyn</li>
+        <li>firstName-&gt;Felix</li>
+        <li>firstName-&gt;Gideon</li>
+        <li>firstName-&gt;Hannah</li>
+        <li>firstName-&gt;Harlan</li>
+        <li>firstName-&gt;Hazel</li>
+        <li>firstName-&gt;Helen</li>
+        <li>firstName-&gt;Hugh</li>
+        <li>firstName-&gt;Jesse</li>
+        <li>firstName-&gt;Jonah</li>
+        <li>firstName-&gt;Julia</li>
+        <li>firstName-&gt;Julian</li>
+        <li>firstName-&gt;Kate</li>
+        <li>firstName-&gt;Levi</li>
+        <li>firstName-&gt;Lillian</li>
+        <li>firstName-&gt;Lucas</li>
+        <li>firstName-&gt;Lydia</li>
+        <li>firstName-&gt;Margaret</li>
+        <li>firstName-&gt;Martha</li>
+        <li>firstName-&gt;Martin</li>
+        <li>firstName-&gt;Mason</li>
+        <li>firstName-&gt;Miriam</li>
+        <li>firstName-&gt;Nathan</li>
+        <li>firstName-&gt;Owen</li>
+        <li>firstName-&gt;Rachel</li>
+        <li>firstName-&gt;Rebecca</li>
+        <li>firstName-&gt;Roy</li>
+        <li>firstName-&gt;Silas</li>
+        <li>firstName-&gt;Theodore</li>
+        <li>firstName-&gt;Victoria</li>
+        <li>firstName-&gt;Wyatt</li>
         <li>lastName-&gt;Adams</li>
         <li>lastName-&gt;Adler</li>
         <li>lastName-&gt;Barrow</li>
@@ -166,6 +211,56 @@
         <li>lastName-&gt;Wells</li>
         <li>lastName-&gt;West</li>
         <li>lastName-&gt;Whitman</li>
+        <li>lastName-&gt;Abbott</li>
+        <li>lastName-&gt;Anderson</li>
+        <li>lastName-&gt;Ashford</li>
+        <li>lastName-&gt;Baker</li>
+        <li>lastName-&gt;Baldwin</li>
+        <li>lastName-&gt;Barker</li>
+        <li>lastName-&gt;Bell</li>
+        <li>lastName-&gt;Bishop</li>
+        <li>lastName-&gt;Bradley</li>
+        <li>lastName-&gt;Bridges</li>
+        <li>lastName-&gt;Caldwell</li>
+        <li>lastName-&gt;Campbell</li>
+        <li>lastName-&gt;Carroll</li>
+        <li>lastName-&gt;Chambers</li>
+        <li>lastName-&gt;Chapman</li>
+        <li>lastName-&gt;Clark</li>
+        <li>lastName-&gt;Collier</li>
+        <li>lastName-&gt;Cooper</li>
+        <li>lastName-&gt;Cross</li>
+        <li>lastName-&gt;Dixon</li>
+        <li>lastName-&gt;Douglas</li>
+        <li>lastName-&gt;Doyle</li>
+        <li>lastName-&gt;Ellis</li>
+        <li>lastName-&gt;Emerson</li>
+        <li>lastName-&gt;Farrell</li>
+        <li>lastName-&gt;Finch</li>
+        <li>lastName-&gt;Gardner</li>
+        <li>lastName-&gt;Garrett</li>
+        <li>lastName-&gt;Grant</li>
+        <li>lastName-&gt;Graves</li>
+        <li>lastName-&gt;Hale</li>
+        <li>lastName-&gt;Hayes</li>
+        <li>lastName-&gt;Hollis</li>
+        <li>lastName-&gt;Howard</li>
+        <li>lastName-&gt;Keller</li>
+        <li>lastName-&gt;Mercer</li>
+        <li>lastName-&gt;Miller</li>
+        <li>lastName-&gt;Morgan</li>
+        <li>lastName-&gt;Nash</li>
+        <li>lastName-&gt;Palmer</li>
+        <li>lastName-&gt;Prescott</li>
+        <li>lastName-&gt;Reyes</li>
+        <li>lastName-&gt;Sawyer</li>
+        <li>lastName-&gt;Shaw</li>
+        <li>lastName-&gt;Sterling</li>
+        <li>lastName-&gt;Stone</li>
+        <li>lastName-&gt;Sullivan</li>
+        <li>lastName-&gt;Vance</li>
+        <li>lastName-&gt;Warren</li>
+        <li>lastName-&gt;Wheeler</li>
         <li>nickName-&gt;Blue</li>
         <li>nickName-&gt;Boots</li>
         <li>nickName-&gt;Buck</li>
@@ -181,6 +276,160 @@
         <li>nickName-&gt;Silver</li>
         <li>nickName-&gt;Star</li>
         <li>nickName-&gt;Storm</li>
+        <li>nickName-&gt;Anvil</li>
+        <li>nickName-&gt;Badger</li>
+        <li>nickName-&gt;Brass</li>
+        <li>nickName-&gt;Cinder</li>
+        <li>nickName-&gt;Coyote</li>
+        <li>nickName-&gt;Crow</li>
+        <li>nickName-&gt;Flint</li>
+        <li>nickName-&gt;Grit</li>
+        <li>nickName-&gt;Hawk</li>
+        <li>nickName-&gt;Iron</li>
+        <li>nickName-&gt;Kestrel</li>
+        <li>nickName-&gt;Maverick</li>
+        <li>nickName-&gt;Rail</li>
+        <li>nickName-&gt;Rusty</li>
+        <li>nickName-&gt;Sparks</li>
+        <li>nickName-&gt;Timber</li>
+        <li>nickName-&gt;Wrench</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
+    <defName>HD_NamerSettlementHelodLow</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>r_name(p=4)-&gt;[lowPrefix] [lowSuffix]</li>
+        <li>r_name(p=3)-&gt;[lowAdj] [lowFeature]</li>
+        <li>r_name(p=2)-&gt;[lowFounder]'s [lowPost]</li>
+        <li>r_name(p=2)-&gt;[lowResource] [lowTown]</li>
+        <li>lowPrefix-&gt;Copper</li>
+        <li>lowPrefix-&gt;Iron</li>
+        <li>lowPrefix-&gt;Coal</li>
+        <li>lowPrefix-&gt;Red</li>
+        <li>lowPrefix-&gt;Cedar</li>
+        <li>lowPrefix-&gt;Pine</li>
+        <li>lowPrefix-&gt;Silver</li>
+        <li>lowPrefix-&gt;Dry</li>
+        <li>lowPrefix-&gt;Timber</li>
+        <li>lowPrefix-&gt;Gravel</li>
+        <li>lowPrefix-&gt;Rust</li>
+        <li>lowPrefix-&gt;Cinder</li>
+        <li>lowPrefix-&gt;Oakhaven</li>
+        <li>lowPrefix-&gt;Mill</li>
+        <li>lowSuffix-&gt;Creek</li>
+        <li>lowSuffix-&gt;Gulch</li>
+        <li>lowSuffix-&gt;Crossing</li>
+        <li>lowSuffix-&gt;Hollow</li>
+        <li>lowSuffix-&gt;Ridge</li>
+        <li>lowSuffix-&gt;Junction</li>
+        <li>lowSuffix-&gt;Flat</li>
+        <li>lowSuffix-&gt;Springs</li>
+        <li>lowSuffix-&gt;Siding</li>
+        <li>lowSuffix-&gt;Fork</li>
+        <li>lowAdj-&gt;Old</li>
+        <li>lowAdj-&gt;New</li>
+        <li>lowAdj-&gt;Little</li>
+        <li>lowAdj-&gt;Upper</li>
+        <li>lowAdj-&gt;Lower</li>
+        <li>lowAdj-&gt;West</li>
+        <li>lowAdj-&gt;North</li>
+        <li>lowAdj-&gt;Dusty</li>
+        <li>lowFeature-&gt;Depot</li>
+        <li>lowFeature-&gt;Bend</li>
+        <li>lowFeature-&gt;Station</li>
+        <li>lowFeature-&gt;Basin</li>
+        <li>lowFeature-&gt;Gap</li>
+        <li>lowFeature-&gt;Ford</li>
+        <li>lowFeature-&gt;Bluff</li>
+        <li>lowFounder-&gt;Barrow</li>
+        <li>lowFounder-&gt;Baxter</li>
+        <li>lowFounder-&gt;Dalton</li>
+        <li>lowFounder-&gt;Fletcher</li>
+        <li>lowFounder-&gt;Harlan</li>
+        <li>lowFounder-&gt;McKay</li>
+        <li>lowFounder-&gt;Mercer</li>
+        <li>lowFounder-&gt;Sawyer</li>
+        <li>lowFounder-&gt;Whitman</li>
+        <li>lowPost-&gt;Landing</li>
+        <li>lowPost-&gt;Claim</li>
+        <li>lowPost-&gt;Camp</li>
+        <li>lowPost-&gt;Mill</li>
+        <li>lowPost-&gt;Ranch</li>
+        <li>lowPost-&gt;Rest</li>
+        <li>lowResource-&gt;Shale</li>
+        <li>lowResource-&gt;Oil</li>
+        <li>lowResource-&gt;Lead</li>
+        <li>lowResource-&gt;Brimstone</li>
+        <li>lowResource-&gt;Basalt</li>
+        <li>lowResource-&gt;Granite</li>
+        <li>lowTown-&gt;Town</li>
+        <li>lowTown-&gt;Run</li>
+        <li>lowTown-&gt;Wells</li>
+        <li>lowTown-&gt;Works</li>
+        <li>lowTown-&gt;Yard</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <RulePackDef>
+    <defName>HD_NamerSettlementHelodHigh</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>r_name(p=4)-&gt;[highPrefix] [highSuffix]</li>
+        <li>r_name(p=3)-&gt;New [highCore]</li>
+        <li>r_name(p=3)-&gt;[highSector] [highCode]</li>
+        <li>r_name(p=2)-&gt;[highCore] [highDistrict]</li>
+        <li>highPrefix-&gt;Providence</li>
+        <li>highPrefix-&gt;Vesenica</li>
+        <li>highPrefix-&gt;Liberty</li>
+        <li>highPrefix-&gt;Union</li>
+        <li>highPrefix-&gt;Federal</li>
+        <li>highPrefix-&gt;Concord</li>
+        <li>highPrefix-&gt;Sterling</li>
+        <li>highPrefix-&gt;Foundry</li>
+        <li>highPrefix-&gt;Beacon</li>
+        <li>highPrefix-&gt;Meridian</li>
+        <li>highPrefix-&gt;Summit</li>
+        <li>highPrefix-&gt;Vanguard</li>
+        <li>highSuffix-&gt;City</li>
+        <li>highSuffix-&gt;Heights</li>
+        <li>highSuffix-&gt;Port</li>
+        <li>highSuffix-&gt;Harbor</li>
+        <li>highSuffix-&gt;Center</li>
+        <li>highSuffix-&gt;Terminal</li>
+        <li>highSuffix-&gt;Plaza</li>
+        <li>highSuffix-&gt;Station</li>
+        <li>highCore-&gt;Ashford</li>
+        <li>highCore-&gt;Belmont</li>
+        <li>highCore-&gt;Camden</li>
+        <li>highCore-&gt;Davenport</li>
+        <li>highCore-&gt;Fairfax</li>
+        <li>highCore-&gt;Garrison</li>
+        <li>highCore-&gt;Hartford</li>
+        <li>highCore-&gt;Kingston</li>
+        <li>highCore-&gt;Lexington</li>
+        <li>highCore-&gt;Prescott</li>
+        <li>highCore-&gt;Stanton</li>
+        <li>highCore-&gt;Winchester</li>
+        <li>highDistrict-&gt;Metro</li>
+        <li>highDistrict-&gt;Hub</li>
+        <li>highDistrict-&gt;Industrial Park</li>
+        <li>highDistrict-&gt;Annex</li>
+        <li>highDistrict-&gt;Yard</li>
+        <li>highSector-&gt;Sector</li>
+        <li>highSector-&gt;District</li>
+        <li>highSector-&gt;Ward</li>
+        <li>highSector-&gt;Depot</li>
+        <li>highCode-&gt;Alpha</li>
+        <li>highCode-&gt;Prime</li>
+        <li>highCode-&gt;North</li>
+        <li>highCode-&gt;Central</li>
+        <li>highCode-&gt;East</li>
+        <li>highCode-&gt;Seven</li>
+        <li>highCode-&gt;Nine</li>
       </rulesStrings>
     </rulePack>
   </RulePackDef>

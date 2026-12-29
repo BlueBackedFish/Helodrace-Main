@@ -95,7 +95,7 @@
   <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
     <defName>HD_Gene_PolarBuild</defName>
     <label>polar build</label>
-    <description>Carriers are small and compact, with small ears and a short tail that lose little warmth. Food is scarce in the far north, and generations of lean winters have kept these families from growing large.</description>
+    <description>Carriers are small and compact, with small ears and a short tail.</description>
     <geneClass>Helodrace.Gene_HelodBodyScale</geneClass>
     <iconPath>Icons/HD_Helod</iconPath>
     <displayCategory>Miscellaneous</displayCategory>
@@ -119,7 +119,7 @@
   <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
     <defName>HD_Gene_PlainsBuild</defName>
     <label>plains build</label>
-    <description>Carriers are tall and rangy, with long ears and a full tail that shed heat. The build is common among Helods from hot, open plains.</description>
+    <description>Carriers are tall and rangy, with long ears and a long tail.</description>
     <geneClass>Helodrace.Gene_HelodBodyScale</geneClass>
     <iconPath>Icons/HD_Helod</iconPath>
     <displayCategory>Miscellaneous</displayCategory>
@@ -143,7 +143,7 @@
   <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
     <defName>HD_Gene_DesertBuild</defName>
     <label>desert build</label>
-    <description>Carriers are small and spare, with large ears and a long tail. Families from the southern highlands and deserts have kept this build for generations under a high sun.</description>
+    <description>Carriers are small and lean, with large ears and a long tail.</description>
     <geneClass>Helodrace.Gene_HelodBodyScale</geneClass>
     <iconPath>Icons/HD_Helod</iconPath>
     <displayCategory>Miscellaneous</displayCategory>
@@ -167,7 +167,7 @@
   <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
     <defName>HD_Gene_WoodlandBuild</defName>
     <label>woodland build</label>
-    <description>Carriers are the smallest of the Helods, slight and narrow-framed. The build comes from families of the eastern forests, who lived on small game among close-standing trees.</description>
+    <description>Carriers are the smallest of the Helods, slight and narrow-framed.</description>
     <geneClass>Helodrace.Gene_HelodBodyScale</geneClass>
     <iconPath>Icons/HD_Helod</iconPath>
     <displayCategory>Miscellaneous</displayCategory>

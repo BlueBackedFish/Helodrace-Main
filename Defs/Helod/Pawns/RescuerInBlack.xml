@@ -13,12 +13,19 @@
     <maxGenerationAge>45</maxGenerationAge>
     <isFighter>true</isFighter>
     <chemicalAddictionChance>0</chemicalAddictionChance>
-    <backstoryCryptosleepCommonality>0.05</backstoryCryptosleepCommonality>
+    <backstoryCryptosleepCommonality>0</backstoryCryptosleepCommonality>
     <backstoryFiltersOverride>
       <li>
         <categories>
-          <li>HD_Helod</li>
+          <li>HD_Helod_Low</li>
         </categories>
+        <commonality>0.5</commonality>
+      </li>
+      <li>
+        <categories>
+          <li>HD_Helod_Common</li>
+        </categories>
+        <commonality>0.5</commonality>
       </li>
     </backstoryFiltersOverride>
     <requiredWorkTags>

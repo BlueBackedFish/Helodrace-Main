@@ -239,4 +239,19 @@ namespace Helodrace
             return false;
         }
     }
+
+    /// <summary>Marks a pawn kind whose members are never scarred or blinded for their beliefs when they are generated.</summary>
+    public sealed class IntactPawnExtension : DefModExtension { }
+
+    [HarmonyPatch]
+    public static class Patch_IntactPawns
+    {
+        private static IEnumerable<System.Reflection.MethodBase> TargetMethods()
+        {
+            yield return AccessTools.Method(typeof(PawnGenerator), "AddRequiredScars");
+            yield return AccessTools.Method(typeof(PawnGenerator), "AddBlindness");
+        }
+
+        public static bool Prefix(Pawn pawn) => pawn.kindDef.GetModExtension<IntactPawnExtension>() == null;
+    }
 }

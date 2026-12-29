@@ -11,13 +11,32 @@
     <pawnsPlural>Helod colonists</pawnsPlural>
     <techLevel>Industrial</techLevel>
     <factionNameMaker>NamerFactionOutlander</factionNameMaker>
-    <settlementNameMaker>NamerSettlementOutlander</settlementNameMaker>
+    <settlementNameMaker>HD_NamerSettlementHelodLow</settlementNameMaker>
     <allowedCultures><li>HD_HelodCulture</li></allowedCultures>
     <backstoryFilters>
       <li>
         <categories>
-          <li>HD_Helod</li>
+          <li>HD_Helod_Low</li>
         </categories>
+        <commonality>0.30</commonality>
+      </li>
+      <li>
+        <categories>
+          <li>HD_Helod_High</li>
+        </categories>
+        <commonality>0.25</commonality>
+      </li>
+      <li>
+        <categories>
+          <li>HD_Helod_Common</li>
+        </categories>
+        <commonality>0.25</commonality>
+      </li>
+      <li>
+        <categories>
+          <li>HD_Helod_Empire</li>
+        </categories>
+        <commonality>0.12</commonality>
       </li>
     </backstoryFilters>
     <factionIconPath>Icons/HD_HelodRace</factionIconPath>
@@ -66,13 +85,26 @@
     <baseTraderKinds><li>HD_Settlement_HelodMercantile</li></baseTraderKinds>
     <techLevel>Industrial</techLevel>
     <factionNameMaker>NamerFactionOutlander</factionNameMaker>
-    <settlementNameMaker>NamerSettlementOutlander</settlementNameMaker>
+    <settlementNameMaker>HD_NamerSettlementHelodLow</settlementNameMaker>
     <allowedCultures><li>HD_HelodCulture</li></allowedCultures>
     <backstoryFilters>
       <li>
         <categories>
-          <li>HD_Helod</li>
+          <li>HD_Helod_Low</li>
         </categories>
+        <commonality>0.68</commonality>
+      </li>
+      <li>
+        <categories>
+          <li>HD_Helod_Common</li>
+        </categories>
+        <commonality>0.27</commonality>
+      </li>
+      <li>
+        <categories>
+          <li>HD_Helod_Empire</li>
+        </categories>
+        <commonality>0.05</commonality>
       </li>
     </backstoryFilters>
     <factionIconPath>Icons/HD_FactionLow</factionIconPath>
@@ -294,13 +326,32 @@
     </fixedLeaderKinds>
     <baseTraderKinds><li>HD_Settlement_VesenicaQuartermaster</li></baseTraderKinds>
     <techLevel>Industrial</techLevel>
-    <settlementNameMaker>NamerSettlementOutlander</settlementNameMaker>
+    <settlementNameMaker>HD_NamerSettlementHelodHigh</settlementNameMaker>
     <allowedCultures><li>HD_HelodCulture</li></allowedCultures>
     <backstoryFilters>
       <li>
         <categories>
-          <li>HD_Helod</li>
+          <li>HD_Helod_High</li>
         </categories>
+        <commonality>0.72</commonality>
+      </li>
+      <li>
+        <categories>
+          <li>HD_Helod_Low</li>
+        </categories>
+        <commonality>0.08</commonality>
+      </li>
+      <li>
+        <categories>
+          <li>HD_Helod_Common</li>
+        </categories>
+        <commonality>0.06</commonality>
+      </li>
+      <li>
+        <categories>
+          <li>HD_Helod_Empire</li>
+        </categories>
+        <commonality>0.04</commonality>
       </li>
     </backstoryFilters>
     <factionIconPath>Icons/HD_FactionHigh</factionIconPath>

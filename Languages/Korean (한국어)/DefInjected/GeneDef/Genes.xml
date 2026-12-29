@@ -16,25 +16,25 @@
     <li>귀·꼬리 크기 x92%</li>
   </HD_Gene_SturdyBuild.customEffectDescriptions>
   <HD_Gene_PolarBuild.label>극지 체격</HD_Gene_PolarBuild.label>
-  <HD_Gene_PolarBuild.description>몸집이 작고 다부지며, 귀가 작고 꼬리가 짧아 새어 나가는 열이 적습니다. 먹을 것이 귀한 극지에서 여러 세대가 굶주린 겨울을 나며 몸집이 커지지 못했습니다.</HD_Gene_PolarBuild.description>
+  <HD_Gene_PolarBuild.description>몸집이 작고 다부지며, 귀가 작고 꼬리가 짧습니다.</HD_Gene_PolarBuild.description>
   <HD_Gene_PolarBuild.customEffectDescriptions>
     <li>몸 크기 x95%</li>
     <li>귀·꼬리 크기 x85%</li>
   </HD_Gene_PolarBuild.customEffectDescriptions>
   <HD_Gene_PlainsBuild.label>평원 체격</HD_Gene_PlainsBuild.label>
-  <HD_Gene_PlainsBuild.description>키가 크고 늘씬하며, 열을 내보내는 귀와 꼬리가 깁니다. 덥고 탁 트인 평원 출신 헤로드에게 흔한 체격입니다.</HD_Gene_PlainsBuild.description>
+  <HD_Gene_PlainsBuild.description>키가 크고 늘씬하며, 귀와 꼬리가 깁니다.</HD_Gene_PlainsBuild.description>
   <HD_Gene_PlainsBuild.customEffectDescriptions>
     <li>몸 크기 x105%</li>
     <li>귀·꼬리 크기 x108%</li>
   </HD_Gene_PlainsBuild.customEffectDescriptions>
   <HD_Gene_DesertBuild.label>사막 체격</HD_Gene_DesertBuild.label>
-  <HD_Gene_DesertBuild.description>몸집이 작고 군살이 없으며 귀가 크고 꼬리가 깁니다. 남부 고원과 사막의 가계가 높은 해 아래에서 대대로 이어 온 체격입니다.</HD_Gene_DesertBuild.description>
+  <HD_Gene_DesertBuild.description>몸집이 작고 군살이 없으며, 귀가 크고 꼬리가 깁니다.</HD_Gene_DesertBuild.description>
   <HD_Gene_DesertBuild.customEffectDescriptions>
     <li>몸 크기 x92%</li>
     <li>귀·꼬리 크기 x115%</li>
   </HD_Gene_DesertBuild.customEffectDescriptions>
   <HD_Gene_WoodlandBuild.label>삼림 체격</HD_Gene_WoodlandBuild.label>
-  <HD_Gene_WoodlandBuild.description>헤로드 가운데 몸집이 가장 작고 골격이 가늡니다. 빽빽한 동부 숲에서 작은 사냥감으로 살아온 가계의 체격입니다.</HD_Gene_WoodlandBuild.description>
+  <HD_Gene_WoodlandBuild.description>헤로드 가운데 몸집이 가장 작고 골격이 가늡니다.</HD_Gene_WoodlandBuild.description>
   <HD_Gene_WoodlandBuild.customEffectDescriptions>
     <li>몸 크기 x84%</li>
   </HD_Gene_WoodlandBuild.customEffectDescriptions>

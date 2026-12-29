@@ -60,12 +60,31 @@
     <label>Helod refugee</label>
     <combatPower>35</combatPower>
     <chemicalAddictionChance>0.08</chemicalAddictionChance>
-    <backstoryCryptosleepCommonality>0.05</backstoryCryptosleepCommonality>
+    <backstoryCryptosleepCommonality>0</backstoryCryptosleepCommonality>
     <backstoryFiltersOverride>
       <li>
         <categories>
-          <li>HD_Helod</li>
+          <li>HD_Helod_Common</li>
         </categories>
+        <commonality>0.45</commonality>
+      </li>
+      <li>
+        <categories>
+          <li>HD_Helod_Low</li>
+        </categories>
+        <commonality>0.30</commonality>
+      </li>
+      <li>
+        <categories>
+          <li>HD_Helod_Empire</li>
+        </categories>
+        <commonality>0.15</commonality>
+      </li>
+      <li>
+        <categories>
+          <li>HD_Helod_High</li>
+        </categories>
+        <commonality>0.07</commonality>
       </li>
     </backstoryFiltersOverride>
     <invNutrition>0</invNutrition>

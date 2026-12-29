@@ -68,6 +68,51 @@
     <li>firstName-&gt;토마스</li>
     <li>firstName-&gt;비토</li>
     <li>firstName-&gt;월터</li>
+    <li>firstName-&gt;애런</li>
+    <li>firstName-&gt;앨버트</li>
+    <li>firstName-&gt;아멜리아</li>
+    <li>firstName-&gt;벤자민</li>
+    <li>firstName-&gt;베스</li>
+    <li>firstName-&gt;사이러스</li>
+    <li>firstName-&gt;샬럿</li>
+    <li>firstName-&gt;클레어</li>
+    <li>firstName-&gt;대니얼</li>
+    <li>firstName-&gt;딘</li>
+    <li>firstName-&gt;엘리너</li>
+    <li>firstName-&gt;일라이어스</li>
+    <li>firstName-&gt;엘리자베스</li>
+    <li>firstName-&gt;에밀리</li>
+    <li>firstName-&gt;에블린</li>
+    <li>firstName-&gt;펠릭스</li>
+    <li>firstName-&gt;기디언</li>
+    <li>firstName-&gt;해나</li>
+    <li>firstName-&gt;할런</li>
+    <li>firstName-&gt;헤이즐</li>
+    <li>firstName-&gt;헬렌</li>
+    <li>firstName-&gt;휴</li>
+    <li>firstName-&gt;제시</li>
+    <li>firstName-&gt;조나</li>
+    <li>firstName-&gt;줄리아</li>
+    <li>firstName-&gt;줄리언</li>
+    <li>firstName-&gt;케이트</li>
+    <li>firstName-&gt;리바이</li>
+    <li>firstName-&gt;릴리안</li>
+    <li>firstName-&gt;루카스</li>
+    <li>firstName-&gt;리디아</li>
+    <li>firstName-&gt;마거릿</li>
+    <li>firstName-&gt;마사</li>
+    <li>firstName-&gt;마틴</li>
+    <li>firstName-&gt;메이슨</li>
+    <li>firstName-&gt;미리암</li>
+    <li>firstName-&gt;네이선</li>
+    <li>firstName-&gt;오언</li>
+    <li>firstName-&gt;레이철</li>
+    <li>firstName-&gt;레베카</li>
+    <li>firstName-&gt;로이</li>
+    <li>firstName-&gt;사일러스</li>
+    <li>firstName-&gt;시어도어</li>
+    <li>firstName-&gt;빅토리아</li>
+    <li>firstName-&gt;와이어트</li>
     <li>lastName-&gt;애덤스</li>
     <li>lastName-&gt;애들러</li>
     <li>lastName-&gt;바로우</li>
@@ -123,6 +168,56 @@
     <li>lastName-&gt;웰스</li>
     <li>lastName-&gt;웨스트</li>
     <li>lastName-&gt;위트만</li>
+    <li>lastName-&gt;애벗</li>
+    <li>lastName-&gt;앤더슨</li>
+    <li>lastName-&gt;애시포드</li>
+    <li>lastName-&gt;베이커</li>
+    <li>lastName-&gt;볼드윈</li>
+    <li>lastName-&gt;바커</li>
+    <li>lastName-&gt;벨</li>
+    <li>lastName-&gt;비숍</li>
+    <li>lastName-&gt;브래들리</li>
+    <li>lastName-&gt;브리지스</li>
+    <li>lastName-&gt;콜드웰</li>
+    <li>lastName-&gt;캠벨</li>
+    <li>lastName-&gt;캐럴</li>
+    <li>lastName-&gt;체임버스</li>
+    <li>lastName-&gt;채프먼</li>
+    <li>lastName-&gt;클라크</li>
+    <li>lastName-&gt;콜리어</li>
+    <li>lastName-&gt;쿠퍼</li>
+    <li>lastName-&gt;크로스</li>
+    <li>lastName-&gt;딕슨</li>
+    <li>lastName-&gt;더글러스</li>
+    <li>lastName-&gt;도일</li>
+    <li>lastName-&gt;엘리스</li>
+    <li>lastName-&gt;에머슨</li>
+    <li>lastName-&gt;패럴</li>
+    <li>lastName-&gt;핀치</li>
+    <li>lastName-&gt;가드너</li>
+    <li>lastName-&gt;개럿</li>
+    <li>lastName-&gt;그랜트</li>
+    <li>lastName-&gt;그레이브스</li>
+    <li>lastName-&gt;헤일</li>
+    <li>lastName-&gt;헤이스</li>
+    <li>lastName-&gt;홀리스</li>
+    <li>lastName-&gt;하워드</li>
+    <li>lastName-&gt;켈러</li>
+    <li>lastName-&gt;머서</li>
+    <li>lastName-&gt;밀러</li>
+    <li>lastName-&gt;모건</li>
+    <li>lastName-&gt;내시</li>
+    <li>lastName-&gt;파머</li>
+    <li>lastName-&gt;프레스콧</li>
+    <li>lastName-&gt;레예스</li>
+    <li>lastName-&gt;소이어</li>
+    <li>lastName-&gt;쇼</li>
+    <li>lastName-&gt;스털링</li>
+    <li>lastName-&gt;스톤</li>
+    <li>lastName-&gt;설리번</li>
+    <li>lastName-&gt;밴스</li>
+    <li>lastName-&gt;워런</li>
+    <li>lastName-&gt;휠러</li>
     <li>nickName-&gt;블루</li>
     <li>nickName-&gt;부츠</li>
     <li>nickName-&gt;벅</li>
@@ -138,5 +233,149 @@
     <li>nickName-&gt;실버</li>
     <li>nickName-&gt;스타</li>
     <li>nickName-&gt;스톰</li>
+    <li>nickName-&gt;모루</li>
+    <li>nickName-&gt;오소리</li>
+    <li>nickName-&gt;황동</li>
+    <li>nickName-&gt;재투성이</li>
+    <li>nickName-&gt;코요테</li>
+    <li>nickName-&gt;까마귀</li>
+    <li>nickName-&gt;부싯돌</li>
+    <li>nickName-&gt;강단</li>
+    <li>nickName-&gt;매</li>
+    <li>nickName-&gt;무쇠</li>
+    <li>nickName-&gt;황조롱이</li>
+    <li>nickName-&gt;매버릭</li>
+    <li>nickName-&gt;철길</li>
+    <li>nickName-&gt;녹슨</li>
+    <li>nickName-&gt;불꽃</li>
+    <li>nickName-&gt;목재</li>
+    <li>nickName-&gt;렌치</li>
   </HD_NamerPersonHelod.rulePack.rulesStrings>
+
+  <HD_NamerSettlementHelodLow.rulePack.rulesStrings>
+    <li>r_name(p=4)-&gt;[lowPrefix] [lowSuffix]</li>
+    <li>r_name(p=3)-&gt;[lowAdj] [lowFeature]</li>
+    <li>r_name(p=2)-&gt;[lowFounder] [lowPost]</li>
+    <li>r_name(p=2)-&gt;[lowResource] [lowTown]</li>
+    <li>lowPrefix-&gt;구리</li>
+    <li>lowPrefix-&gt;철광</li>
+    <li>lowPrefix-&gt;석탄</li>
+    <li>lowPrefix-&gt;붉은</li>
+    <li>lowPrefix-&gt;삼나무</li>
+    <li>lowPrefix-&gt;소나무</li>
+    <li>lowPrefix-&gt;은빛</li>
+    <li>lowPrefix-&gt;메마른</li>
+    <li>lowPrefix-&gt;벌목</li>
+    <li>lowPrefix-&gt;자갈</li>
+    <li>lowPrefix-&gt;녹슨</li>
+    <li>lowPrefix-&gt;잿빛</li>
+    <li>lowPrefix-&gt;오크헤이븐</li>
+    <li>lowPrefix-&gt;물레방아</li>
+    <li>lowSuffix-&gt;개울</li>
+    <li>lowSuffix-&gt;협곡</li>
+    <li>lowSuffix-&gt;건널목</li>
+    <li>lowSuffix-&gt;분지</li>
+    <li>lowSuffix-&gt;능선</li>
+    <li>lowSuffix-&gt;분기점</li>
+    <li>lowSuffix-&gt;평원</li>
+    <li>lowSuffix-&gt;샘터</li>
+    <li>lowSuffix-&gt;측선</li>
+    <li>lowSuffix-&gt;갈림길</li>
+    <li>lowAdj-&gt;옛</li>
+    <li>lowAdj-&gt;신</li>
+    <li>lowAdj-&gt;작은</li>
+    <li>lowAdj-&gt;윗</li>
+    <li>lowAdj-&gt;아랫</li>
+    <li>lowAdj-&gt;서부</li>
+    <li>lowAdj-&gt;북부</li>
+    <li>lowAdj-&gt;먼지</li>
+    <li>lowFeature-&gt;정거장</li>
+    <li>lowFeature-&gt;굽이</li>
+    <li>lowFeature-&gt;철도역</li>
+    <li>lowFeature-&gt;유역</li>
+    <li>lowFeature-&gt;고개</li>
+    <li>lowFeature-&gt;나루</li>
+    <li>lowFeature-&gt;절벽</li>
+    <li>lowFounder-&gt;바로우</li>
+    <li>lowFounder-&gt;백스터</li>
+    <li>lowFounder-&gt;달튼</li>
+    <li>lowFounder-&gt;플레처</li>
+    <li>lowFounder-&gt;할런</li>
+    <li>lowFounder-&gt;맥케이</li>
+    <li>lowFounder-&gt;머서</li>
+    <li>lowFounder-&gt;소이어</li>
+    <li>lowFounder-&gt;위트만</li>
+    <li>lowPost-&gt;선착장</li>
+    <li>lowPost-&gt;광구</li>
+    <li>lowPost-&gt;야영지</li>
+    <li>lowPost-&gt;제재소</li>
+    <li>lowPost-&gt;목장</li>
+    <li>lowPost-&gt;쉼터</li>
+    <li>lowResource-&gt;셰일</li>
+    <li>lowResource-&gt;유전</li>
+    <li>lowResource-&gt;납광</li>
+    <li>lowResource-&gt;유황</li>
+    <li>lowResource-&gt;현무암</li>
+    <li>lowResource-&gt;화강암</li>
+    <li>lowTown-&gt;마을</li>
+    <li>lowTown-&gt;여울</li>
+    <li>lowTown-&gt;우물</li>
+    <li>lowTown-&gt;작업장</li>
+    <li>lowTown-&gt;조야</li>
+  </HD_NamerSettlementHelodLow.rulePack.rulesStrings>
+
+  <HD_NamerSettlementHelodHigh.rulePack.rulesStrings>
+    <li>r_name(p=4)-&gt;[highPrefix] [highSuffix]</li>
+    <li>r_name(p=3)-&gt;뉴 [highCore]</li>
+    <li>r_name(p=3)-&gt;[highSector] [highCode]</li>
+    <li>r_name(p=2)-&gt;[highCore] [highDistrict]</li>
+    <li>highPrefix-&gt;프로비던스</li>
+    <li>highPrefix-&gt;베세니카</li>
+    <li>highPrefix-&gt;리버티</li>
+    <li>highPrefix-&gt;유니온</li>
+    <li>highPrefix-&gt;연방</li>
+    <li>highPrefix-&gt;콩코드</li>
+    <li>highPrefix-&gt;스털링</li>
+    <li>highPrefix-&gt;파운드리</li>
+    <li>highPrefix-&gt;비콘</li>
+    <li>highPrefix-&gt;메리디안</li>
+    <li>highPrefix-&gt;서밋</li>
+    <li>highPrefix-&gt;뱅가드</li>
+    <li>highSuffix-&gt;시티</li>
+    <li>highSuffix-&gt;하이츠</li>
+    <li>highSuffix-&gt;포트</li>
+    <li>highSuffix-&gt;하버</li>
+    <li>highSuffix-&gt;센터</li>
+    <li>highSuffix-&gt;터미널</li>
+    <li>highSuffix-&gt;플라자</li>
+    <li>highSuffix-&gt;스테이션</li>
+    <li>highCore-&gt;애시포드</li>
+    <li>highCore-&gt;벨몬트</li>
+    <li>highCore-&gt;캠던</li>
+    <li>highCore-&gt;대븐포트</li>
+    <li>highCore-&gt;페어팩스</li>
+    <li>highCore-&gt;개리슨</li>
+    <li>highCore-&gt;하트퍼드</li>
+    <li>highCore-&gt;킹스턴</li>
+    <li>highCore-&gt;렉싱턴</li>
+    <li>highCore-&gt;프레스콧</li>
+    <li>highCore-&gt;스탠튼</li>
+    <li>highCore-&gt;윈체스터</li>
+    <li>highDistrict-&gt;메트로</li>
+    <li>highDistrict-&gt;허브</li>
+    <li>highDistrict-&gt;공업단지</li>
+    <li>highDistrict-&gt;별관구</li>
+    <li>highDistrict-&gt;물류기지</li>
+    <li>highSector-&gt;구역</li>
+    <li>highSector-&gt;지구</li>
+    <li>highSector-&gt;행정구</li>
+    <li>highSector-&gt;보급창</li>
+    <li>highCode-&gt;알파</li>
+    <li>highCode-&gt;프라임</li>
+    <li>highCode-&gt;노스</li>
+    <li>highCode-&gt;센트럴</li>
+    <li>highCode-&gt;이스트</li>
+    <li>highCode-&gt;세븐</li>
+    <li>highCode-&gt;나인</li>
+  </HD_NamerSettlementHelodHigh.rulePack.rulesStrings>
 </LanguageData>

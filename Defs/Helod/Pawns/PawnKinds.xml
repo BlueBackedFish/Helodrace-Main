@@ -6,6 +6,7 @@
 		<isFighter>false</isFighter>
 		<apparelIgnoreSeasons>true</apparelIgnoreSeasons>
 		<forceNormalGearQuality>true</forceNormalGearQuality>
+		<backstoryCryptosleepCommonality>0</backstoryCryptosleepCommonality>
 		<styleItemTags>
 			<li>
 				<tag>HelodHair</tag>
@@ -56,10 +57,29 @@
 		<backstoryFiltersOverride>
 			<li>
 				<categories>
-					<li>HD_Helod</li>
+					<li>HD_Helod_Low</li>
 				</categories>
+				<commonality>0.30</commonality>
 			</li>
-		</backstoryFiltersOverride>		
+			<li>
+				<categories>
+					<li>HD_Helod_High</li>
+				</categories>
+				<commonality>0.25</commonality>
+			</li>
+			<li>
+				<categories>
+					<li>HD_Helod_Common</li>
+				</categories>
+				<commonality>0.25</commonality>
+			</li>
+			<li>
+				<categories>
+					<li>HD_Helod_Empire</li>
+				</categories>
+				<commonality>0.12</commonality>
+			</li>
+		</backstoryFiltersOverride>
 		<chemicalAddictionChance>0.02</chemicalAddictionChance>
 		<apparelTags>
 			<li>HD_Apparel_Casual</li>
@@ -77,9 +97,24 @@
 		<techHediffsTags>
 			<li>Simple</li>
 		</techHediffsTags>
-		<backstoryCryptosleepCommonality>1</backstoryCryptosleepCommonality>
+		<backstoryCryptosleepCommonality>0</backstoryCryptosleepCommonality>
 		<initialWillRange>0~0</initialWillRange>
 		<initialResistanceRange>10~15</initialResistanceRange>
+	</PawnKindDef>
+
+	<!-- Wild West start scenario: the settlement program takes only people in their twenties without missing parts or
+	     chronic conditions. -->
+	<PawnKindDef ParentName="HD_WW_HelodColonistBase">
+		<defName>HD_WW_HelodPioneer</defName>
+		<label>Helod pioneer</label>
+		<minGenerationAge>20</minGenerationAge>
+		<maxGenerationAge>29</maxGenerationAge>
+		<allowOldAgeInjuries>false</allowOldAgeInjuries>
+		<chemicalAddictionChance>0</chemicalAddictionChance>
+		<techHediffsChance>0</techHediffsChance>
+		<modExtensions>
+			<li Class="Helodrace.IntactPawnExtension" />
+		</modExtensions>
 	</PawnKindDef>
 
 	<!-- Temporary male Helod colonist. Male Helods have no dedicated art yet,
@@ -95,11 +130,33 @@
 		<defName>HD_GW_HelodColonist</defName>
 		<label>Helod veteran</label>
 		<defaultFactionType>PlayerColony</defaultFactionType>
+		<!-- Past the settlement program's age limit, so none of them would have passed its physical. Capped at 40 to prevent overly old starting pawns. -->
+		<minGenerationAge>30</minGenerationAge>
+		<maxGenerationAge>40</maxGenerationAge>
 		<backstoryFiltersOverride>
 			<li>
 				<categories>
-					<li>HD_Helod</li>
+					<li>HD_Helod_Low</li>
 				</categories>
+				<commonality>0.30</commonality>
+			</li>
+			<li>
+				<categories>
+					<li>HD_Helod_High</li>
+				</categories>
+				<commonality>0.25</commonality>
+			</li>
+			<li>
+				<categories>
+					<li>HD_Helod_Common</li>
+				</categories>
+				<commonality>0.25</commonality>
+			</li>
+			<li>
+				<categories>
+					<li>HD_Helod_Empire</li>
+				</categories>
+				<commonality>0.12</commonality>
 			</li>
 		</backstoryFiltersOverride>
 		<chemicalAddictionChance>0.02</chemicalAddictionChance>
@@ -123,7 +180,7 @@
 		<techHediffsTags>
 			<li>Simple</li>
 		</techHediffsTags>
-		<backstoryCryptosleepCommonality>1</backstoryCryptosleepCommonality>
+		<backstoryCryptosleepCommonality>0</backstoryCryptosleepCommonality>
 		<initialWillRange>0~0</initialWillRange>
 		<initialResistanceRange>10~15</initialResistanceRange>
 	</PawnKindDef>
@@ -135,8 +192,27 @@
 		<backstoryFiltersOverride>
 			<li>
 				<categories>
-					<li>HD_Helod</li>
+					<li>HD_Helod_Low</li>
 				</categories>
+				<commonality>0.30</commonality>
+			</li>
+			<li>
+				<categories>
+					<li>HD_Helod_High</li>
+				</categories>
+				<commonality>0.25</commonality>
+			</li>
+			<li>
+				<categories>
+					<li>HD_Helod_Common</li>
+				</categories>
+				<commonality>0.25</commonality>
+			</li>
+			<li>
+				<categories>
+					<li>HD_Helod_Empire</li>
+				</categories>
+				<commonality>0.12</commonality>
 			</li>
 		</backstoryFiltersOverride>
 		<chemicalAddictionChance>0.02</chemicalAddictionChance>
@@ -149,7 +225,7 @@
 		<techHediffsTags>
 			<li>Simple</li>
 		</techHediffsTags>
-		<backstoryCryptosleepCommonality>1</backstoryCryptosleepCommonality>
+		<backstoryCryptosleepCommonality>0</backstoryCryptosleepCommonality>
 		<initialWillRange>0~0</initialWillRange>
 		<initialResistanceRange>10~15</initialResistanceRange>
 	</PawnKindDef>
@@ -203,13 +279,6 @@
 		<label>Helod settler</label>
 		<defaultFactionType>HD_HelodCivilLowFaction</defaultFactionType>
 		<isFighter>true</isFighter>
-		<backstoryFiltersOverride>
-			<li>
-				<categories>
-					<li>HD_Helod</li>
-				</categories>
-			</li>
-		</backstoryFiltersOverride>
 		<weaponMoney>
 			<min>450</min>
 			<max>1200</max>
@@ -250,7 +319,7 @@
 		<techHediffsTags>
 			<li>Simple</li>
 		</techHediffsTags>
-		<backstoryCryptosleepCommonality>1</backstoryCryptosleepCommonality>
+		<backstoryCryptosleepCommonality>0</backstoryCryptosleepCommonality>
 		<initialWillRange>0~0</initialWillRange>
 		<initialResistanceRange>10~15</initialResistanceRange>
 	</PawnKindDef>
@@ -262,13 +331,6 @@
 		<defaultFactionType>HD_HelodCivilLowFaction</defaultFactionType>
 		<combatPower>45</combatPower>
 		<isFighter>true</isFighter>
-		<backstoryFiltersOverride>
-			<li>
-				<categories>
-					<li>HD_Helod</li>
-				</categories>
-			</li>
-		</backstoryFiltersOverride>
 		<weaponMoney>
 			<min>350</min>
 			<max>850</max>
@@ -299,7 +361,7 @@
 		<techHediffsTags>
 			<li>Simple</li>
 		</techHediffsTags>
-		<backstoryCryptosleepCommonality>1</backstoryCryptosleepCommonality>
+		<backstoryCryptosleepCommonality>0</backstoryCryptosleepCommonality>
 		<initialWillRange>0~0</initialWillRange>
 		<initialResistanceRange>12~18</initialResistanceRange>
 		<useFactionXenotypes MayRequire="Ludeon.RimWorld.Biotech">false</useFactionXenotypes>
@@ -322,13 +384,6 @@
 		<trader>true</trader>
 		<combatPower>45</combatPower>
 		<isFighter>false</isFighter>
-		<backstoryFiltersOverride>
-			<li>
-				<categories>
-					<li>HD_Helod</li>
-				</categories>
-			</li>
-		</backstoryFiltersOverride>
 		<gearHealthRange>1~1</gearHealthRange>
 		<itemQuality>Normal</itemQuality>
 		<weaponMoney>
@@ -361,7 +416,7 @@
 		<techHediffsTags>
 			<li>Simple</li>
 		</techHediffsTags>
-		<backstoryCryptosleepCommonality>1</backstoryCryptosleepCommonality>
+		<backstoryCryptosleepCommonality>0</backstoryCryptosleepCommonality>
 		<initialWillRange>0~0</initialWillRange>
 		<initialResistanceRange>12~18</initialResistanceRange>
 		<useFactionXenotypes MayRequire="Ludeon.RimWorld.Biotech">false</useFactionXenotypes>
@@ -383,13 +438,6 @@
 		<defaultFactionType>HD_HelodCivilLowFaction</defaultFactionType>
 		<combatPower>65</combatPower>
 		<isFighter>true</isFighter>
-		<backstoryFiltersOverride>
-			<li>
-				<categories>
-					<li>HD_Helod</li>
-				</categories>
-			</li>
-		</backstoryFiltersOverride>
 		<weaponMoney>
 			<min>500</min>
 			<max>1000</max>
@@ -429,7 +477,7 @@
 		<techHediffsTags>
 			<li>Simple</li>
 		</techHediffsTags>
-		<backstoryCryptosleepCommonality>1</backstoryCryptosleepCommonality>
+		<backstoryCryptosleepCommonality>0</backstoryCryptosleepCommonality>
 		<initialWillRange>0~0</initialWillRange>
 		<initialResistanceRange>10~15</initialResistanceRange>
 		<useFactionXenotypes MayRequire="Ludeon.RimWorld.Biotech">false</useFactionXenotypes>
@@ -451,13 +499,6 @@
 		<defaultFactionType>HD_HelodCivilLowFaction</defaultFactionType>
 		<combatPower>75</combatPower>
 		<isFighter>true</isFighter>
-		<backstoryFiltersOverride>
-			<li>
-				<categories>
-					<li>HD_Helod</li>
-				</categories>
-			</li>
-		</backstoryFiltersOverride>
 		<weaponMoney>
 			<min>550</min>
 			<max>1250</max>
@@ -489,7 +530,7 @@
 		<techHediffsTags>
 			<li>Simple</li>
 		</techHediffsTags>
-		<backstoryCryptosleepCommonality>1</backstoryCryptosleepCommonality>
+		<backstoryCryptosleepCommonality>0</backstoryCryptosleepCommonality>
 		<initialWillRange>0~0</initialWillRange>
 		<initialResistanceRange>10~15</initialResistanceRange>
 		<useFactionXenotypes MayRequire="Ludeon.RimWorld.Biotech">false</useFactionXenotypes>
