@@ -1,5 +1,5 @@
 """blender -b --factory-startup -P render_doors.py -- vehicle out_dir     The hull of a vehicle with its doors shut and with each door open alone,
-at twice the sprite size: out_dir/<hull>/<shut | door>_<view>.png. It runs the vehicle's own sprite_render.py up to every hull picture, so the
+at twice the sprite size: out_dir/<hull>/<shut | door>_<view>.png, and <door>_leaf_<view>.png with the door and nothing else. It runs the vehicle's own sprite_render.py up to every hull picture, so the
 camera, scale and hidden parts are the vehicle's; make_doors.py turns the pictures into door layers."""
 import math, os, re, sys
 import bpy
@@ -22,6 +22,11 @@ def shoot():
                 turned.append((o, o.rotation_mode, o.matrix_basis.copy())); o.rotation_mode = 'QUATERNION'
                 o.rotation_quaternion = o.rotation_quaternion @ __import__('mathutils').Quaternion([a == axis for a in 'xyz'], math.radians(angle))
         bpy.context.view_layer.update(); s.render.filepath = os.path.join(where, f'{state}_{hit["view"]}.png'); bpy.ops.render.render(write_still=True)
+        if state != 'shut' and state not in V.get('flat', ()):
+            leaf = {c for o, *_ in turned for c in (o, *o.children_recursive)}; rest = [o for o in s.objects if o.type == 'MESH' and o not in leaf and not o.hide_render]
+            for o in rest: o.hide_render = True
+            s.render.filepath = os.path.join(where, f'{state}_leaf_{hit["view"]}.png'); bpy.ops.render.render(write_still=True)
+            for o in rest: o.hide_render = False
         for o, mode, was in turned: o.rotation_mode = mode; o.matrix_basis = was
     s.render.resolution_x = s.render.resolution_y = side; s.camera.data.ortho_scale = scale
 

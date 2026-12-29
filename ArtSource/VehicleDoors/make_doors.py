@@ -1,6 +1,7 @@
 """python make_doors.py render_dir [--mod-root <Helodrace-LobosArsenal>] [--sheet preview.png] [vehicle ...]     Outlines and shrinks the pictures of
 render_doors.py and keeps, for every door, what its opening changes on the hull picture: Textures/Vehicles/<vehicle>/Doors/<hull>_<door>_<view>.png,
-drawn over the hull at the same scale and around the same middle. A layer can only add: a few pixels of the outline along a shut door stay.
+drawn over the hull at the same scale and around the same middle, and
+<hull>_<door>_leaf_<view>.png, the door itself, which the game draws over the people behind it. A layer can only add: a few pixels of the outline along a shut door stay.
 It stops if the shut hull is not the picture the game has."""
 import argparse, os, sys
 from concurrent.futures import ProcessPoolExecutor
@@ -27,6 +28,15 @@ def finish(path, V, room=1):
     under = Image.fromarray(z, 'RGBA'); under.alpha_composite(im); out = np.zeros((c, c, 4), np.uint8); out[y0 // 2:y1 // 2, x0 // 2:x1 // 2] = (shrink if V.get('soft', True) else lanczos)(np.array(under)); return out[q:q + size, q:q + size]
 
 
+def leaf_mask(src, door, view, V):
+    """The door as far as the hull does not hide it, with its outline, at the size of the layers."""
+    alone = Image.open(src / f'{door}_leaf_{view}.png').convert('RGBA'); c = alone.width // 2; size = round(V['size'] * V.get('room', 1) / 2) * 2; m = 2 * V['line'] + 8
+    x0, y0, x1, y1 = (int(v) for v in np.clip(np.array(alone.getbbox()) + (-m, -m, m, m), 0, 2 * c) // 2 * 2)                                             # only the part with the door in it
+    whole, alone = (np.array(im.crop((x0, y0, x1, y1))).astype(np.int16) for im in (Image.open(src / f'{door}_{view}.png').convert('RGBA'), alone))
+    seen = (alone[..., 3] > 127) & (np.abs(whole - alone).max(-1) < 4); seen = ~grow(~grow(seen, 2), 2); seen &= grow(seen & ~grow(~seen, 3), 6)          # no pinholes, no specks of the same colour
+    seen = grow(seen, 2 * V['line'] + 1); half = np.zeros((c, c), bool); half[y0 // 2:y1 // 2, x0 // 2:x1 // 2] = seen.reshape((y1 - y0) // 2, 2, -1, 2).any((1, 3)); q = (c - size) // 2; return half[q:q + size, q:q + size]
+
+
 def hull(args):
     name, picture, src, root = args; V = VEHICLES[name]; out = root / name / 'Doors'; out.mkdir(parents=True, exist_ok=True); note = []
     for view in DIRS:
@@ -36,6 +46,10 @@ def hull(args):
             wide = finish(src / name / picture / f'{door}_{view}.png', V, V.get('room', 1)); diff = np.abs(wide.astype(int) - shut).max(-1) > 2
             stays = (diff & (wide[..., 3] < shut[..., 3].astype(int) - 40)).sum(); layer = np.where(diff[..., None], wide, 0).astype(np.uint8)
             if stays > 250: note.append(f'{name} {picture} {door} {view}: {stays} px of the shut door stay')
+            if door not in V.get('flat', ()):
+                leaf = leaf_mask(src / name / picture, door, view, V) & diff; Image.fromarray(np.where(leaf[..., None], layer, 0).astype(np.uint8), 'RGBA').save(out / f'{picture}_{door}_leaf_{view}.png', optimize=True)
+                if leaf.sum() < 150: note.append(f'{name} {picture} {door} {view}: only {leaf.sum()} px of the door show')
+                layer[leaf] = 0
             Image.fromarray(layer, 'RGBA').save(out / f'{picture}_{door}_{view}.png', optimize=True)
     return note
 
@@ -51,9 +65,10 @@ def main():
             for x, view in enumerate(DIRS):
                 im = Image.open(root / n / f'{h}_{view}.png').convert('RGBA')
                 for door in VEHICLES[n]['doors']:
-                    layer = Image.open(root / n / 'Doors' / f'{h}_{door}_{view}.png'); q = (layer.width - im.width) // 2
-                    if q: im = im.crop((-q, -q, im.width + q, im.height + q))
-                    im.alpha_composite(layer)
+                    for file in sorted((root / n / 'Doors').glob(f'{h}_{door}*_{view}.png')):
+                        layer = Image.open(file); q = (layer.width - im.width) // 2
+                        if q: im = im.crop((-q, -q, im.width + q, im.height + q))
+                        im.alpha_composite(layer)
                 im.thumbnail((T, T)); sheet.alpha_composite(im, (x * T, y * T))
         sheet.convert('RGB').save(a.sheet)
 
